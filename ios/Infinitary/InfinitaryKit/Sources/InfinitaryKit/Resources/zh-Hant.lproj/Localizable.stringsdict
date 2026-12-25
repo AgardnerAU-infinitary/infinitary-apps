@@ -3111,6 +3111,48 @@
       <string>此專案中沒有放到一旁的卡片；其他專案中有 %1$ld 張卡片放到一旁</string>
     </dict>
   </dict>
+  <key>remoteLoginNeedsToolsNext</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>請在那裡用它的軟體 App 或套件管理工具安裝，然後再要求一次。</string>
+    </dict>
+  </dict>
+  <key>remoteLoginStoppedAddLimit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>為 %2$@ 準備 Infinitary 達到了 %1$ld 分鐘的時間上限，已停止。</string>
+    </dict>
+  </dict>
+  <key>remoteLoginStoppedUpdateLimit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>在 %2$@ 上更新 Infinitary 達到了 %1$ld 分鐘的時間上限，已停止。</string>
+    </dict>
+  </dict>
   <key>secretsAllowShort</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

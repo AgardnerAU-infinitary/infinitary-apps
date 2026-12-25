@@ -462,6 +462,8 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     deviceId: z.string().optional(),
     text: z.string(),
     tone: z.enum(["info", "warn"]),
+    /** The line as a saved fact, worded in each reader's language (docs/i18n.md, "Saved facts"); `text` is its English. */
+    said: saidSchema.optional(),
     /** How far the copy of Firstmate has gone there, while it is set up or found again. */
     copy: remoteLoginCopySchema.optional(),
     /**

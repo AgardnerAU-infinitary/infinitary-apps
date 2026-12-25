@@ -351,7 +351,19 @@ One owner keeps it on every computer, `LocalYes` (`src/core/policy/localYes.ts`)
 What waits for it:
 
 - a home's order to a computer that runs work, read in `startHelper`'s `onInvoke` before it reaches its owner (`gateHomeOrder`, `src/core/policy/localYesOrders.ts`): opening a crew conversation and giving it words (`inf:session:open`, `prompt`, `steer`), every file order but letting a copy go, and each of the four update orders;
-- a home's update over Remote Login (`update --from-home`, `docs/helper.md`, "Started by the home"), which asks through the running work's door with the version the home sent, on Ubuntu before the home saves the work there or installs the package, and refuses `local-yes-waiting` or `local-yes-refused` until its one update is allowed, or `local-yes-no-run` while no Infinitary runs there to ask; the home says the same words as for an order, or that Infinitary must be started there first (`remoteLoginWords.localYes`); the question is asked by the program the home brings - the copy it sends a Mac, the `--ask` a home of this version runs on Ubuntu - so a home from before this rule updates such a computer, or puts an older version on it, without asking;
+- a home's update over Remote Login (`update --from-home`,
+  `docs/helper.md`,
+  "Started by the home"),
+  which asks through the running work's door with the version the home sent,
+  on Ubuntu before the home saves the work there or installs the package,
+  and refuses `local-yes-waiting` or `local-yes-refused` until its one update is allowed,
+  or `local-yes-no-run` while no Infinitary runs there to ask;
+  the home says the same words as for an order,
+  or that Infinitary must be started there first (`remoteLoginSaid.localYes`);
+  the question is asked by the program the home brings - the copy it sends a Mac,
+  the `--ask` a home of this version runs on Ubuntu - so a home from before this rule updates such a computer,
+  or puts an older version on it,
+  without asking;
 - a paired window or phone controlling this computer's first mate, read where Can control your first mate is read (`waitsForLocalYes` and `mayNoLongerControl`, `src/core/connection/controlOff.ts`): one that connects without a yes raises the ask and is cut as control-off, as is one whose yes ended or ran out.
 
 Every other order runs as it did.

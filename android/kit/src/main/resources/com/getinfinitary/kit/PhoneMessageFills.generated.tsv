@@ -1971,25 +1971,40 @@ devicesHomeUnreachable	computer,port
 devicesHomeUnreachableWay		
 devicesHomeWaitsLogin	computer	
 devicesJoinAddressChip		
-devicesJoinAddressSub	computer,mustBeOn	
+devicesJoinAddressSub	mustBeOn	
 devicesJoinCancel		
+devicesJoinConfirmStays	address	
+devicesJoinConfirmStaysPrivate	address	
 devicesJoinContinue		
 devicesJoinControl		
-devicesJoinDidNotJoin	here	
-devicesJoinElsewhere	computer	
-devicesJoinKeepHere	here	
+devicesJoinDidNotJoin		
+devicesJoinElsewhere		
+devicesJoinKeepHere		
 devicesJoinKeepsOthers		
-devicesJoinKeyYes	computer	
-devicesJoinLinkLabel	computer	
+devicesJoinKeyYes		
+devicesJoinLeftHere	name	
+devicesJoinLinkLabel		
 devicesJoinMoment		
 devicesJoinNotJoined		
 devicesJoinPasteAnother		
 devicesJoinPasteChip		
-devicesJoinPasteHead	computer	
+devicesJoinPasteHead		
 devicesJoinPasteSub		
-devicesJoinPickHint	computer	
-devicesJoinReaching	address,computer	
-devicesJoinRefusedWorkOnly	here	
+devicesJoinPickHint		
+devicesJoinReaching	address	
+devicesJoinRefusedExpired		
+devicesJoinRefusedKind		
+devicesJoinRefusedNotALink		
+devicesJoinRefusedNotThatMac	address	
+devicesJoinRefusedNotThatMacThere		
+devicesJoinRefusedOther		
+devicesJoinRefusedUnknown		
+devicesJoinRefusedUnreachable	address	
+devicesJoinRefusedUnreachableThere		
+devicesJoinRefusedUsed		
+devicesJoinRefusedWorkOnly		
+devicesJoinRemovedHere	name	
+devicesJoinRunsWork		
 devicesJoinSetUpChip		
 devicesJoinSetUpCompare	address	
 devicesJoinSetUpCopy		
@@ -2007,11 +2022,11 @@ devicesJoinSetUpStays
 devicesJoinSetUpSub		
 devicesJoinSetUpUnread		
 devicesJoinSetUpWaiting		
-devicesJoinShows	computer,here	
+devicesJoinShows		
 devicesJoinStaysBeside		
 devicesJoinTakeWork		
 devicesJoinTryAgain		
-devicesJoinWorkOnly	address,computer,here	
+devicesJoinWorkOnly	address	
 devicesJoinWorkOnlySay		
 devicesJoinYourAccount		
 devicesKeepsOwnCopy		
@@ -2342,9 +2357,37 @@ feedClaudeBypassWithheld
 feedComputerControlOff	name,where	
 feedComputerControlOn	name,where	
 feedComputerCopiesKept	count,name,titles	count
+feedComputerFoundAgain	computer,device	
+feedComputerFoundAgainLocal	computer,device	
+feedComputerFoundAgainPrivate	computer,device	
+feedComputerFoundAgainView	computer,device	
+feedComputerFoundAgainViewLocal	computer,device	
+feedComputerFoundAgainViewPrivate	computer,device	
 feedComputerJoinedControlOnly	computer,name	
 feedComputerJoinedControlOnlyLocal	computer,name	
 feedComputerJoinedControlOnlyPrivate	computer,name	
+feedComputerJoinedDevices	name	
+feedComputerJoinedDevicesLocal	computer,name	
+feedComputerJoinedDevicesPrivate	computer,name	
+feedComputerJoinedHasClaude	name	
+feedComputerJoinedHasClaudeLocal	computer,name	
+feedComputerJoinedHasClaudePrivate	computer,name	
+feedComputerJoinedHasGit	name	
+feedComputerJoinedHasGitClaude	name	
+feedComputerJoinedHasGitClaudeLocal	computer,name	
+feedComputerJoinedHasGitClaudePrivate	computer,name	
+feedComputerJoinedHasGitLocal	computer,name	
+feedComputerJoinedHasGitPrivate	computer,name	
+feedComputerJoinedHasNothing	name	
+feedComputerJoinedHasNothingLocal	computer,name	
+feedComputerJoinedHasNothingPrivate	computer,name	
+feedComputerJoinedMac	computer,name	
+feedComputerJoinedMacLocal	computer,name	
+feedComputerJoinedMacPrivate	computer,name	
+feedComputerJoinedRunningAs	user	
+feedComputerJoinedView	computer,name	
+feedComputerJoinedViewLocal	computer,name	
+feedComputerJoinedViewPrivate	computer,name	
 feedComputerJoinedWorkOnly	name	
 feedComputerJoinedWorkOnlyLocal	computer,name	
 feedComputerJoinedWorkOnlyPrivate	computer,name	
@@ -5567,6 +5610,147 @@ refuseThisCardIsWorking
 refuseThisCardTakesNoReply		
 refuseThisCardWasNeverShared		
 refuseThisIsTheOnlyCard		
+remoteLoginAfterLogout	device,user	
+remoteLoginAgentDeclined	address	
+remoteLoginAgentDeclinedNext		
+remoteLoginAgentNotRunning	address	
+remoteLoginAgentNotRunningNext		
+remoteLoginAlreadyJoined	address	
+remoteLoginAnotherComputer	address,name	
+remoteLoginAskAgainAdd		
+remoteLoginAskAgainUpdate		
+remoteLoginAtLogin	device,when	
+remoteLoginBackOnOtherVersion	computer,device	
+remoteLoginBuildUnverified	name	
+remoteLoginBuildUnverifiedNext		
+remoteLoginBusy	name	
+remoteLoginBusyNext		
+remoteLoginCannotInstall	name	
+remoteLoginCannotInstallNext		
+remoteLoginCannotSend		
+remoteLoginCannotSendAdd		
+remoteLoginCannotSendUpdate		
+remoteLoginConfirm	address	
+remoteLoginConfirmCompare		
+remoteLoginCurrent	computer,name	
+remoteLoginDownloadFailed	computer,name	
+remoteLoginDownloadMismatch	computer,name	
+remoteLoginDownloading	name,received	
+remoteLoginDownloadingOf	name,received,total	
+remoteLoginFailedAddress	address,name	
+remoteLoginFailedBefore	computer,device,version	
+remoteLoginFailedBeforeNext		
+remoteLoginFailedRemove	name	
+remoteLoginFailedRemoveNext		
+remoteLoginFailedSetUp	name	
+remoteLoginFailedUpdate	name	
+remoteLoginFinding	computer,device	
+remoteLoginFindingRow	computer,device	
+remoteLoginForwardingRefused	address	
+remoteLoginForwardingRefusedNext		
+remoteLoginGettingBuild	name	
+remoteLoginHostChanged	address,computer	
+remoteLoginHostChangedNext		
+remoteLoginHostUnknown	address	
+remoteLoginHostUnknownNext		
+remoteLoginInReach	name	
+remoteLoginInstalling	name	
+remoteLoginKeyLocked	address	
+remoteLoginKeyLockedNext		
+remoteLoginKeyNotTaken	address	
+remoteLoginKeyNotTakenNext		
+remoteLoginKeyRefused	address	
+remoteLoginKeyRefusedNext		
+remoteLoginLeaveFound	address	
+remoteLoginLeaveIt		
+remoteLoginLeaveNamed	name	
+remoteLoginLeaveStays		
+remoteLoginLeftOther	device	
+remoteLoginLeftOtherKept	device	
+remoteLoginLeftOtherUnremoved	device	
+remoteLoginLettingIn	address	
+remoteLoginLettingInRow	address	
+remoteLoginNeedsTools	name,names	
+remoteLoginNeedsToolsNext	count	count
+remoteLoginNextLogin		
+remoteLoginNextLoginHere	user	
+remoteLoginNextLoginThere	user	
+remoteLoginNoBuild	name	
+remoteLoginNoBuildNext	computer	
+remoteLoginNotAllRemoved	device	
+remoteLoginNotAllRemovedKept	device	
+remoteLoginNotBack	device	
+remoteLoginNotBackNext		
+remoteLoginNotInBackground	device	
+remoteLoginNotSetUp	name	
+remoteLoginNotUpdatable	name	
+remoteLoginNotUpdatableNext		
+remoteLoginNothingChanged		
+remoteLoginNothingChangedAskAgain		
+remoteLoginNothingChangedThere		
+remoteLoginNothingChangedThereAskAgain		
+remoteLoginNothingThere	device	
+remoteLoginOtherFirstMateNext		
+remoteLoginOtherSystem	address	
+remoteLoginOtherSystemNext		
+remoteLoginOutOfReach	computer,name	
+remoteLoginOutOfReachNext		
+remoteLoginPackageAddressRefused	name	
+remoteLoginPackageAddressRefusedNext		
+remoteLoginPackageUpdateAddress	device	
+remoteLoginPackageUpdateThere	device	
+remoteLoginPasswordField		
+remoteLoginPasswordFieldUser	user	
+remoteLoginPasswordInstall	address	
+remoteLoginPasswordKeyRefused	address	
+remoteLoginPasswordOff	address	
+remoteLoginPasswordOffNext		
+remoteLoginPasswordOnce		
+remoteLoginPasswordOwnKey		
+remoteLoginPasswordUpdate	address	
+remoteLoginPasswordWrong	address	
+remoteLoginPasswordWrongNext		
+remoteLoginReaching	address	
+remoteLoginReachingRow	address	
+remoteLoginRemoteLoginOff	address	
+remoteLoginRemoteLoginOffNext		
+remoteLoginRemovedThere	device	
+remoteLoginRemovedThereKept	device	
+remoteLoginRemoving	device	
+remoteLoginRemovingSsh	device	
+remoteLoginSameUser	address,computer	
+remoteLoginSameUserNext	computer	
+remoteLoginSandboxOff	name	
+remoteLoginSandboxOffNext		
+remoteLoginSending	name,sent	
+remoteLoginSendingRow	name,sent	
+remoteLoginSettingUp	name	
+remoteLoginSettingUpRow	name	
+remoteLoginStarting	name	
+remoteLoginStartingRow	name	
+remoteLoginStartupUnavailable	device	
+remoteLoginStartupUnknown	device	
+remoteLoginStillAnswers	address	
+remoteLoginStillOnVersion	device,version	
+remoteLoginStoppedAddIdle	name	
+remoteLoginStoppedAddLimit	count,name	count
+remoteLoginStoppedUpdateIdle	name	
+remoteLoginStoppedUpdateLimit	count,name	count
+remoteLoginTriesAgain	device,when	
+remoteLoginTwoSentences	first,next	
+remoteLoginUncertain	name	
+remoteLoginUncertainNext		
+remoteLoginUpdateConnectionOffer		
+remoteLoginUpdateCopyOffer		
+remoteLoginUpdateDownloadOffer		
+remoteLoginUpdatedAtLogin	computer,device,when	
+remoteLoginUpdatedByHand	computer,device	
+remoteLoginUpdatedHas	computer,device	
+remoteLoginUpdatedRuns	computer,device	
+remoteLoginUpdating	device	
+remoteLoginUpdatingRow	device	
+remoteLoginWentBack	device,version	
+remoteLoginWentBackNext	version	
 resetCommandDone		
 resetCommandHelp		
 resetCommandKept		

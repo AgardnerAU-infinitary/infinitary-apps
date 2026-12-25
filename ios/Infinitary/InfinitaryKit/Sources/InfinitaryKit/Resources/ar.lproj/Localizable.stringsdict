@@ -5331,6 +5331,78 @@
       <string>لا توجد بطاقة موضوعة جانبًا في هذا المشروع؛ البطاقات الموضوعة جانبًا في مشاريع أخرى: %1$ld</string>
     </dict>
   </dict>
+  <key>remoteLoginNeedsToolsNext</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>ثبّتها هناك بتطبيق البرامج أو مدير الحزم الخاص به، ثم اطلب مجددًا.</string>
+      <key>one</key>
+      <string>ثبّته هناك بتطبيق البرامج أو مدير الحزم الخاص به، ثم اطلب مجددًا.</string>
+      <key>two</key>
+      <string>ثبّتهما هناك بتطبيق البرامج أو مدير الحزم الخاص به، ثم اطلب مجددًا.</string>
+      <key>few</key>
+      <string>ثبّتها هناك بتطبيق البرامج أو مدير الحزم الخاص به، ثم اطلب مجددًا.</string>
+      <key>many</key>
+      <string>ثبّتها هناك بتطبيق البرامج أو مدير الحزم الخاص به، ثم اطلب مجددًا.</string>
+      <key>other</key>
+      <string>ثبّتها هناك بتطبيق البرامج أو مدير الحزم الخاص به، ثم اطلب مجددًا.</string>
+    </dict>
+  </dict>
+  <key>remoteLoginStoppedAddLimit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>توقف تجهيز Infinitary لـ %2$@ عند مهلته البالغة %1$ld دقيقة.</string>
+      <key>one</key>
+      <string>توقف تجهيز Infinitary لـ %2$@ عند مهلته البالغة %1$ld دقيقة.</string>
+      <key>two</key>
+      <string>توقف تجهيز Infinitary لـ %2$@ عند مهلته البالغة %1$ld دقيقتين.</string>
+      <key>few</key>
+      <string>توقف تجهيز Infinitary لـ %2$@ عند مهلته البالغة %1$ld دقائق.</string>
+      <key>many</key>
+      <string>توقف تجهيز Infinitary لـ %2$@ عند مهلته البالغة %1$ld دقيقة.</string>
+      <key>other</key>
+      <string>توقف تجهيز Infinitary لـ %2$@ عند مهلته البالغة %1$ld دقيقة.</string>
+    </dict>
+  </dict>
+  <key>remoteLoginStoppedUpdateLimit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>توقف تحديث Infinitary على %2$@ عند مهلته البالغة %1$ld دقيقة.</string>
+      <key>one</key>
+      <string>توقف تحديث Infinitary على %2$@ عند مهلته البالغة %1$ld دقيقة.</string>
+      <key>two</key>
+      <string>توقف تحديث Infinitary على %2$@ عند مهلته البالغة %1$ld دقيقتين.</string>
+      <key>few</key>
+      <string>توقف تحديث Infinitary على %2$@ عند مهلته البالغة %1$ld دقائق.</string>
+      <key>many</key>
+      <string>توقف تحديث Infinitary على %2$@ عند مهلته البالغة %1$ld دقيقة.</string>
+      <key>other</key>
+      <string>توقف تحديث Infinitary على %2$@ عند مهلته البالغة %1$ld دقيقة.</string>
+    </dict>
+  </dict>
   <key>secretsAllowShort</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

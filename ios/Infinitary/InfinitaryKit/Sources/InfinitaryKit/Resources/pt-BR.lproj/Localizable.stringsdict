@@ -3999,6 +3999,60 @@
       <string>Nenhum cartão deste projeto foi deixado de lado; %1$ld foram deixados de lado em outros projetos</string>
     </dict>
   </dict>
+  <key>remoteLoginNeedsToolsNext</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Instale-o lá com o app de software ou o gerenciador de pacotes dele e depois peça de novo.</string>
+      <key>many</key>
+      <string>Instale-os lá com o app de software ou o gerenciador de pacotes dele e depois peça de novo.</string>
+      <key>other</key>
+      <string>Instale-os lá com o app de software ou o gerenciador de pacotes dele e depois peça de novo.</string>
+    </dict>
+  </dict>
+  <key>remoteLoginStoppedAddLimit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>A preparação do Infinitary para %2$@ parou no limite de tempo de %1$ld minuto.</string>
+      <key>many</key>
+      <string>A preparação do Infinitary para %2$@ parou no limite de tempo de %1$ld minutos.</string>
+      <key>other</key>
+      <string>A preparação do Infinitary para %2$@ parou no limite de tempo de %1$ld minutos.</string>
+    </dict>
+  </dict>
+  <key>remoteLoginStoppedUpdateLimit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>A atualização do Infinitary em %2$@ parou no limite de tempo de %1$ld minuto.</string>
+      <key>many</key>
+      <string>A atualização do Infinitary em %2$@ parou no limite de tempo de %1$ld minutos.</string>
+      <key>other</key>
+      <string>A atualização do Infinitary em %2$@ parou no limite de tempo de %1$ld minutos.</string>
+    </dict>
+  </dict>
   <key>secretsAllowShort</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

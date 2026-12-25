@@ -305,7 +305,7 @@ Every refusal is `{ "refused", "reason" }`, and none echoes the code.
 Answers carry `Cache-Control: no-store`.
 
 5. The device keeps its grant, `{ at, homeKey, deviceId, kind, key, cert }` and the link's `via` when it had one (`deviceGrantSchema`), private to itself (0600 in its own data folder).
-6. The home says it once in the feed (`device_joined`, `deviceJoinedLine`), by the device's own name: "MacBook Air joined.
+6. The home says it once in the feed (`device_joined`, `deviceJoinedSaid`), by the device's own name: "MacBook Air joined.
    It can control your first mate and run its work." for a Mac that joined at its first launch, "Mac mini joined your devices.
    It has git and Claude Code, and no sign-ins yet." for one a command or its address set up, "Running as Builder is set up.
    It runs work only, and has no sign-ins yet." for another user on this Mac, and "MacBook Air joined.
@@ -681,7 +681,7 @@ The other first mate is not told: it does not answer.
 
 ### Refusals
 
-Each refusal is two feed lines with `warn` dots, what happened and what to do, and nothing changed there (`remoteLoginWords.refused`).
+Each refusal is two feed lines with `warn` dots, what happened and what to do, and nothing changed there (`remoteLoginSaid.refused`).
 `inf:devices:add` rejects with the same words, one line each, which Settings -> Devices shows in the address aside.
 The address stays in the field.
 Try again runs the same add, and nothing retries on its own.
@@ -2008,7 +2008,15 @@ Linux keeps its current delivery path, and a Mac a command added downloads over 
    Still on another version after three minutes, the feed says which version it sees rather than claiming the update installed.
    If it is not in reach, the feed says that it has not come back after the update, and one with no background to start it again says it runs the new copy once it is started there again.
 
-Each step is a `device_update` feed line, a count with its `copy` and its `run`, and each refusal two `warn` lines that `inf:devices:update` answers as typed data too (`remoteLoginWords.refused`): `out-of-reach`, `current` (it runs this Mac's version already), `not-updatable`, `cannot-send` (another Mac, from a copy of Infinitary with no bundle to send), and `failed` (the computer could not get or keep the copy).
+Each step is a `device_update` feed line,
+a count with its `copy` and its `run`,
+and each refusal two `warn` lines that `inf:devices:update` answers as typed data too (`remoteLoginSaid.refused`):
+`out-of-reach`,
+`current` (it runs this Mac's version already),
+`not-updatable`,
+`cannot-send` (another Mac,
+from a copy of Infinitary with no bundle to send),
+and `failed` (the computer could not get or keep the copy).
 A turn running there is cut off, as when that computer restarts.
 
 ### Keeping a copy on a Linux package computer

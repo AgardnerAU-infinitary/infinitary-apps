@@ -3999,6 +3999,60 @@
       <string>Aucune carte de ce projet n’est mise de côté ; %1$ld sont mises de côté dans d’autres projets</string>
     </dict>
   </dict>
+  <key>remoteLoginNeedsToolsNext</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Installez-le là-bas avec son app de logiciels ou son gestionnaire de paquets, puis redemandez.</string>
+      <key>many</key>
+      <string>Installez-les là-bas avec son app de logiciels ou son gestionnaire de paquets, puis redemandez.</string>
+      <key>other</key>
+      <string>Installez-les là-bas avec son app de logiciels ou son gestionnaire de paquets, puis redemandez.</string>
+    </dict>
+  </dict>
+  <key>remoteLoginStoppedAddLimit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>La préparation d’Infinitary pour %2$@ s’est arrêtée à sa limite de %1$ld minute.</string>
+      <key>many</key>
+      <string>La préparation d’Infinitary pour %2$@ s’est arrêtée à sa limite de %1$ld minutes.</string>
+      <key>other</key>
+      <string>La préparation d’Infinitary pour %2$@ s’est arrêtée à sa limite de %1$ld minutes.</string>
+    </dict>
+  </dict>
+  <key>remoteLoginStoppedUpdateLimit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>La mise à jour d’Infinitary sur %2$@ s’est arrêtée à sa limite de %1$ld minute.</string>
+      <key>many</key>
+      <string>La mise à jour d’Infinitary sur %2$@ s’est arrêtée à sa limite de %1$ld minutes.</string>
+      <key>other</key>
+      <string>La mise à jour d’Infinitary sur %2$@ s’est arrêtée à sa limite de %1$ld minutes.</string>
+    </dict>
+  </dict>
   <key>secretsAllowShort</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

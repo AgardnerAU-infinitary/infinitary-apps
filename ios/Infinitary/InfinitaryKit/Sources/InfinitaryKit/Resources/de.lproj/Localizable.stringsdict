@@ -3555,6 +3555,54 @@
       <string>In diesem Projekt liegt keine Karte beiseite; %1$ld liegen in anderen Projekten beiseite</string>
     </dict>
   </dict>
+  <key>remoteLoginNeedsToolsNext</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Installiere es dort mit seiner Software-App oder seinem Paketmanager und frag dann erneut.</string>
+      <key>other</key>
+      <string>Installiere sie dort mit seiner Software-App oder seinem Paketmanager und frag dann erneut.</string>
+    </dict>
+  </dict>
+  <key>remoteLoginStoppedAddLimit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Die Vorbereitung von Infinitary für %2$@ wurde an ihrem Zeitlimit von %1$ld Minute beendet.</string>
+      <key>other</key>
+      <string>Die Vorbereitung von Infinitary für %2$@ wurde an ihrem Zeitlimit von %1$ld Minuten beendet.</string>
+    </dict>
+  </dict>
+  <key>remoteLoginStoppedUpdateLimit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Das Update von Infinitary auf %2$@ wurde an seinem Zeitlimit von %1$ld Minute beendet.</string>
+      <key>other</key>
+      <string>Das Update von Infinitary auf %2$@ wurde an seinem Zeitlimit von %1$ld Minuten beendet.</string>
+    </dict>
+  </dict>
   <key>secretsAllowShort</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

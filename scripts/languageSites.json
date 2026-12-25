@@ -154,8 +154,7 @@
       "src/shared/appFollow.ts: devicesAppGetting percent: String(report.percent ?? 0)",
       "src/shared/composer.ts: pastedFileMeta kilobytes: String(Math.ceil(bytes / 1024))",
       "src/shared/handoverActions.ts: settingsSecretsRowOfferSays seconds: String(SECRET_COPY_SECONDS)",
-      "src/shared/homeAt.ts: devicesHomeUnreachable port: String(CONNECTION_PORT)",
-      "src/shared/remoteLogin.ts: devicesReachSignInPort port: String(reach.port)"
+      "src/shared/homeAt.ts: devicesHomeUnreachable port: String(CONNECTION_PORT)"
     ]
   },
   "screens": {

@@ -76560,41 +76560,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return `Join by its address`;
   }
   function devicesJoinAddressSub(input2) {
-    const computer = input2.computer;
     const mustBeOn = input2.mustBeOn;
     switch (currentLanguage()) {
       case "ar":
-        return `الحساب و${computer}، كما تسجّل الدخول إليه عبر SSH. ${mustBeOn}`;
+        return `الحساب والحاسوب، كما تسجّل الدخول إليه عبر SSH. ${mustBeOn}`;
       case "cs":
-        return `Účet a ${computer} tak, jak se k němu přihlašujete přes SSH. ${mustBeOn}`;
+        return `Účet a počítač tak, jak se k němu přihlašujete přes SSH. ${mustBeOn}`;
       case "de":
-        return `Das Konto und der ${computer}, so wie du dich per SSH dort anmeldest. ${mustBeOn}`;
+        return `Das Konto und der Computer, so wie du dich per SSH dort anmeldest. ${mustBeOn}`;
       case "es":
-        return `La cuenta y la ${computer}, tal como inicias sesión en ella con SSH. ${mustBeOn}`;
+        return `La cuenta y la computadora, tal como inicias sesión en ella con SSH. ${mustBeOn}`;
       case "fr":
-        return `Le compte et l’${computer}, tels que vous vous y connectez en SSH. ${mustBeOn}`;
+        return `Le compte et l’ordinateur, tels que vous vous y connectez en SSH. ${mustBeOn}`;
       case "ja":
-        return `SSH でサインインするときと同じ形式のアカウントと ${computer}。${mustBeOn}`;
+        return `SSH でサインインするときと同じ形式のアカウントとコンピューター。${mustBeOn}`;
       case "ko":
-        return `SSH로 로그인할 때 쓰는 계정과 ${computer}예요. ${mustBeOn}`;
+        return `SSH로 로그인할 때 쓰는 계정과 컴퓨터예요. ${mustBeOn}`;
       case "pl":
-        return `Konto i ${computer}, tak jak przy logowaniu przez SSH. ${mustBeOn}`;
+        return `Konto i komputer, tak jak przy logowaniu przez SSH. ${mustBeOn}`;
       case "pt-BR":
-        return `A conta e o ${computer}, do jeito que você faz login nele com SSH. ${mustBeOn}`;
+        return `A conta e o computador, do jeito que você faz login nele com SSH. ${mustBeOn}`;
       case "ru":
-        return `Аккаунт и ${computer} — как при входе по SSH. ${mustBeOn}`;
+        return `Аккаунт и компьютер — как при входе по SSH. ${mustBeOn}`;
       case "vi":
-        return `Tài khoản và ${computer}, đúng như cách bạn đăng nhập vào đó bằng SSH. ${mustBeOn}`;
+        return `Tài khoản và máy tính, đúng như cách bạn đăng nhập vào đó bằng SSH. ${mustBeOn}`;
       case "zh-Hans":
-        return `账户和 ${computer}，按你用 SSH 登录它时的写法填写。${mustBeOn}`;
+        return `账户和电脑，按你用 SSH 登录它时的写法填写。${mustBeOn}`;
       case "zh-Hant":
-        return `帳號和 ${computer}，照你用 SSH 登入它時的寫法輸入。${mustBeOn}`;
+        return `帳號和電腦，照你用 SSH 登入它時的寫法輸入。${mustBeOn}`;
       case "en-XA":
-        return `[Ţĥé áççöûñţ áñð ${computer}, áš ýöû šîĝñ îñ ţö îţ ŵîţĥ ŠŠĤ. ${mustBeOn} ~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥé áççöûñţ áñð çöɱþûţéŕ, áš ýöû šîĝñ îñ ţö îţ ŵîţĥ ŠŠĤ. ${mustBeOn} ~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮The account and ‬${computer}‮, as you sign in to it with SSH. ‬${mustBeOn}`;
+        return `‮The account and computer, as you sign in to it with SSH. ‬${mustBeOn}`;
     }
-    return `The account and ${computer}, as you sign in to it with SSH. ${mustBeOn}`;
+    return `The account and computer, as you sign in to it with SSH. ${mustBeOn}`;
   }
   function devicesJoinCancel() {
     switch (currentLanguage()) {
@@ -76630,6 +76629,78 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Cancel‬`;
     }
     return `Cancel`;
+  }
+  function devicesJoinConfirmStays(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبقى نائب القبطان على الحاسوب على ${address}. هل تريد التحكم فيه من هنا؟`;
+      case "cs":
+        return `Váš první důstojník zůstane na počítači na adrese ${address}. Ovládat ho odsud?`;
+      case "de":
+        return `Dein erster Offizier bleibt auf dem Computer unter ${address}. Von hier aus steuern?`;
+      case "es":
+        return `Tu primer oficial se queda en la computadora en ${address}. ¿Controlarlo desde aquí?`;
+      case "fr":
+        return `Votre second reste sur l’ordinateur à l’adresse ${address}. Le contrôler d’ici ?`;
+      case "ja":
+        return `一等航海士は ${address} のコンピューターに残ります。ここから操作しますか？`;
+      case "ko":
+        return `일등항해사는 ${address}의 컴퓨터에 그대로 있어요. 여기서 제어할까요?`;
+      case "pl":
+        return `Twój pierwszy oficer zostaje na komputerze pod adresem ${address}. Sterować nim stąd?`;
+      case "pt-BR":
+        return `Seu imediato fica no computador em ${address}. Controlá-lo daqui?`;
+      case "ru":
+        return `Ваш старпом остаётся на компьютере по адресу ${address}. Управлять им отсюда?`;
+      case "vi":
+        return `Thuyền phó của bạn vẫn ở trên máy tính tại ${address}. Điều khiển thuyền phó từ đây?`;
+      case "zh-Hans":
+        return `你的大副留在位于 ${address} 的电脑上。要从这里控制它吗？`;
+      case "zh-Hant":
+        return `你的大副留在位於 ${address} 的電腦上。要從這裡控制它嗎？`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šţáýš öñ ţĥé çöɱþûţéŕ áţ ${address}. Çöñţŕöļ îţ ƒŕöɱ ĥéŕé? ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate stays on the computer at ‬${address}‮. Control it from here?‬`;
+    }
+    return `Your first mate stays on the computer at ${address}. Control it from here?`;
+  }
+  function devicesJoinConfirmStaysPrivate(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبقى نائب القبطان على الحاسوب على ${address}، أو على شبكتك الخاصة. هل تريد التحكم فيه من هنا؟`;
+      case "cs":
+        return `Váš první důstojník zůstane na počítači na adrese ${address} nebo ve vaší privátní síti. Ovládat ho odsud?`;
+      case "de":
+        return `Dein erster Offizier bleibt auf dem Computer unter ${address} oder in deinem privaten Netzwerk. Von hier aus steuern?`;
+      case "es":
+        return `Tu primer oficial se queda en la computadora en ${address}, o en tu red privada. ¿Controlarlo desde aquí?`;
+      case "fr":
+        return `Votre second reste sur l’ordinateur à l’adresse ${address}, ou sur votre réseau privé. Le contrôler d’ici ?`;
+      case "ja":
+        return `一等航海士は ${address} のコンピューター、またはプライベートネットワーク上に残ります。ここから操作しますか？`;
+      case "ko":
+        return `일등항해사는 ${address}의 컴퓨터나 사설 네트워크에 그대로 있어요. 여기서 제어할까요?`;
+      case "pl":
+        return `Twój pierwszy oficer zostaje na komputerze pod adresem ${address} lub w twojej sieci prywatnej. Sterować nim stąd?`;
+      case "pt-BR":
+        return `Seu imediato fica no computador em ${address}, ou na sua rede privada. Controlá-lo daqui?`;
+      case "ru":
+        return `Ваш старпом остаётся на компьютере по адресу ${address} или в вашей частной сети. Управлять им отсюда?`;
+      case "vi":
+        return `Thuyền phó của bạn vẫn ở trên máy tính tại ${address}, hoặc trên mạng riêng của bạn. Điều khiển thuyền phó từ đây?`;
+      case "zh-Hans":
+        return `你的大副留在位于 ${address} 或你私有网络上的电脑上。要从这里控制它吗？`;
+      case "zh-Hant":
+        return `你的大副留在位於 ${address} 或你私人網路上的電腦上。要從這裡控制它嗎？`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šţáýš öñ ţĥé çöɱþûţéŕ áţ ${address}, öŕ öñ ýöûŕ þŕîṽáţé ñéţŵöŕķ. Çöñţŕöļ îţ ƒŕöɱ ĥéŕé? ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate stays on the computer at ‬${address}‮, or on your private network. Control it from here?‬`;
+    }
+    return `Your first mate stays on the computer at ${address}, or on your private network. Control it from here?`;
   }
   function devicesJoinContinue() {
     switch (currentLanguage()) {
@@ -76701,113 +76772,110 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Control it from here`;
   }
-  function devicesJoinDidNotJoin(input2) {
-    const here = input2.here;
+  function devicesJoinDidNotJoin() {
     switch (currentLanguage()) {
       case "ar":
-        return `لم ينضم ${here}`;
+        return `لم ينضم هذا الحاسوب`;
       case "cs":
-        return `${here} se nepřipojil`;
+        return `Tento počítač se nepřipojil`;
       case "de":
-        return `${here} ist nicht beigetreten`;
+        return `Dieser Computer ist nicht beigetreten`;
       case "es":
-        return `${here} no se unió`;
+        return `Esta computadora no se unió`;
       case "fr":
-        return `${here} n’a pas rejoint`;
+        return `Cet ordinateur n’a pas rejoint`;
       case "ja":
-        return `${here} は参加できませんでした`;
+        return `このコンピューターは参加できませんでした`;
       case "ko":
-        return `${here}이(가) 참여하지 못했어요`;
+        return `이 컴퓨터가 참여하지 못했어요`;
       case "pl":
-        return `${here} – nie połączono`;
+        return `Ten komputer – nie połączono`;
       case "pt-BR":
-        return `${here} não entrou`;
+        return `Este computador não entrou`;
       case "ru":
-        return `${here} не подключился`;
+        return `Этот компьютер не подключился`;
       case "vi":
-        return `${here} chưa tham gia`;
+        return `Máy tính này chưa tham gia`;
       case "zh-Hans":
-        return `${here} 未能加入`;
+        return `这台电脑未能加入`;
       case "zh-Hant":
-        return `${here} 沒有加入`;
+        return `這台電腦沒有加入`;
       case "en-XA":
-        return `[${here} ðîð ñöţ ĵöîñ ~~~~~]`;
+        return `[Ţĥîš çöɱþûţéŕ ðîð ñöţ ĵöîñ ~~~~~~~~~]`;
       case "ar-XB":
-        return `${here}‮ did not join‬`;
+        return `‮This computer did not join‬`;
     }
-    return `${here} did not join`;
+    return `This computer did not join`;
   }
-  function devicesJoinElsewhere(input2) {
-    const computer = input2.computer;
+  function devicesJoinElsewhere() {
     switch (currentLanguage()) {
       case "ar":
-        return `نائب القبطان على ${computer} آخر`;
+        return `نائب القبطان على حاسوب آخر`;
       case "cs":
-        return `Domovem vašeho prvního důstojníka je jiný ${computer}`;
+        return `Domovem vašeho prvního důstojníka je jiný počítač`;
       case "de":
-        return `Dein erster Offizier ist auf einem anderen ${computer}`;
+        return `Dein erster Offizier ist auf einem anderen Computer`;
       case "es":
-        return `Tu primer oficial está en otra ${computer}`;
+        return `Tu primer oficial está en otra computadora`;
       case "fr":
-        return `Votre second est sur un autre ${computer}`;
+        return `Votre second est sur un autre ordinateur`;
       case "ja":
-        return `一等航海士は別の ${computer} にいます`;
+        return `一等航海士は別のコンピューターにいます`;
       case "ko":
-        return `일등항해사가 다른 ${computer}에 있어요`;
+        return `일등항해사가 다른 컴퓨터에 있어요`;
       case "pl":
-        return `Twój pierwszy oficer jest gdzie indziej – ma go inny ${computer}`;
+        return `Twój pierwszy oficer jest gdzie indziej – ma go inny komputer`;
       case "pt-BR":
-        return `Seu imediato está em outro ${computer}`;
+        return `Seu imediato está em outro computador`;
       case "ru":
-        return `Ваш старпом не здесь: у него другой ${computer}`;
+        return `Ваш старпом не здесь: у него другой компьютер`;
       case "vi":
-        return `Thuyền phó của bạn đang ở trên ${computer} khác`;
+        return `Thuyền phó của bạn đang ở trên máy tính khác`;
       case "zh-Hans":
-        return `你的大副在另一台 ${computer} 上`;
+        return `你的大副在另一台电脑上`;
       case "zh-Hant":
-        return `你的大副在另一台 ${computer} 上`;
+        return `你的大副在另一台電腦上`;
       case "en-XA":
-        return `[Ýöûŕ ƒîŕšţ ɱáţé îš öñ áñöţĥéŕ ${computer} ~~~~~~~~~~]`;
+        return `[Ýöûŕ ƒîŕšţ ɱáţé îš öñ áñöţĥéŕ çöɱþûţéŕ ~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Your first mate is on another ‬${computer}`;
+        return `‮Your first mate is on another computer‬`;
     }
-    return `Your first mate is on another ${computer}`;
+    return `Your first mate is on another computer`;
   }
-  function devicesJoinKeepHere(input2) {
-    const here = input2.here;
+  function devicesJoinKeepHere() {
     switch (currentLanguage()) {
       case "ar":
-        return `لإبقاء نائب القبطان على ${here} بدلًا من ذلك، ألغِ وأعدّه هنا.`;
+        return `لإبقاء نائب القبطان على هذا الحاسوب بدلًا من ذلك، ألغِ وأعدّه هنا.`;
       case "cs":
-        return `Chcete-li, aby vašeho prvního důstojníka měl místo toho ${here}, zrušte to a nastavte ho tady.`;
+        return `Chcete-li, aby vašeho prvního důstojníka měl místo toho tento počítač, zrušte to a nastavte ho tady.`;
       case "de":
-        return `Wenn dein erster Offizier stattdessen auf ${here} bleiben soll, brich ab und richte ihn hier ein.`;
+        return `Wenn dein erster Offizier stattdessen auf diesem Computer bleiben soll, brich ab und richte ihn hier ein.`;
       case "es":
-        return `Para mantener a tu primer oficial en ${here}, cancela y configúralo aquí.`;
+        return `Para mantener a tu primer oficial en esta computadora, cancela y configúralo aquí.`;
       case "fr":
-        return `Pour garder plutôt votre second sur ${here}, annulez et configurez-le ici.`;
+        return `Pour garder plutôt votre second sur cet ordinateur, annulez et configurez-le ici.`;
       case "ja":
-        return `一等航海士を ${here} に置きたい場合は、キャンセルしてここで設定してください。`;
+        return `一等航海士をこのコンピューターに置きたい場合は、キャンセルしてここで設定してください。`;
       case "ko":
-        return `일등항해사를 ${here}에 두려면 취소하고 여기서 설정하세요.`;
+        return `일등항해사를 이 컴퓨터에 두려면 취소하고 여기서 설정하세요.`;
       case "pl":
-        return `Aby zamiast tego twój pierwszy oficer został tutaj (${here}), anuluj i skonfiguruj go tutaj.`;
+        return `Aby zamiast tego twój pierwszy oficer został na tym komputerze, anuluj i skonfiguruj go tutaj.`;
       case "pt-BR":
-        return `Para manter seu imediato em ${here}, cancele e configure-o aqui.`;
+        return `Para manter seu imediato neste computador, cancele e configure-o aqui.`;
       case "ru":
-        return `Чтобы ${here} оставил старпома у себя, отмените и настройте старпома здесь.`;
+        return `Чтобы этот компьютер оставил старпома у себя, отмените и настройте старпома здесь.`;
       case "vi":
-        return `Để giữ thuyền phó của bạn trên ${here}, hãy hủy và thiết lập tại đây.`;
+        return `Để giữ thuyền phó của bạn trên máy tính này, hãy hủy và thiết lập tại đây.`;
       case "zh-Hans":
-        return `如果想让大副留在 ${here} 上，请取消并在这里设置。`;
+        return `如果想让大副留在这台电脑上，请取消并在这里设置。`;
       case "zh-Hant":
-        return `如果想讓大副留在 ${here} 上，請取消並在這裡設定。`;
+        return `如果想讓大副留在這台電腦上，請取消並在這裡設定。`;
       case "en-XA":
-        return `[Ţö ķééþ ýöûŕ ƒîŕšţ ɱáţé öñ ${here} îñšţéáð, çáñçéļ áñð šéţ îţ ûþ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţö ķééþ ýöûŕ ƒîŕšţ ɱáţé öñ ţĥîš çöɱþûţéŕ îñšţéáð, çáñçéļ áñð šéţ îţ ûþ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮To keep your first mate on ‬${here}‮ instead, cancel and set it up here.‬`;
+        return `‮To keep your first mate on this computer instead, cancel and set it up here.‬`;
     }
-    return `To keep your first mate on ${here} instead, cancel and set it up here.`;
+    return `To keep your first mate on this computer instead, cancel and set it up here.`;
   }
   function devicesJoinKeepsOthers() {
     switch (currentLanguage()) {
@@ -76844,77 +76912,111 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your other first mates stay. Switch between them at the top of the window.`;
   }
-  function devicesJoinKeyYes(input2) {
-    const computer = input2.computer;
+  function devicesJoinKeyYes() {
     switch (currentLanguage()) {
       case "ar":
-        return `هذا هو ${computer}`;
+        return `هذا هو الحاسوب`;
       case "cs":
-        return `Je to ten ${computer}`;
+        return `Je to ten počítač`;
       case "de":
-        return `Das ist der ${computer}`;
+        return `Das ist der Computer`;
       case "es":
-        return `Es esta ${computer}`;
+        return `Es la computadora`;
       case "fr":
-        return `C’est bien cet ${computer}`;
+        return `C’est le bon ordinateur`;
       case "ja":
-        return `この ${computer} で間違いありません`;
+        return `そのコンピューターで間違いありません`;
       case "ko":
-        return `이 ${computer}이(가) 맞아요`;
+        return `그 컴퓨터가 맞아요`;
       case "pl":
-        return `To właśnie ten ${computer}`;
+        return `To ten właściwy komputer`;
       case "pt-BR":
-        return `É este ${computer}`;
+        return `É o computador`;
       case "ru":
-        return `Это тот самый ${computer}`;
+        return `Это тот самый компьютер`;
       case "vi":
-        return `Đây đúng là ${computer}`;
+        return `Đây đúng là máy tính đó`;
       case "zh-Hans":
-        return `就是这台 ${computer}`;
+        return `就是那台电脑`;
       case "zh-Hant":
-        return `就是這台 ${computer}`;
+        return `就是那台電腦`;
       case "en-XA":
-        return `[Ţĥîš îš ţĥé ${computer} ~~~~]`;
+        return `[Ţĥîš îš ţĥé çöɱþûţéŕ ~~~~~~~]`;
       case "ar-XB":
-        return `‮This is the ‬${computer}`;
+        return `‮This is the computer‬`;
     }
-    return `This is the ${computer}`;
+    return `This is the computer`;
   }
-  function devicesJoinLinkLabel(input2) {
-    const computer = input2.computer;
+  function devicesJoinLeftHere(input2) {
+    const name = input2.name;
     switch (currentLanguage()) {
       case "ar":
-        return `الرابط من ${computer} الآخر لديك`;
+        return `غادر هذا الحاسوب ${name}.`;
       case "cs":
-        return `Odkaz, který ukazuje váš druhý ${computer}`;
+        return `Tento počítač opustil počítač ${name}.`;
       case "de":
-        return `Der Link von deinem anderen ${computer}`;
+        return `Dieser Computer hat ${name} verlassen.`;
       case "es":
-        return `El enlace de tu otra ${computer}`;
+        return `Esta computadora salió de ${name}.`;
       case "fr":
-        return `Le lien de votre autre ${computer}`;
+        return `Cet ordinateur a quitté ${name}.`;
       case "ja":
-        return `もう1台の ${computer} からのリンク`;
+        return `このコンピューターは ${name} から離脱しました。`;
       case "ko":
-        return `다른 ${computer}에서 받은 링크`;
+        return `이 컴퓨터가 ${name}에서 나갔어요.`;
       case "pl":
-        return `Link, który podał twój drugi ${computer}`;
+        return `Ten komputer odłączył się od komputera ${name}.`;
       case "pt-BR":
-        return `O link do seu outro ${computer}`;
+        return `Este computador saiu de ${name}.`;
       case "ru":
-        return `Ссылка, которую выдал ваш другой ${computer}`;
+        return `Этот компьютер покинул компьютер ${name}.`;
       case "vi":
-        return `Liên kết từ ${computer} kia của bạn`;
+        return `Máy tính này đã rời khỏi ${name}.`;
       case "zh-Hans":
-        return `来自你另一台 ${computer} 的链接`;
+        return `这台电脑已离开 ${name}。`;
       case "zh-Hant":
-        return `來自你另一台 ${computer} 的連結`;
+        return `這台電腦已退出 ${name}。`;
       case "en-XA":
-        return `[Ţĥé ļîñķ ƒŕöɱ ýöûŕ öţĥéŕ ${computer} ~~~~~~~~~]`;
+        return `[Ţĥîš çöɱþûţéŕ ļéƒţ ${name}. ~~~~~~~]`;
       case "ar-XB":
-        return `‮The link from your other ‬${computer}`;
+        return `‮This computer left ‬${name}‮.‬`;
     }
-    return `The link from your other ${computer}`;
+    return `This computer left ${name}.`;
+  }
+  function devicesJoinLinkLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الرابط من حاسوبك الآخر`;
+      case "cs":
+        return `Odkaz, který ukazuje váš druhý počítač`;
+      case "de":
+        return `Der Link von deinem anderen Computer`;
+      case "es":
+        return `El enlace de tu otra computadora`;
+      case "fr":
+        return `Le lien de votre autre ordinateur`;
+      case "ja":
+        return `もう1台のコンピューターからのリンク`;
+      case "ko":
+        return `다른 컴퓨터에서 받은 링크`;
+      case "pl":
+        return `Link, który podał twój drugi komputer`;
+      case "pt-BR":
+        return `O link do seu outro computador`;
+      case "ru":
+        return `Ссылка, которую выдал ваш другой компьютер`;
+      case "vi":
+        return `Liên kết từ máy tính kia của bạn`;
+      case "zh-Hans":
+        return `来自你另一台电脑的链接`;
+      case "zh-Hant":
+        return `來自你另一台電腦的連結`;
+      case "en-XA":
+        return `[Ţĥé ļîñķ ƒŕöɱ ýöûŕ öţĥéŕ çöɱþûţéŕ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The link from your other computer‬`;
+    }
+    return `The link from your other computer`;
   }
   function devicesJoinMoment() {
     switch (currentLanguage()) {
@@ -77056,41 +77158,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Paste its link`;
   }
-  function devicesJoinPasteHead(input2) {
-    const computer = input2.computer;
+  function devicesJoinPasteHead() {
     switch (currentLanguage()) {
       case "ar":
-        return `الصق الرابط من Infinitary على ${computer} الآخر لديك`;
+        return `الصق الرابط من Infinitary على حاسوبك الآخر`;
       case "cs":
-        return `Vložte odkaz z aplikace Infinitary, kterou má váš druhý ${computer}`;
+        return `Vložte odkaz z aplikace Infinitary, kterou má váš druhý počítač`;
       case "de":
-        return `Füge den Link aus Infinitary auf deinem anderen ${computer} ein`;
+        return `Füge den Link aus Infinitary auf deinem anderen Computer ein`;
       case "es":
-        return `Pega el enlace de Infinitary de tu otra ${computer}`;
+        return `Pega el enlace de Infinitary de tu otra computadora`;
       case "fr":
-        return `Collez le lien d’Infinitary de votre autre ${computer}`;
+        return `Collez le lien d’Infinitary de votre autre ordinateur`;
       case "ja":
-        return `もう1台の ${computer} の Infinitary で作ったリンクを貼り付けてください`;
+        return `もう1台のコンピューターの Infinitary で作ったリンクを貼り付けてください`;
       case "ko":
-        return `다른 ${computer}의 Infinitary에서 받은 링크를 붙여넣으세요`;
+        return `다른 컴퓨터의 Infinitary에서 받은 링크를 붙여넣으세요`;
       case "pl":
-        return `Wklej link z Infinitary, który podał twój drugi ${computer}`;
+        return `Wklej link z Infinitary, który podał twój drugi komputer`;
       case "pt-BR":
-        return `Cole o link do Infinitary do seu outro ${computer}`;
+        return `Cole o link do Infinitary do seu outro computador`;
       case "ru":
-        return `Вставьте ссылку из Infinitary, которую выдал ваш другой ${computer}`;
+        return `Вставьте ссылку из Infinitary, которую выдал ваш другой компьютер`;
       case "vi":
-        return `Dán liên kết từ Infinitary trên ${computer} kia của bạn`;
+        return `Dán liên kết từ Infinitary trên máy tính kia của bạn`;
       case "zh-Hans":
-        return `粘贴你另一台 ${computer} 上 Infinitary 给出的链接`;
+        return `粘贴你另一台电脑上 Infinitary 给出的链接`;
       case "zh-Hant":
-        return `貼上你另一台 ${computer} 上 Infinitary 給的連結`;
+        return `貼上你另一台電腦上 Infinitary 給的連結`;
       case "en-XA":
-        return `[Þášţé ţĥé ļîñķ ƒŕöɱ Îñƒîñîţáŕý öñ ýöûŕ öţĥéŕ ${computer} ~~~~~~~~~~~~~~~]`;
+        return `[Þášţé ţĥé ļîñķ ƒŕöɱ Îñƒîñîţáŕý öñ ýöûŕ öţĥéŕ çöɱþûţéŕ ~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Paste the link from Infinitary on your other ‬${computer}`;
+        return `‮Paste the link from Infinitary on your other computer‬`;
     }
-    return `Paste the link from Infinitary on your other ${computer}`;
+    return `Paste the link from Infinitary on your other computer`;
   }
   function devicesJoinPasteSub() {
     switch (currentLanguage()) {
@@ -77127,114 +77228,534 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `You make it there, in Settings → Devices, or by asking your first mate.`;
   }
-  function devicesJoinPickHint(input2) {
-    const computer = input2.computer;
+  function devicesJoinPickHint() {
     switch (currentLanguage()) {
       case "ar":
-        return `اكتب حسابك، ثم اختر ${computer} لملء عنوانه.`;
+        return `اكتب حسابك، ثم اختر حاسوبك لملء عنوانه.`;
       case "cs":
-        return `Zadejte svůj účet a pak vyberte svůj ${computer} – jeho adresa se doplní.`;
+        return `Zadejte svůj účet a pak vyberte svůj počítač – jeho adresa se doplní.`;
       case "de":
-        return `Gib dein Konto ein und wähl dann deinen ${computer}, um seine Adresse einzutragen.`;
+        return `Gib dein Konto ein und wähl dann deinen Computer, um seine Adresse einzutragen.`;
       case "es":
-        return `Escribe tu cuenta y luego elige tu ${computer} para completar su dirección.`;
+        return `Escribe tu cuenta y luego elige tu computadora para completar su dirección.`;
       case "fr":
-        return `Saisissez votre compte, puis choisissez votre ${computer} pour remplir son adresse.`;
+        return `Saisissez votre compte, puis choisissez votre ordinateur pour remplir son adresse.`;
       case "ja":
-        return `アカウントを入力してから ${computer} を選ぶと、アドレスが入力されます。`;
+        return `アカウントを入力してからコンピューターを選ぶと、アドレスが入力されます。`;
       case "ko":
-        return `계정을 입력한 다음 ${computer}을(를) 골라 주소를 채우세요.`;
+        return `계정을 입력한 다음 컴퓨터를 골라 주소를 채우세요.`;
       case "pl":
-        return `Wpisz swoje konto, a potem wybierz, który ${computer} jest twój, aby wstawić jego adres.`;
+        return `Wpisz swoje konto, a potem wybierz, który komputer jest twój, aby wstawić jego adres.`;
       case "pt-BR":
-        return `Digite sua conta e depois escolha seu ${computer} para preencher o endereço dele.`;
+        return `Digite sua conta e depois escolha seu computador para preencher o endereço dele.`;
       case "ru":
-        return `Введите аккаунт, затем выберите свой ${computer}, чтобы подставить его адрес.`;
+        return `Введите аккаунт, затем выберите свой компьютер, чтобы подставить его адрес.`;
       case "vi":
-        return `Nhập tài khoản của bạn, sau đó chọn ${computer} để tự điền địa chỉ.`;
+        return `Nhập tài khoản của bạn, sau đó chọn máy tính của bạn để tự điền địa chỉ.`;
       case "zh-Hans":
-        return `输入你的账户，然后选择你的 ${computer} 来填入它的地址。`;
+        return `输入你的账户，然后选择你的电脑来填入它的地址。`;
       case "zh-Hant":
-        return `輸入你的帳號，再選擇你的 ${computer} 來填入它的位址。`;
+        return `輸入你的帳號，再選擇你的電腦來填入它的位址。`;
       case "en-XA":
-        return `[Ţýþé ýöûŕ áççöûñţ, ţĥéñ þîçķ ýöûŕ ${computer} ţö ƒîļļ îţš áððŕéšš. ~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţýþé ýöûŕ áççöûñţ, ţĥéñ þîçķ ýöûŕ çöɱþûţéŕ ţö ƒîļļ îţš áððŕéšš. ~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Type your account, then pick your ‬${computer}‮ to fill its address.‬`;
+        return `‮Type your account, then pick your computer to fill its address.‬`;
     }
-    return `Type your account, then pick your ${computer} to fill its address.`;
+    return `Type your account, then pick your computer to fill its address.`;
   }
   function devicesJoinReaching(input2) {
     const address = input2.address;
-    const computer = input2.computer;
     switch (currentLanguage()) {
       case "ar":
-        return `جارٍ الوصول إلى ${computer} على ${address}…`;
+        return `جارٍ الوصول إلى الحاسوب على ${address}…`;
       case "cs":
-        return `Kontaktuje se ${computer} na adrese ${address}…`;
+        return `Kontaktuje se počítač na adrese ${address}…`;
       case "de":
-        return `${computer} unter ${address} wird erreicht …`;
+        return `Der Computer unter ${address} wird erreicht …`;
       case "es":
-        return `Conectando con la ${computer} en ${address}…`;
+        return `Conectando con la computadora en ${address}…`;
       case "fr":
-        return `Connexion à l’${computer} à l’adresse ${address}…`;
+        return `Connexion à l’ordinateur à l’adresse ${address}…`;
       case "ja":
-        return `${address} の ${computer} に接続中…`;
+        return `${address} のコンピューターに接続中…`;
       case "ko":
-        return `${address}의 ${computer}에 연결하는 중…`;
+        return `${address}의 컴퓨터에 연결하는 중…`;
       case "pl":
-        return `Łączenie: ${computer} pod adresem ${address}…`;
+        return `Łączenie z komputerem pod adresem ${address}…`;
       case "pt-BR":
-        return `Acessando o ${computer} em ${address}…`;
+        return `Acessando o computador em ${address}…`;
       case "ru":
-        return `Подключение: ${computer} по адресу ${address}…`;
+        return `Подключение к компьютеру по адресу ${address}…`;
       case "vi":
-        return `Đang liên lạc với ${computer} tại ${address}…`;
+        return `Đang liên lạc với máy tính tại ${address}…`;
       case "zh-Hans":
-        return `正在连接位于 ${address} 的 ${computer}…`;
+        return `正在连接位于 ${address} 的电脑…`;
       case "zh-Hant":
-        return `正在連絡位於 ${address} 的 ${computer}…`;
+        return `正在連絡位於 ${address} 的電腦…`;
       case "en-XA":
-        return `[Ŕéáçĥîñĝ ţĥé ${computer} áţ ${address}… ~~~~~~]`;
+        return `[Ŕéáçĥîñĝ ţĥé çöɱþûţéŕ áţ ${address}… ~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Reaching the ‬${computer}‮ at ‬${address}‮…‬`;
+        return `‮Reaching the computer at ‬${address}‮…‬`;
     }
-    return `Reaching the ${computer} at ${address}…`;
+    return `Reaching the computer at ${address}…`;
   }
-  function devicesJoinRefusedWorkOnly(input2) {
-    const here = input2.here;
+  function devicesJoinRefusedExpired() {
     switch (currentLanguage()) {
       case "ar":
-        return `هذا الرابط يأخذ العمل فقط، و${here} يتحكم في نائب القبطان فقط. أنشئ رابطًا هناك مع تشغيل «يمكنه التحكم في نائب القبطان».`;
+        return `انتهت صلاحية هذا الرابط. يدوم الرابط عشر دقائق؛ أنشئ رابطًا جديدًا على حاسوبك الآخر.`;
       case "cs":
-        return `Ten odkaz slouží jen k přijímání práce a ${here} jen ovládá vašeho prvního důstojníka. Vytvořte tam odkaz se zapnutým přepínačem „Může ovládat vašeho prvního důstojníka“.`;
+        return `Platnost odkazu vypršela. Odkaz platí deset minut; vytvořte nový na svém druhém počítači.`;
       case "de":
-        return `Dieser Link übernimmt nur Arbeit, und ${here} steuert deinen ersten Offizier nur. Erstelle dort einen Link mit eingeschaltetem „Kann deinen ersten Offizier steuern“.`;
+        return `Dieser Link ist abgelaufen. Ein Link gilt zehn Minuten; erstelle einen neuen auf deinem anderen Computer.`;
       case "es":
-        return `Ese enlace solo acepta trabajo, y ${here} solo controla a tu primer oficial. Crea allí un enlace con «Puede controlar a tu primer oficial» activado.`;
+        return `Ese enlace caducó. Un enlace dura diez minutos; crea uno nuevo en tu otra computadora.`;
       case "fr":
-        return `Ce lien ne fait que prendre du travail, et ${here} ne fait que contrôler votre second. Créez-y un lien avec « Peut contrôler votre second » activé.`;
+        return `Ce lien a expiré. Un lien dure dix minutes ; créez-en un nouveau sur votre autre ordinateur.`;
       case "ja":
-        return `このリンクは作業を引き受けるだけで、${here} は一等航海士を操作するだけです。向こうで「一等航海士を操作できる」をオンにしてリンクを作成してください。`;
+        return `このリンクは期限切れです。リンクの有効期間は10分です。もう1台のコンピューターで新しいリンクを作成してください。`;
       case "ko":
-        return `이 링크는 작업만 맡고, ${here}은(는) 일등항해사를 조작하기만 해요. 그쪽에서 '일등항해사를 조작할 수 있음'을 켜고 링크를 만드세요.`;
+        return `이 링크는 만료됐어요. 링크는 10분 동안 유효해요. 다른 컴퓨터에서 새 링크를 만드세요.`;
       case "pl":
-        return `Ten link pozwala tylko przyjmować pracę, a ${here} tylko steruje twoim pierwszym oficerem. Utwórz tam link z włączonym przełącznikiem „Może sterować twoim pierwszym oficerem”.`;
+        return `Ten link wygasł. Link działa dziesięć minut; utwórz nowy na swoim drugim komputerze.`;
       case "pt-BR":
-        return `Esse link só aceita trabalho, e ${here} só controla seu imediato. Crie lá um link com “Pode controlar seu imediato” ativado.`;
+        return `Esse link expirou. Um link dura dez minutos; crie um novo no seu outro computador.`;
       case "ru":
-        return `Эта ссылка только для работы, а ${here} только управляет старпомом. Создайте там ссылку с включённым «Может управлять вашим старпомом».`;
+        return `Срок действия ссылки истёк. Ссылка действует десять минут; создайте новую на своём другом компьютере.`;
       case "vi":
-        return `Liên kết này chỉ nhận công việc, còn ${here} chỉ điều khiển thuyền phó của bạn. Hãy tạo ở đó một liên kết với “Có thể điều khiển thuyền phó của bạn” được bật.`;
+        return `Liên kết này đã hết hạn. Mỗi liên kết có hiệu lực trong mười phút; hãy tạo liên kết mới trên máy tính kia của bạn.`;
       case "zh-Hans":
-        return `此链接只接工作，而 ${here} 只控制你的大副。请在那边创建一个打开“可以控制你的大副”的链接。`;
+        return `此链接已过期。链接的有效期为十分钟；请在你的另一台电脑上创建一个新链接。`;
       case "zh-Hant":
-        return `這個連結只接工作，而 ${here} 只控制你的大副。請在那邊建立一個開啟「可以控制你的大副」的連結。`;
+        return `這個連結已過期。連結的有效期限是十分鐘；請在你的另一台電腦上建立一個新連結。`;
       case "en-XA":
-        return `[Ţĥáţ ļîñķ öñļý ţáķéš ŵöŕķ, áñð ${here} öñļý çöñţŕöļš ýöûŕ ƒîŕšţ ɱáţé. Ṁáķé á ļîñķ ţĥéŕé ŵîţĥ Çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé öñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥáţ ļîñķ éẋþîŕéð. Å ļîñķ ļášţš ţéñ ɱîñûţéš; ɱáķé á ñéŵ öñé öñ ýöûŕ öţĥéŕ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮That link only takes work, and ‬${here}‮ only controls your first mate. Make a link there with Can control your first mate on.‬`;
+        return `‮That link expired. A link lasts ten minutes; make a new one on your other computer.‬`;
     }
-    return `That link only takes work, and ${here} only controls your first mate. Make a link there with Can control your first mate on.`;
+    return `That link expired. A link lasts ten minutes; make a new one on your other computer.`;
+  }
+  function devicesJoinRefusedKind() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا الرابط لمستخدم آخر على حاسوبك الآخر. أنشئ هناك رابطًا لهذا الحاسوب.`;
+      case "cs":
+        return `Ten odkaz je pro jiného uživatele na vašem druhém počítači. Vytvořte tam odkaz pro tento počítač.`;
+      case "de":
+        return `Dieser Link ist für einen anderen Benutzer auf deinem anderen Computer. Erstelle dort einen Link für diesen Computer.`;
+      case "es":
+        return `Ese enlace es para otro usuario de tu otra computadora. Crea allí un enlace para esta computadora.`;
+      case "fr":
+        return `Ce lien est destiné à un autre utilisateur de votre autre ordinateur. Créez-y un lien pour cet ordinateur.`;
+      case "ja":
+        return `このリンクは、もう1台のコンピューターの別のユーザー用です。そちらでこのコンピューター用のリンクを作成してください。`;
+      case "ko":
+        return `이 링크는 다른 컴퓨터의 다른 사용자용이에요. 그곳에서 이 컴퓨터용 링크를 만드세요.`;
+      case "pl":
+        return `Ten link jest dla innego użytkownika na twoim drugim komputerze. Utwórz tam link dla tego komputera.`;
+      case "pt-BR":
+        return `Esse link é para outro usuário do seu outro computador. Crie lá um link para este computador.`;
+      case "ru":
+        return `Эта ссылка для другого пользователя на вашем другом компьютере. Создайте там ссылку для этого компьютера.`;
+      case "vi":
+        return `Liên kết này dành cho một người dùng khác trên máy tính kia của bạn. Hãy tạo ở đó một liên kết cho máy tính này.`;
+      case "zh-Hans":
+        return `此链接是给你另一台电脑上的另一个用户的。请在那里为这台电脑创建链接。`;
+      case "zh-Hant":
+        return `這個連結是給你另一台電腦上的另一位使用者的。請在那裡為這台電腦建立連結。`;
+      case "en-XA":
+        return `[Ţĥáţ ļîñķ îš ƒöŕ áñöţĥéŕ ûšéŕ öñ ýöûŕ öţĥéŕ çöɱþûţéŕ. Ṁáķé á ļîñķ ƒöŕ ţĥîš çöɱþûţéŕ ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That link is for another user on your other computer. Make a link for this computer there.‬`;
+    }
+    return `That link is for another user on your other computer. Make a link for this computer there.`;
+  }
+  function devicesJoinRefusedNotALink() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا ليس رابطًا من Infinitary. انسخه مجددًا على حاسوبك الآخر.`;
+      case "cs":
+        return `To není odkaz z aplikace Infinitary. Zkopírujte ho znovu na svém druhém počítači.`;
+      case "de":
+        return `Das ist kein Link von Infinitary. Kopiere ihn erneut auf deinem anderen Computer.`;
+      case "es":
+        return `Eso no es un enlace de Infinitary. Vuelve a copiarlo en tu otra computadora.`;
+      case "fr":
+        return `Ce n’est pas un lien d’Infinitary. Copiez-le à nouveau sur votre autre ordinateur.`;
+      case "ja":
+        return `これは Infinitary のリンクではありません。もう1台のコンピューターでもう一度コピーしてください。`;
+      case "ko":
+        return `Infinitary의 링크가 아니에요. 다른 컴퓨터에서 다시 복사하세요.`;
+      case "pl":
+        return `To nie jest link z Infinitary. Skopiuj go ponownie na swoim drugim komputerze.`;
+      case "pt-BR":
+        return `Isso não é um link do Infinitary. Copie-o de novo no seu outro computador.`;
+      case "ru":
+        return `Это не ссылка из Infinitary. Скопируйте её снова на своём другом компьютере.`;
+      case "vi":
+        return `Đây không phải là liên kết từ Infinitary. Hãy sao chép lại trên máy tính kia của bạn.`;
+      case "zh-Hans":
+        return `这不是 Infinitary 的链接。请在你的另一台电脑上重新复制。`;
+      case "zh-Hant":
+        return `這不是 Infinitary 的連結。請在你的另一台電腦上重新拷貝。`;
+      case "en-XA":
+        return `[Ţĥáţ îš ñöţ á ļîñķ ƒŕöɱ Îñƒîñîţáŕý. Çöþý îţ áĝáîñ öñ ýöûŕ öţĥéŕ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That is not a link from Infinitary. Copy it again on your other computer.‬`;
+    }
+    return `That is not a link from Infinitary. Copy it again on your other computer.`;
+  }
+  function devicesJoinRefusedNotThatMac(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أجاب شيء ما على ${address}، لكنه ليس الحاسوب الذي أنشأ هذا الرابط. لم يُرسَل إليه شيء.`;
+      case "cs":
+        return `Na adrese ${address} něco odpovědělo, ale nebyl to počítač, který vytvořil tento odkaz. Nic se mu neodeslalo.`;
+      case "de":
+        return `Unter ${address} hat etwas geantwortet, aber nicht der Computer, der diesen Link erstellt hat. Es wurde nichts an ihn gesendet.`;
+      case "es":
+        return `Algo respondió en ${address}, pero no la computadora que creó este enlace. No se le envió nada.`;
+      case "fr":
+        return `Quelque chose a répondu à ${address}, mais pas l’ordinateur qui a créé ce lien. Rien ne lui a été envoyé.`;
+      case "ja":
+        return `${address} で何かが応答しましたが、このリンクを作ったコンピューターではありません。何も送信していません。`;
+      case "ko":
+        return `${address}에서 무언가 응답했지만, 이 링크를 만든 컴퓨터가 아니에요. 아무것도 보내지 않았어요.`;
+      case "pl":
+        return `Coś odpowiedziało pod adresem ${address}, ale nie komputer, który utworzył ten link. Nic do niego nie wysłano.`;
+      case "pt-BR":
+        return `Algo respondeu em ${address}, mas não o computador que criou este link. Nada foi enviado a ele.`;
+      case "ru":
+        return `По адресу ${address} что-то ответило, но это не тот компьютер, который создал эту ссылку. Ему ничего не отправлено.`;
+      case "vi":
+        return `Có thứ đã phản hồi tại ${address}, nhưng không phải máy tính đã tạo liên kết này. Không có gì được gửi tới đó.`;
+      case "zh-Hans":
+        return `${address} 有程序应答，但不是创建此链接的那台电脑。没有向它发送任何内容。`;
+      case "zh-Hant":
+        return `${address} 有程式回應，但不是建立這個連結的那台電腦。沒有傳送任何內容給它。`;
+      case "en-XA":
+        return `[Šöɱéţĥîñĝ áñšŵéŕéð áţ ${address}, ƀûţ ñöţ ţĥé çöɱþûţéŕ ţĥáţ ɱáðé ţĥîš ļîñķ. Ñöţĥîñĝ ŵáš šéñţ ţö îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Something answered at ‬${address}‮, but not the computer that made this link. Nothing was sent to it.‬`;
+    }
+    return `Something answered at ${address}, but not the computer that made this link. Nothing was sent to it.`;
+  }
+  function devicesJoinRefusedNotThatMacThere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أجاب شيء ما على ذلك العنوان، لكنه ليس الحاسوب الذي أنشأ هذا الرابط. لم يُرسَل إليه شيء.`;
+      case "cs":
+        return `Na této adrese něco odpovědělo, ale nebyl to počítač, který vytvořil tento odkaz. Nic se mu neodeslalo.`;
+      case "de":
+        return `Unter dieser Adresse hat etwas geantwortet, aber nicht der Computer, der diesen Link erstellt hat. Es wurde nichts an ihn gesendet.`;
+      case "es":
+        return `Algo respondió en esa dirección, pero no la computadora que creó este enlace. No se le envió nada.`;
+      case "fr":
+        return `Quelque chose a répondu à cette adresse, mais pas l’ordinateur qui a créé ce lien. Rien ne lui a été envoyé.`;
+      case "ja":
+        return `そのアドレスで何かが応答しましたが、このリンクを作ったコンピューターではありません。何も送信していません。`;
+      case "ko":
+        return `그 주소에서 무언가 응답했지만, 이 링크를 만든 컴퓨터가 아니에요. 아무것도 보내지 않았어요.`;
+      case "pl":
+        return `Coś odpowiedziało pod tym adresem, ale nie komputer, który utworzył ten link. Nic do niego nie wysłano.`;
+      case "pt-BR":
+        return `Algo respondeu nesse endereço, mas não o computador que criou este link. Nada foi enviado a ele.`;
+      case "ru":
+        return `По этому адресу что-то ответило, но это не тот компьютер, который создал эту ссылку. Ему ничего не отправлено.`;
+      case "vi":
+        return `Có thứ đã phản hồi tại địa chỉ đó, nhưng không phải máy tính đã tạo liên kết này. Không có gì được gửi tới đó.`;
+      case "zh-Hans":
+        return `这个地址有程序应答，但不是创建此链接的那台电脑。没有向它发送任何内容。`;
+      case "zh-Hant":
+        return `這個位址有程式回應，但不是建立這個連結的那台電腦。沒有傳送任何內容給它。`;
+      case "en-XA":
+        return `[Šöɱéţĥîñĝ áñšŵéŕéð áţ ţĥáţ áððŕéšš, ƀûţ ñöţ ţĥé çöɱþûţéŕ ţĥáţ ɱáðé ţĥîš ļîñķ. Ñöţĥîñĝ ŵáš šéñţ ţö îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Something answered at that address, but not the computer that made this link. Nothing was sent to it.‬`;
+    }
+    return `Something answered at that address, but not the computer that made this link. Nothing was sent to it.`;
+  }
+  function devicesJoinRefusedOther() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على هذا الحاسوب الانضمام. أنشئ رابطًا جديدًا على حاسوبك الآخر وحاول مجددًا.`;
+      case "cs":
+        return `Tento počítač se nemohl připojit. Vytvořte na svém druhém počítači nový odkaz a zkuste to znovu.`;
+      case "de":
+        return `Dieser Computer konnte nicht beitreten. Erstelle einen neuen Link auf deinem anderen Computer und versuche es erneut.`;
+      case "es":
+        return `Esta computadora no pudo unirse. Crea un enlace nuevo en tu otra computadora y vuelve a intentarlo.`;
+      case "fr":
+        return `Cet ordinateur n’a pas pu rejoindre. Créez un nouveau lien sur votre autre ordinateur et réessayez.`;
+      case "ja":
+        return `このコンピューターは参加できませんでした。もう1台のコンピューターで新しいリンクを作成し、もう一度試してください。`;
+      case "ko":
+        return `이 컴퓨터가 참여하지 못했어요. 다른 컴퓨터에서 새 링크를 만들고 다시 시도하세요.`;
+      case "pl":
+        return `Ten komputer nie mógł się połączyć. Utwórz nowy link na swoim drugim komputerze i spróbuj ponownie.`;
+      case "pt-BR":
+        return `Este computador não conseguiu entrar. Crie um link novo no seu outro computador e tente de novo.`;
+      case "ru":
+        return `Этот компьютер не смог подключиться. Создайте новую ссылку на своём другом компьютере и попробуйте снова.`;
+      case "vi":
+        return `Máy tính này không thể tham gia. Hãy tạo liên kết mới trên máy tính kia của bạn rồi thử lại.`;
+      case "zh-Hans":
+        return `这台电脑未能加入。请在你的另一台电脑上创建一个新链接，然后重试。`;
+      case "zh-Hant":
+        return `這台電腦沒有加入。請在你的另一台電腦上建立一個新連結，然後再試一次。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ çöûļð ñöţ ĵöîñ. Ṁáķé á ñéŵ ļîñķ öñ ýöûŕ öţĥéŕ çöɱþûţéŕ áñð ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer could not join. Make a new link on your other computer and try again.‬`;
+    }
+    return `This computer could not join. Make a new link on your other computer and try again.`;
+  }
+  function devicesJoinRefusedUnknown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد هذا الرابط يعمل. أنشئ رابطًا جديدًا على حاسوبك الآخر.`;
+      case "cs":
+        return `Ten odkaz už nefunguje. Vytvořte nový na svém druhém počítači.`;
+      case "de":
+        return `Dieser Link funktioniert nicht mehr. Erstelle einen neuen auf deinem anderen Computer.`;
+      case "es":
+        return `Ese enlace ya no funciona. Crea uno nuevo en tu otra computadora.`;
+      case "fr":
+        return `Ce lien ne fonctionne plus. Créez-en un nouveau sur votre autre ordinateur.`;
+      case "ja":
+        return `このリンクはもう使えません。もう1台のコンピューターで新しいリンクを作成してください。`;
+      case "ko":
+        return `이 링크는 더 이상 작동하지 않아요. 다른 컴퓨터에서 새 링크를 만드세요.`;
+      case "pl":
+        return `Ten link już nie działa. Utwórz nowy na swoim drugim komputerze.`;
+      case "pt-BR":
+        return `Esse link não funciona mais. Crie um novo no seu outro computador.`;
+      case "ru":
+        return `Эта ссылка больше не работает. Создайте новую на своём другом компьютере.`;
+      case "vi":
+        return `Liên kết này không còn dùng được. Hãy tạo liên kết mới trên máy tính kia của bạn.`;
+      case "zh-Hans":
+        return `此链接已失效。请在你的另一台电脑上创建一个新链接。`;
+      case "zh-Hant":
+        return `這個連結已失效。請在你的另一台電腦上建立一個新連結。`;
+      case "en-XA":
+        return `[Ţĥáţ ļîñķ ñö ļöñĝéŕ ŵöŕķš. Ṁáķé á ñéŵ öñé öñ ýöûŕ öţĥéŕ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That link no longer works. Make a new one on your other computer.‬`;
+    }
+    return `That link no longer works. Make a new one on your other computer.`;
+  }
+  function devicesJoinRefusedUnreachable(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر الوصول إلى ${address}. يحتاج الحاسوبان إلى الشبكة نفسها، أو الشبكة الخاصة نفسها.`;
+      case "cs":
+        return `Nepodařilo se spojit s adresou ${address}. Oba počítače musí být ve stejné síti nebo ve stejné privátní síti.`;
+      case "de":
+        return `${address} ist nicht erreichbar. Beide Computer brauchen dasselbe Netzwerk oder dasselbe private Netzwerk.`;
+      case "es":
+        return `No se pudo conectar con ${address}. Ambas computadoras necesitan la misma red, o la misma red privada.`;
+      case "fr":
+        return `Impossible de joindre ${address}. Les deux ordinateurs doivent être sur le même réseau, ou sur le même réseau privé.`;
+      case "ja":
+        return `${address} に到達できませんでした。両方のコンピューターが同じネットワーク、または同じプライベートネットワークにある必要があります。`;
+      case "ko":
+        return `${address}에 연결할 수 없었어요. 두 컴퓨터가 같은 네트워크나 같은 사설 네트워크에 있어야 해요.`;
+      case "pl":
+        return `Nie udało się połączyć z adresem ${address}. Oba komputery muszą być w tej samej sieci lub w tej samej sieci prywatnej.`;
+      case "pt-BR":
+        return `Não foi possível alcançar ${address}. Os dois computadores precisam da mesma rede, ou da mesma rede privada.`;
+      case "ru":
+        return `Не удалось подключиться к адресу ${address}. Оба компьютера должны быть в одной сети или в одной частной сети.`;
+      case "vi":
+        return `Không thể liên lạc với ${address}. Cả hai máy tính cần ở cùng một mạng hoặc cùng một mạng riêng.`;
+      case "zh-Hans":
+        return `无法连接 ${address}。两台电脑需要在同一网络或同一私有网络上。`;
+      case "zh-Hant":
+        return `無法連到 ${address}。兩台電腦需要在同一個網路或同一個私人網路上。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ŕéáçĥ ${address}. Ɓöţĥ çöɱþûţéŕš ñééð ţĥé šáɱé ñéţŵöŕķ, öŕ ţĥé šáɱé þŕîṽáţé ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not reach ‬${address}‮. Both computers need the same network, or the same private network.‬`;
+    }
+    return `Could not reach ${address}. Both computers need the same network, or the same private network.`;
+  }
+  function devicesJoinRefusedUnreachableThere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر الوصول إلى ذلك العنوان. يحتاج الحاسوبان إلى الشبكة نفسها، أو الشبكة الخاصة نفسها.`;
+      case "cs":
+        return `Nepodařilo se spojit s touto adresou. Oba počítače musí být ve stejné síti nebo ve stejné privátní síti.`;
+      case "de":
+        return `Diese Adresse ist nicht erreichbar. Beide Computer brauchen dasselbe Netzwerk oder dasselbe private Netzwerk.`;
+      case "es":
+        return `No se pudo conectar con esa dirección. Ambas computadoras necesitan la misma red, o la misma red privada.`;
+      case "fr":
+        return `Impossible de joindre cette adresse. Les deux ordinateurs doivent être sur le même réseau, ou sur le même réseau privé.`;
+      case "ja":
+        return `そのアドレスに到達できませんでした。両方のコンピューターが同じネットワーク、または同じプライベートネットワークにある必要があります。`;
+      case "ko":
+        return `그 주소에 연결할 수 없었어요. 두 컴퓨터가 같은 네트워크나 같은 사설 네트워크에 있어야 해요.`;
+      case "pl":
+        return `Nie udało się połączyć z tym adresem. Oba komputery muszą być w tej samej sieci lub w tej samej sieci prywatnej.`;
+      case "pt-BR":
+        return `Não foi possível alcançar esse endereço. Os dois computadores precisam da mesma rede, ou da mesma rede privada.`;
+      case "ru":
+        return `Не удалось подключиться к этому адресу. Оба компьютера должны быть в одной сети или в одной частной сети.`;
+      case "vi":
+        return `Không thể liên lạc với địa chỉ đó. Cả hai máy tính cần ở cùng một mạng hoặc cùng một mạng riêng.`;
+      case "zh-Hans":
+        return `无法连接这个地址。两台电脑需要在同一网络或同一私有网络上。`;
+      case "zh-Hant":
+        return `無法連到這個位址。兩台電腦需要在同一個網路或同一個私人網路上。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ŕéáçĥ ţĥáţ áððŕéšš. Ɓöţĥ çöɱþûţéŕš ñééð ţĥé šáɱé ñéţŵöŕķ, öŕ ţĥé šáɱé þŕîṽáţé ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not reach that address. Both computers need the same network, or the same private network.‬`;
+    }
+    return `Could not reach that address. Both computers need the same network, or the same private network.`;
+  }
+  function devicesJoinRefusedUsed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استُخدم هذا الرابط من قبل. أنشئ رابطًا جديدًا على حاسوبك الآخر.`;
+      case "cs":
+        return `Ten odkaz už byl použit. Vytvořte nový na svém druhém počítači.`;
+      case "de":
+        return `Dieser Link wurde schon verwendet. Erstelle einen neuen auf deinem anderen Computer.`;
+      case "es":
+        return `Ese enlace ya se usó. Crea uno nuevo en tu otra computadora.`;
+      case "fr":
+        return `Ce lien a déjà été utilisé. Créez-en un nouveau sur votre autre ordinateur.`;
+      case "ja":
+        return `このリンクはすでに使われています。もう1台のコンピューターで新しいリンクを作成してください。`;
+      case "ko":
+        return `이 링크는 이미 사용됐어요. 다른 컴퓨터에서 새 링크를 만드세요.`;
+      case "pl":
+        return `Ten link został już użyty. Utwórz nowy na swoim drugim komputerze.`;
+      case "pt-BR":
+        return `Esse link já foi usado. Crie um novo no seu outro computador.`;
+      case "ru":
+        return `Эта ссылка уже использована. Создайте новую на своём другом компьютере.`;
+      case "vi":
+        return `Liên kết này đã được dùng. Hãy tạo liên kết mới trên máy tính kia của bạn.`;
+      case "zh-Hans":
+        return `此链接已经用过了。请在你的另一台电脑上创建一个新链接。`;
+      case "zh-Hant":
+        return `這個連結已經用過了。請在你的另一台電腦上建立一個新連結。`;
+      case "en-XA":
+        return `[Ţĥáţ ļîñķ ŵáš ûšéð áļŕéáðý. Ṁáķé á ñéŵ öñé öñ ýöûŕ öţĥéŕ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That link was used already. Make a new one on your other computer.‬`;
+    }
+    return `That link was used already. Make a new one on your other computer.`;
+  }
+  function devicesJoinRefusedWorkOnly() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا الرابط يأخذ العمل فقط، وهذا الحاسوب يتحكم في نائب القبطان فقط. أنشئ رابطًا هناك مع تشغيل «يمكنه التحكم في نائب القبطان».`;
+      case "cs":
+        return `Ten odkaz slouží jen k přijímání práce a tento počítač jen ovládá vašeho prvního důstojníka. Vytvořte tam odkaz se zapnutým přepínačem „Může ovládat vašeho prvního důstojníka“.`;
+      case "de":
+        return `Dieser Link übernimmt nur Arbeit, und dieser Computer steuert deinen ersten Offizier nur. Erstelle dort einen Link mit eingeschaltetem „Kann deinen ersten Offizier steuern“.`;
+      case "es":
+        return `Ese enlace solo acepta trabajo, y esta computadora solo controla a tu primer oficial. Crea allí un enlace con «Puede controlar a tu primer oficial» activado.`;
+      case "fr":
+        return `Ce lien ne fait que prendre du travail, et cet ordinateur ne fait que contrôler votre second. Créez-y un lien avec « Peut contrôler votre second » activé.`;
+      case "ja":
+        return `このリンクは作業を引き受けるだけで、このコンピューターは一等航海士を操作するだけです。向こうで「一等航海士を操作できる」をオンにしてリンクを作成してください。`;
+      case "ko":
+        return `이 링크는 작업만 맡고, 이 컴퓨터는 일등항해사를 조작하기만 해요. 그쪽에서 '일등항해사를 조작할 수 있음'을 켜고 링크를 만드세요.`;
+      case "pl":
+        return `Ten link pozwala tylko przyjmować pracę, a ten komputer tylko steruje twoim pierwszym oficerem. Utwórz tam link z włączonym przełącznikiem „Może sterować twoim pierwszym oficerem”.`;
+      case "pt-BR":
+        return `Esse link só aceita trabalho, e este computador só controla seu imediato. Crie lá um link com “Pode controlar seu imediato” ativado.`;
+      case "ru":
+        return `Эта ссылка только для работы, а этот компьютер только управляет старпомом. Создайте там ссылку с включённым «Может управлять вашим старпомом».`;
+      case "vi":
+        return `Liên kết này chỉ nhận công việc, còn máy tính này chỉ điều khiển thuyền phó của bạn. Hãy tạo ở đó một liên kết với “Có thể điều khiển thuyền phó của bạn” được bật.`;
+      case "zh-Hans":
+        return `此链接只接工作，而这台电脑只控制你的大副。请在那边创建一个打开“可以控制你的大副”的链接。`;
+      case "zh-Hant":
+        return `這個連結只接工作，而這台電腦只控制你的大副。請在那邊建立一個開啟「可以控制你的大副」的連結。`;
+      case "en-XA":
+        return `[Ţĥáţ ļîñķ öñļý ţáķéš ŵöŕķ, áñð ţĥîš çöɱþûţéŕ öñļý çöñţŕöļš ýöûŕ ƒîŕšţ ɱáţé. Ṁáķé á ļîñķ ţĥéŕé ŵîţĥ Çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé öñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That link only takes work, and this computer only controls your first mate. Make a link there with Can control your first mate on.‬`;
+    }
+    return `That link only takes work, and this computer only controls your first mate. Make a link there with Can control your first mate on.`;
+  }
+  function devicesJoinRemovedHere(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أزال ${name} هذا الحاسوب. الصق رابطًا جديدًا للعودة.`;
+      case "cs":
+        return `Počítač ${name} odebral tento počítač. Chcete-li se vrátit, vložte nový odkaz.`;
+      case "de":
+        return `${name} hat diesen Computer entfernt. Füge einen neuen Link ein, um zurückzukommen.`;
+      case "es":
+        return `${name} quitó esta computadora. Pega un enlace nuevo para volver.`;
+      case "fr":
+        return `${name} a retiré cet ordinateur. Collez un nouveau lien pour revenir.`;
+      case "ja":
+        return `${name} がこのコンピューターを削除しました。戻るには、新しいリンクを貼り付けてください。`;
+      case "ko":
+        return `${name}에서 이 컴퓨터를 제거했어요. 다시 참여하려면 새 링크를 붙여넣으세요.`;
+      case "pl":
+        return `Komputer ${name} usunął ten komputer. Wklej nowy link, aby wrócić.`;
+      case "pt-BR":
+        return `${name} removeu este computador. Cole um link novo para voltar.`;
+      case "ru":
+        return `Компьютер ${name} удалил этот компьютер. Вставьте новую ссылку, чтобы вернуться.`;
+      case "vi":
+        return `${name} đã gỡ bỏ máy tính này. Hãy dán một liên kết mới để quay lại.`;
+      case "zh-Hans":
+        return `${name} 已移除这台电脑。粘贴一个新链接即可回来。`;
+      case "zh-Hant":
+        return `${name} 已移除這台電腦。貼上一個新連結就能回來。`;
+      case "en-XA":
+        return `[${name} ŕéɱöṽéð ţĥîš çöɱþûţéŕ. Þášţé á ñéŵ ļîñķ ţö çöɱé ƀáçķ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ removed this computer. Paste a new link to come back.‬`;
+    }
+    return `${name} removed this computer. Paste a new link to come back.`;
+  }
+  function devicesJoinRunsWork() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ويمكنه أيضًا أخذ العمل الذي تعطيه له، بتسجيلات دخول خاصة به.`;
+      case "cs":
+        return `Může také přijímat práci, kterou mu svěříte, s vlastními přihlášeními.`;
+      case "de":
+        return `Er kann auch Arbeit übernehmen, die du ihm gibst, mit eigenen Anmeldungen.`;
+      case "es":
+        return `También puede aceptar el trabajo que le des, con sus propios inicios de sesión.`;
+      case "fr":
+        return `Il peut aussi prendre le travail que vous lui confiez, avec ses propres connexions.`;
+      case "ja":
+        return `渡した作業を、専用のサインインで引き受けることもできます。`;
+      case "ko":
+        return `맡긴 작업을 전용 로그인으로 맡을 수도 있어요.`;
+      case "pl":
+        return `Może też przyjmować pracę, którą mu przydzielisz, z własnymi logowaniami.`;
+      case "pt-BR":
+        return `Ele também pode aceitar o trabalho que você der a ele, com logins próprios.`;
+      case "ru":
+        return `Он также может брать работу, которую вы ему дадите, с собственными входами.`;
+      case "vi":
+        return `Máy cũng có thể nhận công việc bạn giao, với các đăng nhập riêng.`;
+      case "zh-Hans":
+        return `它也可以接你交给它的工作，使用它自己的登录。`;
+      case "zh-Hant":
+        return `它也可以接你交給它的工作，使用它自己的登入。`;
+      case "en-XA":
+        return `[Îţ çáñ áļšö ţáķé ŵöŕķ ýöû ĝîṽé îţ, ŵîţĥ šîĝñ-îñš öƒ îţš öŵñ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It can also take work you give it, with sign-ins of its own.‬`;
+    }
+    return `It can also take work you give it, with sign-ins of its own.`;
   }
   function devicesJoinSetUpChip() {
     switch (currentLanguage()) {
@@ -77832,42 +78353,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Waiting for your first mate’s computer to add this one. This window then opens your first mate by itself.`;
   }
-  function devicesJoinShows(input2) {
-    const computer = input2.computer;
-    const here = input2.here;
+  function devicesJoinShows() {
     switch (currentLanguage()) {
       case "ar":
-        return `يعرض ${here} نائب القبطان. وتبقى بطاقاته ومهامه ومحادثته على ذلك ${computer}.`;
+        return `يعرض هذا الحاسوب نائب القبطان. وتبقى بطاقاته ومهامه ومحادثته على ذلك الحاسوب.`;
       case "cs":
-        return `${here} zobrazuje vašeho prvního důstojníka. Jeho karty, úkoly a konverzaci dál uchovává onen druhý ${computer}.`;
+        return `Tento počítač zobrazuje vašeho prvního důstojníka. Jeho karty, úkoly a konverzaci dál uchovává onen druhý počítač.`;
       case "de":
-        return `${here} zeigt deinen ersten Offizier. Seine Karten, Aufgaben und Unterhaltung bleiben auf diesem ${computer}.`;
+        return `Dieser Computer zeigt deinen ersten Offizier. Seine Karten, Aufgaben und Unterhaltung bleiben auf dem anderen Computer.`;
       case "es":
-        return `${here} muestra a tu primer oficial. Sus tarjetas, tareas y conversación se quedan en esa ${computer}.`;
+        return `Esta computadora muestra a tu primer oficial. Sus tarjetas, tareas y conversación se quedan en esa computadora.`;
       case "fr":
-        return `${here} affiche votre second. Ses cartes, ses tâches et sa conversation restent sur cet ${computer}.`;
+        return `Cet ordinateur affiche votre second. Ses cartes, ses tâches et sa conversation restent sur l’autre ordinateur.`;
       case "ja":
-        return `${here} に一等航海士が表示されます。カード、タスク、会話はその ${computer} に残ります。`;
+        return `このコンピューターに一等航海士が表示されます。カード、タスク、会話はそのコンピューターに残ります。`;
       case "ko":
-        return `${here}에 일등항해사가 표시돼요. 일등항해사의 카드, 작업, 대화는 그 ${computer}에 그대로 있어요.`;
+        return `이 컴퓨터에 일등항해사가 표시돼요. 일등항해사의 카드, 작업, 대화는 그 컴퓨터에 그대로 있어요.`;
       case "pl":
-        return `${here} pokazuje twojego pierwszego oficera. Jego karty, zadania i rozmowę przechowuje tamten ${computer}.`;
+        return `Ten komputer pokazuje twojego pierwszego oficera. Jego karty, zadania i rozmowę przechowuje tamten komputer.`;
       case "pt-BR":
-        return `${here} mostra o seu imediato. Os cartões, as tarefas e a conversa dele ficam naquele ${computer}.`;
+        return `Este computador mostra o seu imediato. Os cartões, as tarefas e a conversa dele ficam naquele computador.`;
       case "ru":
-        return `${here} показывает вашего старпома. Его карточки, задачи и разговор хранит тот ${computer}.`;
+        return `Этот компьютер показывает вашего старпома. Его карточки, задачи и разговор хранит тот компьютер.`;
       case "vi":
-        return `${here} hiển thị thuyền phó của bạn. Các thẻ, tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên ${computer} đó.`;
+        return `Máy tính này hiển thị thuyền phó của bạn. Các thẻ, tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên máy tính đó.`;
       case "zh-Hans":
-        return `${here} 会显示你的大副。它的卡片、任务和对话都留在那台 ${computer} 上。`;
+        return `这台电脑会显示你的大副。它的卡片、任务和对话都留在那台电脑上。`;
       case "zh-Hant":
-        return `${here} 會顯示你的大副。它的卡片、任務和對話都留在那台 ${computer} 上。`;
+        return `這台電腦會顯示你的大副。它的卡片、任務和對話都留在那台電腦上。`;
       case "en-XA":
-        return `[${here} šĥöŵš ýöûŕ ƒîŕšţ ɱáţé. Îţš çáŕðš, ţášķš áñð çöñṽéŕšáţîöñ šţáý öñ ţĥáţ ${computer}. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥîš çöɱþûţéŕ šĥöŵš ýöûŕ ƒîŕšţ ɱáţé. Îţš çáŕðš, ţášķš áñð çöñṽéŕšáţîöñ šţáý öñ ţĥáţ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${here}‮ shows your first mate. Its cards, tasks and conversation stay on that ‬${computer}‮.‬`;
+        return `‮This computer shows your first mate. Its cards, tasks and conversation stay on that computer.‬`;
     }
-    return `${here} shows your first mate. Its cards, tasks and conversation stay on that ${computer}.`;
+    return `This computer shows your first mate. Its cards, tasks and conversation stay on that computer.`;
   }
   function devicesJoinStaysBeside() {
     switch (currentLanguage()) {
@@ -77976,41 +78495,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function devicesJoinWorkOnly(input2) {
     const address = input2.address;
-    const computer = input2.computer;
-    const here = input2.here;
     switch (currentLanguage()) {
       case "ar":
-        return `يتيح هذا الرابط لـ ${here} أن يأخذ العمل لنائب القبطان على ${computer} على ${address}. ولا يمكنه التحكم فيه.`;
+        return `يتيح هذا الرابط لهذا الحاسوب أن يأخذ العمل لنائب القبطان على الحاسوب على ${address}. ولا يمكنه التحكم فيه.`;
       case "cs":
-        return `Díky tomuto odkazu bude ${here} přijímat práci pro prvního důstojníka, kterého má ${computer} na adrese ${address}. Ovládat ho nemůže.`;
+        return `Díky tomuto odkazu bude tento počítač přijímat práci pro prvního důstojníka, kterého má počítač na adrese ${address}. Ovládat ho nemůže.`;
       case "de":
-        return `Über diesen Link kann ${here} Arbeit für den ersten Offizier auf dem ${computer} unter ${address} übernehmen. Steuern kann er ihn nicht.`;
+        return `Über diesen Link kann dieser Computer Arbeit für den ersten Offizier auf dem Computer unter ${address} übernehmen. Steuern kann er ihn nicht.`;
       case "es":
-        return `Este enlace permite que ${here} acepte trabajo para el primer oficial de la ${computer} en ${address}. No puede controlarlo.`;
+        return `Este enlace permite que esta computadora acepte trabajo para el primer oficial de la computadora en ${address}. No puede controlarlo.`;
       case "fr":
-        return `Ce lien permet à ${here} de prendre du travail pour le second de l’${computer} à l’adresse ${address}. Il ne peut pas le contrôler.`;
+        return `Ce lien permet à cet ordinateur de prendre du travail pour le second de l’ordinateur à l’adresse ${address}. Il ne peut pas le contrôler.`;
       case "ja":
-        return `このリンクで、${here} は ${address} の ${computer} 上の一等航海士の作業を引き受けられます。一等航海士を操作することはできません。`;
+        return `このリンクで、このコンピューターは ${address} のコンピューター上の一等航海士の作業を引き受けられます。一等航海士を操作することはできません。`;
       case "ko":
-        return `이 링크로 ${here}이(가) ${address}의 ${computer}에 있는 일등항해사의 작업을 맡을 수 있어요. 일등항해사를 조작할 수는 없어요.`;
+        return `이 링크로 이 컴퓨터가 ${address}의 컴퓨터에 있는 일등항해사의 작업을 맡을 수 있어요. 일등항해사를 조작할 수는 없어요.`;
       case "pl":
-        return `Dzięki temu linkowi ${here} przyjmuje pracę dla pierwszego oficera, którego ma ${computer} pod adresem ${address}. Nie może nim sterować.`;
+        return `Dzięki temu linkowi ten komputer przyjmuje pracę dla pierwszego oficera, którego ma komputer pod adresem ${address}. Nie może nim sterować.`;
       case "pt-BR":
-        return `Este link permite que ${here} aceite trabalho para o imediato do ${computer} em ${address}. Ele não pode controlá-lo.`;
+        return `Este link permite que este computador aceite trabalho para o imediato do computador em ${address}. Ele não pode controlá-lo.`;
       case "ru":
-        return `С этой ссылкой ${here} берёт работу для старпома, который живёт по адресу ${address} (${computer}). Управлять им отсюда нельзя.`;
+        return `С этой ссылкой этот компьютер берёт работу для старпома, который живёт на компьютере по адресу ${address}. Управлять им отсюда нельзя.`;
       case "vi":
-        return `Liên kết này cho phép ${here} nhận công việc cho thuyền phó trên ${computer} tại ${address}. Máy này không thể điều khiển thuyền phó đó.`;
+        return `Liên kết này cho phép máy tính này nhận công việc cho thuyền phó trên máy tính tại ${address}. Máy này không thể điều khiển thuyền phó đó.`;
       case "zh-Hans":
-        return `此链接让 ${here} 为位于 ${address} 的 ${computer} 上的大副接工作。它无法控制该大副。`;
+        return `此链接让这台电脑为位于 ${address} 的电脑上的大副接工作。它无法控制该大副。`;
       case "zh-Hant":
-        return `這個連結讓 ${here} 為位於 ${address} 的 ${computer} 上的大副接工作。它無法控制該大副。`;
+        return `這個連結讓這台電腦為位於 ${address} 的電腦上的大副接工作。它無法控制該大副。`;
       case "en-XA":
-        return `[Ţĥîš ļîñķ ļéţš ${here} ţáķé ŵöŕķ ƒöŕ ţĥé ƒîŕšţ ɱáţé öñ ţĥé ${computer} áţ ${address}. Îţ çáññöţ çöñţŕöļ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥîš ļîñķ ļéţš ţĥîš çöɱþûţéŕ ţáķé ŵöŕķ ƒöŕ ţĥé ƒîŕšţ ɱáţé öñ ţĥé çöɱþûţéŕ áţ ${address}. Îţ çáññöţ çöñţŕöļ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮This link lets ‬${here}‮ take work for the first mate on the ‬${computer}‮ at ‬${address}‮. It cannot control it.‬`;
+        return `‮This link lets this computer take work for the first mate on the computer at ‬${address}‮. It cannot control it.‬`;
     }
-    return `This link lets ${here} take work for the first mate on the ${computer} at ${address}. It cannot control it.`;
+    return `This link lets this computer take work for the first mate on the computer at ${address}. It cannot control it.`;
   }
   function devicesJoinWorkOnlySay() {
     switch (currentLanguage()) {
@@ -90545,6 +91062,228 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${name}: ${count} closed tasks keep their working copies because their work could not be saved first: ${titles}.`;
     }
   }
+  function feedComputerFoundAgain(input2) {
+    const computer = input2.computer;
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `وجد ${device} ${computer} مجددًا. يشغّل العمل كما من قبل.`;
+      case "cs":
+        return `Počítač ${device} znovu našel počítač ${computer}. Spouští práci jako dřív.`;
+      case "de":
+        return `${device} hat sich wieder mit ${computer} verbunden. Er führt Arbeit aus wie zuvor.`;
+      case "es":
+        return `${device} volvió a encontrar ${computer}. Ejecuta trabajo como antes.`;
+      case "fr":
+        return `${device} a retrouvé ${computer}. Il exécute du travail comme avant.`;
+      case "ja":
+        return `${device} が${computer}を再び見つけました。これまでどおり作業を実行します。`;
+      case "ko":
+        return `${device}이(가) ${computer}을(를) 다시 찾았어요. 전처럼 작업을 실행해요.`;
+      case "pl":
+        return `Komputer ${device} ponownie odnalazł ${computer}. Wykonuje pracę tak jak wcześniej.`;
+      case "pt-BR":
+        return `${device} encontrou ${computer} de novo. Ele roda trabalho como antes.`;
+      case "ru":
+        return `${device} снова нашёл ${computer}. Он выполняет работу, как и раньше.`;
+      case "vi":
+        return `${device} đã tìm thấy lại ${computer}. Máy chạy công việc như trước.`;
+      case "zh-Hans":
+        return `${device} 重新找到了${computer}。它会像以前一样运行工作。`;
+      case "zh-Hant":
+        return `${device} 重新找到了${computer}。它會像以前一樣執行工作。`;
+      case "en-XA":
+        return `[${device} ƒöûñð ${computer} áĝáîñ. Îţ ŕûñš ŵöŕķ áš ƀéƒöŕé. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ found ‬${computer}‮ again. It runs work as before.‬`;
+    }
+    return `${device} found ${computer} again. It runs work as before.`;
+  }
+  function feedComputerFoundAgainLocal(input2) {
+    const computer = input2.computer;
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `وجد ${device} ${computer} مجددًا. يشغّل العمل كما من قبل. وصل إلى ${computer} على هذه الشبكة.`;
+      case "cs":
+        return `Počítač ${device} znovu našel počítač ${computer}. Spouští práci jako dřív. K počítači ${computer} se dostal přes tuto síť.`;
+      case "de":
+        return `${device} hat sich wieder mit ${computer} verbunden. Er führt Arbeit aus wie zuvor. Er hat sich in diesem Netzwerk mit ${computer} verbunden.`;
+      case "es":
+        return `${device} volvió a encontrar ${computer}. Ejecuta trabajo como antes. Llegó a ${computer} por esta red.`;
+      case "fr":
+        return `${device} a retrouvé ${computer}. Il exécute du travail comme avant. Il a joint ${computer} sur ce réseau.`;
+      case "ja":
+        return `${device} が${computer}を再び見つけました。これまでどおり作業を実行します。このネットワーク経由で${computer}に接続しました。`;
+      case "ko":
+        return `${device}이(가) ${computer}을(를) 다시 찾았어요. 전처럼 작업을 실행해요. 이 네트워크로 ${computer}에 연결했어요.`;
+      case "pl":
+        return `Komputer ${device} ponownie odnalazł ${computer}. Wykonuje pracę tak jak wcześniej. Połączył się z komputerem ${computer} w tej sieci.`;
+      case "pt-BR":
+        return `${device} encontrou ${computer} de novo. Ele roda trabalho como antes. Ele chegou a ${computer} por esta rede.`;
+      case "ru":
+        return `${device} снова нашёл ${computer}. Он выполняет работу, как и раньше. Он нашёл ${computer} в этой сети.`;
+      case "vi":
+        return `${device} đã tìm thấy lại ${computer}. Máy chạy công việc như trước. Máy đã liên lạc với ${computer} qua mạng này.`;
+      case "zh-Hans":
+        return `${device} 重新找到了${computer}。它会像以前一样运行工作。它通过此网络连接到${computer}。`;
+      case "zh-Hant":
+        return `${device} 重新找到了${computer}。它會像以前一樣執行工作。它透過這個網路連上${computer}。`;
+      case "en-XA":
+        return `[${device} ƒöûñð ${computer} áĝáîñ. Îţ ŕûñš ŵöŕķ áš ƀéƒöŕé. Îţ ŕéáçĥéð ${computer} öñ ţĥîš ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ found ‬${computer}‮ again. It runs work as before. It reached ‬${computer}‮ on this network.‬`;
+    }
+    return `${device} found ${computer} again. It runs work as before. It reached ${computer} on this network.`;
+  }
+  function feedComputerFoundAgainPrivate(input2) {
+    const computer = input2.computer;
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `وجد ${device} ${computer} مجددًا. يشغّل العمل كما من قبل. وصل إلى ${computer} على شبكتك الخاصة.`;
+      case "cs":
+        return `Počítač ${device} znovu našel počítač ${computer}. Spouští práci jako dřív. K počítači ${computer} se dostal přes vaši soukromou síť.`;
+      case "de":
+        return `${device} hat sich wieder mit ${computer} verbunden. Er führt Arbeit aus wie zuvor. Er hat sich in deinem privaten Netzwerk mit ${computer} verbunden.`;
+      case "es":
+        return `${device} volvió a encontrar ${computer}. Ejecuta trabajo como antes. Llegó a ${computer} por tu red privada.`;
+      case "fr":
+        return `${device} a retrouvé ${computer}. Il exécute du travail comme avant. Il a joint ${computer} sur votre réseau privé.`;
+      case "ja":
+        return `${device} が${computer}を再び見つけました。これまでどおり作業を実行します。プライベートネットワーク経由で${computer}に接続しました。`;
+      case "ko":
+        return `${device}이(가) ${computer}을(를) 다시 찾았어요. 전처럼 작업을 실행해요. 개인 네트워크로 ${computer}에 연결했어요.`;
+      case "pl":
+        return `Komputer ${device} ponownie odnalazł ${computer}. Wykonuje pracę tak jak wcześniej. Połączył się z komputerem ${computer} w twojej sieci prywatnej.`;
+      case "pt-BR":
+        return `${device} encontrou ${computer} de novo. Ele roda trabalho como antes. Ele chegou a ${computer} pela sua rede privada.`;
+      case "ru":
+        return `${device} снова нашёл ${computer}. Он выполняет работу, как и раньше. Он нашёл ${computer} через вашу частную сеть.`;
+      case "vi":
+        return `${device} đã tìm thấy lại ${computer}. Máy chạy công việc như trước. Máy đã liên lạc với ${computer} qua mạng riêng của bạn.`;
+      case "zh-Hans":
+        return `${device} 重新找到了${computer}。它会像以前一样运行工作。它通过你的私有网络连接到${computer}。`;
+      case "zh-Hant":
+        return `${device} 重新找到了${computer}。它會像以前一樣執行工作。它透過你的私人網路連上${computer}。`;
+      case "en-XA":
+        return `[${device} ƒöûñð ${computer} áĝáîñ. Îţ ŕûñš ŵöŕķ áš ƀéƒöŕé. Îţ ŕéáçĥéð ${computer} öñ ýöûŕ þŕîṽáţé ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ found ‬${computer}‮ again. It runs work as before. It reached ‬${computer}‮ on your private network.‬`;
+    }
+    return `${device} found ${computer} again. It runs work as before. It reached ${computer} on your private network.`;
+  }
+  function feedComputerFoundAgainView(input2) {
+    const computer = input2.computer;
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `وجد ${device} ${computer} مجددًا. يمكنه التحكم في نائب القبطان.`;
+      case "cs":
+        return `Počítač ${device} znovu našel počítač ${computer}. Může ovládat vašeho prvního důstojníka.`;
+      case "de":
+        return `${device} hat sich wieder mit ${computer} verbunden. Er kann deinen ersten Offizier steuern.`;
+      case "es":
+        return `${device} volvió a encontrar ${computer}. Puede controlar a tu primer oficial.`;
+      case "fr":
+        return `${device} a retrouvé ${computer}. Il peut contrôler votre second.`;
+      case "ja":
+        return `${device} が${computer}を再び見つけました。一等航海士を操作できます。`;
+      case "ko":
+        return `${device}이(가) ${computer}을(를) 다시 찾았어요. 일등항해사를 조작할 수 있어요.`;
+      case "pl":
+        return `Komputer ${device} ponownie odnalazł ${computer}. Może sterować twoim pierwszym oficerem.`;
+      case "pt-BR":
+        return `${device} encontrou ${computer} de novo. Ele pode controlar seu imediato.`;
+      case "ru":
+        return `${device} снова нашёл ${computer}. Он может управлять вашим старпомом.`;
+      case "vi":
+        return `${device} đã tìm thấy lại ${computer}. Máy có thể điều khiển thuyền phó của bạn.`;
+      case "zh-Hans":
+        return `${device} 重新找到了${computer}。它可以控制你的大副。`;
+      case "zh-Hant":
+        return `${device} 重新找到了${computer}。它可以控制你的大副。`;
+      case "en-XA":
+        return `[${device} ƒöûñð ${computer} áĝáîñ. Îţ çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ found ‬${computer}‮ again. It can control your first mate.‬`;
+    }
+    return `${device} found ${computer} again. It can control your first mate.`;
+  }
+  function feedComputerFoundAgainViewLocal(input2) {
+    const computer = input2.computer;
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `وجد ${device} ${computer} مجددًا. يمكنه التحكم في نائب القبطان. وصل إلى ${computer} على هذه الشبكة.`;
+      case "cs":
+        return `Počítač ${device} znovu našel počítač ${computer}. Může ovládat vašeho prvního důstojníka. K počítači ${computer} se dostal přes tuto síť.`;
+      case "de":
+        return `${device} hat sich wieder mit ${computer} verbunden. Er kann deinen ersten Offizier steuern. Er hat sich in diesem Netzwerk mit ${computer} verbunden.`;
+      case "es":
+        return `${device} volvió a encontrar ${computer}. Puede controlar a tu primer oficial. Llegó a ${computer} por esta red.`;
+      case "fr":
+        return `${device} a retrouvé ${computer}. Il peut contrôler votre second. Il a joint ${computer} sur ce réseau.`;
+      case "ja":
+        return `${device} が${computer}を再び見つけました。一等航海士を操作できます。このネットワーク経由で${computer}に接続しました。`;
+      case "ko":
+        return `${device}이(가) ${computer}을(를) 다시 찾았어요. 일등항해사를 조작할 수 있어요. 이 네트워크로 ${computer}에 연결했어요.`;
+      case "pl":
+        return `Komputer ${device} ponownie odnalazł ${computer}. Może sterować twoim pierwszym oficerem. Połączył się z komputerem ${computer} w tej sieci.`;
+      case "pt-BR":
+        return `${device} encontrou ${computer} de novo. Ele pode controlar seu imediato. Ele chegou a ${computer} por esta rede.`;
+      case "ru":
+        return `${device} снова нашёл ${computer}. Он может управлять вашим старпомом. Он нашёл ${computer} в этой сети.`;
+      case "vi":
+        return `${device} đã tìm thấy lại ${computer}. Máy có thể điều khiển thuyền phó của bạn. Máy đã liên lạc với ${computer} qua mạng này.`;
+      case "zh-Hans":
+        return `${device} 重新找到了${computer}。它可以控制你的大副。它通过此网络连接到${computer}。`;
+      case "zh-Hant":
+        return `${device} 重新找到了${computer}。它可以控制你的大副。它透過這個網路連上${computer}。`;
+      case "en-XA":
+        return `[${device} ƒöûñð ${computer} áĝáîñ. Îţ çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé. Îţ ŕéáçĥéð ${computer} öñ ţĥîš ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ found ‬${computer}‮ again. It can control your first mate. It reached ‬${computer}‮ on this network.‬`;
+    }
+    return `${device} found ${computer} again. It can control your first mate. It reached ${computer} on this network.`;
+  }
+  function feedComputerFoundAgainViewPrivate(input2) {
+    const computer = input2.computer;
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `وجد ${device} ${computer} مجددًا. يمكنه التحكم في نائب القبطان. وصل إلى ${computer} على شبكتك الخاصة.`;
+      case "cs":
+        return `Počítač ${device} znovu našel počítač ${computer}. Může ovládat vašeho prvního důstojníka. K počítači ${computer} se dostal přes vaši soukromou síť.`;
+      case "de":
+        return `${device} hat sich wieder mit ${computer} verbunden. Er kann deinen ersten Offizier steuern. Er hat sich in deinem privaten Netzwerk mit ${computer} verbunden.`;
+      case "es":
+        return `${device} volvió a encontrar ${computer}. Puede controlar a tu primer oficial. Llegó a ${computer} por tu red privada.`;
+      case "fr":
+        return `${device} a retrouvé ${computer}. Il peut contrôler votre second. Il a joint ${computer} sur votre réseau privé.`;
+      case "ja":
+        return `${device} が${computer}を再び見つけました。一等航海士を操作できます。プライベートネットワーク経由で${computer}に接続しました。`;
+      case "ko":
+        return `${device}이(가) ${computer}을(를) 다시 찾았어요. 일등항해사를 조작할 수 있어요. 개인 네트워크로 ${computer}에 연결했어요.`;
+      case "pl":
+        return `Komputer ${device} ponownie odnalazł ${computer}. Może sterować twoim pierwszym oficerem. Połączył się z komputerem ${computer} w twojej sieci prywatnej.`;
+      case "pt-BR":
+        return `${device} encontrou ${computer} de novo. Ele pode controlar seu imediato. Ele chegou a ${computer} pela sua rede privada.`;
+      case "ru":
+        return `${device} снова нашёл ${computer}. Он может управлять вашим старпомом. Он нашёл ${computer} через вашу частную сеть.`;
+      case "vi":
+        return `${device} đã tìm thấy lại ${computer}. Máy có thể điều khiển thuyền phó của bạn. Máy đã liên lạc với ${computer} qua mạng riêng của bạn.`;
+      case "zh-Hans":
+        return `${device} 重新找到了${computer}。它可以控制你的大副。它通过你的私有网络连接到${computer}。`;
+      case "zh-Hant":
+        return `${device} 重新找到了${computer}。它可以控制你的大副。它透過你的私人網路連上${computer}。`;
+      case "en-XA":
+        return `[${device} ƒöûñð ${computer} áĝáîñ. Îţ çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé. Îţ ŕéáçĥéð ${computer} öñ ýöûŕ þŕîṽáţé ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ found ‬${computer}‮ again. It can control your first mate. It reached ‬${computer}‮ on your private network.‬`;
+    }
+    return `${device} found ${computer} again. It can control your first mate. It reached ${computer} on your private network.`;
+  }
   function feedComputerJoinedControlOnly(input2) {
     const computer = input2.computer;
     const name = input2.name;
@@ -90655,6 +91394,814 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${name}‮ joined. It can control your first mate and takes no work. Your first mate's tasks and conversation stay on ‬${computer}‮. It reached ‬${computer}‮ on your private network.‬`;
     }
     return `${name} joined. It can control your first mate and takes no work. Your first mate's tasks and conversation stay on ${computer}. It reached ${computer} on your private network.`;
+  }
+  function feedComputerJoinedDevices(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم ${name} إلى أجهزتك.`;
+      case "cs":
+        return `Počítač ${name} se připojil k vašim zařízením.`;
+      case "de":
+        return `${name} ist deinen Geräten beigetreten.`;
+      case "es":
+        return `${name} se unió a tus dispositivos.`;
+      case "fr":
+        return `${name} a rejoint vos appareils.`;
+      case "ja":
+        return `${name} がデバイスに参加しました。`;
+      case "ko":
+        return `${name} 컴퓨터가 기기에 참여했어요.`;
+      case "pl":
+        return `Komputer ${name} dołączył do twoich urządzeń.`;
+      case "pt-BR":
+        return `${name} entrou nos seus dispositivos.`;
+      case "ru":
+        return `Компьютер ${name} теперь среди ваших устройств.`;
+      case "vi":
+        return `${name} đã tham gia các thiết bị của bạn.`;
+      case "zh-Hans":
+        return `${name} 已加入你的设备。`;
+      case "zh-Hant":
+        return `${name} 已加入你的裝置。`;
+      case "en-XA":
+        return `[${name} ĵöîñéð ýöûŕ ðéṽîçéš. ~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ joined your devices.‬`;
+    }
+    return `${name} joined your devices.`;
+  }
+  function feedComputerJoinedDevicesLocal(input2) {
+    const computer = input2.computer;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم ${name} إلى أجهزتك. وصل إلى ${computer} على هذه الشبكة.`;
+      case "cs":
+        return `Počítač ${name} se připojil k vašim zařízením. K počítači ${computer} se dostal přes tuto síť.`;
+      case "de":
+        return `${name} ist deinen Geräten beigetreten. Er hat sich in diesem Netzwerk mit ${computer} verbunden.`;
+      case "es":
+        return `${name} se unió a tus dispositivos. Llegó a ${computer} por esta red.`;
+      case "fr":
+        return `${name} a rejoint vos appareils. Il a joint ${computer} sur ce réseau.`;
+      case "ja":
+        return `${name} がデバイスに参加しました。このネットワーク経由で${computer}に接続しました。`;
+      case "ko":
+        return `${name} 컴퓨터가 기기에 참여했어요. 이 네트워크로 ${computer}에 연결했어요.`;
+      case "pl":
+        return `Komputer ${name} dołączył do twoich urządzeń. Połączył się z komputerem ${computer} w tej sieci.`;
+      case "pt-BR":
+        return `${name} entrou nos seus dispositivos. Ele chegou a ${computer} por esta rede.`;
+      case "ru":
+        return `Компьютер ${name} теперь среди ваших устройств. Он нашёл ${computer} в этой сети.`;
+      case "vi":
+        return `${name} đã tham gia các thiết bị của bạn. Máy đã liên lạc với ${computer} qua mạng này.`;
+      case "zh-Hans":
+        return `${name} 已加入你的设备。它通过此网络连接到${computer}。`;
+      case "zh-Hant":
+        return `${name} 已加入你的裝置。它透過這個網路連上${computer}。`;
+      case "en-XA":
+        return `[${name} ĵöîñéð ýöûŕ ðéṽîçéš. Îţ ŕéáçĥéð ${computer} öñ ţĥîš ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ joined your devices. It reached ‬${computer}‮ on this network.‬`;
+    }
+    return `${name} joined your devices. It reached ${computer} on this network.`;
+  }
+  function feedComputerJoinedDevicesPrivate(input2) {
+    const computer = input2.computer;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم ${name} إلى أجهزتك. وصل إلى ${computer} على شبكتك الخاصة.`;
+      case "cs":
+        return `Počítač ${name} se připojil k vašim zařízením. K počítači ${computer} se dostal přes vaši soukromou síť.`;
+      case "de":
+        return `${name} ist deinen Geräten beigetreten. Er hat sich in deinem privaten Netzwerk mit ${computer} verbunden.`;
+      case "es":
+        return `${name} se unió a tus dispositivos. Llegó a ${computer} por tu red privada.`;
+      case "fr":
+        return `${name} a rejoint vos appareils. Il a joint ${computer} sur votre réseau privé.`;
+      case "ja":
+        return `${name} がデバイスに参加しました。プライベートネットワーク経由で${computer}に接続しました。`;
+      case "ko":
+        return `${name} 컴퓨터가 기기에 참여했어요. 개인 네트워크로 ${computer}에 연결했어요.`;
+      case "pl":
+        return `Komputer ${name} dołączył do twoich urządzeń. Połączył się z komputerem ${computer} w twojej sieci prywatnej.`;
+      case "pt-BR":
+        return `${name} entrou nos seus dispositivos. Ele chegou a ${computer} pela sua rede privada.`;
+      case "ru":
+        return `Компьютер ${name} теперь среди ваших устройств. Он нашёл ${computer} через вашу частную сеть.`;
+      case "vi":
+        return `${name} đã tham gia các thiết bị của bạn. Máy đã liên lạc với ${computer} qua mạng riêng của bạn.`;
+      case "zh-Hans":
+        return `${name} 已加入你的设备。它通过你的私有网络连接到${computer}。`;
+      case "zh-Hant":
+        return `${name} 已加入你的裝置。它透過你的私人網路連上${computer}。`;
+      case "en-XA":
+        return `[${name} ĵöîñéð ýöûŕ ðéṽîçéš. Îţ ŕéáçĥéð ${computer} öñ ýöûŕ þŕîṽáţé ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ joined your devices. It reached ‬${computer}‮ on your private network.‬`;
+    }
+    return `${name} joined your devices. It reached ${computer} on your private network.`;
+  }
+  function feedComputerJoinedHasClaude(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم ${name} إلى أجهزتك. لديه Claude Code، ولا git ولا تسجيلات دخول بعد.`;
+      case "cs":
+        return `Počítač ${name} se připojil k vašim zařízením. Má Claude Code, ale zatím nemá git ani přihlášení.`;
+      case "de":
+        return `${name} ist deinen Geräten beigetreten. Er hat Claude Code, aber noch kein git und keine Anmeldungen.`;
+      case "es":
+        return `${name} se unió a tus dispositivos. Tiene Claude Code, y aún no tiene git ni inicios de sesión.`;
+      case "fr":
+        return `${name} a rejoint vos appareils. Il a Claude Code, mais pas encore git ni de connexions.`;
+      case "ja":
+        return `${name} がデバイスに参加しました。Claude Code があり、git とサインインはまだありません。`;
+      case "ko":
+        return `${name} 컴퓨터가 기기에 참여했어요. Claude Code가 있고, 아직 git이나 로그인은 없어요.`;
+      case "pl":
+        return `Komputer ${name} dołączył do twoich urządzeń. Ma Claude Code, ale nie ma jeszcze narzędzia git ani logowań.`;
+      case "pt-BR":
+        return `${name} entrou nos seus dispositivos. Ele tem Claude Code, e ainda não tem git nem logins.`;
+      case "ru":
+        return `Компьютер ${name} теперь среди ваших устройств. На нём есть Claude Code, а git и входов пока нет.`;
+      case "vi":
+        return `${name} đã tham gia các thiết bị của bạn. Máy có Claude Code, nhưng chưa có git hay đăng nhập nào.`;
+      case "zh-Hans":
+        return `${name} 已加入你的设备。它有 Claude Code，还没有 git 或登录。`;
+      case "zh-Hant":
+        return `${name} 已加入你的裝置。它有 Claude Code，還沒有 git 或登入。`;
+      case "en-XA":
+        return `[${name} ĵöîñéð ýöûŕ ðéṽîçéš. Îţ ĥáš Çļáûðé Çöðé, áñð ñö ĝîţ öŕ šîĝñ-îñš ýéţ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ joined your devices. It has Claude Code, and no git or sign-ins yet.‬`;
+    }
+    return `${name} joined your devices. It has Claude Code, and no git or sign-ins yet.`;
+  }
+  function feedComputerJoinedHasClaudeLocal(input2) {
+    const computer = input2.computer;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم ${name} إلى أجهزتك. لديه Claude Code، ولا git ولا تسجيلات دخول بعد. وصل إلى ${computer} على هذه الشبكة.`;
+      case "cs":
+        return `Počítač ${name} se připojil k vašim zařízením. Má Claude Code, ale zatím nemá git ani přihlášení. K počítači ${computer} se dostal přes tuto síť.`;
+      case "de":
+        return `${name} ist deinen Geräten beigetreten. Er hat Claude Code, aber noch kein git und keine Anmeldungen. Er hat sich in diesem Netzwerk mit ${computer} verbunden.`;
+      case "es":
+        return `${name} se unió a tus dispositivos. Tiene Claude Code, y aún no tiene git ni inicios de sesión. Llegó a ${computer} por esta red.`;
+      case "fr":
+        return `${name} a rejoint vos appareils. Il a Claude Code, mais pas encore git ni de connexions. Il a joint ${computer} sur ce réseau.`;
+      case "ja":
+        return `${name} がデバイスに参加しました。Claude Code があり、git とサインインはまだありません。このネットワーク経由で${computer}に接続しました。`;
+      case "ko":
+        return `${name} 컴퓨터가 기기에 참여했어요. Claude Code가 있고, 아직 git이나 로그인은 없어요. 이 네트워크로 ${computer}에 연결했어요.`;
+      case "pl":
+        return `Komputer ${name} dołączył do twoich urządzeń. Ma Claude Code, ale nie ma jeszcze narzędzia git ani logowań. Połączył się z komputerem ${computer} w tej sieci.`;
+      case "pt-BR":
+        return `${name} entrou nos seus dispositivos. Ele tem Claude Code, e ainda não tem git nem logins. Ele chegou a ${computer} por esta rede.`;
+      case "ru":
+        return `Компьютер ${name} теперь среди ваших устройств. На нём есть Claude Code, а git и входов пока нет. Он нашёл ${computer} в этой сети.`;
+      case "vi":
+        return `${name} đã tham gia các thiết bị của bạn. Máy có Claude Code, nhưng chưa có git hay đăng nhập nào. Máy đã liên lạc với ${computer} qua mạng này.`;
+      case "zh-Hans":
+        return `${name} 已加入你的设备。它有 Claude Code，还没有 git 或登录。它通过此网络连接到${computer}。`;
+      case "zh-Hant":
+        return `${name} 已加入你的裝置。它有 Claude Code，還沒有 git 或登入。它透過這個網路連上${computer}。`;
+      case "en-XA":
+        return `[${name} ĵöîñéð ýöûŕ ðéṽîçéš. Îţ ĥáš Çļáûðé Çöðé, áñð ñö ĝîţ öŕ šîĝñ-îñš ýéţ. Îţ ŕéáçĥéð ${computer} öñ ţĥîš ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ joined your devices. It has Claude Code, and no git or sign-ins yet. It reached ‬${computer}‮ on this network.‬`;
+    }
+    return `${name} joined your devices. It has Claude Code, and no git or sign-ins yet. It reached ${computer} on this network.`;
+  }
+  function feedComputerJoinedHasClaudePrivate(input2) {
+    const computer = input2.computer;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم ${name} إلى أجهزتك. لديه Claude Code، ولا git ولا تسجيلات دخول بعد. وصل إلى ${computer} على شبكتك الخاصة.`;
+      case "cs":
+        return `Počítač ${name} se připojil k vašim zařízením. Má Claude Code, ale zatím nemá git ani přihlášení. K počítači ${computer} se dostal přes vaši soukromou síť.`;
+      case "de":
+        return `${name} ist deinen Geräten beigetreten. Er hat Claude Code, aber noch kein git und keine Anmeldungen. Er hat sich in deinem privaten Netzwerk mit ${computer} verbunden.`;
+      case "es":
+        return `${name} se unió a tus dispositivos. Tiene Claude Code, y aún no tiene git ni inicios de sesión. Llegó a ${computer} por tu red privada.`;
+      case "fr":
+        return `${name} a rejoint vos appareils. Il a Claude Code, mais pas encore git ni de connexions. Il a joint ${computer} sur votre réseau privé.`;
+      case "ja":
+        return `${name} がデバイスに参加しました。Claude Code があり、git とサインインはまだありません。プライベートネットワーク経由で${computer}に接続しました。`;
+      case "ko":
+        return `${name} 컴퓨터가 기기에 참여했어요. Claude Code가 있고, 아직 git이나 로그인은 없어요. 개인 네트워크로 ${computer}에 연결했어요.`;
+      case "pl":
+        return `Komputer ${name} dołączył do twoich urządzeń. Ma Claude Code, ale nie ma jeszcze narzędzia git ani logowań. Połączył się z komputerem ${computer} w twojej sieci prywatnej.`;
+      case "pt-BR":
+        return `${name} entrou nos seus dispositivos. Ele tem Claude Code, e ainda não tem git nem logins. Ele chegou a ${computer} pela sua rede privada.`;
+      case "ru":
+        return `Компьютер ${name} теперь среди ваших устройств. На нём есть Claude Code, а git и входов пока нет. Он нашёл ${computer} через вашу частную сеть.`;
+      case "vi":
+        return `${name} đã tham gia các thiết bị của bạn. Máy có Claude Code, nhưng chưa có git hay đăng nhập nào. Máy đã liên lạc với ${computer} qua mạng riêng của bạn.`;
+      case "zh-Hans":
+        return `${name} 已加入你的设备。它有 Claude Code，还没有 git 或登录。它通过你的私有网络连接到${computer}。`;
+      case "zh-Hant":
+        return `${name} 已加入你的裝置。它有 Claude Code，還沒有 git 或登入。它透過你的私人網路連上${computer}。`;
+      case "en-XA":
+        return `[${name} ĵöîñéð ýöûŕ ðéṽîçéš. Îţ ĥáš Çļáûðé Çöðé, áñð ñö ĝîţ öŕ šîĝñ-îñš ýéţ. Îţ ŕéáçĥéð ${computer} öñ ýöûŕ þŕîṽáţé ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ joined your devices. It has Claude Code, and no git or sign-ins yet. It reached ‬${computer}‮ on your private network.‬`;
+    }
+    return `${name} joined your devices. It has Claude Code, and no git or sign-ins yet. It reached ${computer} on your private network.`;
+  }
+  function feedComputerJoinedHasGit(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم ${name} إلى أجهزتك. لديه git، ولا Claude Code ولا تسجيلات دخول بعد.`;
+      case "cs":
+        return `Počítač ${name} se připojil k vašim zařízením. Má git, ale zatím nemá Claude Code ani přihlášení.`;
+      case "de":
+        return `${name} ist deinen Geräten beigetreten. Er hat git, aber noch kein Claude Code und keine Anmeldungen.`;
+      case "es":
+        return `${name} se unió a tus dispositivos. Tiene git, y aún no tiene Claude Code ni inicios de sesión.`;
+      case "fr":
+        return `${name} a rejoint vos appareils. Il a git, mais pas encore Claude Code ni de connexions.`;
+      case "ja":
+        return `${name} がデバイスに参加しました。git があり、Claude Code とサインインはまだありません。`;
+      case "ko":
+        return `${name} 컴퓨터가 기기에 참여했어요. git이 있고, 아직 Claude Code나 로그인은 없어요.`;
+      case "pl":
+        return `Komputer ${name} dołączył do twoich urządzeń. Ma git, ale nie ma jeszcze Claude Code ani logowań.`;
+      case "pt-BR":
+        return `${name} entrou nos seus dispositivos. Ele tem git, e ainda não tem Claude Code nem logins.`;
+      case "ru":
+        return `Компьютер ${name} теперь среди ваших устройств. На нём есть git, а Claude Code и входов пока нет.`;
+      case "vi":
+        return `${name} đã tham gia các thiết bị của bạn. Máy có git, nhưng chưa có Claude Code hay đăng nhập nào.`;
+      case "zh-Hans":
+        return `${name} 已加入你的设备。它有 git，还没有 Claude Code 或登录。`;
+      case "zh-Hant":
+        return `${name} 已加入你的裝置。它有 git，還沒有 Claude Code 或登入。`;
+      case "en-XA":
+        return `[${name} ĵöîñéð ýöûŕ ðéṽîçéš. Îţ ĥáš ĝîţ, áñð ñö Çļáûðé Çöðé öŕ šîĝñ-îñš ýéţ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ joined your devices. It has git, and no Claude Code or sign-ins yet.‬`;
+    }
+    return `${name} joined your devices. It has git, and no Claude Code or sign-ins yet.`;
+  }
+  function feedComputerJoinedHasGitClaude(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم ${name} إلى أجهزتك. لديه git وClaude Code، ولا تسجيلات دخول بعد.`;
+      case "cs":
+        return `Počítač ${name} se připojil k vašim zařízením. Má git a Claude Code, ale zatím žádná přihlášení.`;
+      case "de":
+        return `${name} ist deinen Geräten beigetreten. Er hat git und Claude Code, aber noch keine Anmeldungen.`;
+      case "es":
+        return `${name} se unió a tus dispositivos. Tiene git y Claude Code, y aún no tiene inicios de sesión.`;
+      case "fr":
+        return `${name} a rejoint vos appareils. Il a git et Claude Code, mais pas encore de connexions.`;
+      case "ja":
+        return `${name} がデバイスに参加しました。git と Claude Code があり、サインインはまだありません。`;
+      case "ko":
+        return `${name} 컴퓨터가 기기에 참여했어요. git과 Claude Code가 있고, 아직 로그인은 없어요.`;
+      case "pl":
+        return `Komputer ${name} dołączył do twoich urządzeń. Ma git i Claude Code, ale nie ma jeszcze logowań.`;
+      case "pt-BR":
+        return `${name} entrou nos seus dispositivos. Ele tem git e Claude Code, e ainda não tem logins.`;
+      case "ru":
+        return `Компьютер ${name} теперь среди ваших устройств. На нём есть git и Claude Code, а входов пока нет.`;
+      case "vi":
+        return `${name} đã tham gia các thiết bị của bạn. Máy có git và Claude Code, nhưng chưa có đăng nhập nào.`;
+      case "zh-Hans":
+        return `${name} 已加入你的设备。它有 git 和 Claude Code，还没有登录。`;
+      case "zh-Hant":
+        return `${name} 已加入你的裝置。它有 git 和 Claude Code，還沒有登入。`;
+      case "en-XA":
+        return `[${name} ĵöîñéð ýöûŕ ðéṽîçéš. Îţ ĥáš ĝîţ áñð Çļáûðé Çöðé, áñð ñö šîĝñ-îñš ýéţ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ joined your devices. It has git and Claude Code, and no sign-ins yet.‬`;
+    }
+    return `${name} joined your devices. It has git and Claude Code, and no sign-ins yet.`;
+  }
+  function feedComputerJoinedHasGitClaudeLocal(input2) {
+    const computer = input2.computer;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم ${name} إلى أجهزتك. لديه git وClaude Code، ولا تسجيلات دخول بعد. وصل إلى ${computer} على هذه الشبكة.`;
+      case "cs":
+        return `Počítač ${name} se připojil k vašim zařízením. Má git a Claude Code, ale zatím žádná přihlášení. K počítači ${computer} se dostal přes tuto síť.`;
+      case "de":
+        return `${name} ist deinen Geräten beigetreten. Er hat git und Claude Code, aber noch keine Anmeldungen. Er hat sich in diesem Netzwerk mit ${computer} verbunden.`;
+      case "es":
+        return `${name} se unió a tus dispositivos. Tiene git y Claude Code, y aún no tiene inicios de sesión. Llegó a ${computer} por esta red.`;
+      case "fr":
+        return `${name} a rejoint vos appareils. Il a git et Claude Code, mais pas encore de connexions. Il a joint ${computer} sur ce réseau.`;
+      case "ja":
+        return `${name} がデバイスに参加しました。git と Claude Code があり、サインインはまだありません。このネットワーク経由で${computer}に接続しました。`;
+      case "ko":
+        return `${name} 컴퓨터가 기기에 참여했어요. git과 Claude Code가 있고, 아직 로그인은 없어요. 이 네트워크로 ${computer}에 연결했어요.`;
+      case "pl":
+        return `Komputer ${name} dołączył do twoich urządzeń. Ma git i Claude Code, ale nie ma jeszcze logowań. Połączył się z komputerem ${computer} w tej sieci.`;
+      case "pt-BR":
+        return `${name} entrou nos seus dispositivos. Ele tem git e Claude Code, e ainda não tem logins. Ele chegou a ${computer} por esta rede.`;
+      case "ru":
+        return `Компьютер ${name} теперь среди ваших устройств. На нём есть git и Claude Code, а входов пока нет. Он нашёл ${computer} в этой сети.`;
+      case "vi":
+        return `${name} đã tham gia các thiết bị của bạn. Máy có git và Claude Code, nhưng chưa có đăng nhập nào. Máy đã liên lạc với ${computer} qua mạng này.`;
+      case "zh-Hans":
+        return `${name} 已加入你的设备。它有 git 和 Claude Code，还没有登录。它通过此网络连接到${computer}。`;
+      case "zh-Hant":
+        return `${name} 已加入你的裝置。它有 git 和 Claude Code，還沒有登入。它透過這個網路連上${computer}。`;
+      case "en-XA":
+        return `[${name} ĵöîñéð ýöûŕ ðéṽîçéš. Îţ ĥáš ĝîţ áñð Çļáûðé Çöðé, áñð ñö šîĝñ-îñš ýéţ. Îţ ŕéáçĥéð ${computer} öñ ţĥîš ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ joined your devices. It has git and Claude Code, and no sign-ins yet. It reached ‬${computer}‮ on this network.‬`;
+    }
+    return `${name} joined your devices. It has git and Claude Code, and no sign-ins yet. It reached ${computer} on this network.`;
+  }
+  function feedComputerJoinedHasGitClaudePrivate(input2) {
+    const computer = input2.computer;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم ${name} إلى أجهزتك. لديه git وClaude Code، ولا تسجيلات دخول بعد. وصل إلى ${computer} على شبكتك الخاصة.`;
+      case "cs":
+        return `Počítač ${name} se připojil k vašim zařízením. Má git a Claude Code, ale zatím žádná přihlášení. K počítači ${computer} se dostal přes vaši soukromou síť.`;
+      case "de":
+        return `${name} ist deinen Geräten beigetreten. Er hat git und Claude Code, aber noch keine Anmeldungen. Er hat sich in deinem privaten Netzwerk mit ${computer} verbunden.`;
+      case "es":
+        return `${name} se unió a tus dispositivos. Tiene git y Claude Code, y aún no tiene inicios de sesión. Llegó a ${computer} por tu red privada.`;
+      case "fr":
+        return `${name} a rejoint vos appareils. Il a git et Claude Code, mais pas encore de connexions. Il a joint ${computer} sur votre réseau privé.`;
+      case "ja":
+        return `${name} がデバイスに参加しました。git と Claude Code があり、サインインはまだありません。プライベートネットワーク経由で${computer}に接続しました。`;
+      case "ko":
+        return `${name} 컴퓨터가 기기에 참여했어요. git과 Claude Code가 있고, 아직 로그인은 없어요. 개인 네트워크로 ${computer}에 연결했어요.`;
+      case "pl":
+        return `Komputer ${name} dołączył do twoich urządzeń. Ma git i Claude Code, ale nie ma jeszcze logowań. Połączył się z komputerem ${computer} w twojej sieci prywatnej.`;
+      case "pt-BR":
+        return `${name} entrou nos seus dispositivos. Ele tem git e Claude Code, e ainda não tem logins. Ele chegou a ${computer} pela sua rede privada.`;
+      case "ru":
+        return `Компьютер ${name} теперь среди ваших устройств. На нём есть git и Claude Code, а входов пока нет. Он нашёл ${computer} через вашу частную сеть.`;
+      case "vi":
+        return `${name} đã tham gia các thiết bị của bạn. Máy có git và Claude Code, nhưng chưa có đăng nhập nào. Máy đã liên lạc với ${computer} qua mạng riêng của bạn.`;
+      case "zh-Hans":
+        return `${name} 已加入你的设备。它有 git 和 Claude Code，还没有登录。它通过你的私有网络连接到${computer}。`;
+      case "zh-Hant":
+        return `${name} 已加入你的裝置。它有 git 和 Claude Code，還沒有登入。它透過你的私人網路連上${computer}。`;
+      case "en-XA":
+        return `[${name} ĵöîñéð ýöûŕ ðéṽîçéš. Îţ ĥáš ĝîţ áñð Çļáûðé Çöðé, áñð ñö šîĝñ-îñš ýéţ. Îţ ŕéáçĥéð ${computer} öñ ýöûŕ þŕîṽáţé ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ joined your devices. It has git and Claude Code, and no sign-ins yet. It reached ‬${computer}‮ on your private network.‬`;
+    }
+    return `${name} joined your devices. It has git and Claude Code, and no sign-ins yet. It reached ${computer} on your private network.`;
+  }
+  function feedComputerJoinedHasGitLocal(input2) {
+    const computer = input2.computer;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم ${name} إلى أجهزتك. لديه git، ولا Claude Code ولا تسجيلات دخول بعد. وصل إلى ${computer} على هذه الشبكة.`;
+      case "cs":
+        return `Počítač ${name} se připojil k vašim zařízením. Má git, ale zatím nemá Claude Code ani přihlášení. K počítači ${computer} se dostal přes tuto síť.`;
+      case "de":
+        return `${name} ist deinen Geräten beigetreten. Er hat git, aber noch kein Claude Code und keine Anmeldungen. Er hat sich in diesem Netzwerk mit ${computer} verbunden.`;
+      case "es":
+        return `${name} se unió a tus dispositivos. Tiene git, y aún no tiene Claude Code ni inicios de sesión. Llegó a ${computer} por esta red.`;
+      case "fr":
+        return `${name} a rejoint vos appareils. Il a git, mais pas encore Claude Code ni de connexions. Il a joint ${computer} sur ce réseau.`;
+      case "ja":
+        return `${name} がデバイスに参加しました。git があり、Claude Code とサインインはまだありません。このネットワーク経由で${computer}に接続しました。`;
+      case "ko":
+        return `${name} 컴퓨터가 기기에 참여했어요. git이 있고, 아직 Claude Code나 로그인은 없어요. 이 네트워크로 ${computer}에 연결했어요.`;
+      case "pl":
+        return `Komputer ${name} dołączył do twoich urządzeń. Ma git, ale nie ma jeszcze Claude Code ani logowań. Połączył się z komputerem ${computer} w tej sieci.`;
+      case "pt-BR":
+        return `${name} entrou nos seus dispositivos. Ele tem git, e ainda não tem Claude Code nem logins. Ele chegou a ${computer} por esta rede.`;
+      case "ru":
+        return `Компьютер ${name} теперь среди ваших устройств. На нём есть git, а Claude Code и входов пока нет. Он нашёл ${computer} в этой сети.`;
+      case "vi":
+        return `${name} đã tham gia các thiết bị của bạn. Máy có git, nhưng chưa có Claude Code hay đăng nhập nào. Máy đã liên lạc với ${computer} qua mạng này.`;
+      case "zh-Hans":
+        return `${name} 已加入你的设备。它有 git，还没有 Claude Code 或登录。它通过此网络连接到${computer}。`;
+      case "zh-Hant":
+        return `${name} 已加入你的裝置。它有 git，還沒有 Claude Code 或登入。它透過這個網路連上${computer}。`;
+      case "en-XA":
+        return `[${name} ĵöîñéð ýöûŕ ðéṽîçéš. Îţ ĥáš ĝîţ, áñð ñö Çļáûðé Çöðé öŕ šîĝñ-îñš ýéţ. Îţ ŕéáçĥéð ${computer} öñ ţĥîš ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ joined your devices. It has git, and no Claude Code or sign-ins yet. It reached ‬${computer}‮ on this network.‬`;
+    }
+    return `${name} joined your devices. It has git, and no Claude Code or sign-ins yet. It reached ${computer} on this network.`;
+  }
+  function feedComputerJoinedHasGitPrivate(input2) {
+    const computer = input2.computer;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم ${name} إلى أجهزتك. لديه git، ولا Claude Code ولا تسجيلات دخول بعد. وصل إلى ${computer} على شبكتك الخاصة.`;
+      case "cs":
+        return `Počítač ${name} se připojil k vašim zařízením. Má git, ale zatím nemá Claude Code ani přihlášení. K počítači ${computer} se dostal přes vaši soukromou síť.`;
+      case "de":
+        return `${name} ist deinen Geräten beigetreten. Er hat git, aber noch kein Claude Code und keine Anmeldungen. Er hat sich in deinem privaten Netzwerk mit ${computer} verbunden.`;
+      case "es":
+        return `${name} se unió a tus dispositivos. Tiene git, y aún no tiene Claude Code ni inicios de sesión. Llegó a ${computer} por tu red privada.`;
+      case "fr":
+        return `${name} a rejoint vos appareils. Il a git, mais pas encore Claude Code ni de connexions. Il a joint ${computer} sur votre réseau privé.`;
+      case "ja":
+        return `${name} がデバイスに参加しました。git があり、Claude Code とサインインはまだありません。プライベートネットワーク経由で${computer}に接続しました。`;
+      case "ko":
+        return `${name} 컴퓨터가 기기에 참여했어요. git이 있고, 아직 Claude Code나 로그인은 없어요. 개인 네트워크로 ${computer}에 연결했어요.`;
+      case "pl":
+        return `Komputer ${name} dołączył do twoich urządzeń. Ma git, ale nie ma jeszcze Claude Code ani logowań. Połączył się z komputerem ${computer} w twojej sieci prywatnej.`;
+      case "pt-BR":
+        return `${name} entrou nos seus dispositivos. Ele tem git, e ainda não tem Claude Code nem logins. Ele chegou a ${computer} pela sua rede privada.`;
+      case "ru":
+        return `Компьютер ${name} теперь среди ваших устройств. На нём есть git, а Claude Code и входов пока нет. Он нашёл ${computer} через вашу частную сеть.`;
+      case "vi":
+        return `${name} đã tham gia các thiết bị của bạn. Máy có git, nhưng chưa có Claude Code hay đăng nhập nào. Máy đã liên lạc với ${computer} qua mạng riêng của bạn.`;
+      case "zh-Hans":
+        return `${name} 已加入你的设备。它有 git，还没有 Claude Code 或登录。它通过你的私有网络连接到${computer}。`;
+      case "zh-Hant":
+        return `${name} 已加入你的裝置。它有 git，還沒有 Claude Code 或登入。它透過你的私人網路連上${computer}。`;
+      case "en-XA":
+        return `[${name} ĵöîñéð ýöûŕ ðéṽîçéš. Îţ ĥáš ĝîţ, áñð ñö Çļáûðé Çöðé öŕ šîĝñ-îñš ýéţ. Îţ ŕéáçĥéð ${computer} öñ ýöûŕ þŕîṽáţé ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ joined your devices. It has git, and no Claude Code or sign-ins yet. It reached ‬${computer}‮ on your private network.‬`;
+    }
+    return `${name} joined your devices. It has git, and no Claude Code or sign-ins yet. It reached ${computer} on your private network.`;
+  }
+  function feedComputerJoinedHasNothing(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم ${name} إلى أجهزتك. ليس لديه git ولا Claude Code ولا تسجيلات دخول بعد.`;
+      case "cs":
+        return `Počítač ${name} se připojil k vašim zařízením. Zatím nemá git, Claude Code ani přihlášení.`;
+      case "de":
+        return `${name} ist deinen Geräten beigetreten. Er hat noch kein git, kein Claude Code und keine Anmeldungen.`;
+      case "es":
+        return `${name} se unió a tus dispositivos. Aún no tiene git, Claude Code ni inicios de sesión.`;
+      case "fr":
+        return `${name} a rejoint vos appareils. Il n’a encore ni git, ni Claude Code, ni connexions.`;
+      case "ja":
+        return `${name} がデバイスに参加しました。git、Claude Code、サインインはまだありません。`;
+      case "ko":
+        return `${name} 컴퓨터가 기기에 참여했어요. 아직 git, Claude Code, 로그인이 없어요.`;
+      case "pl":
+        return `Komputer ${name} dołączył do twoich urządzeń. Nie ma jeszcze narzędzia git, Claude Code ani logowań.`;
+      case "pt-BR":
+        return `${name} entrou nos seus dispositivos. Ele ainda não tem git, Claude Code nem logins.`;
+      case "ru":
+        return `Компьютер ${name} теперь среди ваших устройств. На нём пока нет ни git, ни Claude Code, ни входов.`;
+      case "vi":
+        return `${name} đã tham gia các thiết bị của bạn. Máy chưa có git, Claude Code hay đăng nhập nào.`;
+      case "zh-Hans":
+        return `${name} 已加入你的设备。它还没有 git、Claude Code 或登录。`;
+      case "zh-Hant":
+        return `${name} 已加入你的裝置。它還沒有 git、Claude Code 或登入。`;
+      case "en-XA":
+        return `[${name} ĵöîñéð ýöûŕ ðéṽîçéš. Îţ ĥáš ñö ĝîţ, Çļáûðé Çöðé öŕ šîĝñ-îñš ýéţ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ joined your devices. It has no git, Claude Code or sign-ins yet.‬`;
+    }
+    return `${name} joined your devices. It has no git, Claude Code or sign-ins yet.`;
+  }
+  function feedComputerJoinedHasNothingLocal(input2) {
+    const computer = input2.computer;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم ${name} إلى أجهزتك. ليس لديه git ولا Claude Code ولا تسجيلات دخول بعد. وصل إلى ${computer} على هذه الشبكة.`;
+      case "cs":
+        return `Počítač ${name} se připojil k vašim zařízením. Zatím nemá git, Claude Code ani přihlášení. K počítači ${computer} se dostal přes tuto síť.`;
+      case "de":
+        return `${name} ist deinen Geräten beigetreten. Er hat noch kein git, kein Claude Code und keine Anmeldungen. Er hat sich in diesem Netzwerk mit ${computer} verbunden.`;
+      case "es":
+        return `${name} se unió a tus dispositivos. Aún no tiene git, Claude Code ni inicios de sesión. Llegó a ${computer} por esta red.`;
+      case "fr":
+        return `${name} a rejoint vos appareils. Il n’a encore ni git, ni Claude Code, ni connexions. Il a joint ${computer} sur ce réseau.`;
+      case "ja":
+        return `${name} がデバイスに参加しました。git、Claude Code、サインインはまだありません。このネットワーク経由で${computer}に接続しました。`;
+      case "ko":
+        return `${name} 컴퓨터가 기기에 참여했어요. 아직 git, Claude Code, 로그인이 없어요. 이 네트워크로 ${computer}에 연결했어요.`;
+      case "pl":
+        return `Komputer ${name} dołączył do twoich urządzeń. Nie ma jeszcze narzędzia git, Claude Code ani logowań. Połączył się z komputerem ${computer} w tej sieci.`;
+      case "pt-BR":
+        return `${name} entrou nos seus dispositivos. Ele ainda não tem git, Claude Code nem logins. Ele chegou a ${computer} por esta rede.`;
+      case "ru":
+        return `Компьютер ${name} теперь среди ваших устройств. На нём пока нет ни git, ни Claude Code, ни входов. Он нашёл ${computer} в этой сети.`;
+      case "vi":
+        return `${name} đã tham gia các thiết bị của bạn. Máy chưa có git, Claude Code hay đăng nhập nào. Máy đã liên lạc với ${computer} qua mạng này.`;
+      case "zh-Hans":
+        return `${name} 已加入你的设备。它还没有 git、Claude Code 或登录。它通过此网络连接到${computer}。`;
+      case "zh-Hant":
+        return `${name} 已加入你的裝置。它還沒有 git、Claude Code 或登入。它透過這個網路連上${computer}。`;
+      case "en-XA":
+        return `[${name} ĵöîñéð ýöûŕ ðéṽîçéš. Îţ ĥáš ñö ĝîţ, Çļáûðé Çöðé öŕ šîĝñ-îñš ýéţ. Îţ ŕéáçĥéð ${computer} öñ ţĥîš ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ joined your devices. It has no git, Claude Code or sign-ins yet. It reached ‬${computer}‮ on this network.‬`;
+    }
+    return `${name} joined your devices. It has no git, Claude Code or sign-ins yet. It reached ${computer} on this network.`;
+  }
+  function feedComputerJoinedHasNothingPrivate(input2) {
+    const computer = input2.computer;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم ${name} إلى أجهزتك. ليس لديه git ولا Claude Code ولا تسجيلات دخول بعد. وصل إلى ${computer} على شبكتك الخاصة.`;
+      case "cs":
+        return `Počítač ${name} se připojil k vašim zařízením. Zatím nemá git, Claude Code ani přihlášení. K počítači ${computer} se dostal přes vaši soukromou síť.`;
+      case "de":
+        return `${name} ist deinen Geräten beigetreten. Er hat noch kein git, kein Claude Code und keine Anmeldungen. Er hat sich in deinem privaten Netzwerk mit ${computer} verbunden.`;
+      case "es":
+        return `${name} se unió a tus dispositivos. Aún no tiene git, Claude Code ni inicios de sesión. Llegó a ${computer} por tu red privada.`;
+      case "fr":
+        return `${name} a rejoint vos appareils. Il n’a encore ni git, ni Claude Code, ni connexions. Il a joint ${computer} sur votre réseau privé.`;
+      case "ja":
+        return `${name} がデバイスに参加しました。git、Claude Code、サインインはまだありません。プライベートネットワーク経由で${computer}に接続しました。`;
+      case "ko":
+        return `${name} 컴퓨터가 기기에 참여했어요. 아직 git, Claude Code, 로그인이 없어요. 개인 네트워크로 ${computer}에 연결했어요.`;
+      case "pl":
+        return `Komputer ${name} dołączył do twoich urządzeń. Nie ma jeszcze narzędzia git, Claude Code ani logowań. Połączył się z komputerem ${computer} w twojej sieci prywatnej.`;
+      case "pt-BR":
+        return `${name} entrou nos seus dispositivos. Ele ainda não tem git, Claude Code nem logins. Ele chegou a ${computer} pela sua rede privada.`;
+      case "ru":
+        return `Компьютер ${name} теперь среди ваших устройств. На нём пока нет ни git, ни Claude Code, ни входов. Он нашёл ${computer} через вашу частную сеть.`;
+      case "vi":
+        return `${name} đã tham gia các thiết bị của bạn. Máy chưa có git, Claude Code hay đăng nhập nào. Máy đã liên lạc với ${computer} qua mạng riêng của bạn.`;
+      case "zh-Hans":
+        return `${name} 已加入你的设备。它还没有 git、Claude Code 或登录。它通过你的私有网络连接到${computer}。`;
+      case "zh-Hant":
+        return `${name} 已加入你的裝置。它還沒有 git、Claude Code 或登入。它透過你的私人網路連上${computer}。`;
+      case "en-XA":
+        return `[${name} ĵöîñéð ýöûŕ ðéṽîçéš. Îţ ĥáš ñö ĝîţ, Çļáûðé Çöðé öŕ šîĝñ-îñš ýéţ. Îţ ŕéáçĥéð ${computer} öñ ýöûŕ þŕîṽáţé ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ joined your devices. It has no git, Claude Code or sign-ins yet. It reached ‬${computer}‮ on your private network.‬`;
+    }
+    return `${name} joined your devices. It has no git, Claude Code or sign-ins yet. It reached ${computer} on your private network.`;
+  }
+  function feedComputerJoinedMac(input2) {
+    const computer = input2.computer;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم ${name}. يمكنه التحكم في نائب القبطان وتشغيل عمله. وتبقى مهام نائب القبطان ومحادثته على ${computer}.`;
+      case "cs":
+        return `Počítač ${name} se připojil. Může ovládat vašeho prvního důstojníka a spouštět jeho práci. Úkoly a konverzace vašeho prvního důstojníka zůstávají na počítači ${computer}.`;
+      case "de":
+        return `${name} ist beigetreten. Er kann deinen ersten Offizier steuern und seine Arbeit ausführen. Die Aufgaben und die Unterhaltung deines ersten Offiziers bleiben auf ${computer}.`;
+      case "es":
+        return `${name} se unió. Puede controlar a tu primer oficial y ejecutar su trabajo. Las tareas y la conversación de tu primer oficial se quedan en ${computer}.`;
+      case "fr":
+        return `${name} a rejoint. Il peut contrôler votre second et exécuter son travail. Les tâches et la conversation de votre second restent sur ${computer}.`;
+      case "ja":
+        return `${name} が参加しました。一等航海士を操作でき、その作業も実行できます。一等航海士のタスクと会話は${computer}に残ります。`;
+      case "ko":
+        return `${name} 컴퓨터가 참여했어요. 일등항해사를 조작하고 그 작업을 실행할 수 있어요. 일등항해사의 작업과 대화는 ${computer}에 그대로 있어요.`;
+      case "pl":
+        return `Komputer ${name} dołączył. Może sterować twoim pierwszym oficerem i wykonywać jego pracę. Zadania i rozmowa twojego pierwszego oficera pozostają na komputerze ${computer}.`;
+      case "pt-BR":
+        return `${name} entrou. Ele pode controlar seu imediato e rodar o trabalho dele. As tarefas e a conversa do seu imediato ficam em ${computer}.`;
+      case "ru":
+        return `Компьютер ${name} подключился. Он может управлять старпомом и выполнять его работу. Задачи и разговор старпома по-прежнему хранит ${computer}.`;
+      case "vi":
+        return `${name} đã tham gia. Máy có thể điều khiển thuyền phó của bạn và chạy công việc của thuyền phó. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên ${computer}.`;
+      case "zh-Hans":
+        return `${name} 已加入。它可以控制你的大副，并运行它的工作。你的大副的任务和对话留在${computer}上。`;
+      case "zh-Hant":
+        return `${name} 已加入。它可以控制你的大副，並執行它的工作。你的大副的任務和對話留在${computer}上。`;
+      case "en-XA":
+        return `[${name} ĵöîñéð. Îţ çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé áñð ŕûñ îţš ŵöŕķ. Ýöûŕ ƒîŕšţ ɱáţé'š ţášķš áñð çöñṽéŕšáţîöñ šţáý öñ ${computer}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ joined. It can control your first mate and run its work. Your first mate's tasks and conversation stay on ‬${computer}‮.‬`;
+    }
+    return `${name} joined. It can control your first mate and run its work. Your first mate's tasks and conversation stay on ${computer}.`;
+  }
+  function feedComputerJoinedMacLocal(input2) {
+    const computer = input2.computer;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم ${name}. يمكنه التحكم في نائب القبطان وتشغيل عمله. وتبقى مهام نائب القبطان ومحادثته على ${computer}. وصل إلى ${computer} على هذه الشبكة.`;
+      case "cs":
+        return `Počítač ${name} se připojil. Může ovládat vašeho prvního důstojníka a spouštět jeho práci. Úkoly a konverzace vašeho prvního důstojníka zůstávají na počítači ${computer}. K počítači ${computer} se dostal přes tuto síť.`;
+      case "de":
+        return `${name} ist beigetreten. Er kann deinen ersten Offizier steuern und seine Arbeit ausführen. Die Aufgaben und die Unterhaltung deines ersten Offiziers bleiben auf ${computer}. Er hat sich in diesem Netzwerk mit ${computer} verbunden.`;
+      case "es":
+        return `${name} se unió. Puede controlar a tu primer oficial y ejecutar su trabajo. Las tareas y la conversación de tu primer oficial se quedan en ${computer}. Llegó a ${computer} por esta red.`;
+      case "fr":
+        return `${name} a rejoint. Il peut contrôler votre second et exécuter son travail. Les tâches et la conversation de votre second restent sur ${computer}. Il a joint ${computer} sur ce réseau.`;
+      case "ja":
+        return `${name} が参加しました。一等航海士を操作でき、その作業も実行できます。一等航海士のタスクと会話は${computer}に残ります。このネットワーク経由で${computer}に接続しました。`;
+      case "ko":
+        return `${name} 컴퓨터가 참여했어요. 일등항해사를 조작하고 그 작업을 실행할 수 있어요. 일등항해사의 작업과 대화는 ${computer}에 그대로 있어요. 이 네트워크로 ${computer}에 연결했어요.`;
+      case "pl":
+        return `Komputer ${name} dołączył. Może sterować twoim pierwszym oficerem i wykonywać jego pracę. Zadania i rozmowa twojego pierwszego oficera pozostają na komputerze ${computer}. Połączył się z komputerem ${computer} w tej sieci.`;
+      case "pt-BR":
+        return `${name} entrou. Ele pode controlar seu imediato e rodar o trabalho dele. As tarefas e a conversa do seu imediato ficam em ${computer}. Ele chegou a ${computer} por esta rede.`;
+      case "ru":
+        return `Компьютер ${name} подключился. Он может управлять старпомом и выполнять его работу. Задачи и разговор старпома по-прежнему хранит ${computer}. Он нашёл ${computer} в этой сети.`;
+      case "vi":
+        return `${name} đã tham gia. Máy có thể điều khiển thuyền phó của bạn và chạy công việc của thuyền phó. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên ${computer}. Máy đã liên lạc với ${computer} qua mạng này.`;
+      case "zh-Hans":
+        return `${name} 已加入。它可以控制你的大副，并运行它的工作。你的大副的任务和对话留在${computer}上。它通过此网络连接到${computer}。`;
+      case "zh-Hant":
+        return `${name} 已加入。它可以控制你的大副，並執行它的工作。你的大副的任務和對話留在${computer}上。它透過這個網路連上${computer}。`;
+      case "en-XA":
+        return `[${name} ĵöîñéð. Îţ çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé áñð ŕûñ îţš ŵöŕķ. Ýöûŕ ƒîŕšţ ɱáţé'š ţášķš áñð çöñṽéŕšáţîöñ šţáý öñ ${computer}. Îţ ŕéáçĥéð ${computer} öñ ţĥîš ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ joined. It can control your first mate and run its work. Your first mate's tasks and conversation stay on ‬${computer}‮. It reached ‬${computer}‮ on this network.‬`;
+    }
+    return `${name} joined. It can control your first mate and run its work. Your first mate's tasks and conversation stay on ${computer}. It reached ${computer} on this network.`;
+  }
+  function feedComputerJoinedMacPrivate(input2) {
+    const computer = input2.computer;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم ${name}. يمكنه التحكم في نائب القبطان وتشغيل عمله. وتبقى مهام نائب القبطان ومحادثته على ${computer}. وصل إلى ${computer} على شبكتك الخاصة.`;
+      case "cs":
+        return `Počítač ${name} se připojil. Může ovládat vašeho prvního důstojníka a spouštět jeho práci. Úkoly a konverzace vašeho prvního důstojníka zůstávají na počítači ${computer}. K počítači ${computer} se dostal přes vaši soukromou síť.`;
+      case "de":
+        return `${name} ist beigetreten. Er kann deinen ersten Offizier steuern und seine Arbeit ausführen. Die Aufgaben und die Unterhaltung deines ersten Offiziers bleiben auf ${computer}. Er hat sich in deinem privaten Netzwerk mit ${computer} verbunden.`;
+      case "es":
+        return `${name} se unió. Puede controlar a tu primer oficial y ejecutar su trabajo. Las tareas y la conversación de tu primer oficial se quedan en ${computer}. Llegó a ${computer} por tu red privada.`;
+      case "fr":
+        return `${name} a rejoint. Il peut contrôler votre second et exécuter son travail. Les tâches et la conversation de votre second restent sur ${computer}. Il a joint ${computer} sur votre réseau privé.`;
+      case "ja":
+        return `${name} が参加しました。一等航海士を操作でき、その作業も実行できます。一等航海士のタスクと会話は${computer}に残ります。プライベートネットワーク経由で${computer}に接続しました。`;
+      case "ko":
+        return `${name} 컴퓨터가 참여했어요. 일등항해사를 조작하고 그 작업을 실행할 수 있어요. 일등항해사의 작업과 대화는 ${computer}에 그대로 있어요. 개인 네트워크로 ${computer}에 연결했어요.`;
+      case "pl":
+        return `Komputer ${name} dołączył. Może sterować twoim pierwszym oficerem i wykonywać jego pracę. Zadania i rozmowa twojego pierwszego oficera pozostają na komputerze ${computer}. Połączył się z komputerem ${computer} w twojej sieci prywatnej.`;
+      case "pt-BR":
+        return `${name} entrou. Ele pode controlar seu imediato e rodar o trabalho dele. As tarefas e a conversa do seu imediato ficam em ${computer}. Ele chegou a ${computer} pela sua rede privada.`;
+      case "ru":
+        return `Компьютер ${name} подключился. Он может управлять старпомом и выполнять его работу. Задачи и разговор старпома по-прежнему хранит ${computer}. Он нашёл ${computer} через вашу частную сеть.`;
+      case "vi":
+        return `${name} đã tham gia. Máy có thể điều khiển thuyền phó của bạn và chạy công việc của thuyền phó. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên ${computer}. Máy đã liên lạc với ${computer} qua mạng riêng của bạn.`;
+      case "zh-Hans":
+        return `${name} 已加入。它可以控制你的大副，并运行它的工作。你的大副的任务和对话留在${computer}上。它通过你的私有网络连接到${computer}。`;
+      case "zh-Hant":
+        return `${name} 已加入。它可以控制你的大副，並執行它的工作。你的大副的任務和對話留在${computer}上。它透過你的私人網路連上${computer}。`;
+      case "en-XA":
+        return `[${name} ĵöîñéð. Îţ çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé áñð ŕûñ îţš ŵöŕķ. Ýöûŕ ƒîŕšţ ɱáţé'š ţášķš áñð çöñṽéŕšáţîöñ šţáý öñ ${computer}. Îţ ŕéáçĥéð ${computer} öñ ýöûŕ þŕîṽáţé ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ joined. It can control your first mate and run its work. Your first mate's tasks and conversation stay on ‬${computer}‮. It reached ‬${computer}‮ on your private network.‬`;
+    }
+    return `${name} joined. It can control your first mate and run its work. Your first mate's tasks and conversation stay on ${computer}. It reached ${computer} on your private network.`;
+  }
+  function feedComputerJoinedRunningAs(input2) {
+    const user = input2.user;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُعدّ «التشغيل باسم ${user}». يشغّل العمل فقط، ولا تسجيلات دخول لديه بعد.`;
+      case "cs":
+        return `Zařízení „Běží jako ${user}“ je nastavené. Jen spouští práci a zatím nemá žádná přihlášení.`;
+      case "de":
+        return `„Läuft als ${user}“ ist eingerichtet. Er führt nur Arbeit aus und hat noch keine Anmeldungen.`;
+      case "es":
+        return `«Se ejecuta como ${user}» ya está configurado. Solo ejecuta trabajo y aún no tiene inicios de sesión.`;
+      case "fr":
+        return `« Sous l’utilisateur ${user} » est configuré. Il ne fait qu’exécuter du travail et n’a pas encore de connexions.`;
+      case "ja":
+        return `「${user} として実行」を設定しました。作業の実行だけを行い、サインインはまだありません。`;
+      case "ko":
+        return `'${user}(으)로 실행'이 설정됐어요. 작업만 실행하고, 아직 로그인은 없어요.`;
+      case "pl":
+        return `Skonfigurowano „Działa jako ${user}”. Tylko wykonuje pracę i nie ma jeszcze logowań.`;
+      case "pt-BR":
+        return `“Rodando como ${user}” está configurado. Ele só roda trabalho e ainda não tem logins.`;
+      case "ru":
+        return `Устройство «Работает как ${user}» настроено. Оно только выполняет работу, и входов у него пока нет.`;
+      case "vi":
+        return `Đã thiết lập xong việc chạy dưới tên người dùng ${user}. Người dùng này chỉ chạy công việc và chưa có đăng nhập nào.`;
+      case "zh-Hans":
+        return `“以 ${user} 身份运行”已设置好。它只接工作，还没有登录。`;
+      case "zh-Hant":
+        return `「以 ${user} 身分執行」已設定好。它只接工作，還沒有登入。`;
+      case "en-XA":
+        return `[Ŕûññîñĝ áš ${user} îš šéţ ûþ. Îţ ŕûñš ŵöŕķ öñļý, áñð ĥáš ñö šîĝñ-îñš ýéţ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Running as ‬${user}‮ is set up. It runs work only, and has no sign-ins yet.‬`;
+    }
+    return `Running as ${user} is set up. It runs work only, and has no sign-ins yet.`;
+  }
+  function feedComputerJoinedView(input2) {
+    const computer = input2.computer;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم ${name}. يمكنه التحكم في نائب القبطان. وتبقى مهام نائب القبطان ومحادثته على ${computer}.`;
+      case "cs":
+        return `Počítač ${name} se připojil. Může ovládat vašeho prvního důstojníka. Úkoly a konverzace vašeho prvního důstojníka zůstávají na počítači ${computer}.`;
+      case "de":
+        return `${name} ist beigetreten. Er kann deinen ersten Offizier steuern. Die Aufgaben und die Unterhaltung deines ersten Offiziers bleiben auf ${computer}.`;
+      case "es":
+        return `${name} se unió. Puede controlar a tu primer oficial. Las tareas y la conversación de tu primer oficial se quedan en ${computer}.`;
+      case "fr":
+        return `${name} a rejoint. Il peut contrôler votre second. Les tâches et la conversation de votre second restent sur ${computer}.`;
+      case "ja":
+        return `${name} が参加しました。一等航海士を操作できます。一等航海士のタスクと会話は${computer}に残ります。`;
+      case "ko":
+        return `${name} 컴퓨터가 참여했어요. 일등항해사를 조작할 수 있어요. 일등항해사의 작업과 대화는 ${computer}에 그대로 있어요.`;
+      case "pl":
+        return `Komputer ${name} dołączył. Może sterować twoim pierwszym oficerem. Zadania i rozmowa twojego pierwszego oficera pozostają na komputerze ${computer}.`;
+      case "pt-BR":
+        return `${name} entrou. Ele pode controlar seu imediato. As tarefas e a conversa do seu imediato ficam em ${computer}.`;
+      case "ru":
+        return `Компьютер ${name} подключился. Он может управлять старпомом. Задачи и разговор старпома по-прежнему хранит ${computer}.`;
+      case "vi":
+        return `${name} đã tham gia. Máy có thể điều khiển thuyền phó của bạn. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên ${computer}.`;
+      case "zh-Hans":
+        return `${name} 已加入。它可以控制你的大副。你的大副的任务和对话留在${computer}上。`;
+      case "zh-Hant":
+        return `${name} 已加入。它可以控制你的大副。你的大副的任務和對話留在${computer}上。`;
+      case "en-XA":
+        return `[${name} ĵöîñéð. Îţ çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé. Ýöûŕ ƒîŕšţ ɱáţé'š ţášķš áñð çöñṽéŕšáţîöñ šţáý öñ ${computer}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ joined. It can control your first mate. Your first mate's tasks and conversation stay on ‬${computer}‮.‬`;
+    }
+    return `${name} joined. It can control your first mate. Your first mate's tasks and conversation stay on ${computer}.`;
+  }
+  function feedComputerJoinedViewLocal(input2) {
+    const computer = input2.computer;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم ${name}. يمكنه التحكم في نائب القبطان. وتبقى مهام نائب القبطان ومحادثته على ${computer}. وصل إلى ${computer} على هذه الشبكة.`;
+      case "cs":
+        return `Počítač ${name} se připojil. Může ovládat vašeho prvního důstojníka. Úkoly a konverzace vašeho prvního důstojníka zůstávají na počítači ${computer}. K počítači ${computer} se dostal přes tuto síť.`;
+      case "de":
+        return `${name} ist beigetreten. Er kann deinen ersten Offizier steuern. Die Aufgaben und die Unterhaltung deines ersten Offiziers bleiben auf ${computer}. Er hat sich in diesem Netzwerk mit ${computer} verbunden.`;
+      case "es":
+        return `${name} se unió. Puede controlar a tu primer oficial. Las tareas y la conversación de tu primer oficial se quedan en ${computer}. Llegó a ${computer} por esta red.`;
+      case "fr":
+        return `${name} a rejoint. Il peut contrôler votre second. Les tâches et la conversation de votre second restent sur ${computer}. Il a joint ${computer} sur ce réseau.`;
+      case "ja":
+        return `${name} が参加しました。一等航海士を操作できます。一等航海士のタスクと会話は${computer}に残ります。このネットワーク経由で${computer}に接続しました。`;
+      case "ko":
+        return `${name} 컴퓨터가 참여했어요. 일등항해사를 조작할 수 있어요. 일등항해사의 작업과 대화는 ${computer}에 그대로 있어요. 이 네트워크로 ${computer}에 연결했어요.`;
+      case "pl":
+        return `Komputer ${name} dołączył. Może sterować twoim pierwszym oficerem. Zadania i rozmowa twojego pierwszego oficera pozostają na komputerze ${computer}. Połączył się z komputerem ${computer} w tej sieci.`;
+      case "pt-BR":
+        return `${name} entrou. Ele pode controlar seu imediato. As tarefas e a conversa do seu imediato ficam em ${computer}. Ele chegou a ${computer} por esta rede.`;
+      case "ru":
+        return `Компьютер ${name} подключился. Он может управлять старпомом. Задачи и разговор старпома по-прежнему хранит ${computer}. Он нашёл ${computer} в этой сети.`;
+      case "vi":
+        return `${name} đã tham gia. Máy có thể điều khiển thuyền phó của bạn. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên ${computer}. Máy đã liên lạc với ${computer} qua mạng này.`;
+      case "zh-Hans":
+        return `${name} 已加入。它可以控制你的大副。你的大副的任务和对话留在${computer}上。它通过此网络连接到${computer}。`;
+      case "zh-Hant":
+        return `${name} 已加入。它可以控制你的大副。你的大副的任務和對話留在${computer}上。它透過這個網路連上${computer}。`;
+      case "en-XA":
+        return `[${name} ĵöîñéð. Îţ çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé. Ýöûŕ ƒîŕšţ ɱáţé'š ţášķš áñð çöñṽéŕšáţîöñ šţáý öñ ${computer}. Îţ ŕéáçĥéð ${computer} öñ ţĥîš ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ joined. It can control your first mate. Your first mate's tasks and conversation stay on ‬${computer}‮. It reached ‬${computer}‮ on this network.‬`;
+    }
+    return `${name} joined. It can control your first mate. Your first mate's tasks and conversation stay on ${computer}. It reached ${computer} on this network.`;
+  }
+  function feedComputerJoinedViewPrivate(input2) {
+    const computer = input2.computer;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم ${name}. يمكنه التحكم في نائب القبطان. وتبقى مهام نائب القبطان ومحادثته على ${computer}. وصل إلى ${computer} على شبكتك الخاصة.`;
+      case "cs":
+        return `Počítač ${name} se připojil. Může ovládat vašeho prvního důstojníka. Úkoly a konverzace vašeho prvního důstojníka zůstávají na počítači ${computer}. K počítači ${computer} se dostal přes vaši soukromou síť.`;
+      case "de":
+        return `${name} ist beigetreten. Er kann deinen ersten Offizier steuern. Die Aufgaben und die Unterhaltung deines ersten Offiziers bleiben auf ${computer}. Er hat sich in deinem privaten Netzwerk mit ${computer} verbunden.`;
+      case "es":
+        return `${name} se unió. Puede controlar a tu primer oficial. Las tareas y la conversación de tu primer oficial se quedan en ${computer}. Llegó a ${computer} por tu red privada.`;
+      case "fr":
+        return `${name} a rejoint. Il peut contrôler votre second. Les tâches et la conversation de votre second restent sur ${computer}. Il a joint ${computer} sur votre réseau privé.`;
+      case "ja":
+        return `${name} が参加しました。一等航海士を操作できます。一等航海士のタスクと会話は${computer}に残ります。プライベートネットワーク経由で${computer}に接続しました。`;
+      case "ko":
+        return `${name} 컴퓨터가 참여했어요. 일등항해사를 조작할 수 있어요. 일등항해사의 작업과 대화는 ${computer}에 그대로 있어요. 개인 네트워크로 ${computer}에 연결했어요.`;
+      case "pl":
+        return `Komputer ${name} dołączył. Może sterować twoim pierwszym oficerem. Zadania i rozmowa twojego pierwszego oficera pozostają na komputerze ${computer}. Połączył się z komputerem ${computer} w twojej sieci prywatnej.`;
+      case "pt-BR":
+        return `${name} entrou. Ele pode controlar seu imediato. As tarefas e a conversa do seu imediato ficam em ${computer}. Ele chegou a ${computer} pela sua rede privada.`;
+      case "ru":
+        return `Компьютер ${name} подключился. Он может управлять старпомом. Задачи и разговор старпома по-прежнему хранит ${computer}. Он нашёл ${computer} через вашу частную сеть.`;
+      case "vi":
+        return `${name} đã tham gia. Máy có thể điều khiển thuyền phó của bạn. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên ${computer}. Máy đã liên lạc với ${computer} qua mạng riêng của bạn.`;
+      case "zh-Hans":
+        return `${name} 已加入。它可以控制你的大副。你的大副的任务和对话留在${computer}上。它通过你的私有网络连接到${computer}。`;
+      case "zh-Hant":
+        return `${name} 已加入。它可以控制你的大副。你的大副的任務和對話留在${computer}上。它透過你的私人網路連上${computer}。`;
+      case "en-XA":
+        return `[${name} ĵöîñéð. Îţ çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé. Ýöûŕ ƒîŕšţ ɱáţé'š ţášķš áñð çöñṽéŕšáţîöñ šţáý öñ ${computer}. Îţ ŕéáçĥéð ${computer} öñ ýöûŕ þŕîṽáţé ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ joined. It can control your first mate. Your first mate's tasks and conversation stay on ‬${computer}‮. It reached ‬${computer}‮ on your private network.‬`;
+    }
+    return `${name} joined. It can control your first mate. Your first mate's tasks and conversation stay on ${computer}. It reached ${computer} on your private network.`;
   }
   function feedComputerJoinedWorkOnly(input2) {
     const name = input2.name;
@@ -168633,6 +170180,5359 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮This is the only card‬`;
     }
     return `This is the only card`;
+  }
+  function remoteLoginAfterLogout(input2) {
+    const device = input2.device;
+    const user = input2.user;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لكي يواصل ${device} تشغيل العمل بعد أن يسجّل ${user} الخروج، يشغّل مسؤول هذا الأمر هناك مرة واحدة:`;
+      case "cs":
+        return `Aby počítač ${device} spouštěl práci i po odhlášení uživatele ${user}, musí tam správce jednou spustit tento příkaz:`;
+      case "de":
+        return `Damit ${device} weiter Arbeit ausführt, nachdem sich ${user} abgemeldet hat, führt ein Administrator dies dort einmal aus:`;
+      case "es":
+        return `Para que ${device} siga ejecutando trabajo después de que ${user} cierre sesión, un administrador ejecuta esto allí una vez:`;
+      case "fr":
+        return `Pour que ${device} continue d’exécuter du travail après la déconnexion de ${user}, un administrateur exécute ceci une fois là-bas :`;
+      case "ja":
+        return `${user} がログアウトした後も ${device} で作業を続けるには、管理者がそこで次のコマンドを一度実行します：`;
+      case "ko":
+        return `${user}이(가) 로그아웃한 뒤에도 ${device}에서 작업을 계속 실행하려면, 관리자가 그곳에서 다음을 한 번 실행해야 해요:`;
+      case "pl":
+        return `Aby komputer ${device} wykonywał pracę także po wylogowaniu użytkownika ${user}, administrator musi raz uruchomić tam to polecenie:`;
+      case "pt-BR":
+        return `Para que ${device} continue rodando trabalho depois que ${user} encerrar a sessão, um administrador executa isto lá uma vez:`;
+      case "ru":
+        return `Чтобы ${device} продолжал выполнять работу после того, как ${user} выйдет из системы, администратор один раз выполняет там эту команду:`;
+      case "vi":
+        return `Để ${device} tiếp tục chạy công việc sau khi ${user} đăng xuất, quản trị viên cần chạy lệnh này một lần ở đó:`;
+      case "zh-Hans":
+        return `要让 ${device} 在 ${user} 退出登录后继续运行工作，需要管理员在那里运行一次以下命令：`;
+      case "zh-Hant":
+        return `要讓 ${device} 在 ${user} 登出後繼續執行工作，需要系統管理員在那裡執行一次以下指令：`;
+      case "en-XA":
+        return `[Ţö ķééþ ${device} ŕûññîñĝ ŵöŕķ áƒţéŕ ${user} ļöĝš öûţ, áñ áðɱîñîšţŕáţöŕ ŕûñš ţĥîš ţĥéŕé öñçé: ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮To keep ‬${device}‮ running work after ‬${user}‮ logs out, an administrator runs this there once:‬`;
+    }
+    return `To keep ${device} running work after ${user} logs out, an administrator runs this there once:`;
+  }
+  function remoteLoginAgentDeclined(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تسجيل الدخول إلى ${address}. لم يوافق التطبيق الذي يحتفظ بمفتاح SSH الخاص بك على ذلك.`;
+      case "cs":
+        return `Nepodařilo se přihlásit k adrese ${address}. Aplikace, která uchovává váš klíč SSH, to neschválila.`;
+      case "de":
+        return `Anmeldung bei ${address} nicht möglich. Die App, die deinen SSH-Schlüssel verwahrt, hat sie nicht bestätigt.`;
+      case "es":
+        return `No se pudo iniciar sesión en ${address}. La app que guarda tu clave SSH no lo aprobó.`;
+      case "fr":
+        return `Impossible de se connecter à ${address}. L’app qui garde votre clé SSH n’a pas approuvé la connexion.`;
+      case "ja":
+        return `${address} にサインインできませんでした。SSH キーを保管しているアプリが許可しませんでした。`;
+      case "ko":
+        return `${address}에 로그인하지 못했어요. SSH 키를 보관하는 앱이 허용하지 않았어요.`;
+      case "pl":
+        return `Nie udało się zalogować pod adresem ${address}. Aplikacja, która przechowuje twój klucz SSH, nie zatwierdziła logowania.`;
+      case "pt-BR":
+        return `Não foi possível fazer login em ${address}. O app que guarda sua chave SSH não aprovou.`;
+      case "ru":
+        return `Не удалось войти по адресу ${address}. Приложение, в котором хранится ваш ключ SSH, не одобрило вход.`;
+      case "vi":
+        return `Không thể đăng nhập vào ${address}. Ứng dụng giữ khóa SSH của bạn đã không chấp thuận.`;
+      case "zh-Hans":
+        return `无法登录 ${address}。保存你 SSH 密钥的应用没有批准。`;
+      case "zh-Hant":
+        return `無法登入 ${address}。保管你 SSH 金鑰的 App 沒有核准。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ šîĝñ îñ ţö ${address}. Ţĥé áþþ ţĥáţ ĥöļðš ýöûŕ ŠŠĤ ķéý ðîð ñöţ áþþŕöṽé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not sign in to ‬${address}‮. The app that holds your SSH key did not approve it.‬`;
+    }
+    return `Could not sign in to ${address}. The app that holds your SSH key did not approve it.`;
+  }
+  function remoteLoginAgentDeclinedNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اطلب مجددًا، ووافق في ذلك التطبيق حين يسألك.`;
+      case "cs":
+        return `Zeptejte se znovu, a až se vás ta aplikace zeptá, schvalte to v ní.`;
+      case "de":
+        return `Frag erneut und bestätige sie in dieser App, wenn sie danach fragt.`;
+      case "es":
+        return `Vuelve a pedirlo y apruébalo en esa app cuando te lo pida.`;
+      case "fr":
+        return `Redemandez, et approuvez-la dans cette app quand elle vous le demande.`;
+      case "ja":
+        return `もう一度頼み、そのアプリで求められたら許可してください。`;
+      case "ko":
+        return `다시 요청하고, 그 앱이 물어보면 허용하세요.`;
+      case "pl":
+        return `Poproś ponownie i zatwierdź logowanie w tamtej aplikacji, gdy o to zapyta.`;
+      case "pt-BR":
+        return `Peça de novo e aprove nesse app quando ele pedir.`;
+      case "ru":
+        return `Спросите снова и одобрите вход в этом приложении, когда оно спросит.`;
+      case "vi":
+        return `Hãy hỏi lại và chấp thuận trong ứng dụng đó khi được hỏi.`;
+      case "zh-Hans":
+        return `请再请求一次，并在那个应用询问时批准。`;
+      case "zh-Hant":
+        return `請再要求一次，並在那個 App 詢問時核准。`;
+      case "en-XA":
+        return `[Åšķ áĝáîñ, áñð áþþŕöṽé îţ îñ ţĥáţ áþþ ŵĥéñ îţ ášķš. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Ask again, and approve it in that app when it asks.‬`;
+    }
+    return `Ask again, and approve it in that app when it asks.`;
+  }
+  function remoteLoginAgentNotRunning(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تسجيل الدخول إلى ${address}. التطبيق الذي يحتفظ بمفتاح SSH الخاص بك غير مفتوح.`;
+      case "cs":
+        return `Nepodařilo se přihlásit k adrese ${address}. Aplikace, která uchovává váš klíč SSH, není otevřená.`;
+      case "de":
+        return `Anmeldung bei ${address} nicht möglich. Die App, die deinen SSH-Schlüssel verwahrt, ist nicht geöffnet.`;
+      case "es":
+        return `No se pudo iniciar sesión en ${address}. La app que guarda tu clave SSH no está abierta.`;
+      case "fr":
+        return `Impossible de se connecter à ${address}. L’app qui garde votre clé SSH n’est pas ouverte.`;
+      case "ja":
+        return `${address} にサインインできませんでした。SSH キーを保管しているアプリが開いていません。`;
+      case "ko":
+        return `${address}에 로그인하지 못했어요. SSH 키를 보관하는 앱이 열려 있지 않아요.`;
+      case "pl":
+        return `Nie udało się zalogować pod adresem ${address}. Aplikacja, która przechowuje twój klucz SSH, nie jest otwarta.`;
+      case "pt-BR":
+        return `Não foi possível fazer login em ${address}. O app que guarda sua chave SSH não está aberto.`;
+      case "ru":
+        return `Не удалось войти по адресу ${address}. Приложение, в котором хранится ваш ключ SSH, не открыто.`;
+      case "vi":
+        return `Không thể đăng nhập vào ${address}. Ứng dụng giữ khóa SSH của bạn chưa được mở.`;
+      case "zh-Hans":
+        return `无法登录 ${address}。保存你 SSH 密钥的应用没有打开。`;
+      case "zh-Hant":
+        return `無法登入 ${address}。保管你 SSH 金鑰的 App 沒有開啟。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ šîĝñ îñ ţö ${address}. Ţĥé áþþ ţĥáţ ĥöļðš ýöûŕ ŠŠĤ ķéý îš ñöţ öþéñ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not sign in to ‬${address}‮. The app that holds your SSH key is not open.‬`;
+    }
+    return `Could not sign in to ${address}. The app that holds your SSH key is not open.`;
+  }
+  function remoteLoginAgentNotRunningNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `افتح ذلك التطبيق، ثم اطلب مجددًا.`;
+      case "cs":
+        return `Otevřete tu aplikaci a pak se zeptejte znovu.`;
+      case "de":
+        return `Öffne diese App und frag dann erneut.`;
+      case "es":
+        return `Abre esa app y luego vuelve a pedirlo.`;
+      case "fr":
+        return `Ouvrez cette app, puis redemandez.`;
+      case "ja":
+        return `そのアプリを開いてから、もう一度頼んでください。`;
+      case "ko":
+        return `그 앱을 연 다음 다시 요청하세요.`;
+      case "pl":
+        return `Otwórz tę aplikację, a potem poproś ponownie.`;
+      case "pt-BR":
+        return `Abra esse app e depois peça de novo.`;
+      case "ru":
+        return `Откройте это приложение, затем спросите снова.`;
+      case "vi":
+        return `Hãy mở ứng dụng đó, sau đó hỏi lại.`;
+      case "zh-Hans":
+        return `请打开那个应用，然后再请求一次。`;
+      case "zh-Hant":
+        return `請開啟那個 App，然後再要求一次。`;
+      case "en-XA":
+        return `[Öþéñ ţĥáţ áþþ, ţĥéñ ášķ áĝáîñ. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open that app, then ask again.‬`;
+    }
+    return `Open that app, then ask again.`;
+  }
+  function remoteLoginAlreadyJoined(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشغّل ${address} بالفعل العمل لنائب قبطان آخر.`;
+      case "cs":
+        return `Počítač na adrese ${address} už spouští práci pro jiného prvního důstojníka.`;
+      case "de":
+        return `${address} führt schon Arbeit für einen anderen ersten Offizier aus.`;
+      case "es":
+        return `${address} ya ejecuta trabajo para otro primer oficial.`;
+      case "fr":
+        return `${address} travaille déjà pour un autre second.`;
+      case "ja":
+        return `${address} はすでに別の一等航海士の作業を実行しています。`;
+      case "ko":
+        return `${address}은(는) 이미 다른 일등항해사의 작업을 실행하고 있어요.`;
+      case "pl":
+        return `Komputer pod adresem ${address} wykonuje już pracę dla innego pierwszego oficera.`;
+      case "pt-BR":
+        return `${address} já roda trabalho para outro imediato.`;
+      case "ru":
+        return `Компьютер по адресу ${address} уже выполняет работу для другого старпома.`;
+      case "vi":
+        return `${address} đã chạy công việc cho một thuyền phó khác.`;
+      case "zh-Hans":
+        return `${address} 已在为另一位大副运行工作。`;
+      case "zh-Hant":
+        return `${address} 已在為另一位大副執行工作。`;
+      case "en-XA":
+        return `[${address} áļŕéáðý ŕûñš ŵöŕķ ƒöŕ áñöţĥéŕ ƒîŕšţ ɱáţé. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${address}‮ already runs work for another first mate.‬`;
+    }
+    return `${address} already runs work for another first mate.`;
+  }
+  function remoteLoginAnotherComputer(input2) {
+    const address = input2.address;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشغّل ${address} عمل نائب القبطان بوصفه حاسوبًا آخر، لا ${name}.`;
+      case "cs":
+        return `Počítač na adrese ${address} spouští práci vašeho prvního důstojníka jako jiný počítač, ne jako ${name}.`;
+      case "de":
+        return `${address} führt die Arbeit deines ersten Offiziers als anderer Computer aus, nicht als ${name}.`;
+      case "es":
+        return `${address} ejecuta el trabajo de tu primer oficial como otra computadora, no como ${name}.`;
+      case "fr":
+        return `${address} exécute le travail de votre second en tant qu’autre ordinateur, pas en tant que ${name}.`;
+      case "ja":
+        return `${address} は、${name} ではなく別のコンピューターとして一等航海士の作業を実行しています。`;
+      case "ko":
+        return `${address}은(는) ${name}이(가) 아닌 다른 컴퓨터로 일등항해사의 작업을 실행하고 있어요.`;
+      case "pl":
+        return `Komputer pod adresem ${address} wykonuje pracę twojego pierwszego oficera jako inny komputer, a nie jako ${name}.`;
+      case "pt-BR":
+        return `${address} roda o trabalho do seu imediato como outro computador, não como ${name}.`;
+      case "ru":
+        return `Компьютер по адресу ${address} выполняет работу вашего старпома как другой компьютер, а не как ${name}.`;
+      case "vi":
+        return `${address} chạy công việc của thuyền phó của bạn dưới dạng một máy tính khác, không phải ${name}.`;
+      case "zh-Hans":
+        return `${address} 以另一台电脑的身份运行你的大副的工作，而不是 ${name}。`;
+      case "zh-Hant":
+        return `${address} 以另一台電腦的身分執行你的大副的工作，而不是 ${name}。`;
+      case "en-XA":
+        return `[${address} ŕûñš ýöûŕ ƒîŕšţ ɱáţé'š ŵöŕķ áš áñöţĥéŕ çöɱþûţéŕ, ñöţ ${name}. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${address}‮ runs your first mate's work as another computer, not ‬${name}‮.‬`;
+    }
+    return `${address} runs your first mate's work as another computer, not ${name}.`;
+  }
+  function remoteLoginAskAgainAdd() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اطلب مجددًا لإضافته.`;
+      case "cs":
+        return `Chcete-li ho přidat, zeptejte se znovu.`;
+      case "de":
+        return `Frag erneut, um ihn hinzuzufügen.`;
+      case "es":
+        return `Vuelve a pedirlo para agregarla.`;
+      case "fr":
+        return `Redemandez pour l’ajouter.`;
+      case "ja":
+        return `追加するには、もう一度頼んでください。`;
+      case "ko":
+        return `추가하려면 다시 요청하세요.`;
+      case "pl":
+        return `Poproś ponownie, aby go dodać.`;
+      case "pt-BR":
+        return `Peça de novo para adicioná-lo.`;
+      case "ru":
+        return `Спросите снова, чтобы добавить его.`;
+      case "vi":
+        return `Hãy hỏi lại để thêm máy.`;
+      case "zh-Hans":
+        return `请再请求一次以添加它。`;
+      case "zh-Hant":
+        return `請再要求一次來加入它。`;
+      case "en-XA":
+        return `[Åšķ áĝáîñ ţö áðð îţ. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Ask again to add it.‬`;
+    }
+    return `Ask again to add it.`;
+  }
+  function remoteLoginAskAgainUpdate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اطلب مجددًا لتحديثه.`;
+      case "cs":
+        return `Chcete-li ho aktualizovat, zeptejte se znovu.`;
+      case "de":
+        return `Frag erneut, um ihn zu aktualisieren.`;
+      case "es":
+        return `Vuelve a pedirlo para actualizarla.`;
+      case "fr":
+        return `Redemandez pour le mettre à jour.`;
+      case "ja":
+        return `アップデートするには、もう一度頼んでください。`;
+      case "ko":
+        return `업데이트하려면 다시 요청하세요.`;
+      case "pl":
+        return `Poproś ponownie, aby go zaktualizować.`;
+      case "pt-BR":
+        return `Peça de novo para atualizá-lo.`;
+      case "ru":
+        return `Спросите снова, чтобы обновить его.`;
+      case "vi":
+        return `Hãy hỏi lại để cập nhật máy.`;
+      case "zh-Hans":
+        return `请再请求一次以更新它。`;
+      case "zh-Hant":
+        return `請再要求一次來更新它。`;
+      case "en-XA":
+        return `[Åšķ áĝáîñ ţö ûþðáţé îţ. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Ask again to update it.‬`;
+    }
+    return `Ask again to update it.`;
+  }
+  function remoteLoginAtLogin(input2) {
+    const device = input2.device;
+    const when = input2.when;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبدأ ${device} تشغيل العمل ${when}.`;
+      case "cs":
+        return `Počítač ${device} začne spouštět práci, ${when}.`;
+      case "de":
+        return `${device} beginnt mit der Arbeit, ${when}.`;
+      case "es":
+        return `${device} empieza a ejecutar trabajo ${when}.`;
+      case "fr":
+        return `${device} commencera à exécuter du travail ${when}.`;
+      case "ja":
+        return `${device} は、${when}に作業の実行を始めます。`;
+      case "ko":
+        return `${device}은(는) ${when} 작업 실행을 시작해요.`;
+      case "pl":
+        return `Komputer ${device} zacznie wykonywać pracę, ${when}.`;
+      case "pt-BR":
+        return `${device} começa a rodar trabalho ${when}.`;
+      case "ru":
+        return `${device} начнёт выполнять работу ${when}.`;
+      case "vi":
+        return `${device} bắt đầu chạy công việc ${when}.`;
+      case "zh-Hans":
+        return `${device} 会在${when}开始运行工作。`;
+      case "zh-Hant":
+        return `${device} 會在${when}開始執行工作。`;
+      case "en-XA":
+        return `[${device} šţáŕţš ŕûññîñĝ ŵöŕķ ${when}. ~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ starts running work ‬${when}‮.‬`;
+    }
+    return `${device} starts running work ${when}.`;
+  }
+  function remoteLoginBackOnOtherVersion(input2) {
+    const computer = input2.computer;
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `عاد ${device}، لكنه لا يشغّل إصدار Infinitary الموجود على ${computer}.`;
+      case "cs":
+        return `Počítač ${device} je zpět, ale nespouští stejnou verzi Infinitary jako ${computer}.`;
+      case "de":
+        return `${device} ist wieder da, führt aber nicht die Infinitary-Version von ${computer} aus.`;
+      case "es":
+        return `${device} volvió, pero no ejecuta la versión de Infinitary de ${computer}.`;
+      case "fr":
+        return `${device} est de retour, mais n’exécute pas la version d’Infinitary de ${computer}.`;
+      case "ja":
+        return `${device} は戻りましたが、${computer} と同じバージョンの Infinitary を実行していません。`;
+      case "ko":
+        return `${device}이(가) 돌아왔지만, ${computer}의 Infinitary 버전을 실행하지 않아요.`;
+      case "pl":
+        return `Komputer ${device} znów jest dostępny, ale nie ma tej samej wersji Infinitary co ${computer}.`;
+      case "pt-BR":
+        return `${device} voltou, mas não roda a versão do Infinitary de ${computer}.`;
+      case "ru":
+        return `${device} снова на связи, но работает не на той же версии Infinitary, что и ${computer}.`;
+      case "vi":
+        return `${device} đã quay lại, nhưng không chạy phiên bản Infinitary của ${computer}.`;
+      case "zh-Hans":
+        return `${device} 已恢复，但运行的不是${computer}的 Infinitary 版本。`;
+      case "zh-Hant":
+        return `${device} 已恢復，但執行的不是${computer}的 Infinitary 版本。`;
+      case "en-XA":
+        return `[${device} îš ƀáçķ, ƀûţ ðöéš ñöţ ŕûñ ${computer}'š ṽéŕšîöñ öƒ Îñƒîñîţáŕý. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ is back, but does not run ‬${computer}‮'s version of Infinitary.‬`;
+    }
+    return `${device} is back, but does not run ${computer}'s version of Infinitary.`;
+  }
+  function remoteLoginBuildUnverified(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تطابق نسخة Infinitary المنشورة لنظام ${name} مجموعها الاختباري، لذا لم يُرسَل شيء.`;
+      case "cs":
+        return `Kopie Infinitary zveřejněná pro systém počítače ${name} neodpovídala svému kontrolnímu součtu, takže se nic neodeslalo.`;
+      case "de":
+        return `Die für das System von ${name} veröffentlichte Kopie von Infinitary stimmte nicht mit ihrer Prüfsumme überein, daher wurde nichts gesendet.`;
+      case "es":
+        return `La copia de Infinitary publicada para el sistema de ${name} no coincidió con su suma de comprobación, así que no se envió nada.`;
+      case "fr":
+        return `La copie d’Infinitary publiée pour le système de ${name} ne correspondait pas à sa somme de contrôle ; rien n’a donc été envoyé.`;
+      case "ja":
+        return `${name} のシステム向けに公開された Infinitary のコピーがチェックサムと一致しなかったため、何も送信しませんでした。`;
+      case "ko":
+        return `${name}의 시스템용으로 게시된 Infinitary 사본이 체크섬과 일치하지 않아서 아무것도 보내지 않았어요.`;
+      case "pl":
+        return `Kopia Infinitary opublikowana dla systemu komputera ${name} nie zgadzała się z sumą kontrolną, więc nic nie wysłano.`;
+      case "pt-BR":
+        return `A cópia do Infinitary publicada para o sistema de ${name} não correspondeu à soma de verificação, então nada foi enviado.`;
+      case "ru":
+        return `Копия Infinitary, опубликованная для системы компьютера ${name}, не совпала со своей контрольной суммой, поэтому ничего не отправлено.`;
+      case "vi":
+        return `Bản Infinitary được phát hành cho hệ thống của ${name} không khớp với mã kiểm tra, nên không có gì được gửi đi.`;
+      case "zh-Hans":
+        return `为 ${name} 的系统发布的 Infinitary 副本与其校验和不符，所以没有发送任何内容。`;
+      case "zh-Hant":
+        return `為 ${name} 的系統發布的 Infinitary 副本與它的總和檢查碼不符，所以沒有傳送任何內容。`;
+      case "en-XA":
+        return `[Ţĥé çöþý öƒ Îñƒîñîţáŕý þûƀļîšĥéð ƒöŕ ${name}'š šýšţéɱ ðîð ñöţ ɱáţçĥ îţš çĥéçķšûɱ, šö ñöţĥîñĝ ŵáš šéñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The copy of Infinitary published for ‬${name}‮'s system did not match its checksum, so nothing was sent.‬`;
+    }
+    return `The copy of Infinitary published for ${name}'s system did not match its checksum, so nothing was sent.`;
+  }
+  function remoteLoginBuildUnverifiedNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اطلب مجددًا لاحقًا. لم يتغير شيء هناك.`;
+      case "cs":
+        return `Zeptejte se znovu později. Tam se nic nezměnilo.`;
+      case "de":
+        return `Frag später erneut. Dort hat sich nichts geändert.`;
+      case "es":
+        return `Vuelve a pedirlo más tarde. Allí no cambió nada.`;
+      case "fr":
+        return `Redemandez plus tard. Rien n’a changé là-bas.`;
+      case "ja":
+        return `後でもう一度頼んでください。そちらでは何も変わっていません。`;
+      case "ko":
+        return `나중에 다시 요청하세요. 그곳에서는 아무것도 바뀌지 않았어요.`;
+      case "pl":
+        return `Poproś ponownie później. Nic się tam nie zmieniło.`;
+      case "pt-BR":
+        return `Peça de novo mais tarde. Nada mudou lá.`;
+      case "ru":
+        return `Спросите снова позже. Там ничего не изменилось.`;
+      case "vi":
+        return `Hãy hỏi lại sau. Không có gì thay đổi ở đó.`;
+      case "zh-Hans":
+        return `请稍后再请求一次。那里没有任何改动。`;
+      case "zh-Hant":
+        return `請稍後再要求一次。那裡沒有任何變更。`;
+      case "en-XA":
+        return `[Åšķ áĝáîñ ļáţéŕ. Ñöţĥîñĝ çĥáñĝéð ţĥéŕé. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Ask again later. Nothing changed there.‬`;
+    }
+    return `Ask again later. Nothing changed there.`;
+  }
+  function remoteLoginBusy(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشغّل أحدهم عمل Infinitary يدويًا على ${name}.`;
+      case "cs":
+        return `Na počítači ${name} někdo ručně spouští práci Infinitary.`;
+      case "de":
+        return `Jemand führt die Arbeit von Infinitary auf ${name} von Hand aus.`;
+      case "es":
+        return `Alguien está ejecutando a mano el trabajo de Infinitary en ${name}.`;
+      case "fr":
+        return `Quelqu’un exécute à la main le travail d’Infinitary sur ${name}.`;
+      case "ja":
+        return `${name} で、誰かが Infinitary の作業を手動で実行しています。`;
+      case "ko":
+        return `누군가 ${name}에서 Infinitary의 작업을 직접 실행하고 있어요.`;
+      case "pl":
+        return `Ktoś ręcznie uruchamia pracę Infinitary na komputerze ${name}.`;
+      case "pt-BR":
+        return `Alguém está rodando o trabalho do Infinitary manualmente em ${name}.`;
+      case "ru":
+        return `Кто-то вручную запускает работу Infinitary на компьютере ${name}.`;
+      case "vi":
+        return `Có người đang tự tay chạy công việc của Infinitary trên ${name}.`;
+      case "zh-Hans":
+        return `有人正在 ${name} 上手动运行 Infinitary 的工作。`;
+      case "zh-Hant":
+        return `有人正在 ${name} 上手動執行 Infinitary 的工作。`;
+      case "en-XA":
+        return `[Šöɱéöñé îš ŕûññîñĝ Îñƒîñîţáŕý'š ŵöŕķ ƀý ĥáñð öñ ${name}. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Someone is running Infinitary's work by hand on ‬${name}‮.‬`;
+    }
+    return `Someone is running Infinitary's work by hand on ${name}.`;
+  }
+  function remoteLoginBusyNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقفه هناك، ثم اطلب مجددًا.`;
+      case "cs":
+        return `Zastavte ji tam a pak se zeptejte znovu.`;
+      case "de":
+        return `Beende sie dort und frag dann erneut.`;
+      case "es":
+        return `Detenlo allí y luego vuelve a pedirlo.`;
+      case "fr":
+        return `Arrêtez-le là-bas, puis redemandez.`;
+      case "ja":
+        return `そちらでそれを停止してから、もう一度頼んでください。`;
+      case "ko":
+        return `그곳에서 중지한 다음 다시 요청하세요.`;
+      case "pl":
+        return `Zatrzymaj ją tam, a potem poproś ponownie.`;
+      case "pt-BR":
+        return `Pare-o lá e depois peça de novo.`;
+      case "ru":
+        return `Остановите её там, затем спросите снова.`;
+      case "vi":
+        return `Hãy dừng việc đó ở đó, sau đó hỏi lại.`;
+      case "zh-Hans":
+        return `请在那里停止它，然后再请求一次。`;
+      case "zh-Hant":
+        return `請在那裡停止它，然後再要求一次。`;
+      case "en-XA":
+        return `[Šţöþ îţ ţĥéŕé, ţĥéñ ášķ áĝáîñ. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stop it there, then ask again.‬`;
+    }
+    return `Stop it there, then ask again.`;
+  }
+  function remoteLoginCannotInstall(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع ${name} تثبيت البرامج هناك.`;
+      case "cs":
+        return `${name} tam nemůže instalovat software.`;
+      case "de":
+        return `${name} kann dort keine Software installieren.`;
+      case "es":
+        return `${name} no puede instalar software allí.`;
+      case "fr":
+        return `${name} ne peut pas installer de logiciel là-bas.`;
+      case "ja":
+        return `${name} では、そこにソフトウェアをインストールできません。`;
+      case "ko":
+        return `${name}은(는) 그곳에 소프트웨어를 설치할 수 없어요.`;
+      case "pl":
+        return `Konto na komputerze ${name} nie może tam instalować oprogramowania.`;
+      case "pt-BR":
+        return `${name} não pode instalar software lá.`;
+      case "ru":
+        return `${name} не может устанавливать там программы.`;
+      case "vi":
+        return `${name} không thể cài đặt phần mềm ở đó.`;
+      case "zh-Hans":
+        return `${name} 无法在那里安装软件。`;
+      case "zh-Hant":
+        return `${name} 無法在那裡安裝軟體。`;
+      case "en-XA":
+        return `[${name} çáññöţ îñšţáļļ šöƒţŵáŕé ţĥéŕé. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ cannot install software there.‬`;
+    }
+    return `${name} cannot install software there.`;
+  }
+  function remoteLoginCannotInstallNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استخدم حسابًا يستطيع ذلك، أو ثبّت Infinitary هناك وأضفه عبر «تشغيل أمر هناك». لم يتغير شيء هناك.`;
+      case "cs":
+        return `Použijte účet, který to může, nebo tam nainstalujte Infinitary a přidejte ho pomocí „Spustit tam příkaz“. Tam se nic nezměnilo.`;
+      case "de":
+        return `Nutze ein Konto, das es kann, oder installiere Infinitary dort und füge ihn mit „Dort einen Befehl ausführen“ hinzu. Dort hat sich nichts geändert.`;
+      case "es":
+        return `Usa una cuenta que pueda, o instala Infinitary allí y agrégala con Ejecutar un comando allí. Allí no cambió nada.`;
+      case "fr":
+        return `Utilisez un compte qui le peut, ou installez Infinitary là-bas et ajoutez-le avec Exécuter une commande là-bas. Rien n’a changé là-bas.`;
+      case "ja":
+        return `インストールできるアカウントを使うか、そちらで Infinitary をインストールして「そちらでコマンドを実行する」で追加してください。そちらでは何も変わっていません。`;
+      case "ko":
+        return `설치할 수 있는 계정을 쓰거나, 그곳에 Infinitary를 설치하고 그곳에서 명령 실행으로 추가하세요. 그곳에서는 아무것도 바뀌지 않았어요.`;
+      case "pl":
+        return `Użyj konta, które to może, albo zainstaluj tam Infinitary i dodaj go opcją „Uruchom tam polecenie”. Nic się tam nie zmieniło.`;
+      case "pt-BR":
+        return `Use uma conta que possa, ou instale o Infinitary lá e adicione-o com Executar um comando lá. Nada mudou lá.`;
+      case "ru":
+        return `Используйте аккаунт, которому это разрешено, или установите там Infinitary и добавьте компьютер через «Выполнить команду там». Там ничего не изменилось.`;
+      case "vi":
+        return `Hãy dùng một tài khoản có thể cài đặt, hoặc cài Infinitary ở đó rồi thêm máy bằng Chạy lệnh tại đó. Không có gì thay đổi ở đó.`;
+      case "zh-Hans":
+        return `请使用可以安装软件的账户，或在那里安装 Infinitary 并通过“在那里运行命令”添加它。那里没有任何改动。`;
+      case "zh-Hant":
+        return `請使用可以安裝軟體的帳號，或在那裡安裝 Infinitary，再用「在那裡執行指令」加入它。那裡沒有任何變更。`;
+      case "en-XA":
+        return `[Ûšé áñ áççöûñţ ţĥáţ çáñ, öŕ îñšţáļļ Îñƒîñîţáŕý ţĥéŕé áñð áðð îţ ŵîţĥ Ŕûñ á çöɱɱáñð ţĥéŕé. Ñöţĥîñĝ çĥáñĝéð ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Use an account that can, or install Infinitary there and add it with Run a command there. Nothing changed there.‬`;
+    }
+    return `Use an account that can, or install Infinitary there and add it with Run a command there. Nothing changed there.`;
+  }
+  function remoteLoginCannotSend() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تستطيع هذه النسخة من Infinitary إرسال نفسها إلى حاسوب آخر.`;
+      case "cs":
+        return `Tato kopie Infinitary se nemůže odeslat na jiný počítač.`;
+      case "de":
+        return `Diese Kopie von Infinitary kann sich nicht an einen anderen Computer senden.`;
+      case "es":
+        return `Esta copia de Infinitary no puede enviarse a sí misma a otra computadora.`;
+      case "fr":
+        return `Cette copie d’Infinitary ne peut pas s’envoyer à un autre ordinateur.`;
+      case "ja":
+        return `この Infinitary のコピーは、自分自身を別のコンピューターに送信できません。`;
+      case "ko":
+        return `이 Infinitary 사본은 자신을 다른 컴퓨터로 보낼 수 없어요.`;
+      case "pl":
+        return `Ta kopia Infinitary nie może wysłać samej siebie na inny komputer.`;
+      case "pt-BR":
+        return `Esta cópia do Infinitary não consegue se enviar para outro computador.`;
+      case "ru":
+        return `Эта копия Infinitary не может отправить себя на другой компьютер.`;
+      case "vi":
+        return `Bản Infinitary này không thể tự gửi chính nó sang máy tính khác.`;
+      case "zh-Hans":
+        return `这份 Infinitary 副本无法把自己发送到另一台电脑。`;
+      case "zh-Hant":
+        return `這份 Infinitary 副本無法把自己傳送到另一台電腦。`;
+      case "en-XA":
+        return `[Ţĥîš çöþý öƒ Îñƒîñîţáŕý çáññöţ šéñð îţšéļƒ ţö áñöţĥéŕ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This copy of Infinitary cannot send itself to another computer.‬`;
+    }
+    return `This copy of Infinitary cannot send itself to another computer.`;
+  }
+  function remoteLoginCannotSendAdd() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع إضافة حاسوب إلا Infinitary مثبّت.`;
+      case "cs":
+        return `Počítač může přidat jen nainstalovaná aplikace Infinitary.`;
+      case "de":
+        return `Nur ein installiertes Infinitary kann einen Computer hinzufügen.`;
+      case "es":
+        return `Solo un Infinitary instalado puede agregar una computadora.`;
+      case "fr":
+        return `Seul un Infinitary installé peut ajouter un ordinateur.`;
+      case "ja":
+        return `コンピューターを追加できるのは、インストールされた Infinitary だけです。`;
+      case "ko":
+        return `설치된 Infinitary만 컴퓨터를 추가할 수 있어요.`;
+      case "pl":
+        return `Tylko zainstalowane Infinitary może dodać komputer.`;
+      case "pt-BR":
+        return `Só um Infinitary instalado pode adicionar um computador.`;
+      case "ru":
+        return `Добавить компьютер может только установленный Infinitary.`;
+      case "vi":
+        return `Chỉ Infinitary đã được cài đặt mới có thể thêm máy tính.`;
+      case "zh-Hans":
+        return `只有已安装的 Infinitary 才能添加电脑。`;
+      case "zh-Hant":
+        return `只有已安裝的 Infinitary 才能加入電腦。`;
+      case "en-XA":
+        return `[Öñļý áñ îñšţáļļéð Îñƒîñîţáŕý çáñ áðð á çöɱþûţéŕ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Only an installed Infinitary can add a computer.‬`;
+    }
+    return `Only an installed Infinitary can add a computer.`;
+  }
+  function remoteLoginCannotSendUpdate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع تحديث حاسوب آخر إلا Infinitary مثبّت.`;
+      case "cs":
+        return `Jiný počítač může aktualizovat jen nainstalovaná aplikace Infinitary.`;
+      case "de":
+        return `Nur ein installiertes Infinitary kann einen anderen Computer aktualisieren.`;
+      case "es":
+        return `Solo un Infinitary instalado puede actualizar otra computadora.`;
+      case "fr":
+        return `Seul un Infinitary installé peut mettre à jour un autre ordinateur.`;
+      case "ja":
+        return `別のコンピューターをアップデートできるのは、インストールされた Infinitary だけです。`;
+      case "ko":
+        return `설치된 Infinitary만 다른 컴퓨터를 업데이트할 수 있어요.`;
+      case "pl":
+        return `Tylko zainstalowane Infinitary może zaktualizować inny komputer.`;
+      case "pt-BR":
+        return `Só um Infinitary instalado pode atualizar outro computador.`;
+      case "ru":
+        return `Обновить другой компьютер может только установленный Infinitary.`;
+      case "vi":
+        return `Chỉ Infinitary đã được cài đặt mới có thể cập nhật máy tính khác.`;
+      case "zh-Hans":
+        return `只有已安装的 Infinitary 才能更新另一台电脑。`;
+      case "zh-Hant":
+        return `只有已安裝的 Infinitary 才能更新另一台電腦。`;
+      case "en-XA":
+        return `[Öñļý áñ îñšţáļļéð Îñƒîñîţáŕý çáñ ûþðáţé áñöţĥéŕ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Only an installed Infinitary can update another computer.‬`;
+    }
+    return `Only an installed Infinitary can update another computer.`;
+  }
+  function remoteLoginConfirm(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل هذا هو ${address}؟`;
+      case "cs":
+        return `Je to ${address}?`;
+      case "de":
+        return `Ist das ${address}?`;
+      case "es":
+        return `¿Es ${address}?`;
+      case "fr":
+        return `Est-ce bien ${address} ?`;
+      case "ja":
+        return `これは ${address} ですか？`;
+      case "ko":
+        return `${address}이(가) 맞나요?`;
+      case "pl":
+        return `Czy to jest ${address}?`;
+      case "pt-BR":
+        return `É ${address}?`;
+      case "ru":
+        return `Это ${address}?`;
+      case "vi":
+        return `Đây có phải là ${address} không?`;
+      case "zh-Hans":
+        return `这是 ${address} 吗？`;
+      case "zh-Hant":
+        return `這是 ${address} 嗎？`;
+      case "en-XA":
+        return `[Îš ţĥîš ${address}? ~~~]`;
+      case "ar-XB":
+        return `‮Is this ‬${address}‮?‬`;
+    }
+    return `Is this ${address}?`;
+  }
+  function remoteLoginConfirmCompare() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قارن هذا السطر بالسطر الذي يعرضه ذلك الحاسوب.`;
+      case "cs":
+        return `Porovnejte tento řádek s tím, který ukazuje ten počítač.`;
+      case "de":
+        return `Vergleiche diese Zeile mit der, die der andere Computer zeigt.`;
+      case "es":
+        return `Compara esta línea con la que muestra esa computadora.`;
+      case "fr":
+        return `Comparez cette ligne avec celle qu’affiche l’ordinateur distant.`;
+      case "ja":
+        return `この行を、そのコンピューターに表示されている行と照らし合わせてください。`;
+      case "ko":
+        return `이 줄을 그 컴퓨터에 표시된 줄과 비교하세요.`;
+      case "pl":
+        return `Porównaj ten wiersz z wierszem, który pokazuje tamten komputer.`;
+      case "pt-BR":
+        return `Compare esta linha com a que aquele computador mostra.`;
+      case "ru":
+        return `Сравните эту строку с той, которую показывает тот компьютер.`;
+      case "vi":
+        return `Hãy đối chiếu dòng này với dòng mà máy tính đó hiển thị.`;
+      case "zh-Hans":
+        return `请把这一行与那台电脑显示的那一行对照一下。`;
+      case "zh-Hant":
+        return `請把這一行和那台電腦顯示的那一行對照一下。`;
+      case "en-XA":
+        return `[Çöɱþáŕé ţĥîš ļîñé ŵîţĥ ţĥé öñé ţĥáţ çöɱþûţéŕ šĥöŵš. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Compare this line with the one that computer shows.‬`;
+    }
+    return `Compare this line with the one that computer shows.`;
+  }
+  function remoteLoginCurrent(input2) {
+    const computer = input2.computer;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشغّل ${name} بالفعل إصدار Infinitary الموجود على ${computer}.`;
+      case "cs":
+        return `Počítač ${name} už spouští stejnou verzi Infinitary jako ${computer}.`;
+      case "de":
+        return `${name} führt schon die Infinitary-Version von ${computer} aus.`;
+      case "es":
+        return `${name} ya ejecuta la versión de Infinitary de ${computer}.`;
+      case "fr":
+        return `${name} exécute déjà la version d’Infinitary de ${computer}.`;
+      case "ja":
+        return `${name} はすでに ${computer} と同じバージョンの Infinitary を実行しています。`;
+      case "ko":
+        return `${name}은(는) 이미 ${computer}의 Infinitary 버전을 실행하고 있어요.`;
+      case "pl":
+        return `Komputer ${name} ma już tę samą wersję Infinitary co ${computer}.`;
+      case "pt-BR":
+        return `${name} já roda a versão do Infinitary de ${computer}.`;
+      case "ru":
+        return `${name} уже работает на той же версии Infinitary, что и ${computer}.`;
+      case "vi":
+        return `${name} đã chạy phiên bản Infinitary của ${computer}.`;
+      case "zh-Hans":
+        return `${name} 已在运行${computer}的 Infinitary 版本。`;
+      case "zh-Hant":
+        return `${name} 已在執行${computer}的 Infinitary 版本。`;
+      case "en-XA":
+        return `[${name} áļŕéáðý ŕûñš ${computer}'š ṽéŕšîöñ öƒ Îñƒîñîţáŕý. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ already runs ‬${computer}‮'s version of Infinitary.‬`;
+    }
+    return `${name} already runs ${computer}'s version of Infinitary.`;
+  }
+  function remoteLoginDownloadFailed(input2) {
+    const computer = input2.computer;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على ${name} تنزيل Infinitary، لذا يرسل ${computer} نسخته.`;
+      case "cs":
+        return `Počítač ${name} nemohl stáhnout Infinitary, takže mu ${computer} posílá svou kopii.`;
+      case "de":
+        return `${name} konnte Infinitary nicht herunterladen, daher wird die Kopie von ${computer} gesendet.`;
+      case "es":
+        return `${name} no pudo descargar Infinitary, así que ${computer} le está enviando su copia.`;
+      case "fr":
+        return `${name} n’a pas pu télécharger Infinitary ; ${computer} envoie donc sa propre copie.`;
+      case "ja":
+        return `${name} が Infinitary をダウンロードできなかったため、${computer} が自分のコピーを送信しています。`;
+      case "ko":
+        return `${name}에서 Infinitary를 다운로드하지 못해서 ${computer}에서 자신의 사본을 보내고 있어요.`;
+      case "pl":
+        return `Komputer ${name} nie mógł pobrać Infinitary, więc ${computer} wysyła mu swoją kopię.`;
+      case "pt-BR":
+        return `${name} não conseguiu baixar o Infinitary, então ${computer} está enviando a própria cópia.`;
+      case "ru":
+        return `Компьютеру ${name} не удалось скачать Infinitary, поэтому ${computer} отправляет свою копию.`;
+      case "vi":
+        return `${name} không tải được Infinitary, nên ${computer} đang gửi bản sao của mình.`;
+      case "zh-Hans":
+        return `${name} 无法下载 Infinitary，所以${computer}正在发送自己的副本。`;
+      case "zh-Hant":
+        return `${name} 無法下載 Infinitary，所以${computer}正在傳送自己的副本。`;
+      case "en-XA":
+        return `[${name} çöûļð ñöţ ðöŵñļöáð Îñƒîñîţáŕý, šö ${computer} îš šéñðîñĝ îţš çöþý. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ could not download Infinitary, so ‬${computer}‮ is sending its copy.‬`;
+    }
+    return `${name} could not download Infinitary, so ${computer} is sending its copy.`;
+  }
+  function remoteLoginDownloadMismatch(input2) {
+    const computer = input2.computer;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتطابق تنزيل ${name}، لذا يرسل ${computer} نسخته.`;
+      case "cs":
+        return `Soubor, který stáhl počítač ${name}, neodpovídal, takže mu ${computer} posílá svou kopii.`;
+      case "de":
+        return `Der Download von ${name} stimmte nicht überein, daher wird die Kopie von ${computer} gesendet.`;
+      case "es":
+        return `La descarga de ${name} no coincidió, así que ${computer} le está enviando su copia.`;
+      case "fr":
+        return `Le téléchargement de ${name} ne correspondait pas ; ${computer} envoie donc sa propre copie.`;
+      case "ja":
+        return `${name} のダウンロードが一致しなかったため、${computer} が自分のコピーを送信しています。`;
+      case "ko":
+        return `${name}의 다운로드가 일치하지 않아서 ${computer}에서 자신의 사본을 보내고 있어요.`;
+      case "pl":
+        return `Plik pobrany przez komputer ${name} się nie zgadzał, więc ${computer} wysyła mu swoją kopię.`;
+      case "pt-BR":
+        return `O download de ${name} não correspondeu, então ${computer} está enviando a própria cópia.`;
+      case "ru":
+        return `Файл, скачанный компьютером ${name}, не совпал с ожидаемым, поэтому ${computer} отправляет свою копию.`;
+      case "vi":
+        return `Bản tải xuống của ${name} không khớp, nên ${computer} đang gửi bản sao của mình.`;
+      case "zh-Hans":
+        return `${name} 下载的内容不符，所以${computer}正在发送自己的副本。`;
+      case "zh-Hant":
+        return `${name} 下載的內容不符，所以${computer}正在傳送自己的副本。`;
+      case "en-XA":
+        return `[${name}'š ðöŵñļöáð ðîð ñöţ ɱáţçĥ, šö ${computer} îš šéñðîñĝ îţš çöþý. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮'s download did not match, so ‬${computer}‮ is sending its copy.‬`;
+    }
+    return `${name}'s download did not match, so ${computer} is sending its copy.`;
+  }
+  function remoteLoginDownloading(input2) {
+    const name = input2.name;
+    const received = input2.received;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ينزّل ${name} Infinitary… ${received} حتى الآن`;
+      case "cs":
+        return `Počítač ${name} stahuje Infinitary… zatím ${received}`;
+      case "de":
+        return `${name} lädt Infinitary herunter … bisher ${received}`;
+      case "es":
+        return `${name} está descargando Infinitary… ${received} hasta ahora`;
+      case "fr":
+        return `${name} télécharge Infinitary… ${received} jusqu’ici`;
+      case "ja":
+        return `${name} が Infinitary をダウンロード中… これまでに ${received}`;
+      case "ko":
+        return `${name}에서 Infinitary 다운로드 중… 지금까지 ${received}`;
+      case "pl":
+        return `Komputer ${name} pobiera Infinitary… na razie ${received}`;
+      case "pt-BR":
+        return `${name} está baixando o Infinitary… ${received} até agora`;
+      case "ru":
+        return `${name} скачивает Infinitary… уже ${received}`;
+      case "vi":
+        return `${name} đang tải Infinitary… đã nhận ${received}`;
+      case "zh-Hans":
+        return `${name} 正在下载 Infinitary… 已下载 ${received}`;
+      case "zh-Hant":
+        return `${name} 正在下載 Infinitary… 已下載 ${received}`;
+      case "en-XA":
+        return `[${name} îš ðöŵñļöáðîñĝ Îñƒîñîţáŕý… ${received} šö ƒáŕ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ is downloading Infinitary… ‬${received}‮ so far‬`;
+    }
+    return `${name} is downloading Infinitary… ${received} so far`;
+  }
+  function remoteLoginDownloadingOf(input2) {
+    const name = input2.name;
+    const received = input2.received;
+    const total = input2.total;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ينزّل ${name} Infinitary… ${received} من ${total}`;
+      case "cs":
+        return `Počítač ${name} stahuje Infinitary… ${received} z ${total}`;
+      case "de":
+        return `${name} lädt Infinitary herunter … ${received} von ${total}`;
+      case "es":
+        return `${name} está descargando Infinitary… ${received} de ${total}`;
+      case "fr":
+        return `${name} télécharge Infinitary… ${received} sur ${total}`;
+      case "ja":
+        return `${name} が Infinitary をダウンロード中… ${received} / ${total}`;
+      case "ko":
+        return `${name}에서 Infinitary 다운로드 중… ${received} / ${total}`;
+      case "pl":
+        return `Komputer ${name} pobiera Infinitary… ${received} z ${total}`;
+      case "pt-BR":
+        return `${name} está baixando o Infinitary… ${received} de ${total}`;
+      case "ru":
+        return `${name} скачивает Infinitary… ${received} из ${total}`;
+      case "vi":
+        return `${name} đang tải Infinitary… ${received} / ${total}`;
+      case "zh-Hans":
+        return `${name} 正在下载 Infinitary… 已下载 ${received}，共 ${total}`;
+      case "zh-Hant":
+        return `${name} 正在下載 Infinitary… 已下載 ${received}，共 ${total}`;
+      case "en-XA":
+        return `[${name} îš ðöŵñļöáðîñĝ Îñƒîñîţáŕý… ${received} öƒ ${total} ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ is downloading Infinitary… ‬${received}‮ of ‬${total}`;
+    }
+    return `${name} is downloading Infinitary… ${received} of ${total}`;
+  }
+  function remoteLoginFailedAddress(input2) {
+    const address = input2.address;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر الوصول إلى ${name} على ${address}.`;
+      case "cs":
+        return `S počítačem ${name} se nepodařilo spojit na adrese ${address}.`;
+      case "de":
+        return `${name} ist unter ${address} nicht erreichbar.`;
+      case "es":
+        return `No se pudo conectar con ${name} en ${address}.`;
+      case "fr":
+        return `Impossible de joindre ${name} à l’adresse ${address}.`;
+      case "ja":
+        return `${address} で ${name} に到達できませんでした。`;
+      case "ko":
+        return `${address}의 ${name}에 연결할 수 없었어요.`;
+      case "pl":
+        return `Nie udało się połączyć z komputerem ${name} pod adresem ${address}.`;
+      case "pt-BR":
+        return `Não foi possível alcançar ${name} em ${address}.`;
+      case "ru":
+        return `Не удалось подключиться к компьютеру ${name} по адресу ${address}.`;
+      case "vi":
+        return `Không thể liên lạc với ${name} tại ${address}.`;
+      case "zh-Hans":
+        return `无法通过 ${address} 连接 ${name}。`;
+      case "zh-Hant":
+        return `無法透過 ${address} 連到 ${name}。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ŕéáçĥ ${name} áţ ${address}. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not reach ‬${name}‮ at ‬${address}‮.‬`;
+    }
+    return `Could not reach ${name} at ${address}.`;
+  }
+  function remoteLoginFailedBefore(input2) {
+    const computer = input2.computer;
+    const device = input2.device;
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على ${device} تشغيل Infinitary ${version2} من قبل، لذا لا يرسله ${computer} إلى هناك مجددًا.`;
+      case "cs":
+        return `Počítač ${device} už dříve nedokázal spustit Infinitary ${version2}, takže mu ji ${computer} znovu neposílá.`;
+      case "de":
+        return `${device} konnte Infinitary ${version2} schon einmal nicht starten, daher wird es von ${computer} nicht noch einmal dorthin gesendet.`;
+      case "es":
+        return `${device} no pudo iniciar Infinitary ${version2} antes, así que ${computer} no vuelve a enviarlo allí.`;
+      case "fr":
+        return `${device} n’a pas pu démarrer Infinitary ${version2} auparavant ; ${computer} ne l’y renvoie donc pas.`;
+      case "ja":
+        return `${device} は以前 Infinitary ${version2} を起動できなかったため、${computer} はそれを再びそこに送信しません。`;
+      case "ko":
+        return `${device}에서 전에 Infinitary ${version2}을(를) 시작하지 못해서, ${computer}에서 그곳으로 다시 보내지 않아요.`;
+      case "pl":
+        return `Komputer ${device} nie mógł wcześniej uruchomić Infinitary ${version2}, więc ${computer} nie wyśle mu tej wersji ponownie.`;
+      case "pt-BR":
+        return `${device} não conseguiu iniciar o Infinitary ${version2} antes, então ${computer} não o envia para lá de novo.`;
+      case "ru":
+        return `Ранее ${device} не смог запустить Infinitary ${version2}, поэтому ${computer} больше не отправляет туда эту версию.`;
+      case "vi":
+        return `Trước đây ${device} không khởi chạy được Infinitary ${version2}, nên ${computer} không gửi bản đó sang lần nữa.`;
+      case "zh-Hans":
+        return `${device} 之前无法启动 Infinitary ${version2}，所以${computer}不会再把它发送到那里。`;
+      case "zh-Hant":
+        return `${device} 之前無法啟動 Infinitary ${version2}，所以${computer}不會再把它傳送到那裡。`;
+      case "en-XA":
+        return `[${device} çöûļð ñöţ šţáŕţ Îñƒîñîţáŕý ${version2} ƀéƒöŕé, šö ${computer} ðöéš ñöţ šéñð îţ ţĥéŕé áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ could not start Infinitary ‬${version2}‮ before, so ‬${computer}‮ does not send it there again.‬`;
+    }
+    return `${device} could not start Infinitary ${version2} before, so ${computer} does not send it there again.`;
+  }
+  function remoteLoginFailedBeforeNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن تحديثه حين يتوفر هنا إصدار أحدث.`;
+      case "cs":
+        return `Aktualizovat ho půjde, až tu bude novější verze.`;
+      case "de":
+        return `Er kann aktualisiert werden, sobald hier eine neuere Version ist.`;
+      case "es":
+        return `Se podrá actualizar cuando haya aquí una versión más nueva.`;
+      case "fr":
+        return `Il pourra être mis à jour dès qu’une version plus récente sera ici.`;
+      case "ja":
+        return `ここに新しいバージョンが届けば、アップデートできます。`;
+      case "ko":
+        return `여기에 더 새로운 버전이 생기면 업데이트할 수 있어요.`;
+      case "pl":
+        return `Będzie go można zaktualizować, gdy będzie tu nowsza wersja.`;
+      case "pt-BR":
+        return `Ele pode ser atualizado quando houver uma versão mais nova aqui.`;
+      case "ru":
+        return `Его можно будет обновить, когда здесь появится более новая версия.`;
+      case "vi":
+        return `Có thể cập nhật máy khi ở đây có phiên bản mới hơn.`;
+      case "zh-Hans":
+        return `等这里有更新的版本后，就可以更新它。`;
+      case "zh-Hant":
+        return `等這裡有更新的版本後，就可以更新它。`;
+      case "en-XA":
+        return `[Îţ çáñ ƀé ûþðáţéð öñçé á ñéŵéŕ ṽéŕšîöñ îš ĥéŕé. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It can be updated once a newer version is here.‬`;
+    }
+    return `It can be updated once a newer version is here.`;
+  }
+  function remoteLoginFailedRemove(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت إزالة ما أعدّه Infinitary على ${name}، عبر «تسجيل الدخول عن بُعد».`;
+      case "cs":
+        return `Přes „Vzdálené přihlášení“ se nepodařilo odebrat, co Infinitary nastavila na počítači ${name}.`;
+      case "de":
+        return `Was Infinitary auf ${name} eingerichtet hat, konnte über „Entfernte Anmeldung“ nicht entfernt werden.`;
+      case "es":
+        return `No se pudo quitar lo que Infinitary configuró en ${name}, por Sesión remota.`;
+      case "fr":
+        return `Impossible de retirer ce qu’Infinitary a configuré sur ${name}, par Session à distance.`;
+      case "ja":
+        return `「リモートログイン」経由で、Infinitary が ${name} に設定したものを削除できませんでした。`;
+      case "ko":
+        return `원격 로그인으로 Infinitary가 ${name}에 설정한 것을 제거하지 못했어요.`;
+      case "pl":
+        return `Nie udało się usunąć przez „Zdalne logowanie” tego, co Infinitary ma skonfigurowane na komputerze ${name}.`;
+      case "pt-BR":
+        return `Não foi possível remover o que o Infinitary configurou em ${name}, por Login Remoto.`;
+      case "ru":
+        return `Не удалось удалить через «Удаленный вход» то, что Infinitary настроил на компьютере ${name}.`;
+      case "vi":
+        return `Không thể gỡ bỏ những gì Infinitary đã thiết lập trên ${name} qua Đăng nhập từ xa.`;
+      case "zh-Hans":
+        return `无法通过“远程登录”移除 Infinitary 在 ${name} 上设置的内容。`;
+      case "zh-Hant":
+        return `無法透過「遠端登入」移除 Infinitary 在 ${name} 上設定的內容。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ŕéɱöṽé ŵĥáţ Îñƒîñîţáŕý šéţ ûþ öñ ${name}, öṽéŕ Ŕéɱöţé Ļöĝîñ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not remove what Infinitary set up on ‬${name}‮, over Remote Login.‬`;
+    }
+    return `Could not remove what Infinitary set up on ${name}, over Remote Login.`;
+  }
+  function remoteLoginFailedRemoveNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يزيله بنفسه في المرة القادمة التي يعود فيها.`;
+      case "cs":
+        return `Odebere to sám, až bude příště zpět.`;
+      case "de":
+        return `Er entfernt es selbst, sobald er wieder da ist.`;
+      case "es":
+        return `Lo quita por su cuenta la próxima vez que vuelva.`;
+      case "fr":
+        return `Il le retire lui-même à son prochain retour.`;
+      case "ja":
+        return `次に戻ってきたときに、そちらで自動的に削除されます。`;
+      case "ko":
+        return `다음에 돌아오면 그곳에서 알아서 제거해요.`;
+      case "pl":
+        return `Komputer usunie to sam, gdy następnym razem wróci.`;
+      case "pt-BR":
+        return `Ele mesmo remove isso na próxima vez que voltar.`;
+      case "ru":
+        return `Он удалит это сам, когда в следующий раз вернётся на связь.`;
+      case "vi":
+        return `Máy sẽ tự gỡ bỏ vào lần tới khi quay lại.`;
+      case "zh-Hans":
+        return `它下次恢复时会自行移除。`;
+      case "zh-Hant":
+        return `它下次恢復時會自行移除。`;
+      case "en-XA":
+        return `[Îţ ŕéɱöṽéš îţ îţšéļƒ ţĥé ñéẋţ ţîɱé îţ îš ƀáçķ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It removes it itself the next time it is back.‬`;
+    }
+    return `It removes it itself the next time it is back.`;
+  }
+  function remoteLoginFailedSetUp(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر إعداد Infinitary على ${name}.`;
+      case "cs":
+        return `Infinitary se na počítači ${name} nepodařilo nastavit.`;
+      case "de":
+        return `Infinitary konnte auf ${name} nicht eingerichtet werden.`;
+      case "es":
+        return `No se pudo configurar Infinitary en ${name}.`;
+      case "fr":
+        return `Impossible de configurer Infinitary sur ${name}.`;
+      case "ja":
+        return `${name} に Infinitary を設定できませんでした。`;
+      case "ko":
+        return `${name}에 Infinitary를 설정하지 못했어요.`;
+      case "pl":
+        return `Nie udało się skonfigurować Infinitary na komputerze ${name}.`;
+      case "pt-BR":
+        return `Não foi possível configurar o Infinitary em ${name}.`;
+      case "ru":
+        return `Не удалось настроить Infinitary на компьютере ${name}.`;
+      case "vi":
+        return `Không thể thiết lập Infinitary trên ${name}.`;
+      case "zh-Hans":
+        return `无法在 ${name} 上设置 Infinitary。`;
+      case "zh-Hant":
+        return `無法在 ${name} 上設定 Infinitary。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ šéţ ûþ Îñƒîñîţáŕý öñ ${name}. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not set up Infinitary on ‬${name}‮.‬`;
+    }
+    return `Could not set up Infinitary on ${name}.`;
+  }
+  function remoteLoginFailedUpdate(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تحديث Infinitary على ${name}.`;
+      case "cs":
+        return `Infinitary se na počítači ${name} nepodařilo aktualizovat.`;
+      case "de":
+        return `Infinitary konnte auf ${name} nicht aktualisiert werden.`;
+      case "es":
+        return `No se pudo actualizar Infinitary en ${name}.`;
+      case "fr":
+        return `Impossible de mettre à jour Infinitary sur ${name}.`;
+      case "ja":
+        return `${name} の Infinitary をアップデートできませんでした。`;
+      case "ko":
+        return `${name}의 Infinitary를 업데이트하지 못했어요.`;
+      case "pl":
+        return `Nie udało się zaktualizować Infinitary na komputerze ${name}.`;
+      case "pt-BR":
+        return `Não foi possível atualizar o Infinitary em ${name}.`;
+      case "ru":
+        return `Не удалось обновить Infinitary на компьютере ${name}.`;
+      case "vi":
+        return `Không thể cập nhật Infinitary trên ${name}.`;
+      case "zh-Hans":
+        return `无法在 ${name} 上更新 Infinitary。`;
+      case "zh-Hant":
+        return `無法在 ${name} 上更新 Infinitary。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ûþðáţé Îñƒîñîţáŕý öñ ${name}. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not update Infinitary on ‬${name}‮.‬`;
+    }
+    return `Could not update Infinitary on ${name}.`;
+  }
+  function remoteLoginFinding(input2) {
+    const computer = input2.computer;
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ إبلاغ ${device} بمكان ${computer} الآن.`;
+      case "cs":
+        return `Počítači ${device} se sděluje, kde je teď ${computer}.`;
+      case "de":
+        return `${device} erfährt die neue Adresse von ${computer}.`;
+      case "es":
+        return `Diciéndole a ${device} dónde está ${computer} ahora.`;
+      case "fr":
+        return `Indique à ${device} où se trouve désormais ${computer}.`;
+      case "ja":
+        return `${computer} の現在の場所を ${device} に伝えています。`;
+      case "ko":
+        return `${device}에 ${computer}의 현재 위치를 알려 주는 중이에요.`;
+      case "pl":
+        return `Komputer ${device} dowiaduje się, gdzie jest teraz ${computer}.`;
+      case "pt-BR":
+        return `Avisando ${device} de onde ${computer} está agora.`;
+      case "ru":
+        return `${device} узнаёт, где теперь находится ${computer}.`;
+      case "vi":
+        return `Đang báo cho ${device} biết ${computer} hiện ở đâu.`;
+      case "zh-Hans":
+        return `正在把${computer}现在的位置告诉 ${device}。`;
+      case "zh-Hant":
+        return `正在把${computer}現在的位置告訴 ${device}。`;
+      case "en-XA":
+        return `[Ţéļļîñĝ ${device} ŵĥéŕé ${computer} îš ñöŵ. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Telling ‬${device}‮ where ‬${computer}‮ is now.‬`;
+    }
+    return `Telling ${device} where ${computer} is now.`;
+  }
+  function remoteLoginFindingRow(input2) {
+    const computer = input2.computer;
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ إبلاغ ${device} بمكان ${computer} الآن…`;
+      case "cs":
+        return `Počítači ${device} se sděluje, kde je teď ${computer}…`;
+      case "de":
+        return `${device} erfährt die neue Adresse von ${computer} …`;
+      case "es":
+        return `Diciéndole a ${device} dónde está ${computer} ahora…`;
+      case "fr":
+        return `Indique à ${device} où se trouve désormais ${computer}…`;
+      case "ja":
+        return `${computer} の現在の場所を ${device} に伝えています…`;
+      case "ko":
+        return `${device}에 ${computer}의 현재 위치를 알려 주는 중…`;
+      case "pl":
+        return `Komputer ${device} dowiaduje się, gdzie jest teraz ${computer}…`;
+      case "pt-BR":
+        return `Avisando ${device} de onde ${computer} está agora…`;
+      case "ru":
+        return `${device} узнаёт, где теперь находится ${computer}…`;
+      case "vi":
+        return `Đang báo cho ${device} biết ${computer} hiện ở đâu…`;
+      case "zh-Hans":
+        return `正在把${computer}现在的位置告诉 ${device}…`;
+      case "zh-Hant":
+        return `正在把${computer}現在的位置告訴 ${device}…`;
+      case "en-XA":
+        return `[Ţéļļîñĝ ${device} ŵĥéŕé ${computer} îš ñöŵ… ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Telling ‬${device}‮ where ‬${computer}‮ is now…‬`;
+    }
+    return `Telling ${device} where ${computer} is now…`;
+  }
+  function remoteLoginForwardingRefused(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يسمح «تسجيل الدخول عن بُعد» على ${address} بمرور اتصال Infinitary.`;
+      case "cs":
+        return `„Vzdálené přihlášení“ na adrese ${address} nepropouští spojení Infinitary.`;
+      case "de":
+        return `„Entfernte Anmeldung“ auf ${address} lässt die Verbindung von Infinitary nicht durch.`;
+      case "es":
+        return `La Sesión remota de ${address} no deja pasar la conexión de Infinitary.`;
+      case "fr":
+        return `Session à distance sur ${address} ne laisse pas passer la connexion d’Infinitary.`;
+      case "ja":
+        return `${address} の「リモートログイン」が、Infinitary の接続を通しません。`;
+      case "ko":
+        return `${address}의 원격 로그인이 Infinitary의 연결을 허용하지 않아요.`;
+      case "pl":
+        return `„Zdalne logowanie” pod adresem ${address} nie przepuszcza połączenia Infinitary.`;
+      case "pt-BR":
+        return `O Login Remoto de ${address} não deixa a conexão do Infinitary passar.`;
+      case "ru":
+        return `«Удаленный вход» на компьютере по адресу ${address} не пропускает подключение Infinitary.`;
+      case "vi":
+        return `Đăng nhập từ xa trên ${address} không cho kết nối của Infinitary đi qua.`;
+      case "zh-Hans":
+        return `${address} 上的“远程登录”不允许 Infinitary 的连接通过。`;
+      case "zh-Hant":
+        return `${address} 上的「遠端登入」不讓 Infinitary 的連線通過。`;
+      case "en-XA":
+        return `[Ŕéɱöţé Ļöĝîñ öñ ${address} ðöéš ñöţ ļéţ Îñƒîñîţáŕý'š çöññéçţîöñ ţĥŕöûĝĥ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Remote Login on ‬${address}‮ does not let Infinitary's connection through.‬`;
+    }
+    return `Remote Login on ${address} does not let Infinitary's connection through.`;
+  }
+  function remoteLoginForwardingRefusedNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اسمح بإعادة التوجيه في إعدادات SSH الخاصة به، ثم اطلب مجددًا.`;
+      case "cs":
+        return `Povolte v jeho nastavení SSH přesměrování (forwarding) a pak se zeptejte znovu.`;
+      case "de":
+        return `Erlaube Weiterleitungen in seinen SSH-Einstellungen und frag dann erneut.`;
+      case "es":
+        return `Permite el reenvío en su configuración de SSH y luego vuelve a pedirlo.`;
+      case "fr":
+        return `Autorisez le transfert dans ses réglages SSH, puis redemandez.`;
+      case "ja":
+        return `その SSH 設定で転送を許可してから、もう一度頼んでください。`;
+      case "ko":
+        return `그 SSH 설정에서 포워딩을 허용한 다음 다시 요청하세요.`;
+      case "pl":
+        return `Zezwól na przekierowanie w jego ustawieniach SSH, a potem poproś ponownie.`;
+      case "pt-BR":
+        return `Permita o encaminhamento nos ajustes de SSH dele e depois peça de novo.`;
+      case "ru":
+        return `Разрешите переадресацию в его настройках SSH, затем спросите снова.`;
+      case "vi":
+        return `Hãy cho phép chuyển tiếp trong cài đặt SSH của máy, sau đó hỏi lại.`;
+      case "zh-Hans":
+        return `请在它的 SSH 设置中允许转发，然后再请求一次。`;
+      case "zh-Hant":
+        return `請在它的 SSH 設定中允許轉送，然後再要求一次。`;
+      case "en-XA":
+        return `[Åļļöŵ ƒöŕŵáŕðîñĝ îñ îţš ŠŠĤ šéţţîñĝš, ţĥéñ ášķ áĝáîñ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Allow forwarding in its SSH settings, then ask again.‬`;
+    }
+    return `Allow forwarding in its SSH settings, then ask again.`;
+  }
+  function remoteLoginGettingBuild(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ جلب Infinitary لنظام ${name} من إصداره المنشور، والتحقق منه.`;
+      case "cs":
+        return `Získává se Infinitary pro systém počítače ${name} z jejího zveřejněného vydání a kontroluje se.`;
+      case "de":
+        return `Infinitary für das System von ${name} wird aus seiner veröffentlichten Version geholt und geprüft.`;
+      case "es":
+        return `Obteniendo Infinitary para el sistema de ${name} desde su versión publicada, y comprobándolo.`;
+      case "fr":
+        return `Récupération d’Infinitary pour le système de ${name} depuis sa version publiée, puis vérification.`;
+      case "ja":
+        return `${name} のシステム向けの Infinitary を公開リリースから取得し、確認しています。`;
+      case "ko":
+        return `게시된 릴리스에서 ${name}의 시스템용 Infinitary를 받아 확인하는 중이에요.`;
+      case "pl":
+        return `Pobieranie Infinitary dla systemu komputera ${name} z opublikowanego wydania i sprawdzanie go.`;
+      case "pt-BR":
+        return `Obtendo o Infinitary para o sistema de ${name} na versão publicada e verificando-o.`;
+      case "ru":
+        return `Получение Infinitary для системы компьютера ${name} из опубликованного выпуска и его проверка.`;
+      case "vi":
+        return `Đang lấy Infinitary cho hệ thống của ${name} từ bản phát hành chính thức và kiểm tra bản đó.`;
+      case "zh-Hans":
+        return `正在从已发布的版本中获取适用于 ${name} 系统的 Infinitary，并进行检查。`;
+      case "zh-Hant":
+        return `正在從已發布的版本取得適用於 ${name} 系統的 Infinitary，並進行檢查。`;
+      case "en-XA":
+        return `[Ĝéţţîñĝ Îñƒîñîţáŕý ƒöŕ ${name}'š šýšţéɱ ƒŕöɱ îţš þûƀļîšĥéð ŕéļéášé, áñð çĥéçķîñĝ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Getting Infinitary for ‬${name}‮'s system from its published release, and checking it.‬`;
+    }
+    return `Getting Infinitary for ${name}'s system from its published release, and checking it.`;
+  }
+  function remoteLoginHostChanged(input2) {
+    const address = input2.address;
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يجيب ${address} بوصفه الحاسوب الذي وصل إليه ${computer} من قبل.`;
+      case "cs":
+        return `Adresa ${address} neodpovídá jako počítač, ke kterému se ${computer} připojil dříve.`;
+      case "de":
+        return `${address} meldet sich nicht als der Computer, der zuvor von ${computer} erreicht wurde.`;
+      case "es":
+        return `${address} no responde como la computadora con la que ${computer} se conectó antes.`;
+      case "fr":
+        return `${address} ne répond pas comme l’ordinateur que ${computer} a joint auparavant.`;
+      case "ja":
+        return `${address} は、${computer} が以前接続したコンピューターとして応答していません。`;
+      case "ko":
+        return `${address}이(가) ${computer}에서 전에 연결한 컴퓨터로 응답하지 않아요.`;
+      case "pl":
+        return `Komputer pod adresem ${address} nie odpowiada jak komputer, z którym ${computer} łączył się wcześniej.`;
+      case "pt-BR":
+        return `${address} não responde como o computador que ${computer} alcançou antes.`;
+      case "ru":
+        return `Компьютер по адресу ${address} отвечает не как тот компьютер, с которым ${computer} связывался раньше.`;
+      case "vi":
+        return `${address} không phản hồi như máy tính mà ${computer} đã liên lạc trước đây.`;
+      case "zh-Hans":
+        return `${address} 的应答表明它不是${computer}之前连接过的那台电脑。`;
+      case "zh-Hant":
+        return `${address} 的回應顯示它不是${computer}之前連過的那台電腦。`;
+      case "en-XA":
+        return `[${address} ðöéš ñöţ áñšŵéŕ áš ţĥé çöɱþûţéŕ ${computer} ŕéáçĥéð ƀéƒöŕé. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${address}‮ does not answer as the computer ‬${computer}‮ reached before.‬`;
+    }
+    return `${address} does not answer as the computer ${computer} reached before.`;
+  }
+  function remoteLoginHostChangedNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إذا لم تُعِد إعداده، فقد يكون أحدهم في المنتصف، لذا لم يُرسَل إليه شيء.`;
+      case "cs":
+        return `Pokud jste ho znovu nenastavovali, může mezi vámi někdo být, takže se mu nic neodeslalo.`;
+      case "de":
+        return `Wenn du ihn nicht neu eingerichtet hast, steht vielleicht jemand dazwischen, daher wurde nichts an ihn gesendet.`;
+      case "es":
+        return `Si no la volviste a configurar, puede que alguien esté en medio, así que no se le envió nada.`;
+      case "fr":
+        return `Si vous ne l’avez pas reconfiguré, quelqu’un s’est peut-être interposé ; rien ne lui a donc été envoyé.`;
+      case "ja":
+        return `設定し直していない場合は、誰かが間に入っている可能性があるため、何も送信していません。`;
+      case "ko":
+        return `다시 설정하지 않았다면 누군가 중간에 있을 수 있어서 아무것도 보내지 않았어요.`;
+      case "pl":
+        return `Jeśli nie konfigurowano go od nowa, ktoś może pośredniczyć w połączeniu, więc nic do niego nie wysłano.`;
+      case "pt-BR":
+        return `Se você não o configurou de novo, alguém pode estar no meio, então nada foi enviado a ele.`;
+      case "ru":
+        return `Если вы не настраивали его заново, между вами может находиться кто-то посторонний, поэтому ему ничего не отправлено.`;
+      case "vi":
+        return `Nếu bạn chưa thiết lập lại máy đó, có thể có người ở giữa, nên không có gì được gửi tới máy.`;
+      case "zh-Hans":
+        return `如果你没有重新设置它，可能有人在中间拦截，所以没有向它发送任何内容。`;
+      case "zh-Hant":
+        return `如果你沒有重新設定它，可能有人在中間攔截，所以沒有傳送任何內容給它。`;
+      case "en-XA":
+        return `[Îƒ ýöû ðîð ñöţ šéţ îţ ûþ áĝáîñ, šöɱéöñé ɱáý ƀé îñ ƀéţŵééñ, šö ñöţĥîñĝ ŵáš šéñţ ţö îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮If you did not set it up again, someone may be in between, so nothing was sent to it.‬`;
+    }
+    return `If you did not set it up again, someone may be in between, so nothing was sent to it.`;
+  }
+  function remoteLoginHostUnknown(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتحقق هذا الحاسوب من ${address} بعد، لذا لا يستطيع أن يعرف أنه حاسوبك.`;
+      case "cs":
+        return `Tento počítač adresu ${address} ještě neověřil, takže nepozná, že jde o váš počítač.`;
+      case "de":
+        return `Dieser Computer hat ${address} noch nicht geprüft und kann daher nicht erkennen, ob es dein Computer ist.`;
+      case "es":
+        return `Esta computadora aún no ha comprobado ${address}, así que no puede saber si es tu computadora.`;
+      case "fr":
+        return `Cet ordinateur n’a pas encore vérifié ${address} ; il ne peut donc pas savoir que c’est votre ordinateur.`;
+      case "ja":
+        return `このコンピューターはまだ ${address} を確認していないため、それがあなたのコンピューターかどうか判断できません。`;
+      case "ko":
+        return `이 컴퓨터는 아직 ${address}을(를) 확인하지 않아서 내 컴퓨터인지 알 수 없어요.`;
+      case "pl":
+        return `Ten komputer nie sprawdził jeszcze adresu ${address}, więc nie może stwierdzić, że to twój komputer.`;
+      case "pt-BR":
+        return `Este computador ainda não verificou ${address}, então não consegue saber se é o seu computador.`;
+      case "ru":
+        return `Этот компьютер ещё не проверил адрес ${address}, поэтому не может знать, что это ваш компьютер.`;
+      case "vi":
+        return `Máy tính này chưa kiểm tra ${address}, nên không thể biết đó có phải máy tính của bạn hay không.`;
+      case "zh-Hans":
+        return `这台电脑还没有核对过 ${address}，所以无法确认它是你的电脑。`;
+      case "zh-Hant":
+        return `這台電腦還沒有核對過 ${address}，所以無法確認它是你的電腦。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ĥáš ñöţ çĥéçķéð ${address} ýéţ, šö îţ çáññöţ ţéļļ îţ îš ýöûŕ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer has not checked ‬${address}‮ yet, so it cannot tell it is your computer.‬`;
+    }
+    return `This computer has not checked ${address} yet, so it cannot tell it is your computer.`;
+  }
+  function remoteLoginHostUnknownNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أضفه مجددًا بعنوانه، وأكّد أن هذا هو الحاسوب.`;
+      case "cs":
+        return `Přidejte ho znovu podle adresy a zvolte „Je to ten počítač“.`;
+      case "de":
+        return `Füge ihn erneut über seine Adresse hinzu und bestätige, dass es der richtige Computer ist.`;
+      case "es":
+        return `Vuelve a agregarla por su dirección y confirma que es la computadora.`;
+      case "fr":
+        return `Ajoutez-le à nouveau par son adresse, et confirmez que c’est le bon ordinateur.`;
+      case "ja":
+        return `アドレスでもう一度追加し、そのコンピューターで間違いないと答えてください。`;
+      case "ko":
+        return `주소로 다시 추가하고, 그 컴퓨터가 맞다고 답하세요.`;
+      case "pl":
+        return `Dodaj go ponownie przez adres i potwierdź, że to ten właściwy komputer.`;
+      case "pt-BR":
+        return `Adicione-o de novo pelo endereço e confirme que é o computador.`;
+      case "ru":
+        return `Добавьте его снова по адресу и подтвердите, что это тот самый компьютер.`;
+      case "vi":
+        return `Hãy thêm lại máy bằng địa chỉ của nó và xác nhận đây đúng là máy tính đó.`;
+      case "zh-Hans":
+        return `请通过它的地址重新添加它，并确认“就是那台电脑”。`;
+      case "zh-Hant":
+        return `請用它的位址重新加入它，並確認「就是那台電腦」。`;
+      case "en-XA":
+        return `[Åðð îţ áĝáîñ ƀý îţš áððŕéšš, áñð šáý ţĥîš îš ţĥé çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Add it again by its address, and say this is the computer.‬`;
+    }
+    return `Add it again by its address, and say this is the computer.`;
+  }
+  function remoteLoginInReach(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشغّل ${name} بالفعل العمل لنائب القبطان، وهو في المتناول.`;
+      case "cs":
+        return `Počítač ${name} už spouští práci pro vašeho prvního důstojníka a je v dosahu.`;
+      case "de":
+        return `${name} führt schon Arbeit für deinen ersten Offizier aus und ist in Reichweite.`;
+      case "es":
+        return `${name} ya ejecuta trabajo para tu primer oficial y está al alcance.`;
+      case "fr":
+        return `${name} travaille déjà pour votre second, et il est à portée.`;
+      case "ja":
+        return `${name} はすでに一等航海士の作業を実行しており、連絡がつきます。`;
+      case "ko":
+        return `${name}은(는) 이미 일등항해사의 작업을 실행하고 있고 연락이 닿아요.`;
+      case "pl":
+        return `Komputer ${name} wykonuje już pracę dla twojego pierwszego oficera i jest w zasięgu.`;
+      case "pt-BR":
+        return `${name} já roda trabalho para seu imediato e está ao alcance.`;
+      case "ru":
+        return `${name} уже выполняет работу для вашего старпома и находится в пределах досягаемости.`;
+      case "vi":
+        return `${name} đã chạy công việc cho thuyền phó của bạn và đang trong tầm với.`;
+      case "zh-Hans":
+        return `${name} 已在为你的大副运行工作，并且可以联系上。`;
+      case "zh-Hant":
+        return `${name} 已在為你的大副執行工作，而且連絡得上。`;
+      case "en-XA":
+        return `[${name} áļŕéáðý ŕûñš ŵöŕķ ƒöŕ ýöûŕ ƒîŕšţ ɱáţé, áñð îš îñ ŕéáçĥ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ already runs work for your first mate, and is in reach.‬`;
+    }
+    return `${name} already runs work for your first mate, and is in reach.`;
+  }
+  function remoteLoginInstalling(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ تثبيت Infinitary على ${name}.`;
+      case "cs":
+        return `Instaluje se Infinitary na počítač ${name}.`;
+      case "de":
+        return `Infinitary wird auf ${name} installiert.`;
+      case "es":
+        return `Instalando Infinitary en ${name}.`;
+      case "fr":
+        return `Installation d’Infinitary sur ${name}.`;
+      case "ja":
+        return `${name} に Infinitary をインストールしています。`;
+      case "ko":
+        return `${name}에 Infinitary를 설치하는 중이에요.`;
+      case "pl":
+        return `Instalowanie Infinitary na komputerze ${name}.`;
+      case "pt-BR":
+        return `Instalando o Infinitary em ${name}.`;
+      case "ru":
+        return `Установка Infinitary на компьютер ${name}.`;
+      case "vi":
+        return `Đang cài đặt Infinitary trên ${name}.`;
+      case "zh-Hans":
+        return `正在 ${name} 上安装 Infinitary。`;
+      case "zh-Hant":
+        return `正在 ${name} 上安裝 Infinitary。`;
+      case "en-XA":
+        return `[Îñšţáļļîñĝ Îñƒîñîţáŕý öñ ${name}. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Installing Infinitary on ‬${name}‮.‬`;
+    }
+    return `Installing Infinitary on ${name}.`;
+  }
+  function remoteLoginKeyLocked(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تسجيل الدخول إلى ${address}. مفتاح SSH الخاص بك مقفل بعبارة مرور.`;
+      case "cs":
+        return `Nepodařilo se přihlásit k adrese ${address}. Váš klíč SSH je zamčený heslovou frází.`;
+      case "de":
+        return `Anmeldung bei ${address} nicht möglich. Dein SSH-Schlüssel ist mit einer Passphrase gesperrt.`;
+      case "es":
+        return `No se pudo iniciar sesión en ${address}. Tu clave SSH está bloqueada con una frase de contraseña.`;
+      case "fr":
+        return `Impossible de se connecter à ${address}. Votre clé SSH est verrouillée par une phrase secrète.`;
+      case "ja":
+        return `${address} にサインインできませんでした。SSH キーがパスフレーズでロックされています。`;
+      case "ko":
+        return `${address}에 로그인하지 못했어요. SSH 키가 암호 문구로 잠겨 있어요.`;
+      case "pl":
+        return `Nie udało się zalogować pod adresem ${address}. Twój klucz SSH jest zablokowany hasłem.`;
+      case "pt-BR":
+        return `Não foi possível fazer login em ${address}. Sua chave SSH está bloqueada com uma frase secreta.`;
+      case "ru":
+        return `Не удалось войти по адресу ${address}. Ваш ключ SSH защищён парольной фразой.`;
+      case "vi":
+        return `Không thể đăng nhập vào ${address}. Khóa SSH của bạn đang bị khóa bằng cụm mật khẩu.`;
+      case "zh-Hans":
+        return `无法登录 ${address}。你的 SSH 密钥被密码短语锁定了。`;
+      case "zh-Hant":
+        return `無法登入 ${address}。你的 SSH 金鑰被密碼短語鎖住了。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ šîĝñ îñ ţö ${address}. Ýöûŕ ŠŠĤ ķéý îš ļöçķéð ŵîţĥ á þáššþĥŕášé. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not sign in to ‬${address}‮. Your SSH key is locked with a passphrase.‬`;
+    }
+    return `Could not sign in to ${address}. Your SSH key is locked with a passphrase.`;
+  }
+  function remoteLoginKeyLockedNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `افتح قفله مرة واحدة في Terminal، ثم اطلب مجددًا.`;
+      case "cs":
+        return `Jednou ho odemkněte v Terminálu a pak se zeptejte znovu.`;
+      case "de":
+        return `Entsperre ihn einmal im Terminal und frag dann erneut.`;
+      case "es":
+        return `Desbloquéala una vez en Terminal y luego vuelve a pedirlo.`;
+      case "fr":
+        return `Déverrouillez-la une fois dans Terminal, puis redemandez.`;
+      case "ja":
+        return `「ターミナル」で一度ロックを解除してから、もう一度頼んでください。`;
+      case "ko":
+        return `터미널에서 한 번 잠금을 해제한 다음 다시 요청하세요.`;
+      case "pl":
+        return `Odblokuj go raz w Terminalu, a potem poproś ponownie.`;
+      case "pt-BR":
+        return `Desbloqueie-a uma vez no Terminal e depois peça de novo.`;
+      case "ru":
+        return `Разблокируйте его один раз в приложении Terminal, затем спросите снова.`;
+      case "vi":
+        return `Hãy mở khóa một lần trong Terminal, sau đó hỏi lại.`;
+      case "zh-Hans":
+        return `请在 Terminal 中解锁一次，然后再请求一次。`;
+      case "zh-Hant":
+        return `請在 Terminal 中解鎖一次，然後再要求一次。`;
+      case "en-XA":
+        return `[Ûñļöçķ îţ öñçé îñ Ţéŕɱîñáļ, ţĥéñ ášķ áĝáîñ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Unlock it once in Terminal, then ask again.‬`;
+    }
+    return `Unlock it once in Terminal, then ask again.`;
+  }
+  function remoteLoginKeyNotTaken(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يسمح ${address} بدخول مفتاح Infinitary الخاص به، بعد أن وُضع هناك.`;
+      case "cs":
+        return `Počítač na adrese ${address} nepustil dovnitř vlastní klíč Infinitary, přestože tam byl umístěn.`;
+      case "de":
+        return `${address} hat den eigenen Schlüssel von Infinitary nicht zugelassen, nachdem er dort hinterlegt wurde.`;
+      case "es":
+        return `${address} no dejó entrar la clave propia de Infinitary después de colocarla allí.`;
+      case "fr":
+        return `${address} n’a pas laissé entrer la clé propre d’Infinitary, une fois celle-ci placée là-bas.`;
+      case "ja":
+        return `${address} に Infinitary 専用のキーを配置しましたが、そのキーでのアクセスが許可されませんでした。`;
+      case "ko":
+        return `${address}에 Infinitary 전용 키를 넣었지만, 그 키로 들어가도록 허용하지 않았어요.`;
+      case "pl":
+        return `Komputer pod adresem ${address} nie wpuścił własnego klucza Infinitary, choć został on tam umieszczony.`;
+      case "pt-BR":
+        return `${address} não aceitou a chave própria do Infinitary depois que ela foi colocada lá.`;
+      case "ru":
+        return `Компьютер по адресу ${address} не впустил собственный ключ Infinitary, хотя ключ был туда добавлен.`;
+      case "vi":
+        return `${address} không cho khóa riêng của Infinitary vào, dù khóa đã được đặt ở đó.`;
+      case "zh-Hans":
+        return `Infinitary 自己的密钥放到那里之后，${address} 仍没有让它登录。`;
+      case "zh-Hant":
+        return `Infinitary 自己的金鑰放到那裡之後，${address} 仍沒有讓它登入。`;
+      case "en-XA":
+        return `[${address} ðîð ñöţ ļéţ Îñƒîñîţáŕý'š öŵñ ķéý îñ, áƒţéŕ îţ ŵáš þļáçéð ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${address}‮ did not let Infinitary's own key in, after it was placed there.‬`;
+    }
+    return `${address} did not let Infinitary's own key in, after it was placed there.`;
+  }
+  function remoteLoginKeyNotTakenNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قد يقرأ «تسجيل الدخول عن بُعد» لديه المفاتيح من ملف آخر. أضفه بأمر بدلًا من ذلك.`;
+      case "cs":
+        return `Jeho „Vzdálené přihlášení“ možná čte klíče z jiného souboru. Přidejte ho raději pomocí příkazu.`;
+      case "de":
+        return `Seine „Entfernte Anmeldung“ liest Schlüssel vielleicht aus einer anderen Datei. Füge ihn stattdessen mit einem Befehl hinzu.`;
+      case "es":
+        return `Puede que su Sesión remota lea las claves de otro archivo. Agrégala con un comando en su lugar.`;
+      case "fr":
+        return `Sa Session à distance lit peut-être les clés dans un autre fichier. Ajoutez-le plutôt avec une commande.`;
+      case "ja":
+        return `その「リモートログイン」は別のファイルからキーを読み取っている可能性があります。代わりにコマンドで追加してください。`;
+      case "ko":
+        return `그곳의 원격 로그인이 다른 파일에서 키를 읽을 수 있어요. 대신 명령으로 추가하세요.`;
+      case "pl":
+        return `Jego „Zdalne logowanie” może odczytywać klucze z innego pliku. Zamiast tego dodaj go poleceniem.`;
+      case "pt-BR":
+        return `O Login Remoto dele pode ler chaves de outro arquivo. Adicione-o com um comando.`;
+      case "ru":
+        return `Возможно, его «Удаленный вход» читает ключи из другого файла. Вместо этого добавьте его с помощью команды.`;
+      case "vi":
+        return `Đăng nhập từ xa của máy có thể đọc khóa từ một tệp khác. Thay vào đó, hãy thêm máy bằng một lệnh.`;
+      case "zh-Hans":
+        return `它的“远程登录”可能从另一个文件读取密钥。请改用命令添加它。`;
+      case "zh-Hant":
+        return `它的「遠端登入」可能從另一個檔案讀取金鑰。請改用指令加入它。`;
+      case "en-XA":
+        return `[Îţš Ŕéɱöţé Ļöĝîñ ɱáý ŕéáð ķéýš ƒŕöɱ áñöţĥéŕ ƒîļé. Åðð îţ ŵîţĥ á çöɱɱáñð îñšţéáð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its Remote Login may read keys from another file. Add it with a command instead.‬`;
+    }
+    return `Its Remote Login may read keys from another file. Add it with a command instead.`;
+  }
+  function remoteLoginKeyRefused(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يقبل ${address} مفتاح SSH الخاص بك.`;
+      case "cs":
+        return `Počítač na adrese ${address} nepřijal váš klíč SSH.`;
+      case "de":
+        return `${address} hat deinen SSH-Schlüssel nicht angenommen.`;
+      case "es":
+        return `${address} no aceptó tu clave SSH.`;
+      case "fr":
+        return `${address} n’a pas accepté votre clé SSH.`;
+      case "ja":
+        return `${address} が SSH キーを受け付けませんでした。`;
+      case "ko":
+        return `${address}이(가) SSH 키를 받아들이지 않았어요.`;
+      case "pl":
+        return `Komputer pod adresem ${address} nie przyjął twojego klucza SSH.`;
+      case "pt-BR":
+        return `${address} não aceitou sua chave SSH.`;
+      case "ru":
+        return `Компьютер по адресу ${address} не принял ваш ключ SSH.`;
+      case "vi":
+        return `${address} không chấp nhận khóa SSH của bạn.`;
+      case "zh-Hans":
+        return `${address} 没有接受你的 SSH 密钥。`;
+      case "zh-Hant":
+        return `${address} 沒有接受你的 SSH 金鑰。`;
+      case "en-XA":
+        return `[${address} ðîð ñöţ áççéþţ ýöûŕ ŠŠĤ ķéý. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${address}‮ did not accept your SSH key.‬`;
+    }
+    return `${address} did not accept your SSH key.`;
+  }
+  function remoteLoginKeyRefusedNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحقق من أن «تسجيل الدخول عن بُعد» مفعّل هناك ويسمح لك بالدخول، ثم اطلب مجددًا.`;
+      case "cs":
+        return `Zkontrolujte, že je tam zapnuté „Vzdálené přihlášení“ a že vás pustí dovnitř, a pak se zeptejte znovu.`;
+      case "de":
+        return `Prüfe, ob „Entfernte Anmeldung“ dort aktiviert ist und dich hineinlässt, und frag dann erneut.`;
+      case "es":
+        return `Comprueba que la Sesión remota esté activada allí y te deje entrar, y luego vuelve a pedirlo.`;
+      case "fr":
+        return `Vérifiez que Session à distance y est activée et vous laisse entrer, puis redemandez.`;
+      case "ja":
+        return `そちらで「リモートログイン」がオンになっていて、あなたのアクセスを許可しているか確認してから、もう一度頼んでください。`;
+      case "ko":
+        return `그곳에서 원격 로그인이 켜져 있고 들어갈 수 있게 허용하는지 확인한 다음 다시 요청하세요.`;
+      case "pl":
+        return `Sprawdź, czy „Zdalne logowanie” jest tam włączone i cię wpuszcza, a potem poproś ponownie.`;
+      case "pt-BR":
+        return `Verifique se o Login Remoto está ativado lá e deixa você entrar, e depois peça de novo.`;
+      case "ru":
+        return `Убедитесь, что там включён «Удаленный вход» и он вас впускает, затем спросите снова.`;
+      case "vi":
+        return `Hãy kiểm tra xem Đăng nhập từ xa đã bật ở đó và cho phép bạn vào chưa, sau đó hỏi lại.`;
+      case "zh-Hans":
+        return `请确认那里已打开“远程登录”并允许你登录，然后再请求一次。`;
+      case "zh-Hant":
+        return `請確認那裡已開啟「遠端登入」並允許你登入，然後再要求一次。`;
+      case "en-XA":
+        return `[Çĥéçķ ţĥáţ Ŕéɱöţé Ļöĝîñ îš öñ ţĥéŕé áñð ļéţš ýöû îñ, ţĥéñ ášķ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Check that Remote Login is on there and lets you in, then ask again.‬`;
+    }
+    return `Check that Remote Login is on there and lets you in, then ask again.`;
+  }
+  function remoteLoginLeaveFound(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشغّل ${address} العمل لنائب قبطان آخر.`;
+      case "cs":
+        return `Počítač na adrese ${address} spouští práci pro jiného prvního důstojníka.`;
+      case "de":
+        return `${address} führt Arbeit für einen anderen ersten Offizier aus.`;
+      case "es":
+        return `${address} ejecuta trabajo para otro primer oficial.`;
+      case "fr":
+        return `${address} travaille pour un autre second.`;
+      case "ja":
+        return `${address} は別の一等航海士の作業を実行しています。`;
+      case "ko":
+        return `${address}은(는) 다른 일등항해사의 작업을 실행하고 있어요.`;
+      case "pl":
+        return `Komputer pod adresem ${address} wykonuje pracę dla innego pierwszego oficera.`;
+      case "pt-BR":
+        return `${address} roda trabalho para outro imediato.`;
+      case "ru":
+        return `Компьютер по адресу ${address} выполняет работу для другого старпома.`;
+      case "vi":
+        return `${address} chạy công việc cho một thuyền phó khác.`;
+      case "zh-Hans":
+        return `${address} 在为另一位大副运行工作。`;
+      case "zh-Hant":
+        return `${address} 在為另一位大副執行工作。`;
+      case "en-XA":
+        return `[${address} ŕûñš ŵöŕķ ƒöŕ áñöţĥéŕ ƒîŕšţ ɱáţé. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${address}‮ runs work for another first mate.‬`;
+    }
+    return `${address} runs work for another first mate.`;
+  }
+  function remoteLoginLeaveIt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إذا كان نائب القبطان ذاك قد رحل نهائيًا، فإن إضافته تجعله يغادره: يزيل Infinitary ما أعدّه هناك لنائب القبطان ذاك، مع تسجيلات دخوله.`;
+      case "cs":
+        return `Pokud je onen první důstojník nadobro pryč, počítač ho po přidání opustí: Infinitary tam odebere vše, co pro něj nastavila, i s jeho přihlášeními.`;
+      case "de":
+        return `Wenn dieser erste Offizier endgültig weg ist, verlässt er ihn beim Hinzufügen: Infinitary entfernt, was es dort für ihn eingerichtet hat, samt seinen Anmeldungen.`;
+      case "es":
+        return `Si ese primer oficial ya no va a volver, agregarla hace que lo deje: Infinitary quita lo que configuró allí para él, con sus inicios de sesión.`;
+      case "fr":
+        return `Si ce second est parti pour de bon, l’ajouter lui fait quitter ce second : Infinitary retire ce qu’il y a configuré pour lui, avec ses connexions.`;
+      case "ja":
+        return `その一等航海士が完全にいなくなった場合は、追加するとその一等航海士から離脱します。Infinitary はその一等航海士のためにそこに設定したものを、サインインとともに削除します。`;
+      case "ko":
+        return `그 일등항해사가 완전히 사라졌다면, 추가할 때 그 일등항해사에서 나가요. Infinitary가 그 일등항해사를 위해 그곳에 설정한 것을 로그인과 함께 제거해요.`;
+      case "pl":
+        return `Jeśli tamten pierwszy oficer zniknął na dobre, dodanie tego komputera odłącza go od niego: Infinitary usuwa to, co tam dla niego skonfigurowano, razem z jego logowaniami.`;
+      case "pt-BR":
+        return `Se esse imediato não vai mais voltar, adicioná-lo faz com que ele o deixe: o Infinitary remove o que configurou lá para aquele imediato, com os logins dele.`;
+      case "ru":
+        return `Если тот старпом больше не вернётся, при добавлении компьютер покинет его: Infinitary удалит всё, что настроил там для того старпома, вместе с его входами.`;
+      case "vi":
+        return `Nếu thuyền phó đó đã không còn nữa, việc thêm máy sẽ khiến máy rời khỏi thuyền phó đó: Infinitary gỡ bỏ những gì đã thiết lập ở đó cho thuyền phó đó, cùng các đăng nhập của nó.`;
+      case "zh-Hans":
+        return `如果那位大副已经永远不在了，添加它会让它离开那位大副：Infinitary 会移除为那位大副在那里设置的内容，以及它的登录。`;
+      case "zh-Hant":
+        return `如果那位大副已經永遠不在了，加入它會讓它退出那位大副：Infinitary 會移除為那位大副在那裡設定的內容，以及它的登入。`;
+      case "en-XA":
+        return `[Îƒ ţĥáţ ƒîŕšţ ɱáţé îš ĝöñé ƒöŕ ĝööð, áððîñĝ îţ ļéáṽéš îţ: Îñƒîñîţáŕý ŕéɱöṽéš ŵĥáţ îţ šéţ ûþ ţĥéŕé ƒöŕ ţĥáţ öñé, ŵîţĥ îţš šîĝñ-îñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮If that first mate is gone for good, adding it leaves it: Infinitary removes what it set up there for that one, with its sign-ins.‬`;
+    }
+    return `If that first mate is gone for good, adding it leaves it: Infinitary removes what it set up there for that one, with its sign-ins.`;
+  }
+  function remoteLoginLeaveNamed(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إذا كان نائب القبطان ذاك قد رحل نهائيًا، فإن إضافة ${name} تجعله يغادره: يزيل Infinitary ما أعدّه هناك لنائب القبطان ذاك، مع تسجيلات دخوله.`;
+      case "cs":
+        return `Pokud je onen první důstojník nadobro pryč, počítač ${name} ho po přidání opustí: Infinitary tam odebere vše, co pro něj nastavila, i s jeho přihlášeními.`;
+      case "de":
+        return `Wenn dieser erste Offizier endgültig weg ist, verlässt ${name} ihn beim Hinzufügen: Infinitary entfernt, was es dort für ihn eingerichtet hat, samt seinen Anmeldungen.`;
+      case "es":
+        return `Si ese primer oficial ya no va a volver, agregar ${name} hace que lo deje: Infinitary quita lo que configuró allí para él, con sus inicios de sesión.`;
+      case "fr":
+        return `Si ce second est parti pour de bon, ajouter ${name} lui fait quitter ce second : Infinitary retire ce qu’il y a configuré pour lui, avec ses connexions.`;
+      case "ja":
+        return `その一等航海士が完全にいなくなった場合は、${name} を追加するとその一等航海士から離脱します。Infinitary はその一等航海士のためにそこに設定したものを、サインインとともに削除します。`;
+      case "ko":
+        return `그 일등항해사가 완전히 사라졌다면, ${name}을(를) 추가할 때 그 일등항해사에서 나가요. Infinitary가 그 일등항해사를 위해 그곳에 설정한 것을 로그인과 함께 제거해요.`;
+      case "pl":
+        return `Jeśli tamten pierwszy oficer zniknął na dobre, dodanie komputera ${name} odłącza go od niego: Infinitary usuwa to, co tam dla niego skonfigurowano, razem z jego logowaniami.`;
+      case "pt-BR":
+        return `Se esse imediato não vai mais voltar, adicionar ${name} faz com que ele o deixe: o Infinitary remove o que configurou lá para aquele imediato, com os logins dele.`;
+      case "ru":
+        return `Если тот старпом больше не вернётся, после добавления ${name} покинет его: Infinitary удалит всё, что настроил там для того старпома, вместе с его входами.`;
+      case "vi":
+        return `Nếu thuyền phó đó đã không còn nữa, việc thêm ${name} sẽ khiến máy rời khỏi thuyền phó đó: Infinitary gỡ bỏ những gì đã thiết lập ở đó cho thuyền phó đó, cùng các đăng nhập của nó.`;
+      case "zh-Hans":
+        return `如果那位大副已经永远不在了，添加 ${name} 会让它离开那位大副：Infinitary 会移除为那位大副在那里设置的内容，以及它的登录。`;
+      case "zh-Hant":
+        return `如果那位大副已經永遠不在了，加入 ${name} 會讓它退出那位大副：Infinitary 會移除為那位大副在那裡設定的內容，以及它的登入。`;
+      case "en-XA":
+        return `[Îƒ ţĥáţ ƒîŕšţ ɱáţé îš ĝöñé ƒöŕ ĝööð, áððîñĝ ${name} ļéáṽéš îţ: Îñƒîñîţáŕý ŕéɱöṽéš ŵĥáţ îţ šéţ ûþ ţĥéŕé ƒöŕ ţĥáţ öñé, ŵîţĥ îţš šîĝñ-îñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮If that first mate is gone for good, adding ‬${name}‮ leaves it: Infinitary removes what it set up there for that one, with its sign-ins.‬`;
+    }
+    return `If that first mate is gone for good, adding ${name} leaves it: Infinitary removes what it set up there for that one, with its sign-ins.`;
+  }
+  function remoteLoginLeaveStays() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبقى هناك العمل الذي لم يُدمج قط. وإذا كان نائب القبطان ذاك لا يزال يجيب، فلا يتغير شيء.`;
+      case "cs":
+        return `Nesloučená práce tam zůstane. Pokud onen první důstojník stále odpovídá, nic se nezmění.`;
+      case "de":
+        return `Arbeit, die nie zusammengeführt wurde, bleibt dort. Wenn dieser erste Offizier noch antwortet, ändert sich nichts.`;
+      case "es":
+        return `El trabajo que nunca se fusionó se queda allí. Si ese primer oficial aún responde, no cambia nada.`;
+      case "fr":
+        return `Le travail jamais fusionné reste là-bas. Si ce second répond encore, rien ne change.`;
+      case "ja":
+        return `マージされていない作業はそこに残ります。その一等航海士がまだ応答する場合は、何も変わりません。`;
+      case "ko":
+        return `병합되지 않은 작업은 그곳에 그대로 있어요. 그 일등항해사가 아직 응답하면 아무것도 바뀌지 않아요.`;
+      case "pl":
+        return `Praca, której nigdy nie scalono, zostaje tam. Jeśli tamten pierwszy oficer nadal odpowiada, nic się nie zmienia.`;
+      case "pt-BR":
+        return `O trabalho que nunca foi mesclado fica lá. Se esse imediato ainda responder, nada muda.`;
+      case "ru":
+        return `Работа, которая так и не была слита, останется там. Если тот старпом ещё отвечает, ничего не изменится.`;
+      case "vi":
+        return `Công việc chưa từng được gộp vẫn ở lại đó. Nếu thuyền phó đó vẫn phản hồi, sẽ không có gì thay đổi.`;
+      case "zh-Hans":
+        return `从未合并的工作会留在那里。如果那位大副仍有应答，就不会有任何改动。`;
+      case "zh-Hant":
+        return `從未合併的工作會留在那裡。如果那位大副仍有回應，就不會有任何變更。`;
+      case "en-XA":
+        return `[Ŵöŕķ ţĥáţ ñéṽéŕ ɱéŕĝéð šţáýš ţĥéŕé. Îƒ ţĥáţ ƒîŕšţ ɱáţé šţîļļ áñšŵéŕš, ñöţĥîñĝ çĥáñĝéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Work that never merged stays there. If that first mate still answers, nothing changes.‬`;
+    }
+    return `Work that never merged stays there. If that first mate still answers, nothing changes.`;
+  }
+  function remoteLoginLeftOther(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `غادر ${device} نائب القبطان الآخر الذي كان يشغّل العمل له.`;
+      case "cs":
+        return `Počítač ${device} opustil druhého prvního důstojníka, pro kterého spouštěl práci.`;
+      case "de":
+        return `${device} hat den anderen ersten Offizier verlassen, für den er Arbeit ausgeführt hat.`;
+      case "es":
+        return `${device} dejó al otro primer oficial para el que ejecutaba trabajo.`;
+      case "fr":
+        return `${device} a quitté l’autre second pour lequel il travaillait.`;
+      case "ja":
+        return `${device} は、作業を実行していた別の一等航海士から離脱しました。`;
+      case "ko":
+        return `${device}이(가) 작업을 실행하던 다른 일등항해사에서 나갔어요.`;
+      case "pl":
+        return `Komputer ${device} odłączył się od innego pierwszego oficera, dla którego wykonywał pracę.`;
+      case "pt-BR":
+        return `${device} deixou o outro imediato para o qual rodava trabalho.`;
+      case "ru":
+        return `${device} покинул другого старпома, для которого выполнял работу.`;
+      case "vi":
+        return `${device} đã rời khỏi thuyền phó khác mà máy từng chạy công việc cho.`;
+      case "zh-Hans":
+        return `${device} 已离开它之前为之运行工作的另一位大副。`;
+      case "zh-Hant":
+        return `${device} 已退出它之前為之執行工作的另一位大副。`;
+      case "en-XA":
+        return `[${device} ļéƒţ ţĥé öţĥéŕ ƒîŕšţ ɱáţé îţ ŕáñ ŵöŕķ ƒöŕ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ left the other first mate it ran work for.‬`;
+    }
+    return `${device} left the other first mate it ran work for.`;
+  }
+  function remoteLoginLeftOtherKept(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `غادر ${device} نائب القبطان الآخر الذي كان يشغّل العمل له. ويبقى هناك عمله الذي لم يُدمج.`;
+      case "cs":
+        return `Počítač ${device} opustil druhého prvního důstojníka, pro kterého spouštěl práci. Jeho nesloučená práce tam zůstává.`;
+      case "de":
+        return `${device} hat den anderen ersten Offizier verlassen, für den er Arbeit ausgeführt hat. Seine nicht zusammengeführte Arbeit bleibt dort.`;
+      case "es":
+        return `${device} dejó al otro primer oficial para el que ejecutaba trabajo. Su trabajo sin fusionar se queda allí.`;
+      case "fr":
+        return `${device} a quitté l’autre second pour lequel il travaillait. Son travail non fusionné reste là-bas.`;
+      case "ja":
+        return `${device} は、作業を実行していた別の一等航海士から離脱しました。マージされていない作業はそこに残ります。`;
+      case "ko":
+        return `${device}이(가) 작업을 실행하던 다른 일등항해사에서 나갔어요. 병합되지 않은 작업은 그곳에 그대로 있어요.`;
+      case "pl":
+        return `Komputer ${device} odłączył się od innego pierwszego oficera, dla którego wykonywał pracę. Jego niescalona praca zostaje tam.`;
+      case "pt-BR":
+        return `${device} deixou o outro imediato para o qual rodava trabalho. O trabalho não mesclado dele fica lá.`;
+      case "ru":
+        return `${device} покинул другого старпома, для которого выполнял работу. Его неслитая работа остаётся там.`;
+      case "vi":
+        return `${device} đã rời khỏi thuyền phó khác mà máy từng chạy công việc cho. Công việc chưa gộp của máy vẫn ở lại đó.`;
+      case "zh-Hans":
+        return `${device} 已离开它之前为之运行工作的另一位大副。它未合并的工作留在那里。`;
+      case "zh-Hant":
+        return `${device} 已退出它之前為之執行工作的另一位大副。它未合併的工作留在那裡。`;
+      case "en-XA":
+        return `[${device} ļéƒţ ţĥé öţĥéŕ ƒîŕšţ ɱáţé îţ ŕáñ ŵöŕķ ƒöŕ. Îţš ûñɱéŕĝéð ŵöŕķ šţáýš ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ left the other first mate it ran work for. Its unmerged work stays there.‬`;
+    }
+    return `${device} left the other first mate it ran work for. Its unmerged work stays there.`;
+  }
+  function remoteLoginLeftOtherUnremoved(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على Infinitary إزالة كل ما أعدّه على ${device} لنائب القبطان الآخر.`;
+      case "cs":
+        return `Infinitary nemohla odebrat vše, co na počítači ${device} nastavila pro toho druhého.`;
+      case "de":
+        return `Infinitary konnte nicht alles entfernen, was es auf ${device} für den anderen eingerichtet hat.`;
+      case "es":
+        return `Infinitary no pudo quitar todo lo que configuró en ${device} para el otro.`;
+      case "fr":
+        return `Infinitary n’a pas pu retirer tout ce qu’il avait configuré sur ${device} pour l’autre second.`;
+      case "ja":
+        return `Infinitary は、別の一等航海士のために ${device} に設定したものをすべては削除できませんでした。`;
+      case "ko":
+        return `Infinitary가 다른 일등항해사를 위해 ${device}에 설정한 것을 모두 제거하지는 못했어요.`;
+      case "pl":
+        return `Nie udało się usunąć wszystkiego, co Infinitary ma skonfigurowane na komputerze ${device} dla tamtego pierwszego oficera.`;
+      case "pt-BR":
+        return `O Infinitary não conseguiu remover tudo o que configurou em ${device} para o outro imediato.`;
+      case "ru":
+        return `Infinitary не смог удалить всё, что настроил на компьютере ${device} для другого старпома.`;
+      case "vi":
+        return `Infinitary không thể gỡ bỏ hết những gì đã thiết lập trên ${device} cho thuyền phó kia.`;
+      case "zh-Hans":
+        return `Infinitary 无法移除它为另一位大副在 ${device} 上设置的全部内容。`;
+      case "zh-Hant":
+        return `Infinitary 無法移除它為另一位大副在 ${device} 上設定的所有內容。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çöûļð ñöţ ŕéɱöṽé áļļ îţ šéţ ûþ öñ ${device} ƒöŕ ţĥé öţĥéŕ öñé. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary could not remove all it set up on ‬${device}‮ for the other one.‬`;
+    }
+    return `Infinitary could not remove all it set up on ${device} for the other one.`;
+  }
+  function remoteLoginLettingIn(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ السماح بدخول مفتاح Infinitary الخاص به على ${address}.`;
+      case "cs":
+        return `Na adrese ${address} se povoluje vlastní klíč Infinitary.`;
+      case "de":
+        return `Der eigene Schlüssel von Infinitary wird auf ${address} zugelassen.`;
+      case "es":
+        return `Dejando entrar la clave propia de Infinitary en ${address}.`;
+      case "fr":
+        return `Autorisation de la clé propre d’Infinitary sur ${address}.`;
+      case "ja":
+        return `${address} で Infinitary 専用のキーを許可しています。`;
+      case "ko":
+        return `${address}에서 Infinitary 전용 키를 허용하는 중이에요.`;
+      case "pl":
+        return `Wpuszczanie własnego klucza Infinitary pod adresem ${address}.`;
+      case "pt-BR":
+        return `Fazendo ${address} aceitar a chave própria do Infinitary.`;
+      case "ru":
+        return `Infinitary разрешает вход своему ключу на компьютере по адресу ${address}.`;
+      case "vi":
+        return `Đang cho khóa riêng của Infinitary vào ${address}.`;
+      case "zh-Hans":
+        return `正在 ${address} 上允许 Infinitary 自己的密钥登录。`;
+      case "zh-Hant":
+        return `正在 ${address} 上允許 Infinitary 自己的金鑰登入。`;
+      case "en-XA":
+        return `[Ļéţţîñĝ Îñƒîñîţáŕý'š öŵñ ķéý îñ öñ ${address}. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Letting Infinitary's own key in on ‬${address}‮.‬`;
+    }
+    return `Letting Infinitary's own key in on ${address}.`;
+  }
+  function remoteLoginLettingInRow(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ السماح بدخول مفتاح Infinitary الخاص به على ${address}…`;
+      case "cs":
+        return `Na adrese ${address} se povoluje vlastní klíč Infinitary…`;
+      case "de":
+        return `Der eigene Schlüssel von Infinitary wird auf ${address} zugelassen …`;
+      case "es":
+        return `Dejando entrar la clave propia de Infinitary en ${address}…`;
+      case "fr":
+        return `Autorisation de la clé propre d’Infinitary sur ${address}…`;
+      case "ja":
+        return `${address} で Infinitary 専用のキーを許可しています…`;
+      case "ko":
+        return `${address}에서 Infinitary 전용 키를 허용하는 중…`;
+      case "pl":
+        return `Wpuszczanie własnego klucza Infinitary pod adresem ${address}…`;
+      case "pt-BR":
+        return `Fazendo ${address} aceitar a chave própria do Infinitary…`;
+      case "ru":
+        return `Infinitary разрешает вход своему ключу на компьютере по адресу ${address}…`;
+      case "vi":
+        return `Đang cho khóa riêng của Infinitary vào ${address}…`;
+      case "zh-Hans":
+        return `正在 ${address} 上允许 Infinitary 自己的密钥登录…`;
+      case "zh-Hant":
+        return `正在 ${address} 上允許 Infinitary 自己的金鑰登入…`;
+      case "en-XA":
+        return `[Ļéţţîñĝ Îñƒîñîţáŕý'š öŵñ ķéý îñ öñ ${address}… ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Letting Infinitary's own key in on ‬${address}‮…‬`;
+    }
+    return `Letting Infinitary's own key in on ${address}…`;
+  }
+  function remoteLoginNeedsTools(input2) {
+    const name = input2.name;
+    const names = input2.names;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتاج ${name} إلى ${names} قبل أن يتمكن من تشغيل عمل نائب القبطان.`;
+      case "cs":
+        return `Počítač ${name} potřebuje ${names}, než bude moci spouštět práci vašeho prvního důstojníka.`;
+      case "de":
+        return `${name} braucht ${names}, bevor er die Arbeit deines ersten Offiziers ausführen kann.`;
+      case "es":
+        return `${name} necesita ${names} antes de poder ejecutar el trabajo de tu primer oficial.`;
+      case "fr":
+        return `${name} a besoin de ${names} avant de pouvoir exécuter le travail de votre second.`;
+      case "ja":
+        return `${name} で一等航海士の作業を実行するには、${names} が必要です。`;
+      case "ko":
+        return `${name}에서 일등항해사의 작업을 실행하려면 ${names}이(가) 필요해요.`;
+      case "pl":
+        return `Zanim komputer ${name} będzie mógł wykonywać pracę twojego pierwszego oficera, potrzebuje: ${names}.`;
+      case "pt-BR":
+        return `${name} precisa de ${names} antes de poder rodar o trabalho do seu imediato.`;
+      case "ru":
+        return `Компьютеру ${name} нужно установить ${names}, прежде чем он сможет выполнять работу вашего старпома.`;
+      case "vi":
+        return `${name} cần ${names} trước khi có thể chạy công việc của thuyền phó của bạn.`;
+      case "zh-Hans":
+        return `${name} 需要 ${names}，才能运行你的大副的工作。`;
+      case "zh-Hant":
+        return `${name} 需要 ${names}，才能執行你的大副的工作。`;
+      case "en-XA":
+        return `[${name} ñééðš ${names} ƀéƒöŕé îţ çáñ ŕûñ ýöûŕ ƒîŕšţ ɱáţé'š ŵöŕķ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ needs ‬${names}‮ before it can run your first mate's work.‬`;
+    }
+    return `${name} needs ${names} before it can run your first mate's work.`;
+  }
+  function remoteLoginNeedsToolsNext(input2) {
+    formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `ثبّتها هناك بتطبيق البرامج أو مدير الحزم الخاص به، ثم اطلب مجددًا.`;
+          case "one":
+            return `ثبّته هناك بتطبيق البرامج أو مدير الحزم الخاص به، ثم اطلب مجددًا.`;
+          case "two":
+            return `ثبّتهما هناك بتطبيق البرامج أو مدير الحزم الخاص به، ثم اطلب مجددًا.`;
+          case "few":
+            return `ثبّتها هناك بتطبيق البرامج أو مدير الحزم الخاص به، ثم اطلب مجددًا.`;
+          case "many":
+            return `ثبّتها هناك بتطبيق البرامج أو مدير الحزم الخاص به، ثم اطلب مجددًا.`;
+          default:
+            return `ثبّتها هناك بتطبيق البرامج أو مدير الحزم الخاص به، ثم اطلب مجددًا.`;
+        }
+      case "cs":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Nainstalujte to tam pomocí jeho aplikace pro software nebo správce balíčků a pak se zeptejte znovu.`;
+          case "few":
+            return `Nainstalujte je tam pomocí jeho aplikace pro software nebo správce balíčků a pak se zeptejte znovu.`;
+          case "many":
+            return `Nainstalujte je tam pomocí jeho aplikace pro software nebo správce balíčků a pak se zeptejte znovu.`;
+          default:
+            return `Nainstalujte je tam pomocí jeho aplikace pro software nebo správce balíčků a pak se zeptejte znovu.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Installiere es dort mit seiner Software-App oder seinem Paketmanager und frag dann erneut.`;
+          default:
+            return `Installiere sie dort mit seiner Software-App oder seinem Paketmanager und frag dann erneut.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Instálalo allí con su app de software o su gestor de paquetes y luego vuelve a pedirlo.`;
+          case "many":
+            return `Instálalos allí con su app de software o su gestor de paquetes y luego vuelve a pedirlo.`;
+          default:
+            return `Instálalos allí con su app de software o su gestor de paquetes y luego vuelve a pedirlo.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Installez-le là-bas avec son app de logiciels ou son gestionnaire de paquets, puis redemandez.`;
+          case "many":
+            return `Installez-les là-bas avec son app de logiciels ou son gestionnaire de paquets, puis redemandez.`;
+          default:
+            return `Installez-les là-bas avec son app de logiciels ou son gestionnaire de paquets, puis redemandez.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `そちらのソフトウェアアプリかパッケージマネージャーでインストールしてから、もう一度頼んでください。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `그곳의 소프트웨어 앱이나 패키지 관리자로 설치한 다음 다시 요청하세요.`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Zainstaluj to tam za pomocą jego aplikacji z oprogramowaniem lub menedżera pakietów, a potem poproś ponownie.`;
+          case "few":
+            return `Zainstaluj je tam za pomocą jego aplikacji z oprogramowaniem lub menedżera pakietów, a potem poproś ponownie.`;
+          case "many":
+            return `Zainstaluj je tam za pomocą jego aplikacji z oprogramowaniem lub menedżera pakietów, a potem poproś ponownie.`;
+          default:
+            return `Zainstaluj je tam za pomocą jego aplikacji z oprogramowaniem lub menedżera pakietów, a potem poproś ponownie.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Instale-o lá com o app de software ou o gerenciador de pacotes dele e depois peça de novo.`;
+          case "many":
+            return `Instale-os lá com o app de software ou o gerenciador de pacotes dele e depois peça de novo.`;
+          default:
+            return `Instale-os lá com o app de software ou o gerenciador de pacotes dele e depois peça de novo.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Установите его там через приложение для установки программ или менеджер пакетов, затем спросите снова.`;
+          case "few":
+            return `Установите их там через приложение для установки программ или менеджер пакетов, затем спросите снова.`;
+          case "many":
+            return `Установите их там через приложение для установки программ или менеджер пакетов, затем спросите снова.`;
+          default:
+            return `Установите их там через приложение для установки программ или менеджер пакетов, затем спросите снова.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Hãy cài đặt ở đó bằng ứng dụng phần mềm hoặc trình quản lý gói của máy, sau đó hỏi lại.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `请在那里用它的软件应用或软件包管理器安装，然后再请求一次。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `請在那裡用它的軟體 App 或套件管理工具安裝，然後再要求一次。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Îñšţáļļ îţ ţĥéŕé ŵîţĥ îţš šöƒţŵáŕé áþþ öŕ þáçķáĝé ɱáñáĝéŕ, ţĥéñ ášķ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[Îñšţáļļ ţĥéɱ ţĥéŕé ŵîţĥ îţš šöƒţŵáŕé áþþ öŕ þáçķáĝé ɱáñáĝéŕ, ţĥéñ ášķ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Install it there with its software app or package manager, then ask again.‬`;
+          default:
+            return `‮Install them there with its software app or package manager, then ask again.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Install it there with its software app or package manager, then ask again.`;
+      default:
+        return `Install them there with its software app or package manager, then ask again.`;
+    }
+  }
+  function remoteLoginNextLogin() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في المرة القادمة التي يسجّل فيها أحدٌ الدخول هناك`;
+      case "cs":
+        return `až se tam příště někdo přihlásí`;
+      case "de":
+        return `sobald sich dort das nächste Mal jemand anmeldet`;
+      case "es":
+        return `la próxima vez que alguien inicie sesión allí`;
+      case "fr":
+        return `la prochaine fois que quelqu’un ouvrira une session là-bas`;
+      case "ja":
+        return `次に誰かがそこでログインしたとき`;
+      case "ko":
+        return `다음에 누군가 그곳에 로그인할 때`;
+      case "pl":
+        return `gdy ktoś następnym razem się tam zaloguje`;
+      case "pt-BR":
+        return `na próxima vez que alguém fizer login lá`;
+      case "ru":
+        return `в следующий раз, когда кто-нибудь войдёт там в систему`;
+      case "vi":
+        return `vào lần tới có người đăng nhập ở đó`;
+      case "zh-Hans":
+        return `下次有人在那里登录时`;
+      case "zh-Hant":
+        return `下次有人在那裡登入時`;
+      case "en-XA":
+        return `[ţĥé ñéẋţ ţîɱé šöɱéöñé ļöĝš îñ ţĥéŕé ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the next time someone logs in there‬`;
+    }
+    return `the next time someone logs in there`;
+  }
+  function remoteLoginNextLoginHere(input2) {
+    const user = input2.user;
+    switch (currentLanguage()) {
+      case "ar":
+        return `في المرة القادمة التي يسجّل فيها ${user} الدخول`;
+      case "cs":
+        return `až se příště přihlásí uživatel ${user}`;
+      case "de":
+        return `sobald sich ${user} das nächste Mal anmeldet`;
+      case "es":
+        return `la próxima vez que ${user} inicie sesión`;
+      case "fr":
+        return `la prochaine fois que ${user} ouvrira une session`;
+      case "ja":
+        return `次に ${user} がログインしたとき`;
+      case "ko":
+        return `다음에 ${user}이(가) 로그인할 때`;
+      case "pl":
+        return `gdy ${user} następnym razem się zaloguje`;
+      case "pt-BR":
+        return `na próxima vez que ${user} fizer login`;
+      case "ru":
+        return `в следующий раз, когда ${user} войдёт в систему`;
+      case "vi":
+        return `vào lần tới ${user} đăng nhập`;
+      case "zh-Hans":
+        return `下次 ${user} 登录时`;
+      case "zh-Hant":
+        return `下次 ${user} 登入時`;
+      case "en-XA":
+        return `[ţĥé ñéẋţ ţîɱé ${user} ļöĝš îñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the next time ‬${user}‮ logs in‬`;
+    }
+    return `the next time ${user} logs in`;
+  }
+  function remoteLoginNextLoginThere(input2) {
+    const user = input2.user;
+    switch (currentLanguage()) {
+      case "ar":
+        return `في المرة القادمة التي يسجّل فيها ${user} الدخول هناك`;
+      case "cs":
+        return `až se tam příště přihlásí uživatel ${user}`;
+      case "de":
+        return `sobald sich ${user} dort das nächste Mal anmeldet`;
+      case "es":
+        return `la próxima vez que ${user} inicie sesión allí`;
+      case "fr":
+        return `la prochaine fois que ${user} ouvrira une session là-bas`;
+      case "ja":
+        return `次に ${user} がそこでログインしたとき`;
+      case "ko":
+        return `다음에 ${user}이(가) 그곳에 로그인할 때`;
+      case "pl":
+        return `gdy ${user} następnym razem się tam zaloguje`;
+      case "pt-BR":
+        return `na próxima vez que ${user} fizer login lá`;
+      case "ru":
+        return `в следующий раз, когда ${user} войдёт там в систему`;
+      case "vi":
+        return `vào lần tới ${user} đăng nhập ở đó`;
+      case "zh-Hans":
+        return `下次 ${user} 在那里登录时`;
+      case "zh-Hant":
+        return `下次 ${user} 在那裡登入時`;
+      case "en-XA":
+        return `[ţĥé ñéẋţ ţîɱé ${user} ļöĝš îñ ţĥéŕé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the next time ‬${user}‮ logs in there‬`;
+    }
+    return `the next time ${user} logs in there`;
+  }
+  function remoteLoginNoBuild(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر جلب Infinitary لنظام ${name} من إصداره المنشور.`;
+      case "cs":
+        return `Infinitary pro systém počítače ${name} se nepodařilo získat z jejího zveřejněného vydání.`;
+      case "de":
+        return `Infinitary für das System von ${name} konnte nicht aus seiner veröffentlichten Version geholt werden.`;
+      case "es":
+        return `No se pudo obtener Infinitary para el sistema de ${name} desde su versión publicada.`;
+      case "fr":
+        return `Impossible de récupérer Infinitary pour le système de ${name} depuis sa version publiée.`;
+      case "ja":
+        return `${name} のシステム向けの Infinitary を公開リリースから取得できませんでした。`;
+      case "ko":
+        return `게시된 릴리스에서 ${name}의 시스템용 Infinitary를 받지 못했어요.`;
+      case "pl":
+        return `Nie udało się pobrać Infinitary dla systemu komputera ${name} z opublikowanego wydania.`;
+      case "pt-BR":
+        return `Não foi possível obter o Infinitary para o sistema de ${name} na versão publicada.`;
+      case "ru":
+        return `Не удалось получить Infinitary для системы компьютера ${name} из опубликованного выпуска.`;
+      case "vi":
+        return `Không thể lấy Infinitary cho hệ thống của ${name} từ bản phát hành chính thức.`;
+      case "zh-Hans":
+        return `无法从已发布的版本中获取适用于 ${name} 系统的 Infinitary。`;
+      case "zh-Hant":
+        return `無法從已發布的版本取得適用於 ${name} 系統的 Infinitary。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ĝéţ Îñƒîñîţáŕý ƒöŕ ${name}'š šýšţéɱ ƒŕöɱ îţš þûƀļîšĥéð ŕéļéášé. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not get Infinitary for ‬${name}‮'s system from its published release.‬`;
+    }
+    return `Could not get Infinitary for ${name}'s system from its published release.`;
+  }
+  function remoteLoginNoBuildNext(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحقق من أن ${computer} متصل بالإنترنت، ثم اطلب مجددًا. لم يتغير شيء هناك.`;
+      case "cs":
+        return `Zkontrolujte, že je ${computer} připojený k internetu, a pak se zeptejte znovu. Tam se nic nezměnilo.`;
+      case "de":
+        return `Prüfe, ob auf ${computer} eine Internetverbindung besteht, und frag dann erneut. Dort hat sich nichts geändert.`;
+      case "es":
+        return `Comprueba que ${computer} tenga conexión a internet y luego vuelve a pedirlo. Allí no cambió nada.`;
+      case "fr":
+        return `Vérifiez que ${computer} est en ligne, puis redemandez. Rien n’a changé là-bas.`;
+      case "ja":
+        return `${computer} がオンラインか確認してから、もう一度頼んでください。そちらでは何も変わっていません。`;
+      case "ko":
+        return `${computer}의 인터넷 연결을 확인한 다음 다시 요청하세요. 그곳에서는 아무것도 바뀌지 않았어요.`;
+      case "pl":
+        return `Sprawdź, czy ${computer} ma połączenie z internetem, a potem poproś ponownie. Nic się tam nie zmieniło.`;
+      case "pt-BR":
+        return `Verifique se ${computer} está conectado à internet e depois peça de novo. Nada mudou lá.`;
+      case "ru":
+        return `Убедитесь, что ${computer} подключён к интернету, затем спросите снова. Там ничего не изменилось.`;
+      case "vi":
+        return `Hãy kiểm tra xem ${computer} có đang trực tuyến không, sau đó hỏi lại. Không có gì thay đổi ở đó.`;
+      case "zh-Hans":
+        return `请确认${computer}已联网，然后再请求一次。那里没有任何改动。`;
+      case "zh-Hant":
+        return `請確認${computer}已連上網路，然後再要求一次。那裡沒有任何變更。`;
+      case "en-XA":
+        return `[Çĥéçķ ţĥáţ ${computer} îš öñļîñé, ţĥéñ ášķ áĝáîñ. Ñöţĥîñĝ çĥáñĝéð ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Check that ‬${computer}‮ is online, then ask again. Nothing changed there.‬`;
+    }
+    return `Check that ${computer} is online, then ask again. Nothing changed there.`;
+  }
+  function remoteLoginNotAllRemoved(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت إزالة كل ما أعدّه Infinitary على ${device} حتى الآن.`;
+      case "cs":
+        return `Vše, co Infinitary nastavila na počítači ${device}, se zatím nepodařilo odebrat.`;
+      case "de":
+        return `Noch konnte nicht alles entfernt werden, was Infinitary auf ${device} eingerichtet hat.`;
+      case "es":
+        return `Aún no se pudo quitar todo lo que Infinitary configuró en ${device}.`;
+      case "fr":
+        return `Impossible de retirer pour l’instant tout ce qu’Infinitary a configuré sur ${device}.`;
+      case "ja":
+        return `Infinitary が ${device} に設定したものを、まだすべては削除できていません。`;
+      case "ko":
+        return `Infinitary가 ${device}에 설정한 것을 아직 모두 제거하지 못했어요.`;
+      case "pl":
+        return `Nie udało się jeszcze usunąć wszystkiego, co Infinitary ma skonfigurowane na komputerze ${device}.`;
+      case "pt-BR":
+        return `Ainda não foi possível remover tudo o que o Infinitary configurou em ${device}.`;
+      case "ru":
+        return `Пока не удалось удалить всё, что Infinitary настроил на компьютере ${device}.`;
+      case "vi":
+        return `Chưa thể gỡ bỏ hết những gì Infinitary đã thiết lập trên ${device}.`;
+      case "zh-Hans":
+        return `暂时无法移除 Infinitary 在 ${device} 上设置的全部内容。`;
+      case "zh-Hant":
+        return `暫時無法移除 Infinitary 在 ${device} 上設定的所有內容。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ŕéɱöṽé áļļ ţĥáţ Îñƒîñîţáŕý šéţ ûþ öñ ${device} ýéţ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not remove all that Infinitary set up on ‬${device}‮ yet.‬`;
+    }
+    return `Could not remove all that Infinitary set up on ${device} yet.`;
+  }
+  function remoteLoginNotAllRemovedKept(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت إزالة كل ما أعدّه Infinitary على ${device} حتى الآن. ويبقى هناك عمله الذي لم يُدمج.`;
+      case "cs":
+        return `Vše, co Infinitary nastavila na počítači ${device}, se zatím nepodařilo odebrat. Jeho nesloučená práce tam zůstává.`;
+      case "de":
+        return `Noch konnte nicht alles entfernt werden, was Infinitary auf ${device} eingerichtet hat. Seine nicht zusammengeführte Arbeit bleibt dort.`;
+      case "es":
+        return `Aún no se pudo quitar todo lo que Infinitary configuró en ${device}. Su trabajo sin fusionar se queda allí.`;
+      case "fr":
+        return `Impossible de retirer pour l’instant tout ce qu’Infinitary a configuré sur ${device}. Son travail non fusionné reste là-bas.`;
+      case "ja":
+        return `Infinitary が ${device} に設定したものを、まだすべては削除できていません。マージされていない作業はそこに残ります。`;
+      case "ko":
+        return `Infinitary가 ${device}에 설정한 것을 아직 모두 제거하지 못했어요. 병합되지 않은 작업은 그곳에 그대로 있어요.`;
+      case "pl":
+        return `Nie udało się jeszcze usunąć wszystkiego, co Infinitary ma skonfigurowane na komputerze ${device}. Jego niescalona praca zostaje tam.`;
+      case "pt-BR":
+        return `Ainda não foi possível remover tudo o que o Infinitary configurou em ${device}. O trabalho não mesclado dele fica lá.`;
+      case "ru":
+        return `Пока не удалось удалить всё, что Infinitary настроил на компьютере ${device}. Его неслитая работа остаётся там.`;
+      case "vi":
+        return `Chưa thể gỡ bỏ hết những gì Infinitary đã thiết lập trên ${device}. Công việc chưa gộp của máy vẫn ở lại đó.`;
+      case "zh-Hans":
+        return `暂时无法移除 Infinitary 在 ${device} 上设置的全部内容。它未合并的工作留在那里。`;
+      case "zh-Hant":
+        return `暫時無法移除 Infinitary 在 ${device} 上設定的所有內容。它未合併的工作留在那裡。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ŕéɱöṽé áļļ ţĥáţ Îñƒîñîţáŕý šéţ ûþ öñ ${device} ýéţ. Îţš ûñɱéŕĝéð ŵöŕķ šţáýš ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not remove all that Infinitary set up on ‬${device}‮ yet. Its unmerged work stays there.‬`;
+    }
+    return `Could not remove all that Infinitary set up on ${device} yet. Its unmerged work stays there.`;
+  }
+  function remoteLoginNotBack(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد ${device} بعد التحديث.`;
+      case "cs":
+        return `Počítač ${device} se po aktualizaci nevrátil.`;
+      case "de":
+        return `${device} ist nach dem Update nicht zurückgekommen.`;
+      case "es":
+        return `${device} no ha vuelto después de la actualización.`;
+      case "fr":
+        return `${device} n’est pas revenu après la mise à jour.`;
+      case "ja":
+        return `${device} がアップデート後に戻ってきていません。`;
+      case "ko":
+        return `${device}이(가) 업데이트 후 돌아오지 않았어요.`;
+      case "pl":
+        return `Komputer ${device} nie wrócił po aktualizacji.`;
+      case "pt-BR":
+        return `${device} não voltou depois da atualização.`;
+      case "ru":
+        return `${device} не вернулся на связь после обновления.`;
+      case "vi":
+        return `${device} chưa quay lại sau khi cập nhật.`;
+      case "zh-Hans":
+        return `更新后，${device} 还没有恢复。`;
+      case "zh-Hant":
+        return `更新後，${device} 還沒有恢復。`;
+      case "en-XA":
+        return `[${device} ĥáš ñöţ çöɱé ƀáçķ áƒţéŕ ţĥé ûþðáţé. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ has not come back after the update.‬`;
+    }
+    return `${device} has not come back after the update.`;
+  }
+  function remoteLoginNotBackNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحقق من أنه مستيقظ. وإذا بقي خارج المتناول، فأزله ثم أضفه مجددًا.`;
+      case "cs":
+        return `Zkontrolujte, že nespí. Pokud zůstane mimo dosah, odeberte ho a pak ho přidejte znovu.`;
+      case "de":
+        return `Prüfe, ob er wach ist. Bleibt er außer Reichweite, entferne ihn und füge ihn dann erneut hinzu.`;
+      case "es":
+        return `Comprueba que esté despierta. Si sigue fuera de alcance, quítala y luego vuelve a agregarla.`;
+      case "fr":
+        return `Vérifiez qu’il est réveillé. S’il reste hors de portée, retirez-le, puis ajoutez-le à nouveau.`;
+      case "ja":
+        return `スリープしていないか確認してください。連絡がつかないままなら、削除してからもう一度追加してください。`;
+      case "ko":
+        return `깨어 있는지 확인하세요. 계속 연락이 닿지 않으면 제거한 다음 다시 추가하세요.`;
+      case "pl":
+        return `Sprawdź, czy jest wybudzony. Jeśli nadal będzie poza zasięgiem, usuń go, a potem dodaj ponownie.`;
+      case "pt-BR":
+        return `Verifique se ele está acordado. Se continuar fora de alcance, remova-o e depois adicione-o de novo.`;
+      case "ru":
+        return `Убедитесь, что он не в режиме сна. Если он так и останется вне досягаемости, удалите его, затем добавьте снова.`;
+      case "vi":
+        return `Hãy kiểm tra xem máy có đang thức không. Nếu máy vẫn ngoài tầm với, hãy gỡ bỏ rồi thêm lại máy.`;
+      case "zh-Hans":
+        return `请确认它处于唤醒状态。如果它一直无法联系，请移除它，然后重新添加。`;
+      case "zh-Hant":
+        return `請確認它處於喚醒狀態。如果它一直連絡不上，請移除它，然後重新加入。`;
+      case "en-XA":
+        return `[Çĥéçķ ţĥáţ îţ îš áŵáķé. Îƒ îţ šţáýš öûţ öƒ ŕéáçĥ, ŕéɱöṽé îţ, ţĥéñ áðð îţ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Check that it is awake. If it stays out of reach, remove it, then add it again.‬`;
+    }
+    return `Check that it is awake. If it stays out of reach, remove it, then add it again.`;
+  }
+  function remoteLoginNotInBackground(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على ${device} ضبط نفسه ليبدأ في الخلفية، لذا لا يشغّل أي عمل حاليًا.`;
+      case "cs":
+        return `Počítač ${device} se nemohl nastavit tak, aby se spouštěl na pozadí, takže zatím nespouští žádnou práci.`;
+      case "de":
+        return `${device} konnte sich nicht so einstellen, dass er im Hintergrund startet, daher führt er vorerst keine Arbeit aus.`;
+      case "es":
+        return `${device} no pudo configurarse para iniciarse en segundo plano, así que por ahora no ejecuta trabajo.`;
+      case "fr":
+        return `${device} n’a pas pu se régler pour démarrer en arrière-plan ; il n’exécute donc aucun travail pour l’instant.`;
+      case "ja":
+        return `${device} はバックグラウンドで起動するよう自身を設定できなかったため、今は作業を実行しません。`;
+      case "ko":
+        return `${device}이(가) 백그라운드에서 시작되도록 설정하지 못해서 지금은 작업을 실행하지 않아요.`;
+      case "pl":
+        return `Komputer ${device} nie mógł ustawić uruchamiania w tle, więc na razie nie wykonuje żadnej pracy.`;
+      case "pt-BR":
+        return `${device} não conseguiu se configurar para iniciar em segundo plano, então não roda trabalho por enquanto.`;
+      case "ru":
+        return `${device} не смог настроить свой запуск в фоне, поэтому пока не выполняет работу.`;
+      case "vi":
+        return `${device} không thể tự thiết lập để khởi chạy ở chế độ nền, nên hiện chưa chạy công việc nào.`;
+      case "zh-Hans":
+        return `${device} 无法把自己设置为在后台启动，所以目前不运行任何工作。`;
+      case "zh-Hant":
+        return `${device} 無法把自己設定為在背景啟動，所以目前不執行任何工作。`;
+      case "en-XA":
+        return `[${device} çöûļð ñöţ šéţ îţšéļƒ ţö šţáŕţ îñ ţĥé ƀáçķĝŕöûñð, šö îţ ŕûñš ñö ŵöŕķ ƒöŕ ñöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ could not set itself to start in the background, so it runs no work for now.‬`;
+    }
+    return `${device} could not set itself to start in the background, so it runs no work for now.`;
+  }
+  function remoteLoginNotSetUp(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد Infinitary مُعدًّا على ${name}.`;
+      case "cs":
+        return `Infinitary už na počítači ${name} není nastavená.`;
+      case "de":
+        return `Infinitary ist auf ${name} nicht mehr eingerichtet.`;
+      case "es":
+        return `Infinitary ya no está configurado en ${name}.`;
+      case "fr":
+        return `Infinitary n’est plus configuré sur ${name}.`;
+      case "ja":
+        return `${name} には Infinitary がもう設定されていません。`;
+      case "ko":
+        return `${name}에 더 이상 Infinitary가 설정되어 있지 않아요.`;
+      case "pl":
+        return `Infinitary nie jest już skonfigurowane na komputerze ${name}.`;
+      case "pt-BR":
+        return `O Infinitary não está mais configurado em ${name}.`;
+      case "ru":
+        return `Infinitary больше не настроен на компьютере ${name}.`;
+      case "vi":
+        return `Infinitary không còn được thiết lập trên ${name}.`;
+      case "zh-Hans":
+        return `${name} 上已经没有设置 Infinitary 了。`;
+      case "zh-Hant":
+        return `${name} 上已經沒有設定 Infinitary 了。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý îš ñöţ šéţ ûþ öñ ${name} áñý ɱöŕé. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary is not set up on ‬${name}‮ any more.‬`;
+    }
+    return `Infinitary is not set up on ${name} any more.`;
+  }
+  function remoteLoginNotUpdatable(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لدى ${name} إصدار من Infinitary أقدم من أن يُحدَّث من هنا.`;
+      case "cs":
+        return `Počítač ${name} má verzi Infinitary příliš starou na to, aby šla aktualizovat odsud.`;
+      case "de":
+        return `Die Version von Infinitary auf ${name} ist zu alt, um sie von hier aus zu aktualisieren.`;
+      case "es":
+        return `${name} tiene una versión de Infinitary demasiado antigua para actualizarla desde aquí.`;
+      case "fr":
+        return `${name} a une version d’Infinitary trop ancienne pour être mise à jour d’ici.`;
+      case "ja":
+        return `${name} の Infinitary は古すぎるため、ここからアップデートできません。`;
+      case "ko":
+        return `${name}의 Infinitary 버전이 너무 오래되어 여기서 업데이트할 수 없어요.`;
+      case "pl":
+        return `Komputer ${name} ma wersję Infinitary zbyt starą, by zaktualizować ją stąd.`;
+      case "pt-BR":
+        return `${name} tem uma versão do Infinitary antiga demais para atualizar daqui.`;
+      case "ru":
+        return `На компьютере ${name} установлена слишком старая версия Infinitary, чтобы обновить её отсюда.`;
+      case "vi":
+        return `${name} có phiên bản Infinitary quá cũ để cập nhật từ đây.`;
+      case "zh-Hans":
+        return `${name} 上的 Infinitary 版本太旧，无法从这里更新。`;
+      case "zh-Hant":
+        return `${name} 上的 Infinitary 版本太舊，無法從這裡更新。`;
+      case "en-XA":
+        return `[${name} ĥáš á ṽéŕšîöñ öƒ Îñƒîñîţáŕý ţöö öļð ţö ûþðáţé ƒŕöɱ ĥéŕé. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ has a version of Infinitary too old to update from here.‬`;
+    }
+    return `${name} has a version of Infinitary too old to update from here.`;
+  }
+  function remoteLoginNotUpdatableNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أنشئ له أمرًا جديدًا في الأجهزة، وشغّله هناك مرة واحدة.`;
+      case "cs":
+        return `Vytvořte pro něj v sekci Zařízení nový příkaz a jednou ho tam spusťte.`;
+      case "de":
+        return `Erstelle unter Geräte einen neuen Befehl dafür und führe ihn dort einmal aus.`;
+      case "es":
+        return `Crea un comando nuevo para ella en Dispositivos y ejecútalo allí una vez.`;
+      case "fr":
+        return `Créez une nouvelle commande pour lui dans Appareils, et exécutez-la une fois là-bas.`;
+      case "ja":
+        return `「デバイス」でそのための新しいコマンドを作り、そちらで一度実行してください。`;
+      case "ko":
+        return `기기에서 그 컴퓨터용 새 명령을 만들어 그곳에서 한 번 실행하세요.`;
+      case "pl":
+        return `Utwórz dla niego nowe polecenie w sekcji Urządzenia i uruchom je tam raz.`;
+      case "pt-BR":
+        return `Crie um comando novo para ele em Dispositivos e execute-o lá uma vez.`;
+      case "ru":
+        return `Создайте для него новую команду в разделе «Устройства» и один раз выполните её там.`;
+      case "vi":
+        return `Hãy tạo một lệnh mới cho máy trong Thiết bị và chạy lệnh đó một lần ở đó.`;
+      case "zh-Hans":
+        return `请在“设备”中为它生成一条新命令，并在那里运行一次。`;
+      case "zh-Hant":
+        return `請在「裝置」中為它產生一行新指令，並在那裡執行一次。`;
+      case "en-XA":
+        return `[Ṁáķé á ñéŵ çöɱɱáñð ƒöŕ îţ îñ Ðéṽîçéš, áñð ŕûñ îţ ţĥéŕé öñçé. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Make a new command for it in Devices, and run it there once.‬`;
+    }
+    return `Make a new command for it in Devices, and run it there once.`;
+  }
+  function remoteLoginNothingChanged() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتغير شيء.`;
+      case "cs":
+        return `Nic se nezměnilo.`;
+      case "de":
+        return `Es hat sich nichts geändert.`;
+      case "es":
+        return `No cambió nada.`;
+      case "fr":
+        return `Rien n’a changé.`;
+      case "ja":
+        return `何も変わっていません。`;
+      case "ko":
+        return `아무것도 바뀌지 않았어요.`;
+      case "pl":
+        return `Nic się nie zmieniło.`;
+      case "pt-BR":
+        return `Nada mudou.`;
+      case "ru":
+        return `Ничего не изменилось.`;
+      case "vi":
+        return `Không có gì thay đổi.`;
+      case "zh-Hans":
+        return `没有任何改动。`;
+      case "zh-Hant":
+        return `沒有任何變更。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ çĥáñĝéð. ~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing changed.‬`;
+    }
+    return `Nothing changed.`;
+  }
+  function remoteLoginNothingChangedAskAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتغير شيء. اطلب مجددًا.`;
+      case "cs":
+        return `Nic se nezměnilo. Zeptejte se znovu.`;
+      case "de":
+        return `Es hat sich nichts geändert. Frag erneut.`;
+      case "es":
+        return `No cambió nada. Vuelve a pedirlo.`;
+      case "fr":
+        return `Rien n’a changé. Redemandez.`;
+      case "ja":
+        return `何も変わっていません。もう一度頼んでください。`;
+      case "ko":
+        return `아무것도 바뀌지 않았어요. 다시 요청하세요.`;
+      case "pl":
+        return `Nic się nie zmieniło. Poproś ponownie.`;
+      case "pt-BR":
+        return `Nada mudou. Peça de novo.`;
+      case "ru":
+        return `Ничего не изменилось. Спросите снова.`;
+      case "vi":
+        return `Không có gì thay đổi. Hãy hỏi lại.`;
+      case "zh-Hans":
+        return `没有任何改动。请再请求一次。`;
+      case "zh-Hant":
+        return `沒有任何變更。請再要求一次。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ çĥáñĝéð. Åšķ áĝáîñ. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing changed. Ask again.‬`;
+    }
+    return `Nothing changed. Ask again.`;
+  }
+  function remoteLoginNothingChangedThere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتغير شيء هناك.`;
+      case "cs":
+        return `Tam se nic nezměnilo.`;
+      case "de":
+        return `Dort hat sich nichts geändert.`;
+      case "es":
+        return `Allí no cambió nada.`;
+      case "fr":
+        return `Rien n’a changé là-bas.`;
+      case "ja":
+        return `そちらでは何も変わっていません。`;
+      case "ko":
+        return `그곳에서는 아무것도 바뀌지 않았어요.`;
+      case "pl":
+        return `Nic się tam nie zmieniło.`;
+      case "pt-BR":
+        return `Nada mudou lá.`;
+      case "ru":
+        return `Там ничего не изменилось.`;
+      case "vi":
+        return `Không có gì thay đổi ở đó.`;
+      case "zh-Hans":
+        return `那里没有任何改动。`;
+      case "zh-Hant":
+        return `那裡沒有任何變更。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ çĥáñĝéð ţĥéŕé. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing changed there.‬`;
+    }
+    return `Nothing changed there.`;
+  }
+  function remoteLoginNothingChangedThereAskAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتغير شيء هناك. اطلب مجددًا.`;
+      case "cs":
+        return `Tam se nic nezměnilo. Zeptejte se znovu.`;
+      case "de":
+        return `Dort hat sich nichts geändert. Frag erneut.`;
+      case "es":
+        return `Allí no cambió nada. Vuelve a pedirlo.`;
+      case "fr":
+        return `Rien n’a changé là-bas. Redemandez.`;
+      case "ja":
+        return `そちらでは何も変わっていません。もう一度頼んでください。`;
+      case "ko":
+        return `그곳에서는 아무것도 바뀌지 않았어요. 다시 요청하세요.`;
+      case "pl":
+        return `Nic się tam nie zmieniło. Poproś ponownie.`;
+      case "pt-BR":
+        return `Nada mudou lá. Peça de novo.`;
+      case "ru":
+        return `Там ничего не изменилось. Спросите снова.`;
+      case "vi":
+        return `Không có gì thay đổi ở đó. Hãy hỏi lại.`;
+      case "zh-Hans":
+        return `那里没有任何改动。请再请求一次。`;
+      case "zh-Hant":
+        return `那裡沒有任何變更。請再要求一次。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ çĥáñĝéð ţĥéŕé. Åšķ áĝáîñ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing changed there. Ask again.‬`;
+    }
+    return `Nothing changed there. Ask again.`;
+  }
+  function remoteLoginNothingThere(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يكن لدى ${device} أي شيء لنائب القبطان لإزالته.`;
+      case "cs":
+        return `Na počítači ${device} nebylo nic od vašeho prvního důstojníka, co by šlo odebrat.`;
+      case "de":
+        return `${device} hatte nichts von deinem ersten Offizier zu entfernen.`;
+      case "es":
+        return `${device} no tenía nada de tu primer oficial que quitar.`;
+      case "fr":
+        return `${device} n’avait rien de votre second à retirer.`;
+      case "ja":
+        return `${device} には、削除する一等航海士のものは何もありませんでした。`;
+      case "ko":
+        return `${device}에는 제거할 일등항해사의 것이 없었어요.`;
+      case "pl":
+        return `Na komputerze ${device} nie było niczego twojego pierwszego oficera do usunięcia.`;
+      case "pt-BR":
+        return `${device} não tinha nada do seu imediato para remover.`;
+      case "ru":
+        return `На компьютере ${device} нечего удалять: там нет ничего от вашего старпома.`;
+      case "vi":
+        return `${device} không có gì của thuyền phó của bạn để gỡ bỏ.`;
+      case "zh-Hans":
+        return `${device} 上没有你的大副需要移除的内容。`;
+      case "zh-Hant":
+        return `${device} 上沒有你的大副需要移除的內容。`;
+      case "en-XA":
+        return `[${device} ĥáð ñöţĥîñĝ öƒ ýöûŕ ƒîŕšţ ɱáţé'š ţö ŕéɱöṽé. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ had nothing of your first mate's to remove.‬`;
+    }
+    return `${device} had nothing of your first mate's to remove.`;
+  }
+  function remoteLoginOtherFirstMateNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أزله من نائب القبطان ذاك، ثم اطلب مجددًا.`;
+      case "cs":
+        return `Odeberte ho u onoho prvního důstojníka a pak se zeptejte znovu.`;
+      case "de":
+        return `Entferne ihn bei diesem ersten Offizier und frag dann erneut.`;
+      case "es":
+        return `Quítala de ese primer oficial y luego vuelve a pedirlo.`;
+      case "fr":
+        return `Retirez-le de ce second, puis redemandez.`;
+      case "ja":
+        return `その一等航海士から削除してから、もう一度頼んでください。`;
+      case "ko":
+        return `그 일등항해사에서 제거한 다음 다시 요청하세요.`;
+      case "pl":
+        return `Usuń go u tamtego pierwszego oficera, a potem poproś ponownie.`;
+      case "pt-BR":
+        return `Remova-o desse imediato e depois peça de novo.`;
+      case "ru":
+        return `Удалите его у того старпома, затем спросите снова.`;
+      case "vi":
+        return `Hãy gỡ bỏ máy khỏi thuyền phó đó, sau đó hỏi lại.`;
+      case "zh-Hans":
+        return `请从那位大副那里移除它，然后再请求一次。`;
+      case "zh-Hant":
+        return `請從那位大副那裡移除它，然後再要求一次。`;
+      case "en-XA":
+        return `[Ŕéɱöṽé îţ ƒŕöɱ ţĥáţ ƒîŕšţ ɱáţé, ţĥéñ ášķ áĝáîñ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Remove it from that first mate, then ask again.‬`;
+    }
+    return `Remove it from that first mate, then ask again.`;
+  }
+  function remoteLoginOtherSystem(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن لـ Infinitary العمل على نظام ${address}.`;
+      case "cs":
+        return `Infinitary nemůže běžet v systému na adrese ${address}.`;
+      case "de":
+        return `Infinitary kann auf dem System von ${address} nicht laufen.`;
+      case "es":
+        return `Infinitary no puede ejecutarse en el sistema de ${address}.`;
+      case "fr":
+        return `Infinitary ne peut pas fonctionner sur le système de ${address}.`;
+      case "ja":
+        return `Infinitary は ${address} のシステムでは動きません。`;
+      case "ko":
+        return `Infinitary는 ${address}의 시스템에서 실행할 수 없어요.`;
+      case "pl":
+        return `Infinitary nie może działać w systemie komputera pod adresem ${address}.`;
+      case "pt-BR":
+        return `O Infinitary não consegue rodar no sistema de ${address}.`;
+      case "ru":
+        return `Infinitary не может работать в системе компьютера по адресу ${address}.`;
+      case "vi":
+        return `Infinitary không thể chạy trên hệ thống của ${address}.`;
+      case "zh-Hans":
+        return `Infinitary 无法在 ${address} 的系统上运行。`;
+      case "zh-Hant":
+        return `Infinitary 無法在 ${address} 的系統上執行。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çáññöţ ŕûñ öñ ${address}'š šýšţéɱ. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary cannot run on ‬${address}‮'s system.‬`;
+    }
+    return `Infinitary cannot run on ${address}'s system.`;
+  }
+  function remoteLoginOtherSystemNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشغّل العمل على حواسيب Mac، وعلى حواسيب Linux ذات شريحة x64 أو ARM64. لم يتغير شيء هناك.`;
+      case "cs":
+        return `Spouští práci na Macích a na počítačích s Linuxem s čipem x64 nebo ARM64. Tam se nic nezměnilo.`;
+      case "de":
+        return `Es führt Arbeit auf Macs aus und auf Linux-Computern mit x64- oder ARM64-Chip. Dort hat sich nichts geändert.`;
+      case "es":
+        return `Ejecuta trabajo en Mac, y en computadoras Linux con un chip x64 o ARM64. Allí no cambió nada.`;
+      case "fr":
+        return `Il exécute du travail sur les Mac, et sur les ordinateurs Linux à puce x64 ou ARM64. Rien n’a changé là-bas.`;
+      case "ja":
+        return `Mac と、x64 または ARM64 チップの Linux コンピューターで作業を実行します。そちらでは何も変わっていません。`;
+      case "ko":
+        return `Mac, 그리고 x64 또는 ARM64 칩이 있는 Linux 컴퓨터에서 작업을 실행해요. 그곳에서는 아무것도 바뀌지 않았어요.`;
+      case "pl":
+        return `Wykonuje pracę na Macach oraz na komputerach z systemem Linux i procesorem x64 lub ARM64. Nic się tam nie zmieniło.`;
+      case "pt-BR":
+        return `Ele roda trabalho em Macs e em computadores Linux com chip x64 ou ARM64. Nada mudou lá.`;
+      case "ru":
+        return `Он выполняет работу на Mac и на компьютерах с Linux с процессором x64 или ARM64. Там ничего не изменилось.`;
+      case "vi":
+        return `Infinitary chạy công việc trên máy Mac và trên máy tính Linux có chip x64 hoặc ARM64. Không có gì thay đổi ở đó.`;
+      case "zh-Hans":
+        return `它可以在 Mac 上运行工作，也可以在使用 x64 或 ARM64 芯片的 Linux 电脑上运行工作。那里没有任何改动。`;
+      case "zh-Hant":
+        return `它可以在 Mac 上執行工作，也可以在使用 x64 或 ARM64 晶片的 Linux 電腦上執行工作。那裡沒有任何變更。`;
+      case "en-XA":
+        return `[Îţ ŕûñš ŵöŕķ öñ Ṁáçš, áñð öñ Ļîñûẋ çöɱþûţéŕš ŵîţĥ áñ ẋ64 öŕ ÅŔṀ64 çĥîþ. Ñöţĥîñĝ çĥáñĝéð ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It runs work on Macs, and on Linux computers with an x64 or ARM64 chip. Nothing changed there.‬`;
+    }
+    return `It runs work on Macs, and on Linux computers with an x64 or ARM64 chip. Nothing changed there.`;
+  }
+  function remoteLoginOutOfReach(input2) {
+    const computer = input2.computer;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name} خارج المتناول، لذا لا يستطيع ${computer} تحديثه الآن.`;
+      case "cs":
+        return `Počítač ${name} je mimo dosah, takže ho ${computer} teď nemůže aktualizovat.`;
+      case "de":
+        return `${name} ist außer Reichweite, daher kann er von ${computer} jetzt nicht aktualisiert werden.`;
+      case "es":
+        return `${name} está fuera de alcance, así que ${computer} no puede actualizarla ahora.`;
+      case "fr":
+        return `${name} est hors de portée ; ${computer} ne peut donc pas le mettre à jour maintenant.`;
+      case "ja":
+        return `${name} と連絡がつかないため、${computer} は今はアップデートできません。`;
+      case "ko":
+        return `${name}과(와) 연락이 닿지 않아서 ${computer}에서 지금 업데이트할 수 없어요.`;
+      case "pl":
+        return `Komputer ${name} jest poza zasięgiem, więc ${computer} nie może go teraz zaktualizować.`;
+      case "pt-BR":
+        return `${name} está fora de alcance, então ${computer} não consegue atualizá-lo agora.`;
+      case "ru":
+        return `${name} вне досягаемости, поэтому ${computer} не может обновить его сейчас.`;
+      case "vi":
+        return `${name} đang ngoài tầm với, nên ${computer} chưa thể cập nhật máy lúc này.`;
+      case "zh-Hans":
+        return `${name} 无法联系，所以${computer}现在无法更新它。`;
+      case "zh-Hant":
+        return `${name} 連絡不上，所以${computer}現在無法更新它。`;
+      case "en-XA":
+        return `[${name} îš öûţ öƒ ŕéáçĥ, šö ${computer} çáññöţ ûþðáţé îţ ñöŵ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ is out of reach, so ‬${computer}‮ cannot update it now.‬`;
+    }
+    return `${name} is out of reach, so ${computer} cannot update it now.`;
+  }
+  function remoteLoginOutOfReachNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اطلب مجددًا حين يعود.`;
+      case "cs":
+        return `Až bude zpět, zeptejte se znovu.`;
+      case "de":
+        return `Frag erneut, sobald er wieder da ist.`;
+      case "es":
+        return `Vuelve a pedirlo cuando esté de vuelta.`;
+      case "fr":
+        return `Redemandez dès qu’il est de retour.`;
+      case "ja":
+        return `戻ってきたら、もう一度頼んでください。`;
+      case "ko":
+        return `돌아오면 다시 요청하세요.`;
+      case "pl":
+        return `Poproś ponownie, gdy wróci.`;
+      case "pt-BR":
+        return `Peça de novo quando ele voltar.`;
+      case "ru":
+        return `Спросите снова, когда он вернётся.`;
+      case "vi":
+        return `Hãy hỏi lại khi máy quay lại.`;
+      case "zh-Hans":
+        return `等它恢复后再请求一次。`;
+      case "zh-Hant":
+        return `等它恢復後再要求一次。`;
+      case "en-XA":
+        return `[Åšķ áĝáîñ öñçé îţ îš ƀáçķ. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Ask again once it is back.‬`;
+    }
+    return `Ask again once it is back.`;
+  }
+  function remoteLoginPackageAddressRefused(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يصل ذلك العنوان إلى حزمة Ubuntu الخاصة بـ ${name}.`;
+      case "cs":
+        return `Tato adresa nevede k balíčku Infinitary pro Ubuntu na počítači ${name}.`;
+      case "de":
+        return `Diese Adresse erreicht das Ubuntu-Paket für ${name} nicht.`;
+      case "es":
+        return `Esa dirección no llega al paquete de Ubuntu de ${name}.`;
+      case "fr":
+        return `Cette adresse ne mène pas au paquet Ubuntu de ${name}.`;
+      case "ja":
+        return `そのアドレスでは ${name} の Ubuntu パッケージに到達できません。`;
+      case "ko":
+        return `그 주소로는 ${name}의 Ubuntu 패키지에 연결할 수 없어요.`;
+      case "pl":
+        return `Ten adres nie prowadzi do pakietu Infinitary dla Ubuntu na komputerze ${name}.`;
+      case "pt-BR":
+        return `Esse endereço não alcança o pacote do Ubuntu de ${name}.`;
+      case "ru":
+        return `Этот адрес не ведёт к пакету Infinitary для Ubuntu на компьютере ${name}.`;
+      case "vi":
+        return `Địa chỉ đó không đến được gói Ubuntu cho ${name}.`;
+      case "zh-Hans":
+        return `这个地址无法连接到 ${name} 的 Ubuntu 软件包。`;
+      case "zh-Hant":
+        return `這個位址連不到 ${name} 的 Ubuntu 套件。`;
+      case "en-XA":
+        return `[Ţĥáţ áððŕéšš ðöéš ñöţ ŕéáçĥ ţĥé Ûƀûñţû þáçķáĝé ƒöŕ ${name}. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That address does not reach the Ubuntu package for ‬${name}‮.‬`;
+    }
+    return `That address does not reach the Ubuntu package for ${name}.`;
+  }
+  function remoteLoginPackageAddressRefusedNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحقق من العنوان والحساب، أو حدّث Infinitary على ذلك الحاسوب.`;
+      case "cs":
+        return `Zkontrolujte adresu a účet, nebo aktualizujte Infinitary přímo na tom počítači.`;
+      case "de":
+        return `Prüfe Adresse und Konto, oder aktualisiere Infinitary auf dem betreffenden Computer.`;
+      case "es":
+        return `Revisa la dirección y la cuenta, o actualiza Infinitary en esa computadora.`;
+      case "fr":
+        return `Vérifiez l’adresse et le compte, ou mettez à jour Infinitary sur l’ordinateur en question.`;
+      case "ja":
+        return `アドレスとアカウントを確認するか、そのコンピューターで Infinitary をアップデートしてください。`;
+      case "ko":
+        return `주소와 계정을 확인하거나, 그 컴퓨터에서 Infinitary를 업데이트하세요.`;
+      case "pl":
+        return `Sprawdź adres i konto albo zaktualizuj Infinitary na tamtym komputerze.`;
+      case "pt-BR":
+        return `Verifique o endereço e a conta, ou atualize o Infinitary nesse computador.`;
+      case "ru":
+        return `Проверьте адрес и аккаунт или обновите Infinitary на том компьютере.`;
+      case "vi":
+        return `Hãy kiểm tra địa chỉ và tài khoản, hoặc cập nhật Infinitary trên chính máy tính đó.`;
+      case "zh-Hans":
+        return `请检查地址和账户，或在那台电脑上更新 Infinitary。`;
+      case "zh-Hant":
+        return `請檢查位址和帳號，或在那台電腦上更新 Infinitary。`;
+      case "en-XA":
+        return `[Çĥéçķ ţĥé áððŕéšš áñð áççöûñţ, öŕ ûþðáţé Îñƒîñîţáŕý öñ ţĥáţ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Check the address and account, or update Infinitary on that computer.‬`;
+    }
+    return `Check the address and account, or update Infinitary on that computer.`;
+  }
+  function remoteLoginPackageUpdateAddress(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لتثبيت حزمة Ubuntu على ${device}، أدخل العنوان الذي تستخدمه لـ «تسجيل الدخول عن بُعد» هناك.`;
+      case "cs":
+        return `Chcete-li nainstalovat balíček Infinitary pro Ubuntu na počítač ${device}, zadejte adresu, kterou tam používáte pro „Vzdálené přihlášení“.`;
+      case "de":
+        return `Um das Ubuntu-Paket auf ${device} zu installieren, gib die Adresse ein, die du dort für „Entfernte Anmeldung“ nutzt.`;
+      case "es":
+        return `Para instalar el paquete de Ubuntu en ${device}, escribe la dirección que usas allí para Sesión remota.`;
+      case "fr":
+        return `Pour installer le paquet Ubuntu sur ${device}, saisissez l’adresse que vous utilisez pour Session à distance là-bas.`;
+      case "ja":
+        return `${device} に Ubuntu パッケージをインストールするには、そちらの「リモートログイン」で使うアドレスを入力してください。`;
+      case "ko":
+        return `${device}에 Ubuntu 패키지를 설치하려면 그곳의 원격 로그인에 쓰는 주소를 입력하세요.`;
+      case "pl":
+        return `Aby zainstalować pakiet dla Ubuntu na komputerze ${device}, wpisz adres, którego używasz tam do „Zdalnego logowania”.`;
+      case "pt-BR":
+        return `Para instalar o pacote do Ubuntu em ${device}, digite o endereço que você usa para o Login Remoto lá.`;
+      case "ru":
+        return `Чтобы установить пакет Infinitary для Ubuntu на компьютер ${device}, введите адрес, по которому вы входите туда через «Удаленный вход».`;
+      case "vi":
+        return `Để cài gói Ubuntu trên ${device}, hãy nhập địa chỉ bạn dùng cho Đăng nhập từ xa ở đó.`;
+      case "zh-Hans":
+        return `要在 ${device} 上安装 Ubuntu 软件包，请输入你在那里用于“远程登录”的地址。`;
+      case "zh-Hant":
+        return `要在 ${device} 上安裝 Ubuntu 套件，請輸入你在那裡用於「遠端登入」的位址。`;
+      case "en-XA":
+        return `[Ţö îñšţáļļ ţĥé Ûƀûñţû þáçķáĝé öñ ${device}, éñţéŕ ţĥé áððŕéšš ýöû ûšé ƒöŕ Ŕéɱöţé Ļöĝîñ ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮To install the Ubuntu package on ‬${device}‮, enter the address you use for Remote Login there.‬`;
+    }
+    return `To install the Ubuntu package on ${device}, enter the address you use for Remote Login there.`;
+  }
+  function remoteLoginPackageUpdateThere(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إذا لم يكن «تسجيل الدخول عن بُعد» متاحًا، فحدّث Infinitary على ${device} وأعد تشغيله هناك. لا تحتاج إلى إضافته مجددًا.`;
+      case "cs":
+        return `Pokud „Vzdálené přihlášení“ není k dispozici, aktualizujte Infinitary na počítači ${device} a tam ji restartujte. Znovu ho přidávat nemusíte.`;
+      case "de":
+        return `Wenn „Entfernte Anmeldung“ nicht verfügbar ist, aktualisiere Infinitary auf ${device} und starte es dort neu. Du musst ihn nicht erneut hinzufügen.`;
+      case "es":
+        return `Si Sesión remota no está disponible, actualiza Infinitary en ${device} y reinícialo allí. No hace falta volver a agregarla.`;
+      case "fr":
+        return `Si Session à distance n’est pas disponible, mettez à jour Infinitary sur ${device} et redémarrez-le là-bas. Vous n’avez pas besoin de l’ajouter à nouveau.`;
+      case "ja":
+        return `「リモートログイン」を使えない場合は、${device} で Infinitary をアップデートし、そちらで再起動してください。もう一度追加する必要はありません。`;
+      case "ko":
+        return `원격 로그인을 쓸 수 없다면, ${device}에서 Infinitary를 업데이트하고 그곳에서 다시 시작하세요. 다시 추가할 필요는 없어요.`;
+      case "pl":
+        return `Jeśli „Zdalne logowanie” jest niedostępne, zaktualizuj Infinitary na komputerze ${device} i uruchom je tam ponownie. Nie musisz dodawać go od nowa.`;
+      case "pt-BR":
+        return `Se o Login Remoto não estiver disponível, atualize o Infinitary em ${device} e reinicie-o lá. Você não precisa adicioná-lo de novo.`;
+      case "ru":
+        return `Если «Удаленный вход» недоступен, обновите Infinitary на компьютере ${device} и перезапустите его там. Добавлять компьютер снова не нужно.`;
+      case "vi":
+        return `Nếu không dùng được Đăng nhập từ xa, hãy cập nhật Infinitary trên ${device} và khởi động lại ứng dụng ở đó. Bạn không cần thêm lại máy.`;
+      case "zh-Hans":
+        return `如果无法使用“远程登录”，请在 ${device} 上更新 Infinitary，并在那里重新启动它。你不需要重新添加它。`;
+      case "zh-Hant":
+        return `如果無法使用「遠端登入」，請在 ${device} 上更新 Infinitary，並在那裡重新啟動它。你不需要重新加入它。`;
+      case "en-XA":
+        return `[Îƒ Ŕéɱöţé Ļöĝîñ îš ñöţ áṽáîļáƀļé, ûþðáţé Îñƒîñîţáŕý öñ ${device} áñð ŕéšţáŕţ îţ ţĥéŕé. Ýöû ðö ñöţ ñééð ţö áðð îţ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮If Remote Login is not available, update Infinitary on ‬${device}‮ and restart it there. You do not need to add it again.‬`;
+    }
+    return `If Remote Login is not available, update Infinitary on ${device} and restart it there. You do not need to add it again.`;
+  }
+  function remoteLoginPasswordField() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كلمة المرور على ذلك الحاسوب`;
+      case "cs":
+        return `Heslo na tom počítači`;
+      case "de":
+        return `Das Passwort auf dem anderen Computer`;
+      case "es":
+        return `La contraseña de esa computadora`;
+      case "fr":
+        return `Le mot de passe sur l’ordinateur distant`;
+      case "ja":
+        return `そのコンピューターのパスワード`;
+      case "ko":
+        return `그 컴퓨터의 암호`;
+      case "pl":
+        return `Hasło na tamtym komputerze`;
+      case "pt-BR":
+        return `A senha daquele computador`;
+      case "ru":
+        return `Пароль на том компьютере`;
+      case "vi":
+        return `Mật khẩu trên máy tính đó`;
+      case "zh-Hans":
+        return `那台电脑上的密码`;
+      case "zh-Hant":
+        return `那台電腦上的密碼`;
+      case "en-XA":
+        return `[Ţĥé þáššŵöŕð öñ ţĥáţ çöɱþûţéŕ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The password on that computer‬`;
+    }
+    return `The password on that computer`;
+  }
+  function remoteLoginPasswordFieldUser(input2) {
+    const user = input2.user;
+    switch (currentLanguage()) {
+      case "ar":
+        return `كلمة مرور ${user} على ذلك الحاسوب`;
+      case "cs":
+        return `Heslo uživatele ${user} na tom počítači`;
+      case "de":
+        return `Das Passwort von ${user} auf dem anderen Computer`;
+      case "es":
+        return `La contraseña de ${user} en esa computadora`;
+      case "fr":
+        return `Le mot de passe de ${user} sur l’ordinateur distant`;
+      case "ja":
+        return `そのコンピューターでの ${user} のパスワード`;
+      case "ko":
+        return `그 컴퓨터에서 쓰는 ${user}의 암호`;
+      case "pl":
+        return `Hasło użytkownika ${user} na tamtym komputerze`;
+      case "pt-BR":
+        return `A senha de ${user} naquele computador`;
+      case "ru":
+        return `Пароль пользователя ${user} на том компьютере`;
+      case "vi":
+        return `Mật khẩu của ${user} trên máy tính đó`;
+      case "zh-Hans":
+        return `${user} 在那台电脑上的密码`;
+      case "zh-Hant":
+        return `${user} 在那台電腦上的密碼`;
+      case "en-XA":
+        return `[${user}'š þáššŵöŕð öñ ţĥáţ çöɱþûţéŕ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${user}‮'s password on that computer‬`;
+    }
+    return `${user}'s password on that computer`;
+  }
+  function remoteLoginPasswordInstall(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سيثبّت Infinitary نفسه على ${address}.`;
+      case "cs":
+        return `Infinitary se nainstaluje na počítač na adrese ${address}.`;
+      case "de":
+        return `Infinitary installiert sich auf ${address}.`;
+      case "es":
+        return `Infinitary se instalará en ${address}.`;
+      case "fr":
+        return `Infinitary va s’installer sur ${address}.`;
+      case "ja":
+        return `Infinitary が ${address} に自身をインストールします。`;
+      case "ko":
+        return `Infinitary가 ${address}에 자신을 설치해요.`;
+      case "pl":
+        return `Infinitary zainstaluje się pod adresem ${address}.`;
+      case "pt-BR":
+        return `O Infinitary vai se instalar em ${address}.`;
+      case "ru":
+        return `Infinitary установится на компьютер по адресу ${address}.`;
+      case "vi":
+        return `Infinitary sẽ tự cài đặt trên ${address}.`;
+      case "zh-Hans":
+        return `Infinitary 会在 ${address} 上安装自己。`;
+      case "zh-Hant":
+        return `Infinitary 會在 ${address} 上安裝自己。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ŵîļļ îñšţáļļ îţšéļƒ öñ ${address}. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary will install itself on ‬${address}‮.‬`;
+    }
+    return `Infinitary will install itself on ${address}.`;
+  }
+  function remoteLoginPasswordKeyRefused(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يسمح ${address} بدخول مفتاح SSH الخاص بك.`;
+      case "cs":
+        return `Počítač na adrese ${address} nepustil dovnitř váš klíč SSH.`;
+      case "de":
+        return `${address} hat deinen SSH-Schlüssel nicht zugelassen.`;
+      case "es":
+        return `${address} no dejó entrar tu clave SSH.`;
+      case "fr":
+        return `${address} n’a pas laissé entrer votre clé SSH.`;
+      case "ja":
+        return `${address} が SSH キーでのアクセスを許可しませんでした。`;
+      case "ko":
+        return `${address}이(가) SSH 키로 들어가도록 허용하지 않았어요.`;
+      case "pl":
+        return `Komputer pod adresem ${address} nie wpuścił twojego klucza SSH.`;
+      case "pt-BR":
+        return `${address} não deixou sua chave SSH entrar.`;
+      case "ru":
+        return `Компьютер по адресу ${address} не впустил ваш ключ SSH.`;
+      case "vi":
+        return `${address} không cho khóa SSH của bạn vào.`;
+      case "zh-Hans":
+        return `${address} 没有让你的 SSH 密钥登录。`;
+      case "zh-Hant":
+        return `${address} 沒有讓你的 SSH 金鑰登入。`;
+      case "en-XA":
+        return `[${address} ðîð ñöţ ļéţ ýöûŕ ŠŠĤ ķéý îñ. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${address}‮ did not let your SSH key in.‬`;
+    }
+    return `${address} did not let your SSH key in.`;
+  }
+  function remoteLoginPasswordOff(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يقبل ${address} مفتاح SSH الخاص بك، ولا يقبل كلمة مرور.`;
+      case "cs":
+        return `Počítač na adrese ${address} nepřijal váš klíč SSH a heslo nepřijímá.`;
+      case "de":
+        return `${address} hat deinen SSH-Schlüssel nicht angenommen und nimmt kein Passwort an.`;
+      case "es":
+        return `${address} no aceptó tu clave SSH y no acepta contraseña.`;
+      case "fr":
+        return `${address} n’a pas accepté votre clé SSH, et n’accepte pas de mot de passe.`;
+      case "ja":
+        return `${address} は SSH キーを受け付けず、パスワードも受け付けません。`;
+      case "ko":
+        return `${address}이(가) SSH 키를 받아들이지 않았고, 암호도 받지 않아요.`;
+      case "pl":
+        return `Komputer pod adresem ${address} nie przyjął twojego klucza SSH i nie przyjmuje hasła.`;
+      case "pt-BR":
+        return `${address} não aceitou sua chave SSH e não aceita senha.`;
+      case "ru":
+        return `Компьютер по адресу ${address} не принял ваш ключ SSH и не принимает пароль.`;
+      case "vi":
+        return `${address} không chấp nhận khóa SSH của bạn và không nhận mật khẩu.`;
+      case "zh-Hans":
+        return `${address} 没有接受你的 SSH 密钥，也不接受密码。`;
+      case "zh-Hant":
+        return `${address} 沒有接受你的 SSH 金鑰，也不接受密碼。`;
+      case "en-XA":
+        return `[${address} ðîð ñöţ áççéþţ ýöûŕ ŠŠĤ ķéý, áñð ðöéš ñöţ ţáķé á þáššŵöŕð. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${address}‮ did not accept your SSH key, and does not take a password.‬`;
+    }
+    return `${address} did not accept your SSH key, and does not take a password.`;
+  }
+  function remoteLoginPasswordOffNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اسمح بدخول مفتاح SSH الخاص بك هناك ثم اطلب مجددًا، أو أضفه بأمر بدلًا من ذلك.`;
+      case "cs":
+        return `Povolte tam svůj klíč SSH a zeptejte se znovu, nebo ho raději přidejte pomocí příkazu.`;
+      case "de":
+        return `Lass deinen SSH-Schlüssel dort zu und frag erneut, oder füge ihn stattdessen mit einem Befehl hinzu.`;
+      case "es":
+        return `Deja entrar tu clave SSH allí y vuelve a pedirlo, o agrégala con un comando en su lugar.`;
+      case "fr":
+        return `Autorisez votre clé SSH là-bas et redemandez, ou ajoutez-le plutôt avec une commande.`;
+      case "ja":
+        return `そちらで SSH キーを許可してからもう一度頼むか、代わりにコマンドで追加してください。`;
+      case "ko":
+        return `그곳에서 SSH 키를 허용하고 다시 요청하거나, 대신 명령으로 추가하세요.`;
+      case "pl":
+        return `Wpuść tam swój klucz SSH i poproś ponownie albo zamiast tego dodaj go poleceniem.`;
+      case "pt-BR":
+        return `Deixe sua chave SSH entrar lá e peça de novo, ou adicione-o com um comando.`;
+      case "ru":
+        return `Разрешите там вход по вашему ключу SSH и спросите снова или вместо этого добавьте компьютер с помощью команды.`;
+      case "vi":
+        return `Hãy cho khóa SSH của bạn vào máy đó rồi hỏi lại, hoặc thêm máy bằng một lệnh.`;
+      case "zh-Hans":
+        return `请在那里允许你的 SSH 密钥登录，然后再请求一次，或改用命令添加它。`;
+      case "zh-Hant":
+        return `請在那裡允許你的 SSH 金鑰登入，然後再要求一次，或改用指令加入它。`;
+      case "en-XA":
+        return `[Ļéţ ýöûŕ ŠŠĤ ķéý îñ ţĥéŕé áñð ášķ áĝáîñ, öŕ áðð îţ ŵîţĥ á çöɱɱáñð îñšţéáð. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Let your SSH key in there and ask again, or add it with a command instead.‬`;
+    }
+    return `Let your SSH key in there and ask again, or add it with a command instead.`;
+  }
+  function remoteLoginPasswordOnce() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يستخدم كلمة مرور ذلك الحساب مرة واحدة، ولا يحتفظ بشيء منها.`;
+      case "cs":
+        return `Heslo k tomuto účtu použije jednou a nic z něj si neponechá.`;
+      case "de":
+        return `Es nutzt das Passwort dieses Kontos einmal und behält nichts davon.`;
+      case "es":
+        return `Usa la contraseña de esa cuenta una vez y no guarda nada de ella.`;
+      case "fr":
+        return `Il utilise le mot de passe de ce compte une seule fois, et n’en garde rien.`;
+      case "ja":
+        return `そのアカウントのパスワードを一度だけ使い、どこにも保存しません。`;
+      case "ko":
+        return `그 계정의 암호를 한 번만 쓰고, 전혀 저장하지 않아요.`;
+      case "pl":
+        return `Używa hasła tego konta raz i nic z niego nie zachowuje.`;
+      case "pt-BR":
+        return `Ele usa a senha dessa conta uma vez e não guarda nada dela.`;
+      case "ru":
+        return `Пароль этого аккаунта используется один раз и нигде не сохраняется.`;
+      case "vi":
+        return `Mật khẩu của tài khoản đó chỉ được dùng một lần và không được giữ lại.`;
+      case "zh-Hans":
+        return `它只使用该账户的密码一次，不会保留任何内容。`;
+      case "zh-Hant":
+        return `它只使用該帳號的密碼一次，不會保留任何內容。`;
+      case "en-XA":
+        return `[Îţ ûšéš ţĥáţ áççöûñţ'š þáššŵöŕð öñçé, áñð ķééþš ñöñé öƒ îţ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It uses that account's password once, and keeps none of it.‬`;
+    }
+    return `It uses that account's password once, and keeps none of it.`;
+  }
+  function remoteLoginPasswordOwnKey() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لـ Infinitary السماح بدخول مفتاحه الخاص بكلمة مرور ذلك المستخدم. يستخدم كلمة المرور مرة واحدة ولا يحتفظ بشيء منها.`;
+      case "cs":
+        return `Infinitary může povolit vlastní klíč pomocí hesla tohoto uživatele. Heslo použije jednou a nic z něj si neponechá.`;
+      case "de":
+        return `Infinitary kann mit dem Passwort dieses Benutzers seinen eigenen Schlüssel zulassen. Es nutzt das Passwort einmal und behält nichts davon.`;
+      case "es":
+        return `Infinitary puede dejar entrar su propia clave con la contraseña de ese usuario. Usa la contraseña una vez y no guarda nada de ella.`;
+      case "fr":
+        return `Infinitary peut autoriser sa propre clé avec le mot de passe de cet utilisateur. Il utilise le mot de passe une seule fois et n’en garde rien.`;
+      case "ja":
+        return `Infinitary は、そのユーザーのパスワードで専用のキーを許可できます。パスワードは一度だけ使い、どこにも保存しません。`;
+      case "ko":
+        return `Infinitary는 그 사용자의 암호로 전용 키를 허용할 수 있어요. 암호는 한 번만 쓰고 전혀 저장하지 않아요.`;
+      case "pl":
+        return `Infinitary może wpuścić swój własny klucz za pomocą hasła tego użytkownika. Używa hasła raz i nic z niego nie zachowuje.`;
+      case "pt-BR":
+        return `O Infinitary pode fazer a própria chave ser aceita com a senha desse usuário. Ele usa a senha uma vez e não guarda nada dela.`;
+      case "ru":
+        return `Infinitary может разрешить вход своему ключу с помощью пароля этого пользователя. Пароль используется один раз и нигде не сохраняется.`;
+      case "vi":
+        return `Infinitary có thể cho khóa riêng của mình vào bằng mật khẩu của người dùng đó. Mật khẩu chỉ được dùng một lần và không được giữ lại.`;
+      case "zh-Hans":
+        return `Infinitary 可以用该用户的密码让自己的密钥登录。它只使用密码一次，不会保留任何内容。`;
+      case "zh-Hant":
+        return `Infinitary 可以用該使用者的密碼讓自己的金鑰登入。它只使用密碼一次，不會保留任何內容。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çáñ ļéţ îţš öŵñ ķéý îñ ŵîţĥ ţĥáţ ûšéŕ'š þáššŵöŕð. Îţ ûšéš ţĥé þáššŵöŕð öñçé áñð ķééþš ñöñé öƒ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary can let its own key in with that user's password. It uses the password once and keeps none of it.‬`;
+    }
+    return `Infinitary can let its own key in with that user's password. It uses the password once and keeps none of it.`;
+  }
+  function remoteLoginPasswordUpdate(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سيحدّث Infinitary نفسه على ${address}.`;
+      case "cs":
+        return `Infinitary se aktualizuje na počítači na adrese ${address}.`;
+      case "de":
+        return `Infinitary aktualisiert sich auf ${address}.`;
+      case "es":
+        return `Infinitary se actualizará en ${address}.`;
+      case "fr":
+        return `Infinitary va se mettre à jour sur ${address}.`;
+      case "ja":
+        return `Infinitary が ${address} で自身をアップデートします。`;
+      case "ko":
+        return `Infinitary가 ${address}에서 자신을 업데이트해요.`;
+      case "pl":
+        return `Infinitary zaktualizuje się pod adresem ${address}.`;
+      case "pt-BR":
+        return `O Infinitary vai se atualizar em ${address}.`;
+      case "ru":
+        return `Infinitary обновится на компьютере по адресу ${address}.`;
+      case "vi":
+        return `Infinitary sẽ tự cập nhật trên ${address}.`;
+      case "zh-Hans":
+        return `Infinitary 会在 ${address} 上更新自己。`;
+      case "zh-Hant":
+        return `Infinitary 會在 ${address} 上更新自己。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ŵîļļ ûþðáţé îţšéļƒ öñ ${address}. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary will update itself on ‬${address}‮.‬`;
+    }
+    return `Infinitary will update itself on ${address}.`;
+  }
+  function remoteLoginPasswordWrong(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يقبل ${address} كلمة المرور تلك.`;
+      case "cs":
+        return `Počítač na adrese ${address} toto heslo nepřijal.`;
+      case "de":
+        return `${address} hat dieses Passwort nicht angenommen.`;
+      case "es":
+        return `${address} no aceptó esa contraseña.`;
+      case "fr":
+        return `${address} n’a pas accepté ce mot de passe.`;
+      case "ja":
+        return `${address} がそのパスワードを受け付けませんでした。`;
+      case "ko":
+        return `${address}이(가) 그 암호를 받아들이지 않았어요.`;
+      case "pl":
+        return `Komputer pod adresem ${address} nie przyjął tego hasła.`;
+      case "pt-BR":
+        return `${address} não aceitou essa senha.`;
+      case "ru":
+        return `Компьютер по адресу ${address} не принял этот пароль.`;
+      case "vi":
+        return `${address} không nhận mật khẩu đó.`;
+      case "zh-Hans":
+        return `${address} 不接受这个密码。`;
+      case "zh-Hant":
+        return `${address} 不接受這個密碼。`;
+      case "en-XA":
+        return `[${address} ðîð ñöţ ţáķé ţĥáţ þáššŵöŕð. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${address}‮ did not take that password.‬`;
+    }
+    return `${address} did not take that password.`;
+  }
+  function remoteLoginPasswordWrongNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُحتفظ بشيء. تحقق منها، ثم حاول مجددًا.`;
+      case "cs":
+        return `Nic se neuložilo. Zkontrolujte ho a zkuste to znovu.`;
+      case "de":
+        return `Es wurde nichts behalten. Prüfe es und versuche es dann erneut.`;
+      case "es":
+        return `No se guardó nada. Revísala y vuelve a intentarlo.`;
+      case "fr":
+        return `Rien n’a été gardé. Vérifiez-le, puis réessayez.`;
+      case "ja":
+        return `何も保存していません。確認してから、もう一度試してください。`;
+      case "ko":
+        return `아무것도 저장하지 않았어요. 확인한 다음 다시 시도하세요.`;
+      case "pl":
+        return `Nic nie zostało zachowane. Sprawdź je, a potem spróbuj ponownie.`;
+      case "pt-BR":
+        return `Nada foi guardado. Confira e tente de novo.`;
+      case "ru":
+        return `Ничего не сохранено. Проверьте пароль и попробуйте снова.`;
+      case "vi":
+        return `Không có gì được giữ lại. Hãy kiểm tra mật khẩu, sau đó thử lại.`;
+      case "zh-Hans":
+        return `没有保留任何内容。请检查密码，然后重试。`;
+      case "zh-Hant":
+        return `沒有保留任何內容。請檢查密碼，然後再試一次。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŵáš ķéþţ. Çĥéçķ îţ, ţĥéñ ţŕý áĝáîñ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing was kept. Check it, then try again.‬`;
+    }
+    return `Nothing was kept. Check it, then try again.`;
+  }
+  function remoteLoginReaching(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ الوصول إلى ${address} بمفتاح SSH الخاص بك.`;
+      case "cs":
+        return `Navazuje se spojení s adresou ${address} pomocí vašeho klíče SSH.`;
+      case "de":
+        return `${address} wird mit deinem SSH-Schlüssel erreicht.`;
+      case "es":
+        return `Conectando con ${address} mediante tu clave SSH.`;
+      case "fr":
+        return `Connexion à ${address} avec votre clé SSH.`;
+      case "ja":
+        return `SSH キーで ${address} に接続しています。`;
+      case "ko":
+        return `SSH 키로 ${address}에 연결하는 중이에요.`;
+      case "pl":
+        return `Łączenie z adresem ${address} twoim kluczem SSH.`;
+      case "pt-BR":
+        return `Alcançando ${address} com sua chave SSH.`;
+      case "ru":
+        return `Подключение к адресу ${address} с вашим ключом SSH.`;
+      case "vi":
+        return `Đang liên lạc với ${address} bằng khóa SSH của bạn.`;
+      case "zh-Hans":
+        return `正在用你的 SSH 密钥连接 ${address}。`;
+      case "zh-Hant":
+        return `正在用你的 SSH 金鑰連到 ${address}。`;
+      case "en-XA":
+        return `[Ŕéáçĥîñĝ ${address} ŵîţĥ ýöûŕ ŠŠĤ ķéý. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Reaching ‬${address}‮ with your SSH key.‬`;
+    }
+    return `Reaching ${address} with your SSH key.`;
+  }
+  function remoteLoginReachingRow(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ الوصول إلى ${address} بمفتاح SSH الخاص بك…`;
+      case "cs":
+        return `Navazuje se spojení s adresou ${address} pomocí vašeho klíče SSH…`;
+      case "de":
+        return `${address} wird mit deinem SSH-Schlüssel erreicht …`;
+      case "es":
+        return `Conectando con ${address} mediante tu clave SSH…`;
+      case "fr":
+        return `Connexion à ${address} avec votre clé SSH…`;
+      case "ja":
+        return `SSH キーで ${address} に接続しています…`;
+      case "ko":
+        return `SSH 키로 ${address}에 연결하는 중…`;
+      case "pl":
+        return `Łączenie z adresem ${address} twoim kluczem SSH…`;
+      case "pt-BR":
+        return `Alcançando ${address} com sua chave SSH…`;
+      case "ru":
+        return `Подключение к адресу ${address} с вашим ключом SSH…`;
+      case "vi":
+        return `Đang liên lạc với ${address} bằng khóa SSH của bạn…`;
+      case "zh-Hans":
+        return `正在用你的 SSH 密钥连接 ${address}…`;
+      case "zh-Hant":
+        return `正在用你的 SSH 金鑰連到 ${address}…`;
+      case "en-XA":
+        return `[Ŕéáçĥîñĝ ${address} ŵîţĥ ýöûŕ ŠŠĤ ķéý… ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Reaching ‬${address}‮ with your SSH key…‬`;
+    }
+    return `Reaching ${address} with your SSH key…`;
+  }
+  function remoteLoginRemoteLoginOff(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُجب ${address} عبر «تسجيل الدخول عن بُعد».`;
+      case "cs":
+        return `Počítač na adrese ${address} neodpověděl přes „Vzdálené přihlášení“.`;
+      case "de":
+        return `${address} hat über „Entfernte Anmeldung“ nicht geantwortet.`;
+      case "es":
+        return `${address} no respondió por Sesión remota.`;
+      case "fr":
+        return `${address} n’a pas répondu par Session à distance.`;
+      case "ja":
+        return `${address} が「リモートログイン」で応答しませんでした。`;
+      case "ko":
+        return `${address}이(가) 원격 로그인으로 응답하지 않았어요.`;
+      case "pl":
+        return `Komputer pod adresem ${address} nie odpowiedział przez „Zdalne logowanie”.`;
+      case "pt-BR":
+        return `${address} não respondeu por Login Remoto.`;
+      case "ru":
+        return `Компьютер по адресу ${address} не ответил через «Удаленный вход».`;
+      case "vi":
+        return `${address} không phản hồi qua Đăng nhập từ xa.`;
+      case "zh-Hans":
+        return `${address} 没有通过“远程登录”应答。`;
+      case "zh-Hant":
+        return `${address} 沒有透過「遠端登入」回應。`;
+      case "en-XA":
+        return `[${address} ðîð ñöţ áñšŵéŕ öṽéŕ Ŕéɱöţé Ļöĝîñ. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${address}‮ did not answer over Remote Login.‬`;
+    }
+    return `${address} did not answer over Remote Login.`;
+  }
+  function remoteLoginRemoteLoginOffNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فعّل «تسجيل الدخول عن بُعد» هناك، في إعدادات النظام ← عام ← المشاركة، أو شغّل خادم SSH على حاسوب Linux. ثم اطلب مجددًا.`;
+      case "cs":
+        return `Zapněte tam „Vzdálené přihlášení“ v Nastavení systému › Obecné › Sdílení, nebo na počítači s Linuxem spusťte server SSH. Pak se zeptejte znovu.`;
+      case "de":
+        return `Aktiviere dort „Entfernte Anmeldung“ in den Systemeinstellungen unter Allgemein, Teilen, oder starte auf einem Linux-Computer den SSH-Server. Frag dann erneut.`;
+      case "es":
+        return `Activa Sesión remota allí, en Configuración del Sistema, en General, Compartir, o inicia el servidor SSH en una computadora Linux. Luego vuelve a pedirlo.`;
+      case "fr":
+        return `Activez Session à distance là-bas, dans Réglages Système sous Général, Partage, ou démarrez le serveur SSH sur un ordinateur Linux. Puis redemandez.`;
+      case "ja":
+        return `そちらの「システム設定」→「一般」→「共有」で「リモートログイン」をオンにするか、Linux コンピューターでは SSH サーバーを起動してください。その後、もう一度頼んでください。`;
+      case "ko":
+        return `그곳의 시스템 설정 → 일반 → 공유에서 원격 로그인을 켜거나, Linux 컴퓨터에서는 SSH 서버를 시작하세요. 그런 다음 다시 요청하세요.`;
+      case "pl":
+        return `Włącz tam „Zdalne logowanie” w Ustawieniach systemowych, w sekcji Ogólne → Udostępnianie, albo uruchom serwer SSH na komputerze z systemem Linux. Potem poproś ponownie.`;
+      case "pt-BR":
+        return `Ative o Login Remoto lá, em Ajustes do Sistema, em Geral, Compartilhamento, ou inicie o servidor SSH em um computador Linux. Depois peça de novo.`;
+      case "ru":
+        return `Включите там «Удаленный вход» в «Системные настройки» → «Основные» → «Общий доступ» или запустите сервер SSH на компьютере с Linux. Затем спросите снова.`;
+      case "vi":
+        return `Hãy bật Đăng nhập từ xa ở đó, trong Cài đặt hệ thống › Cài đặt chung › Chia sẻ, hoặc khởi động máy chủ SSH trên máy tính Linux. Sau đó hỏi lại.`;
+      case "zh-Hans":
+        return `请在那里的“系统设置”中，于“通用” › “共享”下打开“远程登录”，或在 Linux 电脑上启动 SSH 服务器。然后再请求一次。`;
+      case "zh-Hant":
+        return `請在那裡的「系統設定」中，於「一般」›「共享」下開啟「遠端登入」，或在 Linux 電腦上啟動 SSH 伺服器。然後再要求一次。`;
+      case "en-XA":
+        return `[Ţûŕñ öñ Ŕéɱöţé Ļöĝîñ ţĥéŕé, îñ Šýšţéɱ Šéţţîñĝš ûñðéŕ Ĝéñéŕáļ, Šĥáŕîñĝ, öŕ šţáŕţ ţĥé ŠŠĤ šéŕṽéŕ öñ á Ļîñûẋ çöɱþûţéŕ. Ţĥéñ ášķ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn on Remote Login there, in System Settings under General, Sharing, or start the SSH server on a Linux computer. Then ask again.‬`;
+    }
+    return `Turn on Remote Login there, in System Settings under General, Sharing, or start the SSH server on a Linux computer. Then ask again.`;
+  }
+  function remoteLoginRemovedThere(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُزيل ما أعدّه Infinitary على ${device}.`;
+      case "cs":
+        return `Vše, co Infinitary nastavila na počítači ${device}, je odebráno.`;
+      case "de":
+        return `Was Infinitary auf ${device} eingerichtet hat, wurde entfernt.`;
+      case "es":
+        return `Se quitó lo que Infinitary configuró en ${device}.`;
+      case "fr":
+        return `Ce qu’Infinitary avait configuré sur ${device} a été retiré.`;
+      case "ja":
+        return `Infinitary が ${device} に設定したものを削除しました。`;
+      case "ko":
+        return `Infinitary가 ${device}에 설정한 것을 제거했어요.`;
+      case "pl":
+        return `Usunięto to, co Infinitary miało skonfigurowane na komputerze ${device}.`;
+      case "pt-BR":
+        return `O que o Infinitary configurou em ${device} foi removido.`;
+      case "ru":
+        return `Удалено то, что Infinitary настроил на компьютере ${device}.`;
+      case "vi":
+        return `Đã gỡ bỏ những gì Infinitary đã thiết lập trên ${device}.`;
+      case "zh-Hans":
+        return `已移除 Infinitary 在 ${device} 上设置的内容。`;
+      case "zh-Hant":
+        return `已移除 Infinitary 在 ${device} 上設定的內容。`;
+      case "en-XA":
+        return `[Ŕéɱöṽéð ŵĥáţ Îñƒîñîţáŕý šéţ ûþ öñ ${device}. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Removed what Infinitary set up on ‬${device}‮.‬`;
+    }
+    return `Removed what Infinitary set up on ${device}.`;
+  }
+  function remoteLoginRemovedThereKept(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُزيل ما أعدّه Infinitary على ${device}. ويبقى هناك عمله الذي لم يُدمج.`;
+      case "cs":
+        return `Vše, co Infinitary nastavila na počítači ${device}, je odebráno. Jeho nesloučená práce tam zůstává.`;
+      case "de":
+        return `Was Infinitary auf ${device} eingerichtet hat, wurde entfernt. Seine nicht zusammengeführte Arbeit bleibt dort.`;
+      case "es":
+        return `Se quitó lo que Infinitary configuró en ${device}. Su trabajo sin fusionar se queda allí.`;
+      case "fr":
+        return `Ce qu’Infinitary avait configuré sur ${device} a été retiré. Son travail non fusionné reste là-bas.`;
+      case "ja":
+        return `Infinitary が ${device} に設定したものを削除しました。マージされていない作業はそこに残ります。`;
+      case "ko":
+        return `Infinitary가 ${device}에 설정한 것을 제거했어요. 병합되지 않은 작업은 그곳에 그대로 있어요.`;
+      case "pl":
+        return `Usunięto to, co Infinitary miało skonfigurowane na komputerze ${device}. Jego niescalona praca zostaje tam.`;
+      case "pt-BR":
+        return `O que o Infinitary configurou em ${device} foi removido. O trabalho não mesclado dele fica lá.`;
+      case "ru":
+        return `Удалено то, что Infinitary настроил на компьютере ${device}. Его неслитая работа остаётся там.`;
+      case "vi":
+        return `Đã gỡ bỏ những gì Infinitary đã thiết lập trên ${device}. Công việc chưa gộp của máy vẫn ở lại đó.`;
+      case "zh-Hans":
+        return `已移除 Infinitary 在 ${device} 上设置的内容。它未合并的工作留在那里。`;
+      case "zh-Hant":
+        return `已移除 Infinitary 在 ${device} 上設定的內容。它未合併的工作留在那裡。`;
+      case "en-XA":
+        return `[Ŕéɱöṽéð ŵĥáţ Îñƒîñîţáŕý šéţ ûþ öñ ${device}. Îţš ûñɱéŕĝéð ŵöŕķ šţáýš ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Removed what Infinitary set up on ‬${device}‮. Its unmerged work stays there.‬`;
+    }
+    return `Removed what Infinitary set up on ${device}. Its unmerged work stays there.`;
+  }
+  function remoteLoginRemoving(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ إزالة ما أعدّه Infinitary على ${device}، عبر «تسجيل الدخول عن بُعد».`;
+      case "cs":
+        return `Přes „Vzdálené přihlášení“ se odebírá, co Infinitary nastavila na počítači ${device}.`;
+      case "de":
+        return `Was Infinitary auf ${device} eingerichtet hat, wird über „Entfernte Anmeldung“ entfernt.`;
+      case "es":
+        return `Quitando lo que Infinitary configuró en ${device}, por Sesión remota.`;
+      case "fr":
+        return `Retrait de ce qu’Infinitary a configuré sur ${device}, par Session à distance.`;
+      case "ja":
+        return `「リモートログイン」経由で、Infinitary が ${device} に設定したものを削除しています。`;
+      case "ko":
+        return `원격 로그인으로 Infinitary가 ${device}에 설정한 것을 제거하는 중이에요.`;
+      case "pl":
+        return `Usuwanie przez „Zdalne logowanie” tego, co Infinitary ma skonfigurowane na komputerze ${device}.`;
+      case "pt-BR":
+        return `Removendo o que o Infinitary configurou em ${device}, por Login Remoto.`;
+      case "ru":
+        return `Удаление того, что Infinitary настроил на компьютере ${device}, через «Удаленный вход».`;
+      case "vi":
+        return `Đang gỡ bỏ những gì Infinitary đã thiết lập trên ${device} qua Đăng nhập từ xa.`;
+      case "zh-Hans":
+        return `正在通过“远程登录”移除 Infinitary 在 ${device} 上设置的内容。`;
+      case "zh-Hant":
+        return `正在透過「遠端登入」移除 Infinitary 在 ${device} 上設定的內容。`;
+      case "en-XA":
+        return `[Ŕéɱöṽîñĝ ŵĥáţ Îñƒîñîţáŕý šéţ ûþ öñ ${device}, öṽéŕ Ŕéɱöţé Ļöĝîñ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Removing what Infinitary set up on ‬${device}‮, over Remote Login.‬`;
+    }
+    return `Removing what Infinitary set up on ${device}, over Remote Login.`;
+  }
+  function remoteLoginRemovingSsh(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ إزالة ما أعدّه Infinitary على ${device}، عبر SSH.`;
+      case "cs":
+        return `Přes SSH se odebírá, co Infinitary nastavila na počítači ${device}.`;
+      case "de":
+        return `Was Infinitary auf ${device} eingerichtet hat, wird über SSH entfernt.`;
+      case "es":
+        return `Quitando lo que Infinitary configuró en ${device}, por SSH.`;
+      case "fr":
+        return `Retrait de ce qu’Infinitary a configuré sur ${device}, par SSH.`;
+      case "ja":
+        return `SSH 経由で、Infinitary が ${device} に設定したものを削除しています。`;
+      case "ko":
+        return `SSH로 Infinitary가 ${device}에 설정한 것을 제거하는 중이에요.`;
+      case "pl":
+        return `Usuwanie przez SSH tego, co Infinitary ma skonfigurowane na komputerze ${device}.`;
+      case "pt-BR":
+        return `Removendo o que o Infinitary configurou em ${device}, via SSH.`;
+      case "ru":
+        return `Удаление того, что Infinitary настроил на компьютере ${device}, по SSH.`;
+      case "vi":
+        return `Đang gỡ bỏ những gì Infinitary đã thiết lập trên ${device} qua SSH.`;
+      case "zh-Hans":
+        return `正在通过 SSH 移除 Infinitary 在 ${device} 上设置的内容。`;
+      case "zh-Hant":
+        return `正在透過 SSH 移除 Infinitary 在 ${device} 上設定的內容。`;
+      case "en-XA":
+        return `[Ŕéɱöṽîñĝ ŵĥáţ Îñƒîñîţáŕý šéţ ûþ öñ ${device}, öṽéŕ ŠŠĤ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Removing what Infinitary set up on ‬${device}‮, over SSH.‬`;
+    }
+    return `Removing what Infinitary set up on ${device}, over SSH.`;
+  }
+  function remoteLoginSameUser(input2) {
+    const address = input2.address;
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل Infinitary بالفعل باسم المستخدم ${address} على ${computer}.`;
+      case "cs":
+        return `Jako uživatel ${address} už Infinitary spouští ${computer}.`;
+      case "de":
+        return `${address} ist der Benutzer, als der Infinitary auf ${computer} schon läuft.`;
+      case "es":
+        return `${address} es el usuario con el que Infinitary ya se ejecuta, en ${computer}.`;
+      case "fr":
+        return `${address} est l’utilisateur sous lequel Infinitary tourne déjà, sur ${computer}.`;
+      case "ja":
+        return `${address} は、Infinitary が ${computer} ですでに使っているユーザーです。`;
+      case "ko":
+        return `${address}은(는) Infinitary가 ${computer}에서 이미 실행 중인 사용자예요.`;
+      case "pl":
+        return `Infinitary już działa jako użytkownik ${address} na komputerze ${computer}.`;
+      case "pt-BR":
+        return `${address} é o usuário com que o Infinitary já roda, em ${computer}.`;
+      case "ru":
+        return `${address} — это тот же пользователь, от имени которого Infinitary уже работает (компьютер: ${computer}).`;
+      case "vi":
+        return `${address} là người dùng mà Infinitary đang chạy dưới tên đó trên ${computer}.`;
+      case "zh-Hans":
+        return `Infinitary 在${computer}上已经以 ${address} 这个用户的身份运行。`;
+      case "zh-Hant":
+        return `Infinitary 在${computer}上已經以 ${address} 這位使用者的身分執行。`;
+      case "en-XA":
+        return `[${address} îš ţĥé ûšéŕ Îñƒîñîţáŕý áļŕéáðý ŕûñš áš, öñ ${computer}. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${address}‮ is the user Infinitary already runs as, on ‬${computer}‮.‬`;
+    }
+    return `${address} is the user Infinitary already runs as, on ${computer}.`;
+  }
+  function remoteLoginSameUserNext(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أضف مستخدمًا آخر على ${computer}، أو حاسوبًا آخر.`;
+      case "cs":
+        return `Přidejte jiného uživatele, kterého má ${computer}, nebo jiný počítač.`;
+      case "de":
+        return `Füge einen anderen Benutzer auf ${computer} hinzu, oder einen anderen Computer.`;
+      case "es":
+        return `Agrega otro usuario en ${computer}, u otra computadora.`;
+      case "fr":
+        return `Ajoutez un autre utilisateur sur ${computer}, ou un autre ordinateur.`;
+      case "ja":
+        return `${computer} の別のユーザーか、別のコンピューターを追加してください。`;
+      case "ko":
+        return `${computer}의 다른 사용자나 다른 컴퓨터를 추가하세요.`;
+      case "pl":
+        return `Dodaj innego użytkownika na komputerze ${computer} albo inny komputer.`;
+      case "pt-BR":
+        return `Adicione outro usuário em ${computer}, ou outro computador.`;
+      case "ru":
+        return `Добавьте другого пользователя (компьютер: ${computer}) или другой компьютер.`;
+      case "vi":
+        return `Hãy thêm một người dùng khác trên ${computer}, hoặc một máy tính khác.`;
+      case "zh-Hans":
+        return `请添加${computer}上的另一个用户，或另一台电脑。`;
+      case "zh-Hant":
+        return `請加入${computer}上的另一位使用者，或另一台電腦。`;
+      case "en-XA":
+        return `[Åðð áñöţĥéŕ ûšéŕ öñ ${computer}, öŕ áñöţĥéŕ çöɱþûţéŕ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Add another user on ‬${computer}‮, or another computer.‬`;
+    }
+    return `Add another user on ${computer}, or another computer.`;
+  }
+  function remoteLoginSandboxOff(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سيشغّل ${name} Infinitary دون وضع الحماية: يمنع نظامه التطبيقات من إنشائه.`;
+      case "cs":
+        return `Počítač ${name} by spouštěl Infinitary bez sandboxu: jeho systém aplikacím nedovoluje ho vytvořit.`;
+      case "de":
+        return `${name} würde Infinitary ohne seine Sandbox ausführen: Sein System hindert Apps daran, eine einzurichten.`;
+      case "es":
+        return `${name} ejecutaría Infinitary sin su sandbox: su sistema impide que las apps creen uno.`;
+      case "fr":
+        return `${name} exécuterait Infinitary sans son bac à sable : son système empêche les apps d’en créer un.`;
+      case "ja":
+        return `${name} では Infinitary がサンドボックスなしで動くことになります。そのシステムがアプリにサンドボックスを作らせないためです。`;
+      case "ko":
+        return `${name}에서는 Infinitary가 샌드박스 없이 실행될 거예요. 그 시스템이 앱이 샌드박스를 만들지 못하게 해요.`;
+      case "pl":
+        return `Na komputerze ${name} Infinitary działałoby bez piaskownicy: jego system nie pozwala aplikacjom jej utworzyć.`;
+      case "pt-BR":
+        return `${name} rodaria o Infinitary sem o sandbox dele: o sistema dele impede que apps criem um.`;
+      case "ru":
+        return `${name} запускал бы Infinitary без песочницы: его система не даёт приложениям её создавать.`;
+      case "vi":
+        return `${name} sẽ chạy Infinitary mà không có hộp cát: hệ thống của máy không cho ứng dụng tạo hộp cát.`;
+      case "zh-Hans":
+        return `${name} 将在没有沙盒的情况下运行 Infinitary：它的系统不允许应用创建沙盒。`;
+      case "zh-Hant":
+        return `${name} 會在沒有沙盒的情況下執行 Infinitary：它的系統不允許 App 建立沙盒。`;
+      case "en-XA":
+        return `[${name} ŵöûļð ŕûñ Îñƒîñîţáŕý ŵîţĥöûţ îţš šáñðƀöẋ: îţš šýšţéɱ ķééþš áþþš ƒŕöɱ ɱáķîñĝ öñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ would run Infinitary without its sandbox: its system keeps apps from making one.‬`;
+    }
+    return `${name} would run Infinitary without its sandbox: its system keeps apps from making one.`;
+  }
+  function remoteLoginSandboxOffNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ثبّت هناك حزمة Infinitary المناسبة لنظامه، ثم أضفه عبر «تشغيل أمر هناك» بدلًا من ذلك. لم يتغير شيء هناك.`;
+      case "cs":
+        return `Nainstalujte tam balíček Infinitary pro jeho systém a pak ho raději přidejte pomocí „Spustit tam příkaz“. Tam se nic nezměnilo.`;
+      case "de":
+        return `Installiere dort das Infinitary-Paket für sein System und füge ihn dann stattdessen mit „Dort einen Befehl ausführen“ hinzu. Dort hat sich nichts geändert.`;
+      case "es":
+        return `Instala allí el paquete de Infinitary para su sistema y luego agrégala con Ejecutar un comando allí en su lugar. Allí no cambió nada.`;
+      case "fr":
+        return `Installez là-bas le paquet Infinitary pour son système, puis ajoutez-le plutôt avec Exécuter une commande là-bas. Rien n’a changé là-bas.`;
+      case "ja":
+        return `そちらでそのシステム向けの Infinitary パッケージをインストールしてから、代わりに「そちらでコマンドを実行する」で追加してください。そちらでは何も変わっていません。`;
+      case "ko":
+        return `그곳에 그 시스템용 Infinitary 패키지를 설치한 다음, 대신 그곳에서 명령 실행으로 추가하세요. 그곳에서는 아무것도 바뀌지 않았어요.`;
+      case "pl":
+        return `Zainstaluj tam pakiet Infinitary dla jego systemu, a potem zamiast tego dodaj go opcją „Uruchom tam polecenie”. Nic się tam nie zmieniło.`;
+      case "pt-BR":
+        return `Instale lá o pacote do Infinitary para o sistema dele e depois adicione-o com Executar um comando lá. Nada mudou lá.`;
+      case "ru":
+        return `Установите там пакет Infinitary для его системы, затем вместо этого добавьте компьютер через «Выполнить команду там». Там ничего не изменилось.`;
+      case "vi":
+        return `Thay vào đó, hãy cài gói Infinitary dành cho hệ thống của máy ở đó, rồi thêm máy bằng Chạy lệnh tại đó. Không có gì thay đổi ở đó.`;
+      case "zh-Hans":
+        return `请在那里安装适用于其系统的 Infinitary 软件包，然后改用“在那里运行命令”添加它。那里没有任何改动。`;
+      case "zh-Hant":
+        return `請在那裡安裝適用於它系統的 Infinitary 套件，然後改用「在那裡執行指令」加入它。那裡沒有任何變更。`;
+      case "en-XA":
+        return `[Îñšţáļļ ţĥé Îñƒîñîţáŕý þáçķáĝé ƒöŕ îţš šýšţéɱ ţĥéŕé, ţĥéñ áðð îţ ŵîţĥ Ŕûñ á çöɱɱáñð ţĥéŕé îñšţéáð. Ñöţĥîñĝ çĥáñĝéð ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Install the Infinitary package for its system there, then add it with Run a command there instead. Nothing changed there.‬`;
+    }
+    return `Install the Infinitary package for its system there, then add it with Run a command there instead. Nothing changed there.`;
+  }
+  function remoteLoginSending(input2) {
+    const name = input2.name;
+    const sent = input2.sent;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ إرسال Infinitary إلى ${name}: أُرسل ${sent}.`;
+      case "cs":
+        return `Odesílá se Infinitary na počítač ${name}: odesláno ${sent}.`;
+      case "de":
+        return `Infinitary wird an ${name} gesendet: ${sent} gesendet.`;
+      case "es":
+        return `Enviando Infinitary a ${name}: ${sent} enviados.`;
+      case "fr":
+        return `Envoi d’Infinitary à ${name} : ${sent} envoyés.`;
+      case "ja":
+        return `Infinitary を ${name} に送信しています：${sent} 送信済み。`;
+      case "ko":
+        return `${name}에 Infinitary를 보내는 중이에요: ${sent} 보냄.`;
+      case "pl":
+        return `Wysyłanie Infinitary na komputer ${name}: wysłano ${sent}.`;
+      case "pt-BR":
+        return `Enviando o Infinitary para ${name}: ${sent} enviados.`;
+      case "ru":
+        return `Отправка Infinitary на компьютер ${name}: отправлено ${sent}.`;
+      case "vi":
+        return `Đang gửi Infinitary tới ${name}: đã gửi ${sent}.`;
+      case "zh-Hans":
+        return `正在向 ${name} 发送 Infinitary：已发送 ${sent}。`;
+      case "zh-Hant":
+        return `正在傳送 Infinitary 到 ${name}：已傳送 ${sent}。`;
+      case "en-XA":
+        return `[Šéñðîñĝ Îñƒîñîţáŕý ţö ${name}: ${sent} šéñţ. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Sending Infinitary to ‬${name}‮: ‬${sent}‮ sent.‬`;
+    }
+    return `Sending Infinitary to ${name}: ${sent} sent.`;
+  }
+  function remoteLoginSendingRow(input2) {
+    const name = input2.name;
+    const sent = input2.sent;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ إرسال Infinitary إلى ${name}… أُرسل ${sent}`;
+      case "cs":
+        return `Odesílá se Infinitary na počítač ${name}… odesláno ${sent}`;
+      case "de":
+        return `Infinitary wird an ${name} gesendet … ${sent} gesendet`;
+      case "es":
+        return `Enviando Infinitary a ${name}… ${sent} enviados`;
+      case "fr":
+        return `Envoi d’Infinitary à ${name}… ${sent} envoyés`;
+      case "ja":
+        return `Infinitary を ${name} に送信中… ${sent} 送信済み`;
+      case "ko":
+        return `${name}에 Infinitary를 보내는 중… ${sent} 보냄`;
+      case "pl":
+        return `Wysyłanie Infinitary na komputer ${name}… wysłano ${sent}`;
+      case "pt-BR":
+        return `Enviando o Infinitary para ${name}… ${sent} enviados`;
+      case "ru":
+        return `Отправка Infinitary на компьютер ${name}… отправлено ${sent}`;
+      case "vi":
+        return `Đang gửi Infinitary tới ${name}… đã gửi ${sent}`;
+      case "zh-Hans":
+        return `正在向 ${name} 发送 Infinitary… 已发送 ${sent}`;
+      case "zh-Hant":
+        return `正在傳送 Infinitary 到 ${name}… 已傳送 ${sent}`;
+      case "en-XA":
+        return `[Šéñðîñĝ Îñƒîñîţáŕý ţö ${name}… ${sent} šéñţ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Sending Infinitary to ‬${name}‮… ‬${sent}‮ sent‬`;
+    }
+    return `Sending Infinitary to ${name}… ${sent} sent`;
+  }
+  function remoteLoginSettingUp(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ تجهيز Infinitary لـ ${name}.`;
+      case "cs":
+        return `Připravuje se Infinitary pro počítač ${name}.`;
+      case "de":
+        return `Infinitary wird für ${name} vorbereitet.`;
+      case "es":
+        return `Preparando Infinitary para ${name}.`;
+      case "fr":
+        return `Préparation d’Infinitary pour ${name}.`;
+      case "ja":
+        return `${name} 用に Infinitary を準備しています。`;
+      case "ko":
+        return `${name}용 Infinitary를 준비하는 중이에요.`;
+      case "pl":
+        return `Przygotowywanie Infinitary dla komputera ${name}.`;
+      case "pt-BR":
+        return `Preparando o Infinitary para ${name}.`;
+      case "ru":
+        return `Подготовка Infinitary для компьютера ${name}.`;
+      case "vi":
+        return `Đang chuẩn bị Infinitary cho ${name}.`;
+      case "zh-Hans":
+        return `正在为 ${name} 准备 Infinitary。`;
+      case "zh-Hant":
+        return `正在為 ${name} 準備 Infinitary。`;
+      case "en-XA":
+        return `[Þŕéþáŕîñĝ Îñƒîñîţáŕý ƒöŕ ${name}. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Preparing Infinitary for ‬${name}‮.‬`;
+    }
+    return `Preparing Infinitary for ${name}.`;
+  }
+  function remoteLoginSettingUpRow(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ تجهيز Infinitary لـ ${name}…`;
+      case "cs":
+        return `Připravuje se Infinitary pro počítač ${name}…`;
+      case "de":
+        return `Infinitary wird für ${name} vorbereitet …`;
+      case "es":
+        return `Preparando Infinitary para ${name}…`;
+      case "fr":
+        return `Préparation d’Infinitary pour ${name}…`;
+      case "ja":
+        return `${name} 用に Infinitary を準備しています…`;
+      case "ko":
+        return `${name}용 Infinitary를 준비하는 중…`;
+      case "pl":
+        return `Przygotowywanie Infinitary dla komputera ${name}…`;
+      case "pt-BR":
+        return `Preparando o Infinitary para ${name}…`;
+      case "ru":
+        return `Подготовка Infinitary для компьютера ${name}…`;
+      case "vi":
+        return `Đang chuẩn bị Infinitary cho ${name}…`;
+      case "zh-Hans":
+        return `正在为 ${name} 准备 Infinitary…`;
+      case "zh-Hant":
+        return `正在為 ${name} 準備 Infinitary…`;
+      case "en-XA":
+        return `[Þŕéþáŕîñĝ Îñƒîñîţáŕý ƒöŕ ${name}… ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Preparing Infinitary for ‬${name}‮…‬`;
+    }
+    return `Preparing Infinitary for ${name}…`;
+  }
+  function remoteLoginStarting(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ بدء Infinitary على ${name}.`;
+      case "cs":
+        return `Spouští se Infinitary na počítači ${name}.`;
+      case "de":
+        return `Infinitary wird auf ${name} gestartet.`;
+      case "es":
+        return `Iniciando Infinitary en ${name}.`;
+      case "fr":
+        return `Démarrage d’Infinitary sur ${name}.`;
+      case "ja":
+        return `${name} で Infinitary を起動しています。`;
+      case "ko":
+        return `${name}에서 Infinitary를 시작하는 중이에요.`;
+      case "pl":
+        return `Uruchamianie Infinitary na komputerze ${name}.`;
+      case "pt-BR":
+        return `Iniciando o Infinitary em ${name}.`;
+      case "ru":
+        return `Запуск Infinitary на компьютере ${name}.`;
+      case "vi":
+        return `Đang khởi chạy Infinitary trên ${name}.`;
+      case "zh-Hans":
+        return `正在 ${name} 上启动 Infinitary。`;
+      case "zh-Hant":
+        return `正在 ${name} 上啟動 Infinitary。`;
+      case "en-XA":
+        return `[Šţáŕţîñĝ Îñƒîñîţáŕý öñ ${name}. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Starting Infinitary on ‬${name}‮.‬`;
+    }
+    return `Starting Infinitary on ${name}.`;
+  }
+  function remoteLoginStartingRow(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ بدء Infinitary على ${name}…`;
+      case "cs":
+        return `Spouští se Infinitary na počítači ${name}…`;
+      case "de":
+        return `Infinitary wird auf ${name} gestartet …`;
+      case "es":
+        return `Iniciando Infinitary en ${name}…`;
+      case "fr":
+        return `Démarrage d’Infinitary sur ${name}…`;
+      case "ja":
+        return `${name} で Infinitary を起動しています…`;
+      case "ko":
+        return `${name}에서 Infinitary를 시작하는 중…`;
+      case "pl":
+        return `Uruchamianie Infinitary na komputerze ${name}…`;
+      case "pt-BR":
+        return `Iniciando o Infinitary em ${name}…`;
+      case "ru":
+        return `Запуск Infinitary на компьютере ${name}…`;
+      case "vi":
+        return `Đang khởi chạy Infinitary trên ${name}…`;
+      case "zh-Hans":
+        return `正在 ${name} 上启动 Infinitary…`;
+      case "zh-Hant":
+        return `正在 ${name} 上啟動 Infinitary…`;
+      case "en-XA":
+        return `[Šţáŕţîñĝ Îñƒîñîţáŕý öñ ${name}… ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Starting Infinitary on ‬${name}‮…‬`;
+    }
+    return `Starting Infinitary on ${name}…`;
+  }
+  function remoteLoginStartupUnavailable(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على Infinitary إعداد البدء التلقائي على ${device}.`;
+      case "cs":
+        return `Infinitary nemohla na počítači ${device} nastavit automatické spouštění.`;
+      case "de":
+        return `Infinitary konnte den automatischen Start auf ${device} nicht einrichten.`;
+      case "es":
+        return `Infinitary no pudo configurar el inicio automático en ${device}.`;
+      case "fr":
+        return `Infinitary n’a pas pu configurer le démarrage automatique sur ${device}.`;
+      case "ja":
+        return `Infinitary は ${device} で自動起動を設定できませんでした。`;
+      case "ko":
+        return `Infinitary가 ${device}에서 자동 시작을 설정하지 못했어요.`;
+      case "pl":
+        return `Nie udało się skonfigurować automatycznego uruchamiania Infinitary na komputerze ${device}.`;
+      case "pt-BR":
+        return `O Infinitary não conseguiu configurar a inicialização automática em ${device}.`;
+      case "ru":
+        return `Infinitary не удалось настроить автоматический запуск на компьютере ${device}.`;
+      case "vi":
+        return `Infinitary không thể thiết lập tự khởi động trên ${device}.`;
+      case "zh-Hans":
+        return `Infinitary 无法在 ${device} 上设置自动启动。`;
+      case "zh-Hant":
+        return `Infinitary 無法在 ${device} 上設定自動啟動。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çöûļð ñöţ šéţ ûþ áûţöɱáţîç šţáŕţûþ öñ ${device}. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary could not set up automatic startup on ‬${device}‮.‬`;
+    }
+    return `Infinitary could not set up automatic startup on ${device}.`;
+  }
+  function remoteLoginStartupUnknown(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على Infinitary التحقق من البدء التلقائي على ${device}.`;
+      case "cs":
+        return `Infinitary nemohla na počítači ${device} ověřit automatické spouštění.`;
+      case "de":
+        return `Infinitary konnte den automatischen Start auf ${device} nicht prüfen.`;
+      case "es":
+        return `Infinitary no pudo comprobar el inicio automático en ${device}.`;
+      case "fr":
+        return `Infinitary n’a pas pu vérifier le démarrage automatique sur ${device}.`;
+      case "ja":
+        return `Infinitary は ${device} の自動起動を確認できませんでした。`;
+      case "ko":
+        return `Infinitary가 ${device}의 자동 시작을 확인하지 못했어요.`;
+      case "pl":
+        return `Nie udało się sprawdzić automatycznego uruchamiania Infinitary na komputerze ${device}.`;
+      case "pt-BR":
+        return `O Infinitary não conseguiu verificar a inicialização automática em ${device}.`;
+      case "ru":
+        return `Infinitary не удалось проверить автоматический запуск на компьютере ${device}.`;
+      case "vi":
+        return `Infinitary không thể kiểm tra việc tự khởi động trên ${device}.`;
+      case "zh-Hans":
+        return `Infinitary 无法检查 ${device} 上的自动启动。`;
+      case "zh-Hant":
+        return `Infinitary 無法檢查 ${device} 上的自動啟動。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çöûļð ñöţ çĥéçķ áûţöɱáţîç šţáŕţûþ öñ ${device}. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary could not check automatic startup on ‬${device}‮.‬`;
+    }
+    return `Infinitary could not check automatic startup on ${device}.`;
+  }
+  function remoteLoginStillAnswers(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشغّل ${address} العمل لنائب قبطان آخر، وهو لا يزال يجيب.`;
+      case "cs":
+        return `Počítač na adrese ${address} spouští práci pro jiného prvního důstojníka, který stále odpovídá.`;
+      case "de":
+        return `${address} führt Arbeit für einen anderen ersten Offizier aus, der noch antwortet.`;
+      case "es":
+        return `${address} ejecuta trabajo para otro primer oficial, que todavía responde.`;
+      case "fr":
+        return `${address} travaille pour un autre second, qui répond encore.`;
+      case "ja":
+        return `${address} は別の一等航海士の作業を実行しており、その一等航海士はまだ応答しています。`;
+      case "ko":
+        return `${address}은(는) 다른 일등항해사의 작업을 실행하고 있고, 그 일등항해사가 아직 응답해요.`;
+      case "pl":
+        return `Komputer pod adresem ${address} wykonuje pracę dla innego pierwszego oficera, który nadal odpowiada.`;
+      case "pt-BR":
+        return `${address} roda trabalho para outro imediato, que ainda responde.`;
+      case "ru":
+        return `Компьютер по адресу ${address} выполняет работу для другого старпома, и тот ещё отвечает.`;
+      case "vi":
+        return `${address} chạy công việc cho một thuyền phó khác, và thuyền phó đó vẫn phản hồi.`;
+      case "zh-Hans":
+        return `${address} 在为另一位大副运行工作，那位大副仍有应答。`;
+      case "zh-Hant":
+        return `${address} 在為另一位大副執行工作，那位大副仍有回應。`;
+      case "en-XA":
+        return `[${address} ŕûñš ŵöŕķ ƒöŕ áñöţĥéŕ ƒîŕšţ ɱáţé, ŵĥîçĥ šţîļļ áñšŵéŕš. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${address}‮ runs work for another first mate, which still answers.‬`;
+    }
+    return `${address} runs work for another first mate, which still answers.`;
+  }
+  function remoteLoginStillOnVersion(input2) {
+    const device = input2.device;
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يزال ${device} يشغّل Infinitary ${version2} بعد التحديث.`;
+      case "cs":
+        return `Na počítači ${device} po aktualizaci stále běží Infinitary ${version2}.`;
+      case "de":
+        return `${device} führt nach dem Update noch Infinitary ${version2} aus.`;
+      case "es":
+        return `${device} sigue ejecutando Infinitary ${version2} después de la actualización.`;
+      case "fr":
+        return `${device} exécute encore Infinitary ${version2} après la mise à jour.`;
+      case "ja":
+        return `${device} はアップデート後も Infinitary ${version2} を実行しています。`;
+      case "ko":
+        return `${device}은(는) 업데이트 후에도 Infinitary ${version2}을(를) 실행하고 있어요.`;
+      case "pl":
+        return `Na komputerze ${device} po aktualizacji nadal działa Infinitary ${version2}.`;
+      case "pt-BR":
+        return `${device} ainda roda o Infinitary ${version2} depois da atualização.`;
+      case "ru":
+        return `${device} после обновления всё ещё работает на Infinitary ${version2}.`;
+      case "vi":
+        return `${device} vẫn chạy Infinitary ${version2} sau khi cập nhật.`;
+      case "zh-Hans":
+        return `更新后，${device} 仍在运行 Infinitary ${version2}。`;
+      case "zh-Hant":
+        return `更新後，${device} 仍在執行 Infinitary ${version2}。`;
+      case "en-XA":
+        return `[${device} šţîļļ ŕûñš Îñƒîñîţáŕý ${version2} áƒţéŕ ţĥé ûþðáţé. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ still runs Infinitary ‬${version2}‮ after the update.‬`;
+    }
+    return `${device} still runs Infinitary ${version2} after the update.`;
+  }
+  function remoteLoginStoppedAddIdle(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقف تجهيز Infinitary لـ ${name} بعد دقيقتين دون أي تقدّم.`;
+      case "cs":
+        return `Příprava Infinitary pro počítač ${name} se zastavila po dvou minutách, kdy se nic nedělo.`;
+      case "de":
+        return `Die Vorbereitung von Infinitary für ${name} wurde nach zwei Minuten ohne Fortschritt beendet.`;
+      case "es":
+        return `La preparación de Infinitary para ${name} se detuvo tras dos minutos sin avances.`;
+      case "fr":
+        return `La préparation d’Infinitary pour ${name} s’est arrêtée après deux minutes sans progression.`;
+      case "ja":
+        return `2分間何も進まなかったため、${name} 用の Infinitary の準備を停止しました。`;
+      case "ko":
+        return `2분 동안 아무 진행이 없어서 ${name}용 Infinitary 준비가 멈췄어요.`;
+      case "pl":
+        return `Przygotowywanie Infinitary dla komputera ${name} zatrzymało się po dwóch minutach bez postępu.`;
+      case "pt-BR":
+        return `A preparação do Infinitary para ${name} parou depois de dois minutos sem progresso.`;
+      case "ru":
+        return `Подготовка Infinitary для компьютера ${name} остановлена: две минуты ничего не происходило.`;
+      case "vi":
+        return `Việc chuẩn bị Infinitary cho ${name} đã dừng sau hai phút không có tiến triển.`;
+      case "zh-Hans":
+        return `为 ${name} 准备 Infinitary 时，两分钟没有任何进展，已停止。`;
+      case "zh-Hant":
+        return `為 ${name} 準備 Infinitary 時，兩分鐘沒有任何進展，已停止。`;
+      case "en-XA":
+        return `[Þŕéþáŕîñĝ Îñƒîñîţáŕý ƒöŕ ${name} šţöþþéð áƒţéŕ ţŵö ɱîñûţéš ŵîţĥ ñöţĥîñĝ ɱöṽîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Preparing Infinitary for ‬${name}‮ stopped after two minutes with nothing moving.‬`;
+    }
+    return `Preparing Infinitary for ${name} stopped after two minutes with nothing moving.`;
+  }
+  function remoteLoginStoppedAddLimit(input2) {
+    const count = formatNumber(input2.count);
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `توقف تجهيز Infinitary لـ ${name} عند مهلته البالغة ${count} دقيقة.`;
+          case "one":
+            return `توقف تجهيز Infinitary لـ ${name} عند مهلته البالغة ${count} دقيقة.`;
+          case "two":
+            return `توقف تجهيز Infinitary لـ ${name} عند مهلته البالغة ${count} دقيقتين.`;
+          case "few":
+            return `توقف تجهيز Infinitary لـ ${name} عند مهلته البالغة ${count} دقائق.`;
+          case "many":
+            return `توقف تجهيز Infinitary لـ ${name} عند مهلته البالغة ${count} دقيقة.`;
+          default:
+            return `توقف تجهيز Infinitary لـ ${name} عند مهلته البالغة ${count} دقيقة.`;
+        }
+      case "cs":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Příprava Infinitary pro počítač ${name} se zastavila na svém časovém limitu ${count} min.`;
+          case "few":
+            return `Příprava Infinitary pro počítač ${name} se zastavila na svém časovém limitu ${count} min.`;
+          case "many":
+            return `Příprava Infinitary pro počítač ${name} se zastavila na svém časovém limitu ${count} min.`;
+          default:
+            return `Příprava Infinitary pro počítač ${name} se zastavila na svém časovém limitu ${count} min.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Die Vorbereitung von Infinitary für ${name} wurde an ihrem Zeitlimit von ${count} Minute beendet.`;
+          default:
+            return `Die Vorbereitung von Infinitary für ${name} wurde an ihrem Zeitlimit von ${count} Minuten beendet.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `La preparación de Infinitary para ${name} se detuvo al llegar a su límite de tiempo de ${count} minuto.`;
+          case "many":
+            return `La preparación de Infinitary para ${name} se detuvo al llegar a su límite de tiempo de ${count} de minutos.`;
+          default:
+            return `La preparación de Infinitary para ${name} se detuvo al llegar a su límite de tiempo de ${count} minutos.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `La préparation d’Infinitary pour ${name} s’est arrêtée à sa limite de ${count} minute.`;
+          case "many":
+            return `La préparation d’Infinitary pour ${name} s’est arrêtée à sa limite de ${count} minutes.`;
+          default:
+            return `La préparation d’Infinitary pour ${name} s’est arrêtée à sa limite de ${count} minutes.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}分の制限時間に達したため、${name} 用の Infinitary の準備を停止しました。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}분 시간 제한에 도달해서 ${name}용 Infinitary 준비가 멈췄어요.`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Przygotowywanie Infinitary dla komputera ${name} zatrzymało się po osiągnięciu limitu czasu (${count} min).`;
+          case "few":
+            return `Przygotowywanie Infinitary dla komputera ${name} zatrzymało się po osiągnięciu limitu czasu (${count} min).`;
+          case "many":
+            return `Przygotowywanie Infinitary dla komputera ${name} zatrzymało się po osiągnięciu limitu czasu (${count} min).`;
+          default:
+            return `Przygotowywanie Infinitary dla komputera ${name} zatrzymało się po osiągnięciu limitu czasu (${count} min).`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `A preparação do Infinitary para ${name} parou no limite de tempo de ${count} minuto.`;
+          case "many":
+            return `A preparação do Infinitary para ${name} parou no limite de tempo de ${count} minutos.`;
+          default:
+            return `A preparação do Infinitary para ${name} parou no limite de tempo de ${count} minutos.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Подготовка Infinitary для компьютера ${name} остановлена по лимиту времени в ${count} минуту.`;
+          case "few":
+            return `Подготовка Infinitary для компьютера ${name} остановлена по лимиту времени в ${count} минуты.`;
+          case "many":
+            return `Подготовка Infinitary для компьютера ${name} остановлена по лимиту времени в ${count} минут.`;
+          default:
+            return `Подготовка Infinitary для компьютера ${name} остановлена по лимиту времени в ${count} минуты.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Việc chuẩn bị Infinitary cho ${name} đã dừng khi đạt giới hạn thời gian ${count} phút.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `为 ${name} 准备 Infinitary 达到了 ${count} 分钟的时间上限，已停止。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `為 ${name} 準備 Infinitary 達到了 ${count} 分鐘的時間上限，已停止。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Þŕéþáŕîñĝ Îñƒîñîţáŕý ƒöŕ ${name} šţöþþéð áţ îţš ${count}-ɱîñûţé ţîɱé ļîɱîţ. ~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[Þŕéþáŕîñĝ Îñƒîñîţáŕý ƒöŕ ${name} šţöþþéð áţ îţš ${count}-ɱîñûţé ţîɱé ļîɱîţ. ~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Preparing Infinitary for ‬${name}‮ stopped at its ‬${count}‮-minute time limit.‬`;
+          default:
+            return `‮Preparing Infinitary for ‬${name}‮ stopped at its ‬${count}‮-minute time limit.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Preparing Infinitary for ${name} stopped at its ${count}-minute time limit.`;
+      default:
+        return `Preparing Infinitary for ${name} stopped at its ${count}-minute time limit.`;
+    }
+  }
+  function remoteLoginStoppedUpdateIdle(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقف تحديث Infinitary على ${name} بعد دقيقتين دون أي تقدّم.`;
+      case "cs":
+        return `Aktualizace Infinitary na počítači ${name} se zastavila po dvou minutách, kdy se nic nedělo.`;
+      case "de":
+        return `Das Update von Infinitary auf ${name} wurde nach zwei Minuten ohne Fortschritt beendet.`;
+      case "es":
+        return `La actualización de Infinitary en ${name} se detuvo tras dos minutos sin avances.`;
+      case "fr":
+        return `La mise à jour d’Infinitary sur ${name} s’est arrêtée après deux minutes sans progression.`;
+      case "ja":
+        return `2分間何も進まなかったため、${name} の Infinitary のアップデートを停止しました。`;
+      case "ko":
+        return `2분 동안 아무 진행이 없어서 ${name}의 Infinitary 업데이트가 멈췄어요.`;
+      case "pl":
+        return `Aktualizacja Infinitary na komputerze ${name} zatrzymała się po dwóch minutach bez postępu.`;
+      case "pt-BR":
+        return `A atualização do Infinitary em ${name} parou depois de dois minutos sem progresso.`;
+      case "ru":
+        return `Обновление Infinitary на компьютере ${name} остановлено: две минуты ничего не происходило.`;
+      case "vi":
+        return `Việc cập nhật Infinitary trên ${name} đã dừng sau hai phút không có tiến triển.`;
+      case "zh-Hans":
+        return `在 ${name} 上更新 Infinitary 时，两分钟没有任何进展，已停止。`;
+      case "zh-Hant":
+        return `在 ${name} 上更新 Infinitary 時，兩分鐘沒有任何進展，已停止。`;
+      case "en-XA":
+        return `[Ûþðáţîñĝ Îñƒîñîţáŕý öñ ${name} šţöþþéð áƒţéŕ ţŵö ɱîñûţéš ŵîţĥ ñöţĥîñĝ ɱöṽîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Updating Infinitary on ‬${name}‮ stopped after two minutes with nothing moving.‬`;
+    }
+    return `Updating Infinitary on ${name} stopped after two minutes with nothing moving.`;
+  }
+  function remoteLoginStoppedUpdateLimit(input2) {
+    const count = formatNumber(input2.count);
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `توقف تحديث Infinitary على ${name} عند مهلته البالغة ${count} دقيقة.`;
+          case "one":
+            return `توقف تحديث Infinitary على ${name} عند مهلته البالغة ${count} دقيقة.`;
+          case "two":
+            return `توقف تحديث Infinitary على ${name} عند مهلته البالغة ${count} دقيقتين.`;
+          case "few":
+            return `توقف تحديث Infinitary على ${name} عند مهلته البالغة ${count} دقائق.`;
+          case "many":
+            return `توقف تحديث Infinitary على ${name} عند مهلته البالغة ${count} دقيقة.`;
+          default:
+            return `توقف تحديث Infinitary على ${name} عند مهلته البالغة ${count} دقيقة.`;
+        }
+      case "cs":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Aktualizace Infinitary na počítači ${name} se zastavila na svém časovém limitu ${count} min.`;
+          case "few":
+            return `Aktualizace Infinitary na počítači ${name} se zastavila na svém časovém limitu ${count} min.`;
+          case "many":
+            return `Aktualizace Infinitary na počítači ${name} se zastavila na svém časovém limitu ${count} min.`;
+          default:
+            return `Aktualizace Infinitary na počítači ${name} se zastavila na svém časovém limitu ${count} min.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Das Update von Infinitary auf ${name} wurde an seinem Zeitlimit von ${count} Minute beendet.`;
+          default:
+            return `Das Update von Infinitary auf ${name} wurde an seinem Zeitlimit von ${count} Minuten beendet.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `La actualización de Infinitary en ${name} se detuvo al llegar a su límite de tiempo de ${count} minuto.`;
+          case "many":
+            return `La actualización de Infinitary en ${name} se detuvo al llegar a su límite de tiempo de ${count} de minutos.`;
+          default:
+            return `La actualización de Infinitary en ${name} se detuvo al llegar a su límite de tiempo de ${count} minutos.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `La mise à jour d’Infinitary sur ${name} s’est arrêtée à sa limite de ${count} minute.`;
+          case "many":
+            return `La mise à jour d’Infinitary sur ${name} s’est arrêtée à sa limite de ${count} minutes.`;
+          default:
+            return `La mise à jour d’Infinitary sur ${name} s’est arrêtée à sa limite de ${count} minutes.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}分の制限時間に達したため、${name} の Infinitary のアップデートを停止しました。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}분 시간 제한에 도달해서 ${name}의 Infinitary 업데이트가 멈췄어요.`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Aktualizacja Infinitary na komputerze ${name} zatrzymała się po osiągnięciu limitu czasu (${count} min).`;
+          case "few":
+            return `Aktualizacja Infinitary na komputerze ${name} zatrzymała się po osiągnięciu limitu czasu (${count} min).`;
+          case "many":
+            return `Aktualizacja Infinitary na komputerze ${name} zatrzymała się po osiągnięciu limitu czasu (${count} min).`;
+          default:
+            return `Aktualizacja Infinitary na komputerze ${name} zatrzymała się po osiągnięciu limitu czasu (${count} min).`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `A atualização do Infinitary em ${name} parou no limite de tempo de ${count} minuto.`;
+          case "many":
+            return `A atualização do Infinitary em ${name} parou no limite de tempo de ${count} minutos.`;
+          default:
+            return `A atualização do Infinitary em ${name} parou no limite de tempo de ${count} minutos.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Обновление Infinitary на компьютере ${name} остановлено по лимиту времени в ${count} минуту.`;
+          case "few":
+            return `Обновление Infinitary на компьютере ${name} остановлено по лимиту времени в ${count} минуты.`;
+          case "many":
+            return `Обновление Infinitary на компьютере ${name} остановлено по лимиту времени в ${count} минут.`;
+          default:
+            return `Обновление Infinitary на компьютере ${name} остановлено по лимиту времени в ${count} минуты.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Việc cập nhật Infinitary trên ${name} đã dừng khi đạt giới hạn thời gian ${count} phút.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `在 ${name} 上更新 Infinitary 达到了 ${count} 分钟的时间上限，已停止。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `在 ${name} 上更新 Infinitary 達到了 ${count} 分鐘的時間上限，已停止。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ûþðáţîñĝ Îñƒîñîţáŕý öñ ${name} šţöþþéð áţ îţš ${count}-ɱîñûţé ţîɱé ļîɱîţ. ~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[Ûþðáţîñĝ Îñƒîñîţáŕý öñ ${name} šţöþþéð áţ îţš ${count}-ɱîñûţé ţîɱé ļîɱîţ. ~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Updating Infinitary on ‬${name}‮ stopped at its ‬${count}‮-minute time limit.‬`;
+          default:
+            return `‮Updating Infinitary on ‬${name}‮ stopped at its ‬${count}‮-minute time limit.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Updating Infinitary on ${name} stopped at its ${count}-minute time limit.`;
+      default:
+        return `Updating Infinitary on ${name} stopped at its ${count}-minute time limit.`;
+    }
+  }
+  function remoteLoginTriesAgain(input2) {
+    const device = input2.device;
+    const when = input2.when;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحاول ${device} مجددًا ${when}.`;
+      case "cs":
+        return `Počítač ${device} to zkusí znovu, ${when}.`;
+      case "de":
+        return `${device} versucht es erneut, ${when}.`;
+      case "es":
+        return `${device} vuelve a intentarlo ${when}.`;
+      case "fr":
+        return `${device} réessaiera ${when}.`;
+      case "ja":
+        return `${device} は、${when}にもう一度試します。`;
+      case "ko":
+        return `${device}은(는) ${when} 다시 시도해요.`;
+      case "pl":
+        return `Komputer ${device} spróbuje ponownie, ${when}.`;
+      case "pt-BR":
+        return `${device} tenta de novo ${when}.`;
+      case "ru":
+        return `${device} попробует снова ${when}.`;
+      case "vi":
+        return `${device} sẽ thử lại ${when}.`;
+      case "zh-Hans":
+        return `${device} 会在${when}重试。`;
+      case "zh-Hant":
+        return `${device} 會在${when}再試一次。`;
+      case "en-XA":
+        return `[${device} ţŕîéš áĝáîñ ${when}. ~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ tries again ‬${when}‮.‬`;
+    }
+    return `${device} tries again ${when}.`;
+  }
+  function remoteLoginTwoSentences(input2) {
+    const first = input2.first;
+    const next2 = input2.next;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${first} ${next2}`;
+      case "cs":
+        return `${first} ${next2}`;
+      case "de":
+        return `${first} ${next2}`;
+      case "es":
+        return `${first} ${next2}`;
+      case "fr":
+        return `${first} ${next2}`;
+      case "ja":
+        return `${first}${next2}`;
+      case "ko":
+        return `${first} ${next2}`;
+      case "pl":
+        return `${first} ${next2}`;
+      case "pt-BR":
+        return `${first} ${next2}`;
+      case "ru":
+        return `${first} ${next2}`;
+      case "vi":
+        return `${first} ${next2}`;
+      case "zh-Hans":
+        return `${first}${next2}`;
+      case "zh-Hant":
+        return `${first}${next2}`;
+      case "en-XA":
+        return `[${first} ${next2} ~]`;
+      case "ar-XB":
+        return `${first}‮ ‬${next2}`;
+    }
+    return `${first} ${next2}`;
+  }
+  function remoteLoginUncertain(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ربما حدّث ${name} Infinitary بالفعل.`;
+      case "cs":
+        return `Počítač ${name} už možná Infinitary aktualizoval.`;
+      case "de":
+        return `${name} hat Infinitary vielleicht schon aktualisiert.`;
+      case "es":
+        return `Puede que ${name} ya haya actualizado Infinitary.`;
+      case "fr":
+        return `${name} a peut-être déjà mis à jour Infinitary.`;
+      case "ja":
+        return `${name} はすでに Infinitary をアップデートしたかもしれません。`;
+      case "ko":
+        return `${name}에서 이미 Infinitary를 업데이트했을 수 있어요.`;
+      case "pl":
+        return `Komputer ${name} mógł już zaktualizować Infinitary.`;
+      case "pt-BR":
+        return `${name} talvez já tenha atualizado o Infinitary.`;
+      case "ru":
+        return `Возможно, Infinitary на компьютере ${name} уже обновлён.`;
+      case "vi":
+        return `${name} có thể đã cập nhật Infinitary rồi.`;
+      case "zh-Hans":
+        return `${name} 可能已经更新了 Infinitary。`;
+      case "zh-Hant":
+        return `${name} 可能已經更新了 Infinitary。`;
+      case "en-XA":
+        return `[${name} ɱáý áļŕéáðý ĥáṽé ûþðáţéð Îñƒîñîţáŕý. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ may already have updated Infinitary.‬`;
+    }
+    return `${name} may already have updated Infinitary.`;
+  }
+  function remoteLoginUncertainNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحقق من إصداره في الأجهزة. لا تبدأ تحديثًا آخر ما دام التحديث قد يكون جاريًا.`;
+      case "cs":
+        return `Jeho verzi zkontrolujte v sekci Zařízení. Nespouštějte další aktualizaci, dokud ta předchozí může ještě běžet.`;
+      case "de":
+        return `Prüfe seine Version unter Geräte. Starte kein weiteres Update, solange dieses vielleicht noch läuft.`;
+      case "es":
+        return `Consulta su versión en Dispositivos. No inicies otra actualización mientras esta pueda seguir en curso.`;
+      case "fr":
+        return `Vérifiez sa version dans Appareils. Ne lancez pas une autre mise à jour tant que celle-ci peut encore être en cours.`;
+      case "ja":
+        return `「デバイス」でバージョンを確認してください。まだ実行中かもしれないので、別のアップデートを始めないでください。`;
+      case "ko":
+        return `기기에서 버전을 확인하세요. 아직 실행 중일 수 있으니 다른 업데이트를 시작하지 마세요.`;
+      case "pl":
+        return `Sprawdź jego wersję w sekcji Urządzenia. Nie zaczynaj kolejnej aktualizacji, dopóki ta może jeszcze trwać.`;
+      case "pt-BR":
+        return `Veja a versão dele em Dispositivos. Não inicie outra atualização enquanto ela ainda puder estar em andamento.`;
+      case "ru":
+        return `Проверьте его версию в разделе «Устройства». Не начинайте новое обновление, пока прежнее, возможно, ещё выполняется.`;
+      case "vi":
+        return `Hãy xem phiên bản của máy trong Thiết bị. Đừng bắt đầu một lần cập nhật khác khi lần này có thể vẫn đang chạy.`;
+      case "zh-Hans":
+        return `请在“设备”中查看它的版本。更新可能仍在进行，此时不要开始另一次更新。`;
+      case "zh-Hant":
+        return `請在「裝置」中查看它的版本。更新可能仍在進行，這時不要開始另一次更新。`;
+      case "en-XA":
+        return `[Çĥéçķ Ðéṽîçéš ƒöŕ îţš ṽéŕšîöñ. Ðö ñöţ šţáŕţ áñöţĥéŕ ûþðáţé ŵĥîļé îţ ɱáý šţîļļ ƀé ŕûññîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Check Devices for its version. Do not start another update while it may still be running.‬`;
+    }
+    return `Check Devices for its version. Do not start another update while it may still be running.`;
+  }
+  function remoteLoginUpdateConnectionOffer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ينزّل إصدار Infinitary الموجود على هذا الحاسوب، أو يرسل هذا الحاسوب نسخته الخاصة عبر شبكتك، مع عدّاد للتقدّم.`;
+      case "cs":
+        return `Stáhne si verzi Infinitary, kterou má tento počítač, nebo mu tento počítač pošle vlastní kopii přes vaši síť, s ukazatelem průběhu.`;
+      case "de":
+        return `Er lädt die Infinitary-Version dieses Computers herunter, oder dieser Computer sendet seine eigene Kopie über dein Netzwerk, mit Zähler.`;
+      case "es":
+        return `Descarga la versión de Infinitary de esta computadora, o esta computadora le envía su propia copia por tu red, con un contador.`;
+      case "fr":
+        return `Il télécharge la version d’Infinitary de cet ordinateur, ou cet ordinateur envoie sa propre copie par votre réseau, avec un compteur.`;
+      case "ja":
+        return `このコンピューターと同じバージョンの Infinitary をダウンロードするか、このコンピューターがネットワーク経由で自分のコピーを送信します。進行状況も表示されます。`;
+      case "ko":
+        return `이 컴퓨터의 Infinitary 버전을 다운로드하거나, 이 컴퓨터가 네트워크로 자신의 사본을 보내요. 진행 상황도 표시돼요.`;
+      case "pl":
+        return `Pobiera wersję Infinitary tego komputera albo ten komputer wysyła mu swoją kopię przez twoją sieć, z licznikiem postępu.`;
+      case "pt-BR":
+        return `Ele baixa a versão do Infinitary deste computador, ou este computador envia a própria cópia pela sua rede, com uma contagem.`;
+      case "ru":
+        return `Он скачает ту версию Infinitary, что стоит на этом компьютере, или этот компьютер отправит свою копию по вашей сети, показывая, сколько передано.`;
+      case "vi":
+        return `Máy sẽ tải phiên bản Infinitary của máy tính này, hoặc máy tính này gửi bản sao của mình qua mạng của bạn, có hiển thị tiến độ.`;
+      case "zh-Hans":
+        return `它会下载这台电脑的 Infinitary 版本，或由这台电脑通过你的网络发送自己的副本，并显示进度。`;
+      case "zh-Hant":
+        return `它會下載這台電腦的 Infinitary 版本，或由這台電腦透過你的網路傳送自己的副本，並顯示進度。`;
+      case "en-XA":
+        return `[Îţ ðöŵñļöáðš ţĥîš çöɱþûţéŕ'š ṽéŕšîöñ öƒ Îñƒîñîţáŕý, öŕ ţĥîš çöɱþûţéŕ šéñðš îţš öŵñ çöþý öṽéŕ ýöûŕ ñéţŵöŕķ, ŵîţĥ á çöûñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It downloads this computer's version of Infinitary, or this computer sends its own copy over your network, with a count.‬`;
+    }
+    return `It downloads this computer's version of Infinitary, or this computer sends its own copy over your network, with a count.`;
+  }
+  function remoteLoginUpdateCopyOffer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ينسخ هذا الحاسوب نسخته الخاصة من Infinitary إلى هناك عبر «تسجيل الدخول عن بُعد»، بمفتاح SSH الخاص بك، ثم يعيد تشغيله.`;
+      case "cs":
+        return `Tento počítač tam přes „Vzdálené přihlášení“ zkopíruje vlastní Infinitary pomocí vašeho klíče SSH a znovu ji spustí.`;
+      case "de":
+        return `Dieser Computer kopiert sein eigenes Infinitary über „Entfernte Anmeldung“ mit deinem eigenen SSH-Schlüssel dorthin und startet es neu.`;
+      case "es":
+        return `Esta computadora copia allí su propio Infinitary por Sesión remota, con tu propia clave SSH, y lo vuelve a iniciar.`;
+      case "fr":
+        return `Cet ordinateur copie son propre Infinitary là-bas par Session à distance, avec votre propre clé SSH, et le redémarre.`;
+      case "ja":
+        return `このコンピューターが、あなたの SSH キーを使って「リモートログイン」経由で自分の Infinitary をそちらにコピーし、再起動します。`;
+      case "ko":
+        return `이 컴퓨터가 내 SSH 키로 원격 로그인을 통해 자신의 Infinitary를 그곳에 복사하고 다시 시작해요.`;
+      case "pl":
+        return `Ten komputer kopiuje tam swoje Infinitary przez „Zdalne logowanie”, twoim własnym kluczem SSH, i uruchamia je ponownie.`;
+      case "pt-BR":
+        return `Este computador copia o próprio Infinitary para lá por Login Remoto, com sua própria chave SSH, e o inicia de novo.`;
+      case "ru":
+        return `Этот компьютер копирует туда свой Infinitary через «Удаленный вход» с вашим собственным ключом SSH и снова запускает его.`;
+      case "vi":
+        return `Máy tính này sao chép bản Infinitary của mình sang đó qua Đăng nhập từ xa, bằng khóa SSH của bạn, rồi khởi động lại ứng dụng.`;
+      case "zh-Hans":
+        return `这台电脑会用你自己的 SSH 密钥，通过“远程登录”把自己的 Infinitary 复制到那里，然后重新启动它。`;
+      case "zh-Hant":
+        return `這台電腦會用你自己的 SSH 金鑰，透過「遠端登入」把自己的 Infinitary 拷貝到那裡，然後重新啟動它。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ çöþîéš îţš öŵñ Îñƒîñîţáŕý ţĥéŕé öṽéŕ Ŕéɱöţé Ļöĝîñ, ŵîţĥ ýöûŕ öŵñ ŠŠĤ ķéý, áñð šţáŕţš îţ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer copies its own Infinitary there over Remote Login, with your own SSH key, and starts it again.‬`;
+    }
+    return `This computer copies its own Infinitary there over Remote Login, with your own SSH key, and starts it again.`;
+  }
+  function remoteLoginUpdateDownloadOffer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ينزّل إصدار Infinitary الموجود على هذا الحاسوب، أو يرسل هذا الحاسوب نسخته الخاصة، مع عدّاد للتقدّم. يستخدم «تسجيل الدخول عن بُعد» مفتاح SSH الخاص بك.`;
+      case "cs":
+        return `Stáhne si verzi Infinitary, kterou má tento počítač, nebo mu tento počítač pošle vlastní kopii, s ukazatelem průběhu. „Vzdálené přihlášení“ používá váš vlastní klíč SSH.`;
+      case "de":
+        return `Er lädt die Infinitary-Version dieses Computers herunter, oder dieser Computer sendet seine eigene Kopie, mit Zähler. „Entfernte Anmeldung“ nutzt deinen eigenen SSH-Schlüssel.`;
+      case "es":
+        return `Descarga la versión de Infinitary de esta computadora, o esta computadora le envía su propia copia, con un contador. Sesión remota usa tu propia clave SSH.`;
+      case "fr":
+        return `Il télécharge la version d’Infinitary de cet ordinateur, ou cet ordinateur envoie sa propre copie, avec un compteur. Session à distance utilise votre propre clé SSH.`;
+      case "ja":
+        return `このコンピューターと同じバージョンの Infinitary をダウンロードするか、このコンピューターが自分のコピーを送信します。進行状況も表示されます。「リモートログイン」はあなたの SSH キーを使います。`;
+      case "ko":
+        return `이 컴퓨터의 Infinitary 버전을 다운로드하거나, 이 컴퓨터가 자신의 사본을 보내요. 진행 상황도 표시돼요. 원격 로그인은 내 SSH 키를 사용해요.`;
+      case "pl":
+        return `Pobiera wersję Infinitary tego komputera albo ten komputer wysyła mu swoją kopię, z licznikiem postępu. „Zdalne logowanie” używa twojego własnego klucza SSH.`;
+      case "pt-BR":
+        return `Ele baixa a versão do Infinitary deste computador, ou este computador envia a própria cópia, com uma contagem. O Login Remoto usa sua própria chave SSH.`;
+      case "ru":
+        return `Он скачает ту версию Infinitary, что стоит на этом компьютере, или этот компьютер отправит свою копию, показывая, сколько передано. «Удаленный вход» использует ваш собственный ключ SSH.`;
+      case "vi":
+        return `Máy sẽ tải phiên bản Infinitary của máy tính này, hoặc máy tính này gửi bản sao của mình, có hiển thị tiến độ. Đăng nhập từ xa dùng khóa SSH của bạn.`;
+      case "zh-Hans":
+        return `它会下载这台电脑的 Infinitary 版本，或由这台电脑发送自己的副本，并显示进度。“远程登录”使用你自己的 SSH 密钥。`;
+      case "zh-Hant":
+        return `它會下載這台電腦的 Infinitary 版本，或由這台電腦傳送自己的副本，並顯示進度。「遠端登入」使用你自己的 SSH 金鑰。`;
+      case "en-XA":
+        return `[Îţ ðöŵñļöáðš ţĥîš çöɱþûţéŕ'š ṽéŕšîöñ öƒ Îñƒîñîţáŕý, öŕ ţĥîš çöɱþûţéŕ šéñðš îţš öŵñ çöþý, ŵîţĥ á çöûñţ. Ŕéɱöţé Ļöĝîñ ûšéš ýöûŕ öŵñ ŠŠĤ ķéý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It downloads this computer's version of Infinitary, or this computer sends its own copy, with a count. Remote Login uses your own SSH key.‬`;
+    }
+    return `It downloads this computer's version of Infinitary, or this computer sends its own copy, with a count. Remote Login uses your own SSH key.`;
+  }
+  function remoteLoginUpdatedAtLogin(input2) {
+    const computer = input2.computer;
+    const device = input2.device;
+    const when = input2.when;
+    switch (currentLanguage()) {
+      case "ar":
+        return `صار لدى ${device} الآن إصدار Infinitary الموجود على ${computer}، ويبدأه ${when}.`;
+      case "cs":
+        return `Počítač ${device} teď má stejnou verzi Infinitary jako ${computer} a spustí ji, ${when}.`;
+      case "de":
+        return `${device} hat jetzt die Infinitary-Version von ${computer} und startet sie, ${when}.`;
+      case "es":
+        return `${device} ya tiene la versión de Infinitary de ${computer} y la inicia ${when}.`;
+      case "fr":
+        return `${device} a maintenant la version d’Infinitary de ${computer}, et la lancera ${when}.`;
+      case "ja":
+        return `${device} に ${computer} と同じバージョンの Infinitary が入りました。${when}に起動します。`;
+      case "ko":
+        return `이제 ${device}에 ${computer}의 Infinitary 버전이 있고, ${when} 시작해요.`;
+      case "pl":
+        return `Komputer ${device} ma teraz tę samą wersję Infinitary co ${computer} i uruchomi ją, ${when}.`;
+      case "pt-BR":
+        return `${device} agora tem a versão do Infinitary de ${computer} e a inicia ${when}.`;
+      case "ru":
+        return `Теперь на компьютере ${device} та же версия Infinitary, на которой работает ${computer}, и он запустит её ${when}.`;
+      case "vi":
+        return `${device} giờ đã có phiên bản Infinitary của ${computer} và sẽ khởi chạy phiên bản đó ${when}.`;
+      case "zh-Hans":
+        return `${device} 现在已有${computer}的 Infinitary 版本，并会在${when}启动它。`;
+      case "zh-Hant":
+        return `${device} 現在已有${computer}的 Infinitary 版本，並會在${when}啟動它。`;
+      case "en-XA":
+        return `[${device} ĥáš ${computer}'š ṽéŕšîöñ öƒ Îñƒîñîţáŕý ñöŵ, áñð šţáŕţš îţ ${when}. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ has ‬${computer}‮'s version of Infinitary now, and starts it ‬${when}‮.‬`;
+    }
+    return `${device} has ${computer}'s version of Infinitary now, and starts it ${when}.`;
+  }
+  function remoteLoginUpdatedByHand(input2) {
+    const computer = input2.computer;
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `صار لدى ${device} الآن إصدار Infinitary الموجود على ${computer}، ويشغّله حين يُعاد تشغيله هناك.`;
+      case "cs":
+        return `Počítač ${device} teď má stejnou verzi Infinitary jako ${computer} a začne ji používat, jakmile se tam Infinitary znovu spustí.`;
+      case "de":
+        return `${device} hat jetzt die Infinitary-Version von ${computer} und führt sie aus, sobald er dort neu gestartet wird.`;
+      case "es":
+        return `${device} ya tiene la versión de Infinitary de ${computer} y la ejecuta cuando se vuelva a iniciar allí.`;
+      case "fr":
+        return `${device} a maintenant la version d’Infinitary de ${computer}, et l’exécutera une fois redémarré là-bas.`;
+      case "ja":
+        return `${device} に ${computer} と同じバージョンの Infinitary が入りました。そちらで再び起動すると、そのバージョンで動きます。`;
+      case "ko":
+        return `이제 ${device}에 ${computer}의 Infinitary 버전이 있고, 그곳에서 다시 시작하면 그 버전으로 실행돼요.`;
+      case "pl":
+        return `Komputer ${device} ma teraz tę samą wersję Infinitary co ${computer} i zacznie jej używać po ponownym uruchomieniu tam Infinitary.`;
+      case "pt-BR":
+        return `${device} agora tem a versão do Infinitary de ${computer} e a roda quando ele for iniciado lá de novo.`;
+      case "ru":
+        return `Теперь на компьютере ${device} та же версия Infinitary, на которой работает ${computer}; она заработает, когда её снова запустят там.`;
+      case "vi":
+        return `${device} giờ đã có phiên bản Infinitary của ${computer} và sẽ chạy phiên bản đó khi ứng dụng được khởi động lại ở đó.`;
+      case "zh-Hans":
+        return `${device} 现在已有${computer}的 Infinitary 版本，在那里重新启动后就会运行它。`;
+      case "zh-Hant":
+        return `${device} 現在已有${computer}的 Infinitary 版本，在那裡重新啟動後就會執行它。`;
+      case "en-XA":
+        return `[${device} ĥáš ${computer}'š ṽéŕšîöñ öƒ Îñƒîñîţáŕý ñöŵ, áñð ŕûñš îţ öñçé îţ îš šţáŕţéð ţĥéŕé áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ has ‬${computer}‮'s version of Infinitary now, and runs it once it is started there again.‬`;
+    }
+    return `${device} has ${computer}'s version of Infinitary now, and runs it once it is started there again.`;
+  }
+  function remoteLoginUpdatedHas(input2) {
+    const computer = input2.computer;
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `صار لدى ${device} الآن إصدار Infinitary الموجود على ${computer}.`;
+      case "cs":
+        return `Počítač ${device} teď má stejnou verzi Infinitary jako ${computer}.`;
+      case "de":
+        return `${device} hat jetzt die Infinitary-Version von ${computer}.`;
+      case "es":
+        return `${device} ya tiene la versión de Infinitary de ${computer}.`;
+      case "fr":
+        return `${device} a maintenant la version d’Infinitary de ${computer}.`;
+      case "ja":
+        return `${device} に ${computer} と同じバージョンの Infinitary が入りました。`;
+      case "ko":
+        return `이제 ${device}에 ${computer}의 Infinitary 버전이 있어요.`;
+      case "pl":
+        return `Komputer ${device} ma teraz tę samą wersję Infinitary co ${computer}.`;
+      case "pt-BR":
+        return `${device} agora tem a versão do Infinitary de ${computer}.`;
+      case "ru":
+        return `Теперь на компьютере ${device} та же версия Infinitary, на которой работает ${computer}.`;
+      case "vi":
+        return `${device} giờ đã có phiên bản Infinitary của ${computer}.`;
+      case "zh-Hans":
+        return `${device} 现在已有${computer}的 Infinitary 版本。`;
+      case "zh-Hant":
+        return `${device} 現在已有${computer}的 Infinitary 版本。`;
+      case "en-XA":
+        return `[${device} ĥáš ${computer}'š ṽéŕšîöñ öƒ Îñƒîñîţáŕý ñöŵ. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ has ‬${computer}‮'s version of Infinitary now.‬`;
+    }
+    return `${device} has ${computer}'s version of Infinitary now.`;
+  }
+  function remoteLoginUpdatedRuns(input2) {
+    const computer = input2.computer;
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشغّل ${device} الآن إصدار Infinitary الموجود على ${computer}.`;
+      case "cs":
+        return `Počítač ${device} teď spouští stejnou verzi Infinitary jako ${computer}.`;
+      case "de":
+        return `${device} führt jetzt die Infinitary-Version von ${computer} aus.`;
+      case "es":
+        return `${device} ya ejecuta la versión de Infinitary de ${computer}.`;
+      case "fr":
+        return `${device} exécute maintenant la version d’Infinitary de ${computer}.`;
+      case "ja":
+        return `${device} は現在 ${computer} と同じバージョンの Infinitary を実行しています。`;
+      case "ko":
+        return `이제 ${device}에서 ${computer}의 Infinitary 버전이 실행돼요.`;
+      case "pl":
+        return `Na komputerze ${device} działa teraz ta sama wersja Infinitary co ${computer}.`;
+      case "pt-BR":
+        return `${device} agora roda a versão do Infinitary de ${computer}.`;
+      case "ru":
+        return `Теперь ${device} работает на той же версии Infinitary, что и ${computer}.`;
+      case "vi":
+        return `${device} giờ đang chạy phiên bản Infinitary của ${computer}.`;
+      case "zh-Hans":
+        return `${device} 现在运行${computer}的 Infinitary 版本。`;
+      case "zh-Hant":
+        return `${device} 現在執行${computer}的 Infinitary 版本。`;
+      case "en-XA":
+        return `[${device} ŕûñš ${computer}'š ṽéŕšîöñ öƒ Îñƒîñîţáŕý ñöŵ. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ runs ‬${computer}‮'s version of Infinitary now.‬`;
+    }
+    return `${device} runs ${computer}'s version of Infinitary now.`;
+  }
+  function remoteLoginUpdating(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ تحديث Infinitary على ${device}.`;
+      case "cs":
+        return `Aktualizuje se Infinitary na počítači ${device}.`;
+      case "de":
+        return `Infinitary wird auf ${device} aktualisiert.`;
+      case "es":
+        return `Actualizando Infinitary en ${device}.`;
+      case "fr":
+        return `Mise à jour d’Infinitary sur ${device}.`;
+      case "ja":
+        return `${device} の Infinitary をアップデートしています。`;
+      case "ko":
+        return `${device}의 Infinitary를 업데이트하는 중이에요.`;
+      case "pl":
+        return `Aktualizowanie Infinitary na komputerze ${device}.`;
+      case "pt-BR":
+        return `Atualizando o Infinitary em ${device}.`;
+      case "ru":
+        return `Обновление Infinitary на компьютере ${device}.`;
+      case "vi":
+        return `Đang cập nhật Infinitary trên ${device}.`;
+      case "zh-Hans":
+        return `正在 ${device} 上更新 Infinitary。`;
+      case "zh-Hant":
+        return `正在 ${device} 上更新 Infinitary。`;
+      case "en-XA":
+        return `[Ûþðáţîñĝ Îñƒîñîţáŕý öñ ${device}. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Updating Infinitary on ‬${device}‮.‬`;
+    }
+    return `Updating Infinitary on ${device}.`;
+  }
+  function remoteLoginUpdatingRow(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ تحديث Infinitary على ${device}…`;
+      case "cs":
+        return `Aktualizuje se Infinitary na počítači ${device}…`;
+      case "de":
+        return `Infinitary wird auf ${device} aktualisiert …`;
+      case "es":
+        return `Actualizando Infinitary en ${device}…`;
+      case "fr":
+        return `Mise à jour d’Infinitary sur ${device}…`;
+      case "ja":
+        return `${device} の Infinitary をアップデートしています…`;
+      case "ko":
+        return `${device}의 Infinitary를 업데이트하는 중…`;
+      case "pl":
+        return `Aktualizowanie Infinitary na komputerze ${device}…`;
+      case "pt-BR":
+        return `Atualizando o Infinitary em ${device}…`;
+      case "ru":
+        return `Обновление Infinitary на компьютере ${device}…`;
+      case "vi":
+        return `Đang cập nhật Infinitary trên ${device}…`;
+      case "zh-Hans":
+        return `正在 ${device} 上更新 Infinitary…`;
+      case "zh-Hant":
+        return `正在 ${device} 上更新 Infinitary…`;
+      case "en-XA":
+        return `[Ûþðáţîñĝ Îñƒîñîţáŕý öñ ${device}… ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Updating Infinitary on ‬${device}‮…‬`;
+    }
+    return `Updating Infinitary on ${device}…`;
+  }
+  function remoteLoginWentBack(input2) {
+    const device = input2.device;
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على ${device} تشغيل Infinitary ${version2}، لذا عاد إلى الإصدار الذي كان يشغّله من قبل.`;
+      case "cs":
+        return `Počítač ${device} nedokázal spustit Infinitary ${version2}, takže se vrátil k verzi, kterou spouštěl předtím.`;
+      case "de":
+        return `${device} konnte Infinitary ${version2} nicht starten und ist daher zur vorherigen Version zurückgekehrt.`;
+      case "es":
+        return `${device} no pudo iniciar Infinitary ${version2}, así que volvió a la versión que ejecutaba antes.`;
+      case "fr":
+        return `${device} n’a pas pu démarrer Infinitary ${version2} ; il est donc revenu à la version qu’il exécutait avant.`;
+      case "ja":
+        return `${device} は Infinitary ${version2} を起動できなかったため、以前のバージョンに戻りました。`;
+      case "ko":
+        return `${device}에서 Infinitary ${version2}을(를) 시작하지 못해서 전에 실행하던 버전으로 돌아갔어요.`;
+      case "pl":
+        return `Komputer ${device} nie mógł uruchomić Infinitary ${version2}, więc wrócił do wersji, której używał wcześniej.`;
+      case "pt-BR":
+        return `${device} não conseguiu iniciar o Infinitary ${version2}, então voltou para a versão que rodava antes.`;
+      case "ru":
+        return `${device} не смог запустить Infinitary ${version2} и вернулся к версии, на которой работал раньше.`;
+      case "vi":
+        return `${device} không khởi chạy được Infinitary ${version2}, nên đã quay về phiên bản chạy trước đó.`;
+      case "zh-Hans":
+        return `${device} 无法启动 Infinitary ${version2}，所以已恢复到之前运行的版本。`;
+      case "zh-Hant":
+        return `${device} 無法啟動 Infinitary ${version2}，所以已回到之前執行的版本。`;
+      case "en-XA":
+        return `[${device} çöûļð ñöţ šţáŕţ Îñƒîñîţáŕý ${version2}, šö îţ ŵéñţ ƀáçķ ţö ţĥé ṽéŕšîöñ îţ ŕáñ ƀéƒöŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ could not start Infinitary ‬${version2}‮, so it went back to the version it ran before.‬`;
+    }
+    return `${device} could not start Infinitary ${version2}, so it went back to the version it ran before.`;
+  }
+  function remoteLoginWentBackNext(input2) {
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يرسل هذا الحاسوب Infinitary ${version2} إلى هناك مجددًا.`;
+      case "cs":
+        return `Tento počítač tam Infinitary ${version2} znovu neposílá.`;
+      case "de":
+        return `Dieser Computer sendet Infinitary ${version2} nicht noch einmal dorthin.`;
+      case "es":
+        return `Esta computadora no vuelve a enviar Infinitary ${version2} allí.`;
+      case "fr":
+        return `Cet ordinateur ne renvoie plus Infinitary ${version2} là-bas.`;
+      case "ja":
+        return `このコンピューターは、Infinitary ${version2} を再びそちらに送信しません。`;
+      case "ko":
+        return `이 컴퓨터는 Infinitary ${version2}을(를) 그곳에 다시 보내지 않아요.`;
+      case "pl":
+        return `Ten komputer nie wyśle tam ponownie Infinitary ${version2}.`;
+      case "pt-BR":
+        return `Este computador não envia mais o Infinitary ${version2} para lá.`;
+      case "ru":
+        return `Этот компьютер больше не отправит туда Infinitary ${version2}.`;
+      case "vi":
+        return `Máy tính này sẽ không gửi Infinitary ${version2} sang đó nữa.`;
+      case "zh-Hans":
+        return `这台电脑不会再把 Infinitary ${version2} 发送到那里。`;
+      case "zh-Hant":
+        return `這台電腦不會再把 Infinitary ${version2} 傳送到那裡。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ðöéš ñöţ šéñð Îñƒîñîţáŕý ${version2} ţĥéŕé áĝáîñ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer does not send Infinitary ‬${version2}‮ there again.‬`;
+    }
+    return `This computer does not send Infinitary ${version2} there again.`;
   }
   function resetCommandDone() {
     switch (currentLanguage()) {
@@ -329884,6 +336784,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesJoinAddressChip,
     devicesJoinAddressSub,
     devicesJoinCancel,
+    devicesJoinConfirmStays,
+    devicesJoinConfirmStaysPrivate,
     devicesJoinContinue,
     devicesJoinControl,
     devicesJoinDidNotJoin,
@@ -329891,6 +336793,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesJoinKeepHere,
     devicesJoinKeepsOthers,
     devicesJoinKeyYes,
+    devicesJoinLeftHere,
     devicesJoinLinkLabel,
     devicesJoinMoment,
     devicesJoinNotJoined,
@@ -329900,7 +336803,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesJoinPasteSub,
     devicesJoinPickHint,
     devicesJoinReaching,
+    devicesJoinRefusedExpired,
+    devicesJoinRefusedKind,
+    devicesJoinRefusedNotALink,
+    devicesJoinRefusedNotThatMac,
+    devicesJoinRefusedNotThatMacThere,
+    devicesJoinRefusedOther,
+    devicesJoinRefusedUnknown,
+    devicesJoinRefusedUnreachable,
+    devicesJoinRefusedUnreachableThere,
+    devicesJoinRefusedUsed,
     devicesJoinRefusedWorkOnly,
+    devicesJoinRemovedHere,
+    devicesJoinRunsWork,
     devicesJoinSetUpChip,
     devicesJoinSetUpCompare,
     devicesJoinSetUpCopy,
@@ -330253,9 +337168,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedComputerControlOff,
     feedComputerControlOn,
     feedComputerCopiesKept,
+    feedComputerFoundAgain,
+    feedComputerFoundAgainLocal,
+    feedComputerFoundAgainPrivate,
+    feedComputerFoundAgainView,
+    feedComputerFoundAgainViewLocal,
+    feedComputerFoundAgainViewPrivate,
     feedComputerJoinedControlOnly,
     feedComputerJoinedControlOnlyLocal,
     feedComputerJoinedControlOnlyPrivate,
+    feedComputerJoinedDevices,
+    feedComputerJoinedDevicesLocal,
+    feedComputerJoinedDevicesPrivate,
+    feedComputerJoinedHasClaude,
+    feedComputerJoinedHasClaudeLocal,
+    feedComputerJoinedHasClaudePrivate,
+    feedComputerJoinedHasGit,
+    feedComputerJoinedHasGitClaude,
+    feedComputerJoinedHasGitClaudeLocal,
+    feedComputerJoinedHasGitClaudePrivate,
+    feedComputerJoinedHasGitLocal,
+    feedComputerJoinedHasGitPrivate,
+    feedComputerJoinedHasNothing,
+    feedComputerJoinedHasNothingLocal,
+    feedComputerJoinedHasNothingPrivate,
+    feedComputerJoinedMac,
+    feedComputerJoinedMacLocal,
+    feedComputerJoinedMacPrivate,
+    feedComputerJoinedRunningAs,
+    feedComputerJoinedView,
+    feedComputerJoinedViewLocal,
+    feedComputerJoinedViewPrivate,
     feedComputerJoinedWorkOnly,
     feedComputerJoinedWorkOnlyLocal,
     feedComputerJoinedWorkOnlyPrivate,
@@ -332258,6 +339201,147 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseThisCardTakesNoReply,
     refuseThisCardWasNeverShared,
     refuseThisIsTheOnlyCard,
+    remoteLoginAfterLogout,
+    remoteLoginAgentDeclined,
+    remoteLoginAgentDeclinedNext,
+    remoteLoginAgentNotRunning,
+    remoteLoginAgentNotRunningNext,
+    remoteLoginAlreadyJoined,
+    remoteLoginAnotherComputer,
+    remoteLoginAskAgainAdd,
+    remoteLoginAskAgainUpdate,
+    remoteLoginAtLogin,
+    remoteLoginBackOnOtherVersion,
+    remoteLoginBuildUnverified,
+    remoteLoginBuildUnverifiedNext,
+    remoteLoginBusy,
+    remoteLoginBusyNext,
+    remoteLoginCannotInstall,
+    remoteLoginCannotInstallNext,
+    remoteLoginCannotSend,
+    remoteLoginCannotSendAdd,
+    remoteLoginCannotSendUpdate,
+    remoteLoginConfirm,
+    remoteLoginConfirmCompare,
+    remoteLoginCurrent,
+    remoteLoginDownloadFailed,
+    remoteLoginDownloadMismatch,
+    remoteLoginDownloading,
+    remoteLoginDownloadingOf,
+    remoteLoginFailedAddress,
+    remoteLoginFailedBefore,
+    remoteLoginFailedBeforeNext,
+    remoteLoginFailedRemove,
+    remoteLoginFailedRemoveNext,
+    remoteLoginFailedSetUp,
+    remoteLoginFailedUpdate,
+    remoteLoginFinding,
+    remoteLoginFindingRow,
+    remoteLoginForwardingRefused,
+    remoteLoginForwardingRefusedNext,
+    remoteLoginGettingBuild,
+    remoteLoginHostChanged,
+    remoteLoginHostChangedNext,
+    remoteLoginHostUnknown,
+    remoteLoginHostUnknownNext,
+    remoteLoginInReach,
+    remoteLoginInstalling,
+    remoteLoginKeyLocked,
+    remoteLoginKeyLockedNext,
+    remoteLoginKeyNotTaken,
+    remoteLoginKeyNotTakenNext,
+    remoteLoginKeyRefused,
+    remoteLoginKeyRefusedNext,
+    remoteLoginLeaveFound,
+    remoteLoginLeaveIt,
+    remoteLoginLeaveNamed,
+    remoteLoginLeaveStays,
+    remoteLoginLeftOther,
+    remoteLoginLeftOtherKept,
+    remoteLoginLeftOtherUnremoved,
+    remoteLoginLettingIn,
+    remoteLoginLettingInRow,
+    remoteLoginNeedsTools,
+    remoteLoginNeedsToolsNext,
+    remoteLoginNextLogin,
+    remoteLoginNextLoginHere,
+    remoteLoginNextLoginThere,
+    remoteLoginNoBuild,
+    remoteLoginNoBuildNext,
+    remoteLoginNotAllRemoved,
+    remoteLoginNotAllRemovedKept,
+    remoteLoginNotBack,
+    remoteLoginNotBackNext,
+    remoteLoginNotInBackground,
+    remoteLoginNotSetUp,
+    remoteLoginNotUpdatable,
+    remoteLoginNotUpdatableNext,
+    remoteLoginNothingChanged,
+    remoteLoginNothingChangedAskAgain,
+    remoteLoginNothingChangedThere,
+    remoteLoginNothingChangedThereAskAgain,
+    remoteLoginNothingThere,
+    remoteLoginOtherFirstMateNext,
+    remoteLoginOtherSystem,
+    remoteLoginOtherSystemNext,
+    remoteLoginOutOfReach,
+    remoteLoginOutOfReachNext,
+    remoteLoginPackageAddressRefused,
+    remoteLoginPackageAddressRefusedNext,
+    remoteLoginPackageUpdateAddress,
+    remoteLoginPackageUpdateThere,
+    remoteLoginPasswordField,
+    remoteLoginPasswordFieldUser,
+    remoteLoginPasswordInstall,
+    remoteLoginPasswordKeyRefused,
+    remoteLoginPasswordOff,
+    remoteLoginPasswordOffNext,
+    remoteLoginPasswordOnce,
+    remoteLoginPasswordOwnKey,
+    remoteLoginPasswordUpdate,
+    remoteLoginPasswordWrong,
+    remoteLoginPasswordWrongNext,
+    remoteLoginReaching,
+    remoteLoginReachingRow,
+    remoteLoginRemoteLoginOff,
+    remoteLoginRemoteLoginOffNext,
+    remoteLoginRemovedThere,
+    remoteLoginRemovedThereKept,
+    remoteLoginRemoving,
+    remoteLoginRemovingSsh,
+    remoteLoginSameUser,
+    remoteLoginSameUserNext,
+    remoteLoginSandboxOff,
+    remoteLoginSandboxOffNext,
+    remoteLoginSending,
+    remoteLoginSendingRow,
+    remoteLoginSettingUp,
+    remoteLoginSettingUpRow,
+    remoteLoginStarting,
+    remoteLoginStartingRow,
+    remoteLoginStartupUnavailable,
+    remoteLoginStartupUnknown,
+    remoteLoginStillAnswers,
+    remoteLoginStillOnVersion,
+    remoteLoginStoppedAddIdle,
+    remoteLoginStoppedAddLimit,
+    remoteLoginStoppedUpdateIdle,
+    remoteLoginStoppedUpdateLimit,
+    remoteLoginTriesAgain,
+    remoteLoginTwoSentences,
+    remoteLoginUncertain,
+    remoteLoginUncertainNext,
+    remoteLoginUpdateConnectionOffer,
+    remoteLoginUpdateCopyOffer,
+    remoteLoginUpdateDownloadOffer,
+    remoteLoginUpdatedAtLogin,
+    remoteLoginUpdatedByHand,
+    remoteLoginUpdatedHas,
+    remoteLoginUpdatedRuns,
+    remoteLoginUpdating,
+    remoteLoginUpdatingRow,
+    remoteLoginWentBack,
+    remoteLoginWentBackNext,
     resetCommandDone,
     resetCommandHelp,
     resetCommandKept,
@@ -338242,25 +345326,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesHomeUnreachableWay": [],
     "devicesHomeWaitsLogin": ["computer"],
     "devicesJoinAddressChip": [],
-    "devicesJoinAddressSub": ["computer", "mustBeOn"],
+    "devicesJoinAddressSub": ["mustBeOn"],
     "devicesJoinCancel": [],
+    "devicesJoinConfirmStays": ["address"],
+    "devicesJoinConfirmStaysPrivate": ["address"],
     "devicesJoinContinue": [],
     "devicesJoinControl": [],
-    "devicesJoinDidNotJoin": ["here"],
-    "devicesJoinElsewhere": ["computer"],
-    "devicesJoinKeepHere": ["here"],
+    "devicesJoinDidNotJoin": [],
+    "devicesJoinElsewhere": [],
+    "devicesJoinKeepHere": [],
     "devicesJoinKeepsOthers": [],
-    "devicesJoinKeyYes": ["computer"],
-    "devicesJoinLinkLabel": ["computer"],
+    "devicesJoinKeyYes": [],
+    "devicesJoinLeftHere": ["name"],
+    "devicesJoinLinkLabel": [],
     "devicesJoinMoment": [],
     "devicesJoinNotJoined": [],
     "devicesJoinPasteAnother": [],
     "devicesJoinPasteChip": [],
-    "devicesJoinPasteHead": ["computer"],
+    "devicesJoinPasteHead": [],
     "devicesJoinPasteSub": [],
-    "devicesJoinPickHint": ["computer"],
-    "devicesJoinReaching": ["address", "computer"],
-    "devicesJoinRefusedWorkOnly": ["here"],
+    "devicesJoinPickHint": [],
+    "devicesJoinReaching": ["address"],
+    "devicesJoinRefusedExpired": [],
+    "devicesJoinRefusedKind": [],
+    "devicesJoinRefusedNotALink": [],
+    "devicesJoinRefusedNotThatMac": ["address"],
+    "devicesJoinRefusedNotThatMacThere": [],
+    "devicesJoinRefusedOther": [],
+    "devicesJoinRefusedUnknown": [],
+    "devicesJoinRefusedUnreachable": ["address"],
+    "devicesJoinRefusedUnreachableThere": [],
+    "devicesJoinRefusedUsed": [],
+    "devicesJoinRefusedWorkOnly": [],
+    "devicesJoinRemovedHere": ["name"],
+    "devicesJoinRunsWork": [],
     "devicesJoinSetUpChip": [],
     "devicesJoinSetUpCompare": ["address"],
     "devicesJoinSetUpCopy": [],
@@ -338278,11 +345377,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesJoinSetUpSub": [],
     "devicesJoinSetUpUnread": [],
     "devicesJoinSetUpWaiting": [],
-    "devicesJoinShows": ["computer", "here"],
+    "devicesJoinShows": [],
     "devicesJoinStaysBeside": [],
     "devicesJoinTakeWork": [],
     "devicesJoinTryAgain": [],
-    "devicesJoinWorkOnly": ["address", "computer", "here"],
+    "devicesJoinWorkOnly": ["address"],
     "devicesJoinWorkOnlySay": [],
     "devicesJoinYourAccount": [],
     "devicesKeepsOwnCopy": [],
@@ -338613,9 +345712,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedComputerControlOff": ["name", "where"],
     "feedComputerControlOn": ["name", "where"],
     "feedComputerCopiesKept": ["count", "name", "titles"],
+    "feedComputerFoundAgain": ["computer", "device"],
+    "feedComputerFoundAgainLocal": ["computer", "device"],
+    "feedComputerFoundAgainPrivate": ["computer", "device"],
+    "feedComputerFoundAgainView": ["computer", "device"],
+    "feedComputerFoundAgainViewLocal": ["computer", "device"],
+    "feedComputerFoundAgainViewPrivate": ["computer", "device"],
     "feedComputerJoinedControlOnly": ["computer", "name"],
     "feedComputerJoinedControlOnlyLocal": ["computer", "name"],
     "feedComputerJoinedControlOnlyPrivate": ["computer", "name"],
+    "feedComputerJoinedDevices": ["name"],
+    "feedComputerJoinedDevicesLocal": ["computer", "name"],
+    "feedComputerJoinedDevicesPrivate": ["computer", "name"],
+    "feedComputerJoinedHasClaude": ["name"],
+    "feedComputerJoinedHasClaudeLocal": ["computer", "name"],
+    "feedComputerJoinedHasClaudePrivate": ["computer", "name"],
+    "feedComputerJoinedHasGit": ["name"],
+    "feedComputerJoinedHasGitClaude": ["name"],
+    "feedComputerJoinedHasGitClaudeLocal": ["computer", "name"],
+    "feedComputerJoinedHasGitClaudePrivate": ["computer", "name"],
+    "feedComputerJoinedHasGitLocal": ["computer", "name"],
+    "feedComputerJoinedHasGitPrivate": ["computer", "name"],
+    "feedComputerJoinedHasNothing": ["name"],
+    "feedComputerJoinedHasNothingLocal": ["computer", "name"],
+    "feedComputerJoinedHasNothingPrivate": ["computer", "name"],
+    "feedComputerJoinedMac": ["computer", "name"],
+    "feedComputerJoinedMacLocal": ["computer", "name"],
+    "feedComputerJoinedMacPrivate": ["computer", "name"],
+    "feedComputerJoinedRunningAs": ["user"],
+    "feedComputerJoinedView": ["computer", "name"],
+    "feedComputerJoinedViewLocal": ["computer", "name"],
+    "feedComputerJoinedViewPrivate": ["computer", "name"],
     "feedComputerJoinedWorkOnly": ["name"],
     "feedComputerJoinedWorkOnlyLocal": ["computer", "name"],
     "feedComputerJoinedWorkOnlyPrivate": ["computer", "name"],
@@ -340618,6 +347745,147 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseThisCardTakesNoReply": [],
     "refuseThisCardWasNeverShared": [],
     "refuseThisIsTheOnlyCard": [],
+    "remoteLoginAfterLogout": ["device", "user"],
+    "remoteLoginAgentDeclined": ["address"],
+    "remoteLoginAgentDeclinedNext": [],
+    "remoteLoginAgentNotRunning": ["address"],
+    "remoteLoginAgentNotRunningNext": [],
+    "remoteLoginAlreadyJoined": ["address"],
+    "remoteLoginAnotherComputer": ["address", "name"],
+    "remoteLoginAskAgainAdd": [],
+    "remoteLoginAskAgainUpdate": [],
+    "remoteLoginAtLogin": ["device", "when"],
+    "remoteLoginBackOnOtherVersion": ["computer", "device"],
+    "remoteLoginBuildUnverified": ["name"],
+    "remoteLoginBuildUnverifiedNext": [],
+    "remoteLoginBusy": ["name"],
+    "remoteLoginBusyNext": [],
+    "remoteLoginCannotInstall": ["name"],
+    "remoteLoginCannotInstallNext": [],
+    "remoteLoginCannotSend": [],
+    "remoteLoginCannotSendAdd": [],
+    "remoteLoginCannotSendUpdate": [],
+    "remoteLoginConfirm": ["address"],
+    "remoteLoginConfirmCompare": [],
+    "remoteLoginCurrent": ["computer", "name"],
+    "remoteLoginDownloadFailed": ["computer", "name"],
+    "remoteLoginDownloadMismatch": ["computer", "name"],
+    "remoteLoginDownloading": ["name", "received"],
+    "remoteLoginDownloadingOf": ["name", "received", "total"],
+    "remoteLoginFailedAddress": ["address", "name"],
+    "remoteLoginFailedBefore": ["computer", "device", "version"],
+    "remoteLoginFailedBeforeNext": [],
+    "remoteLoginFailedRemove": ["name"],
+    "remoteLoginFailedRemoveNext": [],
+    "remoteLoginFailedSetUp": ["name"],
+    "remoteLoginFailedUpdate": ["name"],
+    "remoteLoginFinding": ["computer", "device"],
+    "remoteLoginFindingRow": ["computer", "device"],
+    "remoteLoginForwardingRefused": ["address"],
+    "remoteLoginForwardingRefusedNext": [],
+    "remoteLoginGettingBuild": ["name"],
+    "remoteLoginHostChanged": ["address", "computer"],
+    "remoteLoginHostChangedNext": [],
+    "remoteLoginHostUnknown": ["address"],
+    "remoteLoginHostUnknownNext": [],
+    "remoteLoginInReach": ["name"],
+    "remoteLoginInstalling": ["name"],
+    "remoteLoginKeyLocked": ["address"],
+    "remoteLoginKeyLockedNext": [],
+    "remoteLoginKeyNotTaken": ["address"],
+    "remoteLoginKeyNotTakenNext": [],
+    "remoteLoginKeyRefused": ["address"],
+    "remoteLoginKeyRefusedNext": [],
+    "remoteLoginLeaveFound": ["address"],
+    "remoteLoginLeaveIt": [],
+    "remoteLoginLeaveNamed": ["name"],
+    "remoteLoginLeaveStays": [],
+    "remoteLoginLeftOther": ["device"],
+    "remoteLoginLeftOtherKept": ["device"],
+    "remoteLoginLeftOtherUnremoved": ["device"],
+    "remoteLoginLettingIn": ["address"],
+    "remoteLoginLettingInRow": ["address"],
+    "remoteLoginNeedsTools": ["name", "names"],
+    "remoteLoginNeedsToolsNext": ["count"],
+    "remoteLoginNextLogin": [],
+    "remoteLoginNextLoginHere": ["user"],
+    "remoteLoginNextLoginThere": ["user"],
+    "remoteLoginNoBuild": ["name"],
+    "remoteLoginNoBuildNext": ["computer"],
+    "remoteLoginNotAllRemoved": ["device"],
+    "remoteLoginNotAllRemovedKept": ["device"],
+    "remoteLoginNotBack": ["device"],
+    "remoteLoginNotBackNext": [],
+    "remoteLoginNotInBackground": ["device"],
+    "remoteLoginNotSetUp": ["name"],
+    "remoteLoginNotUpdatable": ["name"],
+    "remoteLoginNotUpdatableNext": [],
+    "remoteLoginNothingChanged": [],
+    "remoteLoginNothingChangedAskAgain": [],
+    "remoteLoginNothingChangedThere": [],
+    "remoteLoginNothingChangedThereAskAgain": [],
+    "remoteLoginNothingThere": ["device"],
+    "remoteLoginOtherFirstMateNext": [],
+    "remoteLoginOtherSystem": ["address"],
+    "remoteLoginOtherSystemNext": [],
+    "remoteLoginOutOfReach": ["computer", "name"],
+    "remoteLoginOutOfReachNext": [],
+    "remoteLoginPackageAddressRefused": ["name"],
+    "remoteLoginPackageAddressRefusedNext": [],
+    "remoteLoginPackageUpdateAddress": ["device"],
+    "remoteLoginPackageUpdateThere": ["device"],
+    "remoteLoginPasswordField": [],
+    "remoteLoginPasswordFieldUser": ["user"],
+    "remoteLoginPasswordInstall": ["address"],
+    "remoteLoginPasswordKeyRefused": ["address"],
+    "remoteLoginPasswordOff": ["address"],
+    "remoteLoginPasswordOffNext": [],
+    "remoteLoginPasswordOnce": [],
+    "remoteLoginPasswordOwnKey": [],
+    "remoteLoginPasswordUpdate": ["address"],
+    "remoteLoginPasswordWrong": ["address"],
+    "remoteLoginPasswordWrongNext": [],
+    "remoteLoginReaching": ["address"],
+    "remoteLoginReachingRow": ["address"],
+    "remoteLoginRemoteLoginOff": ["address"],
+    "remoteLoginRemoteLoginOffNext": [],
+    "remoteLoginRemovedThere": ["device"],
+    "remoteLoginRemovedThereKept": ["device"],
+    "remoteLoginRemoving": ["device"],
+    "remoteLoginRemovingSsh": ["device"],
+    "remoteLoginSameUser": ["address", "computer"],
+    "remoteLoginSameUserNext": ["computer"],
+    "remoteLoginSandboxOff": ["name"],
+    "remoteLoginSandboxOffNext": [],
+    "remoteLoginSending": ["name", "sent"],
+    "remoteLoginSendingRow": ["name", "sent"],
+    "remoteLoginSettingUp": ["name"],
+    "remoteLoginSettingUpRow": ["name"],
+    "remoteLoginStarting": ["name"],
+    "remoteLoginStartingRow": ["name"],
+    "remoteLoginStartupUnavailable": ["device"],
+    "remoteLoginStartupUnknown": ["device"],
+    "remoteLoginStillAnswers": ["address"],
+    "remoteLoginStillOnVersion": ["device", "version"],
+    "remoteLoginStoppedAddIdle": ["name"],
+    "remoteLoginStoppedAddLimit": ["count", "name"],
+    "remoteLoginStoppedUpdateIdle": ["name"],
+    "remoteLoginStoppedUpdateLimit": ["count", "name"],
+    "remoteLoginTriesAgain": ["device", "when"],
+    "remoteLoginTwoSentences": ["first", "next"],
+    "remoteLoginUncertain": ["name"],
+    "remoteLoginUncertainNext": [],
+    "remoteLoginUpdateConnectionOffer": [],
+    "remoteLoginUpdateCopyOffer": [],
+    "remoteLoginUpdateDownloadOffer": [],
+    "remoteLoginUpdatedAtLogin": ["computer", "device", "when"],
+    "remoteLoginUpdatedByHand": ["computer", "device"],
+    "remoteLoginUpdatedHas": ["computer", "device"],
+    "remoteLoginUpdatedRuns": ["computer", "device"],
+    "remoteLoginUpdating": ["device"],
+    "remoteLoginUpdatingRow": ["device"],
+    "remoteLoginWentBack": ["device", "version"],
+    "remoteLoginWentBackNext": ["version"],
     "resetCommandDone": [],
     "resetCommandHelp": [],
     "resetCommandKept": [],
@@ -366807,6 +374075,8 @@ ${startersHtml()}`;
       deviceId: string().optional(),
       text: string(),
       tone: _enum(["info", "warn"]),
+      /** The line as a saved fact, worded in each reader's language (docs/i18n.md, "Saved facts"); `text` is its English. */
+      said: saidSchema.optional(),
       /** How far the copy of Firstmate has gone there, while it is set up or found again. */
       copy: remoteLoginCopySchema.optional(),
       /**

@@ -4443,6 +4443,66 @@
       <string>В этом проекте нет убранных в сторону карточек; %1$ld карточки убрано в сторону в других проектах</string>
     </dict>
   </dict>
+  <key>remoteLoginNeedsToolsNext</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Установите его там через приложение для установки программ или менеджер пакетов, затем спросите снова.</string>
+      <key>few</key>
+      <string>Установите их там через приложение для установки программ или менеджер пакетов, затем спросите снова.</string>
+      <key>many</key>
+      <string>Установите их там через приложение для установки программ или менеджер пакетов, затем спросите снова.</string>
+      <key>other</key>
+      <string>Установите их там через приложение для установки программ или менеджер пакетов, затем спросите снова.</string>
+    </dict>
+  </dict>
+  <key>remoteLoginStoppedAddLimit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Подготовка Infinitary для компьютера %2$@ остановлена по лимиту времени в %1$ld минуту.</string>
+      <key>few</key>
+      <string>Подготовка Infinitary для компьютера %2$@ остановлена по лимиту времени в %1$ld минуты.</string>
+      <key>many</key>
+      <string>Подготовка Infinitary для компьютера %2$@ остановлена по лимиту времени в %1$ld минут.</string>
+      <key>other</key>
+      <string>Подготовка Infinitary для компьютера %2$@ остановлена по лимиту времени в %1$ld минуты.</string>
+    </dict>
+  </dict>
+  <key>remoteLoginStoppedUpdateLimit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Обновление Infinitary на компьютере %2$@ остановлено по лимиту времени в %1$ld минуту.</string>
+      <key>few</key>
+      <string>Обновление Infinitary на компьютере %2$@ остановлено по лимиту времени в %1$ld минуты.</string>
+      <key>many</key>
+      <string>Обновление Infinitary на компьютере %2$@ остановлено по лимиту времени в %1$ld минут.</string>
+      <key>other</key>
+      <string>Обновление Infinitary на компьютере %2$@ остановлено по лимиту времени в %1$ld минуты.</string>
+    </dict>
+  </dict>
   <key>secretsAllowShort</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

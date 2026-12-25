@@ -1977,25 +1977,40 @@ public enum PhoneMessages {
     public static func `devicesHomeUnreachableWay`() -> String { PhoneWords.format("devicesHomeUnreachableWay", []) }
     public static func `devicesHomeWaitsLogin`(`computer`: String) -> String { PhoneWords.format("devicesHomeWaitsLogin", [`computer`]) }
     public static func `devicesJoinAddressChip`() -> String { PhoneWords.format("devicesJoinAddressChip", []) }
-    public static func `devicesJoinAddressSub`(`computer`: String, `mustBeOn`: String) -> String { PhoneWords.format("devicesJoinAddressSub", [`computer`, `mustBeOn`]) }
+    public static func `devicesJoinAddressSub`(`mustBeOn`: String) -> String { PhoneWords.format("devicesJoinAddressSub", [`mustBeOn`]) }
     public static func `devicesJoinCancel`() -> String { PhoneWords.format("devicesJoinCancel", []) }
+    public static func `devicesJoinConfirmStays`(`address`: String) -> String { PhoneWords.format("devicesJoinConfirmStays", [`address`]) }
+    public static func `devicesJoinConfirmStaysPrivate`(`address`: String) -> String { PhoneWords.format("devicesJoinConfirmStaysPrivate", [`address`]) }
     public static func `devicesJoinContinue`() -> String { PhoneWords.format("devicesJoinContinue", []) }
     public static func `devicesJoinControl`() -> String { PhoneWords.format("devicesJoinControl", []) }
-    public static func `devicesJoinDidNotJoin`(`here`: String) -> String { PhoneWords.format("devicesJoinDidNotJoin", [`here`]) }
-    public static func `devicesJoinElsewhere`(`computer`: String) -> String { PhoneWords.format("devicesJoinElsewhere", [`computer`]) }
-    public static func `devicesJoinKeepHere`(`here`: String) -> String { PhoneWords.format("devicesJoinKeepHere", [`here`]) }
+    public static func `devicesJoinDidNotJoin`() -> String { PhoneWords.format("devicesJoinDidNotJoin", []) }
+    public static func `devicesJoinElsewhere`() -> String { PhoneWords.format("devicesJoinElsewhere", []) }
+    public static func `devicesJoinKeepHere`() -> String { PhoneWords.format("devicesJoinKeepHere", []) }
     public static func `devicesJoinKeepsOthers`() -> String { PhoneWords.format("devicesJoinKeepsOthers", []) }
-    public static func `devicesJoinKeyYes`(`computer`: String) -> String { PhoneWords.format("devicesJoinKeyYes", [`computer`]) }
-    public static func `devicesJoinLinkLabel`(`computer`: String) -> String { PhoneWords.format("devicesJoinLinkLabel", [`computer`]) }
+    public static func `devicesJoinKeyYes`() -> String { PhoneWords.format("devicesJoinKeyYes", []) }
+    public static func `devicesJoinLeftHere`(`name`: String) -> String { PhoneWords.format("devicesJoinLeftHere", [`name`]) }
+    public static func `devicesJoinLinkLabel`() -> String { PhoneWords.format("devicesJoinLinkLabel", []) }
     public static func `devicesJoinMoment`() -> String { PhoneWords.format("devicesJoinMoment", []) }
     public static func `devicesJoinNotJoined`() -> String { PhoneWords.format("devicesJoinNotJoined", []) }
     public static func `devicesJoinPasteAnother`() -> String { PhoneWords.format("devicesJoinPasteAnother", []) }
     public static func `devicesJoinPasteChip`() -> String { PhoneWords.format("devicesJoinPasteChip", []) }
-    public static func `devicesJoinPasteHead`(`computer`: String) -> String { PhoneWords.format("devicesJoinPasteHead", [`computer`]) }
+    public static func `devicesJoinPasteHead`() -> String { PhoneWords.format("devicesJoinPasteHead", []) }
     public static func `devicesJoinPasteSub`() -> String { PhoneWords.format("devicesJoinPasteSub", []) }
-    public static func `devicesJoinPickHint`(`computer`: String) -> String { PhoneWords.format("devicesJoinPickHint", [`computer`]) }
-    public static func `devicesJoinReaching`(`address`: String, `computer`: String) -> String { PhoneWords.format("devicesJoinReaching", [`address`, `computer`]) }
-    public static func `devicesJoinRefusedWorkOnly`(`here`: String) -> String { PhoneWords.format("devicesJoinRefusedWorkOnly", [`here`]) }
+    public static func `devicesJoinPickHint`() -> String { PhoneWords.format("devicesJoinPickHint", []) }
+    public static func `devicesJoinReaching`(`address`: String) -> String { PhoneWords.format("devicesJoinReaching", [`address`]) }
+    public static func `devicesJoinRefusedExpired`() -> String { PhoneWords.format("devicesJoinRefusedExpired", []) }
+    public static func `devicesJoinRefusedKind`() -> String { PhoneWords.format("devicesJoinRefusedKind", []) }
+    public static func `devicesJoinRefusedNotALink`() -> String { PhoneWords.format("devicesJoinRefusedNotALink", []) }
+    public static func `devicesJoinRefusedNotThatMac`(`address`: String) -> String { PhoneWords.format("devicesJoinRefusedNotThatMac", [`address`]) }
+    public static func `devicesJoinRefusedNotThatMacThere`() -> String { PhoneWords.format("devicesJoinRefusedNotThatMacThere", []) }
+    public static func `devicesJoinRefusedOther`() -> String { PhoneWords.format("devicesJoinRefusedOther", []) }
+    public static func `devicesJoinRefusedUnknown`() -> String { PhoneWords.format("devicesJoinRefusedUnknown", []) }
+    public static func `devicesJoinRefusedUnreachable`(`address`: String) -> String { PhoneWords.format("devicesJoinRefusedUnreachable", [`address`]) }
+    public static func `devicesJoinRefusedUnreachableThere`() -> String { PhoneWords.format("devicesJoinRefusedUnreachableThere", []) }
+    public static func `devicesJoinRefusedUsed`() -> String { PhoneWords.format("devicesJoinRefusedUsed", []) }
+    public static func `devicesJoinRefusedWorkOnly`() -> String { PhoneWords.format("devicesJoinRefusedWorkOnly", []) }
+    public static func `devicesJoinRemovedHere`(`name`: String) -> String { PhoneWords.format("devicesJoinRemovedHere", [`name`]) }
+    public static func `devicesJoinRunsWork`() -> String { PhoneWords.format("devicesJoinRunsWork", []) }
     public static func `devicesJoinSetUpChip`() -> String { PhoneWords.format("devicesJoinSetUpChip", []) }
     public static func `devicesJoinSetUpCompare`(`address`: String) -> String { PhoneWords.format("devicesJoinSetUpCompare", [`address`]) }
     public static func `devicesJoinSetUpCopy`() -> String { PhoneWords.format("devicesJoinSetUpCopy", []) }
@@ -2013,11 +2028,11 @@ public enum PhoneMessages {
     public static func `devicesJoinSetUpSub`() -> String { PhoneWords.format("devicesJoinSetUpSub", []) }
     public static func `devicesJoinSetUpUnread`() -> String { PhoneWords.format("devicesJoinSetUpUnread", []) }
     public static func `devicesJoinSetUpWaiting`() -> String { PhoneWords.format("devicesJoinSetUpWaiting", []) }
-    public static func `devicesJoinShows`(`computer`: String, `here`: String) -> String { PhoneWords.format("devicesJoinShows", [`computer`, `here`]) }
+    public static func `devicesJoinShows`() -> String { PhoneWords.format("devicesJoinShows", []) }
     public static func `devicesJoinStaysBeside`() -> String { PhoneWords.format("devicesJoinStaysBeside", []) }
     public static func `devicesJoinTakeWork`() -> String { PhoneWords.format("devicesJoinTakeWork", []) }
     public static func `devicesJoinTryAgain`() -> String { PhoneWords.format("devicesJoinTryAgain", []) }
-    public static func `devicesJoinWorkOnly`(`address`: String, `computer`: String, `here`: String) -> String { PhoneWords.format("devicesJoinWorkOnly", [`address`, `computer`, `here`]) }
+    public static func `devicesJoinWorkOnly`(`address`: String) -> String { PhoneWords.format("devicesJoinWorkOnly", [`address`]) }
     public static func `devicesJoinWorkOnlySay`() -> String { PhoneWords.format("devicesJoinWorkOnlySay", []) }
     public static func `devicesJoinYourAccount`() -> String { PhoneWords.format("devicesJoinYourAccount", []) }
     public static func `devicesKeepsOwnCopy`() -> String { PhoneWords.format("devicesKeepsOwnCopy", []) }
@@ -2348,9 +2363,37 @@ public enum PhoneMessages {
     public static func `feedComputerControlOff`(`name`: String, `where`: String) -> String { PhoneWords.format("feedComputerControlOff", [`name`, `where`]) }
     public static func `feedComputerControlOn`(`name`: String, `where`: String) -> String { PhoneWords.format("feedComputerControlOn", [`name`, `where`]) }
     public static func `feedComputerCopiesKept`(`count`: Int, `name`: String, `titles`: String) -> String { PhoneWords.format("feedComputerCopiesKept", [`count`, `name`, `titles`]) }
+    public static func `feedComputerFoundAgain`(`computer`: String, `device`: String) -> String { PhoneWords.format("feedComputerFoundAgain", [`computer`, `device`]) }
+    public static func `feedComputerFoundAgainLocal`(`computer`: String, `device`: String) -> String { PhoneWords.format("feedComputerFoundAgainLocal", [`computer`, `device`]) }
+    public static func `feedComputerFoundAgainPrivate`(`computer`: String, `device`: String) -> String { PhoneWords.format("feedComputerFoundAgainPrivate", [`computer`, `device`]) }
+    public static func `feedComputerFoundAgainView`(`computer`: String, `device`: String) -> String { PhoneWords.format("feedComputerFoundAgainView", [`computer`, `device`]) }
+    public static func `feedComputerFoundAgainViewLocal`(`computer`: String, `device`: String) -> String { PhoneWords.format("feedComputerFoundAgainViewLocal", [`computer`, `device`]) }
+    public static func `feedComputerFoundAgainViewPrivate`(`computer`: String, `device`: String) -> String { PhoneWords.format("feedComputerFoundAgainViewPrivate", [`computer`, `device`]) }
     public static func `feedComputerJoinedControlOnly`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedControlOnly", [`computer`, `name`]) }
     public static func `feedComputerJoinedControlOnlyLocal`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedControlOnlyLocal", [`computer`, `name`]) }
     public static func `feedComputerJoinedControlOnlyPrivate`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedControlOnlyPrivate", [`computer`, `name`]) }
+    public static func `feedComputerJoinedDevices`(`name`: String) -> String { PhoneWords.format("feedComputerJoinedDevices", [`name`]) }
+    public static func `feedComputerJoinedDevicesLocal`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedDevicesLocal", [`computer`, `name`]) }
+    public static func `feedComputerJoinedDevicesPrivate`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedDevicesPrivate", [`computer`, `name`]) }
+    public static func `feedComputerJoinedHasClaude`(`name`: String) -> String { PhoneWords.format("feedComputerJoinedHasClaude", [`name`]) }
+    public static func `feedComputerJoinedHasClaudeLocal`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedHasClaudeLocal", [`computer`, `name`]) }
+    public static func `feedComputerJoinedHasClaudePrivate`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedHasClaudePrivate", [`computer`, `name`]) }
+    public static func `feedComputerJoinedHasGit`(`name`: String) -> String { PhoneWords.format("feedComputerJoinedHasGit", [`name`]) }
+    public static func `feedComputerJoinedHasGitClaude`(`name`: String) -> String { PhoneWords.format("feedComputerJoinedHasGitClaude", [`name`]) }
+    public static func `feedComputerJoinedHasGitClaudeLocal`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedHasGitClaudeLocal", [`computer`, `name`]) }
+    public static func `feedComputerJoinedHasGitClaudePrivate`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedHasGitClaudePrivate", [`computer`, `name`]) }
+    public static func `feedComputerJoinedHasGitLocal`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedHasGitLocal", [`computer`, `name`]) }
+    public static func `feedComputerJoinedHasGitPrivate`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedHasGitPrivate", [`computer`, `name`]) }
+    public static func `feedComputerJoinedHasNothing`(`name`: String) -> String { PhoneWords.format("feedComputerJoinedHasNothing", [`name`]) }
+    public static func `feedComputerJoinedHasNothingLocal`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedHasNothingLocal", [`computer`, `name`]) }
+    public static func `feedComputerJoinedHasNothingPrivate`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedHasNothingPrivate", [`computer`, `name`]) }
+    public static func `feedComputerJoinedMac`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedMac", [`computer`, `name`]) }
+    public static func `feedComputerJoinedMacLocal`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedMacLocal", [`computer`, `name`]) }
+    public static func `feedComputerJoinedMacPrivate`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedMacPrivate", [`computer`, `name`]) }
+    public static func `feedComputerJoinedRunningAs`(`user`: String) -> String { PhoneWords.format("feedComputerJoinedRunningAs", [`user`]) }
+    public static func `feedComputerJoinedView`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedView", [`computer`, `name`]) }
+    public static func `feedComputerJoinedViewLocal`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedViewLocal", [`computer`, `name`]) }
+    public static func `feedComputerJoinedViewPrivate`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedViewPrivate", [`computer`, `name`]) }
     public static func `feedComputerJoinedWorkOnly`(`name`: String) -> String { PhoneWords.format("feedComputerJoinedWorkOnly", [`name`]) }
     public static func `feedComputerJoinedWorkOnlyLocal`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedWorkOnlyLocal", [`computer`, `name`]) }
     public static func `feedComputerJoinedWorkOnlyPrivate`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedWorkOnlyPrivate", [`computer`, `name`]) }
@@ -5573,6 +5616,147 @@ public enum PhoneMessages {
     public static func `refuseThisCardTakesNoReply`() -> String { PhoneWords.format("refuseThisCardTakesNoReply", []) }
     public static func `refuseThisCardWasNeverShared`() -> String { PhoneWords.format("refuseThisCardWasNeverShared", []) }
     public static func `refuseThisIsTheOnlyCard`() -> String { PhoneWords.format("refuseThisIsTheOnlyCard", []) }
+    public static func `remoteLoginAfterLogout`(`device`: String, `user`: String) -> String { PhoneWords.format("remoteLoginAfterLogout", [`device`, `user`]) }
+    public static func `remoteLoginAgentDeclined`(`address`: String) -> String { PhoneWords.format("remoteLoginAgentDeclined", [`address`]) }
+    public static func `remoteLoginAgentDeclinedNext`() -> String { PhoneWords.format("remoteLoginAgentDeclinedNext", []) }
+    public static func `remoteLoginAgentNotRunning`(`address`: String) -> String { PhoneWords.format("remoteLoginAgentNotRunning", [`address`]) }
+    public static func `remoteLoginAgentNotRunningNext`() -> String { PhoneWords.format("remoteLoginAgentNotRunningNext", []) }
+    public static func `remoteLoginAlreadyJoined`(`address`: String) -> String { PhoneWords.format("remoteLoginAlreadyJoined", [`address`]) }
+    public static func `remoteLoginAnotherComputer`(`address`: String, `name`: String) -> String { PhoneWords.format("remoteLoginAnotherComputer", [`address`, `name`]) }
+    public static func `remoteLoginAskAgainAdd`() -> String { PhoneWords.format("remoteLoginAskAgainAdd", []) }
+    public static func `remoteLoginAskAgainUpdate`() -> String { PhoneWords.format("remoteLoginAskAgainUpdate", []) }
+    public static func `remoteLoginAtLogin`(`device`: String, `when`: String) -> String { PhoneWords.format("remoteLoginAtLogin", [`device`, `when`]) }
+    public static func `remoteLoginBackOnOtherVersion`(`computer`: String, `device`: String) -> String { PhoneWords.format("remoteLoginBackOnOtherVersion", [`computer`, `device`]) }
+    public static func `remoteLoginBuildUnverified`(`name`: String) -> String { PhoneWords.format("remoteLoginBuildUnverified", [`name`]) }
+    public static func `remoteLoginBuildUnverifiedNext`() -> String { PhoneWords.format("remoteLoginBuildUnverifiedNext", []) }
+    public static func `remoteLoginBusy`(`name`: String) -> String { PhoneWords.format("remoteLoginBusy", [`name`]) }
+    public static func `remoteLoginBusyNext`() -> String { PhoneWords.format("remoteLoginBusyNext", []) }
+    public static func `remoteLoginCannotInstall`(`name`: String) -> String { PhoneWords.format("remoteLoginCannotInstall", [`name`]) }
+    public static func `remoteLoginCannotInstallNext`() -> String { PhoneWords.format("remoteLoginCannotInstallNext", []) }
+    public static func `remoteLoginCannotSend`() -> String { PhoneWords.format("remoteLoginCannotSend", []) }
+    public static func `remoteLoginCannotSendAdd`() -> String { PhoneWords.format("remoteLoginCannotSendAdd", []) }
+    public static func `remoteLoginCannotSendUpdate`() -> String { PhoneWords.format("remoteLoginCannotSendUpdate", []) }
+    public static func `remoteLoginConfirm`(`address`: String) -> String { PhoneWords.format("remoteLoginConfirm", [`address`]) }
+    public static func `remoteLoginConfirmCompare`() -> String { PhoneWords.format("remoteLoginConfirmCompare", []) }
+    public static func `remoteLoginCurrent`(`computer`: String, `name`: String) -> String { PhoneWords.format("remoteLoginCurrent", [`computer`, `name`]) }
+    public static func `remoteLoginDownloadFailed`(`computer`: String, `name`: String) -> String { PhoneWords.format("remoteLoginDownloadFailed", [`computer`, `name`]) }
+    public static func `remoteLoginDownloadMismatch`(`computer`: String, `name`: String) -> String { PhoneWords.format("remoteLoginDownloadMismatch", [`computer`, `name`]) }
+    public static func `remoteLoginDownloading`(`name`: String, `received`: String) -> String { PhoneWords.format("remoteLoginDownloading", [`name`, `received`]) }
+    public static func `remoteLoginDownloadingOf`(`name`: String, `received`: String, `total`: String) -> String { PhoneWords.format("remoteLoginDownloadingOf", [`name`, `received`, `total`]) }
+    public static func `remoteLoginFailedAddress`(`address`: String, `name`: String) -> String { PhoneWords.format("remoteLoginFailedAddress", [`address`, `name`]) }
+    public static func `remoteLoginFailedBefore`(`computer`: String, `device`: String, `version`: String) -> String { PhoneWords.format("remoteLoginFailedBefore", [`computer`, `device`, `version`]) }
+    public static func `remoteLoginFailedBeforeNext`() -> String { PhoneWords.format("remoteLoginFailedBeforeNext", []) }
+    public static func `remoteLoginFailedRemove`(`name`: String) -> String { PhoneWords.format("remoteLoginFailedRemove", [`name`]) }
+    public static func `remoteLoginFailedRemoveNext`() -> String { PhoneWords.format("remoteLoginFailedRemoveNext", []) }
+    public static func `remoteLoginFailedSetUp`(`name`: String) -> String { PhoneWords.format("remoteLoginFailedSetUp", [`name`]) }
+    public static func `remoteLoginFailedUpdate`(`name`: String) -> String { PhoneWords.format("remoteLoginFailedUpdate", [`name`]) }
+    public static func `remoteLoginFinding`(`computer`: String, `device`: String) -> String { PhoneWords.format("remoteLoginFinding", [`computer`, `device`]) }
+    public static func `remoteLoginFindingRow`(`computer`: String, `device`: String) -> String { PhoneWords.format("remoteLoginFindingRow", [`computer`, `device`]) }
+    public static func `remoteLoginForwardingRefused`(`address`: String) -> String { PhoneWords.format("remoteLoginForwardingRefused", [`address`]) }
+    public static func `remoteLoginForwardingRefusedNext`() -> String { PhoneWords.format("remoteLoginForwardingRefusedNext", []) }
+    public static func `remoteLoginGettingBuild`(`name`: String) -> String { PhoneWords.format("remoteLoginGettingBuild", [`name`]) }
+    public static func `remoteLoginHostChanged`(`address`: String, `computer`: String) -> String { PhoneWords.format("remoteLoginHostChanged", [`address`, `computer`]) }
+    public static func `remoteLoginHostChangedNext`() -> String { PhoneWords.format("remoteLoginHostChangedNext", []) }
+    public static func `remoteLoginHostUnknown`(`address`: String) -> String { PhoneWords.format("remoteLoginHostUnknown", [`address`]) }
+    public static func `remoteLoginHostUnknownNext`() -> String { PhoneWords.format("remoteLoginHostUnknownNext", []) }
+    public static func `remoteLoginInReach`(`name`: String) -> String { PhoneWords.format("remoteLoginInReach", [`name`]) }
+    public static func `remoteLoginInstalling`(`name`: String) -> String { PhoneWords.format("remoteLoginInstalling", [`name`]) }
+    public static func `remoteLoginKeyLocked`(`address`: String) -> String { PhoneWords.format("remoteLoginKeyLocked", [`address`]) }
+    public static func `remoteLoginKeyLockedNext`() -> String { PhoneWords.format("remoteLoginKeyLockedNext", []) }
+    public static func `remoteLoginKeyNotTaken`(`address`: String) -> String { PhoneWords.format("remoteLoginKeyNotTaken", [`address`]) }
+    public static func `remoteLoginKeyNotTakenNext`() -> String { PhoneWords.format("remoteLoginKeyNotTakenNext", []) }
+    public static func `remoteLoginKeyRefused`(`address`: String) -> String { PhoneWords.format("remoteLoginKeyRefused", [`address`]) }
+    public static func `remoteLoginKeyRefusedNext`() -> String { PhoneWords.format("remoteLoginKeyRefusedNext", []) }
+    public static func `remoteLoginLeaveFound`(`address`: String) -> String { PhoneWords.format("remoteLoginLeaveFound", [`address`]) }
+    public static func `remoteLoginLeaveIt`() -> String { PhoneWords.format("remoteLoginLeaveIt", []) }
+    public static func `remoteLoginLeaveNamed`(`name`: String) -> String { PhoneWords.format("remoteLoginLeaveNamed", [`name`]) }
+    public static func `remoteLoginLeaveStays`() -> String { PhoneWords.format("remoteLoginLeaveStays", []) }
+    public static func `remoteLoginLeftOther`(`device`: String) -> String { PhoneWords.format("remoteLoginLeftOther", [`device`]) }
+    public static func `remoteLoginLeftOtherKept`(`device`: String) -> String { PhoneWords.format("remoteLoginLeftOtherKept", [`device`]) }
+    public static func `remoteLoginLeftOtherUnremoved`(`device`: String) -> String { PhoneWords.format("remoteLoginLeftOtherUnremoved", [`device`]) }
+    public static func `remoteLoginLettingIn`(`address`: String) -> String { PhoneWords.format("remoteLoginLettingIn", [`address`]) }
+    public static func `remoteLoginLettingInRow`(`address`: String) -> String { PhoneWords.format("remoteLoginLettingInRow", [`address`]) }
+    public static func `remoteLoginNeedsTools`(`name`: String, `names`: String) -> String { PhoneWords.format("remoteLoginNeedsTools", [`name`, `names`]) }
+    public static func `remoteLoginNeedsToolsNext`(`count`: Int) -> String { PhoneWords.format("remoteLoginNeedsToolsNext", [`count`]) }
+    public static func `remoteLoginNextLogin`() -> String { PhoneWords.format("remoteLoginNextLogin", []) }
+    public static func `remoteLoginNextLoginHere`(`user`: String) -> String { PhoneWords.format("remoteLoginNextLoginHere", [`user`]) }
+    public static func `remoteLoginNextLoginThere`(`user`: String) -> String { PhoneWords.format("remoteLoginNextLoginThere", [`user`]) }
+    public static func `remoteLoginNoBuild`(`name`: String) -> String { PhoneWords.format("remoteLoginNoBuild", [`name`]) }
+    public static func `remoteLoginNoBuildNext`(`computer`: String) -> String { PhoneWords.format("remoteLoginNoBuildNext", [`computer`]) }
+    public static func `remoteLoginNotAllRemoved`(`device`: String) -> String { PhoneWords.format("remoteLoginNotAllRemoved", [`device`]) }
+    public static func `remoteLoginNotAllRemovedKept`(`device`: String) -> String { PhoneWords.format("remoteLoginNotAllRemovedKept", [`device`]) }
+    public static func `remoteLoginNotBack`(`device`: String) -> String { PhoneWords.format("remoteLoginNotBack", [`device`]) }
+    public static func `remoteLoginNotBackNext`() -> String { PhoneWords.format("remoteLoginNotBackNext", []) }
+    public static func `remoteLoginNotInBackground`(`device`: String) -> String { PhoneWords.format("remoteLoginNotInBackground", [`device`]) }
+    public static func `remoteLoginNotSetUp`(`name`: String) -> String { PhoneWords.format("remoteLoginNotSetUp", [`name`]) }
+    public static func `remoteLoginNotUpdatable`(`name`: String) -> String { PhoneWords.format("remoteLoginNotUpdatable", [`name`]) }
+    public static func `remoteLoginNotUpdatableNext`() -> String { PhoneWords.format("remoteLoginNotUpdatableNext", []) }
+    public static func `remoteLoginNothingChanged`() -> String { PhoneWords.format("remoteLoginNothingChanged", []) }
+    public static func `remoteLoginNothingChangedAskAgain`() -> String { PhoneWords.format("remoteLoginNothingChangedAskAgain", []) }
+    public static func `remoteLoginNothingChangedThere`() -> String { PhoneWords.format("remoteLoginNothingChangedThere", []) }
+    public static func `remoteLoginNothingChangedThereAskAgain`() -> String { PhoneWords.format("remoteLoginNothingChangedThereAskAgain", []) }
+    public static func `remoteLoginNothingThere`(`device`: String) -> String { PhoneWords.format("remoteLoginNothingThere", [`device`]) }
+    public static func `remoteLoginOtherFirstMateNext`() -> String { PhoneWords.format("remoteLoginOtherFirstMateNext", []) }
+    public static func `remoteLoginOtherSystem`(`address`: String) -> String { PhoneWords.format("remoteLoginOtherSystem", [`address`]) }
+    public static func `remoteLoginOtherSystemNext`() -> String { PhoneWords.format("remoteLoginOtherSystemNext", []) }
+    public static func `remoteLoginOutOfReach`(`computer`: String, `name`: String) -> String { PhoneWords.format("remoteLoginOutOfReach", [`computer`, `name`]) }
+    public static func `remoteLoginOutOfReachNext`() -> String { PhoneWords.format("remoteLoginOutOfReachNext", []) }
+    public static func `remoteLoginPackageAddressRefused`(`name`: String) -> String { PhoneWords.format("remoteLoginPackageAddressRefused", [`name`]) }
+    public static func `remoteLoginPackageAddressRefusedNext`() -> String { PhoneWords.format("remoteLoginPackageAddressRefusedNext", []) }
+    public static func `remoteLoginPackageUpdateAddress`(`device`: String) -> String { PhoneWords.format("remoteLoginPackageUpdateAddress", [`device`]) }
+    public static func `remoteLoginPackageUpdateThere`(`device`: String) -> String { PhoneWords.format("remoteLoginPackageUpdateThere", [`device`]) }
+    public static func `remoteLoginPasswordField`() -> String { PhoneWords.format("remoteLoginPasswordField", []) }
+    public static func `remoteLoginPasswordFieldUser`(`user`: String) -> String { PhoneWords.format("remoteLoginPasswordFieldUser", [`user`]) }
+    public static func `remoteLoginPasswordInstall`(`address`: String) -> String { PhoneWords.format("remoteLoginPasswordInstall", [`address`]) }
+    public static func `remoteLoginPasswordKeyRefused`(`address`: String) -> String { PhoneWords.format("remoteLoginPasswordKeyRefused", [`address`]) }
+    public static func `remoteLoginPasswordOff`(`address`: String) -> String { PhoneWords.format("remoteLoginPasswordOff", [`address`]) }
+    public static func `remoteLoginPasswordOffNext`() -> String { PhoneWords.format("remoteLoginPasswordOffNext", []) }
+    public static func `remoteLoginPasswordOnce`() -> String { PhoneWords.format("remoteLoginPasswordOnce", []) }
+    public static func `remoteLoginPasswordOwnKey`() -> String { PhoneWords.format("remoteLoginPasswordOwnKey", []) }
+    public static func `remoteLoginPasswordUpdate`(`address`: String) -> String { PhoneWords.format("remoteLoginPasswordUpdate", [`address`]) }
+    public static func `remoteLoginPasswordWrong`(`address`: String) -> String { PhoneWords.format("remoteLoginPasswordWrong", [`address`]) }
+    public static func `remoteLoginPasswordWrongNext`() -> String { PhoneWords.format("remoteLoginPasswordWrongNext", []) }
+    public static func `remoteLoginReaching`(`address`: String) -> String { PhoneWords.format("remoteLoginReaching", [`address`]) }
+    public static func `remoteLoginReachingRow`(`address`: String) -> String { PhoneWords.format("remoteLoginReachingRow", [`address`]) }
+    public static func `remoteLoginRemoteLoginOff`(`address`: String) -> String { PhoneWords.format("remoteLoginRemoteLoginOff", [`address`]) }
+    public static func `remoteLoginRemoteLoginOffNext`() -> String { PhoneWords.format("remoteLoginRemoteLoginOffNext", []) }
+    public static func `remoteLoginRemovedThere`(`device`: String) -> String { PhoneWords.format("remoteLoginRemovedThere", [`device`]) }
+    public static func `remoteLoginRemovedThereKept`(`device`: String) -> String { PhoneWords.format("remoteLoginRemovedThereKept", [`device`]) }
+    public static func `remoteLoginRemoving`(`device`: String) -> String { PhoneWords.format("remoteLoginRemoving", [`device`]) }
+    public static func `remoteLoginRemovingSsh`(`device`: String) -> String { PhoneWords.format("remoteLoginRemovingSsh", [`device`]) }
+    public static func `remoteLoginSameUser`(`address`: String, `computer`: String) -> String { PhoneWords.format("remoteLoginSameUser", [`address`, `computer`]) }
+    public static func `remoteLoginSameUserNext`(`computer`: String) -> String { PhoneWords.format("remoteLoginSameUserNext", [`computer`]) }
+    public static func `remoteLoginSandboxOff`(`name`: String) -> String { PhoneWords.format("remoteLoginSandboxOff", [`name`]) }
+    public static func `remoteLoginSandboxOffNext`() -> String { PhoneWords.format("remoteLoginSandboxOffNext", []) }
+    public static func `remoteLoginSending`(`name`: String, `sent`: String) -> String { PhoneWords.format("remoteLoginSending", [`name`, `sent`]) }
+    public static func `remoteLoginSendingRow`(`name`: String, `sent`: String) -> String { PhoneWords.format("remoteLoginSendingRow", [`name`, `sent`]) }
+    public static func `remoteLoginSettingUp`(`name`: String) -> String { PhoneWords.format("remoteLoginSettingUp", [`name`]) }
+    public static func `remoteLoginSettingUpRow`(`name`: String) -> String { PhoneWords.format("remoteLoginSettingUpRow", [`name`]) }
+    public static func `remoteLoginStarting`(`name`: String) -> String { PhoneWords.format("remoteLoginStarting", [`name`]) }
+    public static func `remoteLoginStartingRow`(`name`: String) -> String { PhoneWords.format("remoteLoginStartingRow", [`name`]) }
+    public static func `remoteLoginStartupUnavailable`(`device`: String) -> String { PhoneWords.format("remoteLoginStartupUnavailable", [`device`]) }
+    public static func `remoteLoginStartupUnknown`(`device`: String) -> String { PhoneWords.format("remoteLoginStartupUnknown", [`device`]) }
+    public static func `remoteLoginStillAnswers`(`address`: String) -> String { PhoneWords.format("remoteLoginStillAnswers", [`address`]) }
+    public static func `remoteLoginStillOnVersion`(`device`: String, `version`: String) -> String { PhoneWords.format("remoteLoginStillOnVersion", [`device`, `version`]) }
+    public static func `remoteLoginStoppedAddIdle`(`name`: String) -> String { PhoneWords.format("remoteLoginStoppedAddIdle", [`name`]) }
+    public static func `remoteLoginStoppedAddLimit`(`count`: Int, `name`: String) -> String { PhoneWords.format("remoteLoginStoppedAddLimit", [`count`, `name`]) }
+    public static func `remoteLoginStoppedUpdateIdle`(`name`: String) -> String { PhoneWords.format("remoteLoginStoppedUpdateIdle", [`name`]) }
+    public static func `remoteLoginStoppedUpdateLimit`(`count`: Int, `name`: String) -> String { PhoneWords.format("remoteLoginStoppedUpdateLimit", [`count`, `name`]) }
+    public static func `remoteLoginTriesAgain`(`device`: String, `when`: String) -> String { PhoneWords.format("remoteLoginTriesAgain", [`device`, `when`]) }
+    public static func `remoteLoginTwoSentences`(`first`: String, `next`: String) -> String { PhoneWords.format("remoteLoginTwoSentences", [`first`, `next`]) }
+    public static func `remoteLoginUncertain`(`name`: String) -> String { PhoneWords.format("remoteLoginUncertain", [`name`]) }
+    public static func `remoteLoginUncertainNext`() -> String { PhoneWords.format("remoteLoginUncertainNext", []) }
+    public static func `remoteLoginUpdateConnectionOffer`() -> String { PhoneWords.format("remoteLoginUpdateConnectionOffer", []) }
+    public static func `remoteLoginUpdateCopyOffer`() -> String { PhoneWords.format("remoteLoginUpdateCopyOffer", []) }
+    public static func `remoteLoginUpdateDownloadOffer`() -> String { PhoneWords.format("remoteLoginUpdateDownloadOffer", []) }
+    public static func `remoteLoginUpdatedAtLogin`(`computer`: String, `device`: String, `when`: String) -> String { PhoneWords.format("remoteLoginUpdatedAtLogin", [`computer`, `device`, `when`]) }
+    public static func `remoteLoginUpdatedByHand`(`computer`: String, `device`: String) -> String { PhoneWords.format("remoteLoginUpdatedByHand", [`computer`, `device`]) }
+    public static func `remoteLoginUpdatedHas`(`computer`: String, `device`: String) -> String { PhoneWords.format("remoteLoginUpdatedHas", [`computer`, `device`]) }
+    public static func `remoteLoginUpdatedRuns`(`computer`: String, `device`: String) -> String { PhoneWords.format("remoteLoginUpdatedRuns", [`computer`, `device`]) }
+    public static func `remoteLoginUpdating`(`device`: String) -> String { PhoneWords.format("remoteLoginUpdating", [`device`]) }
+    public static func `remoteLoginUpdatingRow`(`device`: String) -> String { PhoneWords.format("remoteLoginUpdatingRow", [`device`]) }
+    public static func `remoteLoginWentBack`(`device`: String, `version`: String) -> String { PhoneWords.format("remoteLoginWentBack", [`device`, `version`]) }
+    public static func `remoteLoginWentBackNext`(`version`: String) -> String { PhoneWords.format("remoteLoginWentBackNext", [`version`]) }
     public static func `resetCommandDone`() -> String { PhoneWords.format("resetCommandDone", []) }
     public static func `resetCommandHelp`() -> String { PhoneWords.format("resetCommandHelp", []) }
     public static func `resetCommandKept`() -> String { PhoneWords.format("resetCommandKept", []) }
@@ -11740,25 +11924,40 @@ extension PhoneWords {
         "devicesHomeUnreachableWay": [],
         "devicesHomeWaitsLogin": ["computer"],
         "devicesJoinAddressChip": [],
-        "devicesJoinAddressSub": ["computer", "mustBeOn"],
+        "devicesJoinAddressSub": ["mustBeOn"],
         "devicesJoinCancel": [],
+        "devicesJoinConfirmStays": ["address"],
+        "devicesJoinConfirmStaysPrivate": ["address"],
         "devicesJoinContinue": [],
         "devicesJoinControl": [],
-        "devicesJoinDidNotJoin": ["here"],
-        "devicesJoinElsewhere": ["computer"],
-        "devicesJoinKeepHere": ["here"],
+        "devicesJoinDidNotJoin": [],
+        "devicesJoinElsewhere": [],
+        "devicesJoinKeepHere": [],
         "devicesJoinKeepsOthers": [],
-        "devicesJoinKeyYes": ["computer"],
-        "devicesJoinLinkLabel": ["computer"],
+        "devicesJoinKeyYes": [],
+        "devicesJoinLeftHere": ["name"],
+        "devicesJoinLinkLabel": [],
         "devicesJoinMoment": [],
         "devicesJoinNotJoined": [],
         "devicesJoinPasteAnother": [],
         "devicesJoinPasteChip": [],
-        "devicesJoinPasteHead": ["computer"],
+        "devicesJoinPasteHead": [],
         "devicesJoinPasteSub": [],
-        "devicesJoinPickHint": ["computer"],
-        "devicesJoinReaching": ["address", "computer"],
-        "devicesJoinRefusedWorkOnly": ["here"],
+        "devicesJoinPickHint": [],
+        "devicesJoinReaching": ["address"],
+        "devicesJoinRefusedExpired": [],
+        "devicesJoinRefusedKind": [],
+        "devicesJoinRefusedNotALink": [],
+        "devicesJoinRefusedNotThatMac": ["address"],
+        "devicesJoinRefusedNotThatMacThere": [],
+        "devicesJoinRefusedOther": [],
+        "devicesJoinRefusedUnknown": [],
+        "devicesJoinRefusedUnreachable": ["address"],
+        "devicesJoinRefusedUnreachableThere": [],
+        "devicesJoinRefusedUsed": [],
+        "devicesJoinRefusedWorkOnly": [],
+        "devicesJoinRemovedHere": ["name"],
+        "devicesJoinRunsWork": [],
         "devicesJoinSetUpChip": [],
         "devicesJoinSetUpCompare": ["address"],
         "devicesJoinSetUpCopy": [],
@@ -11776,11 +11975,11 @@ extension PhoneWords {
         "devicesJoinSetUpSub": [],
         "devicesJoinSetUpUnread": [],
         "devicesJoinSetUpWaiting": [],
-        "devicesJoinShows": ["computer", "here"],
+        "devicesJoinShows": [],
         "devicesJoinStaysBeside": [],
         "devicesJoinTakeWork": [],
         "devicesJoinTryAgain": [],
-        "devicesJoinWorkOnly": ["address", "computer", "here"],
+        "devicesJoinWorkOnly": ["address"],
         "devicesJoinWorkOnlySay": [],
         "devicesJoinYourAccount": [],
         "devicesKeepsOwnCopy": [],
@@ -12111,9 +12310,37 @@ extension PhoneWords {
         "feedComputerControlOff": ["name", "where"],
         "feedComputerControlOn": ["name", "where"],
         "feedComputerCopiesKept": ["count", "name", "titles"],
+        "feedComputerFoundAgain": ["computer", "device"],
+        "feedComputerFoundAgainLocal": ["computer", "device"],
+        "feedComputerFoundAgainPrivate": ["computer", "device"],
+        "feedComputerFoundAgainView": ["computer", "device"],
+        "feedComputerFoundAgainViewLocal": ["computer", "device"],
+        "feedComputerFoundAgainViewPrivate": ["computer", "device"],
         "feedComputerJoinedControlOnly": ["computer", "name"],
         "feedComputerJoinedControlOnlyLocal": ["computer", "name"],
         "feedComputerJoinedControlOnlyPrivate": ["computer", "name"],
+        "feedComputerJoinedDevices": ["name"],
+        "feedComputerJoinedDevicesLocal": ["computer", "name"],
+        "feedComputerJoinedDevicesPrivate": ["computer", "name"],
+        "feedComputerJoinedHasClaude": ["name"],
+        "feedComputerJoinedHasClaudeLocal": ["computer", "name"],
+        "feedComputerJoinedHasClaudePrivate": ["computer", "name"],
+        "feedComputerJoinedHasGit": ["name"],
+        "feedComputerJoinedHasGitClaude": ["name"],
+        "feedComputerJoinedHasGitClaudeLocal": ["computer", "name"],
+        "feedComputerJoinedHasGitClaudePrivate": ["computer", "name"],
+        "feedComputerJoinedHasGitLocal": ["computer", "name"],
+        "feedComputerJoinedHasGitPrivate": ["computer", "name"],
+        "feedComputerJoinedHasNothing": ["name"],
+        "feedComputerJoinedHasNothingLocal": ["computer", "name"],
+        "feedComputerJoinedHasNothingPrivate": ["computer", "name"],
+        "feedComputerJoinedMac": ["computer", "name"],
+        "feedComputerJoinedMacLocal": ["computer", "name"],
+        "feedComputerJoinedMacPrivate": ["computer", "name"],
+        "feedComputerJoinedRunningAs": ["user"],
+        "feedComputerJoinedView": ["computer", "name"],
+        "feedComputerJoinedViewLocal": ["computer", "name"],
+        "feedComputerJoinedViewPrivate": ["computer", "name"],
         "feedComputerJoinedWorkOnly": ["name"],
         "feedComputerJoinedWorkOnlyLocal": ["computer", "name"],
         "feedComputerJoinedWorkOnlyPrivate": ["computer", "name"],
@@ -15336,6 +15563,147 @@ extension PhoneWords {
         "refuseThisCardTakesNoReply": [],
         "refuseThisCardWasNeverShared": [],
         "refuseThisIsTheOnlyCard": [],
+        "remoteLoginAfterLogout": ["device", "user"],
+        "remoteLoginAgentDeclined": ["address"],
+        "remoteLoginAgentDeclinedNext": [],
+        "remoteLoginAgentNotRunning": ["address"],
+        "remoteLoginAgentNotRunningNext": [],
+        "remoteLoginAlreadyJoined": ["address"],
+        "remoteLoginAnotherComputer": ["address", "name"],
+        "remoteLoginAskAgainAdd": [],
+        "remoteLoginAskAgainUpdate": [],
+        "remoteLoginAtLogin": ["device", "when"],
+        "remoteLoginBackOnOtherVersion": ["computer", "device"],
+        "remoteLoginBuildUnverified": ["name"],
+        "remoteLoginBuildUnverifiedNext": [],
+        "remoteLoginBusy": ["name"],
+        "remoteLoginBusyNext": [],
+        "remoteLoginCannotInstall": ["name"],
+        "remoteLoginCannotInstallNext": [],
+        "remoteLoginCannotSend": [],
+        "remoteLoginCannotSendAdd": [],
+        "remoteLoginCannotSendUpdate": [],
+        "remoteLoginConfirm": ["address"],
+        "remoteLoginConfirmCompare": [],
+        "remoteLoginCurrent": ["computer", "name"],
+        "remoteLoginDownloadFailed": ["computer", "name"],
+        "remoteLoginDownloadMismatch": ["computer", "name"],
+        "remoteLoginDownloading": ["name", "received"],
+        "remoteLoginDownloadingOf": ["name", "received", "total"],
+        "remoteLoginFailedAddress": ["address", "name"],
+        "remoteLoginFailedBefore": ["computer", "device", "version"],
+        "remoteLoginFailedBeforeNext": [],
+        "remoteLoginFailedRemove": ["name"],
+        "remoteLoginFailedRemoveNext": [],
+        "remoteLoginFailedSetUp": ["name"],
+        "remoteLoginFailedUpdate": ["name"],
+        "remoteLoginFinding": ["computer", "device"],
+        "remoteLoginFindingRow": ["computer", "device"],
+        "remoteLoginForwardingRefused": ["address"],
+        "remoteLoginForwardingRefusedNext": [],
+        "remoteLoginGettingBuild": ["name"],
+        "remoteLoginHostChanged": ["address", "computer"],
+        "remoteLoginHostChangedNext": [],
+        "remoteLoginHostUnknown": ["address"],
+        "remoteLoginHostUnknownNext": [],
+        "remoteLoginInReach": ["name"],
+        "remoteLoginInstalling": ["name"],
+        "remoteLoginKeyLocked": ["address"],
+        "remoteLoginKeyLockedNext": [],
+        "remoteLoginKeyNotTaken": ["address"],
+        "remoteLoginKeyNotTakenNext": [],
+        "remoteLoginKeyRefused": ["address"],
+        "remoteLoginKeyRefusedNext": [],
+        "remoteLoginLeaveFound": ["address"],
+        "remoteLoginLeaveIt": [],
+        "remoteLoginLeaveNamed": ["name"],
+        "remoteLoginLeaveStays": [],
+        "remoteLoginLeftOther": ["device"],
+        "remoteLoginLeftOtherKept": ["device"],
+        "remoteLoginLeftOtherUnremoved": ["device"],
+        "remoteLoginLettingIn": ["address"],
+        "remoteLoginLettingInRow": ["address"],
+        "remoteLoginNeedsTools": ["name", "names"],
+        "remoteLoginNeedsToolsNext": ["count"],
+        "remoteLoginNextLogin": [],
+        "remoteLoginNextLoginHere": ["user"],
+        "remoteLoginNextLoginThere": ["user"],
+        "remoteLoginNoBuild": ["name"],
+        "remoteLoginNoBuildNext": ["computer"],
+        "remoteLoginNotAllRemoved": ["device"],
+        "remoteLoginNotAllRemovedKept": ["device"],
+        "remoteLoginNotBack": ["device"],
+        "remoteLoginNotBackNext": [],
+        "remoteLoginNotInBackground": ["device"],
+        "remoteLoginNotSetUp": ["name"],
+        "remoteLoginNotUpdatable": ["name"],
+        "remoteLoginNotUpdatableNext": [],
+        "remoteLoginNothingChanged": [],
+        "remoteLoginNothingChangedAskAgain": [],
+        "remoteLoginNothingChangedThere": [],
+        "remoteLoginNothingChangedThereAskAgain": [],
+        "remoteLoginNothingThere": ["device"],
+        "remoteLoginOtherFirstMateNext": [],
+        "remoteLoginOtherSystem": ["address"],
+        "remoteLoginOtherSystemNext": [],
+        "remoteLoginOutOfReach": ["computer", "name"],
+        "remoteLoginOutOfReachNext": [],
+        "remoteLoginPackageAddressRefused": ["name"],
+        "remoteLoginPackageAddressRefusedNext": [],
+        "remoteLoginPackageUpdateAddress": ["device"],
+        "remoteLoginPackageUpdateThere": ["device"],
+        "remoteLoginPasswordField": [],
+        "remoteLoginPasswordFieldUser": ["user"],
+        "remoteLoginPasswordInstall": ["address"],
+        "remoteLoginPasswordKeyRefused": ["address"],
+        "remoteLoginPasswordOff": ["address"],
+        "remoteLoginPasswordOffNext": [],
+        "remoteLoginPasswordOnce": [],
+        "remoteLoginPasswordOwnKey": [],
+        "remoteLoginPasswordUpdate": ["address"],
+        "remoteLoginPasswordWrong": ["address"],
+        "remoteLoginPasswordWrongNext": [],
+        "remoteLoginReaching": ["address"],
+        "remoteLoginReachingRow": ["address"],
+        "remoteLoginRemoteLoginOff": ["address"],
+        "remoteLoginRemoteLoginOffNext": [],
+        "remoteLoginRemovedThere": ["device"],
+        "remoteLoginRemovedThereKept": ["device"],
+        "remoteLoginRemoving": ["device"],
+        "remoteLoginRemovingSsh": ["device"],
+        "remoteLoginSameUser": ["address", "computer"],
+        "remoteLoginSameUserNext": ["computer"],
+        "remoteLoginSandboxOff": ["name"],
+        "remoteLoginSandboxOffNext": [],
+        "remoteLoginSending": ["name", "sent"],
+        "remoteLoginSendingRow": ["name", "sent"],
+        "remoteLoginSettingUp": ["name"],
+        "remoteLoginSettingUpRow": ["name"],
+        "remoteLoginStarting": ["name"],
+        "remoteLoginStartingRow": ["name"],
+        "remoteLoginStartupUnavailable": ["device"],
+        "remoteLoginStartupUnknown": ["device"],
+        "remoteLoginStillAnswers": ["address"],
+        "remoteLoginStillOnVersion": ["device", "version"],
+        "remoteLoginStoppedAddIdle": ["name"],
+        "remoteLoginStoppedAddLimit": ["count", "name"],
+        "remoteLoginStoppedUpdateIdle": ["name"],
+        "remoteLoginStoppedUpdateLimit": ["count", "name"],
+        "remoteLoginTriesAgain": ["device", "when"],
+        "remoteLoginTwoSentences": ["first", "next"],
+        "remoteLoginUncertain": ["name"],
+        "remoteLoginUncertainNext": [],
+        "remoteLoginUpdateConnectionOffer": [],
+        "remoteLoginUpdateCopyOffer": [],
+        "remoteLoginUpdateDownloadOffer": [],
+        "remoteLoginUpdatedAtLogin": ["computer", "device", "when"],
+        "remoteLoginUpdatedByHand": ["computer", "device"],
+        "remoteLoginUpdatedHas": ["computer", "device"],
+        "remoteLoginUpdatedRuns": ["computer", "device"],
+        "remoteLoginUpdating": ["device"],
+        "remoteLoginUpdatingRow": ["device"],
+        "remoteLoginWentBack": ["device", "version"],
+        "remoteLoginWentBackNext": ["version"],
         "resetCommandDone": [],
         "resetCommandHelp": [],
         "resetCommandKept": [],
@@ -19751,6 +20119,9 @@ extension PhoneWords {
         "recordShowEarlier": "count",
         "recordUsesMore": "count",
         "refuseNoCardInThisProjectIsPutAside": "count",
+        "remoteLoginNeedsToolsNext": "count",
+        "remoteLoginStoppedAddLimit": "count",
+        "remoteLoginStoppedUpdateLimit": "count",
         "secretsAllowShort": "minutes",
         "secretsApprovalConfirmRead": "uses",
         "secretsApprovalNamedMany": "count",

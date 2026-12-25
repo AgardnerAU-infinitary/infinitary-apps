@@ -4443,6 +4443,66 @@
       <string>W tym projekcie żadna karta nie jest odłożona na bok; %1$ld karty jest odłożone na bok w innych projektach</string>
     </dict>
   </dict>
+  <key>remoteLoginNeedsToolsNext</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Zainstaluj to tam za pomocą jego aplikacji z oprogramowaniem lub menedżera pakietów, a potem poproś ponownie.</string>
+      <key>few</key>
+      <string>Zainstaluj je tam za pomocą jego aplikacji z oprogramowaniem lub menedżera pakietów, a potem poproś ponownie.</string>
+      <key>many</key>
+      <string>Zainstaluj je tam za pomocą jego aplikacji z oprogramowaniem lub menedżera pakietów, a potem poproś ponownie.</string>
+      <key>other</key>
+      <string>Zainstaluj je tam za pomocą jego aplikacji z oprogramowaniem lub menedżera pakietów, a potem poproś ponownie.</string>
+    </dict>
+  </dict>
+  <key>remoteLoginStoppedAddLimit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Przygotowywanie Infinitary dla komputera %2$@ zatrzymało się po osiągnięciu limitu czasu (%1$ld min).</string>
+      <key>few</key>
+      <string>Przygotowywanie Infinitary dla komputera %2$@ zatrzymało się po osiągnięciu limitu czasu (%1$ld min).</string>
+      <key>many</key>
+      <string>Przygotowywanie Infinitary dla komputera %2$@ zatrzymało się po osiągnięciu limitu czasu (%1$ld min).</string>
+      <key>other</key>
+      <string>Przygotowywanie Infinitary dla komputera %2$@ zatrzymało się po osiągnięciu limitu czasu (%1$ld min).</string>
+    </dict>
+  </dict>
+  <key>remoteLoginStoppedUpdateLimit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Aktualizacja Infinitary na komputerze %2$@ zatrzymała się po osiągnięciu limitu czasu (%1$ld min).</string>
+      <key>few</key>
+      <string>Aktualizacja Infinitary na komputerze %2$@ zatrzymała się po osiągnięciu limitu czasu (%1$ld min).</string>
+      <key>many</key>
+      <string>Aktualizacja Infinitary na komputerze %2$@ zatrzymała się po osiągnięciu limitu czasu (%1$ld min).</string>
+      <key>other</key>
+      <string>Aktualizacja Infinitary na komputerze %2$@ zatrzymała się po osiągnięciu limitu czasu (%1$ld min).</string>
+    </dict>
+  </dict>
   <key>secretsAllowShort</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
