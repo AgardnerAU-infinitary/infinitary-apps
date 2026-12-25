@@ -19,6 +19,7 @@ import { crewmateAnswerAsk } from "../src/core/orchestrator/answerDelivery";
 import { captainWordsCards } from "../src/core/orchestrator/captainOverrides";
 import { threadSteerPreamble } from "../src/core/orchestrator/captainWakes";
 import { standingWithoutWrite } from "../src/core/orchestrator/cardYeses";
+import { REBUILD_WORDS } from "../src/core/orchestrator/changeRebuild";
 import { foldRecoveryText } from "../src/core/orchestrator/crewFolds";
 import {
   notYourProgramRefusal,
@@ -583,6 +584,27 @@ async function collectCrewmateSurfaces(): Promise<Surface[]> {
   surfaces.push({ name: "unknownCloseCardRefusal (crewmate)", text: unknownCloseCardWords() });
   surfaces.push({ name: "BATCH_SENT_BACK_WORDS.reproof", text: BATCH_SENT_BACK_WORDS.reproof });
   surfaces.push({ name: "BATCH_SENT_BACK_WORDS.outside", text: BATCH_SENT_BACK_WORDS.outside });
+  const rebuildRefusals: Record<keyof typeof REBUILD_WORDS, string> = {
+    beside: REBUILD_WORDS.beside(["head"]),
+    same: REBUILD_WORDS.same("inf/fix-pin"),
+    notCheckedOut: REBUILD_WORDS.notCheckedOut("inf/fix-pin-2", "inf/fix-pin"),
+    workGoesInto: REBUILD_WORDS.workGoesInto("main"),
+    another: REBUILD_WORDS.another("inf/other-task"),
+    selected: REBUILD_WORDS.selected("inf/fix-pin"),
+    ownRequest: REBUILD_WORDS.ownRequest("PR #12", "inf/fix-pin"),
+    changed: REBUILD_WORDS.changed(),
+    bindings: REBUILD_WORDS.bindings("inf/fix-pin-2", "the folder is locked."),
+    notRestored: REBUILD_WORDS.notRestored("inf/fix-pin", "inf/fix-pin-2", "the folder is locked."),
+    approved: REBUILD_WORDS.approved("inf/fix-pin", undefined),
+    moved: REBUILD_WORDS.moved("inf/fix-pin", "a".repeat(40), "inf/fix-pin-2"),
+    movedLocal: REBUILD_WORDS.movedLocal("inf/fix-pin", "a".repeat(40), "inf/fix-pin-2"),
+    folderGone: REBUILD_WORDS.folderGone,
+    timeline: REBUILD_WORDS.timeline("inf/fix-pin", "a".repeat(40), "inf/fix-pin-2"),
+    elsewhere: REBUILD_WORDS.elsewhere("inf/fix-pin-2", "inf/fix-pin"),
+  };
+  for (const [name, text] of Object.entries(rebuildRefusals)) {
+    surfaces.push({ name: `REBUILD_WORDS.${name}`, text });
+  }
   surfaces.push({
     name: "renderResultShapeSection",
     text: renderResultShapeSection({ type: "object", properties: { ok: { type: "boolean" } } }),
