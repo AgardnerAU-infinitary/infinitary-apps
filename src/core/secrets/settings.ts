@@ -1013,7 +1013,7 @@ export class SecretsSettings {
         );
         break;
       case "always-on":
-        await this.alwaysOn(owner, action.ref);
+        await this.alwaysOn(owner, action.ref, true);
         break;
       case "always-off": {
         const entries = await owner.protected.metadata();
@@ -1066,9 +1066,11 @@ export class SecretsSettings {
    * Sets one of the captain's own secrets to Always allowed (docs/secrets.md,
    * "Always allowed"), via local confirmation or a signed offer: never while
    * the administrator's policy turns the setting off, and only for a secret
-   * the crew can use. The caller has checked the window.
+   * the crew can use. The caller has checked the window. `asksFirst` is a
+   * press on the secret's row, whose question states the risk before the
+   * system confirms; Add secret's form stated it when it was chosen there.
    */
-  private async alwaysOn(owner: Owner, ref: string): Promise<boolean> {
+  private async alwaysOn(owner: Owner, ref: string, asksFirst = false): Promise<boolean> {
     if (this.options.alwaysOff?.()) {
       this.message = m.settingsSecretsAlwaysPolicyOff();
       return false;
@@ -1079,6 +1081,13 @@ export class SecretsSettings {
     const remote = askingView();
     if (remote) {
       this.authorityChanges.offerAlwaysOn(owner, ref, name, remote, entries);
+      return false;
+    }
+    if (asksFirst) {
+      // The answer runs every check again: the policy or the secret may change while it waits.
+      this.authorityChanges.askAlwaysOn(ref, name, async () => {
+        await this.alwaysOn(owner, ref);
+      });
       return false;
     }
     const stored = await this.authorityChanges.alwaysOn(owner, ref, name, entries);

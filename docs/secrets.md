@@ -386,14 +386,18 @@ A paired window without that confirmation, enrollment or a home that supports si
 
 ### Asking in place
 
-Forget on a secret's row, Remove on a saved decision, Stop approvals on an approving device and Delete history ask on the row they are about, never on a card, so the window stays on Settings.
+Forget and either Crew use choice on a secret's row,
+Remove on a saved decision,
+Stop approvals on an approving device and Delete history ask on the row they are about,
+never on a card,
+so the window stays on Settings.
 The row's buttons turn into the question: its title, its sentences, Keep and the danger answer, as Remove project asks in Settings → Projects (`SecretQuestion.tsx`).
 Keep takes focus once the answers are ready, even if a change notification shows the question before the request finishes, so Enter never confirms by default.
 The controller still makes a one-time pass for each answer, as it does for a card, and carries the open question on the view (`question`, `secretQuestionSchema`): what it is about, its words and both passes.
 The page answers with the `answer` action on `inf:secrets:action`, naming the pass; the controller spends it once and runs that answer, checking the secret's exact version and revision, or the authority revision, as the card did.
 A pass the controller did not make, one already spent, one from before a restore, Start over or restart, and a card's offer sent as an answer do nothing; a question's pass sent as card chrome does nothing either.
 One question is open at a time in each window: starting another Secrets action there drops it and its passes, and so does closing its row or area or leaving Settings, which answers Keep.
-Remove and Stop approvals ask the system to confirm after the answer and save nothing when it is cancelled or fails; Forget and Delete history never ask it.
+Remove, Stop approvals and Crew use ask the system to confirm after the answer and save nothing when it is cancelled or fails; Forget and Delete history never ask it.
 When the first mate cannot confirm locally, its row starts a handoff to a reachable approving Mac that negotiated signed removals.
 That Mac shows the confirmation on its Secrets page, outside the originating row; if it already has a question, the handoff does not start and leaves that question intact.
 Keep returns focus to the button that asked; after Forget, focus moves to the next secret, or Add secret when none is left.
@@ -596,12 +600,28 @@ A saved decision is never widened: an earlier exact-run Allow keeps matching onl
 The home confirms locally in its own window; an enrolled Mac or Windows PC confirms in its own window and signs the change.
 Setting Always allowed drops Ask rules on those secrets, since the setting outranks them.
 The Secrets card's Always allow runs the use and sets every secret it names to Always allowed under the card's one confirmation ("Saved decisions"); on a card of several uses it sets every secret the ticked rows name ("Uses that wait together").
-In Settings → Secrets, a secret's opened row shows Crew use with an Asks you or Always allowed button (the integration rule button, `ActionRule`) and the warning line "Any program your crew runs can use this key, on any of your computers, with no card.
+In Settings → Secrets,
+a secret's opened row shows Crew use with Asks you and Always allowed side by side (`GroupedPills`),
+the chosen one lit;
+its quiet status reads "Always allowed · " before its usual status.
+The warning "Any program your crew runs can use this key, on any of your computers, with no card.
 What receives it can keep or send it.
-Choose this only for a key with a spending cap at its provider."; its quiet status reads "Always allowed · " before its usual status.
-Add secret offers the same choice, starting at Asks you; choosing Always allowed saves the secret first and then sets it under its own confirmation, and a confirmation refused or cancelled leaves it saved at Asks you, saying so (`settingsSecretsSavedStillAsks`).
+Choose this only for a key with a spending cap at its provider." shows under the choice only while Always allowed is chosen, since it describes nothing under Asks you.
+Pressing Always allowed on the row asks there first ("Asking in place"),
+with that warning,
+and saves nothing until the person chooses Always allow and the system confirms (`askAlwaysOn`):
+the system's own prompt cannot carry the warning,
+since Linux shows its installed policy's fixed words.
+The answer checks the policy and the secret again, as either may change while the question waits.
+Add secret offers the same choice,
+starting at Asks you,
+and shows the warning as soon as Always allowed is chosen,
+so saving asks no second question;
+choosing Always allowed saves the secret first and then sets it under its own confirmation,
+and a confirmation refused or cancelled leaves it saved at Asks you,
+saying so (`settingsSecretsSavedStillAsks`).
 Turning it off asks on the row first, then saves without the secret under fresh confirmation, as Remove does ("Asking in place").
-The switch stays off in a view that cannot sign or whose home lacks `signed-secret-settings`.
+In a view that cannot sign or whose home lacks `signed-secret-settings`, both choices stay in sight, dimmed, and say why; Tab still reaches the chosen one and the arrows the other.
 
 A run whose every secret is Always allowed starts where it is, as a task's allowance does (`prepareRecipient`'s `inPlace`), so a script finds the files beside it; its program, or a script's interpreter, is still bound and hashed again right before it starts ("The recipient").
 On a computer that runs work, the home's inject answer then carries `inPlace: true` and that computer binds the run again in place, as for an allowance ("On a computer that runs work").
@@ -610,7 +630,15 @@ The crew's served validation rule says the same (`RIGOR_SAFETY`, `src/core/promp
 On a computer that runs work, the home's check and inject answers carry the same `allowedBy: "setting"` to a computer whose build lists `secret-always-allowed`, which passes it to the crew's answer there; an older computer's strict schema never meets the field, so its crew hears a plain `allow` (`withoutAllowedBy`, `usesForComputer`).
 The journal's requested line for such a use carries `bySetting: true`, and Use history marks it "Allowed by your setting" in place of its approval words.
 
-The administrator's `disableSecretsWithoutAsking` policy (`docs/managed-policy.md`) turns the choice off in Settings, where the button says why and the policy's line names its sources, drops "Always allowed" from each row's status, takes Always allow off the Secrets card, and stops every saved Always allowed from applying (`ProtectedSecrets`' `standing`), so each such use asks; a run waiting to start that the setting allowed stops when the policy turns on, since the last authorization check evaluates again.
+The administrator's `disableSecretsWithoutAsking` policy (`docs/managed-policy.md`) turns the choice off in Settings,
+where both choices say why and the policy's line names its sources,
+drops "Always allowed" from each row's status,
+hides the warning while the saved choice stays lit,
+takes Always allow off the Secrets card,
+and stops every saved Always allowed from applying (`ProtectedSecrets`' `standing`),
+so each such use asks;
+a run waiting to start that the setting allowed stops when the policy turns on,
+since the last authorization check evaluates again.
 Turning the policy off again brings the saved list back as it was.
 Copy value still asks for confirmation on each press ("Copying a value").
 Replace keeps the setting; Forget drops it, and the forgotten secret's reference is never given to a new secret (`namedSecrets`), so a new secret never inherits it.

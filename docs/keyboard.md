@@ -587,7 +587,16 @@ The element that holds it is a Tab stop of its own, and the keyboard's focus on 
 Leaving the element or any key lets the label go; Esc while it shows lets it go and nothing else, as a summary's Esc does (`fact`), and with nothing showing Esc means what it always meant, such as closing Settings or the record.
 The label is decoration hidden from assistive technology, so the element's accessible name or description carries the same words.
 Words cut short are a stop only while they are cut (`useCutWords`, `overflowTitle.ts`); assistive technology reads them whole from the page.
-A control that cannot be pressed for a reason is marked off rather than disabled: it stays a Tab stop, `aria-disabled` and dimmed as a disabled one is, its reason on rest and as its description, and a press does nothing (`Button`'s `off` and `note`, `IconButton`'s `off`, whose label says why).
+A control that cannot be pressed for a reason is marked off rather than disabled:
+it stays a Tab stop,
+`aria-disabled` and dimmed as a disabled one is,
+its reason on rest and as its description,
+and a press does nothing (`Button`'s `off` and `note`,
+`IconButton`'s `off`,
+whose label says why,
+and `GroupedPills`' `off` and `note`,
+whose group is one stop:
+Tab reaches the chosen pill and the arrows the others).
 A fact that sits inside another control rides that control: the control's focus shows it, and its description carries it.
 The task record's body is a page of its own, which the window's label cannot reach, so it draws the same label in its own page, on the same rest, with the same keys (`restLabel` in `record.frame.js`).
 

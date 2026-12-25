@@ -7,8 +7,8 @@ Secrets keeps the passwords and keys your crew needs for its work, such as the k
 A crewmate uses a secret by its name, and only once you allow that use.
 Each value goes straight into Secrets on your computer: neither the first mate nor the crew gets it, and it stays hidden unless you copy it yourself.
 
-<img class="picture-dark" src="/pictures/secrets-dark.webp" alt="Settings, Secrets section: three protected secrets, Newsletter mail key for Production, Shop database password for Staging and Weather service key for Personal, none used yet, the Shop database password row open on Copy value, Replace and Forget, with Search secrets, Add secret, Move from another tool and Access, history &amp; recovery, and an empty Signed-in sites list below." width="1164" height="596" />
-<img class="picture-light" src="/pictures/secrets-light.webp" alt="Settings, Secrets section: three protected secrets, Newsletter mail key for Production, Shop database password for Staging and Weather service key for Personal, none used yet, the Shop database password row open on Copy value, Replace and Forget, with Search secrets, Add secret, Move from another tool and Access, history &amp; recovery, and an empty Signed-in sites list below." width="1164" height="596" />
+<img class="picture-dark" src="/pictures/secrets-dark.webp" alt="Settings, Secrets section: three protected secrets, Newsletter mail key for Production, Shop database password for Staging and Weather service key for Personal, none used yet, the Shop database password row open on Crew use, with Asks you chosen beside Always allowed, and on Copy value, Replace and Forget, with Search secrets, Add secret, Move from another tool and Access, history &amp; recovery, and an empty Signed-in sites list below." width="1186" height="667" />
+<img class="picture-light" src="/pictures/secrets-light.webp" alt="Settings, Secrets section: three protected secrets, Newsletter mail key for Production, Shop database password for Staging and Weather service key for Personal, none used yet, the Shop database password row open on Crew use, with Asks you chosen beside Always allowed, and on Copy value, Replace and Forget, with Search secrets, Add secret, Move from another tool and Access, history &amp; recovery, and an empty Signed-in sites list below." width="1186" height="667" />
 
 ## Where your secrets live
 
@@ -148,9 +148,9 @@ A secret at **Always allowed** is used with no card by any program your crew run
 It suits a key whose provider caps what it can spend, such as an API key with a usage limit, where approving each use only slows you down.
 What receives it can keep or send it, so choose this only for a key with a spending cap at its provider.
 
-Open the secret's row in Settings → **Secrets** and press **Asks you** to switch it to **Always allowed**; your computer asks you to confirm.
-Its row then reads "Always allowed" before its last use.
-Press **Always allowed** to switch it back: the row asks "Ask before it is used?", then your computer asks you to confirm.
+Open the secret's row in Settings → **Secrets** and press **Always allowed** beside **Crew use**: the row says what that gives away, and once you choose **Always allow** your computer asks you to confirm.
+Its row then reads "Always allowed" before its last use, and keeps that warning under the choice.
+Press **Asks you** to switch it back: the row asks "Ask before it is used?", then your computer asks you to confirm.
 You can also turn it on or off, remove a saved decision or stop approvals from a linked Mac or Windows PC set up to approve secret uses.
 
 A use with several secrets runs with no card only when every one is Always allowed.

@@ -7,8 +7,8 @@ description: 선원들에게 필요한 암호와 키를 보관하고, 카드에�
 선원은 비밀 정보를 이름으로 쓰고, 선장님이 그 사용을 허용한 뒤에만 써요.
 각 값은 곧장 컴퓨터의 비밀 정보로 들어가요: 일등항해사도 선원들도 그 값을 받지 않고, 선장님이 직접 복사하지 않는 한 숨겨져 있어요.
 
-<img class="picture-dark" src="/pictures/secrets-dark.webp" alt="설정의 비밀 정보 항목: 보호된 비밀 정보 세 개(Production의 Newsletter mail key, Staging의 Shop database password, Personal의 Weather service key)가 있고 아직 사용된 것은 없어요. Shop database password 줄이 열려 있어 값 복사, 교체, 잊기가 보여요. 비밀 정보 검색, 비밀 정보 추가, 다른 도구에서 옮기기, 접근, 기록 및 복구가 있고, 아래에 빈 로그인한 사이트 목록이 있어요." width="1164" height="596" />
-<img class="picture-light" src="/pictures/secrets-light.webp" alt="설정의 비밀 정보 항목: 보호된 비밀 정보 세 개(Production의 Newsletter mail key, Staging의 Shop database password, Personal의 Weather service key)가 있고 아직 사용된 것은 없어요. Shop database password 줄이 열려 있어 값 복사, 교체, 잊기가 보여요. 비밀 정보 검색, 비밀 정보 추가, 다른 도구에서 옮기기, 접근, 기록 및 복구가 있고, 아래에 빈 로그인한 사이트 목록이 있어요." width="1164" height="596" />
+<img class="picture-dark" src="/pictures/secrets-dark.webp" alt="설정의 비밀 정보 항목: 보호된 비밀 정보 세 개(Production의 Newsletter mail key, Staging의 Shop database password, Personal의 Weather service key)가 있고 아직 사용된 것은 없어요. Shop database password 줄이 열려 있어 항상 허용 옆의 매번 물어봄이 선택된 선원들의 사용과 값 복사, 교체, 잊기가 보여요. 비밀 정보 검색, 비밀 정보 추가, 다른 도구에서 옮기기, 접근, 기록 및 복구가 있고, 아래에 빈 로그인한 사이트 목록이 있어요." width="1186" height="667" />
+<img class="picture-light" src="/pictures/secrets-light.webp" alt="설정의 비밀 정보 항목: 보호된 비밀 정보 세 개(Production의 Newsletter mail key, Staging의 Shop database password, Personal의 Weather service key)가 있고 아직 사용된 것은 없어요. Shop database password 줄이 열려 있어 항상 허용 옆의 매번 물어봄이 선택된 선원들의 사용과 값 복사, 교체, 잊기가 보여요. 비밀 정보 검색, 비밀 정보 추가, 다른 도구에서 옮기기, 접근, 기록 및 복구가 있고, 아래에 빈 로그인한 사이트 목록이 있어요." width="1186" height="667" />
 
 ## 비밀 정보가 있는 곳 {#where-your-secrets-live}
 
@@ -148,9 +148,9 @@ Infinitary가 이전 버전인 기기는 한 번 누를 때마다 체크된 실�
 API 사용 한도가 있는 키처럼 제공업체가 쓸 수 있는 금액을 제한하는 키에 알맞아요. 이런 키는 사용할 때마다 승인하면 느려지기만 해요.
 받는 쪽은 그것을 보관하거나 보낼 수 있으니, 제공업체에서 지출 한도를 걸어 둔 키에만 선택하세요.
 
-설정 → **비밀 정보**에서 비밀 정보의 줄을 열고 **매번 물어봄**을 눌러 **항상 허용**으로 바꾸세요. 컴퓨터가 확인을 요청해요.
-그러면 그 줄에 마지막 사용 앞에 “항상 허용”이 표시돼요.
-되돌리려면 **항상 허용**을 누르세요: 줄에서 “사용하기 전에 물을까요?”라고 묻고, 그다음 컴퓨터가 확인을 요청해요.
+설정 → **비밀 정보**에서 비밀 정보의 줄을 열고 **선원들의 사용** 옆의 **항상 허용**을 누르세요. 줄에 어떤 위험이 있는지 나오고, 다시 **항상 허용**을 고르면 컴퓨터가 확인을 요청해요.
+그러면 그 줄에 마지막 사용 앞에 “항상 허용”이 표시되고, 선택 아래에 그 경고가 남아요.
+되돌리려면 **매번 물어봄**을 누르세요: 줄에서 “사용하기 전에 물을까요?”라고 묻고, 그다음 컴퓨터가 확인을 요청해요.
 비밀 정보 사용을 승인하도록 설정한 연결된 Mac이나 Windows PC에서도 이 설정을 켜거나 끄고, 저장한 결정을 제거하거나 승인을 중지할 수 있어요.
 
 비밀 정보가 여러 개인 사용은 모두 항상 허용일 때만 카드 없이 실행돼요.
