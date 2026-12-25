@@ -1148,7 +1148,12 @@ A gap's or an effect's click compares its whole scenario.
 A plan revision that changes the check's declared resources or cost, or removes the check, expires the approval.
 A later plan revision that declares exactly the resources and cost the captain approved restores it with no new question, since the captain's answer covers those words; it never restores an ask whose card ended unanswered, or one the captain's newer no to the same words declined (INF-3751).
 A record an earlier build left expired with those words declared again heals on its next validation write.
-The host refuses a run that executes a check whose declared resources lack a current approval or the approved action below, and a check request that a current approval already covers.
+The host refuses a run that records a check passing while its declared resources lack a current approval or the approved action below, and a check request that a current approval already covers.
+It records a failing check whatever approval stands,
+so an accepted gap never stands over a failure already seen (INF-17655):
+a run no approval covers names none (`checkApprovals`),
+it is no-go like any failure,
+and the reviewer judges whether seeing the failure used what the check declares without the captain's consent.
 Asking needs no reviewer clearance; the reviewer treats a run that used more or cost more than its check declares as a finding.
 A passing run of the same check at the same version that started before its approval counts as proof once the approval is recorded: the builder records that run then, and the reviewer reports the late approval, or a late effect approval for the run that started it, as a consent finding, never as a reason to run the check again, which would spend the approved cost a second time.
 The host records a run when it is reported, never when it started, so it holds no clock on this.
@@ -1159,7 +1164,8 @@ It covers that one run: a later run carries the observation by `carriedFrom`, an
 It covers no other version, no resources or cost the plan changed since the effect was asked, and no check through a prerequisite publication, whose yes is to publishing the branch.
 For a validation write, that version is the one it started at, kept as its `startHead` when it is not the one it was asked at.
 The effect's consent was checked when it started, so a kept yes taken back after it ran does not undo it.
-While the effect is unused, or started with no recorded outcome, the refusal of the run says which effect state to record first; it never asks for the action again.
+While the effect is unused, or started with no recorded outcome, the refusal of a passing run says which effect state to record first; it never asks for the action again.
+A failing run is recorded at once and takes a started effect's one run, so once that effect's outcome is recorded, a new live observation still needs a new approval.
 
 A `run` reports its unique identity, committed version, scenario revision, completion state, verdict and one observation for every scenario, including those that could not run.
 The builder records proof and starts or requests validation effects only from a clean working copy at the named committed version.
@@ -1309,7 +1315,11 @@ A closed “The recorded gap” disclosure holds the version, missing capability
 The Validation action panel for effects stays fully open and unchanged.
 Only the captain can permit proceeding without this proof; neither the builder nor reviewer grants an exception.
 The exception is kept by the check's id: it stays accepted through rewording, plan changes and every later version of the task.
-It ends only when that check runs and fails, or leaves the list of checks; the host refuses a second gap request for a check whose gap stands accepted.
+It ends only when a run records that check failing,
+which needs no approval of its resources,
+or the check leaves the list of checks;
+a later run that leaves the check untested then needs the captain's answer again.
+The host refuses a second gap request for a check whose gap stands accepted, and the refusal says how recording a failure ends it.
 Once the missing access arrives, the builder runs the check without asking; a change that widens what a check must prove is a new check with a new id, and the reviewer judges whether a rewording under the same id still claims the same thing.
 It never covers a known failure, failed checks or a merge.
 
