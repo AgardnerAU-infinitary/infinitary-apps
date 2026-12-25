@@ -869,6 +869,12 @@ the status mark's spoken name and its page's frame (`PhonePanel.shownTitle`):
 and an app panel the phone has no words for,
 from a newer computer,
 keeps the English title the computer serves.
+Its header buttons are named to VoiceOver,
+and a card one of them puts up is titled in the phone's language the same way:
+the generator writes the desktop's tables of those words (`APP_PANEL_HEADER_WORDS` and `APP_PANEL_CARD_TITLE_WORDS`) as `PhonePanelWords.appHeaderLabel` and `PhonePanelWords.appCardTitle`,
+which `PhonePanel.headerButtons(folded:)` and `PhonePanelCards.emitNamed` read,
+so a button or card the phone has no words for keeps the computer's English,
+and a panel of the captain's that took an app panel's ids keeps its own words.
 The panel's own header buttons sit in that row beside the chevron, drawn with the system symbol nearest each desktop icon (`PhonePanelHeaderButton.symbols`), as the desktop's rail draws them (INF-3830 piece 3).
 A button that names a card puts that card up at the front of Home, whether the panel is folded or not; a button that asks the panel itself shows only while the panel shows its body, and its page hears each press as the desktop's view state counts it.
 A content panel is as tall as it draws; a fill panel takes most of the column's height and scrolls inside itself.
