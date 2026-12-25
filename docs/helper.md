@@ -1046,7 +1046,13 @@ The home's `CrewSupervisor` delegates adoption, reopen and lane recovery to `Cre
   It reads the conversation's record and this Mac's own Claude client's files for it (`claudeConfigDir`), and answers `waiting` while a turn runs, the conversation opens or carries on by itself, or its client runs work of its own.
   A conversation open here is let go of first, so its files have no writer and nothing of them stays in memory, and its due files are written again through a temporary file and one rename, as the home's pass writes them: each replacement is written beside its file with this computer's other work let in between, and renamed into place while the file is still the size and change time it was read at (`writeDue`).
   A file written again in each of the pass's three tries keeps its words, and the answer is `waiting`, so the home asks again on a later pass.
-  It reads every file of the conversation whole, since only the home keeps when each was last read, and it does not check again after letting go, as the home's own pass does, because this computer answers a task's orders one at a time, so no open reaches the conversation while the pass runs.
+  It reads every file of the conversation,
+  whatever its age,
+  since only the home keeps when each was last read,
+  and it does not check again after letting go,
+  as the home's own pass does,
+  because this computer answers a task's orders one at a time,
+  so no open reaches the conversation while the pass runs.
   A home that asks `holdReopen` (`reattach-only-open.md`) opens it again itself, routed first: this computer answers `reopen` and opens nothing.
   A computer without that change opens it again by itself with what the home opened it with, from its record (`state`); its home lets go of its own session for that conversation before it asks, reads no `state` from the answer, and the next words open the conversation through an ordinary open, checked as new (`PlacedSessions.deleteOutside`).
   The home asks neither while an open of that conversation there is still unanswered, or answered but not yet accepted by the home's check, so no conversation it lets go of reaches this Mac afterwards; it asks again on a later pass.
@@ -1913,7 +1919,16 @@ Nothing moves on its own, and a move between two computers in reach is unchanged
 - **Saying what stays behind.**
   A computer is out of reach for a move when it is not being updated and answers nothing: it is not in reach, it is in reach but refused this contact's roster read, as a computer stuck halfway through stopping refuses every order while its link stays up (`PlacedSessions.refusingSince`), or it has been catching up for 15 minutes (`ComputerMoveEligibility.isAway`, `ANSWER_BOUND`); the record still offers Move to a computer.
   A roster read it answers ends the refusal, and so does a new contact.
-  The picker says, in one line under the computers, which commit the task continues from, how long ago this computer brought it, and what stays behind: later commits, edits not committed, files git does not track and the files in its task folders there (`MoveOptions.leftBehind`, `leftBehindLine`); its button reads Move without it.
+  The picker says,
+  in one line under the computers,
+  which commit the task continues from,
+  how long ago this computer brought it,
+  and what stays behind:
+  later commits,
+  edits not committed,
+  files git does not track and the files in its task folders there (`MoveOptions.leftBehind`,
+  `leftBehindSaid`);
+  its button reads Move without it.
   `move_task` without `leave_behind` refuses with the same line, and with it moves; the first mate passes it only on the captain's yes to that line.
   A move waiting for a safe pause whose computer goes out of reach offers the same choice: its footer adds the line and a Move without it button beside Cancel move (`ComputerMoveView.leftBehind`), and the ask replaces the waiting one.
   A `leave_behind` ask off a computer in reach reads its roster first, waiting at most 10 seconds (`PlacedSessions.answers`), so one that refuses is out of reach for that ask; one that answers, or has not answered by then, moves with everything.

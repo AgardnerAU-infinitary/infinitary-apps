@@ -120,6 +120,9 @@ Pour replier le fil dans la carte, appuyez sur ⌘\ (Ctrl+\ sous Linux et Window
 La carte reste à sa place pendant que son auteur traite votre réponse.
 Un équipier redessine sa carte une seule fois, quand il a terminé.
 
+Avant que quiconque réponde sous la carte d’un équipier, une ligne **en cours** s’affiche au-dessus de son champ tant que cet équipier travaille, avec ce qu’il fait en ce moment.
+Appuie sur cette ligne pour voir la conversation de l’équipier.
+
 Quand vos mots dans le fil décident de ce que demande une carte de décision, son auteur peut marquer sa réponse comme réglant la carte.
 Les choix de la carte disparaissent, et elle reste devant vous, marquée « Réglée par votre réponse », avec ce qui a été décidé et un seul **Fermer**.
 Vos mots sont gardés comme réponse de la carte, si bien que la même question n’est pas reposée.

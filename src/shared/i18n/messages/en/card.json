@@ -154,6 +154,10 @@
   "cardBrowserPageYours": "The page at {site}, under your control",
   "cardBrowserPageYoursOff": "The page at {site}, under your control · {off}",
   "cardBrowserQuitLead": "This browser stopped when Infinitary quit.",
+  "cardBrowserReachAllowed": "{site} may reach {port} until you return control. Start the sign-in again on the page.",
+  "cardBrowserReachApp": "{site} wants to open another app through its {app}: link. If you allow it, the app opens on the browser's computer and may ask you to confirm there.",
+  "cardBrowserReachAppFailed": "The computer could not open that app.",
+  "cardBrowserReachPort": "{site} wants to reach a program on the browser's computer at {port}, such as a sign-in app.",
   "cardBrowserRecord": "Task record",
   "cardBrowserReload": "Reload",
   "cardBrowserReport": "Report a problem",
@@ -472,6 +476,8 @@
   "cardNoteToolBox": "Box or spot",
   "cardNoteToolLine": "Freehand line",
   "cardNoteUnavailable": "This part cannot be shown in this view",
+  "cardOverlayCallMicFirst": "Make your first call from Infinitary’s window, where macOS asks to use the microphone.",
+  "cardOverlayCallNoModel": "Picking a live voice model opens Infinitary’s window, so pick one there.",
   "cardOverlayHide": "Hide the cards",
   "cardOverlayNothing": "No cards waiting",
   "cardOverlayOpensWindow": "This choice opens Infinitary’s window, so make it there.",
@@ -530,6 +536,10 @@
   "cardRecordChecking": "Checking whether it started",
   "cardRecordChildrenClosed": "{closed} of {total} closed",
   "cardRecordCouldNotStart": "Could not start. {reason}",
+  "cardRecordDelivered": "Delivered",
+  "cardRecordDeliveredChecked": "Checked",
+  "cardRecordDeliveredStated": "As stated",
+  "cardRecordDeliveredUnread": "Not read",
   "cardRecordDelivery": "Delivery",
   "cardRecordDeliveryDirectPr": "Pull request",
   "cardRecordDeliveryInPlace": "Built in place",
@@ -857,5 +867,6 @@
   "cardUseSavedResets": "Use saved resets on their own",
   "cardWhyOnlyYou": "Why only you: {reason}",
   "cardWordingAfter": "Proposed wording",
-  "cardWordingBefore": "Current wording"
+  "cardWordingBefore": "Current wording",
+  "cardWorkingCueLabel": "Crewmate working, show its conversation"
 }

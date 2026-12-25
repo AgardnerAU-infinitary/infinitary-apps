@@ -214,6 +214,8 @@ export class ProtectedSecrets implements SecretsBackend {
   private materialEpoch = 0;
   /** Each secret's own count of writes and removals, so a use bound to it sees one at once, even one that reuses a version. */
   private readonly secretWrites = new Map<string, number>();
+  /** How many recoveries or start-overs began, one that failed included. */
+  private recoveries = 0;
   private mutation: Promise<unknown> = Promise.resolve();
   private recovering = false;
   private retired = false;
@@ -238,12 +240,12 @@ export class ProtectedSecrets implements SecretsBackend {
     this.brokered = new BrokeredUses(ready, {
       now: this.now,
       stopped: () => this.recovering || this.retired,
-      materialEpoch: () => this.materialEpoch,
+      writes: (refs) => this.writesOf(refs),
+      recoveries: () => this.recoveries,
       readEpoch: () => this.readEpoch,
       readAccess: this.readAccess,
       current: () => this.custodyCurrent(),
-      authorizationCurrent: (materialEpoch, authorityRevision) =>
-        this.authorizationCurrent(materialEpoch, authorityRevision),
+      authorizationCurrent: (authorityRevision) => this.authorizationCurrent(authorityRevision),
       standing: () => this.standing(),
     });
     this.sealing = new RecoverySealing(ready, {
@@ -345,12 +347,16 @@ export class ProtectedSecrets implements SecretsBackend {
     return ready.authority.evaluate(refs, operations, this.standing());
   }
 
+  /** How often each of these secrets was written or removed, so a use bound to them sees one at once. */
+  private writesOf(refs: readonly string[]): string {
+    return refs.map((ref) => this.secretWrites.get(ref) ?? 0).join();
+  }
+
   /** Live owner facts, rechecked synchronously at delivery after all awaited validation. */
-  private authorizationCurrent(materialEpoch: number, authorityRevision: number): boolean {
+  private authorizationCurrent(authorityRevision: number): boolean {
     return (
       !this.recovering &&
       !this.retired &&
-      materialEpoch === this.materialEpoch &&
       this.ready?.authority.authority.revision === authorityRevision
     );
   }
@@ -688,7 +694,7 @@ export class ProtectedSecrets implements SecretsBackend {
     // start-over retires this owner. A run under a task allowance stops if that
     // allowance ended, or no longer names one of its secrets, before it started.
     const decided = canonical(saved);
-    const writes = () => refs.map((ref) => this.secretWrites.get(ref) ?? 0).join();
+    const writes = () => this.writesOf(refs);
     const written = writes();
     const authorized = () =>
       !this.recovering &&
@@ -1212,7 +1218,8 @@ export class ProtectedSecrets implements SecretsBackend {
         (current) =>
           current === ready &&
           this.standing() &&
-          this.authorizationCurrent(epoch, authority.revision) &&
+          epoch === this.materialEpoch &&
+          this.authorizationCurrent(authority.revision) &&
           ready.remote.launchedAlways(proofs),
       );
     return { proofs, refs, save };
@@ -1532,7 +1539,7 @@ export class ProtectedSecrets implements SecretsBackend {
           options.expectedRevision !== (previous?.revision ?? null))
       )
         return undefined;
-      // Invalidate already-prepared uses even if a remove/add would reuse a version number.
+      // The epoch voids an approval being saved; the count ends uses of this secret, even at a reused version.
       this.materialEpoch += 1;
       this.secretWrites.set(ref, (this.secretWrites.get(ref) ?? 0) + 1);
       this.endReadAccess();
@@ -1719,6 +1726,7 @@ export class ProtectedSecrets implements SecretsBackend {
         busy: () => this.brokered.holdsResults(),
         begin: () => {
           this.recovering = true;
+          this.recoveries += 1;
           this.materialEpoch += 1;
           this.endReadAccess();
           this.taskUses.end();

@@ -49,6 +49,8 @@ accountsArrivalReconnecting	computer
 accountsClaudeAlreadyConnected		
 accountsClaudeChecking		
 accountsClaudeInstallFirst		
+accountsClaudeLoginCrashed	error	
+accountsClaudeLoginCrashedThere	error	
 accountsClaudeLoginSilent		
 accountsClaudeLoginUnfinished	here	
 accountsClaudeLoginUnreadable	here	
@@ -286,6 +288,8 @@ accountsCustomApiPriceInput
 accountsCustomApiPriceInvalid		
 accountsCustomApiPriceName		
 accountsCustomApiPriceOutput		
+accountsCustomApiPriceProvider		
+accountsCustomApiPriceProviderHint	protocol	
 accountsCustomApiPriceTitle		
 accountsCustomApiProfileRefused	profile	
 accountsCustomApiProfileRefusedSaid	profile,reason	
@@ -785,6 +789,10 @@ cardBrowserPageWatching	site
 cardBrowserPageYours	site	
 cardBrowserPageYoursOff	off,site	
 cardBrowserQuitLead		
+cardBrowserReachAllowed	port,site	
+cardBrowserReachApp	app,site	
+cardBrowserReachAppFailed		
+cardBrowserReachPort	port,site	
 cardBrowserRecord		
 cardBrowserReload		
 cardBrowserReport		
@@ -1019,6 +1027,8 @@ cardNoteStale
 cardNoteToolBox		
 cardNoteToolLine		
 cardNoteUnavailable		
+cardOverlayCallMicFirst		
+cardOverlayCallNoModel		
 cardOverlayHide		
 cardOverlayNothing		
 cardOverlayOpensWindow		
@@ -1073,6 +1083,10 @@ cardRecordCare	care
 cardRecordChecking		
 cardRecordChildrenClosed	closed,total	
 cardRecordCouldNotStart	reason	
+cardRecordDelivered		
+cardRecordDeliveredChecked		
+cardRecordDeliveredStated		
+cardRecordDeliveredUnread		
 cardRecordDelivery		
 cardRecordDeliveryDirectPr		
 cardRecordDeliveryInPlace		
@@ -1321,6 +1335,7 @@ cardUseSavedResets
 cardWhyOnlyYou	reason	
 cardWordingAfter		
 cardWordingBefore		
+cardWorkingCueLabel		
 closeYourFirstMate	sentence	
 closedDropped	key	
 closedFinished	key	
@@ -1738,9 +1753,14 @@ crewmateMoreLines	count	count
 crewmateMoveCancelAsked	from,to	
 crewmateMoveCancelConfirmed	computer	
 crewmateMoveCancelled	from,to	
+crewmateMoveCommandsFinish		
+crewmateMoveComputerInReach	computer	
+crewmateMoveMergeSettles		
+crewmateMoveModelSwitchEnds		
 crewmateMoveNoAnswer	computer,error	
 crewmateMoveNoAnswerWaiting	computer,error	
 crewmateMoveNotStarted	from,reason,to	
+crewmateMovePageCloses		
 crewmateMoveRefusedBranchCheckedOut	branch	
 crewmateMoveRefusedBranchHoldsMore	branch	
 crewmateMoveRefusedBranchOtherTask	branch	
@@ -1753,11 +1773,13 @@ crewmateMoveRefusedOtherOrigin
 crewmateMoveRefusedSpace	free,need	
 crewmateMoveRefusedUnreachable		
 crewmateMoveReviewAsksFirstmate		
+crewmateMoveReviewFinishes		
 crewmateMoveReviewReadsValidation		
 crewmateMoveSourceConfirms	computer	
 crewmateMoveSourceSilent	computer	
 crewmateMoveSpentThere	computer,model,time	
 crewmateMoveSpentThereUnread	computer,model	
+crewmateMoveTurnEnds		
 crewmateNoOutput		
 crewmateNoResult		
 crewmateOpen		
@@ -2346,6 +2368,13 @@ feedMovedOnTier	key,tier
 feedNoChecksEnded	change,check,name	
 feedNoChecksRecorded	name,task	
 feedNoted	text	
+feedNotedMergeEndedChanged	approval,reason	
+feedNotedMergeEndedChangedDirections	approval,reason	
+feedNotedMergeEndedChangedSelf	approval,reason	
+feedNotedMergeKeptEndedApp	why	
+feedNotedMergeKeptEndedCaptain	why	
+feedNotedMergeKeptEndedDirection	why	
+feedNotedMergeQueuedEndedToo	names,why	
 feedPersonalized	text	
 feedProblem	problem	
 feedProblemFirstMateTold		
@@ -2699,6 +2728,7 @@ integrationsMcpHeldDetail
 integrationsMcpLoopbackRule		
 integrationsMcpLoopbackSignIn	host	
 integrationsMcpNameTooLong	max	
+integrationsMcpNeedsFirstSignIn		
 integrationsMcpNeedsSignIn		
 integrationsMcpNoRegistration	name	
 integrationsMcpOfferBody	name	
@@ -4828,6 +4858,28 @@ recordCreated	title
 recordCrewmateOnModel	crewmate,model	
 recordCrewmateReplied	title,words	
 recordCrewmateRepliedUntitled	words	
+recordDeliveredAnswerCarriesOn	key,title	
+recordDeliveredAnswerNone		
+recordDeliveredAnswerReported		
+recordDeliveredCommitNotFound	commit	
+recordDeliveredCommitNotOnMain	commit	
+recordDeliveredCommitOnMain	commit	
+recordDeliveredCopyClean		
+recordDeliveredCopyCommits	count	count
+recordDeliveredCopyCommitsEdits	count	count
+recordDeliveredCopyEdits		
+recordDeliveredCopyUnread		
+recordDeliveredOwnPullMerged	change	
+recordDeliveredOwnPullOpen	change	
+recordDeliveredOwnPullUnread	change	
+recordDeliveredOwnPullWasOpen	change	
+recordDeliveredPartsPlanned	count,keys	count
+recordDeliveredPullClosed	change	
+recordDeliveredPullMerged	change	
+recordDeliveredPullOpen	change	
+recordDeliveredPullUnread	change	
+recordDeliveredRelease	evidence	
+recordDeliveredResult	evidence	
 recordDeliveryBatched		
 recordDeliveryLocalMerge		
 recordDeliveryPullRequest		
@@ -4928,9 +4980,28 @@ recordMoreDelivery
 recordMoreGoesInto		
 recordMoreKnowledge	count	count
 recordMoreValidation		
+recordMoveCancel		
 recordMoveCancelling	computer	
+recordMoveCancellingHere		
+recordMoveConfirm		
+recordMoveCrossing	to	
+recordMoveHoursAgo	count	count
 recordMoveKeepsWorking		
+recordMoveLastTry	problem	
+recordMoveLeavesBehind	commit,computer	
+recordMoveLeavesBehindSince	ago,commit,computer,home	
 recordMoveMessagesWait		
+recordMoveMinutesAgo	count	count
+recordMoveNamedComputer	computer	
+recordMoveOpen		
+recordMoveOutOfReach	computer	
+recordMoveRetiring	from,to	
+recordMoveStarts	to	
+recordMoveTaskTo	key	
+recordMoveThisComputer		
+recordMoveTo		
+recordMoveWaits	to,waits	
+recordMoveWithout		
 recordMovedAfterSafeguards	from,to	
 recordMovedFromTo	from,to	
 recordMovedJoined	key,project	
@@ -5152,7 +5223,19 @@ recordNoteMergeToldNewerOn	approved,newer,place
 recordNoteMergeTookNotIn	words	
 recordNoteMergeTookNotInPeriod	words	
 recordNoteMergeTookUnread		
+recordNoteMergeWhyCaptainInterrupted		
+recordNoteMergeWhyCaptainWithdrew		
+recordNoteMergeWhyFirstMateInterrupted		
 recordNoteMergeWhyGuidanceChangedWork		
+recordNoteMergeWhyMergedOther		
+recordNoteMergeWhyNoPullDelivery		
+recordNoteMergeWhyNotApprovedPull		
+recordNoteMergeWhyNotOwnMerge		
+recordNoteMergeWhyOtherProject		
+recordNoteMergeWhyPlaceChanged		
+recordNoteMergeWhyPolicyChanged		
+recordNoteMergeWhyPullNotTasks		
+recordNoteMergeWhySentBack	reason	
 recordNoteMergeWriteAllowed	call,place	
 recordNoteMergeWriteAllowedFor	call,place,words	
 recordNoteMergeWriteAllowedRest	action,place,words	
@@ -6692,6 +6775,7 @@ settingsGeneralCustomApi
 settingsGeneralDictation		
 settingsGeneralDictationDescription	place	
 settingsGeneralDictationKey		
+settingsGeneralDictationOnView		
 settingsGeneralDictationPicking	choices,key	
 settingsGeneralDictationRight		
 settingsGeneralFirstMateModel		
@@ -6935,6 +7019,7 @@ settingsIntegrationsRuleNote
 settingsIntegrationsRuleNoteAsker	asker	
 settingsIntegrationsRuleOff		
 settingsIntegrationsRunsAt	where	
+settingsIntegrationsSignIn		
 settingsIntegrationsSignInAgain		
 settingsIntegrationsSignOutRemove		
 settingsIntegrationsSignedIn		
@@ -6955,6 +7040,16 @@ settingsKeepHomeSay	other
 settingsKeepHomeWaits		
 settingsKeyboardAddBeside		
 settingsKeyboardAnywhere		
+settingsKeyboardCallMute		
+settingsKeyboardCallMuteChangeLabel		
+settingsKeyboardCallMuteDescription	key	
+settingsKeyboardCallMuteKept	kept,key,system	
+settingsKeyboardCallMuteNotAllowed	key	
+settingsKeyboardCallMuteNotAllowedWindows	key	
+settingsKeyboardCallMuteRecording		
+settingsKeyboardCallMuteSame	key	
+settingsKeyboardCallMuteSystem	kept,key,system	
+settingsKeyboardCallMuteTaken	key,system	
 settingsKeyboardCancel		
 settingsKeyboardCardOverlay		
 settingsKeyboardCardOverlayArm		
@@ -6968,6 +7063,7 @@ settingsKeyboardCardOverlayNotAllowedWindows	key
 settingsKeyboardCardOverlayPress		
 settingsKeyboardCardOverlayPressWindows		
 settingsKeyboardCardOverlayRecording		
+settingsKeyboardCardOverlaySame	key	
 settingsKeyboardCardOverlaySystem	key,system	
 settingsKeyboardCardOverlaySystemKept	kept,key,system	
 settingsKeyboardCardOverlayTaken	key,system	
@@ -8584,28 +8680,56 @@ settleFollowupDeferred
 settleFollowupDeferredSentence		
 settleFollowupFilingVerdict	verdict	
 settleHoldAllowance		
+settleHoldAlreadyMerged		
+settleHoldAnswerTask		
+settleHoldApprovalEnded		
 settleHoldAsksFirst		
+settleHoldBatchBehind	task	
+settleHoldBatchChecksFailed		
+settleHoldBatchLeftOut		
+settleHoldBatchLoop	task	
+settleHoldBatchNeedsCard		
+settleHoldBatchSentBack		
+settleHoldBatchWaiting		
 settleHoldChecksFailed		
 settleHoldChecksUnfinished		
 settleHoldChecksUnread	problem	
 settleHoldClosed		
 settleHoldCommitAfterCard		
+settleHoldContribution		
 settleHoldCrewmateWaiting		
 settleHoldCrewmateWorking		
 settleHoldDecision		
+settleHoldEarlierMerge		
+settleHoldFromCard		
+settleHoldGuidance		
 settleHoldHostBehind		
 settleHoldHostComputing	place	
 settleHoldHostConflict		
 settleHoldHostDraft		
 settleHoldHostRules	place	
+settleHoldMergeQueue		
+settleHoldMergeQueueRemoved		
+settleHoldMergeWayChanged		
+settleHoldMoved		
 settleHoldNoPull		
+settleHoldNotPull		
+settleHoldNothingPushed		
 settleHoldNothingToMerge		
 settleHoldOfferChecking		
 settleHoldOpenQuestion		
+settleHoldOperationTask		
+settleHoldOtherChange		
+settleHoldOtherPull		
+settleHoldPersonalDiscard		
+settleHoldPersonalMerge		
+settleHoldPullClosed		
+settleHoldPullNotOpen		
 settleHoldReviewQuestions		
 settleHoldScheduled		
 settleHoldSettingsChanged		
 settleHoldStoryNotReady		
+settleHoldUnpushed		
 settleIntoBranch	branch	
 settleLinesGenerated	lines	
 settleLinesGeneratedRest	lines	
@@ -8613,6 +8737,19 @@ settleMerging
 settleMergingAfterTurn		
 settleMergingChange	change	
 settleMergingChangeAfterTurn	change	
+settleProblemConflict		
+settleProblemDetachedHead		
+settleProblemHostRefused		
+settleProblemHostUnreached		
+settleProblemLocalConflict		
+settleProblemMissingHere		
+settleProblemNotSignedIn		
+settleProblemProjectNotFound		
+settleProblemSignInAgain		
+settleProblemSignInRefused		
+settleProblemStopped		
+settleProblemUncommittedEdits		
+settleProblemUnknown		
 settleProjectAddressChanged		
 settleVerdictBaselineBlocked		
 settleVerdictFailsOnMain		
@@ -9001,6 +9138,8 @@ taskKeptTempForever	size
 taskLeftoversEvidence	size	
 taskLeftoversEvidenceAnd	count,size	count
 taskLeftoversOthers	count,size	count
+taskMarkersAdded	markers	
+taskMarkersRemoved	markers	
 taskMoveCrashHeld		
 taskMoveWithFirstmate		
 taskNextMoveCrewStopped	ago,until,why	
@@ -9269,6 +9408,14 @@ uiTaskFactsPlanSkipped	count	count
 uiTaskFactsPriority		
 uiTaskFactsProgress		
 uiTaskFactsProject		
+uiTaskFactsPullChecksFailed		
+uiTaskFactsPullChecksMergedOutside		
+uiTaskFactsPullChecksPassed		
+uiTaskFactsPullChecksRunning		
+uiTaskFactsPullChecksUnread		
+uiTaskFactsPullCloses		
+uiTaskFactsPullMerged		
+uiTaskFactsPullRequests		
 uiTaskFactsReadDaysBefore	days	
 uiTaskFactsReadHoursBefore	hours	
 uiTaskFactsReadJustBefore		

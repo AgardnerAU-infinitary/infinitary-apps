@@ -86,6 +86,7 @@ The built-in engine names that page by the request's initiator, the document the
 A popup to such a server is refused, since only the page itself moves.
 Two ways around the page check remain, by the captain's choice to keep sign-ins working in every engine: any page's own move may be a form's POST, so a website can send a program on this Mac a blind request by moving there, and in Google Chrome or Edge a live socket to a reached origin passes the guard from any page of that browser, or of any browser in the kept profile, since the guard never knows which page asked.
 Everything else is refused: another server on this Mac by any other way, an address on a private network, a website over plain http or ws that is not listed, a file, an app scheme.
+While the captain holds the page, a port Allow once let the page's origin reach goes through from that origin's documents ("A program on the browser's computer" below).
 While the captain holds the page, a public website they allowed with Open over http goes through over plain http too, by the page's own move or from that website's own page ("Open over http" below).
 Google Chrome's request pausing never sees a websocket open, so there its websockets are judged by the connection guard alone: one to this Mac reaches only an origin the crewmate opened or a page's move reached, and one to a public website is carried to the address the guard checked, over wss or plain ws alike.
 
@@ -99,7 +100,12 @@ The guard carries `CONNECT` tunnels, and the page's own TLS runs end to end thro
 It also forwards a plain http request for a listed name, for a host and port on this Mac's loopback its browser registered, or for a public website's host and port the captain allowed with Open over http, its own sign-in and hop headers taken off, to the address it checked - for the allowed website a public answer alone; any other plain request is refused.
 A server that drops the connection, or a registered port on this Mac with nothing listening, drops the browser's request too, so the page reads a failed request, never an answer the server did not give.
 The built-in engine never sends loopback through the guard: the browser resolves those names to this Mac itself, never through a name server, and the policy above has already checked their origins.
-Installed engines send loopback through the guard too, because its request pausing never sees a websocket open ("Installed browser engines"): the guard dials this Mac's loopback, never through a name server, only for a host and port its browser registered (`local`), and refuses every other as this computer's.
+Installed engines send loopback through the guard too,
+because its request pausing never sees a websocket open ("Installed browser engines"):
+the guard dials this Mac's loopback,
+never through a name server,
+only for a host and port its browser registered or the captain allowed with Allow once (`local`),
+and refuses every other as this computer's.
 WebRTC reaches its peers only through the guard (`disable_non_proxied_udp`), so it never goes around it.
 
 The guard listens on loopback alone, starts when its browser opens and stops when it does, and answers only its own browser: the session signs in with a secret made for that guard, and any other caller is refused before anything is resolved.
@@ -121,7 +127,12 @@ The browser also refuses, and tells the crewmate once:
 - a request for a client certificate, which it never offers;
 - a passkey request ("A passkey request").
 
-Nothing a page asks for ever opens in the person's own browser or another app: an app scheme is refused like any other, and every permission, the one that opens an outside app among them, is refused, but what the captain allows once while holding the page ("A site's asks").
+Nothing a page asks for ever opens in the person's own browser or another app by itself:
+an app scheme is refused like any other,
+and every permission,
+the one that opens an outside app among them,
+is refused,
+but what the captain allows once while holding the page ("A site's asks").
 A page that takes the crewmate to a sign-in it did not expect, or on another site, is not signed in to by the crewmate: the help of the answer that opened it tells it to ask the captain with `browser_handoff` ("Asking for help").
 
 ### A move to another app
@@ -143,7 +154,11 @@ So each engine refuses such a move before Chrome acts on it, in three ways:
 
 A new window or tab to such an address is refused by the core like any other second page ("A second page").
 While the crewmate drives, the next answer lists it as not a web address.
-While the captain holds the page, the row says so ("A site's asks"), and the crewmate's first look after the return names the site ("Taking control").
+While the captain holds the page,
+the line under the row says the page tried to open another app,
+the row asks whether to open an app's link with Allow once,
+unless its scheme is one Allow once never opens ("A program on the browser's computer"),
+and the crewmate's first look after the return names the site ("Taking control").
 
 ### A page on a refused address
 
@@ -283,6 +298,108 @@ A page's move to another app the browser refused while the captain holds the pag
 The line shows while that site is on the page; another ask takes its place.
 What the captain was told goes with control.
 
+### A program on the browser's computer
+
+A sign-in can call an app on the person's computer:
+Okta Verify,
+for one,
+listens on a loopback port,
+and the sign-in page tries a list of ports (`http://127.0.0.1:8769/probe` and others) and talks to the one that answers.
+Another way is a move to the app's own link, such as Okta Verify's `com-okta-authenticator:` or Microsoft Authenticator's `msauth:`, which only that app opens.
+Both are refused ("Where a page may go"), and while the crewmate drives they stay refused.
+While the captain holds the page,
+either waits in the row above the page for Allow once or Not now,
+answered through `inf:browser:ask` like any ask,
+with a number from the same count (`SiteAsks.answerAsk`,
+`src/core/browser/siteAsks.ts`);
+the browser's fact carries it as `reach` (`browser-reach` in `src/shared/contract-changes/`).
+
+- A page's call to another server on the browser's computer that the browser refused (`SiteAsks.pageCalled`) makes that computer try the port it called once,
+  as it does when nothing answers ("When nothing answers",
+  `probeLoopback`),
+  for each pair of the page's origin and the port's.
+  Only a call whose maker is of the page's site is tried:
+  the row names the page's site,
+  so a call another site's document made,
+  such as a frame's,
+  is never tried,
+  and never takes the place of the page's own waiting ask.
+  It tries one port at a time,
+  with at most 16 calls waiting (`REACH_QUEUE_MAX`),
+  so a page that calls thousands of ports never opens thousands of connections;
+  a call past that is tried when the page calls again.
+  Only a port where something listens is asked,
+  so a sign-in page that tries six ports raises one row,
+  `<site> wants to reach a program on the browser's computer at 127.0.0.1:8769, such as a sign-in app.` (`cardBrowserReachPort`).
+  The check never says which program listens: any app on any platform is asked the same way.
+- Allow once lets documents at the page's origin reach that loopback origin (`reachAllowed`, `decidePageRequest`), and the guard carries that port for the browser's installed engine (`local`).
+  The page called before the captain answered,
+  so it has to call again:
+  the line under the row reads `<site> may reach 127.0.0.1:8769 until you return control. Start the sign-in again on the page.` (`cardBrowserReachAllowed`).
+  Chrome's own local network permission is never granted: its pages reach loopback through the guard, which is what decides.
+  A frame from another site inside the allowed page stays refused on both engines:
+  Chrome's host asks the core with the origin of the frame that made the request,
+  a worker's by its own script's origin,
+  and no page for a request whose maker it does not know (`chromePage.ts`),
+  as the built-in engine names the request's initiator.
+  A frame's own document load never uses Allow once and never raises its row, on either engine, so a frame cannot move itself or a frame inside it to the port.
+  A websocket,
+  which Chrome's pausing never sees,
+  is judged by the guard alone,
+  so in Chrome any page of that browser,
+  or of any browser in the kept profile,
+  may open one to an allowed port until Return control.
+- A move to another app's link asks `<site> wants to open another app through its com-okta-authenticator: link. If you allow it, the app opens on the browser's computer and may ask you to confirm there.` (`cardBrowserReachApp`),
+  naming only the link's scheme,
+  since the rest may carry a sign-in's code.
+  The row has room for three lines,
+  so its words fit the smallest window in every language;
+  it says where the app opens because the captain may answer from another computer's window,
+  while the app,
+  and any confirmation it asks for,
+  is on the browser's computer.
+  Allow once opens the whole link in the app the system gives it, on the computer the browser runs on (`HostTaskBrowser.openApp`), once, wherever the captain answered; the page stays where it was.
+  A link whose scheme runs a command,
+  installs software,
+  searches the computer or mounts a network share,
+  such as `ms-msdt:`,
+  `search-ms:` or `smb:` (`REFUSED_APP_SCHEMES`,
+  `src/core/browser/browserRecord.ts`),
+  is never asked,
+  since the captain cannot tell that from the scheme's name.
+  The list holds Chromium's own never-launched schemes; as in Chromium, a one-letter scheme, which Windows reads as a drive's path and runs, and a `local+` scheme are refused too.
+  Such a link, and every app link on a computer that runs work for another, which has no such opener, only gets the line `tried to open another app` ("A move to another app").
+  Only a move whose maker is of the page's site asks,
+  whether it moves a frame or the whole page,
+  since the row names the page's site:
+  a move a frame of another site made,
+  of itself or of the whole page,
+  such as with a `target=_top` link,
+  a new window's,
+  or one whose maker the engine does not know,
+  such as any move Chrome alone reports,
+  only gets the told line.
+  Each engine's host tells the core the move's maker (`toldApp`): the moving document's guard sends its own origin, and a redirect names the address whose answer made it, on either engine.
+  A move the guard does not cancel is one it cannot see,
+  such as a frame written in the page or a script's `form.submit()`,
+  or one another origin's document made,
+  which it never hears,
+  since a document's navigate event fires only for a maker that may read it:
+  a frame of another site moving a frame of the page's site it embeds,
+  or the whole page by its `target=_top` link.
+  Such a move of the whole page names the frame that started it on the built-in engine;
+  every other such move names no maker,
+  and in Chrome none does,
+  since Chrome's report of a move does not name its maker and the moving frame's own origin would name the page's site for another site's move,
+  so it only gets the told line.
+- One waits at a time,
+  while its site is on the page;
+  another call of the same site meanwhile is not asked,
+  while one after a port was allowed is,
+  and a port that answered meanwhile is tried again on the page's next call.
+  Not now ends it, and that pair is not asked again while the captain holds the page.
+- Return control ends a waiting one and takes back every port allowed, so the crewmate's pages never reach the program.
+
 ## Reading a long page
 
 An answer shows a window of the outline, never the whole of a long page, and says which lines it shows: `outline: lines 1-260 of 905` (`windowOf`, `src/core/browser/window.ts`).
@@ -409,9 +526,77 @@ The crewmate's next answer lists each finished file by its path and size and whe
 The task's timeline gets one line for each finished download.
 A download the captain makes while holding the page is saved and told the same way, since the file is now in the task's folder.
 A download still running when the browser stops is cancelled.
+One the captain starts, or one from a browser that may hold the captain's sign-in, is read for keys before the crewmate has it ("A key in a download").
 An installed browser names only the frame a download came from, so the host matches it to the page that holds that frame, at any depth and whether it runs in the page's process or one of its own, as a frame from another site does (`src/main/host/chrome/pageFrameIds.ts`); a download from a frame it cannot match is told to no task and stays in the browser's temporary download folder until that folder goes with the browser.
-Where an administrator's managed setup takes logs, each download's start and end, with the saved file's SHA-256, goes on the audit stream, except one the captain started while holding the page (`docs/audit-stream.md`).
+Where an administrator's managed setup takes logs,
+each download's start and end,
+with the whole saved file's SHA-256,
+goes on the audit stream,
+except one the captain started while holding the page (`docs/audit-stream.md`).
 On a computer that runs work, the file lands in the task's evidence folder there, beside its pictures ("On another computer").
+
+### A key in a download
+
+A site may give a key as a file, such as the table a cloud console offers once for a new access key, so a key in a file is kept from the crewmate as one on a page is ("A signed-in page").
+It holds for a download that starts while the captain holds the browser, or once the browser is signed in (`signedIn`); a browser never handed back saves its files as they are.
+
+- The host saves such a file in the evidence folder's hidden `.held-downloads/` (`HELD_DOWNLOADS_DIR`),
+  which no answer names,
+  and the core reads it there before the crewmate hears of it (`handOver`,
+  `src/core/browser/evidenceFiles.ts`).
+- A file with no key found moves to `downloads/` as it is.
+- For a file with one, `downloads/` gets a copy where each key reads `[key hidden]`, and the whole file stays in `.held-downloads/`.
+  The crewmate's answer says so, and what to do: name the copy in its card's files, or ask the captain on a card when the task needs the key itself.
+- A card that names that copy,
+  unchanged,
+  carries the whole file (`heldOriginal`,
+  `keepCardFiles`),
+  so the captain saves a key a site shows only once;
+  a copy the crewmate changed goes on the card as it is,
+  and a change story never carries the whole file.
+  The app knows its copy by the SHA-256 it recorded beside the whole file when it wrote the copy, so a later change to the rules for keys breaks no copy.
+- For a file that cannot be read for keys, as on a full disk, `downloads/` gets a short note in place of its content (`UNREAD_COPY`), and the whole file stays for a card in the same way.
+- The next answer waits up to 5 seconds for a finished file to be read (`DOWNLOAD_READ_WAIT_MS`),
+  so it says where the file is;
+  past that it says the file is still downloading,
+  and a later answer names its place.
+
+What is a key is the page's rule (`hidePageKeys`),
+and a file's own ways to label one are added in `src/core/browser/downloadKeys.ts`:
+a setting's name (`API_SECRET=`,
+`"client_secret":`),
+the name in a name and value pair,
+a table's heading for every row under it,
+a line or cell just before,
+a list under a label to its end,
+and a private key block,
+whose every line is hidden,
+a commented one and an OpenVPN static key included.
+Recovery and backup codes are hidden too,
+though they are far shorter than a key:
+where words in the file or its name say so,
+a line,
+cell or list of nothing but codes reads hidden;
+dates and short numbers read,
+and a longer number beside the codes,
+such as an order's or a phone's,
+may read hidden too.
+Runs a file publishes on purpose read as they are: a certificate or public key, a public SSH key, a package's integrity hash and data written into an address.
+A key store (`.p12`, `.pfx`, `.jks`, `.keystore`, `.bks`, `.kdbx`) is hidden whole.
+Only text is read, in UTF-8, or in UTF-16 that starts with its byte order mark, either way round (`FF FE` or `FE FF`); UTF-16 with no mark counts as no text.
+A key in a PDF,
+an archive,
+a picture or an office document still reaches the crewmate,
+as do recovery codes that nothing names,
+and an id shaped like a key reads hidden,
+so this is a floor as the page's shapes are.
+
+The whole file sits in the evidence folder so it crosses with the task when the task moves to another computer;
+the files command and a card's own path refuse it (`readableAppPath`,
+`readableWorkPath`),
+in a closed task's kept working files as well.
+Once a card carries the whole file, the card's own kept copy in the task's `cards` folder is readable to the files command, as every card file is.
+A crewmate's shell runs as the captain's own user, so the folder keeps a key out of what the crewmate is given, never out of reach of a shell that goes looking (`docs/secrets.md`).
 
 ## A second page
 
@@ -434,6 +619,34 @@ The host reads that from typed facts - the captain returned control, the browser
 - Text typed into the page is read out only while it is just what the crewmate itself typed there since the captain last handed the page back (`OutlineOptions.typedOnly`, `RefBook.noteTyped`).
   Any other - a typed field's value, the text of an editable part of the page - may be what the captain typed, such as a card number or a code, whether or not the captain sent it: the outline says the field holds something, `(value hidden)`, and never what, and a wait for words never finds it.
   A typed field is a text box, a search box, a number field, or anything the browser marks editable, read from the accessibility tree's own facts, never from the field's label; an option chosen from the site's own list reads as before.
+  The same holds for a name that repeats such text (`typedHidden` in `src/core/browser/outline.ts`).
+  The browser names a control or a heading from its label or its content, and a field in there gives its value: a radio labelled `Other: [box]` is named by what was typed in the box.
+  Such a name reads with the site's own words and `(value hidden)` in the field's place,
+  as `radio "Other: (value hidden)"`,
+  in the outline,
+  a search,
+  a wait,
+  a full passage,
+  an action's words and Point at,
+  and so does the value of a list the page draws itself,
+  which the browser takes from its content.
+  The host says which elements each name came from (`BrowserNode.namedBy`),
+  and the name is put together again from those,
+  never by looking for the typed text in it:
+  a single typed digit is in many names that hold nothing typed.
+  The browser's own rules for names have many exceptions and change with its versions,
+  so only words from parts that hold no typed text are ever used,
+  and where they do not account for the whole of a name that may take such text in,
+  they stand in its place with `(value hidden)` after them.
+  The accessibility tree leaves out some fields a name still takes its text from:
+  one on a part of the page that is not shown,
+  whose value the browser gives whole,
+  a password's included,
+  or one inside a part switched off with `inert`.
+  So the host reads from the page snapshot what holds typed text (`BrowserNode.typedInside`),
+  counting every number and date field, since one filled in part gives an empty value,
+  and what is in a naming part the tree has no node for, such as a `role="none"` one (`applyTyped`, `src/core/browser/reading.ts`).
+  A hidden label's own words are in neither, so the name is `(value hidden)` alone.
 - A key in a format a service issues reads as `[key hidden]` in place, so the rest of its line still reads (`OutlineOptions.hideKeys`, `hideKeys` in `src/core/keyFormats.ts`).
   A page the captain held may show a key just made there, such as a new access token, and copying it is the captain's.
   That holds wherever the page's words reach the crewmate: a line of text, a control's or link's name, a list's options, including those a refused choice names, a field's value, a tooltip or description, a full passage, the page's title in the facts block, the pages list and its Also open line, a dialog's message, and every address, the network list's included.
@@ -448,7 +661,11 @@ The host reads that from typed facts - the captain returned control, the browser
   The page's own address, a link's and the network list's keep the address rule above (bare, and a known format hidden), since they name pages the crewmate moves between and reports, such as a document's id.
   A shape tells no key from an id shaped like one, so an id such as an OAuth client's reads hidden too and the crewmate asks the captain for it; and a key that reads like words, or a short or hexadecimal one under no label, still reads, so the shape is a floor as the formats are.
 - A picture is taken only for a reason the crewmate gives: `infinitary-browser-axi screenshot` without `--reason` is refused in words, and with one the task's timeline gets one line naming the site and the reason.
-  A page that holds hidden typed text is not photographed at all, since the picture would show it: the refusal names each such field, and the crewmate reads the page instead.
+  A page that holds hidden typed text is not photographed at all,
+  since the picture would show it:
+  the refusal names each such field,
+  or the button or heading whose one line holds it,
+  and the crewmate reads the page instead.
   Nor is a page that shows a hidden key, in a known format or shaped like one, element pictures included.
   The host judges a page by its accessibility tree, so a key drawn in a picture or a canvas is not found, and its picture is still taken.
 - What the page logged is counted, never quoted.
@@ -592,7 +809,10 @@ The captain presses a spot, drags a box or, with the line tool, draws one freeha
 By keys, the arrows step through what the page's outline names, lighting each thing's box, Shift with an arrow makes a box of the captain's own that the arrows then move and Shift sizes, and Enter opens the note popover; Escape ends Point at.
 
 `TaskBrowsers.places` reads what the outline names once, when Point at holds the picture, through the read the crewmate's own outline takes (`pagePlaces`, `src/core/browser/places.ts`): each thing on screen by its role, its name and the box the window shows it in, at most `TASK_BROWSER_PLACES_MAX` of them.
-It reads names only: no value typed into the page and nothing inside a typed field or an editable part.
+It reads names only:
+no value typed into the page and nothing inside a typed field or an editable part,
+and where the browser may hold a sign-in a name that repeats typed text reads it as `(value hidden)`,
+whoever typed it.
 The answer also carries the page's address and title as the crewmate's own reads give them, so where the browser may hold a sign-in the address loses its query and fragment and a key in the address, a name or the title reads hidden.
 While the captain holds the browser the read hides the same, since a sign-in may be under way and the crewmate's next read comes after the return.
 Nothing is recorded by the read, and a mark waits for it, so a note never leaves without the name the read could give.
@@ -1148,7 +1368,12 @@ A download goes to its `downloads/` folder and adds one line to the timeline ("A
 `destinations.test.ts`, `outline.test.ts` and `taskBrowsers.reading.test.ts` beside the modules hold the policy, the outline and the browsers' lifecycle against a stand-in page (`tests/helpers/taskBrowserStandIn.ts`), which every `taskBrowsers.*.test.ts` file shares.
 `outline.test.ts` also holds a ref's book in every ref, kept across reads and numbered on its first, a bare control number naming nothing, and the words that refuse a ref by where it came from.
 It also holds that, once the captain has held the page, typed text reads hidden - in typed fields, a list that completes as one types and an editable part of the page - unless it is just what the crewmate typed, while a chosen option still reads, that the hidden fields are all named, and that a search never reads what is hidden.
-It also holds every line of a long page with its words and whether the window shows it, a line the host could not place read as where its parent is.
+`taskBrowsers.typedNames.test.ts` holds that no name repeats that text either,
+in every way a crewmate or Point at reads a page,
+over a page recorded from the engine (`tests/helpers/typedNamesPage.ts`),
+and `tests/e2e/task-browser-typed-names.spec.ts` holds it on the engine itself for every pairing of a control,
+a way it is named and a kind of field.
+`outline.test.ts` also holds every line of a long page with its words and whether the window shows it, a line the host could not place read as where its parent is.
 `changes.test.ts` holds unchanged outlines, additions and removals with old and current numbers, repeated lines, and bounded work and output for a wholesale replacement.
 `taskBrowsers.actions.test.ts` holds hover, drag, multi-field fill without submitting, edge scrolls, a stale destination or later field refusing before input, stopping a fill on a page move, element captures and whole-page privacy and captain-control guards.
 `outline.test.ts` also holds a frame's document read under its site's line with refs to its controls, a frame it could not read, a human check's frame named with its controls' refs carrying its site, and a value the captain typed inside a frame hidden.
@@ -1213,6 +1438,16 @@ It also holds a listed name and a name under a listed suffix tunnelling to their
 `taskBrowsers.view.test.ts` holds a second page opening, taking the crewmate's commands, each page's refs refused on the other, switching back and closing itself, the two-page cap and a refused popup, the captain's pick of a page and the view following the current page.
 `taskBrowsers.signIns.test.ts` holds a browser handed back keeping only what the task needs: no query, no error words, no typed text the crewmate did not type and no picture of it, while what the crewmate types itself reads back until the captain holds the page again.
 `taskBrowsers.keys.test.ts` holds a key the page shows after a handback reading as `[key hidden]` in a text line, a control's name and description, a full passage, the title and address, the pages list, a dialog, a refused choice's options, a link's address and the network list, never found by a search or a wait, refusing every picture, a link whose host looks like a key still read without its query, and a browser never handed back reading it as it is; and a console's made-up one-time keys under their labels reading hidden in the outline, Point at's names, a dialog and the title, never found or photographed, while the page's other words read, and a key the crewmate typed itself reading as its own, hidden, with a picture refused for the key alone.
+`taskBrowsers.downloadKeys.test.ts` holds a download with a key reaching the crewmate as a copy without it,
+whether the captain or the returned browser started it,
+the whole file on a card that names the copy,
+a file with no key as it was,
+and none handed over of one that could not be read,
+which stays whole for a card;
+`taskBrowsers.downloadWait.test.ts` holds an answer that waits only so long for a large one;
+`downloadKeys.test.ts` holds the files sites give keys in,
+on made-up keys,
+and ordinary files read as they are.
 `keyShapes.test.ts` holds the shapes on made-up keys (`tests/helpers/madeUpKeys.ts`): long keys hidden anywhere, a hexadecimal secret only after a label, nearly every made-up key hidden anywhere and all but a few in thousands after a label, every hexadecimal one included, ordinary words, a token's own name and an address's other pieces reading, and how far a label reaches.
 `docs/axi-commands.md` ("Tests") holds the command, its channel and its process; `crewmateTaskTools.test.ts` that no crewmate is served a browser tool, and `cardActions.browser.test.ts` that a task on this Mac gets its own browser's command and prompt line and an app without one gives none.
 `taskBrowsers.view.test.ts` also holds the captain's side: the fact and its action line, pictures to a watcher, the idle stop held while watched, Stop browser and Open again.

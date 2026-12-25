@@ -40,16 +40,37 @@ type FrameTarget = {
 };
 
 type RawAxValue = { value?: unknown };
+type RawAxNodes = { relatedNodes?: { backendDOMNodeId?: number }[] };
+/** One place a name could come from, in the order the browser tries them; the first with words, not superseded, gave it. */
+type RawAxSource = {
+  type: string;
+  value?: RawAxValue;
+  attributeValue?: RawAxNodes;
+  nativeSource?: string;
+  nativeSourceValue?: RawAxNodes;
+  superseded?: boolean;
+};
 export type RawAxNode = {
   nodeId: string;
   ignored?: boolean;
   role?: RawAxValue;
-  name?: RawAxValue;
+  name?: RawAxValue & { sources?: RawAxSource[] };
   value?: RawAxValue;
   properties?: { name: string; value?: RawAxValue }[];
   childIds?: string[];
   backendDOMNodeId?: number;
 };
+
+/** Where a node's name came from (`BrowserNode.namedBy`). */
+function namedBy(raw: RawAxNode): number[] | undefined {
+  const source = raw.name?.sources?.find((from) => from.value?.value && !from.superseded);
+  if (!source || source.type === "contents") return undefined;
+  // A document's or a drawing's `<title>`: the browser names no element for it.
+  if (source.type !== "relatedElement" || source.nativeSource === "title") return [];
+  const related = (source.attributeValue ?? source.nativeSourceValue)?.relatedNodes ?? [];
+  const ids = related.flatMap((node) => node.backendDOMNodeId ?? []);
+  return ids.length > 0 ? ids : undefined;
+}
 
 export function nodeOf(raw: RawAxNode): BrowserNode {
   const properties: Record<string, string | number | boolean> = {};
@@ -60,6 +81,7 @@ export function nodeOf(raw: RawAxNode): BrowserNode {
     }
   }
   const value = raw.value?.value;
+  const named = namedBy(raw);
   return {
     id: raw.nodeId,
     role: typeof raw.role?.value === "string" ? raw.role.value : "",
@@ -68,6 +90,7 @@ export function nodeOf(raw: RawAxNode): BrowserNode {
     ignored: raw.ignored === true,
     childIds: raw.childIds ?? [],
     ...(raw.backendDOMNodeId !== undefined ? { target: raw.backendDOMNodeId } : {}),
+    ...(named ? { namedBy: named } : {}),
     properties,
   };
 }
@@ -305,9 +328,13 @@ export class PageFrames {
     }
     nodes = await marked(nodes, sessionId);
     // Each element's number names its frame too, so a ref never reaches another frame's.
-    nodes = nodes.map((node) =>
-      node.target === undefined ? node : { ...node, target: this.targetOf(node.target, sessionId) },
-    );
+    nodes = nodes.map((node) => ({
+      ...node,
+      ...(node.target === undefined ? {} : { target: this.targetOf(node.target, sessionId) }),
+      ...(node.namedBy
+        ? { namedBy: node.namedBy.map((from) => this.targetOf(from, sessionId)) }
+        : {}),
+    }));
     // The frames from other sites attached through this session.
     for (const frame of [...this.bySession.values()].filter((f) => f.parent === sessionId)) {
       try {

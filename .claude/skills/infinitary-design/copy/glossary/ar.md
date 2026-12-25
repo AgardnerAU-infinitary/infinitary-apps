@@ -57,6 +57,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | call (a voice call with the first mate) | مكالمة | Feminine, plural "مكالمات"; kept apart from "استدعاء", one request an integration sends. |
 | call (one request an integration action sends) | استدعاء | Plural "استدعاءات"; "أوقف {place} الاستدعاء". |
 | Can run your first mate, Runs your first mate (a computer's switches) | يمكنه تشغيل نائب القبطان؛ يشغّل نائب القبطان | Same verb as the runner's fixed reason. |
+| Cancel move (a task's move that waits) | إلغاء النقل | The record's button while the move waits. |
 | captain | القبطان | The word a ship's crew uses; masculine default, addressed as "أيها القبطان". |
 | card | بطاقة | Feminine. |
 | Careful | متأنٍّ | Chosen over "حذر", which reads as wary rather than thorough. |
@@ -170,6 +171,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | managed settings (Claude Code's) | الإعدادات المُدارة | "ملف الإعدادات المُدارة" for managed-settings.json. |
 | manifest (a runbook's runbook.json) | ملف التعريف | |
 | mark (a place marked on a picture or a page) | علامة | Numbered: "العلامة {mark}"; plural "علامات". |
+| marker (a short string a task carries so later work finds it, such as item:2065) | علامة | An agent-chosen string a task carries so later work finds it; feminine, plural «علامات». Distinct from وسم, a project's tag. |
 | matcher (a Claude Code hook's) | مُطابِق | Claude Code's matcher field; masculine. |
 | maximize (a card) | تكبير | "تكبير البطاقة"; a maximized card is "بطاقة مكبّرة". |
 | MCP service (one turned on in a Google Cloud project) | خدمة MCP | Plural "خدمات MCP"; "خدمة MCP الخاصة بـ Gmail", off is "معطّلة", turn on is "فعّل". |
@@ -184,6 +186,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | model | نموذج | Plural "نماذج"; "نموذج أقوى" for a stronger model. |
 | Models board | جدول النماذج | Not "لوحة", which names a panel. |
 | mount (a FUSE file system's, on Linux) | نقطة ربط | Plural "نقاط الربط"; FUSE's limit is "حدّه من نقاط الربط". |
+| Move to a computer (the button on a task's record) | النقل إلى حاسوب | Opens the picker beside النقل إلى; its confirm button is نقل. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | النقل بدونه | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Not now | ليس الآن | |
 | note (a comment pointed at part of a card) | ملاحظة | The queued comment, "إرسال ملاحظتين"; the same word as feedback in the singular, so the sentence names which. |

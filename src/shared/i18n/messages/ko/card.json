@@ -147,6 +147,10 @@
   "cardBrowserPageYours": "{site} 페이지, 내가 제어 중",
   "cardBrowserPageYoursOff": "{site} 페이지, 내가 제어 중 · {off}",
   "cardBrowserQuitLead": "이 브라우저는 Infinitary가 종료될 때 중지됐어요.",
+  "cardBrowserReachAllowed": "제어를 돌려줄 때까지 {site}이(가) {port}에 닿을 수 있어요. 페이지에서 로그인을 다시 시작하세요.",
+  "cardBrowserReachApp": "{site}이(가) {app}: 링크로 다른 앱을 열려고 해요. 허용하면 앱이 브라우저 컴퓨터에서 열리고, 거기서 확인을 요청할 수 있어요.",
+  "cardBrowserReachAppFailed": "컴퓨터가 그 앱을 열지 못했어요.",
+  "cardBrowserReachPort": "{site}이(가) 브라우저 컴퓨터의 {port}에 있는 프로그램(로그인 앱 등)에 닿으려고 해요.",
   "cardBrowserRecord": "작업 기록",
   "cardBrowserReload": "새로 고침",
   "cardBrowserReport": "문제 신고",
@@ -444,6 +448,8 @@
   "cardNoteToolBox": "상자 또는 한 곳",
   "cardNoteToolLine": "자유 곡선",
   "cardNoteUnavailable": "이 보기에서는 이 부분을 보여 줄 수 없어요",
+  "cardOverlayCallMicFirst": "첫 통화는 Infinitary 창에서 걸어 주세요. 거기서 macOS가 마이크 사용을 물어봐요.",
+  "cardOverlayCallNoModel": "실시간 음성 모델을 고르면 Infinitary 창이 열리니 거기서 골라 주세요.",
   "cardOverlayHide": "카드 숨기기",
   "cardOverlayNothing": "기다리는 카드가 없어요",
   "cardOverlayOpensWindow": "이 선택은 Infinitary 창을 여니 거기서 골라 주세요.",
@@ -501,6 +507,10 @@
   "cardRecordChecking": "시작됐는지 확인하는 중",
   "cardRecordChildrenClosed": "{total}개 중 {closed}개 닫힘",
   "cardRecordCouldNotStart": "시작하지 못했어요. {reason}",
+  "cardRecordDelivered": "전달됨",
+  "cardRecordDeliveredChecked": "확인됨",
+  "cardRecordDeliveredStated": "밝힌 대로",
+  "cardRecordDeliveredUnread": "읽지 못함",
   "cardRecordDelivery": "전달 방식",
   "cardRecordDeliveryDirectPr": "끌어오기 요청",
   "cardRecordDeliveryInPlace": "그 자리에서 만듦",
@@ -808,5 +818,6 @@
   "cardUseSavedResets": "저장된 재설정 자동 사용",
   "cardWhyOnlyYou": "선장님만 할 수 있는 이유: {reason}",
   "cardWordingAfter": "제안하는 문구",
-  "cardWordingBefore": "현재 문구"
+  "cardWordingBefore": "현재 문구",
+  "cardWorkingCueLabel": "선원 작업 중, 선원의 대화 보기"
 }

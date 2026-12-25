@@ -251,6 +251,9 @@ The note stays until the captain closes it, and a merge that leaves nothing of t
 When a hold stops the app's authorization, the card keeps its buttons and waits for the captain.
 A merge the app sends at once because it keeps no approval for it - a local merge, or a plain Git host - gives the card its buttons back when it is refused except on a local merge conflict, so the merge is never left with no one: the card's kept offer moves to the version it comes back as, so the captain's press is the one it offers, and a crewmate already idle has the card shown at once, since no close-out is coming to show it (`CrewmateCards.restoreButtons`).
 Its Activity line names the hold that refused it in the reader's language, for a local merge and for one where the project lives alike (`mergeHoldSaid` and `plainProblem`'s merge hold rules, #1408).
+Any other refusal carries its reason as a fact (`PrOutcome.plainSaid`),
+and a raw failure reads as what it means for the project's host or this computer (`settleProblemSaid`),
+so no reason a person meets there stays in English.
 When a standing direction's exception covers a merge, the crewmate declares `asksFirst` on its merge effect, citing the direction, and the card waits for the captain's click.
 The first mate applies the standing directions that bear on a task, merging included, when the captain starts it (`docs/inbox.md`, "A captain's Start is a wake").
 
@@ -514,12 +517,32 @@ The host never infers a stop from a wait on the captain and keeps no round count
    A report naming a check-back, or a turn's closing words while the builder's work still moves, returns nothing to the reviewer, even with a new commit, since its work still runs; the builder's next report without one returns its newest version once.
    So the builder puts progress in `note_progress` and reports a version ready without a check-back once it is committed, even while its own test run continues in the background (`REVIEW_HANDOFF_NEXT.fix`).
    After a findings verdict, an unchanged report returns too, once per verdict, as the builder's answer at the same version, and the reviewer records a verdict on it (INF-9867), except while the decision is the captain's: the verdict holds an ask-user finding, the reviewer's question card is up, the builder's merge card is, the captain's merge click came after the verdict, or the builder closed, and the builder restates that answer after the captain's answer; `needs_firstmate` beside it still wakes the first mate for work only it routes.
+   A report answers only findings that had reached the builder when it wrote the report:
+   one made earlier,
+   such as mid-turn before the verdict or before the running turn read the fix handoff,
+   returns at that version to no one,
+   and the builder's next report does (`Reviews.verdictHeard`);
+   a fix handoff the lane gave up on is the first mate's to pass on and holds no later answer back.
+   A report handing over a version while the reviewer's turn still runs waits for that turn's end,
+   and a findings verdict that read that very version takes it back,
+   so it never arrives as the answer to findings it predates;
+   a turn that ends with no verdict,
+   a pass or a blocked verdict leaves it to go next (`Reviews.takeBackRead`).
    A finding the reviewer keeps that this answer disputes, or says it cannot make, becomes an ask-user finding for the captain, never the same auto-fix again (`REVIEW_HANDOFF_NEXT.reread`), so a builder and reviewer never trade one finding with no new commit.
    The host holds that bound itself (#2120): at one version - the same commit, evidence revision and validation state - and with no captain answer or reply under the reviewer's card since, each auto-fix finding id goes to the builder at most once.
    A typed review that keeps, as auto-fix, a finding id whose fix handoff already went at that version records nothing, and its refusal says what passes: the finding stays out of a new record until the builder answers it; once that answer disputes it, says it cannot make it or leaves it unmade, record it as ask-user for the captain, or drop it if the answer settles it (`repeatedFixes`, checked in `ReportIntake.recordValidationReport`).
    A finding with a new id still goes to the builder as a fix, and the answer to that verdict returns once as before; once the reviewer records the repeated finding as ask-user, the captain's turn above holds further returns until the captain answers.
    The host matches findings by their typed id, so a reviewer that renames a finding it already sent is not caught; the served words name the rule instead.
-   A later unchanged report against the same verdict, a blocked verdict's, one naming a check-back, or one closing a turn while the builder's work still moves, at any version, starts no review turn and takes the ordinary report sort, whose wake says the host did not return it, so a dispute or prose blocker still reaches an owner; the review history carries the captain's declined findings without anyone retyping them.
+   A later unchanged report against the same verdict,
+   one written before that verdict's findings reached the builder,
+   a blocked verdict's,
+   one naming a check-back,
+   or one closing a turn while the builder's work still moves,
+   at any version,
+   starts no review turn and takes the ordinary report sort,
+   whose wake says the host did not return it,
+   so a dispute or prose blocker still reaches an owner;
+   the review history carries the captain's declined findings without anyone retyping them.
    An idle reader retained for proof does not count as moving work for the builder, so a stopped builder still receives the ordinary missing-witness nudge.
    A reviewer report with no review record while its own card is up records nothing.
    It stays silent when it declares nothing for the first mate and its assignment is still the head, evidence revision and state revision its last verdict read: that is the card's turn or an answer under it.
@@ -690,6 +713,10 @@ A failed batch still needs a repair.
   The redraw skips a task whose own show_merge_card is writing the card, so the two writes never race.
   While the redraw writes, its author's story calls (prepare_change, open_change, emit_card with a story and show_merge_card) wait for it to finish instead of being refused as a story operation already in progress.
   A held card is still the task's open merge card, so the author's next merge card revises it in place, while checks run too.
+  So is the story note the app made of a merge card it approved, under a standing direction or the task's own merge setting,
+  while that note waits off the stack for its merge (INF-17450, INF-17474;
+  `docs/card-authoring.md`,
+  "Work that closed without the captain's click").
   A first mate merge card is held and its author woken, never redrawn.
   A local conflict is different: the press already resolved the card, and the app withdraws its automatic merge note.
   The hold lives on the task (`TaskDelivery.localConflict`), not on an open decision.
@@ -749,13 +776,26 @@ A failed batch still needs a repair.
   its own and its early runs',
   which the record keeps,
   with every change each carried,
-  once the batch is combined again or a change leaves it (`OpenBatch.earlier`) - and where the approved head and `newBase` meet,
+  once the batch is combined again or a change leaves it (`OpenBatch.earlier`),
+  and each of those versions of a batch that has since merged,
+  closed,
+  stopped or moved to a new branch (`BatchRecord.endedVersions`,
+  `endedBuiltOnVersions`) - and where the approved head and `newBase` meet,
   whichever each of the others is an ancestor of; with no such one, where they meet.
+  An ended batch's versions stay on the record for 14 days after it ends (`ENDED_VERSIONS_KEPT_MS`,
+  over the longest measured between an approved version and its repair,
+  8.5 days),
+  and each keeps the tasks whose change it carried at a version that had not merged by then,
+  since it is never that change's own base;
+  a repair declared later reads the approved change from where the two meet.
+  They say only what an approved version was built on:
+  a repair's `newBase` is checked against the other versions alone (`changeBaseCandidates`),
+  so a repair that sits on an ended batch's version is refused.
   Another task's version under the approved head is read as the base too when no record of the change names it, since a crewmate may move its branch onto one by itself (`stackedOnVersions`, INF-17265): the nearest version recorded on another task's change in the project that holds the base above and each other such version.
   It counts only while that work goes in by itself: that task's change had a merge approval at one of its versions, the task did not close without its work merging, and the version carries no earlier version of this change.
   Any other work under the approved head goes in with it, so its paths count as the approved change's own.
   So a pure rebuild onto a newer base is declared `none` with no path named,
-  even for a change approved on a version of its batch's branch that the batch has since left,
+  even for a change approved on a version of its batch's branch that the batch has since left or that ended with its batch,
   and a path only a batch's other changes or the approved task under it changed is never counted.
   Once the builder rested while the approval waits, a repair runs in a fresh conversation on the same task, at Normal unless its batch sent the change back, and declares its version by the same rules (`docs/forge.md`, "A repair of an approved change").
   A change built on another task's approved version that has not merged names that task's newest approved version as `newBase` once it is moved onto it (docs/task-graph.md, "Following the part under it").
@@ -842,9 +882,46 @@ A failed batch still needs a repair.
   A token that outlived its answer - a quit, a timeout - is read back by the pull request's number before anything is sent again: merged spends the approval, closed ends it, open at the same head runs every gate again.
   A finishing merge, `after: close`, closes the task once; a continuing merge, `after: continue`, leaves it open and delivers its continuation once.
 - **Ends.**
-  Consumed by the merge; revoked by an interruption (the captain's interrupt = revoke, and the first mate's too: the captain chose in INF-1272 that a stop still ends it, while a move back to the backlog keeps it and the merge goes ahead there, the captain's choice in INF-2114, and so does the task record's Switch now, which stops the turn only to switch models and carry the work on ([the task record](task-record.md), "Switching a started task to another model")) or the captain's own words through `update_task withdraw_merge`, or by the app when its own approval no longer passes the merge gate because the task no longer merges on its own (`KeptMerge.runFront`); invalidated by changed work, a closed or swapped pull request, a changed project, host or delivery, or, for an approval the app took under a direction, the merge question asked again at the same version answering with no current heard direction after the directions or facts it read changed, its words naming what changed ("Changing policy on open work" above); superseded by a new merge card at another version or by a click; ended with its task.
+  Consumed by the merge;
+  revoked by an interruption (the captain's interrupt = revoke,
+  and the first mate's too:
+  the captain chose in INF-1272 that a stop still ends it,
+  while a move back to the backlog keeps it and the merge goes ahead there,
+  the captain's choice in INF-2114,
+  and so does the task record's Switch now,
+  which stops the turn only to switch models and carry the work on ([the task record](task-record.md),
+  "Switching a started task to another model")) or the captain's own words through `update_task withdraw_merge`,
+  or by the app when its own approval no longer passes the merge gate because the task no longer merges on its own (`KeptMerge.runFront`);
+  invalidated by changed work,
+  a closed or swapped pull request,
+  a changed project,
+  host or delivery,
+  or,
+  for an approval the app took under a direction,
+  the merge question asked again at the same version answering with no current heard direction after the directions or facts it read changed,
+  its words naming what changed ("Changing policy on open work" above),
+  or a version pushed past the one the direction answered,
+  which the ended approval keeps (`MergeAuthorization.newerVersion`) so its story note stays off the stack until its crewmate offers that version;
+  superseded by a new merge card at another version or by a click;
+  ended with its task.
   Every close ends it in the close's own transaction (`TaskClosing.endApprovals`): a merge spends it, and any other close, a cancelled or failed turn's included, revokes it and takes it out of the batch line.
   A quit, restart or update is no interruption: the approval stands and the next launch runs it again (`KeptMerge.resumeMergeAuthorizations`), as a computer that runs work's update pause does.
+  Before that launch runs any,
+  it reads ahead what the merge question reads for all of them (`MergeQuestionReads`,
+  `src/core/orchestrator/mergeQuestionReads.ts`):
+  the record process and the file system's threads read a few changes' rows and files at a time,
+  then the question is asked for each on the main thread,
+  10 ms of it a turn (`TURN_MS`).
+  The kept approvals,
+  a project's batch pass and the check of approvals a direction issued wait for that read (`MergeDirections.approvalsRead`),
+  an idle task's look at its stack answers `wait` until it is over,
+  and each resumed approval then starts on a turn of its own.
+  Read together with nothing in the system's file cache, as after the computer restarts, those answers held the main thread for 250 to 500 ms on a long record.
+  A host with no record process,
+  or one whose read failed,
+  reads each change on the main thread in its turn,
+  and a read ahead that fails altogether leaves the rest to the pass,
+  so no merge waits on it for good.
   A revoked or invalidated end of an approval whose change was in its batch, in line or left out tells the crewmate and the first mate once that the change left the line ([the forge seam](forge.md), "An approval that ends while its change waits"), and the first mate's own stop answers that it ended the approval (`STOP_ENDED_APPROVAL`, `src/core/pi/crewTools.ts`), so neither says the approval carries on.
   A revoked end, and changed work from the captain's newer guidance (`captainGuidance`), `holds` the task's merge for the captain, except the app's own autonomy revoke, which holds nothing: `mergeGate` refuses a first mate merge whatever the project's autonomy, until the captain's new click.
   A repair that changed the approved work, declared by its crewmate or found by the independent assessment, holds only when the captain decides the new merge card at that moment (`changedWorkDecider`), whoever approved the earlier version.
@@ -1145,7 +1222,12 @@ A gap's or an effect's click compares its whole scenario.
 A plan revision that changes the check's declared resources or cost, or removes the check, expires the approval.
 A later plan revision that declares exactly the resources and cost the captain approved restores it with no new question, since the captain's answer covers those words; it never restores an ask whose card ended unanswered, or one the captain's newer no to the same words declined (INF-3751).
 A record an earlier build left expired with those words declared again heals on its next validation write.
-The host refuses a run that executes a check whose declared resources lack a current approval or the approved action below, and a check request that a current approval already covers.
+The host refuses a run that records a check passing while its declared resources lack a current approval or the approved action below, and a check request that a current approval already covers.
+It records a failing check whatever approval stands,
+so an accepted gap never stands over a failure already seen (INF-17655):
+a run no approval covers names none (`checkApprovals`),
+it is no-go like any failure,
+and the reviewer judges whether seeing the failure used what the check declares without the captain's consent.
 Asking needs no reviewer clearance; the reviewer treats a run that used more or cost more than its check declares as a finding.
 A passing run of the same check at the same version that started before its approval counts as proof once the approval is recorded: the builder records that run then, and the reviewer reports the late approval, or a late effect approval for the run that started it, as a consent finding, never as a reason to run the check again, which would spend the approved cost a second time.
 The host records a run when it is reported, never when it started, so it holds no clock on this.
@@ -1156,7 +1238,8 @@ It covers that one run: a later run carries the observation by `carriedFrom`, an
 It covers no other version, no resources or cost the plan changed since the effect was asked, and no check through a prerequisite publication, whose yes is to publishing the branch.
 For a validation write, that version is the one it started at, kept as its `startHead` when it is not the one it was asked at.
 The effect's consent was checked when it started, so a kept yes taken back after it ran does not undo it.
-While the effect is unused, or started with no recorded outcome, the refusal of the run says which effect state to record first; it never asks for the action again.
+While the effect is unused, or started with no recorded outcome, the refusal of a passing run says which effect state to record first; it never asks for the action again.
+A failing run is recorded at once and takes a started effect's one run, so once that effect's outcome is recorded, a new live observation still needs a new approval.
 
 A `run` reports its unique identity, committed version, scenario revision, completion state, verdict and one observation for every scenario, including those that could not run.
 The builder records proof and starts or requests validation effects only from a clean working copy at the named committed version.
@@ -1306,7 +1389,11 @@ A closed “The recorded gap” disclosure holds the version, missing capability
 The Validation action panel for effects stays fully open and unchanged.
 Only the captain can permit proceeding without this proof; neither the builder nor reviewer grants an exception.
 The exception is kept by the check's id: it stays accepted through rewording, plan changes and every later version of the task.
-It ends only when that check runs and fails, or leaves the list of checks; the host refuses a second gap request for a check whose gap stands accepted.
+It ends only when a run records that check failing,
+which needs no approval of its resources,
+or the check leaves the list of checks;
+a later run that leaves the check untested then needs the captain's answer again.
+The host refuses a second gap request for a check whose gap stands accepted, and the refusal says how recording a failure ends it.
 Once the missing access arrives, the builder runs the check without asking; a change that widens what a check must prove is a new check with a new id, and the reviewer judges whether a rewording under the same id still claims the same thing.
 It never covers a known failure, failed checks or a merge.
 

@@ -161,6 +161,10 @@
   "cardBrowserPageYours": "La página de {site}, bajo tu control",
   "cardBrowserPageYoursOff": "La página de {site}, bajo tu control · {off}",
   "cardBrowserQuitLead": "Este navegador se detuvo al cerrarse Infinitary.",
+  "cardBrowserReachAllowed": "{site} puede llegar a {port} hasta que devuelvas el control. Vuelve a iniciar sesión en la página.",
+  "cardBrowserReachApp": "{site} quiere abrir otra app con un enlace {app}:. Si lo permites, la app se abre en la computadora del navegador y puede pedirte que confirmes allí.",
+  "cardBrowserReachAppFailed": "La computadora no pudo abrir esa app.",
+  "cardBrowserReachPort": "{site} quiere llegar a un programa en la computadora del navegador en {port}, como una app de inicio de sesión.",
   "cardBrowserRecord": "Registro de la tarea",
   "cardBrowserReload": "Recargar",
   "cardBrowserReport": "Informar de un problema",
@@ -500,6 +504,8 @@
   "cardNoteToolBox": "Recuadro o punto",
   "cardNoteToolLine": "Línea a mano alzada",
   "cardNoteUnavailable": "Esta parte no se puede mostrar en esta vista",
+  "cardOverlayCallMicFirst": "Haz tu primera llamada desde la ventana de Infinitary, donde macOS pide usar el micrófono.",
+  "cardOverlayCallNoModel": "Elegir un modelo de voz en vivo abre la ventana de Infinitary, así que elígelo allí.",
   "cardOverlayHide": "Ocultar las tarjetas",
   "cardOverlayNothing": "No hay tarjetas esperando",
   "cardOverlayOpensWindow": "Esta opción abre la ventana de Infinitary, así que elígela allí.",
@@ -559,6 +565,10 @@
   "cardRecordChecking": "Comprobando si se inició",
   "cardRecordChildrenClosed": "{closed} de {total} cerradas",
   "cardRecordCouldNotStart": "No se pudo iniciar. {reason}",
+  "cardRecordDelivered": "Entregado",
+  "cardRecordDeliveredChecked": "Comprobado",
+  "cardRecordDeliveredStated": "Según lo indicado",
+  "cardRecordDeliveredUnread": "Sin leer",
   "cardRecordDelivery": "Entrega",
   "cardRecordDeliveryDirectPr": "Solicitud de incorporación de cambios",
   "cardRecordDeliveryInPlace": "Construido en el lugar",
@@ -906,5 +916,6 @@
   "cardUseSavedResets": "Usar restablecimientos guardados por sí solo",
   "cardWhyOnlyYou": "Por qué solo tú: {reason}",
   "cardWordingAfter": "Redacción propuesta",
-  "cardWordingBefore": "Redacción actual"
+  "cardWordingBefore": "Redacción actual",
+  "cardWorkingCueLabel": "Tripulante trabajando, mostrar sus notas"
 }

@@ -368,6 +368,20 @@ export type MergeAuthorization = {
    * a new click does.
    */
   holds?: boolean;
+  /**
+   * A version newer than the one the standing direction answered ended this
+   * approval, so that direction may still approve the change once it is asked
+   * at that version (`MergeDirections.mayApproveAgain`, INF-17450). Absent on
+   * any other end.
+   */
+  newerVersion?: true;
+  /**
+   * Approvals the app took for the task's other changes that new work ended,
+   * one per change, kept once another approval stands in their place: each
+   * still names the story note held for its change's merge (INF-17474). An
+   * end that ends the app's other approvals too drops them.
+   */
+  replaced?: MergeAuthorization[];
   /** What the newest run stopped on while it stands. */
   waiting?: { on: MergeWait; head?: string; at: number };
   /**

@@ -120,6 +120,9 @@ Para recolher a conversa de volta para dentro do cartão, pressione ⌘\ (Ctrl+\
 O cartão fica no lugar enquanto o autor trabalha na sua resposta.
 Um tripulante redesenha o cartão uma única vez, quando termina.
 
+Antes que alguém responda sob o cartão de um tripulante, uma linha **trabalhando** aparece acima do campo enquanto esse tripulante trabalha, com o que ele está fazendo agora.
+Pressione essa linha para ver a conversa do tripulante.
+
 Quando suas palavras na conversa decidem o que um cartão de decisão pergunta, o autor pode marcar a resposta dele como a que resolve o cartão.
 As opções do cartão somem, e ele fica na sua frente marcado como "Resolvido pela sua resposta", com o que foi decidido e um único **Fechar**.
 Suas palavras ficam como a resposta do cartão, então a mesma pergunta não é feita de novo.

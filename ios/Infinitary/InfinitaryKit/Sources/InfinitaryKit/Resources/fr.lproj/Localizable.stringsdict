@@ -3423,6 +3423,60 @@
       <string>%1$ld événements antérieurs repliés</string>
     </dict>
   </dict>
+  <key>recordDeliveredCopyCommits</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld commit absent de la branche principale, enregistré</string>
+      <key>many</key>
+      <string>%1$ld commits absents de la branche principale, enregistrés</string>
+      <key>other</key>
+      <string>%1$ld commits absents de la branche principale, enregistrés</string>
+    </dict>
+  </dict>
+  <key>recordDeliveredCopyCommitsEdits</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld commit absent de la branche principale et modifications non validées, enregistrés</string>
+      <key>many</key>
+      <string>%1$ld commits absents de la branche principale et modifications non validées, enregistrés</string>
+      <key>other</key>
+      <string>%1$ld commits absents de la branche principale et modifications non validées, enregistrés</string>
+    </dict>
+  </dict>
+  <key>recordDeliveredPartsPlanned</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>La partie ouverte %2$@ reste planifiée</string>
+      <key>many</key>
+      <string>Les parties ouvertes %2$@ restent planifiées</string>
+      <key>other</key>
+      <string>Les parties ouvertes %2$@ restent planifiées</string>
+    </dict>
+  </dict>
   <key>recordFoldedMore</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3493,6 +3547,42 @@
       <string>connaissances : %1$ld</string>
       <key>other</key>
       <string>connaissances : %1$ld</string>
+    </dict>
+  </dict>
+  <key>recordMoveHoursAgo</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>il y a %1$ld heure</string>
+      <key>many</key>
+      <string>il y a %1$ld heures</string>
+      <key>other</key>
+      <string>il y a %1$ld heures</string>
+    </dict>
+  </dict>
+  <key>recordMoveMinutesAgo</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>il y a %1$ld minute</string>
+      <key>many</key>
+      <string>il y a %1$ld minutes</string>
+      <key>other</key>
+      <string>il y a %1$ld minutes</string>
     </dict>
   </dict>
   <key>recordNoteCrewAnsweringAgain</key>

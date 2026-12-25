@@ -36,7 +36,31 @@ Releases are **properly signed and notarized**, never ad-hoc signed (captain-dir
 - **A task's browser reaches public websites over https, and the private sites the captain listed** (rev-10; `docs/task-browser.md`, "Where a page may go" and "Private sites"): the sites a task needs, chosen by its crewmate's instructions, never by the host.
   Every connection off this Mac's loopback goes through that browser's own connection guard (`src/core/browser/connectionGuard.ts`), which resolves the name itself and connects only to a public address it checked, so a public name that leads to this Mac or a private network is refused at the connection; a name on the captain's private sites list may also reach its private-network answers, over https or http, but never this Mac's loopback, link-local or metadata addresses; other plain http, certificate errors, site sign-in boxes and client certificates are refused too, and nothing falls back to the person's own browser.
   An UNPACKAGED dev checkout may additionally point the first mate seat at a local OpenAI-compatible endpoint the developer names in the environment (`docs/local-orchestrator.md`, roadmap 1.7); a packaged build cannot enable it, by contract test.
-- **Usage report destinations** (INF-6587's approved plan, `docs/usage-report.md`): Infinitary's own usage report reaches only the addresses its destinations name, over OTLP/HTTP or, where a company setup or the person's connection names it, OTLP/gRPC (INF-10595's approved plan) - a company's Claude Code reporting setup, or a reporting connection the person adds, while no administrator's policy turns that connection off (`docs/managed-policy.md`) - from the computer that keeps the ledger, with each destination's own headers, redirects refused, and counts, models, cost estimates, the role, the saved kind of work, tool names and call ids, and in Claude Code's format the email of the person's own Claude Code login, where Claude's records carry it; never titles or project names, and words - each turn's prompts, replies and tool calls with their arguments, from the app's own session records, with recognized keys hidden - only to the person's connection while its switch is on.
+- **Usage report destinations** (INF-6587's approved plan,
+  `docs/usage-report.md`):
+  Infinitary's own usage report reaches only the addresses its destinations name,
+  over OTLP/HTTP or,
+  where a company setup or the person's connection names it,
+  OTLP/gRPC (INF-10595's approved plan) - a company's Claude Code reporting setup,
+  or a reporting connection the person adds,
+  while no administrator's policy turns that connection off (`docs/managed-policy.md`) - from the computer that keeps the ledger,
+  with each destination's own headers,
+  redirects refused,
+  and counts,
+  models,
+  a custom model's provider name,
+  cost estimates,
+  the role,
+  the saved kind of work,
+  tool names and call ids,
+  and in Claude Code's format each call's reasoning level,
+  its session and prompt ids and the email of the person's own Claude Code login,
+  where Claude's records carry it;
+  never titles or project names,
+  and words - each turn's prompts,
+  replies and tool calls with their arguments,
+  from the app's own session records,
+  with recognized keys hidden - only to the person's connection while its switch is on.
   With no destination nothing is sent.
   An administrator's managed Claude Code setup alone also gets, from each computer to its own managed setup, `infinitary.error` events (each failed turn, failed task and crash of the app's own processes, with role, task id and key, kind of work, harness, provider, model, the computer's name, the account the app runs under and the error's kind, and the error's words, keys hidden and cut at 1,000 characters, only where that setup's `OTEL_LOG_TOOL_DETAILS` is on) and a heartbeat (the computer's name and account, the app's version, a digest of the administrator policy, the switches it turns on and the batches waiting); its batches wait on disk until accepted, for at most seven days and 100 MB.
   The same setup also gets the audit stream (`docs/audit-stream.md`), where it takes logs: each top-level page the crew's browser opened or was refused, each download with its size and SHA-256, each integration call with its kind, connection, action, effect, caller, approval and outcome, and each shell command the first mate or a crewmate asked for on Pi or Antigravity (Claude's own client sends its own), with its duration, and on Pi its exit code and a background job's end, each with the task's id and key, role, harness, the Claude sign-in's email where the setup names one, the computer's name and the account the app runs under, from the computer it happened on and crossed to the home for the home's setup; a page's whole address, a download's file name, a call's input and a command's whole text and folder, keys hidden and the input and command cut at 2,000 characters, only where that setup's `OTEL_LOG_TOOL_DETAILS` is on, and never a prompt, a reply or a task's title.
@@ -451,9 +475,17 @@ Persistence:
 - **Capture**: `getUserMedia` with browser DSP on (AEC/NS/AGC) → AudioWorklet, 1024-sample mono Float32 chunks transferred zero-copy → 300 ms pre-roll ring buffer → pieces of at most 120 s, each cut at a pause past 100 s and transcribed while capture goes on, under a 20-minute recording guard (`docs/composer.md`, "Talking for a long time") → AnalyserNode waveform → linear resample to 16 kHz and silence check in a separate PCM worker.
   One no-output AudioContext and its worklet module live for the window session; each recording still releases its microphone tracks and graph on stop.
   The PCM worker starts during microphone setup and terminates after transferring the recording's last piece, or on abandon before preparation.
-- **Model lifecycle**: core dispatch requests the host to download the **pinned HF revision** with an explicit file manifest (stream to `.partial`, rename, single-flight, progress) into `userData/models/`; download starts on first voice use with progress + consent, or on a captain-requested catalog action.
+- **Model lifecycle**:
+  the local core,
+  or the desktop shell when it runs no core,
+  requests the local host to download the **pinned HF revision** with an explicit file manifest (stream to `.partial`,
+  rename,
+  single-flight,
+  progress) into `userData/models/`;
+  download starts on first voice use with progress + consent,
+  or on a captain-requested catalog action.
   Progress counts the bytes received against each file's size pinned beside the revision (`VOICE_MODEL_FILE_BYTES`), so it moves with the download whether or not the host sends a content-length; it goes out once per 0.1% of the download and at each file's end.
-  Status and progress are core channels; the host still serves model files.
+  Status and progress are core channels, answered locally in every desktop window; the host still serves model files.
   The voice helper reads them from disk; the window's worker reads them over a privileged `app-model://` protocol, whose scoped direct file response lets Chromium stream the weights without per-chunk Node work on the main thread.
   Whichever holds the recognizer releases it after three idle minutes with no pending request - the helper process exits, the worker terminates - and the next recording starts it again without delaying microphone capture (`RecognizerClient`).
 - **Quality guards**: RMS silence gate (0.006), 0.4 s minimum clip for holds (not toggled or explicitly accepted recordings), whole-transcript stock-hallucination filter (letters of every script count, so a transcript in another script is never read as empty), warm-up inference, capture-before-warm-up ordering.
@@ -465,7 +497,7 @@ Persistence:
   Right ⌘ and right ⌃ also hold shortcuts, so their press records only once it is a tap or a hold on its own; another key pressed with one is that key's shortcut (`docs/composer.md`, "Voice").
   Plain renderer keydown/keyup while the app is focused; **no uiohook, no macOS Input Monitoring permission, ever.**
   Settings → General combines the key picker and Dictation switch in one row.
-  The core stores `{ enabled, key }` under `dictation`, default on.
+  Each computer stores `{ enabled, key }`, default on, with its first microphone check in `dictation.json` outside the record that moves (`docs/composer.md`, "Voice").
   Off passes the key through, blocks capture and main-process media permission checks (read late), suppresses voice notices, and discards capture/pending transcription.
   The model and macOS permission remain; an in-flight download may finish.
 - **Build gotchas** (verified): vendor ORT's asyncify wasm/mjs locally; never inline the capture worklet, which the renderer build's no-inlining rule covers (§4); CSP allowances as in §4.

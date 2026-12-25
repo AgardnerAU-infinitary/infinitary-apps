@@ -87,7 +87,11 @@ A new card's close-out is its next `report`, or its idle (its resumable turn end
 A crewmate's card rules say so, and tell it to report right after a card it raises mid-turn that the captain needs now (INF-8284).
 Showing a card is its arrival too: `show-card` (`inf:cards:show`, `CardService.showOpenCard`) on a new card held off the stage for its close-out, or on a card already on the stage that the stage still draws at an earlier version while its crewmate's edit waits (the captain's choice on INF-8285's review), brings the newest write up at once with its revision lines, recorded as an idle close-out, unless it is a story note waiting for its merge; a card on the stage in a wait of its own, one the captain replied under or a reworked merge card, keeps its wait.
 Two exceptions wait for something other than their crewmate.
-The story note of a task that merges on its own stays in its close-out wait until the merge has a result, and shows once with its merged or close line (INF-2533; `docs/card-authoring.md`, "Work that closed without the captain's click").
+The story note of a task that merges on its own stays in its close-out wait until the merge has a result,
+also while a newer version waits for its standing direction's approval,
+and shows once with its merged or close line (INF-2533;
+`docs/card-authoring.md`,
+"Work that closed without the captain's click").
 A merge card the captain replied under whose change moved to a newer version stays in its close-out wait until that version's checks end ("A reworked merge card" below).
 A card the stage has already shown in its lifecycle - one the captain replied under, put aside, or is reading while its crewmate revises it - waits for its crewmate's idle, so it comes back or redraws once, with the last write, never at a report while its crewmate works on (INF-926; INF-797: "it should come back when the crewmate's turn is finished"), and `show-card` brings a held edit up early only on a card in no wait of its own.
 Cancellation and terminal session failure close the task and retire all its open cards, including hidden replies and pending revisions, without releasing them onto the stage.
@@ -365,6 +369,48 @@ A new merge card the checks refuse while a captain reply waits on one of the tas
 `HANDOFF` (contract 4.70) answers a reply that only authorizes a build the same way: one thread line naming who is next, the card unchanged.
 An answer task's author then reports the approval with `needs_firstmate` (contract 4.73), which wakes the first mate to start the builder.
 While the first mate has not acted on that task since, the idle ladder raises the request again, with the card still up (`docs/report-sort.md`, "A request the first mate leaves unanswered is raised again").
+
+### Working before a thread
+
+A crewmate's card nobody wrote under has no thread,
+so no thread row and no latest line can say its crewmate works (INF-16612,
+the captain:
+"because I haven't replied to the card,
+so there's no thread where we show that spinner").
+While the turn of the crewmate that answers such a card starts or runs (`entryCrewmateWorking`'s fact,
+the one the list's dot reads),
+the card shows a working row where a folded thread's latest line sits:
+between the hairline and the reply field,
+or above the buttons on a card with no field,
+such as an ask to keep a secret (`WorkingBeforeThread`).
+It carries the list's still ember dot,
+`working`,
+and what the crewmate does in this turn:
+its Now line once it is no older than the running turn's start,
+the newest working span of the task's time read (`turnDoing`,
+`runningTurnStart` in `useReplyDoing.ts`),
+read live as the thread's working row reads it.
+The row is a button named "Crewmate working, show its conversation"; a click, Enter or Space opens the task's Crewmate tab in front of the card, which Hide returns to.
+It holds no room once the turn ends, unlike the status line (INF-7551): the captain asked that the gap close, so the field moves back up under the hairline.
+One owner places the sign for every card (`cardWorkingSign` in `entryWorking.ts`):
+the thread's own row while the thread is open,
+beside the card or in its place;
+the latest line while it is collapsed with a message;
+otherwise this row,
+and only on a card its crewmate answers.
+A first mate card with no thread shows none: the composer's mark says the first mate works (INF-9455, INF-6365); held cards, past cards and a task's checks or background jobs show none.
+`entryWorking.test.ts` checks every author,
+answerer,
+reply mark,
+activity,
+thread home,
+fold,
+message count and replyable state against that rule,
+and `tests/browser/card-working-before-thread.test.tsx` drives the row through a turn.
+The iPhone,
+iPad and Android apps draw the same row where their latest line sits while the card has no messages - `working`,
+the app's own spinner and a chevron - and a tap opens the task record's Crewmate tab;
+they show no Now line and give the row's room back when the turn ends (`PhoneCard.workingBeforeThread` in both kits).
 
 ## The contract both agents read
 

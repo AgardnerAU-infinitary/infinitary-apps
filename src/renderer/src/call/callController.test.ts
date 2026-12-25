@@ -8,7 +8,14 @@ import { useShellStore } from "../app/store";
 import { card, DECIDE } from "../app/storeTestKit";
 import { readCallLevels } from "../voice/callLevels";
 import { SPEAKERS_POLL_MS, SPEAKERS_WAIT_MS } from "./callAudio";
-import { type CallProblem, endCall, startCall, toggleMute, useCallStore } from "./callController";
+import {
+  type CallProblem,
+  endCall,
+  followSharedCall,
+  startCall,
+  toggleMute,
+  useCallStore,
+} from "./callController";
 import {
   clearCallStage,
   openMicrophone,
@@ -396,4 +403,130 @@ it("answers a bring-back with the card in front once the home brought the cards 
   });
   await vi.waitFor(() => expect(stage.computer.moved).toHaveLength(1), { timeout: 2_000 });
   expect(stage.computer.moved).toEqual([{ moveId: "move-1", ran: true, cardId: "card-a" }]);
+});
+
+// INF-15591's review finding overlay-voice-moves-target, on INF-15533's ask "Put aside this current
+// card and show me the next one": a move acts on the card the person sees. While the overlay names
+// its card to the window's call, the voice was told that card is in front, so the window passes
+// the move on and leaves its own hidden cards alone; once the overlay lets go, its own cards move.
+it("passes a voice move on while the overlay names its card, and runs it on its own cards after", async () => {
+  vi.stubGlobal("document", {
+    activeElement: null,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+  });
+  vi.stubGlobal("HTMLElement", class {});
+  vi.stubGlobal("CSS", { escape: (text: string) => text });
+  vi.stubGlobal("requestAnimationFrame", (next: () => void) => setTimeout(next, 16));
+  const first = card({
+    id: "card-a",
+    title: "Pick the launch day",
+    status: "ready",
+    actions: DECIDE,
+  });
+  const second = card({
+    id: "card-b",
+    title: "Name the release",
+    status: "ready",
+    actions: DECIDE,
+  });
+  useShellStore.setState({
+    cards: [first, second],
+    cardIndex: 0,
+    readyCardId: "card-a",
+    view: "home",
+  });
+  const putAside: string[] = [];
+  const giveBack = lendCardStage(() => ({
+    shownId: shownEntry(useShellStore.getState())?.id ?? "",
+    visibleId: shownEntry(useShellStore.getState())?.id,
+    page: () => {},
+    showNew: () => {},
+    close: () => {},
+    maximized: false,
+    toggleSize: () => {},
+    minimize: () => {
+      putAside.push(shownEntry(useShellStore.getState())?.id ?? "");
+      useShellStore.setState({
+        cards: [{ ...first, minimized: true }, second],
+        readyCardId: "card-b",
+      });
+    },
+  }));
+  const unfollowShared = followSharedCall();
+  try {
+    await onACall();
+    stage.computer.pass({ kind: "card", cardId: "overlay-card" });
+    const minimize = {
+      kind: "move",
+      callId: "call-1",
+      moveId: "move-1",
+      move: "cards.minimize",
+    } as const;
+    stage.computer.push(minimize);
+    await vi.waitFor(() => expect(stage.computer.passed).toEqual([minimize]), { timeout: 2_000 });
+    // The overlay answers this move; the window neither runs nor answers it.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(putAside).toEqual([]);
+    expect(stage.computer.moved).toEqual([]);
+
+    stage.computer.pass({ kind: "card-back" });
+    stage.computer.push({ ...minimize, moveId: "move-2" });
+    await vi.waitFor(() => expect(stage.computer.moved).toHaveLength(1), { timeout: 2_000 });
+    expect(putAside).toEqual(["card-a"]);
+    expect(stage.computer.moved).toEqual([{ moveId: "move-2", ran: true, cardId: "card-b" }]);
+    expect(stage.computer.passed).toEqual([minimize]);
+  } finally {
+    unfollowShared();
+    giveBack();
+  }
+});
+
+// INF-15546's approved part voice-held-presses, and INF-15618's handoff for the overlay: "Send both
+// to the page naming its card, as voice moves do."
+it("tells the other pages the button the voice got ready, and that its light went out", async () => {
+  await onACall();
+  const told = () => stage.computer.shared.at(-1)?.armed;
+  expect(told()).toBeNull();
+  stage.computer.push({ kind: "armed", callId: "call-1", cardId: "card-a", actionId: "go" });
+  expect(told()).toEqual({ cardId: "card-a", actionId: "go" });
+  stage.computer.push({ kind: "armed", callId: "call-1", cardId: null });
+  expect(told()).toBeNull();
+});
+
+it("passes a hand-off and a view switch on while the overlay names its card, and opens the hand-off itself after", async () => {
+  const opened: unknown[] = [];
+  useShellStore.setState({ openBrowserView: (...asked) => void opened.push(asked) });
+  const unfollowShared = followSharedCall();
+  try {
+    await onACall();
+    stage.computer.pass({ kind: "card", cardId: "overlay-card" });
+    const handOff = {
+      kind: "browser",
+      callId: "call-1",
+      browser: { taskId: "task-1", cardId: "overlay-card", session: "browser-1", generation: 2 },
+    } as const;
+    const view = {
+      kind: "move",
+      callId: "call-1",
+      moveId: "move-1",
+      move: "cards.view",
+      value: "list",
+    } as const;
+    stage.computer.push(handOff);
+    stage.computer.push(view);
+    await settled();
+    expect(stage.computer.passed).toEqual([handOff, view]);
+    expect(opened).toEqual([]);
+
+    stage.computer.pass({ kind: "card-back" });
+    stage.computer.push(handOff);
+    await settled();
+    expect(stage.computer.passed).toHaveLength(2);
+    expect(opened).toEqual([
+      ["task-1", { cardId: "overlay-card", session: "browser-1", generation: 2 }],
+    ]);
+  } finally {
+    unfollowShared();
+  }
 });

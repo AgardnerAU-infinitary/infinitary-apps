@@ -70,6 +70,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | call (a voice call with the first mate) | hovor | Masculine; kept apart from "volání", one request an integration sends. |
 | call (one request an integration action sends) | volání | Neuter; "{place} volání zastavil". |
 | Can run your first mate, Runs your first mate (a computer's switches) | Může spouštět vašeho prvního důstojníka; Spouští vašeho prvního důstojníka | Same verb as the runner's fixed reason. |
+| Cancel move (a task's move that waits) | Zrušit přesun | The record's button while the move waits. |
 | captain | kapitán | Vocative "kapitáne"; masculine default, see the register. |
 | card | karta | |
 | certificate | certifikát | "certifikát CA" for an organization certificate. |
@@ -190,6 +191,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | managed settings (Claude Code's) | spravovaná nastavení | Plural; "soubor spravovaných nastavení" for managed-settings.json. |
 | manifest (a runbook's runbook.json) | manifest | Masculine. |
 | mark (a place marked on a picture or a page) | značka | "Značka {mark}", "Obrázek se značkami". |
+| marker (a short string a task carries so later work finds it, such as item:2065) | marker | Masculine, plural "markery". Distinct from značka, a place marked on a picture, and štítek, a project's tag. |
 | match (a search result) | shoda | "Žádné shody". |
 | matcher (a Claude Code hook's) | matcher | Masculine; Claude Code's own field name, kept. |
 | maximize (a card) | maximalizovat | "Maximalizovat kartu"; a maximized card is "maximalizovaná karta". |
@@ -206,6 +208,8 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | Models board | Tabule modelů | The board of models under Inteligence in the settings. |
 | mount (a FUSE file system's, on Linux) | připojení | Neuter, the Linux sense; "limit připojení" for FUSE's limit. |
 | move (a task to another computer) | přesun, přesunout | |
+| Move to a computer (the button on a task's record) | Přesunout na počítač | Opens the picker beside Přesunout na; its confirm button is Přesunout. |
+| Move without it (a task's move, when the computer it runs on is out of reach) | Přesunout bez toho | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Not now | Teď ne | |
 | note (a comment pointed at part of a card) | připomínka | The queued comment, "Odeslat 2 připomínky"; a note card stays "oznámení". |
 | notification (the system's) | upozornění | macOS and iOS name the setting "Oznámení", which stays as their row's name. |

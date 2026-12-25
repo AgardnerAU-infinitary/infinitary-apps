@@ -17,6 +17,7 @@ import {
   type TaskBrowserInput,
   type TaskBrowserInputResult,
   type TaskBrowserPlaces,
+  type TaskBrowserReach,
   type TaskBrowserRequest,
   type TaskBrowserReturn,
   type TaskBrowserSize,
@@ -173,15 +174,25 @@ const defaultTimer = (ms: number, fn: () => void): (() => void) => {
 
 /**
  * Whether a browser's crewmate opened a loopback origin at this host and
- * port, or a page's own move reached it: the guard asks this for any page's
- * socket, since it never knows which page asked.
+ * port, a page's own move reached it, or the captain let a page call it with
+ * Allow once: the guard asks this for any page's socket, since it never
+ * knows which page asked, so the engine's own request check is what keeps
+ * an allowed port to the page's origin, except for Chrome's websockets,
+ * which its pausing never sees: any page of that browser, or of any
+ * browser in the kept profile, whose shared guard asks every kept browser,
+ * may open one to an allowed port (docs/task-browser.md, "A program on the
+ * browser's computer").
  */
 function reachesOrigin(browser: Browser, host: string, port: number): boolean {
   // A name the address parser refuses is no origin anyone opened.
   return ["http:", "https:"].some((scheme) => {
     const url = URL.parse(`${scheme}//${host}:${port}`);
+    if (url === null) return false;
+    const key = originKey(url);
     return (
-      url !== null && (browser.origins.has(originKey(url)) || browser.reached.has(originKey(url)))
+      browser.origins.has(key) ||
+      browser.reached.has(key) ||
+      [...(browser.reachAllowed ?? [])].some((pair) => pair.endsWith(` ${key}`))
     );
   });
 }
@@ -461,6 +472,7 @@ export class TaskBrowsers {
       ...(browser.control === "captain" && browser.told?.kind === "app"
         ? { toldApp: { site: browser.told.site } }
         : {}),
+      ...this.reachOf(browser),
       ...(this.outages.isUnanswered(taskId, browser)
         ? {
             unanswered: true as const,
@@ -474,6 +486,21 @@ export class TaskBrowsers {
       ...(this.rules().httpLocked ? { httpLocked: true as const } : {}),
       session: this.session,
       generation: browser.generation,
+    };
+  }
+
+  /** A refused call to a program on the browser's computer, as the fact carries it while the captain holds the browser. */
+  private reachOf(browser: Browser): { reach?: TaskBrowserReach } {
+    const reach = browser.reach;
+    if (browser.control !== "captain" || !reach) return {};
+    if (reach.kind === "app") return { reach: { id: reach.id, site: reach.site, app: reach.app } };
+    return {
+      reach: {
+        id: reach.id,
+        site: reach.site,
+        port: reach.port,
+        ...(reach.allowed ? { allowed: true as const } : {}),
+      },
     };
   }
 
@@ -726,13 +753,14 @@ export class TaskBrowsers {
       const size = { width: browser.size.width, height: browser.size.height };
       // A mark made while the captain holds the browser reads as its crewmate's next read will.
       const held = browser.control === "captain";
+      const hides = held || signedIn(browser);
       return {
         ok: true,
         ...size,
         // The address and title as the crewmate's own reads give them (`shown`, `titleOf`).
         url: shown(browser, addressOf(browser, browser.current), held).slice(0, 2_048),
         title: titleOf(browser, browser.current, held).slice(0, 240),
-        places: pagePlaces(nodes, size, { hideKeys: held || signedIn(browser) }),
+        places: pagePlaces(nodes, size, { typedOnly: hides, hideKeys: hides }),
       };
     } catch {
       return { ok: false };
@@ -1219,6 +1247,7 @@ export class TaskBrowsers {
             (host) => listsPrivateSite(this.sites, host),
             browser.insecure,
             this.rules(),
+            browser.reachAllowed,
           );
           // A top-level page is the audit stream's, but never one the captain holds.
           const page = (outcome: "opened" | "refused", refusal?: string) => {
@@ -1234,7 +1263,9 @@ export class TaskBrowsers {
           if (!decision.allowed) {
             page("refused", decision.kind);
             if (browser.control !== "captain") notices.block(decision.host, decision.kind);
-            else if (this.browsers.get(taskId) === browser && toldApp(browser, request.url)) {
+            else if (this.browsers.get(taskId) !== browser) return false;
+            else if (decision.kind === "local") this.asks.pageCalled(taskId, browser, request);
+            else if (toldApp(browser, request, this.options.host.openApp !== undefined)) {
               this.options.onChange?.(taskId);
             }
             return false;
@@ -1266,7 +1297,10 @@ export class TaskBrowsers {
             }
             return undefined;
           }
-          const saved = saveDownload(this.options.evidenceDir(taskId), offer, notices, {
+          // As it starts, too: what the captain starts, and what a page that may
+          // show their account starts, may hold a key ("A key in a download").
+          const mayHoldKey = browser.control === "captain" || signedIn(browser);
+          const saved = saveDownload(this.options.evidenceDir(taskId), offer, mayHoldKey, notices, {
             saved: (line) => this.options.note?.(taskId, line),
             ended: () => {
               if (this.browsers.get(taskId) === browser) this.options.onChange?.(taskId);

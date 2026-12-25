@@ -49,7 +49,9 @@ A core started with nothing armed, such as one in plain Node, starts a watchdog 
 Electron's creation of the app's first window is one long native call on a slow processor, which the app cannot divide.
 So the app's start waits for a timer turn between the core's start and the window's creation (`src/main/app.ts`): the timers that came due while the core started run before the window is made, and the two are separate stalls (INF-2338).
 An immediate would not do it: it runs in the same turn as the input that finished the start, with no timer between.
-Inside the core's start, boot recovery's idle sweep waits for such a turn too, and the quota's first reading, with the gate sweep and cards it moves, waits for the turn after it, so the services started before them, that sweep and that reading are separate stalls (`afterDueTimers`, INF-15995).
+Inside the core's start, each page of boot recovery's idle sweep waits for such a turn too.
+The quota's first reading, with the gate sweep and cards it moves, waits for the turn after the last page.
+So the services started before them, each of those pages and that reading are separate stalls (`afterDueTimers`, INF-15995).
 A timer alone would not do it there: a timer set less than a beat after the last heartbeat comes due before the next beat and runs first in the same turn, so each waits for that turn's immediates, which run once every due timer has, the beat included.
 The conversations a start opens again,
 for finished jobs' ends and for lanes with words waiting,
@@ -380,7 +382,8 @@ Its task service keeps settings and project reads for one pass, as the app's doe
 It runs each place five times and prints the middle and longest run's processor time with what the place did, so a place that grows shows on every run before it reaches its limit.
 It fails when a place's middle run reaches that place's own limit (`PLACE_LIMIT_CPU_MS`), set from readings on several Linux check runners and never over the 250 ms line.
 
-With the app open, the journey drives the work that repeats: first mate turns, which read the open messages before and after each, the task board, typing, and five minute passes with the answer-delivery sweep.
+With the app open, the journey drives the work that repeats: first mate turns, the task board, typing, and five minute passes with the answer-delivery sweep.
+Each first mate turn reads the open messages before it and those that may have moved after it.
 It also starts a crewmate and waits for its first report, which comes after its first turn opened: every start-path stall the captain's record held ran in that stretch (INF-2297).
 It then starts nine crewmates from one first mate turn while the window takes typing, and finds their nine tasks with one board read per try, so the journey's own reads stay out of the stalls it grades.
 It then merges a local-only change whose story declares a required action, with the captain's click on its merge card: on the captain's record that close's step that files the action's task read every task and held the main thread 491 ms (INF-4224).

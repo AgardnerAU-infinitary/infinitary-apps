@@ -154,6 +154,10 @@
   "cardBrowserPageYours": "Die Seite auf {site}, unter deiner Kontrolle",
   "cardBrowserPageYoursOff": "Die Seite auf {site}, unter deiner Kontrolle · {off}",
   "cardBrowserQuitLead": "Dieser Browser wurde beim Beenden von Infinitary gestoppt.",
+  "cardBrowserReachAllowed": "{site} darf {port} erreichen, bis du die Kontrolle zurückgibst. Starte die Anmeldung auf der Seite neu.",
+  "cardBrowserReachApp": "{site} möchte mit einem {app}:-Link eine andere App öffnen. Wenn du es erlaubst, öffnet sich die App auf dem Computer des Browsers und bittet dich dort vielleicht um eine Bestätigung.",
+  "cardBrowserReachAppFailed": "Der Computer konnte diese App nicht öffnen.",
+  "cardBrowserReachPort": "{site} möchte ein Programm auf dem Computer des Browsers unter {port} erreichen, etwa eine Anmelde-App.",
   "cardBrowserRecord": "Aufgabenprotokoll",
   "cardBrowserReload": "Neu laden",
   "cardBrowserReport": "Problem melden",
@@ -472,6 +476,8 @@
   "cardNoteToolBox": "Rahmen oder Stelle",
   "cardNoteToolLine": "Freihandlinie",
   "cardNoteUnavailable": "Dieser Teil kann in dieser Ansicht nicht angezeigt werden",
+  "cardOverlayCallMicFirst": "Führ deinen ersten Anruf im Fenster von Infinitary, wo macOS nach dem Mikrofon fragt.",
+  "cardOverlayCallNoModel": "Ein Live-Sprachmodell zu wählen öffnet das Fenster von Infinitary, wähl es also dort.",
   "cardOverlayHide": "Karten ausblenden",
   "cardOverlayNothing": "Keine Karten warten",
   "cardOverlayOpensWindow": "Diese Auswahl öffnet das Fenster von Infinitary, triff sie also dort.",
@@ -530,6 +536,10 @@
   "cardRecordChecking": "Wird geprüft, ob sie gestartet ist",
   "cardRecordChildrenClosed": "{closed} von {total} geschlossen",
   "cardRecordCouldNotStart": "Konnte nicht starten. {reason}",
+  "cardRecordDelivered": "Geliefert",
+  "cardRecordDeliveredChecked": "Geprüft",
+  "cardRecordDeliveredStated": "Wie angegeben",
+  "cardRecordDeliveredUnread": "Nicht gelesen",
   "cardRecordDelivery": "Lieferung",
   "cardRecordDeliveryDirectPr": "Pull Request",
   "cardRecordDeliveryInPlace": "Direkt im Ordner gebaut",
@@ -857,5 +867,6 @@
   "cardUseSavedResets": "Gespeicherte Resets selbst einlösen",
   "cardWhyOnlyYou": "Warum nur du: {reason}",
   "cardWordingAfter": "Vorgeschlagene Formulierung",
-  "cardWordingBefore": "Aktuelle Formulierung"
+  "cardWordingBefore": "Aktuelle Formulierung",
+  "cardWorkingCueLabel": "Crewmitglied arbeitet, seine Unterhaltung anzeigen"
 }

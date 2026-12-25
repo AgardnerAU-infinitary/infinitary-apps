@@ -85,7 +85,8 @@ Desactívalo o quítalo en el mismo lugar.
 
 Si tu archivo de ajustes de Claude Code o tu shell configura informes de uso para tu empresa, como describe la guía de Claude Code, Infinitary envía el uso de todo el trabajo hecho aquí al mismo lugar.
 El trabajo de Claude va como los registros que el propio Claude Code enviaría allí.
-El trabajo de cualquier otro modelo va con los mismos nombres, con su modelo, proveedor, tokens, costo estimado, si lo hizo tu primer oficial o un tripulante, el tipo de trabajo y el correo de tu inicio de sesión de Claude Code, nunca tus palabras, títulos de tareas ni nombres de proyectos.
+El trabajo de cualquier otro modelo va con los mismos nombres, con su modelo, proveedor, nivel de razonamiento, tokens, costo estimado, si lo hizo tu primer oficial o un tripulante, el tipo de trabajo, el `session.id` y el `prompt.id` que agrupan las solicitudes de un turno y el correo de tu inicio de sesión de Claude Code, nunca tus palabras, títulos de tareas ni nombres de proyectos.
+Para el modelo de una API personalizada, el proveedor es el que figura en **Nombre del proveedor** dentro de **Nombre y precio**, o si no `anthropic` u `openai`, según el protocolo de API.
 Configuración → **Uso** dice a dónde va.
 Si ese lugar sigue rechazando el uso de tu tripulación, o no se puede llegar a él, esa línea lo dice en su lugar.
 Una configuración que el administrador de tu empresa gestiona para toda la computadora llega a Claude Code directamente, como siempre, e Infinitary también envía allí el trabajo de cualquier otro modelo, del mismo modo.
@@ -103,6 +104,7 @@ Configuración → **General** nombra ese lugar en **Establecido por tu organiza
 
 Una conexión de informes que agregas en Configuración → **Inteligencia** envía el uso de tu tripulación a la herramienta de supervisión o trazas que indiques, como Grafana, Datadog o Langfuse, en cuanto la guardas.
 Envía los mismos registros: tiempos, modelos, tokens y costo estimado, si el trabajo lo hizo tu primer oficial o un tripulante y el tipo de trabajo, nunca títulos de tareas ni nombres de proyectos.
+Cuando **Qué herramienta la lee** es **Una herramienta que lee los informes propios de Claude Code**, cada solicitud lleva también su nivel de razonamiento y el `session.id` y el `prompt.id` que agrupan las solicitudes de un turno.
 Cada registro lleva además el correo de tu inicio de sesión en Claude Code, si la computadora donde vive tu primer oficial tiene uno, para que la herramienta cuente tu trabajo por persona.
 Tus palabras solo se envían si activas **Enviar también prompts y respuestas**: los prompts que recibe tu tripulación, sus respuestas y lo que da a sus herramientas, con las claves y contraseñas que Infinitary reconoce ocultas antes.
 La configuración de informes de una empresa nunca recibe tus palabras.
@@ -135,6 +137,8 @@ Consulta [Actualizar y quitar Infinitary](/es/update-and-remove/).
 
 El dictado convierte tu voz en palabras en tu computadora.
 La primera vez que lo usas, pregunta antes de una descarga única de su modelo de voz.
+Aunque tu primer oficial se ejecute en otra computadora, el audio no sale de la computadora en la que dictas.
+Cada computadora tiene su propia tecla de dictado, su propio interruptor y su propio modelo de voz.
 
 ## Llamadas con tu primer oficial {#calls-with-your-first-mate}
 

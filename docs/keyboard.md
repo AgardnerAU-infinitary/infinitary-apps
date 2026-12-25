@@ -139,7 +139,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `feedback.start`, Send feedback | window, run by the shell page | none: chosen by name (feedback, report, problem, bug, idea, suggestion and issue find it too), or Send Feedback… in the Help menu |
 | `firstmate.reply`, Open the conversation | window, run by the shell page | none: chosen by name (conversation, chat, history, reply, message and cards find it too), or a press on a round above the message box, or Enter or Space on its reply line or a card round's name |
 | `call.toggle`, Call your first mate or end the call | window, run by the shell page | ⌥⌘C (voice, talk, phone, speak and hang up find it too); starts a call on the live voice model picked in Settings → Intelligence, or ends the one on (`docs/live-voice.md`) |
-| `call.mute`, Mute or unmute yourself on a call | window, run by the shell page | none: chosen by name (microphone, mic, silence, quiet and voice find it too), or the Mute button, or a tap of the dictation key, during a call (`docs/live-voice.md`, "Mute") |
+| `call.mute`, Mute or unmute yourself on a call | window, run by the shell page | none: chosen by name (microphone, mic, silence, quiet and voice find it too), or the Mute button, or a tap of the dictation key, during a call (`docs/live-voice.md`, "Mute"); with cards over other apps on, the call's mute key (Control+Shift+M) does the same from any app (`docs/live-voice/mute-key.md`) |
 | `message.take-back`, Revert your last message | window, run by the shell page | none: chosen by name (revert, undo, take back, unsend, retract and message find it too), or the revert icon beside the newest message |
 | `settings.runbooks`, Open Runbooks; `runbooks.open-folder`, Open your runbooks folder | window, run by the shell page | none: chosen by name |
 | `settings.usage`, Open Usage | window, run by the shell page | none: chosen by name (tokens, models, cost and dollars find it too) |
@@ -275,7 +275,13 @@ A scope says where a command works, and the listener that hears a key says where
 - `main-message`: in the main message only.
 
 App-wide means the focused Infinitary window and nothing else: the app watches no keys while another app is active.
-Its one system-wide shortcut is the card overlay's, on a Mac and on Windows, registered with the system only while a person has turned it on in Settings → Keyboard (`docs/card-overlay.md`).
+Its system-wide shortcuts are the card overlay's,
+on a Mac and on Windows,
+registered with the system only while a person has turned it on in Settings → Keyboard (`docs/card-overlay.md`),
+and,
+under the same switch,
+the call's mute key,
+registered only while a call is on (`docs/live-voice/mute-key.md`).
 
 ## Resolving a press
 
@@ -661,6 +667,14 @@ So as the card takes focus from a frame, the window asks that frame to answer ag
 A press that began after the card took focus put focus in the frame itself, so giving it back changes nothing.
 The request for focus belongs to the visit it was made for: when another card or a record comes forward before the card appears, the request is let go, so it never takes focus on a later visit.
 
+A panel's card put up by a panel's command, a reference in an answer or a task's Knowledge used row takes focus into its page (`focusPanelCard` in `src/renderer/src/app/shellCommands.ts`).
+It does so once the stage shows the card drawn, however late its page draws.
+The stage shows a card whose page is still loading once its hold ends, but focus waits for the page itself, since focus given to a frame still loading reaches no control in it.
+The page's own script cannot take focus (`docs/ui-plugins.md`, "Focus and the frames"), so a card the shell stopped waiting for would show with the keyboard still elsewhere (INF-17759).
+For the first 120 frames, about two seconds, it takes focus whatever was pressed since, because a key pressed right after the one that opened the board is meant for the board.
+After that a press the captain began since decides where focus goes, as for a card they pointed at.
+Paging away or opening command search lets the request go at any time.
+
 Focus stays put when a push draws a task's record anew.
 The record builds its Activity lines, its Cards and Knowledge used rows, its Details and the keys in them again with each push, so the control the keyboard held would leave the page with its old line.
 Before it draws, the record notes that control's place: the part of the record it sits in, and its turn among that part's controls that read the same.
@@ -823,7 +837,16 @@ Select a new result or change the query to continue.
 With any words typed, the same search lists matching Settings rows under **Settings**, after the open cards (`settingSearchRows.ts`).
 They are the rows the shared list names (`src/shared/settingsPlaces.ts`), in Settings' own order, each with its title and its section on a second line.
 Each word can match the title, the section's name or the other words the list gives a row whose title lacks them, such as inbox for Infinitary command; in another language the English title, section and words find it too.
-A row this window does not draw is not listed: Show in dock off a Mac, Window wash where the window cannot be the system's material, Prefix outside tmux, Group crew animation with one project of the person's own, no second computer that runs work and By computer chosen, Pause when you’re away where presence is not watched, Show in dock and Dictation on a computer that controls another, and Start at login and Your panels on a view of a first mate without `home-settings` (`drawnOn`), nor a row of a section the window does not show or that waits for an update on the first mate's computer.
+A row this window does not draw is not listed:
+Show in dock off a Mac,
+Window wash where the window cannot be the system's material,
+Prefix outside tmux,
+Group crew animation with one project of the person's own,
+no second computer that runs work and By computer chosen,
+Pause when you’re away where presence is not watched,
+Show in dock on a computer that controls another,
+and Start at login and Your panels on a view of a first mate without `home-settings` (`drawnOn`),
+nor a row of a section the window does not show or that waits for an update on the first mate's computer.
 A row Settings draws only while something it reads holds, such as Delete Infinitary Inbox notes once the inbox is on, the update channel where a choice is offered, or the cards overlay where this computer supports it, is never listed, since no window knows that before Settings draws.
 Enter or a click closes search and opens Settings at that row as a card's Settings button does: in view, its control ringed and the row marked (`settingsPlaceState`, `docs/card-authoring.md`, "Actions and effects"); turning the control stays the person's own press.
 **Find a setting** opens the same dialog as **Search settings**, with every listed row and nothing else before you type, as Go to a card opens it on cards alone; it has no default key.
@@ -1018,7 +1041,12 @@ The first mate switches it when asked through the catalog's `key-reminders` line
 ### The card overlay's key
 
 On a Mac and on Windows, Settings → Keyboard has a row under the key reminder, "Show cards over other apps": a switch, off for a new profile, the key (Control+Shift+O until changed) and Change key, which records one press through the window's recording (`inf:keyboard:record`) and saves the first that may summon.
-It is the only key the app registers with the system; what it does, which keys it takes and how a refused key reads are in `docs/card-overlay.md`.
+What it does, which keys it takes and how a refused key reads are in `docs/card-overlay.md`.
+Under it,
+"Mute a call from any app" shows the call's mute key (Control+Shift+M until changed) and Change,
+which records one press the same way;
+it is held with the system only during a call,
+and its rules are in `docs/live-voice/mute-key.md`.
 
 ## Tests
 
@@ -1045,6 +1073,7 @@ It is the only key the app registers with the system; what it does, which keys i
   `tests/e2e/card-keyboard.spec.ts`: a card read with the reading keys, its body and buttons by name, a default pressed with a question unanswered going to the question, the answer sent by Enter and recorded against the offer shown, a held Enter sending no message after it; ⌘1 on the recommended choice, with the keys counting leftward from it; command search and the picture viewer giving focus back to the field and the picture inside the frame, caret and all, pictures opened by Enter and Space, a task key's summary on the keyboard's rest, Escape out of the body, and the edge's Enter; and a card script's gestures refused while focus is elsewhere, against the captain's own press on the same picture, with F6 and ⌘L leaving a script that keeps every key.
   `tests/e2e/card-questions.spec.ts` ("a card's questions are stepped through and answered by keys alone"): the footer's arrow bringing a question into view with the main message's focus kept, ⇧⌘J and ⌘J from there, Enter, a number key and Shift+Enter on the questions, the count following, Enter past the last question on the default button, and ⌘1 sending the three answers.
   `tests/browser/card-question-end-focus.test.tsx`: Enter past a card's last question in its body puts focus on the default button, and the same `questioned` end posted by the body's script leaves focus in the main message, the card's reply field or the card at rest.
+  `tests/browser/panel-card-late-focus.test.tsx`: a panel's card whose page starts late takes focus into its page, and leaves it in the main message once the person began writing there.
   `tests/browser/risk-chart.test.tsx`: a merge card's risk chart, each dot's note by Tab in the radar's order, Esc letting it go with the card still up, and a dot reached after scrolling to After bringing the chart back.
   `tests/e2e/card-local-links.spec.ts`: a card script's clicks on its own link and its own `link` messages open nothing while focus is elsewhere, against the captain's own press and Enter on the same link.
   `tests/e2e/frame-focus.spec.ts`: a card's and an added panel's script that calls `focus()` while the captain types leaves the words, the caret and the next keys in the main message; F6 and Tab, a click, and the waiting default's move to an unanswered question still put focus in a card, and a default pressed with nothing left to answer puts none there.

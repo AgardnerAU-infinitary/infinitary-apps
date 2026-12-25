@@ -161,6 +161,10 @@
   "cardBrowserPageYours": "A página em {site}, sob seu controle",
   "cardBrowserPageYoursOff": "A página em {site}, sob seu controle · {off}",
   "cardBrowserQuitLead": "Este navegador parou quando o Infinitary foi fechado.",
+  "cardBrowserReachAllowed": "{site} pode chegar a {port} até você devolver o controle. Comece o login de novo na página.",
+  "cardBrowserReachApp": "{site} quer abrir outro app com um link {app}:. Se você permitir, o app abre no computador do navegador e pode pedir que você confirme lá.",
+  "cardBrowserReachAppFailed": "O computador não conseguiu abrir esse app.",
+  "cardBrowserReachPort": "{site} quer chegar a um programa no computador do navegador em {port}, como um app de login.",
   "cardBrowserRecord": "Registro da tarefa",
   "cardBrowserReload": "Recarregar",
   "cardBrowserReport": "Relatar um problema",
@@ -500,6 +504,8 @@
   "cardNoteToolBox": "Caixa ou ponto",
   "cardNoteToolLine": "Linha à mão livre",
   "cardNoteUnavailable": "Esta parte não pode ser mostrada nesta visualização",
+  "cardOverlayCallMicFirst": "Faça sua primeira chamada pela janela do Infinitary, onde o macOS pede para usar o microfone.",
+  "cardOverlayCallNoModel": "Escolher um modelo de voz ao vivo abre a janela do Infinitary, então escolha-o lá.",
   "cardOverlayHide": "Ocultar os cartões",
   "cardOverlayNothing": "Nenhum cartão esperando",
   "cardOverlayOpensWindow": "Esta escolha abre a janela do Infinitary, então faça-a lá.",
@@ -559,6 +565,10 @@
   "cardRecordChecking": "Verificando se começou",
   "cardRecordChildrenClosed": "{closed} de {total} encerradas",
   "cardRecordCouldNotStart": "Não foi possível iniciar. {reason}",
+  "cardRecordDelivered": "Entregue",
+  "cardRecordDeliveredChecked": "Verificado",
+  "cardRecordDeliveredStated": "Conforme informado",
+  "cardRecordDeliveredUnread": "Não lido",
   "cardRecordDelivery": "Entrega",
   "cardRecordDeliveryDirectPr": "Solicitação de pull",
   "cardRecordDeliveryInPlace": "Feito no local",
@@ -906,5 +916,6 @@
   "cardUseSavedResets": "Usar redefinições salvas por conta própria",
   "cardWhyOnlyYou": "Por que só você: {reason}",
   "cardWordingAfter": "Redação proposta",
-  "cardWordingBefore": "Redação atual"
+  "cardWordingBefore": "Redação atual",
+  "cardWorkingCueLabel": "Tripulante trabalhando, mostrar a conversa dele"
 }

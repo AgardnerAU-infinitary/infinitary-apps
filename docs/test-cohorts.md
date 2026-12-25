@@ -445,7 +445,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/orchestrator/reviews.version.test.ts` | real git in scratch projects for the review cases, about 200 git programs in each case on a real working copy, at the run's own priority | 15 s (Linux fastest 2.4 s for its slowest case) |
 | `src/core/orchestrator/reviewCopy.close.git.test.ts` | real git in a scratch project for a builder and its review, through the crew harness, at the run's own priority | 20 s (busy Mac slowest case 3.1 s) |
 | `src/core/orchestrator/reviews.wakes.test.ts` | real git in scratch projects for the review cases, at the run's own priority | 5 s default (Mac slowest case 0.6 s) |
-| `src/core/orchestrator/reviews.answerReturn.test.ts` | real git in a scratch project for each of the bounded check's sequences, at the run's own priority | 85 s on the bounded check (Mac fastest 17 s for its sequences); 15 s on the bounded check of a merge click landing in the branch read (Linux 2.6 s for its nine runs); 5 s default elsewhere |
+| `src/core/orchestrator/reviews.answerReturn.test.ts` | real git in a scratch project for each of the bounded check's sequences, at the run's own priority | 200 s on the bounded check of unchanged reports (Mac 12 s), and 240 s on the ones of each version handed over (Mac 14 s) and of a report written before a finding reached its builder (Mac 18 s); 15 s on the bounded check of a merge click landing in the branch read (Linux 2.6 s for its nine runs); 5 s default elsewhere |
 | `src/core/orchestrator/reviews.handoffLine.test.ts` | real git in a scratch project for a change's two review rounds, on a real working copy in two of its three cases, at the run's own priority | 15 s (Linux fastest 2.0 s for its slowest case) |
 | `src/core/orchestrator/reviews.quiet.test.ts` | real git in a scratch project for a review that goes quiet, at the run's own priority | 5 s default |
 | `src/core/orchestrator/reviews.carried.test.ts` | real git in a scratch project for a reviewer's brief on a run that carries observations, at the run's own priority | 5 s default (Mac whole file 0.9 s of tests) |
@@ -554,13 +554,13 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/batches/practice.moves.bounded.test.ts` | real git against a bare host once per question, then every move of the line at every step a practice waits on, in memory, at the run's own priority | 60 s (Mac 3.2 s) |
 | `src/core/batches/ownEdits.bounded.test.ts` | real git in a scratch repository: whether two changes' own edits clash, for every pair of edits and starts, at the run's own priority | 90 s per case (Mac slowest 6.91 s) |
 | `src/core/orchestrator/baseFollow.test.ts` | real git in a scratch repository, at the run's own priority | 12 s (Mac slowest 2.4 s) |
-| `src/core/orchestrator/repairLineage.bounded.test.ts` | real git in a scratch repository: every case of the rule that a repair declared none is accepted only when its paths and the approved version's own paths agree, at the run's own priority | 260 s for the whole sweep of thirteen approved bases, one test (Mac fastest 52 s) |
+| `src/core/orchestrator/repairLineage.bounded.test.ts` | real git in a scratch repository: every case of the rule that a repair declared none is accepted only when its paths and the approved version's own paths agree, at the run's own priority | 55 s for each approved base, one test of 18 cases (Mac slowest 10.1 s) |
 | `src/core/forge/providers/plainGit.test.ts` | real git, at the run's own priority | 5 s default (five times its slowest is 2.5 s) |
 | `tests/bench-patch-pool.test.ts` | real git, python3's tomllib (benchmark tooling, `scripts/bench/`) | 5 s default |
 | `src/core/personal/personalExtensions.test.ts` | real git, at the run's own priority | 5 s default |
 | `src/core/personal/personalExtensions.projectPanels.test.ts` | real git, at the run's own priority | 5 s default |
 | `src/core/personal/personalExtensionsKeptFiles.test.ts` | real git and the real panel process, at the run's own priority | 5 s default |
-| `src/core/personal/personalExtensions.stop.bounded.test.ts` | real git and the real panel process, a panel's rebuild stopped at each of its file operations, at the run's own priority | 30 s (Linux 5.9 s for the 23 file operations; about 3 s for each other case) |
+| `src/core/personal/personalExtensions.stop.bounded.test.ts` | real git and the real panel process, a panel's rebuild stopped at each of its file operations, at the run's own priority | 30 s (Linux about 6 s for the 24 file operations; about 3 s for each other case) |
 | `src/core/personal/personalExtensions.twoBuilds.test.ts` | real git, two live panel builds at once, at the run's own priority | 5 s default |
 | `tests/test-workload.test.ts` | node | 5 s default |
 | `src/core/jobs/jobManager.test.ts` | bash jobs, the login shell | 5 s default |

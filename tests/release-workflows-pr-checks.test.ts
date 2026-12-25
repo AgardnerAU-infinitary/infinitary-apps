@@ -206,10 +206,10 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     );
     expect(others).toEqual([]);
     expect(reach?.run).toBe(
-      'node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part 1 --run',
+      'node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part 1 --end-history --run',
     );
     expect(later?.run).toBe(
-      'node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part "$PART" --run',
+      'node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part "$PART" --end-history --run',
     );
     expect(wideLater?.run).toBe(later?.run);
     // INF-8593: each part that starts at once counts the parts itself after

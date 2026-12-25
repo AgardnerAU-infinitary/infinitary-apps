@@ -295,6 +295,7 @@ A path names a file on one computer, and the captain may be at another.
 The crewmate names each file in emit_card's `files`: an absolute path, or one relative to its working copy, to a regular, non-empty file of at most 1 GB (`CARD_FILES_PARAM`, `src/core/pi/cardTool.ts`).
 The host keeps one checked copy at 0600 in the task's `cards` folder on the computer the crewmate runs on, named by the file's id, `<taskId>-<the first 32 hex of its sha256>.file` (`keepCardFiles`, `src/core/pi/cardFiles.ts`).
 That copy outlives the temporary folder the file came from and goes with the task's other card copies.
+A task browser's download whose key the crewmate was not given is named by its copy, and the card keeps the whole file (`docs/task-browser.md`, "A key in a download").
 Two files of one name, the same file twice, a folder and an empty file are refused, and a refusal names the path, never the content.
 The files command’s closed places are refused on that computer, links and other names followed (`isProtectedFile`, `protectedPlaces`, `src/core/files/fileReach.ts`).
 The card carries only the reference (`cardFileSchema`, `src/shared/cardFiles.ts`): the name, size, sha256 and where the copy is, and the home stamps `computer` with the computer the task runs on, never what the crewmate claimed.
@@ -1245,6 +1246,31 @@ The captain's words on INF-1219: "it misses the radar chart, and also it's not c
 The host opens that note with the merge line, written after the card lint: "Merges on its own", what happens next, and who set it, in the app's words from the setting (`pendingMergeLine`, `src/core/orchestrator/settleWords.ts`).
 The captain's words on INF-2533: "we should probably not show the note card and wait for the final update with "merged on its own" already present".
 So the note stays off the stack, on the window and the iPhone, until its merge has a result: it stays in its close-out wait while its task is open, still merges on its own, and its change has not merged (`CardService.release` asks `StoryNoteReads.holdsUntilMerge`, `src/core/orchestrator/storyNoteReads.ts`, which reads those typed facts and never the card's words), and a restart keeps it there.
+Under a standing direction,
+a version pushed past the approved one ends the approval,
+and the direction approves the change again only once its crewmate offers that version (`docs/delivery-rigor.md`,
+"Ends").
+The note stays off the stack through that gap too (INF-17450):
+the ended approval keeps that a newer version ended it,
+and `MergeDirections.mayApproveAgain` reads whether that direction may still approve the change:
+the merge question still decides the task,
+and the direction still applies in the captain's words.
+In every other case the note reaches the captain at its crewmate's next close-out:
+another end,
+a direction retired or no longer in the captain's words,
+a merge question turned off,
+or a task set to ask first.
+The crewmate's merge card for the newer version revises the held note under its own id (`CrewmateCards.heldNote`):
+approved,
+it stays off the stack for its merge;
+on any other answer it is a merge card with its buttons,
+which shows at the close-out for the captain to decide.
+The same holds under the task's own merge setting,
+and for one change of the task at a time:
+the note of another of its changes stays as it is (INF-17474).
+When another of the task's approvals takes the place of one new work ended,
+that approval keeps the ended one (`MergeAuthorization.replaced`),
+so the ended one's note goes on waiting by the same rule.
 The merge record alone owns that line and when the held note shows (INF-2678): the captain asked why the line was tied to how the task closed, and the plan they approved made the change's receipt its one owner.
 The card stack redraws it in the same pass that keeps the fact strip current (`CardService.refreshSettleFacts`, on every task change and at start): once the receipt says merged (`currentReceipt`, `src/core/storage/changeProjection.ts`), `StoryNoteReads.mergedLineOf` draws the merged line from it - when, on its own or by the captain (a captain's own click is named on its review's receipt), the pull request linked, that the task continued when the merge kept it open, and the first mate's closing sentence when the close that merged recorded one (`receiptMergedLine`, `src/core/orchestrator/settleWords.ts`).
 A later close that merged nothing leaves the line as the merge drew it.

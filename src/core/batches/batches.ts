@@ -48,7 +48,7 @@ import {
 import type { MergeWait } from "../storage/taskRecordTypes";
 import { gitFailure } from "../workspace/git";
 import type { RepoRegistry } from "../workspace/repoRegistry";
-import { keptBatchVersions } from "./branchVersions";
+import { withBatchVersions } from "./branchVersions";
 import {
   type batchVersionIn,
   type Combined,
@@ -185,6 +185,11 @@ export type BatchesOptions = {
    * whole reading (`TaskService.readProjection`). Absent, each answer reads its own.
    */
   readApprovals?: <T>(read: () => T) => T;
+  /**
+   * What `approved` reads for every kept approval after a start, while it is still being read
+   * ahead off the main thread: a pass waits for it. Absent or undefined, there is none to wait for.
+   */
+  approvalsRead?: () => Promise<void> | undefined;
   /**
    * Whether the approval covering a task's version holds the captain's newer words its crewmate
    * has not yet answered (FI3-662): the batch keeps it, and its last look sends no merge while
@@ -1026,6 +1031,9 @@ export class Batches {
   }
 
   private async step(repoId: string): Promise<void> {
+    // Before the record is read: the pass carries what it read to its last save.
+    const reading = this.options.approvalsRead?.();
+    if (reading) await reading;
     const repo = this.options.repos.get(repoId);
     if (!repo) return;
     const phases = passPhases(repoId, () => this.options.now());
@@ -1751,9 +1759,9 @@ export class Batches {
   }
 
   private save(repoId: string, record: BatchRecord): BatchRecord {
-    // Every write passes here, so whichever step moves the open batch's branch, the version it
-    // moved from stays named while the batch is open.
-    const kept = keptBatchVersions(this.record(repoId), record);
+    // Every write passes here, so whichever step moves the open batch's branch or ends the
+    // batch, the version it moved from stays named.
+    const kept = withBatchVersions(this.record(repoId), record, this.options.now());
     // A batch that ended takes its checks reading with it.
     if (!kept.open && this.readings.delete(repoId)) this.options.checksRead?.(repoId);
     this.options.repos.recordBatch(repoId, kept);

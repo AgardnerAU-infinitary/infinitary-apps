@@ -168,6 +168,10 @@
   "cardBrowserPageYours": "Страница {site} под вашим управлением",
   "cardBrowserPageYoursOff": "Страница {site} под вашим управлением · {off}",
   "cardBrowserQuitLead": "Этот браузер остановился, когда Infinitary завершил работу.",
+  "cardBrowserReachAllowed": "{site} может обращаться к {port}, пока вы не вернёте управление. Начните вход на странице заново.",
+  "cardBrowserReachApp": "{site} хочет открыть другое приложение по ссылке {app}:. Если вы разрешите, приложение откроется на компьютере браузера и может попросить подтвердить там.",
+  "cardBrowserReachAppFailed": "Компьютеру не удалось открыть это приложение.",
+  "cardBrowserReachPort": "{site} хочет обратиться к программе на компьютере браузера по адресу {port}, например к приложению для входа.",
   "cardBrowserRecord": "Журнал задачи",
   "cardBrowserReload": "Обновить",
   "cardBrowserReport": "Сообщить о проблеме",
@@ -528,6 +532,8 @@
   "cardNoteToolBox": "Рамка или точка",
   "cardNoteToolLine": "Линия от руки",
   "cardNoteUnavailable": "Эту часть нельзя показать в этом виде",
+  "cardOverlayCallMicFirst": "Сделайте первый звонок из окна Infinitary: там macOS спросит доступ к микрофону.",
+  "cardOverlayCallNoModel": "Выбор модели живого голоса открывает окно Infinitary, поэтому выберите её там.",
   "cardOverlayHide": "Скрыть карточки",
   "cardOverlayNothing": "Нет ожидающих карточек",
   "cardOverlayOpensWindow": "Этот выбор открывает окно Infinitary, поэтому сделайте его там.",
@@ -588,6 +594,10 @@
   "cardRecordChecking": "Проверка, запустилась ли задача",
   "cardRecordChildrenClosed": "Закрыто {closed} из {total}",
   "cardRecordCouldNotStart": "Не удалось запустить. {reason}",
+  "cardRecordDelivered": "Доставлено",
+  "cardRecordDeliveredChecked": "Проверено",
+  "cardRecordDeliveredStated": "Как заявлено",
+  "cardRecordDeliveredUnread": "Не прочитано",
   "cardRecordDelivery": "Доставка",
   "cardRecordDeliveryDirectPr": "Пул-реквест",
   "cardRecordDeliveryInPlace": "Собрано прямо в папке",
@@ -955,5 +965,6 @@
   "cardUseSavedResets": "Использовать сохранённые сбросы автоматически",
   "cardWhyOnlyYou": "Почему только вы: {reason}",
   "cardWordingAfter": "Предлагаемая формулировка",
-  "cardWordingBefore": "Текущая формулировка"
+  "cardWordingBefore": "Текущая формулировка",
+  "cardWorkingCueLabel": "Член экипажа работает, показать его разговор"
 }

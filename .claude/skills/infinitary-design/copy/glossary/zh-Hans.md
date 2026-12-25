@@ -53,6 +53,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | call (a voice call with the first mate) | 通话 | Kept apart from 调用, one request an integration sends. |
 | call (one request an integration action sends) | 调用 | “停止了这次调用”. |
 | Can run your first mate, Runs your first mate (a computer's switches) | 可以运行你的大副; 运行你的大副 | Same verb as the runner's fixed reason. |
+| Cancel move (a task's move that waits) | 取消移动 | The record's button while the move waits. |
 | captain | 船长 | The ship's captain, the word a crew uses. |
 | card | 卡片 | Measure word 张. |
 | certificate | 证书 | Only where the person chooses an organization's CA certificate. |
@@ -160,6 +161,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | managed settings (Claude Code's) | 托管设置 | The file an administrator gives Claude Code; kept apart from 策略 (Infinitary's own policy). |
 | manifest (a runbook's runbook.json) | 清单文件 | |
 | mark (a place marked on a picture or a page) | 标记 | “标记 {mark}”, “带标记的图片”. |
+| marker (a short string a task carries so later work finds it, such as item:2065) | 标识 | Distinct from 标记, a place marked on a picture, and 标签, a project's tag. |
 | matcher (a Claude Code hook's) | 匹配器 | Claude Code's matcher field. |
 | MCP service (one turned on in a Google Cloud project) | MCP 服务 | “Gmail 的 MCP 服务”; on and off are 开启 and 关闭. |
 | median (Usage, Cost per task) | 中位数 | The middle task of a week's finished tasks; never "average". |
@@ -173,6 +175,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | middle half (Usage, Cost per task) | 中间一半 | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | 模型 | |
 | mount (a FUSE file system's, on Linux) | 挂载 | |
+| Move to a computer (the button on a task's record) | 移到一台电脑 | Opens the picker beside 移到; its confirm button is 移动. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | 不带它移动 | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Mute / Unmute (on a call) | 静音 / 取消静音 | The call controls; 已静音 while muted. |
 | Not now | 暂不 | |

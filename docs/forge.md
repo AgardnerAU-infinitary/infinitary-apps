@@ -1553,7 +1553,9 @@ When GitHub stops a merge under a kept approval for its branch rules (INF-4360),
 With it, the first mate's words beside the kept approval (`keptNote`) steer the crewmate to prepare `skipRules` at the approved version and put up its merge card, never to ask the captain for an approval, and never to merge another way.
 Without it, they say the sign-in cannot skip the rules, in the host's words, after GitHub's own refusal, which is passed on unparsed.
 The fact adds no hold and leaves the kept approval as it is: an approval that arrives first merges by itself, and only the captain's click on the skip card sends a merge past the rules.
-Evidence: `mergeReviews.test.ts` ("a kept merge GitHub refuses for its branch rules") reads the fact from an always and a never rule set after GitHub's refusal, and `settleService.keptMerge.test.ts` ("a kept merge held by the branch rules") holds the words each one steers to.
+Evidence:
+`mergeReviews.skipRules.test.ts` ("a kept merge GitHub refuses for its branch rules") reads the fact from an always and a never rule set after GitHub's refusal,
+and `settleService.keptMerge.test.ts` ("a kept merge held by the branch rules") holds the words each one steers to.
 GitHub honours `bypass_rules` for the app's own sign-in, its OAuth App ("The app's own sign-in"), on github.com in each skip right a rule set grants: always, pull requests only and exempt (INF-28).
 Real merges on a throwaway repository show it, one for each right: a rule set asked for an approval from someone other than the last pusher and for a passing required check, the check failed, and each pull request merged past both with no approval.
 Under the always and pull-requests-only rights GitHub holds the pull request (`mergeable_state` `blocked`) and logs the merge as a bypass of the rule set.
@@ -1563,7 +1565,16 @@ So the skip review is stored there only because a check failed: with every check
 Its review and card say the sign-in is exempt from the rule set and name the failed check as what the merge goes past, as GitHub records it.
 Not established: GitHub Enterprise Server.
 Evidence: `tests/e2e/request-merge.spec.ts` ("a merge that skips the branch rules ...") has a scripted crewmate prepare an adopted release pull request held by a review rule and a failed check, reads the rules and the check off the card, finds nothing sent before the captain's key and one asynchronous merge with `bypass_rules` after it, and refuses the same review on a revised card.
-`mergeReviews.test.ts` holds each refusal word for word, the review marked sent before the request, and every outcome of the one send: merged, refused, unknown, a lost answer read back as merged, and a second click that sends nothing; it also holds the line of a merge that skipped no rule, and `settleFeed.test.ts` holds that line in Activity when the task continues.
+`mergeReviews.skipRules.test.ts` holds each refusal word for word,
+the review marked sent before the request,
+and every outcome of the one send:
+merged,
+refused,
+unknown,
+a lost answer read back as merged,
+and a second click that sends nothing;
+it also holds the line of a merge that skipped no rule,
+and `settleFeed.test.ts` holds that line in Activity when the task continues.
 It also holds the exempt reading: the review's words and its stored skips under an exempt rule set alone and beside one the sign-in may skip, the refusals under exempt rule sets alone, and a click that sends nothing once a rule set read as exempt could be skipped; `requestStrips.test.ts` holds the card's words and `crewmateCards.test.ts` its button.
 
 ### The host's merge queue
@@ -1849,8 +1860,11 @@ The batch branch is the app's own.
 A pull request can trail its pushed branch for a moment, so a pass that reads the pull request at an older version reads the branch itself, and waits while the branch is where the app pushed it.
 A branch at a version the record never kept, such as a push whose record was lost in a crash or a commit someone else pushed there, is combined over with a lease on the version just read, so nothing but an approved change merges through it, less the one generated commit the project's own checks may push on it ("A generated commit").
 The record is local to this home: a batch waits while the app is closed, and nothing merges it meanwhile.
+A pass asked for while a start still reads the approvals' merge answers ahead waits for that read (`docs/delivery-rigor.md`, "A kept merge approval").
 The first pass after a start reconciles each open batch from the host: a consistently verified merge is recorded with its receipts, while a sent write still awaiting delivery verification remains read-only even when the request reads closed without a merge.
-Outside that verification wait, a request closed without a merge puts its changes back in line; a branch pushed with no pull request yet is read before one is opened.
+Outside that verification wait,
+a request closed without a merge puts its changes back in line and ends a held batch's early run (`reopened`);
+a branch pushed with no pull request yet is read before one is opened.
 Another person's pull request is untouched: one the captain reviews merges as its own pull request through the merge review ("A requested merge"), at the captain's click, unless it comes from outside the project and joins the next batch ("An outside pull request in a batch").
 The person's own contribution through a fork joins no batch (`ChangeContext.ownBatch`).
 
@@ -1858,7 +1872,8 @@ Evidence:
 `src/core/batches/line.test.ts`,
 `combine.test.ts` and `combine.held.test.ts` (real git against a bare repository) and `batches.test.ts`,
 `batches.held.test.ts` and `batches.trial.test.ts` (a held batch's early run with its fix,
-and its version and the held one kept once the batch is combined again);
+and its version and the held one kept once the batch is combined again) and `batches.endedVersions.test.ts` (the versions kept once a batch has ended,
+each way it can end);
 `src/shared/batches.test.ts`;
 `batches.unconfirmed.test.ts`;
 `src/core/forge/providers/github/batches.test.ts`,
@@ -2274,14 +2289,22 @@ or the batch is combined again,
 the open batch keeps that version and each of its own earlier ones,
 with the changes each was first saved with,
 until it ends (`OpenBatch.earlier`,
-`keptBatchVersions` in the record's one writer,
-`Batches.save`),
+`keptBatchVersions`),
 and a repair of a change approved on one of them reads the approved change from it ([delivery rigor](delivery-rigor.md),
 "Repairs").
+When the batch merges,
+closes,
+is stopped,
+loses its last change or moves to a new branch,
+the record keeps every version its branch carried for 14 days (`BatchRecord.endedVersions`,
+`keptEndedVersions`),
+so a repair declared after that end reads the approved change the same way;
+the record's one writer keeps both lists (`withBatchVersions` in `Batches.save`).
 A change that leaves the batch stays among the changes its version carried,
-so while that batch is open the version is not read as that change's own base (`builtOnVersions`);
-once the batch closes unmerged its kept versions are gone,
-and a change marked as built on that version (`onBatch`) is read from it again.
+while the batch is open and once it has ended,
+so that version is never read as that change's own base,
+even for a change marked as built on it (`onBatch`,
+`versionsCarryingOwn`).
 It starts only while the batch is held for its checks at its version, with no rerun declared passed and nothing queued or unconfirmed, the fix declared and its task open, the awaited fix after a send-back, and that version not approved yet; otherwise nothing is pushed.
 When its combine leaves nothing out yet cannot be the run, because the fix does not build on the newest held version or a held member would wait for the change it was built on, nothing is pushed and no refusal is recorded, so the fix's approval still combines it with the held changes; its task gets one line saying why (`BATCH_WORDS.trialNotStartedTask`), and the fix's crewmate and the batch's repair, where another task, each hear it in the `batch-trial-not-started` wake, once for each version and reason (`Batches.trialsNotStarted`, kept in memory, so after the app restarts a confirmation tells it once more).
 A new version, a different request title or a different squash message starts a new early run; changes to the description alone do not.

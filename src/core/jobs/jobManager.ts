@@ -4,7 +4,7 @@ import { delimiter, join } from "node:path";
 import { cutText, cutTextEnd } from "@shared/textCut";
 import { hostEnv, SHELL_CAP_ENV, SHELL_ID_ENV, SHELL_STARTED_ENV, withTaskShell } from "../hostEnv";
 import type { TypedWake, WakeLane } from "../orchestrator/wakes";
-import { appendOverflow, capWithOverflow, overflowFilePath } from "../overflow";
+import { appendOverflow, capWithOverflow, JOB_OUTPUT_TAG, overflowFilePath } from "../overflow";
 import { windowsBash } from "../pi/windowsBash";
 import { descendsFrom, type ProcessReading, readProcesses } from "../placed/processResources";
 import { processRoots } from "../placed/processRoots";
@@ -370,7 +370,11 @@ export class JobManager {
         // it spills to a file so the full output is still one open away.
         const kept = cutTextEnd(job.output.text, OUTPUT_CAP);
         const evicted = job.output.text.length - kept.length;
-        job.output.overflowFile ??= overflowFilePath("job-output", job.id);
+        job.output.overflowFile ??= overflowFilePath(
+          JOB_OUTPUT_TAG,
+          job.id,
+          this.rows?.outputDir?.(job.ownerId),
+        );
         appendOverflow(job.output.overflowFile, job.output.text.slice(0, evicted));
         job.output.text = kept;
         job.output.truncated = true;

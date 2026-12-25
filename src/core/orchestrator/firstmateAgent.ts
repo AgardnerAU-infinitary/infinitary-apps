@@ -937,9 +937,9 @@ export class FirstmateAgent {
    * The answer check reads how each message stands soon after a change, once
    * for every change meanwhile, so a task's close or a card's answer does not
    * hold the thread for that read too. Mid-turn, the turn's own end reads
-   * every message (`endTurn`), and a quit's next boot reads them again
-   * (`reconcile`). What the check queued goes out with it: a poke for the
-   * same change has come and gone by now, and the next one is the tick's.
+   * what may have moved (`endTurn`), and a quit's next boot reads every
+   * message (`reconcile`). What the check queued goes out with it: a poke for
+   * the same change has come and gone by now, and the next one is the tick's.
    */
   private checkAnswersSoon(): void {
     if (this.running || this.disposed || this.cancelAnswerCheck) return;

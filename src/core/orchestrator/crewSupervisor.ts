@@ -5,6 +5,7 @@ import { waitingForMaintainers } from "@shared/contributions";
 import type { CrewSpeed } from "@shared/crewSpeed";
 import { computerForgeName } from "@shared/deviceSetup";
 import { hasChangeRequests } from "@shared/forge";
+import { saidPart } from "@shared/i18n/said";
 import type { PlanChange } from "@shared/planParts";
 import { speedOfferFor } from "@shared/providers";
 import { compareSemver } from "@shared/semver";
@@ -247,6 +248,8 @@ export class CrewSupervisor {
     this.storyNotes = new StoryNoteReads({
       options,
       taskAutonomy: (taskId) => this.facts.taskAutonomy(taskId),
+      mayApproveAgain: (record, ended) =>
+        this.mergeDirections?.mayApproveAgain(record, ended) === true,
     });
     // The core and its owners exist before any leaf owner is built: building
     // one may already read a crew fact through them, as the card stack's
@@ -661,7 +664,10 @@ export class CrewSupervisor {
       taskAutonomy: (taskId) => this.facts.taskAutonomy(taskId),
       mergeDecision: (record, review, head) => this.mergeDirections?.current(record, review, head),
       ...(this.mergeDirections
-        ? { recheckMergeDecision: this.mergeDirections.recheck.bind(this.mergeDirections) }
+        ? {
+            recheckMergeDecision: this.mergeDirections.recheck.bind(this.mergeDirections),
+            approvalsRead: this.mergeDirections.approvalsRead.bind(this.mergeDirections),
+          }
         : {}),
       resolveTaskRef: (ref, param) => this.intake.resolveTaskRef(ref, param),
       notifyOp: (wake, origin, ref) => this.hooks.notifyOp(wake, origin, ref),
@@ -748,6 +754,8 @@ export class CrewSupervisor {
       settling: this.settling,
       notifyOp: (wake, origin, ref) => this.hooks.notifyOp(wake, origin, ref),
       steer: (taskId, wake) => this.steer.steerInternal(taskId, wake, SUPERVISOR_STEER),
+      takeBack: (taskId, ids) => this.steer.takeBack(taskId, ids),
+      unheardRows: (taskId) => this.facts.unheardRows(taskId),
       startTask: (spec) => this.starts.startTask(spec),
       reviewBuilderOf: (record) => this.reviewReads.reviewBuilderOf(record),
       heldModel: (deviceId, bucket) => this.starts.spent.held(deviceId, bucket),
@@ -802,6 +810,7 @@ export class CrewSupervisor {
       broadcastCrewCounts: () => this.facts.broadcastCrewCounts(),
       relayedCaptainWords: (taskId, from) => this.overrides.relayedCaptainWords(taskId, from),
       relayWakesNow: (task) => this.turns.relayWakesNow(task),
+      verdictHeard: (taskId) => this.reviews.verdictHeard(taskId),
       retirePages: (taskId, why) => this.integrationAsks.retirePages(taskId, why),
     });
     this.inPlaceWork = new InPlaceWork(options, {
@@ -1364,7 +1373,11 @@ export class CrewSupervisor {
       this.settling.locks.cancelWait(taskId, "how it merges changed");
       const ended = record.delivery?.mergeAuthorization;
       if (ended && ended.status !== "standing")
-        this.settling.approvals.dropQueued(taskId, ended, "the task's policy changed");
+        this.settling.approvals.dropQueued(
+          taskId,
+          ended,
+          saidPart("recordNoteMergeWhyPolicyChanged"),
+        );
     }
     // A native running turn hears the change now. Other sessions keep it on
     // their durable lane until work next continues, including after a quit.
@@ -1445,7 +1458,7 @@ export class CrewSupervisor {
     const ended = this.settling.approvals.endAuthorization(
       taskId,
       "revoked",
-      "the captain withdrew it",
+      saidPart("recordNoteMergeWhyCaptainWithdrew"),
       {
         holds: true,
         feed: true,

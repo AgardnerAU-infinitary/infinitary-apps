@@ -3803,6 +3803,66 @@
       <string>zwinięto %1$ld wcześniejszego zdarzenia</string>
     </dict>
   </dict>
+  <key>recordDeliveredCopyCommits</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld commit spoza gałęzi głównej, zapisany</string>
+      <key>few</key>
+      <string>%1$ld commity spoza gałęzi głównej, zapisane</string>
+      <key>many</key>
+      <string>%1$ld commitów spoza gałęzi głównej, zapisane</string>
+      <key>other</key>
+      <string>%1$ld commita spoza gałęzi głównej, zapisane</string>
+    </dict>
+  </dict>
+  <key>recordDeliveredCopyCommitsEdits</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld commit spoza gałęzi głównej i zmiany bez commita, zapisane</string>
+      <key>few</key>
+      <string>%1$ld commity spoza gałęzi głównej i zmiany bez commita, zapisane</string>
+      <key>many</key>
+      <string>%1$ld commitów spoza gałęzi głównej i zmiany bez commita, zapisane</string>
+      <key>other</key>
+      <string>%1$ld commita spoza gałęzi głównej i zmiany bez commita, zapisane</string>
+    </dict>
+  </dict>
+  <key>recordDeliveredPartsPlanned</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Otwarta część %2$@ pozostaje zaplanowana</string>
+      <key>few</key>
+      <string>Otwarte części %2$@ pozostają zaplanowane</string>
+      <key>many</key>
+      <string>Otwarte części %2$@ pozostają zaplanowane</string>
+      <key>other</key>
+      <string>Otwarte części %2$@ pozostają zaplanowane</string>
+    </dict>
+  </dict>
   <key>recordFoldedMore</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3881,6 +3941,46 @@
       <string>wiedza %1$ld</string>
       <key>other</key>
       <string>wiedza %1$ld</string>
+    </dict>
+  </dict>
+  <key>recordMoveHoursAgo</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld godzinę temu</string>
+      <key>few</key>
+      <string>%1$ld godziny temu</string>
+      <key>many</key>
+      <string>%1$ld godzin temu</string>
+      <key>other</key>
+      <string>%1$ld godziny temu</string>
+    </dict>
+  </dict>
+  <key>recordMoveMinutesAgo</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld minutę temu</string>
+      <key>few</key>
+      <string>%1$ld minuty temu</string>
+      <key>many</key>
+      <string>%1$ld minut temu</string>
+      <key>other</key>
+      <string>%1$ld minuty temu</string>
     </dict>
   </dict>
   <key>recordNoteCrewAnsweringAgain</key>

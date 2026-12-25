@@ -20,8 +20,13 @@ import type { BrowserNode } from "./outline";
 /** A run a key is written in: letters, digits, and base64's, a URL encoding's and a token's own punctuation; never starting or ending with a full stop. */
 const RUN = /[A-Za-z0-9+/=_%~-](?:[A-Za-z0-9+/=_%.~-]*[A-Za-z0-9+/=_%~-])?/g;
 
-/** An address written in the page's words: each piece between its slashes and query marks is judged alone. */
-const ADDRESS = /\b[a-z][a-z0-9+.-]*:\/\/[^\s"'<>]*/gi;
+/**
+ * An address written in the page's words: each piece between its slashes and
+ * query marks is judged alone. The scheme's length is bounded because a site
+ * chooses the text: unbounded, a long `a.a.a.a` takes time that grows with
+ * the square of its length.
+ */
+const ADDRESS = /\b[a-z][a-z0-9+.-]{0,31}:\/\/[^\s"'<>]*/gi;
 const ADDRESS_PIECE = /[^/?#&=]+/g;
 
 /** Words that name a key, so a shorter run just after them is judged as one (`LABELLED_MIN`). */

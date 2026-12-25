@@ -95,6 +95,9 @@ export const MAC_UNIT_FILES = [
   "src/main/host/chrome/chromeEngine.integration.test.ts",
   "src/main/host/chrome/chromeEngine.ownBrowser.integration.test.ts",
   "src/main/host/chrome/chromeEngine.profiles.integration.test.ts",
+  // The installed Google Chrome with a screen, which no Linux test group has;
+  // the file skips where Chrome is not installed.
+  "src/main/host/chrome/chromeReach.integration.test.ts",
 ] as const;
 
 /**

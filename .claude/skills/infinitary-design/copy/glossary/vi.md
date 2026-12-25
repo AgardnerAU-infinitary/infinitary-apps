@@ -56,6 +56,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | call (a voice call with the first mate) | cuộc gọi | Kept apart from "lệnh gọi", one request an integration sends. |
 | call (one request an integration action sends) | lệnh gọi | "{place} đã dừng lệnh gọi". |
 | Can run your first mate, Runs your first mate (a computer's switches) | Có thể chạy thuyền phó của bạn; Chạy thuyền phó của bạn | Same verb as the runner's fixed reason. |
+| Cancel move (a task's move that waits) | Hủy chuyển | The record's button while the move waits. |
 | captain | thuyền trưởng | The word a ship's crew uses; lowercase mid-sentence ("Chào mừng đến với Infinitary, thuyền trưởng."). |
 | card | thẻ | |
 | Chat (card button) | Trò chuyện | A verb, as buttons are ("nhấn **Trò chuyện**"); pages name it as the button shows. |
@@ -168,6 +169,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | managed settings (Claude Code's) | cài đặt được quản lý | "tệp cài đặt được quản lý". |
 | manifest (a runbook's runbook.json) | tệp kê khai | |
 | mark (a place marked on a picture or a page) | dấu đánh dấu | "dấu {mark}", "Ảnh đã đánh dấu". |
+| marker (a short string a task carries so later work finds it, such as item:2065) | mã đánh dấu | A short code a task carries; distinct from nhãn, a project's tag. |
 | matcher (a Claude Code hook's) | matcher | Claude Code's own field name, kept. |
 | MCP service (one turned on in a Google Cloud project) | dịch vụ MCP | "dịch vụ MCP cho Gmail"; off is "tắt", turn on is "bật". |
 | median (Usage, Cost per task) | trung vị | The middle task of a week's finished tasks; never "trung bình" (average). |
@@ -179,6 +181,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | middle half (Usage, Cost per task) | nửa giữa | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | mô hình | |
 | mount (a FUSE file system's, on Linux) | điểm gắn kết | |
+| Move to a computer (the button on a task's record) | Chuyển sang một máy tính | Opens the picker beside Chuyển sang; its confirm button is Chuyển. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Chuyển mà không có phần đó | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Mute / Unmute / End call (a call's controls) | Tắt tiếng / Bật tiếng / Kết thúc cuộc gọi | The buttons a call shows by the message box. |
 | Not now | Để sau | |

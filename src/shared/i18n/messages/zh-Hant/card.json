@@ -147,6 +147,10 @@
   "cardBrowserPageYours": "{site} 的網頁，由你控制",
   "cardBrowserPageYoursOff": "{site} 的網頁，由你控制 · {off}",
   "cardBrowserQuitLead": "這個瀏覽器在 Infinitary 結束時已停止。",
+  "cardBrowserReachAllowed": "在你交還控制前，{site} 可以連到 {port}。請在頁面上重新開始登入。",
+  "cardBrowserReachApp": "{site} 想用 {app}: 連結開啟另一個 App。如果你允許，這個 App 會在瀏覽器所在的電腦上開啟，並可能在那裡請你確認。",
+  "cardBrowserReachAppFailed": "電腦無法開啟那個 App。",
+  "cardBrowserReachPort": "{site} 想連到瀏覽器所在電腦上 {port} 的程式，例如登入 App。",
   "cardBrowserRecord": "任務紀錄",
   "cardBrowserReload": "重新載入",
   "cardBrowserReport": "回報問題",
@@ -444,6 +448,8 @@
   "cardNoteToolBox": "框或點",
   "cardNoteToolLine": "手繪線",
   "cardNoteUnavailable": "這個檢視無法顯示這個部分",
+  "cardOverlayCallMicFirst": "請在 Infinitary 的視窗中撥打第一通電話，macOS 會在那裡詢問是否允許使用麥克風。",
+  "cardOverlayCallNoModel": "選擇即時語音模型會打開 Infinitary 的視窗，請在那裡選擇。",
   "cardOverlayHide": "隱藏卡片",
   "cardOverlayNothing": "沒有等待中的卡片",
   "cardOverlayOpensWindow": "這個選項會打開 Infinitary 的視窗，請在那裡選擇。",
@@ -501,6 +507,10 @@
   "cardRecordChecking": "正在確認是否已開始",
   "cardRecordChildrenClosed": "已關閉 {closed}/{total}",
   "cardRecordCouldNotStart": "無法開始。{reason}",
+  "cardRecordDelivered": "已交付",
+  "cardRecordDeliveredChecked": "已查證",
+  "cardRecordDeliveredStated": "依陳述",
+  "cardRecordDeliveredUnread": "未讀取",
   "cardRecordDelivery": "交付方式",
   "cardRecordDeliveryDirectPr": "Pull request",
   "cardRecordDeliveryInPlace": "就地建置",
@@ -808,5 +818,6 @@
   "cardUseSavedResets": "自動使用已儲存的重設",
   "cardWhyOnlyYou": "為什麼只能由你完成：{reason}",
   "cardWordingAfter": "建議措辭",
-  "cardWordingBefore": "目前措辭"
+  "cardWordingBefore": "目前措辭",
+  "cardWorkingCueLabel": "船員處理中，顯示其對話"
 }

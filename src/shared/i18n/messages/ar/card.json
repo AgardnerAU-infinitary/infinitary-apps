@@ -182,6 +182,10 @@
   "cardBrowserPageYours": "الصفحة على {site}، تحت تحكمك",
   "cardBrowserPageYoursOff": "الصفحة على {site}، تحت تحكمك · {off}",
   "cardBrowserQuitLead": "توقف هذا المتصفح عند إغلاق Infinitary.",
+  "cardBrowserReachAllowed": "يمكن لـ ‏{site} الوصول إلى ‏{port} حتى تعيد التحكم. ابدأ تسجيل الدخول من جديد في الصفحة.",
+  "cardBrowserReachApp": "يريد ‏{site} فتح تطبيق آخر برابط ‏{app}:. إذا سمحت بذلك، يُفتح التطبيق على حاسوب المتصفح وقد يطلب منك التأكيد هناك.",
+  "cardBrowserReachAppFailed": "تعذّر على الحاسوب فتح هذا التطبيق.",
+  "cardBrowserReachPort": "يريد ‏{site} الوصول إلى برنامج على حاسوب المتصفح عند ‏{port}، مثل تطبيق تسجيل دخول.",
   "cardBrowserRecord": "سجل المهمة",
   "cardBrowserReload": "إعادة التحميل",
   "cardBrowserReport": "الإبلاغ عن مشكلة",
@@ -584,6 +588,8 @@
   "cardNoteToolBox": "إطار أو موضع",
   "cardNoteToolLine": "خط حر",
   "cardNoteUnavailable": "لا يمكن عرض هذا الجزء في هذه الواجهة",
+  "cardOverlayCallMicFirst": "أجرِ مكالمتك الأولى من نافذة Infinitary، حيث يطلب macOS استخدام الميكروفون.",
+  "cardOverlayCallNoModel": "اختيار نموذج الصوت المباشر يفتح نافذة Infinitary، فاختره هناك.",
   "cardOverlayHide": "إخفاء البطاقات",
   "cardOverlayNothing": "لا بطاقات تنتظر",
   "cardOverlayOpensWindow": "هذا الخيار يفتح نافذة Infinitary، فاختره هناك.",
@@ -646,6 +652,10 @@
   "cardRecordChecking": "جارٍ التحقق مما إذا كانت قد بدأت",
   "cardRecordChildrenClosed": "أُغلق {closed} من {total}",
   "cardRecordCouldNotStart": "تعذّر البدء. {reason}",
+  "cardRecordDelivered": "ما سُلّم",
+  "cardRecordDeliveredChecked": "تم التحقق",
+  "cardRecordDeliveredStated": "كما ذُكر",
+  "cardRecordDeliveredUnread": "لم يُقرأ",
   "cardRecordDelivery": "التسليم",
   "cardRecordDeliveryDirectPr": "طلب سحب",
   "cardRecordDeliveryInPlace": "بناء في المكان",
@@ -1053,5 +1063,6 @@
   "cardUseSavedResets": "استخدام إعادات التعيين المحفوظة تلقائيًا",
   "cardWhyOnlyYou": "لماذا أنت وحدك: {reason}",
   "cardWordingAfter": "الصياغة المقترحة",
-  "cardWordingBefore": "الصياغة الحالية"
+  "cardWordingBefore": "الصياغة الحالية",
+  "cardWorkingCueLabel": "فرد الطاقم يعمل، اعرض محادثته"
 }

@@ -64,6 +64,9 @@ const isolatedUnit = [
   "src/core/tasks/keptJobs.reads.test.ts",
   "src/core/userBin.keptLookup.test.ts",
   "src/core/forge/signInStore.test.ts",
+  // Names the files a read opens on and off the main thread by autospying node:fs
+  // and node:fs/promises, whose spies stay on Node's own fs objects.
+  "src/core/tasks/crewTranscript.readAhead.test.ts",
   // Autospies node:fs, whose spies stay on Node's own fs objects for the rest
   // of a shared worker and leave its read streams unopened (tests/helpers/pureProject.ts).
   "src/core/integrations/savedOutsideData.test.ts",
@@ -82,6 +85,9 @@ const isolatedUnit = [
   // Draws change ids in falling order by mocking node:crypto, which a shared
   // worker may already hold through another file's import.
   "src/core/storage/changeStore.ownFirst.test.ts",
+  // Stands in for node:fs and node:net under the display claim, which a shared worker may already
+  // hold with the computer's own /tmp through work.test.ts's import.
+  "src/main/ownDisplay.bounded.test.ts",
   // Stands in for a sandbox probe that passes by mocking node:child_process,
   // which a shared worker may already hold through packageCopy's other importers.
   "src/core/helper/packageCopy.test.ts",
@@ -202,6 +208,7 @@ const isolatedUnit = [
   "src/core/pi/customApiParallelChecks.test.ts",
   "src/core/pi/customApiRefusedProfileOwner.test.ts",
   "src/core/pi/customApiThinkingReplaySession.test.ts",
+  "src/core/pi/customApiUsageFacts.test.ts",
   "src/core/pi/customApiCompactedThinking.test.ts",
   "src/core/pi/customApiPolicy.test.ts",
   "src/core/pi/customApiProtocol.test.ts",

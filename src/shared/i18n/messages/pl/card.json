@@ -168,6 +168,10 @@
   "cardBrowserPageYours": "Strona {site} pod twoim sterowaniem",
   "cardBrowserPageYoursOff": "Strona {site} pod twoim sterowaniem · {off}",
   "cardBrowserQuitLead": "Ta przeglądarka zatrzymała się, gdy zamknięto Infinitary.",
+  "cardBrowserReachAllowed": "Strona {site} może łączyć się z {port}, dopóki nie oddasz sterowania. Zacznij logowanie na stronie od nowa.",
+  "cardBrowserReachApp": "Strona {site} chce otworzyć inną aplikację linkiem {app}:. Jeśli na to pozwolisz, aplikacja otworzy się na komputerze przeglądarki i może tam poprosić o potwierdzenie.",
+  "cardBrowserReachAppFailed": "Komputer nie mógł otworzyć tej aplikacji.",
+  "cardBrowserReachPort": "Strona {site} chce połączyć się z programem na komputerze przeglądarki pod adresem {port}, na przykład z aplikacją do logowania.",
   "cardBrowserRecord": "Dziennik zadania",
   "cardBrowserReload": "Odśwież",
   "cardBrowserReport": "Zgłoś problem",
@@ -528,6 +532,8 @@
   "cardNoteToolBox": "Ramka lub punkt",
   "cardNoteToolLine": "Linia odręczna",
   "cardNoteUnavailable": "Tej części nie można pokazać w tym widoku",
+  "cardOverlayCallMicFirst": "Pierwszą rozmowę zacznij w oknie Infinitary, gdzie macOS pyta o dostęp do mikrofonu.",
+  "cardOverlayCallNoModel": "Wybór modelu głosu na żywo otwiera okno Infinitary, więc wybierz go tam.",
   "cardOverlayHide": "Ukryj karty",
   "cardOverlayNothing": "Żadna karta nie czeka",
   "cardOverlayOpensWindow": "Ten wybór otwiera okno Infinitary, więc dokonaj go tam.",
@@ -588,6 +594,10 @@
   "cardRecordChecking": "Sprawdzanie, czy się uruchomiło",
   "cardRecordChildrenClosed": "Zamknięto {closed} z {total}",
   "cardRecordCouldNotStart": "Nie udało się uruchomić. {reason}",
+  "cardRecordDelivered": "Dostarczono",
+  "cardRecordDeliveredChecked": "Sprawdzono",
+  "cardRecordDeliveredStated": "Jak podano",
+  "cardRecordDeliveredUnread": "Nie odczytano",
   "cardRecordDelivery": "Dostarczanie",
   "cardRecordDeliveryDirectPr": "Pull request",
   "cardRecordDeliveryInPlace": "Zbudowane bezpośrednio w folderze",
@@ -955,5 +965,6 @@
   "cardUseSavedResets": "Używaj zapisanych resetów samodzielnie",
   "cardWhyOnlyYou": "Dlaczego tylko ty: {reason}",
   "cardWordingAfter": "Proponowane brzmienie",
-  "cardWordingBefore": "Obecne brzmienie"
+  "cardWordingBefore": "Obecne brzmienie",
+  "cardWorkingCueLabel": "Członek załogi pracuje, pokaż jego rozmowę"
 }

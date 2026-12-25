@@ -99,8 +99,11 @@ const REVERSE_PANEL_STOPS = "DROP TABLE IF EXISTS panel_stops;\n";
 /** INF-3131's cost limits and the holds they place, undone: its two tables. */
 export const REVERSE_COST_LIMITS =
   "DROP TABLE IF EXISTS cost_holds; DROP TABLE IF EXISTS cost_limits;\n";
+/** The task markers table, undone: its one table, which names `tasks`. */
+const REVERSE_TASK_MARKERS = "DROP TABLE IF EXISTS task_markers;\n";
 /** INF-1296 pieces 3 and 4's records, undone, newest first, after the later tables over them. */
 export const REVERSE_RUNNING_WORK =
+  REVERSE_TASK_MARKERS +
   REVERSE_COST_LIMITS +
   REVERSE_PANEL_STOPS +
   REVERSE_CHANGES +
@@ -191,8 +194,10 @@ export const REVERSE_MIGRATION_70 = `${REVERSE_MIGRATION_77}ALTER TABLE cards DR
 export const REVERSE_MIGRATION_69 = "ALTER TABLE cards DROP COLUMN risk_json;\n";
 /** Migration 67's card place, undone: the `cards` column. */
 export const REVERSE_MIGRATION_67 = "ALTER TABLE cards DROP COLUMN place;\n";
-/** The decision question a ledger row answered (docs/saved-data-compatibility.md, "A decision question's ledger rows"), undone first. */
-export const REVERSE_LEDGER_QUESTION = "ALTER TABLE usage_events DROP COLUMN question;\n";
+/** Each request's reasoning level (docs/saved-data/usage-effort.md), undone first. */
+export const REVERSE_USAGE_EFFORT = "ALTER TABLE usage_events DROP COLUMN effort;\n";
+/** The decision question a ledger row answered (docs/saved-data-compatibility.md, "A decision question's ledger rows"), undone after the later reasoning level. */
+export const REVERSE_LEDGER_QUESTION = `${REVERSE_USAGE_EFFORT}ALTER TABLE usage_events DROP COLUMN question;\n`;
 /** What the quiet look reads (docs/saved-data-compatibility.md, "A request's cache lifetime and start"), undone after the ledger's question. */
 export const REVERSE_QUIET_LOOK_FACTS = `${REVERSE_LEDGER_QUESTION}
   ALTER TABLE usage_events DROP COLUMN quiet_look;

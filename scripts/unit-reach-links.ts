@@ -281,6 +281,30 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     readers: [
       "src/core/orchestrator/changeCutover.test.ts",
       "src/core/orchestrator/changePublication.stories.test.ts",
+      "src/core/orchestrator/mergeReviews.contributor.test.ts",
+      "src/core/orchestrator/mergeReviews.skipRules.test.ts",
+      "src/core/orchestrator/mergeReviews.test.ts",
+    ],
+  },
+  // The merge review tests reach MergeReviews only through changeDelivery.ts, three
+  // hops away behind tests/helpers/prCiHarness.ts, a hub over TWO_HOP_IMPORTER_CAP.
+  {
+    owns: (path) => path === "src/core/orchestrator/mergeReviews.ts",
+    readers: [
+      "src/core/orchestrator/mergeReviews.contributor.test.ts",
+      "src/core/orchestrator/mergeReviews.forkUpdate.bounded.test.ts",
+      "src/core/orchestrator/mergeReviews.forkUpdate.test.ts",
+      "src/core/orchestrator/mergeReviews.outside.test.ts",
+      "src/core/orchestrator/mergeReviews.skipRules.test.ts",
+      "src/core/orchestrator/mergeReviews.test.ts",
+    ],
+  },
+  // changeChecks.ts drops the batch check's name from every reading these cases make.
+  // Of the merge review tests split out of one file, only the contributor cases import it.
+  {
+    owns: (path) => path === "src/shared/batches.ts",
+    readers: [
+      "src/core/orchestrator/mergeReviews.skipRules.test.ts",
       "src/core/orchestrator/mergeReviews.test.ts",
     ],
   },
@@ -358,6 +382,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/connection/connection.test.ts",
       "src/core/connection/localDoor.test.ts",
       "src/core/tailscale/admissionEquivalence.test.ts",
+      "src/main/shell.dictation.test.ts",
       "src/main/shell.test.ts",
     ],
   },
@@ -1280,9 +1305,17 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/main/shell.besideKick.test.ts",
       "src/main/shell.besideStartHere.test.ts",
       "src/main/shell.besideStarting.test.ts",
+      "src/main/shell.dictation.test.ts",
       "src/main/shell.signIn.test.ts",
       "src/main/shell.test.ts",
     ],
+  },
+  // The paired desktop reaches both local speech owners through viewShell and Shell.
+  {
+    owns: (path) =>
+      path === "src/core/dispatcher/dictationHandlers.ts" ||
+      path === "src/core/storage/computerDictation.ts",
+    readers: ["src/main/shell.dictation.test.ts"],
   },
   // The crewmate wake words quote the override sentences the wakes take
   // from the shared holds module.
@@ -1376,6 +1409,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/dispatcher.media.test.ts",
       "src/core/dispatcher.panelReads.test.ts",
       "src/core/dispatcher.placement.test.ts",
+      "src/core/dispatcher/catalogDispatch.trailTail.test.ts",
       "src/core/forge/signInResume.test.ts",
       "src/core/integrations/sameWorkYes.test.ts",
       "src/main/homeConnection.remoteAccess.test.ts",

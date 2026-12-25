@@ -98,7 +98,7 @@ Sobald ein Computer beigetreten ist, zeigt Infinitary dort deinen ersten Offizie
 Oben im Fenster steht der Name dieses Computers hinter einem Punkt; bleib mit dem Zeiger auf dem Punkt, oder erreiche ihn mit Tab, um zu lesen, dass dieser Computer gesteuert wird.
 Deine Karten, Aufgaben und Unterhaltung bleiben auf dem Computer, auf dem dein erster Offizier lebt.
 
-Jeder Computer behält sein eigenes Erscheinungsbild, seine eigene Tastatur und seine eigenen Panels.
+Jeder Computer behält seine Einstellungen für Erscheinungsbild, Tastatur und Panels sowie seine Diktattaste, seinen Diktatschalter und sein eigenes Sprachmodell.
 Deine eigenen Designs und Musikstile sind die Ausnahme: Jeder Computer zeigt dieselben, gespeichert auf dem Computer, auf dem dein erster Offizier lebt, und jeder Computer wählt weiterhin selbst, welches Design er trägt und welchen Stil er spielt.
 Wenn du deinen ersten Offizier von einem Computer aus bittest, eine dieser Einstellungen zu ändern, liest und ändert er sie auf diesem Computer, sofern du keinen anderen nennst.
 Die anderen Bereiche der Einstellungen werden auf dem Computer gelesen und geändert, auf dem dein erster Offizier lebt.
@@ -240,15 +240,15 @@ Das Crewmitglied kann das Programm beenden oder fortsetzen. Infinitary setzt es 
 ## Eine Aufgabe auf einen anderen Computer verschieben {#move-a-task-to-another-computer}
 
 Eine gestartete Aufgabe kann auf einen anderen Computer wechseln, der Arbeit ausführt.
-Öffne ihr Protokoll und drück **Auf einen Computer verschieben**, dann wähl, wohin sie geht.
+Öffne ihr Protokoll und drück **Auf Computer verschieben**, dann wähl, wohin sie geht.
 Sie behält ihr Kürzel, ihren Branch, ihre Dateien und ihr Protokoll.
-Die Aufgabe zieht um, sobald ihr Crewmitglied beendet hat, was es gerade tut; bis dahin kannst du **Verschieben abbrechen** drücken.
+Die Aufgabe zieht um, sobald ihr Crewmitglied beendet hat, was es gerade tut; bis dahin kannst du **Umzug abbrechen** drücken.
 
-Ist der Computer, auf dem eine Aufgabe läuft, ausgeschaltet oder außer Reichweite, funktioniert **Auf einen Computer verschieben** trotzdem.
+Ist der Computer, auf dem eine Aufgabe läuft, ausgeschaltet oder außer Reichweite, funktioniert **Auf Computer verschieben** trotzdem.
 Die Aufgabe macht dann mit dem neuesten Commit weiter, den der Computer, auf dem dein erster Offizier lebt, von dort zurückgeholt hat.
 Bevor du sie verschiebst, nennt eine Zeile unter den Computern diesen Commit, sagt, wie lange es her ist, dass er geholt wurde, und zählt auf, was auf dem anderen Computer zurückbleibt: Commits nach diesem, nicht committete Änderungen, Dateien, die git nicht verfolgt, und die Dateien in den Aufgabenordnern dort.
 Drück **Ohne das verschieben**, um mit derselben Aufgabe, ihren Karten und ihrem Branch auf dem Computer weiterzumachen, den du auswählst, in einer neuen Unterhaltung, die erfährt, was fehlen kann.
-Ein Verschieben, das auf sein Crewmitglied wartete, als jener Computer außer Reichweite geriet, bietet **Ohne das verschieben** neben **Verschieben abbrechen** an, und ebenso eines, dessen Computer verbunden bleibt, aber seit 15 Minuten nichts beantwortet.
+Ein Umzug, der auf das Crewmitglied der Aufgabe wartete, als jener Computer außer Reichweite geriet, bietet **Ohne das verschieben** neben **Umzug abbrechen** an, und ebenso einer, dessen Computer verbunden bleibt, aber seit 15 Minuten nichts beantwortet.
 Ist der andere Computer wieder da, hört er auf, an der Aufgabe zu arbeiten, und sichert seine nicht zusammengeführte Arbeit auf dem Computer, auf dem dein erster Offizier lebt.
 
 ## Dateien auf einem anderen Computer {#files-on-another-computer}

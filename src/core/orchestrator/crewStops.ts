@@ -197,8 +197,8 @@ export class CrewStops {
       this.core.settling.approvals.revokeMergeAuthorization(
         taskId,
         source.actor === "captain"
-          ? "the captain interrupted the crewmate"
-          : "the first mate interrupted the crewmate",
+          ? saidPart("recordNoteMergeWhyCaptainInterrupted")
+          : saidPart("recordNoteMergeWhyFirstMateInterrupted"),
       );
     try {
       this.core.options.tasks.turns.recordInterrupt(taskId, {

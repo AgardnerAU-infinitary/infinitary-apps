@@ -39,6 +39,7 @@ import {
   type RefEntry,
   type RefStanding,
   refusedRefWords,
+  typedHidden,
 } from "./outline";
 import { clip, guardRefusalLead } from "./pageNotices";
 import { foundWords, nextBlock, type WindowAsk, windowOf } from "./window";
@@ -330,6 +331,7 @@ export async function answer(
   const notice = browser.notices.take().trim();
   const entry = browser.current;
   const outline = outlinePage(await entry.page.nodes(), entry.refs, outlineOptions(browser));
+  await browser.notices.settled();
   // A load's words are read once the page is, so a download it became has started by then.
   const lead = typeof leadWords === "function" ? leadWords() : leadWords;
   const window = windowOf(outline.lines, ask);
@@ -876,7 +878,8 @@ export class CrewmateCommands {
     const entry = browser.current.refs.resolve(ref);
     if (!entry) return refused(this.refusedRef(taskId, browser, ref));
     const options = outlineOptions(browser);
-    const page = await browser.current.page.nodes();
+    const read = await browser.current.page.nodes();
+    const page = options.typedOnly ? typedHidden(read, browser.current.refs).nodes : read;
     const nodes = options.hideKeys ? keysHidden(page).nodes : page;
     const at = page.findIndex((item) => item.target === entry.target);
     const node = nodes[at];

@@ -161,6 +161,10 @@
   "cardBrowserPageYours": "La page sur {site}, sous votre contrôle",
   "cardBrowserPageYoursOff": "La page sur {site}, sous votre contrôle · {off}",
   "cardBrowserQuitLead": "Ce navigateur s’est arrêté quand Infinitary a quitté.",
+  "cardBrowserReachAllowed": "{site} peut atteindre {port} jusqu’à ce que vous rendiez le contrôle. Recommencez la connexion sur la page.",
+  "cardBrowserReachApp": "{site} veut ouvrir une autre app avec un lien {app}:. Si vous l’autorisez, l’app s’ouvre sur l’ordinateur du navigateur et peut vous demander de confirmer là-bas.",
+  "cardBrowserReachAppFailed": "L’ordinateur n’a pas pu ouvrir cette app.",
+  "cardBrowserReachPort": "{site} veut atteindre un programme sur l’ordinateur du navigateur à {port}, comme une app de connexion.",
   "cardBrowserRecord": "Fiche de la tâche",
   "cardBrowserReload": "Actualiser",
   "cardBrowserReport": "Signaler un problème",
@@ -500,6 +504,8 @@
   "cardNoteToolBox": "Cadre ou point",
   "cardNoteToolLine": "Trait à main levée",
   "cardNoteUnavailable": "Cette partie ne peut pas être affichée dans cette vue",
+  "cardOverlayCallMicFirst": "Passez votre premier appel depuis la fenêtre d’Infinitary, où macOS demande l’accès au micro.",
+  "cardOverlayCallNoModel": "Choisir un modèle de voix en direct ouvre la fenêtre d’Infinitary : choisissez-le là-bas.",
   "cardOverlayHide": "Masquer les cartes",
   "cardOverlayNothing": "Aucune carte en attente",
   "cardOverlayOpensWindow": "Ce choix ouvre la fenêtre d’Infinitary : faites-le là-bas.",
@@ -559,6 +565,10 @@
   "cardRecordChecking": "Vérification du démarrage",
   "cardRecordChildrenClosed": "{closed} sur {total} closes",
   "cardRecordCouldNotStart": "Démarrage impossible. {reason}",
+  "cardRecordDelivered": "Livré",
+  "cardRecordDeliveredChecked": "Vérifié",
+  "cardRecordDeliveredStated": "Comme indiqué",
+  "cardRecordDeliveredUnread": "Non lu",
   "cardRecordDelivery": "Livraison",
   "cardRecordDeliveryDirectPr": "Demande de tirage",
   "cardRecordDeliveryInPlace": "Construit sur place",
@@ -906,5 +916,6 @@
   "cardUseSavedResets": "Utiliser les réinitialisations enregistrées d’office",
   "cardWhyOnlyYou": "Pourquoi vous seul : {reason}",
   "cardWordingAfter": "Formulation proposée",
-  "cardWordingBefore": "Formulation actuelle"
+  "cardWordingBefore": "Formulation actuelle",
+  "cardWorkingCueLabel": "Équipier au travail, afficher sa conversation"
 }

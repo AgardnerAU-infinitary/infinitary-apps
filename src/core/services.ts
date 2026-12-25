@@ -6,6 +6,7 @@ import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { runAntigravityMultiAccount, runComingSoonProviders } from "@shared/providers";
 import type { ComputerSignIns } from "@shared/signIns";
+import { BOARD_RECENT_MS } from "@shared/tasks";
 import { closeInterruptedSetups } from "./accounts/clientSetup";
 import { startHomeAccountCards } from "./accounts/homeAccountCards";
 import { startHomeAccountUpkeep } from "./accounts/homeAccountUpkeep";
@@ -74,7 +75,6 @@ import { PanelOutsideData } from "./personal/panelOutsideData";
 import { PersonalStore } from "./personal/personalStore";
 import { standInCatalog } from "./pi/modelRuntime";
 import { PiAuthService } from "./pi/piAuth";
-import { standInProviders } from "./pi/providerAddress";
 import { attachComputerNotices } from "./placed/computerNotices";
 import { startHomeAutomaticPlacement } from "./placed/homeAutomaticPlacement";
 import { startHomeAwake } from "./placed/homeAwake";
@@ -117,6 +117,8 @@ import { type CardResolution, CardStore } from "./storage/cardStore";
 import { assertSavedDataCompatible, openCheckedDatabase } from "./storage/db";
 import { DecisionStore } from "./storage/decisionStore";
 import { usageReads } from "./storage/homeUsage";
+import { readLiveTasksAhead } from "./storage/liveTasksAhead";
+import { startReadsAhead } from "./storage/startReads";
 import { startHomeTailscale } from "./tailscale/homeTailscale";
 import { CrewLiveText } from "./tasks/crewTranscript";
 import { startHomeCrewRecords } from "./tasks/homeCrewRecords";
@@ -175,7 +177,6 @@ export async function createServices(
   // Before the first Pi runtime below, so none of them asks the real pi.dev
   // or, on a made-up sign-in, the provider's real address.
   if (standIns.piCatalogUrl) standInCatalog(standIns.piCatalogUrl);
-  standInProviders(standIns.providerOrigin);
   // The person's shell's search path, asked once (a run asked as its code
   // loaded, main/runCommand.ts): every child the core starts runs on it
   // (hostEnv.ts). Awaited below, before anything that can dispatch work.
@@ -243,9 +244,8 @@ export async function createServices(
     () => repos,
   );
   const {
-    settings,
+    settingsAndRunbooks,
     pluginRecords,
-    runbooks,
     projectRunbooks,
     projectPanels,
     repos,
@@ -259,6 +259,7 @@ export async function createServices(
     knownHosts,
     startTimings,
   });
+  const { settings, runbooks } = settingsAndRunbooks;
   // The app's own sign-ins and forges where projects live (docs/forge.md).
   // The wait before an act that cannot be taken back, which the copies on
   // other computers follow while they run (docs/devices.md, "Before an act
@@ -274,6 +275,14 @@ export async function createServices(
   });
   startTimings.mark("forges");
   const forgeSignIns = forges.signIns;
+  // Before the project git endpoint opens: until TaskService is built and attached to it, it answers
+  // as if no task had a branch, so nothing slow may wait between the two. A failed read costs only its
+  // head start: the lists read the same rows themselves.
+  await readLiveTasksAhead(db).catch((error: unknown) =>
+    console.warn(`[start] could not read the open tasks ahead: ${String(error)}`),
+  );
+  // Read beside the rest of the start: boot recovery's idle sweep and the first board wait for theirs.
+  const startReads = startReadsAhead(db, Date.now() - BOARD_RECENT_MS);
   const gitRoute = await openHomeProjectGit(host.app, paths, forgeSignIns);
   const forgeFor = forges.forgeFor;
   knownForgeHosts = () => forgeSignIns.knownHosts();
@@ -367,6 +376,7 @@ export async function createServices(
     modelLabel,
     step,
     currentStep: () => passSteps.current(),
+    readAhead: startReads.board,
     broadcastEvent,
     emit,
   });
@@ -1346,6 +1356,7 @@ export async function createServices(
         jobs: jobEnds,
         supervisor,
         inbox,
+        sweepRead: startReads.sweep,
         now: ticker.now,
         broadcastEvent,
       });
@@ -1531,6 +1542,7 @@ export async function createServices(
       return usageRoutes.stop(() => usage.usageReporter.stop().then(() => org.telemetry.stop()));
     },
     stopWorkPresentation: () => workPresentation.dispose(),
+    stopStartReads: startReads.stop,
     stopGitRoute: () => gitRoute.close(),
     supervisor,
     tasks,
@@ -1611,8 +1623,7 @@ export async function createServices(
       return antigravity.opened();
     },
     checkModels: checkAccount,
-    settings,
-    runbooks,
+    ...settingsAndRunbooks,
     preferences,
     sharing,
     reports: new OutputReports(sharing, {

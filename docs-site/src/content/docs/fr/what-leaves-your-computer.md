@@ -85,7 +85,8 @@ Désactivez-le ou retirez-le au même endroit.
 
 Si votre fichier de réglages Claude Code ou votre shell configure des rapports d’utilisation pour votre entreprise, comme le décrit le guide de Claude Code, Infinitary envoie au même endroit l’utilisation de tout le travail fait ici.
 Le travail de Claude part sous la forme des relevés que Claude Code lui-même y enverrait.
-Le travail de tout autre modèle part sous les mêmes noms, avec son modèle, son fournisseur, ses tokens, son coût estimé, le fait que votre second ou un membre d’équipage l’a fait, le type de travail et l’adresse e-mail de votre connexion Claude Code, jamais vos mots, les titres des tâches ni les noms des projets.
+Le travail de tout autre modèle part sous les mêmes noms, avec son modèle, son fournisseur, son niveau de raisonnement, ses tokens, son coût estimé, le fait que votre second ou un membre d’équipage l’a fait, le type de travail, le `session.id` et le `prompt.id` qui regroupent les requêtes d’un tour et l’adresse e-mail de votre connexion Claude Code, jamais vos mots, les titres des tâches ni les noms des projets.
+Pour le modèle d’une API personnalisée, le fournisseur est celui saisi dans **Nom du fournisseur** sous **Nom et prix**, sinon `anthropic` ou `openai`, selon le protocole d’API.
 Réglages → **Utilisation** indique où il va.
 Si cet endroit continue de refuser l’utilisation de votre équipage, ou s’il est impossible de le joindre, cette ligne le dit à la place.
 Une configuration que l’administrateur de votre entreprise gère pour tout l’ordinateur atteint Claude Code directement, comme avant, et Infinitary y envoie aussi le travail de tout autre modèle, de la même façon.
@@ -103,6 +104,7 @@ Réglages → **Général** nomme cet endroit sous **Défini par votre organisat
 
 Une connexion de rapports que vous ajoutez dans Réglages → **Intelligence** envoie l’utilisation de votre équipage à l’outil de supervision ou de traçage que vous indiquez, comme Grafana, Datadog ou Langfuse, dès que vous l’enregistrez.
 Elle envoie les mêmes enregistrements : durées, modèles, jetons et coût estimé, si le travail vient de votre second ou d’un membre d’équipage et le type de travail, jamais les titres de tâches ou les noms de projets.
+Quand **Quel outil la lit** vaut **Un outil qui lit les rapports de Claude Code lui-même**, chaque requête porte aussi son niveau de raisonnement ainsi que le `session.id` et le `prompt.id` qui regroupent les requêtes d’un tour.
 Chaque enregistrement porte aussi l’adresse e-mail de votre connexion à Claude Code, si l’ordinateur où vit votre second en a une, pour que l’outil compte votre travail par personne.
 Vos mots ne partent que si vous activez **Envoyer aussi les prompts et les réponses** : les prompts que reçoit votre équipage, ses réponses et ce qu’il donne à ses outils, les clés et mots de passe qu’Infinitary reconnaît étant d’abord masqués.
 La configuration de rapports d’une entreprise ne reçoit jamais vos mots.
@@ -135,6 +137,8 @@ Voir [Mettre à jour et supprimer Infinitary](/fr/update-and-remove/).
 
 La dictée transforme votre voix en mots sur votre ordinateur.
 La première fois que vous l’utilisez, elle demande avant de télécharger une fois son modèle vocal.
+Même si votre second fonctionne sur un autre ordinateur, le son ne quitte pas celui sur lequel vous dictez.
+Chaque ordinateur a sa propre touche de dictée, son propre interrupteur et son propre modèle vocal.
 
 ## Les appels avec votre second {#calls-with-your-first-mate}
 

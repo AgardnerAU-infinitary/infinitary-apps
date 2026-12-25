@@ -425,6 +425,7 @@
         "!src/core/core.boot.projectFiles.test.ts",
         "!src/core/core.capture.test.ts",
         "!src/core/core.lineWait.test.ts",
+        "!src/core/core.liveTasksAhead.integration.test.ts",
         "!src/core/core.loadSchedulerOff.integration.test.ts",
         "!src/core/core.freezeWrites.integration.test.ts",
         "!src/core/core.lastRun.integration.test.ts",
@@ -436,6 +437,7 @@
         "!src/main/homeConnection.remoteAccess.test.ts",
         "!src/core/dispatcher.media.test.ts",
         "!src/core/dispatcher.panelReads.test.ts",
+        "!src/core/dispatcher/catalogDispatch.trailTail.test.ts",
         "!src/core/dispatcher.resources.test.ts",
         "!src/core/core.taskDetailEvidence.test.ts",
         "!src/core/core.repeatReads.test.ts",
@@ -590,6 +592,8 @@
         "!src/core/orchestrator/mergeDirections.bounded.test.ts",
         "!src/core/orchestrator/mergeDirections.lifetime.test.ts",
         "!src/core/orchestrator/mergeReviews.test.ts",
+        "!src/core/orchestrator/mergeReviews.contributor.test.ts",
+        "!src/core/orchestrator/mergeReviews.skipRules.test.ts",
         "!src/core/orchestrator/mergeReviews.forkUpdate.test.ts",
         "!src/core/orchestrator/mergeReviews.forkUpdate.bounded.test.ts",
         "!src/core/orchestrator/mergeRefreshRace.test.ts",
@@ -820,6 +824,7 @@
         "!src/main/host/chrome/chromeEngine.integration.test.ts",
         "!src/main/host/chrome/chromeEngine.ownBrowser.integration.test.ts",
         "!src/main/host/chrome/chromeEngine.profiles.integration.test.ts",
+        "!src/main/host/chrome/chromeReach.integration.test.ts",
         "!src/main/host/chrome/installedBrowserPolicy.integration.test.ts",
         "!src/main/host/linuxSecretCustody.thread.test.ts",
         "!src/main/host/linuxFreshAuthentication.test.ts",
@@ -1005,7 +1010,8 @@
         "!tests/intake-shadow-start.test.ts",
         "!tests/intake-replay-set.test.ts",
         "!tests/intake-owed-items.test.ts",
-        "!tests/file-sizes-tree.test.ts"
+        "!tests/file-sizes-tree.test.ts",
+        "!tests/helpers/networkFence.test.ts"
       ],
       "plugins": ["./tests/lint/unit-cohort.grit"]
     }

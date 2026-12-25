@@ -3446,6 +3446,86 @@
                     },
                     "unavailable": {
                       "type": "string"
+                    },
+                    "unavailableSaid": {
+                      "type": "object",
+                      "properties": {
+                        "m": {
+                          "type": "string"
+                        },
+                        "a": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "time": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "time"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "m": {
+                                    "type": "string"
+                                  },
+                                  "a": {
+                                    "type": "object",
+                                    "propertyNames": {
+                                      "type": "string"
+                                    },
+                                    "additionalProperties": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "time": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": [
+                                            "time"
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "m"
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "m"
+                      ]
                     }
                   },
                   "required": [
@@ -3456,6 +3536,86 @@
               },
               "leftBehind": {
                 "type": "string"
+              },
+              "leftBehindSaid": {
+                "type": "object",
+                "properties": {
+                  "m": {
+                    "type": "string"
+                  },
+                  "a": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "time": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "time"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "m": {
+                              "type": "string"
+                            },
+                            "a": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "time": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "time"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "m"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "m"
+                ]
               }
             },
             "required": [
@@ -6048,6 +6208,31 @@
                       "outcome",
                       "members",
                       "holds"
+                    ]
+                  }
+                },
+                "endedVersions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "head": {
+                        "type": "string"
+                      },
+                      "at": {
+                        "type": "number"
+                      },
+                      "tasks": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "head",
+                      "at",
+                      "tasks"
                     ]
                   }
                 },
@@ -8779,6 +8964,31 @@
                         "outcome",
                         "members",
                         "holds"
+                      ]
+                    }
+                  },
+                  "endedVersions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "head": {
+                          "type": "string"
+                        },
+                        "at": {
+                          "type": "number"
+                        },
+                        "tasks": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "head",
+                        "at",
+                        "tasks"
                       ]
                     }
                   },
@@ -11890,6 +12100,31 @@
                   ]
                 }
               },
+              "endedVersions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "head": {
+                      "type": "string"
+                    },
+                    "at": {
+                      "type": "number"
+                    },
+                    "tasks": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "head",
+                    "at",
+                    "tasks"
+                  ]
+                }
+              },
               "rebuilds": {
                 "type": "array",
                 "items": {
@@ -14486,6 +14721,31 @@
                     "outcome",
                     "members",
                     "holds"
+                  ]
+                }
+              },
+              "endedVersions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "head": {
+                      "type": "string"
+                    },
+                    "at": {
+                      "type": "number"
+                    },
+                    "tasks": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "head",
+                    "at",
+                    "tasks"
                   ]
                 }
               },
@@ -28555,6 +28815,31 @@
                   ]
                 }
               },
+              "endedVersions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "head": {
+                      "type": "string"
+                    },
+                    "at": {
+                      "type": "number"
+                    },
+                    "tasks": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "head",
+                    "at",
+                    "tasks"
+                  ]
+                }
+              },
               "rebuilds": {
                 "type": "array",
                 "items": {
@@ -30081,6 +30366,11 @@
                                       "maximum": 1000000
                                     }
                                   }
+                                },
+                                "providerName": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
                                 },
                                 "input": {
                                   "maxItems": 2,
@@ -31852,6 +32142,11 @@
                         }
                       }
                     },
+                    "providerName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
                     "input": {
                       "maxItems": 2,
                       "type": "array",
@@ -32121,6 +32416,11 @@
                           "maximum": 1000000
                         }
                       }
+                    },
+                    "providerName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
                     },
                     "input": {
                       "maxItems": 2,
@@ -32591,6 +32891,11 @@
                           "maximum": 1000000
                         }
                       }
+                    },
+                    "providerName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
                     },
                     "input": {
                       "maxItems": 2,
@@ -33274,6 +33579,11 @@
                       "maximum": 1000000
                     }
                   }
+                },
+                "providerName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
                 },
                 "input": {
                   "maxItems": 2,
@@ -33964,6 +34274,11 @@
                     }
                   }
                 },
+                "providerName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
                 "input": {
                   "maxItems": 2,
                   "type": "array",
@@ -34547,6 +34862,11 @@
                       "maximum": 1000000
                     }
                   }
+                },
+                "providerName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
                 },
                 "input": {
                   "maxItems": 2,
@@ -54322,6 +54642,11 @@
                         }
                       }
                     },
+                    "providerName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
                     "input": {
                       "maxItems": 2,
                       "type": "array",
@@ -54591,6 +54916,11 @@
                           "maximum": 1000000
                         }
                       }
+                    },
+                    "providerName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
                     },
                     "input": {
                       "maxItems": 2,
@@ -55066,6 +55396,11 @@
                           "maximum": 1000000
                         }
                       }
+                    },
+                    "providerName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
                     },
                     "input": {
                       "maxItems": 2,
@@ -55672,6 +56007,11 @@
                         }
                       }
                     },
+                    "providerName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
                     "input": {
                       "maxItems": 2,
                       "type": "array",
@@ -56169,6 +56509,11 @@
                       "maximum": 1000000
                     }
                   }
+                },
+                "providerName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
                 },
                 "input": {
                   "maxItems": 2,
@@ -56754,6 +57099,11 @@
                       "maximum": 1000000
                     }
                   }
+                },
+                "providerName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
                 },
                 "input": {
                   "maxItems": 2,
@@ -57438,6 +57788,11 @@
                     }
                   }
                 },
+                "providerName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
                 "input": {
                   "maxItems": 2,
                   "type": "array",
@@ -58020,6 +58375,11 @@
                     }
                   }
                 },
+                "providerName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
                 "input": {
                   "maxItems": 2,
                   "type": "array",
@@ -58543,6 +58903,11 @@
                               }
                             }
                           },
+                          "providerName": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
                           "input": {
                             "maxItems": 2,
                             "type": "array",
@@ -58980,6 +59345,11 @@
                                 "maximum": 1000000
                               }
                             }
+                          },
+                          "providerName": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
                           },
                           "input": {
                             "maxItems": 2,
@@ -59453,6 +59823,11 @@
                         "maximum": 1000000
                       }
                     }
+                  },
+                  "providerName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
                   },
                   "input": {
                     "maxItems": 2,
@@ -63441,6 +63816,10 @@
                   "type": "boolean",
                   "const": true
                 },
+                "firstSignIn": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "held": {
                   "type": "string",
                   "enum": [
@@ -64344,6 +64723,10 @@
                   "type": "boolean",
                   "const": true
                 },
+                "firstSignIn": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "held": {
                   "type": "string",
                   "enum": [
@@ -65185,6 +65568,10 @@
                   ]
                 },
                 "signIn": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "firstSignIn": {
                   "type": "boolean",
                   "const": true
                 },
@@ -66033,6 +66420,10 @@
                   ]
                 },
                 "signIn": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "firstSignIn": {
                   "type": "boolean",
                   "const": true
                 },
@@ -67271,6 +67662,10 @@
                   "type": "boolean",
                   "const": true
                 },
+                "firstSignIn": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "held": {
                   "type": "string",
                   "enum": [
@@ -68100,6 +68495,10 @@
                   ]
                 },
                 "signIn": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "firstSignIn": {
                   "type": "boolean",
                   "const": true
                 },
@@ -68948,6 +69347,10 @@
                   ]
                 },
                 "signIn": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "firstSignIn": {
                   "type": "boolean",
                   "const": true
                 },
@@ -69828,6 +70231,10 @@
                   "type": "boolean",
                   "const": true
                 },
+                "firstSignIn": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "held": {
                   "type": "string",
                   "enum": [
@@ -70686,6 +71093,10 @@
                       ]
                     },
                     "signIn": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "firstSignIn": {
                       "type": "boolean",
                       "const": true
                     },
@@ -71596,6 +72007,10 @@
                       ]
                     },
                     "signIn": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "firstSignIn": {
                       "type": "boolean",
                       "const": true
                     },
@@ -72513,6 +72928,10 @@
                       "type": "boolean",
                       "const": true
                     },
+                    "firstSignIn": {
+                      "type": "boolean",
+                      "const": true
+                    },
                     "held": {
                       "type": "string",
                       "enum": [
@@ -73348,6 +73767,10 @@
                   ]
                 },
                 "signIn": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "firstSignIn": {
                   "type": "boolean",
                   "const": true
                 },
@@ -74189,6 +74612,10 @@
                   ]
                 },
                 "signIn": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "firstSignIn": {
                   "type": "boolean",
                   "const": true
                 },
@@ -75081,6 +75508,10 @@
                       ]
                     },
                     "signIn": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "firstSignIn": {
                       "type": "boolean",
                       "const": true
                     },
@@ -75981,6 +76412,10 @@
                   "type": "boolean",
                   "const": true
                 },
+                "firstSignIn": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "held": {
                   "type": "string",
                   "enum": [
@@ -76803,6 +77238,10 @@
                   ]
                 },
                 "signIn": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "firstSignIn": {
                   "type": "boolean",
                   "const": true
                 },
@@ -92999,11 +93438,174 @@
                         "type": "string"
                       }
                     },
+                    "waitingForSaid": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "m": {
+                            "type": "string"
+                          },
+                          "a": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "additionalProperties": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "time": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "time"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "m": {
+                                      "type": "string"
+                                    },
+                                    "a": {
+                                      "type": "object",
+                                      "propertyNames": {
+                                        "type": "string"
+                                      },
+                                      "additionalProperties": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "time": {
+                                                "type": "number"
+                                              }
+                                            },
+                                            "required": [
+                                              "time"
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "m"
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "m"
+                        ]
+                      }
+                    },
                     "problem": {
                       "type": "string"
                     },
                     "leftBehind": {
                       "type": "string"
+                    },
+                    "leftBehindSaid": {
+                      "type": "object",
+                      "properties": {
+                        "m": {
+                          "type": "string"
+                        },
+                        "a": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "time": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "time"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "m": {
+                                    "type": "string"
+                                  },
+                                  "a": {
+                                    "type": "object",
+                                    "propertyNames": {
+                                      "type": "string"
+                                    },
+                                    "additionalProperties": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "time": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": [
+                                            "time"
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "m"
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "m"
+                      ]
                     },
                     "toId": {
                       "type": "string"
@@ -95496,11 +96098,174 @@
                   "type": "string"
                 }
               },
+              "waitingForSaid": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "m": {
+                      "type": "string"
+                    },
+                    "a": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "time": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "time"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "m": {
+                                "type": "string"
+                              },
+                              "a": {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string"
+                                },
+                                "additionalProperties": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "time": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "time"
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "m"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "m"
+                  ]
+                }
+              },
               "problem": {
                 "type": "string"
               },
               "leftBehind": {
                 "type": "string"
+              },
+              "leftBehindSaid": {
+                "type": "object",
+                "properties": {
+                  "m": {
+                    "type": "string"
+                  },
+                  "a": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "time": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "time"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "m": {
+                              "type": "string"
+                            },
+                            "a": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "time": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "time"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "m"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "m"
+                ]
               },
               "toId": {
                 "type": "string"
@@ -97897,11 +98662,174 @@
                         "type": "string"
                       }
                     },
+                    "waitingForSaid": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "m": {
+                            "type": "string"
+                          },
+                          "a": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "additionalProperties": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "time": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "time"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "m": {
+                                      "type": "string"
+                                    },
+                                    "a": {
+                                      "type": "object",
+                                      "propertyNames": {
+                                        "type": "string"
+                                      },
+                                      "additionalProperties": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "time": {
+                                                "type": "number"
+                                              }
+                                            },
+                                            "required": [
+                                              "time"
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "m"
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "m"
+                        ]
+                      }
+                    },
                     "problem": {
                       "type": "string"
                     },
                     "leftBehind": {
                       "type": "string"
+                    },
+                    "leftBehindSaid": {
+                      "type": "object",
+                      "properties": {
+                        "m": {
+                          "type": "string"
+                        },
+                        "a": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "time": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "time"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "m": {
+                                    "type": "string"
+                                  },
+                                  "a": {
+                                    "type": "object",
+                                    "propertyNames": {
+                                      "type": "string"
+                                    },
+                                    "additionalProperties": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "time": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": [
+                                            "time"
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "m"
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "m"
+                      ]
                     },
                     "toId": {
                       "type": "string"
@@ -100274,11 +101202,174 @@
                         "type": "string"
                       }
                     },
+                    "waitingForSaid": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "m": {
+                            "type": "string"
+                          },
+                          "a": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "additionalProperties": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "time": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "time"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "m": {
+                                      "type": "string"
+                                    },
+                                    "a": {
+                                      "type": "object",
+                                      "propertyNames": {
+                                        "type": "string"
+                                      },
+                                      "additionalProperties": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "time": {
+                                                "type": "number"
+                                              }
+                                            },
+                                            "required": [
+                                              "time"
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "m"
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "m"
+                        ]
+                      }
+                    },
                     "problem": {
                       "type": "string"
                     },
                     "leftBehind": {
                       "type": "string"
+                    },
+                    "leftBehindSaid": {
+                      "type": "object",
+                      "properties": {
+                        "m": {
+                          "type": "string"
+                        },
+                        "a": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "time": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "time"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "m": {
+                                    "type": "string"
+                                  },
+                                  "a": {
+                                    "type": "object",
+                                    "propertyNames": {
+                                      "type": "string"
+                                    },
+                                    "additionalProperties": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "time": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": [
+                                            "time"
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "m"
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "m"
+                      ]
                     },
                     "toId": {
                       "type": "string"
@@ -106207,6 +107298,86 @@
                         "text": {
                           "type": "string",
                           "minLength": 1
+                        },
+                        "said": {
+                          "type": "object",
+                          "properties": {
+                            "m": {
+                              "type": "string"
+                            },
+                            "a": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "anyOf": [
+                                  {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "time": {
+                                            "type": "number"
+                                          }
+                                        },
+                                        "required": [
+                                          "time"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "m": {
+                                        "type": "string"
+                                      },
+                                      "a": {
+                                        "type": "object",
+                                        "propertyNames": {
+                                          "type": "string"
+                                        },
+                                        "additionalProperties": {
+                                          "anyOf": [
+                                            {
+                                              "type": "string"
+                                            },
+                                            {
+                                              "type": "number"
+                                            },
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "time": {
+                                                  "type": "number"
+                                                }
+                                              },
+                                              "required": [
+                                                "time"
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "m"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "m"
+                          ]
                         }
                       },
                       "required": [
@@ -106642,6 +107813,35 @@
                       }
                     },
                     "required": [
+                      "site"
+                    ]
+                  },
+                  "reach": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "site": {
+                        "type": "string"
+                      },
+                      "port": {
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      "app": {
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      "allowed": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "id",
                       "site"
                     ]
                   },
@@ -108450,11 +109650,174 @@
                     "type": "string"
                   }
                 },
+                "waitingForSaid": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "m": {
+                        "type": "string"
+                      },
+                      "a": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "time": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "time"
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "m": {
+                                  "type": "string"
+                                },
+                                "a": {
+                                  "type": "object",
+                                  "propertyNames": {
+                                    "type": "string"
+                                  },
+                                  "additionalProperties": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "time": {
+                                            "type": "number"
+                                          }
+                                        },
+                                        "required": [
+                                          "time"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              "required": [
+                                "m"
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "m"
+                    ]
+                  }
+                },
                 "problem": {
                   "type": "string"
                 },
                 "leftBehind": {
                   "type": "string"
+                },
+                "leftBehindSaid": {
+                  "type": "object",
+                  "properties": {
+                    "m": {
+                      "type": "string"
+                    },
+                    "a": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "time": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "time"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "m": {
+                                "type": "string"
+                              },
+                              "a": {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string"
+                                },
+                                "additionalProperties": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "time": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "time"
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "m"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "m"
+                  ]
                 },
                 "toId": {
                   "type": "string"
@@ -110849,11 +112212,174 @@
                     "type": "string"
                   }
                 },
+                "waitingForSaid": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "m": {
+                        "type": "string"
+                      },
+                      "a": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "time": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "time"
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "m": {
+                                  "type": "string"
+                                },
+                                "a": {
+                                  "type": "object",
+                                  "propertyNames": {
+                                    "type": "string"
+                                  },
+                                  "additionalProperties": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "time": {
+                                            "type": "number"
+                                          }
+                                        },
+                                        "required": [
+                                          "time"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              "required": [
+                                "m"
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "m"
+                    ]
+                  }
+                },
                 "problem": {
                   "type": "string"
                 },
                 "leftBehind": {
                   "type": "string"
+                },
+                "leftBehindSaid": {
+                  "type": "object",
+                  "properties": {
+                    "m": {
+                      "type": "string"
+                    },
+                    "a": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "time": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "time"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "m": {
+                                "type": "string"
+                              },
+                              "a": {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string"
+                                },
+                                "additionalProperties": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "time": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "time"
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "m"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "m"
+                  ]
                 },
                 "toId": {
                   "type": "string"
@@ -147323,6 +148849,23 @@
                         "5m"
                       ]
                     },
+                    "effort": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "minimal",
+                        "low",
+                        "medium",
+                        "high",
+                        "xhigh",
+                        "max",
+                        "default"
+                      ]
+                    },
+                    "providerName": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
                     "models": {
                       "type": "array",
                       "items": {
@@ -163367,6 +164910,12 @@
                       "reproduce",
                       "plan"
                     ]
+                  },
+                  "markers": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
                   }
                 },
                 "required": [
@@ -165067,6 +166616,12 @@
                   },
                   "until": {
                     "type": "number"
+                  },
+                  "marker": {
+                    "type": "string"
+                  },
+                  "marker_prefix": {
+                    "type": "string"
                   }
                 }
               }
@@ -170249,6 +171804,23 @@
                       "5m"
                     ]
                   },
+                  "effort": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "minimal",
+                      "low",
+                      "medium",
+                      "high",
+                      "xhigh",
+                      "max",
+                      "default"
+                    ]
+                  },
+                  "providerName": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
                   "models": {
                     "type": "array",
                     "items": {
@@ -170646,6 +172218,23 @@
                       "1h",
                       "5m"
                     ]
+                  },
+                  "effort": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "minimal",
+                      "low",
+                      "medium",
+                      "high",
+                      "xhigh",
+                      "max",
+                      "default"
+                    ]
+                  },
+                  "providerName": {
+                    "type": "string",
+                    "maxLength": 64
                   },
                   "models": {
                     "type": "array",
@@ -174382,6 +175971,23 @@
                                         "5m"
                                       ]
                                     },
+                                    "effort": {
+                                      "type": "string",
+                                      "enum": [
+                                        "off",
+                                        "minimal",
+                                        "low",
+                                        "medium",
+                                        "high",
+                                        "xhigh",
+                                        "max",
+                                        "default"
+                                      ]
+                                    },
+                                    "providerName": {
+                                      "type": "string",
+                                      "maxLength": 64
+                                    },
                                     "models": {
                                       "type": "array",
                                       "items": {
@@ -174638,6 +176244,23 @@
                                         "1h",
                                         "5m"
                                       ]
+                                    },
+                                    "effort": {
+                                      "type": "string",
+                                      "enum": [
+                                        "off",
+                                        "minimal",
+                                        "low",
+                                        "medium",
+                                        "high",
+                                        "xhigh",
+                                        "max",
+                                        "default"
+                                      ]
+                                    },
+                                    "providerName": {
+                                      "type": "string",
+                                      "maxLength": 64
                                     },
                                     "models": {
                                       "type": "array",
@@ -174915,6 +176538,23 @@
                                         "5m"
                                       ]
                                     },
+                                    "effort": {
+                                      "type": "string",
+                                      "enum": [
+                                        "off",
+                                        "minimal",
+                                        "low",
+                                        "medium",
+                                        "high",
+                                        "xhigh",
+                                        "max",
+                                        "default"
+                                      ]
+                                    },
+                                    "providerName": {
+                                      "type": "string",
+                                      "maxLength": 64
+                                    },
                                     "models": {
                                       "type": "array",
                                       "items": {
@@ -175171,6 +176811,23 @@
                                         "1h",
                                         "5m"
                                       ]
+                                    },
+                                    "effort": {
+                                      "type": "string",
+                                      "enum": [
+                                        "off",
+                                        "minimal",
+                                        "low",
+                                        "medium",
+                                        "high",
+                                        "xhigh",
+                                        "max",
+                                        "default"
+                                      ]
+                                    },
+                                    "providerName": {
+                                      "type": "string",
+                                      "maxLength": 64
                                     },
                                     "models": {
                                       "type": "array",
@@ -178379,6 +180036,35 @@
                               "site"
                             ]
                           },
+                          "reach": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "site": {
+                                "type": "string"
+                              },
+                              "port": {
+                                "type": "string",
+                                "maxLength": 300
+                              },
+                              "app": {
+                                "type": "string",
+                                "maxLength": 300
+                              },
+                              "allowed": {
+                                "type": "boolean",
+                                "const": true
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "site"
+                            ]
+                          },
                           "unanswered": {
                             "type": "boolean",
                             "const": true
@@ -181016,6 +182702,11 @@
                               }
                             }
                           },
+                          "providerName": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
                           "input": {
                             "maxItems": 2,
                             "type": "array",
@@ -181777,6 +183468,23 @@
                       "5m"
                     ]
                   },
+                  "effort": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "minimal",
+                      "low",
+                      "medium",
+                      "high",
+                      "xhigh",
+                      "max",
+                      "default"
+                    ]
+                  },
+                  "providerName": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
                   "models": {
                     "type": "array",
                     "items": {
@@ -182033,6 +183741,23 @@
                       "1h",
                       "5m"
                     ]
+                  },
+                  "effort": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "minimal",
+                      "low",
+                      "medium",
+                      "high",
+                      "xhigh",
+                      "max",
+                      "default"
+                    ]
+                  },
+                  "providerName": {
+                    "type": "string",
+                    "maxLength": 64
                   },
                   "models": {
                     "type": "array",
@@ -182310,6 +184035,23 @@
                       "5m"
                     ]
                   },
+                  "effort": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "minimal",
+                      "low",
+                      "medium",
+                      "high",
+                      "xhigh",
+                      "max",
+                      "default"
+                    ]
+                  },
+                  "providerName": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
                   "models": {
                     "type": "array",
                     "items": {
@@ -182566,6 +184308,23 @@
                       "1h",
                       "5m"
                     ]
+                  },
+                  "effort": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "minimal",
+                      "low",
+                      "medium",
+                      "high",
+                      "xhigh",
+                      "max",
+                      "default"
+                    ]
+                  },
+                  "providerName": {
+                    "type": "string",
+                    "maxLength": 64
                   },
                   "models": {
                     "type": "array",
@@ -188752,11 +190511,174 @@
                         "type": "string"
                       }
                     },
+                    "waitingForSaid": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "m": {
+                            "type": "string"
+                          },
+                          "a": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "additionalProperties": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "time": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "time"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "m": {
+                                      "type": "string"
+                                    },
+                                    "a": {
+                                      "type": "object",
+                                      "propertyNames": {
+                                        "type": "string"
+                                      },
+                                      "additionalProperties": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "time": {
+                                                "type": "number"
+                                              }
+                                            },
+                                            "required": [
+                                              "time"
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "m"
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "m"
+                        ]
+                      }
+                    },
                     "problem": {
                       "type": "string"
                     },
                     "leftBehind": {
                       "type": "string"
+                    },
+                    "leftBehindSaid": {
+                      "type": "object",
+                      "properties": {
+                        "m": {
+                          "type": "string"
+                        },
+                        "a": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "time": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "time"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "m": {
+                                    "type": "string"
+                                  },
+                                  "a": {
+                                    "type": "object",
+                                    "propertyNames": {
+                                      "type": "string"
+                                    },
+                                    "additionalProperties": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "time": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": [
+                                            "time"
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "m"
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "m"
+                      ]
                     },
                     "toId": {
                       "type": "string"
@@ -191200,11 +193122,174 @@
                         "type": "string"
                       }
                     },
+                    "waitingForSaid": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "m": {
+                            "type": "string"
+                          },
+                          "a": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "additionalProperties": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "time": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "time"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "m": {
+                                      "type": "string"
+                                    },
+                                    "a": {
+                                      "type": "object",
+                                      "propertyNames": {
+                                        "type": "string"
+                                      },
+                                      "additionalProperties": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "time": {
+                                                "type": "number"
+                                              }
+                                            },
+                                            "required": [
+                                              "time"
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "m"
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "m"
+                        ]
+                      }
+                    },
                     "problem": {
                       "type": "string"
                     },
                     "leftBehind": {
                       "type": "string"
+                    },
+                    "leftBehindSaid": {
+                      "type": "object",
+                      "properties": {
+                        "m": {
+                          "type": "string"
+                        },
+                        "a": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "time": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "time"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "m": {
+                                    "type": "string"
+                                  },
+                                  "a": {
+                                    "type": "object",
+                                    "propertyNames": {
+                                      "type": "string"
+                                    },
+                                    "additionalProperties": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "time": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": [
+                                            "time"
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "m"
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "m"
+                      ]
                     },
                     "toId": {
                       "type": "string"
@@ -198747,6 +200832,10 @@
                   "type": "boolean",
                   "const": true
                 },
+                "firstSignIn": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "held": {
                   "type": "string",
                   "enum": [
@@ -203655,6 +205744,11 @@
                                     }
                                   }
                                 },
+                                "providerName": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
                                 "input": {
                                   "maxItems": 2,
                                   "type": "array",
@@ -206669,6 +208763,11 @@
                                       "maximum": 1000000
                                     }
                                   }
+                                },
+                                "providerName": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
                                 },
                                 "input": {
                                   "maxItems": 2,
@@ -212927,6 +215026,11 @@
                             }
                           }
                         },
+                        "providerName": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
                         "input": {
                           "maxItems": 2,
                           "type": "array",
@@ -214443,6 +216547,11 @@
                           }
                         }
                       },
+                      "providerName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
                       "input": {
                         "maxItems": 2,
                         "type": "array",
@@ -214712,6 +216821,11 @@
                             "maximum": 1000000
                           }
                         }
+                      },
+                      "providerName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
                       },
                       "input": {
                         "maxItems": 2,
@@ -215183,6 +217297,11 @@
                             "maximum": 1000000
                           }
                         }
+                      },
+                      "providerName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
                       },
                       "input": {
                         "maxItems": 2,
@@ -215860,6 +217979,11 @@
                       }
                     }
                   },
+                  "providerName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
                   "input": {
                     "maxItems": 2,
                     "type": "array",
@@ -216530,6 +218654,11 @@
                       }
                     }
                   },
+                  "providerName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
                   "input": {
                     "maxItems": 2,
                     "type": "array",
@@ -217107,6 +219236,11 @@
                       }
                     }
                   },
+                  "providerName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
                   "input": {
                     "maxItems": 2,
                     "type": "array",
@@ -217565,6 +219699,11 @@
                                   "maximum": 1000000
                                 }
                               }
+                            },
+                            "providerName": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
                             },
                             "input": {
                               "maxItems": 2,
@@ -218711,6 +220850,35 @@
                               }
                             },
                             "required": [
+                              "site"
+                            ]
+                          },
+                          "reach": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "site": {
+                                "type": "string"
+                              },
+                              "port": {
+                                "type": "string",
+                                "maxLength": 300
+                              },
+                              "app": {
+                                "type": "string",
+                                "maxLength": 300
+                              },
+                              "allowed": {
+                                "type": "boolean",
+                                "const": true
+                              }
+                            },
+                            "required": [
+                              "id",
                               "site"
                             ]
                           },

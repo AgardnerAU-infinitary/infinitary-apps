@@ -396,6 +396,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       cancelDeferredIndexes();
       stopCacheRest();
       const logFolded = stopLogFold();
+      const startReads = services.stopStartReads();
       savedWork.abort();
       letCleanupsRun();
       // The health log dates the quit and the sign-in on file first, so a
@@ -459,6 +460,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
         catalog,
         usageSent,
         logFolded,
+        startReads,
         panels,
         freezeStopped,
       ]).then(() => services.stopGitRoute());

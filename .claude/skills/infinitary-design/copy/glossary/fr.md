@@ -54,6 +54,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | call (a voice call with the first mate) | appel | Masculine; "raccrocher" to end it; the same word as an integration's call, told apart by context. |
 | call (one request an integration action sends) | appel | Masculine; "{place} a arrêté l’appel". |
 | Can run your first mate, Runs your first mate (a computer's switches) | Peut faire tourner votre second ; Fait tourner votre second | Same verb as the runner's fixed reason. |
+| Cancel move (a task's move that waits) | Annuler le déplacement | The record's button while the move waits. |
 | captain | capitaine | The word a ship's crew uses; masculine default form, lowercase mid-sentence ("Bienvenue à bord d’Infinitary, capitaine"). |
 | card | carte | Feminine. |
 | Chat (card button) | Discuter | A verb, as buttons are; pages name it as the button shows. |
@@ -68,7 +69,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | computer | ordinateur | For every computer, Mac, Linux or Windows alike. |
 | concept / finding | concept / constat | "constat" keeps the card's "Constat {id}". |
 | configuration profile (Mac) | profil de configuration | As the app's Set by your organization rows name it. |
-| connection (to a server) | connexion | The same word as sign-in; the sentence tells them apart. Feminine, so its status agrees: "Prête", "Vérifiée"; "En pause" for paused. |
+| connection (to a server) | connexion | The same word as sign-in; the sentence tells them apart, and a label with no sentence around it says "Authentification" for signing in, beside "Connexion en cours" for connecting. Feminine, so its status agrees: "Prête", "Vérifiée"; "En pause" for paused. |
 | connection file | fichier de connexions | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
 | conversation | conversation | Never "session" or "transcription" for a crewmate's notes. |
 | cost limit | plafond de coût | A project's estimated-dollar cap; "plafond" keeps it apart from the plan's allowance. |
@@ -162,6 +163,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | managed settings (Claude Code's) | réglages gérés | The file an administrator places for Claude Code, as "Settings" is "Réglages". |
 | manifest (a runbook's runbook.json) | manifeste | Masculine. |
 | mark (a place marked on a picture or a page) | repère | Masculine: "repère {mark}", "Image avec ses repères". |
+| marker (a short string a task carries so later work finds it, such as item:2065) | marqueur | Masculine, plural « marqueurs ». Distinct from étiquette, a project's tag. |
 | matcher (a Claude Code hook's) | matcher | Masculine; Claude Code's own field name, kept. |
 | maximize (a card) | agrandir | "Agrandir la carte"; a maximized card is "une carte agrandie". |
 | MCP service (one turned on in a Google Cloud project) | service MCP | "le service MCP pour Gmail", which avoids eliding before Agenda; off is "désactivé", turn on is "activer". |
@@ -174,6 +176,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | middle half (Usage, Cost per task) | moitié centrale | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | modèle | |
 | mount (a FUSE file system's, on Linux) | montage | "limite de montages" for FUSE's limit. |
+| Move to a computer (the button on a task's record) | Déplacer vers un ordinateur | Opens the picker beside Déplacer vers; its confirm button is Déplacer. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Déplacer sans cela | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Not now | Pas maintenant | |
 | note (a comment pointed at part of a card) | note | The queued comment, feminine: "Non envoyée", "Envoyer 2 notes". |

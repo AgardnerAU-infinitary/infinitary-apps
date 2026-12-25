@@ -105,6 +105,7 @@ import type { SomeoneHere } from "./someoneHere";
 import type { SqlService } from "./sql/sqlService";
 import type { SettledBeforeAct } from "./standby/settled";
 import type { ActivityStore } from "./storage/activityStore";
+import type { ComputerDictation } from "./storage/computerDictation";
 import type { AppDatabase } from "./storage/db";
 import type { SettingsStore } from "./storage/settingsStore";
 import type { TailscaleService } from "./tailscale/tailscaleService";
@@ -198,6 +199,8 @@ export type CoreServices = {
    * sweep, runs none.
    */
   stopWorkPresentation: () => void;
+  /** Ends the start's reads ahead (`startReadsAhead`), settling once their copy of the record is closed. */
+  stopStartReads: () => Promise<void>;
   /** Closes the git endpoint and deletes its keys, once the crew's git has stopped (docs/forge.md, "Crew git through the app"). */
   stopGitRoute: () => void;
   corrections?: ReturnType<typeof startCorrections>;
@@ -517,6 +520,7 @@ export type CoreServices = {
    */
   checkModels?: (accountId: string) => Promise<ModelCheck>;
   settings: SettingsStore;
+  dictation: ComputerDictation;
   /** The one writer of the captain's presentation preferences; pushes every write. */
   preferences: ShellPreferencesService;
   /** The two switches (roadmap 1.4): the one writer of `sharing` and the gate on what leaves for us. */

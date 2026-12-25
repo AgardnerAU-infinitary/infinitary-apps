@@ -41,7 +41,7 @@ Un trait relie chaque appareil au centre, et ses mots disent où en est cette co
 - **Connecté**, sur un trait plein.
 - **Connexion en cours**, sur un trait en pointillé.
 - **Hors de portée**, sur un trait interrompu.
-- **Connexion en cours** aussi, sur un trait plein, pendant que cet appareil se connecte à Tailscale.
+- **Authentification**, pendant que cet appareil se connecte à Tailscale.
 - **Sans Tailscale**, en orange, quand cette connexion ne peut pas passer par Tailscale (voir [Tailscale intégré](#built-in-tailscale)).
 
 Un appareil peut en dire plus sous son nom, par exemple **Mise à jour**, **Redémarrage**, **Connecté · pas de nouveau travail** quand il lui faut une mise à jour avant de prendre du nouveau travail, ou **Fenêtre connectée · travail indisponible** tant qu’Infinitary y est ouvert et que son travail n’a pas démarré.
@@ -98,7 +98,7 @@ Une fois qu’un ordinateur a rejoint, ouvrir Infinitary dessus affiche votre se
 Le haut de la fenêtre affiche le nom de cet ordinateur après un point ; laissez le pointeur sur le point, ou atteignez-le avec Tab, pour lire « Contrôle de » suivi de ce nom.
 Vos cartes, vos tâches et votre conversation restent sur l’ordinateur où vit votre second.
 
-Chaque ordinateur garde ses propres Apparence, Clavier et Panneaux.
+Chaque ordinateur garde ses réglages d’apparence, de clavier et de panneaux, ainsi que sa touche de dictée, son interrupteur et son modèle vocal.
 Vos propres thèmes et styles de musique font exception : chaque ordinateur affiche les mêmes, gardés sur l’ordinateur où vit votre second, et chaque ordinateur choisit toujours celui qu’il porte et celui qu’il joue.
 Quand vous demandez à votre second de modifier un de ces réglages depuis un ordinateur, il le lit et le modifie sur cet ordinateur sauf si vous en nommez un autre.
 Les autres sections des Réglages se lisent et se changent sur l’ordinateur où vit votre second.

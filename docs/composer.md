@@ -168,7 +168,8 @@ A round is one thing the captain did and what came back: a message and the reply
   Working never takes a reply's place: an operational wake leaves the reply on screen with its own mark spinning beside it.
   A message with no reply yet shows the spinning mark and "Working…" in `--fg-3` where its reply will go.
   When the busy signal falls, the mark eases on to its next resting sixth of a turn over `--dur-med` as it fades back to `--accent`; the older round's mark never spins.
-  A card round has no reply line, so while it is the newest round its row starts with the same spinning mark, with no words, and stays 22 px; the mark leaves when the busy signal falls (INF-6365's review, the captain's choice: "Spin the first mate's mark beside your card answer").
+  A card round has no reply line, so while it is the newest round its row starts with the same spinning mark, at least 8 px before the card's glyph, with no words, and stays 22 px.
+  The mark leaves when the busy signal falls (INF-6365's review, the captain's choice: "Spin the first mate's mark beside your card answer").
   The phone draws the same spinning mark (`MessageComposer.swift`); card threads keep their own working words.
   Before its turn has started, and after a turn that closed with no words where nothing took effect, the first mate's line is absent and the captain's words stand alone.
 - **The reply line.**
@@ -380,8 +381,10 @@ A home lists `sent-files` before a view gets `files` and `words` on a thread lin
 
 ## Voice
 
-Settings → General has one **Dictation** row: the key button, then the switch.
-Dictation defaults on with right ⌥, and with right Ctrl on Linux, where right Alt types accented letters.
+Settings → General and settings search offer **Dictation** in every desktop window: the key button, then the switch.
+The computer at the microphone downloads, warms and runs its own speech model, even when the window controls a first mate running elsewhere with no window.
+No dictation audio crosses that connection; a field takes the words as it takes typing.
+Dictation defaults on with right ⌥ on a Mac and right Ctrl on Linux and Windows, where right Alt types accented letters.
 Click the key and press right ⌥, right ⌘ or right ⌃ (right Alt, right Super or right Ctrl on Linux); Esc cancels.
 The hint follows the saved key.
 A tap of the key starts talking and the next press stops it; a hold talks until it is released (`followDictationKey`, `src/renderer/src/app/dictationKey.ts`).
@@ -392,7 +395,8 @@ Another key pressed once a hold has started talking drops what the hold recorded
 A key the window takes before the page, such as ⌘L or a size key, never reaches the page, and Chromium then holds back every key's release until the next key goes down, so the window tells the page that it took a key, never which (`inf:keyboard:taken`), and the press ends there.
 The window losing focus ends a press too, so a right ⌘+Tab to another app records nothing.
 Off disables the picker but keeps its key, leaves key events alone, and changes the hint to "message your first mate".
-The core persists both choices across launches.
+The computer keeps the key, switch and whether it has already asked for microphone access in `dictation.json` beside `models/` (`ComputerDictation`).
+Its local core keeps them while running, even beside a command or while the window shows another first mate; with no local core the shell keeps them itself.
 Off discards capture and pending transcription, hides voice notices, and denies microphone access in the main process, except to a window while it holds a call with the first mate (`docs/live-voice.md`, "Audio").
 While a call is on, the dictation key dictates nothing: it mutes and unmutes the call (`docs/live-voice.md`, "Mute").
 The downloaded model stays; an already-running download finishes quietly. macOS retains any permission previously given.

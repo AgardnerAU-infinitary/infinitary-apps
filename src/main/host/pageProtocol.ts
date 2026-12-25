@@ -3,6 +3,7 @@ import type { BrowserKey } from "@core/browser/keys";
 import {
   applyMarks,
   applyScreen,
+  applyTyped,
   fullPageClip,
   marksFromSnapshot,
   type PageSnapshot,
@@ -442,13 +443,8 @@ export function protocolMessage(
     } else if (payload === "menu") state.copying.menu = true;
     else if (payload.startsWith("app ")) {
       // A move to another app the guard cancelled: the core's no is already the page's.
-      const [, where = "", ...address] = payload.split(" ");
-      const url = page.url();
-      page.allow({
-        url: address.join(" "),
-        topLevel: where === "top" && !sessionId,
-        ...(url ? { page: url } : {}),
-      });
+      const [, where = "", maker = "", ...address] = payload.split(" ");
+      page.allow({ url: address.join(" "), topLevel: where === "top" && !sessionId, page: maker });
     } else if (payload.startsWith("ask ")) {
       pageAsked(page, state, payload, Number(params.executionContextId), sessionId);
     } else if (payload.startsWith("done ")) {
@@ -1049,10 +1045,10 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
             { computedStyles: [], includeDOMRects: false },
             sessionId,
           );
-          const marked = applyMarks(nodes, marksFromSnapshot(snapshot));
+          const marked = applyMarks(applyTyped(nodes, snapshot), marksFromSnapshot(snapshot));
           return sessionId ? marked : applyScreen(marked, screenFromSnapshot(snapshot, state.size));
         } catch {
-          return nodes;
+          return applyTyped(nodes, undefined);
         }
       });
     },

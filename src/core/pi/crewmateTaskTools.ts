@@ -43,6 +43,7 @@ import { GENERATE_IMAGE_TOOL } from "./generateImageTool";
 import { READER_USE_INTEGRATION_TOOL, readerIntegrationsToolFor } from "./integrationTools";
 import { capturePanelToolFor, LINT_PANEL_TOOL, placePanelToolFor } from "./panelTools";
 import { SQL_TOOL } from "./sqlTool";
+import { MARKERS_PARAM } from "./taskMarkerTools";
 import { SHORT_TITLE_DESCRIPTION, TASKS_QUERY_TOOL } from "./taskTools";
 import { keepValidationEvidence } from "./validationEvidence";
 import { WEB_READ_TOOL } from "./webReadTool";
@@ -220,6 +221,7 @@ export function fileFollowupToolFor(mode?: AppToolWordsMode) {
           description: "Older word for offer: reproduce or plan.",
         }),
       ),
+      markers: Type.Optional(MARKERS_PARAM),
     }),
     bind: ({ onFollowup }) =>
       onFollowup &&
@@ -238,6 +240,7 @@ export function fileFollowupToolFor(mode?: AppToolWordsMode) {
               ...(params.issue !== undefined ? { issue: params.issue } : {}),
               ...(params.offer ? { offer: params.offer } : {}),
               ...(params.start_as ? { startAs: params.start_as } : {}),
+              ...(params.markers !== undefined ? { markers: params.markers } : {}),
             },
           ],
           signal,
@@ -375,7 +378,7 @@ export function reportToolFor(mode?: AppToolWordsMode) {
           },
           {
             description:
-              "Minutes until you look again, and what you wait for: a job of yours still running, or time alone. The app wakes you then; never start a background sleep to wait.",
+              "Minutes until you look again, and what you wait for: a job of yours still running, or time alone. The app wakes you then; never start a background sleep to wait. It wakes you even while your card waits on the captain: a check-back hides no card.",
           },
         ),
       ),

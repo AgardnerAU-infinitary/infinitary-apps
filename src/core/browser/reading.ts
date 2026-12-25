@@ -42,6 +42,9 @@ export type PageSnapshot = {
       nodeName?: number[];
       backendNodeId?: number[];
       attributes?: number[][];
+      /** What each `input` or `textarea` holds now, by its index in this list; -1 for an empty one. */
+      inputValue?: { index: number[]; value: number[] };
+      textValue?: { index: number[]; value: number[] };
       /** Index of each node's parent in this list, or -1 for a root. */
       parentIndex?: number[];
     };
@@ -116,6 +119,140 @@ export function applyScreen(nodes: readonly BrowserNode[], screen: PageScreen): 
 function textAt(strings: string[], index: number | undefined): string {
   if (index === undefined || index < 0) return "";
   return strings[index] ?? "";
+}
+
+/** Inputs that hold no typed text: their value is the page's own word for them, or a pick. */
+const UNTYPED_INPUTS = new Set([
+  "button",
+  "checkbox",
+  "color",
+  "file",
+  "hidden",
+  "image",
+  "radio",
+  "range",
+  "reset",
+  "submit",
+]);
+
+/**
+ * Inputs whose value stays empty until what was typed makes a whole number or
+ * date, such as `123-45-6789` in a number field, though the browser names
+ * things by what is there so far. Only their type tells that they may hold some.
+ */
+const PARTLY_TYPED_INPUTS = new Set(["date", "datetime-local", "month", "number", "time", "week"]);
+
+/**
+ * The elements that hold text someone typed, from a page snapshot: a field
+ * with a value, or one that may be partly filled, and every element of an
+ * editable part. The snapshot holds the parts of a page it does not draw,
+ * whose fields the accessibility tree names no value for.
+ */
+export function typedFromSnapshot(snapshot: PageSnapshot): Set<number> {
+  const typed = new Set<number>();
+  const strings = snapshot.strings ?? [];
+  for (const { nodes } of snapshot.documents ?? []) {
+    if (!nodes) continue;
+    const ids = nodes.backendNodeId ?? [];
+    const attribute = (at: number, name: string): string | undefined => {
+      const pairs = nodes.attributes?.[at] ?? [];
+      for (let pair = 0; pair + 1 < pairs.length; pair += 2) {
+        if (textAt(strings, pairs[pair]).toLowerCase() === name)
+          return textAt(strings, pairs[pair + 1])
+            .trim()
+            .toLowerCase();
+      }
+      return undefined;
+    };
+    for (const held of [nodes.inputValue, nodes.textValue]) {
+      held?.index.forEach((at, place) => {
+        const id = ids[at];
+        const type = attribute(at, "type") ?? "";
+        if (id === undefined || UNTYPED_INPUTS.has(type)) return;
+        if (textAt(strings, held.value[place]) || PARTLY_TYPED_INPUTS.has(type)) typed.add(id);
+      });
+    }
+    const editable: boolean[] = [];
+    ids.forEach((id, at) => {
+      // The list holds each element after its parent.
+      const own = attribute(at, "contenteditable");
+      editable[at] =
+        own === undefined || own === "inherit"
+          ? (editable[nodes.parentIndex?.[at] ?? -1] ?? false)
+          : own !== "false";
+      if (editable[at]) typed.add(id);
+    });
+  }
+  return typed;
+}
+
+/**
+ * Say of each node what the accessibility tree does not: whether the page has
+ * typed text in there that the tree leaves out (`BrowserNode.typedInside`).
+ * The tree has no node at all for some elements that the browser still names
+ * things by. In `namedBy` such a one reads as the parts in it that the tree
+ * does have, and stays there itself while the page holds typed text.
+ *
+ * With no snapshot nothing tells. Then each element the tree leaves out with
+ * nothing inside it may hold typed text, one that wraps parts the tree does
+ * read being only a wrapper, and so may each it has no node for.
+ */
+export function applyTyped(
+  nodes: readonly BrowserNode[],
+  snapshot: PageSnapshot | undefined,
+): BrowserNode[] {
+  const typed = snapshot && typedFromSnapshot(snapshot);
+  const around = snapshot && typed && aroundTyped(snapshot, typed);
+  const holds = (node: BrowserNode): boolean => {
+    if (!typed || !around) return node.ignored && node.childIds.length === 0;
+    if (node.target === undefined || !around.has(node.target)) return false;
+    // A field that the tree reads says itself what it holds, and may hold the crewmate's own text.
+    return node.ignored || !typed.has(node.target);
+  };
+  const inTree = new Set(nodes.map((node) => node.target));
+  const inside = childrenInSnapshot(snapshot);
+  const partsOf = (element: number): number[] =>
+    inTree.has(element) ? [element] : (inside.get(element) ?? []).flatMap(partsOf);
+  const unread = (element: number): boolean => !inTree.has(element) && typed?.size !== 0;
+  const named = (element: number): number[] =>
+    unread(element) ? [element, ...partsOf(element)] : partsOf(element);
+  return nodes.map((node) => ({
+    ...node,
+    ...(node.namedBy ? { namedBy: node.namedBy.flatMap(named) } : {}),
+    ...(holds(node) ? { typedInside: true } : {}),
+  }));
+}
+
+function childrenInSnapshot(snapshot: PageSnapshot | undefined): Map<number, number[]> {
+  const inside = new Map<number, number[]>();
+  for (const { nodes } of snapshot?.documents ?? []) {
+    const ids = nodes?.backendNodeId ?? [];
+    ids.forEach((id, at) => {
+      const parent = ids[nodes?.parentIndex?.[at] ?? -1];
+      if (parent === undefined) return;
+      const beside = inside.get(parent);
+      if (beside) beside.push(id);
+      else inside.set(parent, [id]);
+    });
+  }
+  return inside;
+}
+
+/** The elements that have typed text inside them, and those that hold it. */
+function aroundTyped(snapshot: PageSnapshot, typed: ReadonlySet<number>): Set<number> {
+  const around = new Set<number>();
+  for (const { nodes } of snapshot.documents ?? []) {
+    const ids = nodes?.backendNodeId ?? [];
+    ids.forEach((id, held) => {
+      if (!typed.has(id)) return;
+      for (let at = held; at >= 0; at = nodes?.parentIndex?.[at] ?? -1) {
+        const holder = ids[at];
+        if (holder === undefined || around.has(holder)) return;
+        around.add(holder);
+      }
+    });
+  }
+  return around;
 }
 
 /**
