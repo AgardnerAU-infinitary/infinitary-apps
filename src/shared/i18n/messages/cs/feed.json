@@ -1,4 +1,7 @@
 {
+  "feedAddListingMoved": "„{title}“ se nepodařilo přidat: verze zobrazená na kartě už v Komunitě není uvedena.",
+  "feedAddListingUnread": "„{title}“ se nepodařilo přidat: seznam v Komunitě se nepodařilo načíst. Požádejte o přidání znovu.",
+  "feedAddListingWithdrawn": "„{title}“ se nepodařilo přidat: položka byla z Komunity stažena.",
   "feedAddRefusedNowhere": "„{title}“ se nepodařilo přidat: politika vaší organizace nepovoluje přidávat postupy a panely z žádného zdroje.",
   "feedAddRefusedSources": "„{title}“ se nepodařilo přidat: politika vaší organizace povoluje přidávat postupy a panely jen z těchto zdrojů: {entries}.",
   "feedAddRefusedUnreadable": "„{title}“ se nepodařilo přidat: zdroj politiky vaší organizace nebylo možné přečíst, takže nelze přidat žádný postup ani panel z žádného zdroje.",

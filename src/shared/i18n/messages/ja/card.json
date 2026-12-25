@@ -240,6 +240,8 @@
   "cardConsentKeeps": "保存",
   "cardConsentKeepsLittle": "独自のデータを少し",
   "cardConsentKeepsUpTo": "最大 {size} の独自データ",
+  "cardConsentListed": "コミュニティでの掲載名：{listing}、バージョン {version}",
+  "cardConsentListedGuidance": "一等航海士と乗組員がこのガイダンスに従います。",
   "cardConsentMoves": "操作",
   "cardConsentMovesDetail": "タスクは、パネル内でクリックかキーを押したときだけ1件ずつ扱います。マージや破棄は決してできません。",
   "cardConsentMovesLine": "クリックしたときにタスクをキューに入れ、開始し、取りやめにできます",

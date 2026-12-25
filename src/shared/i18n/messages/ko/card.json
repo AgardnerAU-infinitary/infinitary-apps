@@ -240,6 +240,8 @@
   "cardConsentKeeps": "보관",
   "cardConsentKeepsLittle": "자체 데이터 약간",
   "cardConsentKeepsUpTo": "자체 데이터 최대 {size}",
+  "cardConsentListed": "커뮤니티에 {listing}, 버전 {version}(으)로 등록됨",
+  "cardConsentListedGuidance": "일등항해사와 선원들이 이 안내를 따라요.",
   "cardConsentMoves": "이동",
   "cardConsentMovesDetail": "내 작업은 패널 안에서 클릭하거나 키를 누를 때만 하나씩 다뤄요. 병합하거나 폐기할 수는 없어요.",
   "cardConsentMovesLine": "클릭할 때 작업을 대기열에 넣고, 시작하고, 중단할 수 있어요",

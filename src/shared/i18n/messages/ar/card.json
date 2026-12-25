@@ -300,6 +300,8 @@
   "cardConsentKeeps": "يحفظ",
   "cardConsentKeepsLittle": "قليلًا من البيانات الخاصة بها",
   "cardConsentKeepsUpTo": "حتى {size} من البيانات الخاصة بها",
+  "cardConsentListed": "مُدرج في المجتمع باسم {listing}، النسخة {version}",
+  "cardConsentListedGuidance": "سيتّبع نائب القبطان والطاقم إرشاداته.",
   "cardConsentMoves": "ينقل",
   "cardConsentMovesDetail": "مهامك، كلٌّ منها فقط عند نقرك أو ضغطك مفتاحًا داخل اللوحة. لا يمكنها أبدًا الدمج أو التجاهل.",
   "cardConsentMovesLine": "يمكنه وضع مهامك في قائمة الانتظار وبدؤها وإسقاطها عند نقرك",

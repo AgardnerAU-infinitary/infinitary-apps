@@ -1193,6 +1193,8 @@
     <string name="cardConsentKeeps">يحفظ</string>
     <string name="cardConsentKeepsLittle">قليلًا من البيانات الخاصة بها</string>
     <string name="cardConsentKeepsUpTo">حتى %1$s من البيانات الخاصة بها</string>
+    <string name="cardConsentListed">مُدرج في المجتمع باسم %1$s، النسخة %2$s</string>
+    <string name="cardConsentListedGuidance">سيتّبع نائب القبطان والطاقم إرشاداته.</string>
     <string name="cardConsentMoves">ينقل</string>
     <string name="cardConsentMovesDetail">مهامك، كلٌّ منها فقط عند نقرك أو ضغطك مفتاحًا داخل اللوحة. لا يمكنها أبدًا الدمج أو التجاهل.</string>
     <string name="cardConsentMovesLine">يمكنه وضع مهامك في قائمة الانتظار وبدؤها وإسقاطها عند نقرك</string>
@@ -2970,6 +2972,9 @@
     <string name="draftOnlyUnavailable">منع خطأ مؤقت لدى المضيف إرسال المسودة للمراجعة.</string>
     <string name="draftOnlyUnknown">لم يتمكن التطبيق من تأكيد جاهزية المسودة. لن يعيد إرسال الطلب.</string>
     <string name="draftOnlyUnsupported">لا يدعم المضيف إرسال هذه المسودة للمراجعة.</string>
+    <string name="feedAddListingMoved">تعذّرت إضافة \"%1$s\": النسخة المعروضة في البطاقة لم تعد مُدرجة في المجتمع.</string>
+    <string name="feedAddListingUnread">تعذّرت إضافة \"%1$s\": لم يمكن قراءة قائمة المجتمع. اطلب الإضافة مرة أخرى.</string>
+    <string name="feedAddListingWithdrawn">تعذّرت إضافة \"%1$s\": سُحب العنصر من المجتمع.</string>
     <string name="feedAddRefusedNowhere">تعذّرت إضافة \"%1$s\": لا تسمح سياسة مؤسستك بإضافة أدلة التشغيل واللوحات من أي مكان.</string>
     <string name="feedAddRefusedSources">تعذّرت إضافة \"%2$s\": تسمح سياسة مؤسستك بإضافة أدلة التشغيل واللوحات من %1$s فقط.</string>
     <string name="feedAddRefusedUnreadable">تعذّرت إضافة \"%1$s\": تعذّرت قراءة أحد مصادر سياسة مؤسستك، لذا لا يمكن إضافة أي دليل تشغيل أو لوحة من أي مكان.</string>

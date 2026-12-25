@@ -817,6 +817,9 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       show: (version) => invoke("inf:release-notes:show", version),
       onChange: (listener) => subscribe("inf:release-notes", listener),
     },
+    listings: {
+      get: (fresh = false) => invoke("inf:settings:listings:get", fresh),
+    },
     star: {
       get: () => invoke("inf:star:get"),
     },

@@ -276,6 +276,8 @@
   "cardConsentKeeps": "Przechowuje",
   "cardConsentKeepsLittle": "Trochę własnych danych",
   "cardConsentKeepsUpTo": "Do {size} własnych danych",
+  "cardConsentListed": "W sekcji Społeczność jako {listing}, wersja {version}",
+  "cardConsentListedGuidance": "Twój pierwszy oficer i załoga będą stosować się do tych wskazówek.",
   "cardConsentMoves": "Obsługuje",
   "cardConsentMovesDetail": "Twoje zadania, każde tylko wtedy, gdy klikniesz lub naciśniesz w nim klawisz. Nigdy nie może scalać ani odrzucać.",
   "cardConsentMovesLine": "Może dodawać twoje zadania do kolejki, uruchamiać je i porzucać, gdy klikniesz",

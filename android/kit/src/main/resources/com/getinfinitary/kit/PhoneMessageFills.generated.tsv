@@ -874,6 +874,8 @@ cardConsentGuidanceOnly
 cardConsentKeeps		
 cardConsentKeepsLittle		
 cardConsentKeepsUpTo	size	
+cardConsentListed	listing,version	
+cardConsentListedGuidance		
 cardConsentMoves		
 cardConsentMovesDetail		
 cardConsentMovesLine		
@@ -2308,6 +2310,9 @@ draftOnlySignIn
 draftOnlyUnavailable		
 draftOnlyUnknown		
 draftOnlyUnsupported		
+feedAddListingMoved	title	
+feedAddListingUnread	title	
+feedAddListingWithdrawn	title	
 feedAddRefusedNowhere	title	
 feedAddRefusedSources	entries,title	
 feedAddRefusedUnreadable	title	

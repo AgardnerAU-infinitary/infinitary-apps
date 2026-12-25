@@ -312,6 +312,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a batch over the collector's default 20 MiB request limit is refused; terminal usage accounting remains available",
     ),
   },
+  // The whole public list is held in memory and kept on disk; it is one static file GitHub serves.
+  "src/core/plugins/listingIndex.ts": {
+    INDEX_BYTES_CAP: physical(
+      "the read stops past 16 MiB, about forty thousand listings, and counts as out of reach; the last reading is kept, and a list that outgrows it moves to an index in parts",
+    ),
+  },
   "src/core/tailscale/tailscaleService.ts": {
     HEADER_MAX_BYTES: physical(
       "matches the 4 KiB LimitReader on the private loopback control channel; oversized headers close the local socket",

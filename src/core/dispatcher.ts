@@ -882,6 +882,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     ...starHandlers(services),
 
+    "inf:settings:listings:get": (fresh) => services.listings.view(fresh),
+
     "inf:cards:seen": (cardId, offerId) => {
       services.supervisor.cards.seen(cardId, offerId);
       return { ok: true as const };

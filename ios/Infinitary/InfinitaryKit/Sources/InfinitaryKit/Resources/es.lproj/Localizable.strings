@@ -830,6 +830,8 @@
 "cardConsentKeeps" = "Guarda";
 "cardConsentKeepsLittle" = "Algunos datos propios";
 "cardConsentKeepsUpTo" = "Hasta %1$@ de datos propios";
+"cardConsentListed" = "Aparece en Comunidad como %1$@, versión %2$@";
+"cardConsentListedGuidance" = "Tu primer oficial y tu tripulación seguirán sus guías.";
 "cardConsentMoves" = "Mueve";
 "cardConsentMovesDetail" = "Tus tareas, cada una solo cuando haces clic o pulsas una tecla en el panel. Nunca puede fusionar ni descartar.";
 "cardConsentMovesLine" = "Puede poner en cola, iniciar y abandonar tus tareas cuando haces clic";
@@ -2215,6 +2217,9 @@
 "draftOnlyUnavailable" = "Un error temporal del servidor impidió enviar el borrador a revisión.";
 "draftOnlyUnknown" = "La aplicación no pudo confirmar que el borrador estuviera listo. No repetirá la solicitud.";
 "draftOnlyUnsupported" = "El servidor no admite enviar este borrador a revisión.";
+"feedAddListingMoved" = "No se pudo agregar «%1$@»: la versión que mostraba su tarjeta ya no aparece en Comunidad.";
+"feedAddListingUnread" = "No se pudo agregar «%1$@»: no se pudo leer la lista de Comunidad. Vuelve a pedirlo.";
+"feedAddListingWithdrawn" = "No se pudo agregar «%1$@»: se retiró de Comunidad.";
 "feedAddRefusedNowhere" = "No se pudo agregar «%1$@»: la política de tu organización no permite agregar manuales ni paneles desde ningún lugar.";
 "feedAddRefusedSources" = "No se pudo agregar «%2$@»: la política de tu organización solo permite agregar manuales y paneles desde %1$@.";
 "feedAddRefusedUnreadable" = "No se pudo agregar «%1$@»: no se pudo leer un origen de la política de tu organización, así que no se puede agregar ningún manual ni panel desde ningún lugar.";

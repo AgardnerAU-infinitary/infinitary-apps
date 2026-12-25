@@ -1,4 +1,7 @@
 {
+  "feedAddListingMoved": "Não foi possível adicionar \"{title}\": a versão mostrada no cartão não está mais listada em Comunidade.",
+  "feedAddListingUnread": "Não foi possível adicionar \"{title}\": não foi possível ler a lista de Comunidade. Peça de novo.",
+  "feedAddListingWithdrawn": "Não foi possível adicionar \"{title}\": o item foi retirado de Comunidade.",
   "feedAddRefusedNowhere": "Não foi possível adicionar \"{title}\": a política da sua organização não permite adicionar manuais e painéis de lugar nenhum.",
   "feedAddRefusedSources": "Não foi possível adicionar \"{title}\": a política da sua organização só permite adicionar manuais e painéis de {entries}.",
   "feedAddRefusedUnreadable": "Não foi possível adicionar \"{title}\": não foi possível ler uma origem da política da sua organização, então nenhum manual ou painel pode ser adicionado de lugar nenhum.",

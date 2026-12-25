@@ -252,6 +252,8 @@
   "cardConsentKeeps": "Keeps",
   "cardConsentKeepsLittle": "A little data of its own",
   "cardConsentKeepsUpTo": "Up to {size} of data of its own",
+  "cardConsentListed": "Listed in Community as {listing}, version {version}",
+  "cardConsentListedGuidance": "Your first mate and crew will follow its guidance.",
   "cardConsentMoves": "Moves",
   "cardConsentMovesDetail": "Your tasks, each only when you click or press a key in it. It can never merge or discard.",
   "cardConsentMovesLine": "Can queue, start and drop your tasks when you click",

@@ -252,6 +252,8 @@
   "cardConsentKeeps": "Speichert",
   "cardConsentKeepsLittle": "Ein wenig eigene Daten",
   "cardConsentKeepsUpTo": "Bis zu {size} eigene Daten",
+  "cardConsentListed": "In Community gelistet als {listing}, Version {version}",
+  "cardConsentListedGuidance": "Dein erster Offizier und deine Crew folgen seinen Anleitungen.",
   "cardConsentMoves": "Bewegt",
   "cardConsentMovesDetail": "Deine Aufgaben, jede nur, wenn du darin klickst oder eine Taste drückst. Es kann nie zusammenführen oder verwerfen.",
   "cardConsentMovesLine": "Kann deine Aufgaben auf deinen Klick einreihen, starten und aufgeben",

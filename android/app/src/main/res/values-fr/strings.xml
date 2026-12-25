@@ -1058,6 +1058,8 @@
     <string name="cardConsentKeeps">Conserve</string>
     <string name="cardConsentKeepsLittle">Un peu de données à lui</string>
     <string name="cardConsentKeepsUpTo">Jusqu’à %1$s de données à lui</string>
+    <string name="cardConsentListed">Répertorié dans Communauté sous le nom %1$s, version %2$s</string>
+    <string name="cardConsentListedGuidance">Votre second et votre équipage suivront ses consignes.</string>
     <string name="cardConsentMoves">Déplace</string>
     <string name="cardConsentMovesDetail">Vos tâches, chacune seulement quand vous cliquez ou appuyez sur une touche dans le panneau. Il ne peut jamais fusionner ni abandonner.</string>
     <string name="cardConsentMovesLine">Peut mettre en file, démarrer et écarter vos tâches quand vous cliquez</string>
@@ -2688,6 +2690,9 @@
     <string name="draftOnlyUnavailable">Une erreur temporaire de l’hébergeur a empêché l’envoi du brouillon en revue.</string>
     <string name="draftOnlyUnknown">L’application n’a pas pu confirmer que le brouillon était prêt. Elle ne renverra pas la demande.</string>
     <string name="draftOnlyUnsupported">L’hébergeur ne permet pas d’envoyer ce brouillon en revue.</string>
+    <string name="feedAddListingMoved">Impossible d’ajouter « %1$s » : la version affichée sur sa carte n’est plus répertoriée dans Communauté.</string>
+    <string name="feedAddListingUnread">Impossible d’ajouter « %1$s » : la liste de Communauté n’a pas pu être lue. Redemandez l’ajout.</string>
+    <string name="feedAddListingWithdrawn">Impossible d’ajouter « %1$s » : l’élément a été retiré de Communauté.</string>
     <string name="feedAddRefusedNowhere">Impossible d’ajouter « %1$s » : la politique de votre organisation n’autorise l’ajout de procédures et de panneaux depuis aucun emplacement.</string>
     <string name="feedAddRefusedSources">Impossible d’ajouter « %2$s » : la politique de votre organisation n’autorise l’ajout de procédures et de panneaux que depuis %1$s.</string>
     <string name="feedAddRefusedUnreadable">Impossible d’ajouter « %1$s » : une source de la politique de votre organisation est illisible, donc aucune procédure ni aucun panneau ne peut être ajouté depuis où que ce soit.</string>

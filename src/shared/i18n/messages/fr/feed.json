@@ -1,4 +1,7 @@
 {
+  "feedAddListingMoved": "Impossible d’ajouter « {title} » : la version affichée sur sa carte n’est plus répertoriée dans Communauté.",
+  "feedAddListingUnread": "Impossible d’ajouter « {title} » : la liste de Communauté n’a pas pu être lue. Redemandez l’ajout.",
+  "feedAddListingWithdrawn": "Impossible d’ajouter « {title} » : l’élément a été retiré de Communauté.",
   "feedAddRefusedNowhere": "Impossible d’ajouter « {title} » : la politique de votre organisation n’autorise l’ajout de procédures et de panneaux depuis aucun emplacement.",
   "feedAddRefusedSources": "Impossible d’ajouter « {title} » : la politique de votre organisation n’autorise l’ajout de procédures et de panneaux que depuis {entries}.",
   "feedAddRefusedUnreadable": "Impossible d’ajouter « {title} » : une source de la politique de votre organisation est illisible, donc aucune procédure ni aucun panneau ne peut être ajouté depuis où que ce soit.",

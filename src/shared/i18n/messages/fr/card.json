@@ -264,6 +264,8 @@
   "cardConsentKeeps": "Conserve",
   "cardConsentKeepsLittle": "Un peu de données à lui",
   "cardConsentKeepsUpTo": "Jusqu’à {size} de données à lui",
+  "cardConsentListed": "Répertorié dans Communauté sous le nom {listing}, version {version}",
+  "cardConsentListedGuidance": "Votre second et votre équipage suivront ses consignes.",
   "cardConsentMoves": "Déplace",
   "cardConsentMovesDetail": "Vos tâches, chacune seulement quand vous cliquez ou appuyez sur une touche dans le panneau. Il ne peut jamais fusionner ni abandonner.",
   "cardConsentMovesLine": "Peut mettre en file, démarrer et écarter vos tâches quand vous cliquez",

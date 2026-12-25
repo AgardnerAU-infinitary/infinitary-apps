@@ -1,4 +1,7 @@
 {
+  "feedAddListingMoved": "„{title}“ konnte nicht hinzugefügt werden: Die auf der Karte gezeigte Version ist nicht mehr in Community gelistet.",
+  "feedAddListingUnread": "„{title}“ konnte nicht hinzugefügt werden: Die Liste in Community konnte nicht gelesen werden. Bitte noch einmal darum.",
+  "feedAddListingWithdrawn": "„{title}“ konnte nicht hinzugefügt werden: Der Eintrag wurde aus Community zurückgezogen.",
   "feedAddRefusedNowhere": "„{title}“ konnte nicht hinzugefügt werden: Die Richtlinie deiner Organisation erlaubt Leitfäden und Panels von nirgendwo.",
   "feedAddRefusedSources": "„{title}“ konnte nicht hinzugefügt werden: Die Richtlinie deiner Organisation erlaubt Leitfäden und Panels nur von {entries}.",
   "feedAddRefusedUnreadable": "„{title}“ konnte nicht hinzugefügt werden: Eine Quelle der Richtlinie deiner Organisation ließ sich nicht lesen, daher lässt sich kein Leitfaden und kein Panel von irgendwo hinzufügen.",

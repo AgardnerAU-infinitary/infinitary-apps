@@ -1103,6 +1103,8 @@
     <string name="cardConsentKeeps">Przechowuje</string>
     <string name="cardConsentKeepsLittle">Trochę własnych danych</string>
     <string name="cardConsentKeepsUpTo">Do %1$s własnych danych</string>
+    <string name="cardConsentListed">W sekcji Społeczność jako %1$s, wersja %2$s</string>
+    <string name="cardConsentListedGuidance">Twój pierwszy oficer i załoga będą stosować się do tych wskazówek.</string>
     <string name="cardConsentMoves">Obsługuje</string>
     <string name="cardConsentMovesDetail">Twoje zadania, każde tylko wtedy, gdy klikniesz lub naciśniesz w nim klawisz. Nigdy nie może scalać ani odrzucać.</string>
     <string name="cardConsentMovesLine">Może dodawać twoje zadania do kolejki, uruchamiać je i porzucać, gdy klikniesz</string>
@@ -2782,6 +2784,9 @@
     <string name="draftOnlyUnavailable">Tymczasowy błąd serwera uniemożliwił wysłanie wersji roboczej do recenzji.</string>
     <string name="draftOnlyUnknown">Aplikacja nie mogła potwierdzić, że wersję roboczą oznaczono jako gotową. Nie wyśle prośby ponownie.</string>
     <string name="draftOnlyUnsupported">Serwer nie obsługuje wysyłania tej wersji roboczej do recenzji.</string>
+    <string name="feedAddListingMoved">Nie udało się dodać „%1$s”: wersji pokazanej na karcie nie ma już w sekcji Społeczność.</string>
+    <string name="feedAddListingUnread">Nie udało się dodać „%1$s”: nie można odczytać listy w sekcji Społeczność. Poproś o to jeszcze raz.</string>
+    <string name="feedAddListingWithdrawn">Nie udało się dodać „%1$s”: pozycję wycofano z sekcji Społeczność.</string>
     <string name="feedAddRefusedNowhere">Nie udało się dodać „%1$s”: zasady twojej organizacji nie pozwalają dodawać procedur ani paneli z żadnego miejsca.</string>
     <string name="feedAddRefusedSources">Nie udało się dodać „%2$s”: zasady twojej organizacji pozwalają dodawać procedury i panele tylko z tych miejsc: %1$s.</string>
     <string name="feedAddRefusedUnreadable">Nie udało się dodać „%1$s”: jedno ze źródeł zasad twojej organizacji jest nieczytelne, więc żadnej procedury ani panelu nie można dodać z żadnego miejsca.</string>

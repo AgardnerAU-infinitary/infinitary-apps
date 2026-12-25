@@ -276,6 +276,8 @@
   "cardConsentKeeps": "Ukládá",
   "cardConsentKeepsLittle": "Trochu vlastních dat",
   "cardConsentKeepsUpTo": "Až {size} vlastních dat",
+  "cardConsentListed": "V Komunitě uvedeno jako {listing}, verze {version}",
+  "cardConsentListedGuidance": "Váš první důstojník a posádka se budou řídit těmito návody.",
   "cardConsentMoves": "Ovládá",
   "cardConsentMovesDetail": "Vaše úkoly, každý jen po vašem kliknutí nebo stisku klávesy v panelu. Nikdy nemůže slučovat ani zahazovat.",
   "cardConsentMovesLine": "Po kliknutí může vaše úkoly zařadit do fronty, spustit a vzdát",

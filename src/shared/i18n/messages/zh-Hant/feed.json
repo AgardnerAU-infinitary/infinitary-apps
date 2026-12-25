@@ -1,4 +1,7 @@
 {
+  "feedAddListingMoved": "無法新增「{title}」：卡片上顯示的版本已不在社群的清單中。",
+  "feedAddListingUnread": "無法新增「{title}」：無法讀取社群的清單。請再要求新增一次。",
+  "feedAddListingWithdrawn": "無法新增「{title}」：它已從社群撤下。",
   "feedAddRefusedNowhere": "無法新增「{title}」：你所在組織的政策不允許從任何位置新增作業手冊和面板。",
   "feedAddRefusedSources": "無法新增「{title}」：你所在組織的政策只允許從 {entries} 新增作業手冊和面板。",
   "feedAddRefusedUnreadable": "無法新增「{title}」：無法讀取你所在組織政策的某個來源，因此無法從任何位置新增作業手冊或面板。",

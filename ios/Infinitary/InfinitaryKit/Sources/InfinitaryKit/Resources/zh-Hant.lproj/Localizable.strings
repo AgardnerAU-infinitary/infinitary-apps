@@ -830,6 +830,8 @@
 "cardConsentKeeps" = "保存";
 "cardConsentKeepsLittle" = "少量自己的資料";
 "cardConsentKeepsUpTo" = "最多 %1$@ 自己的資料";
+"cardConsentListed" = "在社群中列為 %1$@，版本 %2$@";
+"cardConsentListedGuidance" = "你的大副和船員會遵循它的指引。";
 "cardConsentMoves" = "操作";
 "cardConsentMovesDetail" = "你的任務，每次僅在你於面板中點按或按鍵時。它永遠不能合併或捨棄。";
 "cardConsentMovesLine" = "在你點按時可將你的任務排入佇列、開始和放棄";
@@ -2215,6 +2217,9 @@
 "draftOnlyUnavailable" = "託管平台發生暫時性錯誤，草稿未能送審。";
 "draftOnlyUnknown" = "應用程式無法確認草稿已就緒，不會再次送出要求。";
 "draftOnlyUnsupported" = "託管平台不支援將此草稿送審。";
+"feedAddListingMoved" = "無法新增「%1$@」：卡片上顯示的版本已不在社群的清單中。";
+"feedAddListingUnread" = "無法新增「%1$@」：無法讀取社群的清單。請再要求新增一次。";
+"feedAddListingWithdrawn" = "無法新增「%1$@」：它已從社群撤下。";
 "feedAddRefusedNowhere" = "無法新增「%1$@」：你所在組織的政策不允許從任何位置新增作業手冊和面板。";
 "feedAddRefusedSources" = "無法新增「%2$@」：你所在組織的政策只允許從 %1$@ 新增作業手冊和面板。";
 "feedAddRefusedUnreadable" = "無法新增「%1$@」：無法讀取你所在組織政策的某個來源，因此無法從任何位置新增作業手冊或面板。";

@@ -276,6 +276,8 @@
   "cardConsentKeeps": "Хранит",
   "cardConsentKeepsLittle": "Немного собственных данных",
   "cardConsentKeepsUpTo": "До {size} собственных данных",
+  "cardConsentListed": "В разделе «Сообщество»: {listing}, версия {version}",
+  "cardConsentListedGuidance": "Ваш старпом и экипаж будут следовать этим рекомендациям.",
   "cardConsentMoves": "Управляет",
   "cardConsentMovesDetail": "Вашими задачами, каждой только по вашему щелчку или нажатию клавиши на панели. Она никогда не сливает и не отбрасывает изменения.",
   "cardConsentMovesLine": "Может ставить в очередь, запускать и снимать ваши задачи по вашему щелчку",

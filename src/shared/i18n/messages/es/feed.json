@@ -1,4 +1,7 @@
 {
+  "feedAddListingMoved": "No se pudo agregar «{title}»: la versión que mostraba su tarjeta ya no aparece en Comunidad.",
+  "feedAddListingUnread": "No se pudo agregar «{title}»: no se pudo leer la lista de Comunidad. Vuelve a pedirlo.",
+  "feedAddListingWithdrawn": "No se pudo agregar «{title}»: se retiró de Comunidad.",
   "feedAddRefusedNowhere": "No se pudo agregar «{title}»: la política de tu organización no permite agregar manuales ni paneles desde ningún lugar.",
   "feedAddRefusedSources": "No se pudo agregar «{title}»: la política de tu organización solo permite agregar manuales y paneles desde {entries}.",
   "feedAddRefusedUnreadable": "No se pudo agregar «{title}»: no se pudo leer un origen de la política de tu organización, así que no se puede agregar ningún manual ni panel desde ningún lugar.",

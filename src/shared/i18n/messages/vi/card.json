@@ -240,6 +240,8 @@
   "cardConsentKeeps": "Lưu giữ",
   "cardConsentKeepsLittle": "Một ít dữ liệu riêng",
   "cardConsentKeepsUpTo": "Tối đa {size} dữ liệu riêng",
+  "cardConsentListed": "Có trong Cộng đồng với tên {listing}, phiên bản {version}",
+  "cardConsentListedGuidance": "Thuyền phó và thủy thủ đoàn của bạn sẽ làm theo hướng dẫn này.",
   "cardConsentMoves": "Thao tác",
   "cardConsentMovesDetail": "Các tác vụ của bạn, chỉ khi bạn nhấn chuột hoặc nhấn phím trong đó. Bảng không bao giờ có thể gộp hoặc hủy bỏ.",
   "cardConsentMovesLine": "Có thể xếp hàng, khởi chạy và bỏ qua tác vụ của bạn khi bạn nhấn",

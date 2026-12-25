@@ -33667,6 +33667,78 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Up to ${size} of data of its own`;
   }
+  function cardConsentListed(input2) {
+    const listing = input2.listing;
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مُدرج في المجتمع باسم ${listing}، النسخة ${version2}`;
+      case "cs":
+        return `V Komunitě uvedeno jako ${listing}, verze ${version2}`;
+      case "de":
+        return `In Community gelistet als ${listing}, Version ${version2}`;
+      case "es":
+        return `Aparece en Comunidad como ${listing}, versión ${version2}`;
+      case "fr":
+        return `Répertorié dans Communauté sous le nom ${listing}, version ${version2}`;
+      case "ja":
+        return `コミュニティでの掲載名：${listing}、バージョン ${version2}`;
+      case "ko":
+        return `커뮤니티에 ${listing}, 버전 ${version2}(으)로 등록됨`;
+      case "pl":
+        return `W sekcji Społeczność jako ${listing}, wersja ${version2}`;
+      case "pt-BR":
+        return `Listado em Comunidade como ${listing}, versão ${version2}`;
+      case "ru":
+        return `В разделе «Сообщество»: ${listing}, версия ${version2}`;
+      case "vi":
+        return `Có trong Cộng đồng với tên ${listing}, phiên bản ${version2}`;
+      case "zh-Hans":
+        return `在社区中列为 ${listing}，版本 ${version2}`;
+      case "zh-Hant":
+        return `在社群中列為 ${listing}，版本 ${version2}`;
+      case "en-XA":
+        return `[Ļîšţéð îñ Çöɱɱûñîţý áš ${listing}, ṽéŕšîöñ ${version2} ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Listed in Community as ‬${listing}‮, version ‬${version2}`;
+    }
+    return `Listed in Community as ${listing}, version ${version2}`;
+  }
+  function cardConsentListedGuidance() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سيتّبع نائب القبطان والطاقم إرشاداته.`;
+      case "cs":
+        return `Váš první důstojník a posádka se budou řídit těmito návody.`;
+      case "de":
+        return `Dein erster Offizier und deine Crew folgen seinen Anleitungen.`;
+      case "es":
+        return `Tu primer oficial y tu tripulación seguirán sus guías.`;
+      case "fr":
+        return `Votre second et votre équipage suivront ses consignes.`;
+      case "ja":
+        return `一等航海士と乗組員がこのガイダンスに従います。`;
+      case "ko":
+        return `일등항해사와 선원들이 이 안내를 따라요.`;
+      case "pl":
+        return `Twój pierwszy oficer i załoga będą stosować się do tych wskazówek.`;
+      case "pt-BR":
+        return `Seu imediato e sua tripulação vão seguir as orientações dele.`;
+      case "ru":
+        return `Ваш старпом и экипаж будут следовать этим рекомендациям.`;
+      case "vi":
+        return `Thuyền phó và thủy thủ đoàn của bạn sẽ làm theo hướng dẫn này.`;
+      case "zh-Hans":
+        return `你的大副和船员会遵循它的指导。`;
+      case "zh-Hant":
+        return `你的大副和船員會遵循它的指引。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé áñð çŕéŵ ŵîļļ ƒöļļöŵ îţš ĝûîðáñçé. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate and crew will follow its guidance.‬`;
+    }
+    return `Your first mate and crew will follow its guidance.`;
+  }
   function cardConsentMoves() {
     switch (currentLanguage()) {
       case "ar":
@@ -89217,6 +89289,114 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮The host does not support sending this draft for review.‬`;
     }
     return `The host does not support sending this draft for review.`;
+  }
+  function feedAddListingMoved(input2) {
+    const title = input2.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت إضافة "${title}": النسخة المعروضة في البطاقة لم تعد مُدرجة في المجتمع.`;
+      case "cs":
+        return `„${title}“ se nepodařilo přidat: verze zobrazená na kartě už v Komunitě není uvedena.`;
+      case "de":
+        return `„${title}“ konnte nicht hinzugefügt werden: Die auf der Karte gezeigte Version ist nicht mehr in Community gelistet.`;
+      case "es":
+        return `No se pudo agregar «${title}»: la versión que mostraba su tarjeta ya no aparece en Comunidad.`;
+      case "fr":
+        return `Impossible d’ajouter « ${title} » : la version affichée sur sa carte n’est plus répertoriée dans Communauté.`;
+      case "ja":
+        return `「${title}」を追加できませんでした：カードに表示されたバージョンは、もうコミュニティに掲載されていません。`;
+      case "ko":
+        return `"${title}"을(를) 추가하지 못했어요: 카드에 표시된 버전이 더 이상 커뮤니티에 등록되어 있지 않아요.`;
+      case "pl":
+        return `Nie udało się dodać „${title}”: wersji pokazanej na karcie nie ma już w sekcji Społeczność.`;
+      case "pt-BR":
+        return `Não foi possível adicionar "${title}": a versão mostrada no cartão não está mais listada em Comunidade.`;
+      case "ru":
+        return `Не удалось добавить «${title}»: версии, показанной на карточке, больше нет в разделе «Сообщество».`;
+      case "vi":
+        return `Không thể thêm "${title}": phiên bản hiển thị trên thẻ không còn trong danh sách của Cộng đồng.`;
+      case "zh-Hans":
+        return `无法添加“${title}”：卡片上显示的版本已不在社区的列表中。`;
+      case "zh-Hant":
+        return `無法新增「${title}」：卡片上顯示的版本已不在社群的清單中。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ áðð "${title}": ţĥé ṽéŕšîöñ îţš çáŕð šĥöŵéð îš ñö ļöñĝéŕ ļîšţéð îñ Çöɱɱûñîţý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not add "‬${title}‮": the version its card showed is no longer listed in Community.‬`;
+    }
+    return `Could not add "${title}": the version its card showed is no longer listed in Community.`;
+  }
+  function feedAddListingUnread(input2) {
+    const title = input2.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت إضافة "${title}": لم يمكن قراءة قائمة المجتمع. اطلب الإضافة مرة أخرى.`;
+      case "cs":
+        return `„${title}“ se nepodařilo přidat: seznam v Komunitě se nepodařilo načíst. Požádejte o přidání znovu.`;
+      case "de":
+        return `„${title}“ konnte nicht hinzugefügt werden: Die Liste in Community konnte nicht gelesen werden. Bitte noch einmal darum.`;
+      case "es":
+        return `No se pudo agregar «${title}»: no se pudo leer la lista de Comunidad. Vuelve a pedirlo.`;
+      case "fr":
+        return `Impossible d’ajouter « ${title} » : la liste de Communauté n’a pas pu être lue. Redemandez l’ajout.`;
+      case "ja":
+        return `「${title}」を追加できませんでした：コミュニティの一覧を読み込めませんでした。もう一度頼んでください。`;
+      case "ko":
+        return `"${title}"을(를) 추가하지 못했어요: 커뮤니티 목록을 읽지 못했어요. 다시 요청해 주세요.`;
+      case "pl":
+        return `Nie udało się dodać „${title}”: nie można odczytać listy w sekcji Społeczność. Poproś o to jeszcze raz.`;
+      case "pt-BR":
+        return `Não foi possível adicionar "${title}": não foi possível ler a lista de Comunidade. Peça de novo.`;
+      case "ru":
+        return `Не удалось добавить «${title}»: не получилось прочитать список в разделе «Сообщество». Попросите ещё раз.`;
+      case "vi":
+        return `Không thể thêm "${title}": không đọc được danh sách của Cộng đồng. Hãy yêu cầu lại.`;
+      case "zh-Hans":
+        return `无法添加“${title}”：无法读取社区的列表。请再要求添加一次。`;
+      case "zh-Hant":
+        return `無法新增「${title}」：無法讀取社群的清單。請再要求新增一次。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ áðð "${title}": ţĥé ļîšţ îñ Çöɱɱûñîţý çöûļð ñöţ ƀé ŕéáð. Åšķ ƒöŕ îţ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not add "‬${title}‮": the list in Community could not be read. Ask for it again.‬`;
+    }
+    return `Could not add "${title}": the list in Community could not be read. Ask for it again.`;
+  }
+  function feedAddListingWithdrawn(input2) {
+    const title = input2.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت إضافة "${title}": سُحب العنصر من المجتمع.`;
+      case "cs":
+        return `„${title}“ se nepodařilo přidat: položka byla z Komunity stažena.`;
+      case "de":
+        return `„${title}“ konnte nicht hinzugefügt werden: Der Eintrag wurde aus Community zurückgezogen.`;
+      case "es":
+        return `No se pudo agregar «${title}»: se retiró de Comunidad.`;
+      case "fr":
+        return `Impossible d’ajouter « ${title} » : l’élément a été retiré de Communauté.`;
+      case "ja":
+        return `「${title}」を追加できませんでした：コミュニティから取り下げられました。`;
+      case "ko":
+        return `"${title}"을(를) 추가하지 못했어요: 커뮤니티에서 내려갔어요.`;
+      case "pl":
+        return `Nie udało się dodać „${title}”: pozycję wycofano z sekcji Społeczność.`;
+      case "pt-BR":
+        return `Não foi possível adicionar "${title}": o item foi retirado de Comunidade.`;
+      case "ru":
+        return `Не удалось добавить «${title}»: публикация отозвана из раздела «Сообщество».`;
+      case "vi":
+        return `Không thể thêm "${title}": mục này đã được rút khỏi Cộng đồng.`;
+      case "zh-Hans":
+        return `无法添加“${title}”：它已从社区撤下。`;
+      case "zh-Hant":
+        return `無法新增「${title}」：它已從社群撤下。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ áðð "${title}": îţ ŵáš ŵîţĥðŕáŵñ ƒŕöɱ Çöɱɱûñîţý. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not add "‬${title}‮": it was withdrawn from Community.‬`;
+    }
+    return `Could not add "${title}": it was withdrawn from Community.`;
   }
   function feedAddRefusedNowhere(input2) {
     const title = input2.title;
@@ -342303,6 +342483,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardConsentKeeps,
     cardConsentKeepsLittle,
     cardConsentKeepsUpTo,
+    cardConsentListed,
+    cardConsentListedGuidance,
     cardConsentMoves,
     cardConsentMovesDetail,
     cardConsentMovesLine,
@@ -343737,6 +343919,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     draftOnlyUnavailable,
     draftOnlyUnknown,
     draftOnlyUnsupported,
+    feedAddListingMoved,
+    feedAddListingUnread,
+    feedAddListingWithdrawn,
     feedAddRefusedNowhere,
     feedAddRefusedSources,
     feedAddRefusedUnreadable,
@@ -350990,6 +351175,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardConsentKeeps": [],
     "cardConsentKeepsLittle": [],
     "cardConsentKeepsUpTo": ["size"],
+    "cardConsentListed": ["listing", "version"],
+    "cardConsentListedGuidance": [],
     "cardConsentMoves": [],
     "cardConsentMovesDetail": [],
     "cardConsentMovesLine": [],
@@ -352424,6 +352611,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "draftOnlyUnavailable": [],
     "draftOnlyUnknown": [],
     "draftOnlyUnsupported": [],
+    "feedAddListingMoved": ["title"],
+    "feedAddListingUnread": ["title"],
+    "feedAddListingWithdrawn": ["title"],
     "feedAddRefusedNowhere": ["title"],
     "feedAddRefusedSources": ["entries", "title"],
     "feedAddRefusedUnreadable": ["title"],

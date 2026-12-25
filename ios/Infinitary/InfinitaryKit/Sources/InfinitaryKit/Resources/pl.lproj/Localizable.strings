@@ -830,6 +830,8 @@
 "cardConsentKeeps" = "Przechowuje";
 "cardConsentKeepsLittle" = "Trochę własnych danych";
 "cardConsentKeepsUpTo" = "Do %1$@ własnych danych";
+"cardConsentListed" = "W sekcji Społeczność jako %1$@, wersja %2$@";
+"cardConsentListedGuidance" = "Twój pierwszy oficer i załoga będą stosować się do tych wskazówek.";
 "cardConsentMoves" = "Obsługuje";
 "cardConsentMovesDetail" = "Twoje zadania, każde tylko wtedy, gdy klikniesz lub naciśniesz w nim klawisz. Nigdy nie może scalać ani odrzucać.";
 "cardConsentMovesLine" = "Może dodawać twoje zadania do kolejki, uruchamiać je i porzucać, gdy klikniesz";
@@ -2215,6 +2217,9 @@
 "draftOnlyUnavailable" = "Tymczasowy błąd serwera uniemożliwił wysłanie wersji roboczej do recenzji.";
 "draftOnlyUnknown" = "Aplikacja nie mogła potwierdzić, że wersję roboczą oznaczono jako gotową. Nie wyśle prośby ponownie.";
 "draftOnlyUnsupported" = "Serwer nie obsługuje wysyłania tej wersji roboczej do recenzji.";
+"feedAddListingMoved" = "Nie udało się dodać „%1$@”: wersji pokazanej na karcie nie ma już w sekcji Społeczność.";
+"feedAddListingUnread" = "Nie udało się dodać „%1$@”: nie można odczytać listy w sekcji Społeczność. Poproś o to jeszcze raz.";
+"feedAddListingWithdrawn" = "Nie udało się dodać „%1$@”: pozycję wycofano z sekcji Społeczność.";
 "feedAddRefusedNowhere" = "Nie udało się dodać „%1$@”: zasady twojej organizacji nie pozwalają dodawać procedur ani paneli z żadnego miejsca.";
 "feedAddRefusedSources" = "Nie udało się dodać „%2$@”: zasady twojej organizacji pozwalają dodawać procedury i panele tylko z tych miejsc: %1$@.";
 "feedAddRefusedUnreadable" = "Nie udało się dodać „%1$@”: jedno ze źródeł zasad twojej organizacji jest nieczytelne, więc żadnej procedury ani panelu nie można dodać z żadnego miejsca.";

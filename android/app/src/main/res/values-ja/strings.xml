@@ -968,6 +968,8 @@
     <string name="cardConsentKeeps">保存</string>
     <string name="cardConsentKeepsLittle">独自のデータを少し</string>
     <string name="cardConsentKeepsUpTo">最大 %1$s の独自データ</string>
+    <string name="cardConsentListed">コミュニティでの掲載名：%1$s、バージョン %2$s</string>
+    <string name="cardConsentListedGuidance">一等航海士と乗組員がこのガイダンスに従います。</string>
     <string name="cardConsentMoves">操作</string>
     <string name="cardConsentMovesDetail">タスクは、パネル内でクリックかキーを押したときだけ1件ずつ扱います。マージや破棄は決してできません。</string>
     <string name="cardConsentMovesLine">クリックしたときにタスクをキューに入れ、開始し、取りやめにできます</string>
@@ -2500,6 +2502,9 @@
     <string name="draftOnlyUnavailable">ホストの一時的なエラーで下書きをレビューに送信できませんでした。</string>
     <string name="draftOnlyUnknown">ドラフトがレビュー可能になったか確認できませんでした。リクエストは再送しません。</string>
     <string name="draftOnlyUnsupported">このホストでは下書きをレビューに送信できません。</string>
+    <string name="feedAddListingMoved">「%1$s」を追加できませんでした：カードに表示されたバージョンは、もうコミュニティに掲載されていません。</string>
+    <string name="feedAddListingUnread">「%1$s」を追加できませんでした：コミュニティの一覧を読み込めませんでした。もう一度頼んでください。</string>
+    <string name="feedAddListingWithdrawn">「%1$s」を追加できませんでした：コミュニティから取り下げられました。</string>
     <string name="feedAddRefusedNowhere">「%1$s」を追加できませんでした：組織のポリシーで、ランブックとパネルはどこからも追加できません。</string>
     <string name="feedAddRefusedSources">「%2$s」を追加できませんでした：組織のポリシーで、ランブックとパネルは %1$s からのみ追加できます。</string>
     <string name="feedAddRefusedUnreadable">「%1$s」を追加できませんでした：組織のポリシーのソースを読み取れないため、ランブックもパネルもどこからも追加できません。</string>

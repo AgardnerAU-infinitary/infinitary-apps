@@ -1103,6 +1103,8 @@
     <string name="cardConsentKeeps">Ukládá</string>
     <string name="cardConsentKeepsLittle">Trochu vlastních dat</string>
     <string name="cardConsentKeepsUpTo">Až %1$s vlastních dat</string>
+    <string name="cardConsentListed">V Komunitě uvedeno jako %1$s, verze %2$s</string>
+    <string name="cardConsentListedGuidance">Váš první důstojník a posádka se budou řídit těmito návody.</string>
     <string name="cardConsentMoves">Ovládá</string>
     <string name="cardConsentMovesDetail">Vaše úkoly, každý jen po vašem kliknutí nebo stisku klávesy v panelu. Nikdy nemůže slučovat ani zahazovat.</string>
     <string name="cardConsentMovesLine">Po kliknutí může vaše úkoly zařadit do fronty, spustit a vzdát</string>
@@ -2782,6 +2784,9 @@
     <string name="draftOnlyUnavailable">Dočasná chyba hostitele projektu zabránila odeslání konceptu k posouzení.</string>
     <string name="draftOnlyUnknown">Aplikace nemohla potvrdit, že je koncept připravený. Žádost znovu neodešle.</string>
     <string name="draftOnlyUnsupported">Hostitel projektu nepodporuje odeslání tohoto konceptu k posouzení.</string>
+    <string name="feedAddListingMoved">„%1$s“ se nepodařilo přidat: verze zobrazená na kartě už v Komunitě není uvedena.</string>
+    <string name="feedAddListingUnread">„%1$s“ se nepodařilo přidat: seznam v Komunitě se nepodařilo načíst. Požádejte o přidání znovu.</string>
+    <string name="feedAddListingWithdrawn">„%1$s“ se nepodařilo přidat: položka byla z Komunity stažena.</string>
     <string name="feedAddRefusedNowhere">„%1$s“ se nepodařilo přidat: politika vaší organizace nepovoluje přidávat postupy a panely z žádného zdroje.</string>
     <string name="feedAddRefusedSources">„%2$s“ se nepodařilo přidat: politika vaší organizace povoluje přidávat postupy a panely jen z těchto zdrojů: %1$s.</string>
     <string name="feedAddRefusedUnreadable">„%1$s“ se nepodařilo přidat: zdroj politiky vaší organizace nebylo možné přečíst, takže nelze přidat žádný postup ani panel z žádného zdroje.</string>

@@ -240,6 +240,8 @@
   "cardConsentKeeps": "保存",
   "cardConsentKeepsLittle": "少量自己的数据",
   "cardConsentKeepsUpTo": "最多 {size} 自己的数据",
+  "cardConsentListed": "在社区中列为 {listing}，版本 {version}",
+  "cardConsentListedGuidance": "你的大副和船员会遵循它的指导。",
   "cardConsentMoves": "操作",
   "cardConsentMovesDetail": "你的任务，每次仅在你于面板中点击或按键时。它永远不能合并或丢弃。",
   "cardConsentMovesLine": "在你点击时可将你的任务排队、开始和放弃",

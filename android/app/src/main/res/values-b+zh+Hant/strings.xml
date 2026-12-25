@@ -968,6 +968,8 @@
     <string name="cardConsentKeeps">保存</string>
     <string name="cardConsentKeepsLittle">少量自己的資料</string>
     <string name="cardConsentKeepsUpTo">最多 %1$s 自己的資料</string>
+    <string name="cardConsentListed">在社群中列為 %1$s，版本 %2$s</string>
+    <string name="cardConsentListedGuidance">你的大副和船員會遵循它的指引。</string>
     <string name="cardConsentMoves">操作</string>
     <string name="cardConsentMovesDetail">你的任務，每次僅在你於面板中點按或按鍵時。它永遠不能合併或捨棄。</string>
     <string name="cardConsentMovesLine">在你點按時可將你的任務排入佇列、開始和放棄</string>
@@ -2500,6 +2502,9 @@
     <string name="draftOnlyUnavailable">託管平台發生暫時性錯誤，草稿未能送審。</string>
     <string name="draftOnlyUnknown">應用程式無法確認草稿已就緒，不會再次送出要求。</string>
     <string name="draftOnlyUnsupported">託管平台不支援將此草稿送審。</string>
+    <string name="feedAddListingMoved">無法新增「%1$s」：卡片上顯示的版本已不在社群的清單中。</string>
+    <string name="feedAddListingUnread">無法新增「%1$s」：無法讀取社群的清單。請再要求新增一次。</string>
+    <string name="feedAddListingWithdrawn">無法新增「%1$s」：它已從社群撤下。</string>
     <string name="feedAddRefusedNowhere">無法新增「%1$s」：你所在組織的政策不允許從任何位置新增作業手冊和面板。</string>
     <string name="feedAddRefusedSources">無法新增「%2$s」：你所在組織的政策只允許從 %1$s 新增作業手冊和面板。</string>
     <string name="feedAddRefusedUnreadable">無法新增「%1$s」：無法讀取你所在組織政策的某個來源，因此無法從任何位置新增作業手冊或面板。</string>

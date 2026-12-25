@@ -830,6 +830,8 @@
 "cardConsentKeeps" = "Conserve";
 "cardConsentKeepsLittle" = "Un peu de données à lui";
 "cardConsentKeepsUpTo" = "Jusqu’à %1$@ de données à lui";
+"cardConsentListed" = "Répertorié dans Communauté sous le nom %1$@, version %2$@";
+"cardConsentListedGuidance" = "Votre second et votre équipage suivront ses consignes.";
 "cardConsentMoves" = "Déplace";
 "cardConsentMovesDetail" = "Vos tâches, chacune seulement quand vous cliquez ou appuyez sur une touche dans le panneau. Il ne peut jamais fusionner ni abandonner.";
 "cardConsentMovesLine" = "Peut mettre en file, démarrer et écarter vos tâches quand vous cliquez";
@@ -2215,6 +2217,9 @@
 "draftOnlyUnavailable" = "Une erreur temporaire de l’hébergeur a empêché l’envoi du brouillon en revue.";
 "draftOnlyUnknown" = "L’application n’a pas pu confirmer que le brouillon était prêt. Elle ne renverra pas la demande.";
 "draftOnlyUnsupported" = "L’hébergeur ne permet pas d’envoyer ce brouillon en revue.";
+"feedAddListingMoved" = "Impossible d’ajouter « %1$@ » : la version affichée sur sa carte n’est plus répertoriée dans Communauté.";
+"feedAddListingUnread" = "Impossible d’ajouter « %1$@ » : la liste de Communauté n’a pas pu être lue. Redemandez l’ajout.";
+"feedAddListingWithdrawn" = "Impossible d’ajouter « %1$@ » : l’élément a été retiré de Communauté.";
 "feedAddRefusedNowhere" = "Impossible d’ajouter « %1$@ » : la politique de votre organisation n’autorise l’ajout de procédures et de panneaux depuis aucun emplacement.";
 "feedAddRefusedSources" = "Impossible d’ajouter « %2$@ » : la politique de votre organisation n’autorise l’ajout de procédures et de panneaux que depuis %1$@.";
 "feedAddRefusedUnreadable" = "Impossible d’ajouter « %1$@ » : une source de la politique de votre organisation est illisible, donc aucune procédure ni aucun panneau ne peut être ajouté depuis où que ce soit.";

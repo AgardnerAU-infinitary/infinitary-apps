@@ -830,6 +830,8 @@
 "cardConsentKeeps" = "Speichert";
 "cardConsentKeepsLittle" = "Ein wenig eigene Daten";
 "cardConsentKeepsUpTo" = "Bis zu %1$@ eigene Daten";
+"cardConsentListed" = "In Community gelistet als %1$@, Version %2$@";
+"cardConsentListedGuidance" = "Dein erster Offizier und deine Crew folgen seinen Anleitungen.";
 "cardConsentMoves" = "Bewegt";
 "cardConsentMovesDetail" = "Deine Aufgaben, jede nur, wenn du darin klickst oder eine Taste drückst. Es kann nie zusammenführen oder verwerfen.";
 "cardConsentMovesLine" = "Kann deine Aufgaben auf deinen Klick einreihen, starten und aufgeben";
@@ -2215,6 +2217,9 @@
 "draftOnlyUnavailable" = "Ein vorübergehender Fehler beim Host hat das Senden des Entwurfs zur Prüfung verhindert.";
 "draftOnlyUnknown" = "Die App konnte nicht bestätigen, dass der Entwurf zum Review bereit ist. Sie sendet die Anfrage nicht erneut.";
 "draftOnlyUnsupported" = "Der Host unterstützt das Senden dieses Entwurfs zur Prüfung nicht.";
+"feedAddListingMoved" = "„%1$@“ konnte nicht hinzugefügt werden: Die auf der Karte gezeigte Version ist nicht mehr in Community gelistet.";
+"feedAddListingUnread" = "„%1$@“ konnte nicht hinzugefügt werden: Die Liste in Community konnte nicht gelesen werden. Bitte noch einmal darum.";
+"feedAddListingWithdrawn" = "„%1$@“ konnte nicht hinzugefügt werden: Der Eintrag wurde aus Community zurückgezogen.";
 "feedAddRefusedNowhere" = "„%1$@“ konnte nicht hinzugefügt werden: Die Richtlinie deiner Organisation erlaubt Leitfäden und Panels von nirgendwo.";
 "feedAddRefusedSources" = "„%2$@“ konnte nicht hinzugefügt werden: Die Richtlinie deiner Organisation erlaubt Leitfäden und Panels nur von %1$@.";
 "feedAddRefusedUnreadable" = "„%1$@“ konnte nicht hinzugefügt werden: Eine Quelle der Richtlinie deiner Organisation ließ sich nicht lesen, daher lässt sich kein Leitfaden und kein Panel von irgendwo hinzufügen.";

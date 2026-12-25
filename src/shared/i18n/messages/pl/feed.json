@@ -1,4 +1,7 @@
 {
+  "feedAddListingMoved": "Nie udało się dodać „{title}”: wersji pokazanej na karcie nie ma już w sekcji Społeczność.",
+  "feedAddListingUnread": "Nie udało się dodać „{title}”: nie można odczytać listy w sekcji Społeczność. Poproś o to jeszcze raz.",
+  "feedAddListingWithdrawn": "Nie udało się dodać „{title}”: pozycję wycofano z sekcji Społeczność.",
   "feedAddRefusedNowhere": "Nie udało się dodać „{title}”: zasady twojej organizacji nie pozwalają dodawać procedur ani paneli z żadnego miejsca.",
   "feedAddRefusedSources": "Nie udało się dodać „{title}”: zasady twojej organizacji pozwalają dodawać procedury i panele tylko z tych miejsc: {entries}.",
   "feedAddRefusedUnreadable": "Nie udało się dodać „{title}”: jedno ze źródeł zasad twojej organizacji jest nieczytelne, więc żadnej procedury ani panelu nie można dodać z żadnego miejsca.",

@@ -830,6 +830,8 @@
 "cardConsentKeeps" = "Guarda";
 "cardConsentKeepsLittle" = "Alguns dados próprios";
 "cardConsentKeepsUpTo" = "Até %1$@ de dados próprios";
+"cardConsentListed" = "Listado em Comunidade como %1$@, versão %2$@";
+"cardConsentListedGuidance" = "Seu imediato e sua tripulação vão seguir as orientações dele.";
 "cardConsentMoves" = "Move";
 "cardConsentMovesDetail" = "Suas tarefas, cada uma só quando você clica ou pressiona uma tecla no painel. Ele nunca pode mesclar nem descartar.";
 "cardConsentMovesLine" = "Pode enfileirar, iniciar e abandonar suas tarefas quando você clica";
@@ -2215,6 +2217,9 @@
 "draftOnlyUnavailable" = "Um erro temporário do servidor impediu o envio do rascunho para revisão.";
 "draftOnlyUnknown" = "O aplicativo não conseguiu confirmar se o rascunho ficou pronto. Não repetirá o pedido.";
 "draftOnlyUnsupported" = "O servidor não permite enviar este rascunho para revisão.";
+"feedAddListingMoved" = "Não foi possível adicionar \"%1$@\": a versão mostrada no cartão não está mais listada em Comunidade.";
+"feedAddListingUnread" = "Não foi possível adicionar \"%1$@\": não foi possível ler a lista de Comunidade. Peça de novo.";
+"feedAddListingWithdrawn" = "Não foi possível adicionar \"%1$@\": o item foi retirado de Comunidade.";
 "feedAddRefusedNowhere" = "Não foi possível adicionar \"%1$@\": a política da sua organização não permite adicionar manuais e painéis de lugar nenhum.";
 "feedAddRefusedSources" = "Não foi possível adicionar \"%2$@\": a política da sua organização só permite adicionar manuais e painéis de %1$@.";
 "feedAddRefusedUnreadable" = "Não foi possível adicionar \"%1$@\": não foi possível ler uma origem da política da sua organização, então nenhum manual ou painel pode ser adicionado de lugar nenhum.";

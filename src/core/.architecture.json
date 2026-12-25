@@ -1294,6 +1294,11 @@
       "why": "fetches plugins with git"
     },
     {
+      "from": "plugins",
+      "to": "GitHub, GitLab and Bitbucket",
+      "why": "reads the public list of shared panels and runbooks"
+    },
+    {
       "from": "program",
       "to": "orchestrator",
       "why": "files parts with briefs and shapes"

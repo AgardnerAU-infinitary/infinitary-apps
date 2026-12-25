@@ -264,6 +264,8 @@
   "cardConsentKeeps": "Guarda",
   "cardConsentKeepsLittle": "Algunos datos propios",
   "cardConsentKeepsUpTo": "Hasta {size} de datos propios",
+  "cardConsentListed": "Aparece en Comunidad como {listing}, versión {version}",
+  "cardConsentListedGuidance": "Tu primer oficial y tu tripulación seguirán sus guías.",
   "cardConsentMoves": "Mueve",
   "cardConsentMovesDetail": "Tus tareas, cada una solo cuando haces clic o pulsas una tecla en el panel. Nunca puede fusionar ni descartar.",
   "cardConsentMovesLine": "Puede poner en cola, iniciar y abandonar tus tareas cuando haces clic",

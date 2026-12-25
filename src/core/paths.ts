@@ -178,6 +178,8 @@ export type AppPaths = {
    * cache. The frame realm (Phase A item 4) serves it, as it does every panel.
    */
   installedCacheDir: string;
+  /** The public list of shared panels and runbooks as last read, written only by `ListingIndex`. */
+  listingsFile: string;
   /** The app-managed default local-only repo for repo-less tasks. */
   defaultWorkspaceDir: string;
   /** The Firstmate agent's neutral cwd - never a project or worktree. */
@@ -245,6 +247,7 @@ export function appPathsFor(userData: string): AppPaths {
     pluginsDir: join(userData, "plugins"),
     pluginsStagingDir: join(userData, "plugins-staging"),
     installedCacheDir: join(userData, "cache", "installed"),
+    listingsFile: join(userData, "cache", "listings.json"),
     defaultWorkspaceDir: join(userData, "default-workspace"),
     firstmateHomeDir: join(userData, "firstmate", "home"),
     firstmateSessionsDir: join(userData, "firstmate", "sessions"),

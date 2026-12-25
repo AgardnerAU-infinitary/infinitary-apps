@@ -830,6 +830,8 @@
 "cardConsentKeeps" = "保存";
 "cardConsentKeepsLittle" = "独自のデータを少し";
 "cardConsentKeepsUpTo" = "最大 %1$@ の独自データ";
+"cardConsentListed" = "コミュニティでの掲載名：%1$@、バージョン %2$@";
+"cardConsentListedGuidance" = "一等航海士と乗組員がこのガイダンスに従います。";
 "cardConsentMoves" = "操作";
 "cardConsentMovesDetail" = "タスクは、パネル内でクリックかキーを押したときだけ1件ずつ扱います。マージや破棄は決してできません。";
 "cardConsentMovesLine" = "クリックしたときにタスクをキューに入れ、開始し、取りやめにできます";
@@ -2215,6 +2217,9 @@
 "draftOnlyUnavailable" = "ホストの一時的なエラーで下書きをレビューに送信できませんでした。";
 "draftOnlyUnknown" = "ドラフトがレビュー可能になったか確認できませんでした。リクエストは再送しません。";
 "draftOnlyUnsupported" = "このホストでは下書きをレビューに送信できません。";
+"feedAddListingMoved" = "「%1$@」を追加できませんでした：カードに表示されたバージョンは、もうコミュニティに掲載されていません。";
+"feedAddListingUnread" = "「%1$@」を追加できませんでした：コミュニティの一覧を読み込めませんでした。もう一度頼んでください。";
+"feedAddListingWithdrawn" = "「%1$@」を追加できませんでした：コミュニティから取り下げられました。";
 "feedAddRefusedNowhere" = "「%1$@」を追加できませんでした：組織のポリシーで、ランブックとパネルはどこからも追加できません。";
 "feedAddRefusedSources" = "「%2$@」を追加できませんでした：組織のポリシーで、ランブックとパネルは %1$@ からのみ追加できます。";
 "feedAddRefusedUnreadable" = "「%1$@」を追加できませんでした：組織のポリシーのソースを読み取れないため、ランブックもパネルもどこからも追加できません。";

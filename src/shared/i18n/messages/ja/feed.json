@@ -1,4 +1,7 @@
 {
+  "feedAddListingMoved": "「{title}」を追加できませんでした：カードに表示されたバージョンは、もうコミュニティに掲載されていません。",
+  "feedAddListingUnread": "「{title}」を追加できませんでした：コミュニティの一覧を読み込めませんでした。もう一度頼んでください。",
+  "feedAddListingWithdrawn": "「{title}」を追加できませんでした：コミュニティから取り下げられました。",
   "feedAddRefusedNowhere": "「{title}」を追加できませんでした：組織のポリシーで、ランブックとパネルはどこからも追加できません。",
   "feedAddRefusedSources": "「{title}」を追加できませんでした：組織のポリシーで、ランブックとパネルは {entries} からのみ追加できます。",
   "feedAddRefusedUnreadable": "「{title}」を追加できませんでした：組織のポリシーのソースを読み取れないため、ランブックもパネルもどこからも追加できません。",

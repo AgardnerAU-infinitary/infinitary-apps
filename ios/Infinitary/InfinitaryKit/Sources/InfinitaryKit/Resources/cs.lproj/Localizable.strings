@@ -830,6 +830,8 @@
 "cardConsentKeeps" = "Ukládá";
 "cardConsentKeepsLittle" = "Trochu vlastních dat";
 "cardConsentKeepsUpTo" = "Až %1$@ vlastních dat";
+"cardConsentListed" = "V Komunitě uvedeno jako %1$@, verze %2$@";
+"cardConsentListedGuidance" = "Váš první důstojník a posádka se budou řídit těmito návody.";
 "cardConsentMoves" = "Ovládá";
 "cardConsentMovesDetail" = "Vaše úkoly, každý jen po vašem kliknutí nebo stisku klávesy v panelu. Nikdy nemůže slučovat ani zahazovat.";
 "cardConsentMovesLine" = "Po kliknutí může vaše úkoly zařadit do fronty, spustit a vzdát";
@@ -2215,6 +2217,9 @@
 "draftOnlyUnavailable" = "Dočasná chyba hostitele projektu zabránila odeslání konceptu k posouzení.";
 "draftOnlyUnknown" = "Aplikace nemohla potvrdit, že je koncept připravený. Žádost znovu neodešle.";
 "draftOnlyUnsupported" = "Hostitel projektu nepodporuje odeslání tohoto konceptu k posouzení.";
+"feedAddListingMoved" = "„%1$@“ se nepodařilo přidat: verze zobrazená na kartě už v Komunitě není uvedena.";
+"feedAddListingUnread" = "„%1$@“ se nepodařilo přidat: seznam v Komunitě se nepodařilo načíst. Požádejte o přidání znovu.";
+"feedAddListingWithdrawn" = "„%1$@“ se nepodařilo přidat: položka byla z Komunity stažena.";
 "feedAddRefusedNowhere" = "„%1$@“ se nepodařilo přidat: politika vaší organizace nepovoluje přidávat postupy a panely z žádného zdroje.";
 "feedAddRefusedSources" = "„%2$@“ se nepodařilo přidat: politika vaší organizace povoluje přidávat postupy a panely jen z těchto zdrojů: %1$@.";
 "feedAddRefusedUnreadable" = "„%1$@“ se nepodařilo přidat: zdroj politiky vaší organizace nebylo možné přečíst, takže nelze přidat žádný postup ani panel z žádného zdroje.";

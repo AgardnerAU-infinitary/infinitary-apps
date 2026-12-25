@@ -830,6 +830,8 @@
 "cardConsentKeeps" = "保存";
 "cardConsentKeepsLittle" = "少量自己的数据";
 "cardConsentKeepsUpTo" = "最多 %1$@ 自己的数据";
+"cardConsentListed" = "在社区中列为 %1$@，版本 %2$@";
+"cardConsentListedGuidance" = "你的大副和船员会遵循它的指导。";
 "cardConsentMoves" = "操作";
 "cardConsentMovesDetail" = "你的任务，每次仅在你于面板中点击或按键时。它永远不能合并或丢弃。";
 "cardConsentMovesLine" = "在你点击时可将你的任务排队、开始和放弃";
@@ -2215,6 +2217,9 @@
 "draftOnlyUnavailable" = "托管平台发生临时错误，草稿未能送审。";
 "draftOnlyUnknown" = "应用无法确认草稿已就绪，不会再次发送请求。";
 "draftOnlyUnsupported" = "托管平台不支持将此草稿送审。";
+"feedAddListingMoved" = "无法添加“%1$@”：卡片上显示的版本已不在社区的列表中。";
+"feedAddListingUnread" = "无法添加“%1$@”：无法读取社区的列表。请再要求添加一次。";
+"feedAddListingWithdrawn" = "无法添加“%1$@”：它已从社区撤下。";
 "feedAddRefusedNowhere" = "无法添加“%1$@”：你所在组织的策略不允许从任何位置添加操作手册和面板。";
 "feedAddRefusedSources" = "无法添加“%2$@”：你所在组织的策略只允许从 %1$@ 添加操作手册和面板。";
 "feedAddRefusedUnreadable" = "无法添加“%1$@”：无法读取你所在组织策略的某个来源，因此无法从任何位置添加操作手册或面板。";

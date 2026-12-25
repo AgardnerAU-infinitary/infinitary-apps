@@ -1013,6 +1013,8 @@
     <string name="cardConsentKeeps">Keeps</string>
     <string name="cardConsentKeepsLittle">A little data of its own</string>
     <string name="cardConsentKeepsUpTo">Up to %1$s of data of its own</string>
+    <string name="cardConsentListed">Listed in Community as %1$s, version %2$s</string>
+    <string name="cardConsentListedGuidance">Your first mate and crew will follow its guidance.</string>
     <string name="cardConsentMoves">Moves</string>
     <string name="cardConsentMovesDetail">Your tasks, each only when you click or press a key in it. It can never merge or discard.</string>
     <string name="cardConsentMovesLine">Can queue, start and drop your tasks when you click</string>
@@ -2594,6 +2596,9 @@
     <string name="draftOnlyUnavailable">A temporary host error prevented sending the draft for review.</string>
     <string name="draftOnlyUnknown">The app could not confirm the draft became ready. It will not send the request again.</string>
     <string name="draftOnlyUnsupported">The host does not support sending this draft for review.</string>
+    <string name="feedAddListingMoved">Could not add \"%1$s\": the version its card showed is no longer listed in Community.</string>
+    <string name="feedAddListingUnread">Could not add \"%1$s\": the list in Community could not be read. Ask for it again.</string>
+    <string name="feedAddListingWithdrawn">Could not add \"%1$s\": it was withdrawn from Community.</string>
     <string name="feedAddRefusedNowhere">Could not add \"%1$s\": your organization\'s policy allows adding runbooks and panels from nowhere.</string>
     <string name="feedAddRefusedSources">Could not add \"%2$s\": your organization\'s policy allows adding runbooks and panels only from %1$s.</string>
     <string name="feedAddRefusedUnreadable">Could not add \"%1$s\": a source of your organization\'s policy could not be read, so no runbook or panel can be added from anywhere.</string>

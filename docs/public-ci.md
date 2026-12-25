@@ -291,7 +291,7 @@ The public registry of panels and runbooks is the branch `registry` of this repo
 It holds `listings/`,
 one file an item (`listingSchema` in `src/shared/listings.ts`),
 `index.json`,
-made from those files for the app to read with no sign-in from GitHub's raw address (no release reads it yet),
+made from those files for the app to read with no sign-in from GitHub's raw address (`docs/personal-panels.md`, "Adding a listed one"),
 and a README;
 its first two files are `scripts/registry/branch/`.
 A branch rule keeps it from being deleted or force pushed, and only an account that can write to the project, or a workflow's own token, can push to it.

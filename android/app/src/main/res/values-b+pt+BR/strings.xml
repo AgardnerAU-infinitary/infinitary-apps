@@ -1058,6 +1058,8 @@
     <string name="cardConsentKeeps">Guarda</string>
     <string name="cardConsentKeepsLittle">Alguns dados próprios</string>
     <string name="cardConsentKeepsUpTo">Até %1$s de dados próprios</string>
+    <string name="cardConsentListed">Listado em Comunidade como %1$s, versão %2$s</string>
+    <string name="cardConsentListedGuidance">Seu imediato e sua tripulação vão seguir as orientações dele.</string>
     <string name="cardConsentMoves">Move</string>
     <string name="cardConsentMovesDetail">Suas tarefas, cada uma só quando você clica ou pressiona uma tecla no painel. Ele nunca pode mesclar nem descartar.</string>
     <string name="cardConsentMovesLine">Pode enfileirar, iniciar e abandonar suas tarefas quando você clica</string>
@@ -2688,6 +2690,9 @@
     <string name="draftOnlyUnavailable">Um erro temporário do servidor impediu o envio do rascunho para revisão.</string>
     <string name="draftOnlyUnknown">O aplicativo não conseguiu confirmar se o rascunho ficou pronto. Não repetirá o pedido.</string>
     <string name="draftOnlyUnsupported">O servidor não permite enviar este rascunho para revisão.</string>
+    <string name="feedAddListingMoved">Não foi possível adicionar \"%1$s\": a versão mostrada no cartão não está mais listada em Comunidade.</string>
+    <string name="feedAddListingUnread">Não foi possível adicionar \"%1$s\": não foi possível ler a lista de Comunidade. Peça de novo.</string>
+    <string name="feedAddListingWithdrawn">Não foi possível adicionar \"%1$s\": o item foi retirado de Comunidade.</string>
     <string name="feedAddRefusedNowhere">Não foi possível adicionar \"%1$s\": a política da sua organização não permite adicionar manuais e painéis de lugar nenhum.</string>
     <string name="feedAddRefusedSources">Não foi possível adicionar \"%2$s\": a política da sua organização só permite adicionar manuais e painéis de %1$s.</string>
     <string name="feedAddRefusedUnreadable">Não foi possível adicionar \"%1$s\": não foi possível ler uma origem da política da sua organização, então nenhum manual ou painel pode ser adicionado de lugar nenhum.</string>

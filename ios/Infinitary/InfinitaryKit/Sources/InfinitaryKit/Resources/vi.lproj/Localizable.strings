@@ -830,6 +830,8 @@
 "cardConsentKeeps" = "Lưu giữ";
 "cardConsentKeepsLittle" = "Một ít dữ liệu riêng";
 "cardConsentKeepsUpTo" = "Tối đa %1$@ dữ liệu riêng";
+"cardConsentListed" = "Có trong Cộng đồng với tên %1$@, phiên bản %2$@";
+"cardConsentListedGuidance" = "Thuyền phó và thủy thủ đoàn của bạn sẽ làm theo hướng dẫn này.";
 "cardConsentMoves" = "Thao tác";
 "cardConsentMovesDetail" = "Các tác vụ của bạn, chỉ khi bạn nhấn chuột hoặc nhấn phím trong đó. Bảng không bao giờ có thể gộp hoặc hủy bỏ.";
 "cardConsentMovesLine" = "Có thể xếp hàng, khởi chạy và bỏ qua tác vụ của bạn khi bạn nhấn";
@@ -2215,6 +2217,9 @@
 "draftOnlyUnavailable" = "Lỗi tạm thời của máy chủ khiến bản nháp không thể gửi đi xét duyệt.";
 "draftOnlyUnknown" = "Ứng dụng không xác nhận được bản nháp đã sẵn sàng. Ứng dụng sẽ không gửi lại yêu cầu.";
 "draftOnlyUnsupported" = "Máy chủ không hỗ trợ gửi bản nháp này để xét duyệt.";
+"feedAddListingMoved" = "Không thể thêm \"%1$@\": phiên bản hiển thị trên thẻ không còn trong danh sách của Cộng đồng.";
+"feedAddListingUnread" = "Không thể thêm \"%1$@\": không đọc được danh sách của Cộng đồng. Hãy yêu cầu lại.";
+"feedAddListingWithdrawn" = "Không thể thêm \"%1$@\": mục này đã được rút khỏi Cộng đồng.";
 "feedAddRefusedNowhere" = "Không thể thêm \"%1$@\": chính sách của tổ chức bạn không cho phép thêm quy trình và bảng từ bất kỳ đâu.";
 "feedAddRefusedSources" = "Không thể thêm \"%2$@\": chính sách của tổ chức bạn chỉ cho phép thêm quy trình và bảng từ %1$@.";
 "feedAddRefusedUnreadable" = "Không thể thêm \"%1$@\": không đọc được một nguồn trong chính sách của tổ chức bạn, nên không thể thêm quy trình hay bảng nào từ bất kỳ đâu.";

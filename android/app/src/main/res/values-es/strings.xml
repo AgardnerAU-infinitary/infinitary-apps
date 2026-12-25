@@ -1058,6 +1058,8 @@
     <string name="cardConsentKeeps">Guarda</string>
     <string name="cardConsentKeepsLittle">Algunos datos propios</string>
     <string name="cardConsentKeepsUpTo">Hasta %1$s de datos propios</string>
+    <string name="cardConsentListed">Aparece en Comunidad como %1$s, versión %2$s</string>
+    <string name="cardConsentListedGuidance">Tu primer oficial y tu tripulación seguirán sus guías.</string>
     <string name="cardConsentMoves">Mueve</string>
     <string name="cardConsentMovesDetail">Tus tareas, cada una solo cuando haces clic o pulsas una tecla en el panel. Nunca puede fusionar ni descartar.</string>
     <string name="cardConsentMovesLine">Puede poner en cola, iniciar y abandonar tus tareas cuando haces clic</string>
@@ -2688,6 +2690,9 @@
     <string name="draftOnlyUnavailable">Un error temporal del servidor impidió enviar el borrador a revisión.</string>
     <string name="draftOnlyUnknown">La aplicación no pudo confirmar que el borrador estuviera listo. No repetirá la solicitud.</string>
     <string name="draftOnlyUnsupported">El servidor no admite enviar este borrador a revisión.</string>
+    <string name="feedAddListingMoved">No se pudo agregar «%1$s»: la versión que mostraba su tarjeta ya no aparece en Comunidad.</string>
+    <string name="feedAddListingUnread">No se pudo agregar «%1$s»: no se pudo leer la lista de Comunidad. Vuelve a pedirlo.</string>
+    <string name="feedAddListingWithdrawn">No se pudo agregar «%1$s»: se retiró de Comunidad.</string>
     <string name="feedAddRefusedNowhere">No se pudo agregar «%1$s»: la política de tu organización no permite agregar manuales ni paneles desde ningún lugar.</string>
     <string name="feedAddRefusedSources">No se pudo agregar «%2$s»: la política de tu organización solo permite agregar manuales y paneles desde %1$s.</string>
     <string name="feedAddRefusedUnreadable">No se pudo agregar «%1$s»: no se pudo leer un origen de la política de tu organización, así que no se puede agregar ningún manual ni panel desde ningún lugar.</string>
