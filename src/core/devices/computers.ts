@@ -124,7 +124,7 @@ type TaskFacts = {
   resuming: ReadonlyMap<string, readonly string[]>;
   /**
    * The live tasks among them that hold a pull request: a stop closes it
-   * unmerged (`TaskService.closeOpenPullRequest`), so Remove says how many.
+   * unmerged (`TaskClosing.closeOpenPullRequest`), so Remove says how many.
    */
   pulls: ReadonlyMap<string, number>;
 };

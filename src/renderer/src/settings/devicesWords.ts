@@ -201,6 +201,26 @@ export const DEVICE_ROW_WORDS = {
 } as const;
 
 /** The words of Remove's question (design skill `components/devices/DevicesTab`, "Remove"). */
+/**
+ * What a Remove stops there: its tasks and the pull requests stopping them
+ * closes unmerged. Every reach and version says it, since Remove now and
+ * Remove when it is back both stop them (`stopTasksOn`).
+ */
+function stopLines(device: DeviceView, projects: string | null): string[] {
+  const tasks = device.tasks ?? 0;
+  const pulls = device.pulls ?? 0;
+  return [
+    ...(tasks === 0
+      ? []
+      : [
+          projects
+            ? m.settingsDevicesRemoveTasksStopOn({ count: tasks, projects })
+            : m.settingsDevicesRemoveTasksStop({ count: tasks }),
+        ]),
+    ...(pulls > 0 ? [m.settingsDevicesRemovePullsClose({ count: pulls })] : []),
+  ];
+}
+
 export function removeLines(device: DeviceView): [string, ...string[]] {
   const label = wordedDeviceLabel(device);
   if (!deviceRunsWork(device.kind))
@@ -211,6 +231,7 @@ export function removeLines(device: DeviceView): [string, ...string[]] {
   if (runsForAnotherFirstmate(device.ssh))
     return [
       m.settingsDevicesRemoveOtherFirstmate({ device: label }),
+      ...stopLines(device, projects),
       projects
         ? m.settingsDevicesRemoveStaysThereOn({ projects })
         : m.settingsDevicesRemoveStaysThere(),
@@ -220,6 +241,7 @@ export function removeLines(device: DeviceView): [string, ...string[]] {
   if (!device.inReach && device.otherVersion)
     return [
       m.settingsDevicesRemoveNoNewWork({ device: label }),
+      ...stopLines(device, projects),
       projects
         ? m.settingsDevicesRemoveUpdateItOn({ projects, device: label })
         : m.settingsDevicesRemoveUpdateIt({ device: label }),
@@ -230,20 +252,15 @@ export function removeLines(device: DeviceView): [string, ...string[]] {
         device: label,
         state: awayWord(deviceConnecting(device), device.updating, device.restarting),
       }),
+      ...stopLines(device, projects),
       projects
         ? m.settingsDevicesRemoveWaitOn({ projects, device: label })
         : m.settingsDevicesRemoveWait({ device: label }),
     ];
   const tasks = device.tasks ?? 0;
-  const pulls = device.pulls ?? 0;
   return [
     m.settingsDevicesRemoveComesFirst({ device: label }),
-    tasks === 0
-      ? m.settingsDevicesRemoveCleansUp()
-      : projects
-        ? m.settingsDevicesRemoveTasksStopOn({ count: tasks, projects })
-        : m.settingsDevicesRemoveTasksStop({ count: tasks }),
-    ...(pulls > 0 ? [m.settingsDevicesRemovePullsClose({ count: pulls })] : []),
+    ...(tasks === 0 ? [m.settingsDevicesRemoveCleansUp()] : stopLines(device, projects)),
     ...(projects ? [m.settingsDevicesRemoveRunsAfter({ count: runs.length, projects })] : []),
   ];
 }

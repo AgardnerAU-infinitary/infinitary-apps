@@ -900,7 +900,7 @@
   "settingsDevicesRemoveOtherFirstmate": "{device}을(를) 제거할까요? 지금은 다른 일등항해사의 작업을 실행하고 있어요.",
   "settingsDevicesRemovePullsClose": {
     "plural": "count",
-    "other": "열린 풀 리퀘스트 {count}개는 병합되지 않은 채 닫혀요."
+    "other": "열린 끌어오기 요청 {count}개는 병합되지 않은 채 닫혀요."
   },
   "settingsDevicesRemoveRunsAfter": {
     "plural": "count",

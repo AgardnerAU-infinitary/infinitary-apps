@@ -759,17 +759,38 @@ describe("your devices after a task changes", () => {
 
 /**
  * Remove says how many open pull requests stopping a computer's tasks closes
- * unmerged (`TaskService.closeOpenPullRequest`), so the count follows each
- * live task's own pull request, read through the real delivery writer.
+ * unmerged (`TaskClosing.closeOpenPullRequest`), so the count follows each
+ * live task's own pull request: not one already merged, not one the task only
+ * watches as its check target.
  */
 describe("the pull requests a computer's live tasks hold", () => {
-  it("counts the live tasks there with a pull request, and no others", () => {
+  it("counts the live tasks there with an open pull request of their own, and no others", () => {
     const { computers, tasks, deviceId } = homeAt("192.168.65.2");
     seedTask(tasks, { id: "with-pr", title: "Fix the footer", status: "running", deviceId });
     tasks.delivery.recordChangeEvidence("with-pr", { prNumber: 4128 });
     seedTask(tasks, { id: "no-pr", title: "Fix the header", status: "running", deviceId });
+    seedTask(tasks, { id: "merged-pr", title: "Fix the nav", status: "running", deviceId });
+    tasks.delivery.recordChangeEvidence("merged-pr", { prNumber: 4129, ci: "merged" });
+    seedTask(tasks, { id: "watches-pr", title: "Review the release", status: "running", deviceId });
+    tasks.delivery.recordChangeEvidence("watches-pr", { prNumber: 4130 });
+    tasks.delivery.recordPermissionRecords("watches-pr", {
+      checkTarget: {
+        id: "review-release",
+        kind: "github",
+        host: "github.com",
+        owner: "octo",
+        name: "nimbus-api",
+        number: 8,
+        headSha: "9".repeat(40),
+        base: "main",
+        branch: "release-please--branches--main",
+        method: "squash",
+        title: "chore(main): release 1.2.0",
+        at: 7_000,
+      },
+    });
     const row = computers.list().find((device) => device.id === deviceId);
-    expect(row).toMatchObject({ tasks: 2, pulls: 1 });
+    expect(row).toMatchObject({ tasks: 4, pulls: 1 });
   });
 });
 

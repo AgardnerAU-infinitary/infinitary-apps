@@ -99,6 +99,8 @@ export const COMPUTER_RESTARTING = contractChange("computer-restarting");
 export const COMPUTER_WORK_HOURS = contractChange("computer-work-hours");
 /** A computer's line about staying awake while it works, on its row and the home's own names (`computer-awake.md`). */
 export const COMPUTER_AWAKE = contractChange("computer-awake");
+/** A computer's live tasks that hold an open pull request, which Remove counts (`device-pull-requests`). */
+export const DEVICE_PULL_REQUESTS = contractChange("device-pull-requests");
 
 /** A computer's System resource scheduler switch (`load-scheduler.md`). */
 export const LOAD_SCHEDULER = contractChange("load-scheduler");
@@ -197,6 +199,7 @@ const POLICY_FIXED_UNREAD = "abilityFixedPolicy";
 
 const DEVICE_FIELDS = [
   "awake",
+  "pulls",
   "scheduler",
   "keepsOwnCopy",
   "updateWork",

@@ -103,6 +103,14 @@ export const recordsOfTasks = (table: "task_records" | "tasks") =>
 export const LIVE_OR_CLOSED_SINCE =
   // i18n-exempt: SQL, never shown to a person
   "SELECT id, created_at, seq FROM tasks WHERE status IN ('open', 'active') OR closed_at >= ?";
+/** Whether a stop closes this task's pull request unmerged: its own, not merged, not one it only watches. */
+function closesOnStop(delivery: TaskDelivery | null | undefined): boolean {
+  return (
+    delivery?.prNumber !== undefined &&
+    delivery.ci !== "merged" &&
+    delivery.checkTarget === undefined
+  );
+}
 
 export class TaskStore {
   /**
@@ -925,16 +933,17 @@ export class TaskStore {
   }
 
   /**
-   * How many active rows each computer that runs work holds with an open pull
-   * request, by its device id, read from the delivery evidence without
-   * composing a record: a stop closes that pull request unmerged, and Remove
-   * says how many (`Computers`).
+   * How many active rows each computer that runs work holds with a pull
+   * request that a stop closes unmerged, by its device id, read without
+   * composing a record: the task's own, not one it only watches (its check
+   * target), and not one already merged. A stop closes that pull request,
+   * and Remove says how many (`Computers`).
    */
   countActivePullsByDevice(): Map<string, number> {
     if (!this.execution.exists() || !this.delivery.exists()) {
       const counts = new Map<string, number>();
       for (const record of this.listByStatus("active")) {
-        if (!record.deviceId || record.delivery?.prNumber === undefined) continue;
+        if (!record.deviceId || !closesOnStop(record.delivery)) continue;
         counts.set(record.deviceId, (counts.get(record.deviceId) ?? 0) + 1);
       }
       return counts;
@@ -944,8 +953,11 @@ export class TaskStore {
       // i18n-exempt: a SQL statement, read by the database and never by a person
       `SELECT x.device_id FROM tasks t CROSS JOIN task_execution x ON x.task_id = t.id
        JOIN task_delivery_evidence e ON e.task_id = t.id
+       LEFT JOIN task_permissions p ON p.task_id = t.id
        WHERE t.status = 'active' AND x.device_id IS NOT NULL
-         AND json_extract(e.evidence_json, '$.prNumber') IS NOT NULL`,
+         AND json_extract(e.evidence_json, '$.prNumber') IS NOT NULL
+         AND COALESCE(json_extract(e.evidence_json, '$.ci'), '') <> 'merged'
+         AND COALESCE(json_type(p.check_target_json), 'null') = 'null'`,
     )
       .pluck()
       .all() as string[];

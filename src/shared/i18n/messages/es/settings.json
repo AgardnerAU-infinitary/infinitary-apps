@@ -928,9 +928,9 @@
   "settingsDevicesRemoveOtherFirstmate": "¿Quitar {device}? Ahora ejecuta trabajo para otro primer oficial.",
   "settingsDevicesRemovePullsClose": {
     "plural": "count",
-    "one": "Su pull request abierto se cierra sin fusionarse.",
-    "many": "Sus {count} pull requests abiertos se cierran sin fusionarse.",
-    "other": "Sus {count} pull requests abiertos se cierran sin fusionarse."
+    "one": "Su solicitud de incorporación de cambios abierta se cierra sin fusionarse.",
+    "many": "Sus {count} solicitudes de incorporación de cambios abiertas se cierran sin fusionarse.",
+    "other": "Sus {count} solicitudes de incorporación de cambios abiertas se cierran sin fusionarse."
   },
   "settingsDevicesRemoveRunsAfter": {
     "plural": "count",

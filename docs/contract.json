@@ -22041,6 +22041,11 @@
               "minimum": 0,
               "maximum": 9007199254740991
             },
+            "pulls": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
             "runs": {
               "type": "array",
               "items": {
@@ -22803,6 +22808,11 @@
                 ]
               },
               "tasks": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "pulls": {
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
@@ -24038,6 +24048,11 @@
                 ]
               },
               "tasks": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "pulls": {
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
@@ -28617,6 +28632,11 @@
             "minimum": 0,
             "maximum": 9007199254740991
           },
+          "pulls": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
           "runs": {
             "type": "array",
             "items": {
@@ -29360,6 +29380,11 @@
             "minimum": 0,
             "maximum": 9007199254740991
           },
+          "pulls": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
           "runs": {
             "type": "array",
             "items": {
@@ -30013,6 +30038,11 @@
             ]
           },
           "tasks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "pulls": {
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
@@ -31026,6 +31056,11 @@
                 ]
               },
               "tasks": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "pulls": {
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
@@ -226207,6 +226242,11 @@
               ]
             },
             "tasks": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "pulls": {
               "type": "integer",
               "minimum": 0,
               "maximum": 9007199254740991

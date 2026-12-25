@@ -329,16 +329,16 @@ There is no code to scan beside a link until the iPhone app exists (captain's pi
 - On a computer that controls the first mate, every sentence below that says this computer names the first mate's computer instead.
 - A computer or a user that runs work: "Remove Mac mini?
   Its unmerged work comes to this computer first." over "Its task on website stops.
-  Infinitary then removes what it set up there, with its sign-ins." and "website and api run on this computer after.", with a danger "Remove".
+  Infinitary then removes what it set up there, with its sign-ins." and, when its tasks hold an open pull request, "Its open pull request closes unmerged." (or "Its N open pull requests close unmerged."), then "website and api run on this computer after.", with a danger "Remove".
   The row then reads "Bringing website's unmerged work to this computer…", then "Removing what Infinitary set up on Mac mini…", and leaves the list.
 - Out of reach: "Remove Mac mini?
   It is out of reach."
-  ("It is connecting." while its connection is being made) over "Its unmerged work on website is still there.
+  ("It is connecting." while its connection is being made) over the same task and pull request lines as a computer in reach, then "Its unmerged work on website is still there.
   Wait, and it comes to this computer before Mac mini is removed.", with a secondary "Remove when it is back" and a danger "Remove now".
   Waiting adds the first strip, "It is removed when it is back.", with a small secondary "Keep it", and Remove leaves the ⋯ until it is kept.
   "Remove now" leaves that work on the other computer, and Infinitary removes what it set up there when that computer is back.
 - A computer that left your first mate: "Remove Mac mini?
-  It runs work for another first mate now." over "Its unmerged work on website stays there.
+  It runs work for another first mate now." over the same task and pull request lines as a computer in reach, then "Its unmerged work on website stays there.
   Nothing changes there for the other first mate.", with only a danger "Remove now": it is not coming back, so nothing waits for it.
   The feed then says "Mac mini had nothing of your first mate's to remove.", never that it removed something there.
 
@@ -623,7 +623,7 @@ Each card's button is the captain's own click on the card's chrome; it opens thi
 - "add my mini by a command" yields "Add a computer by a command": "Make the command here, then run it once in Terminal on that computer." and "It works once, for ten minutes, or thirty when it downloads Infinitary there.
   Only your click can make it, so I never see it.", with "Make the command" and "Not now".
 - "run work as another user on this computer" and "add my mini at sam@mini.local" are in `AddAMac.prompt.md`.
-- "remove the mini" yields "Remove Mac mini?": "Its task on website stops, and its unmerged work comes to me first." and "Then I remove what I set up there, with its sign-ins.
+- "remove the mini" yields "Remove Mac mini?": "Its task on website stops, and its unmerged work comes to me first." (with "Its open pull request closes unmerged." when its task holds one) and "Then I remove what I set up there, with its sign-ins.
   Only your click can remove a computer.", with a danger default "Remove Mac mini" and a ghost "Keep it".
   The click opens this tab and removes it on arrival.
 

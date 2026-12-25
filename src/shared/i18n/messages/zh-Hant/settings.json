@@ -900,7 +900,7 @@
   "settingsDevicesRemoveOtherFirstmate": "要移除 {device} 嗎？它現在正在為另一位大副執行工作。",
   "settingsDevicesRemovePullsClose": {
     "plural": "count",
-    "other": "它的 {count} 個開啟的拉取請求會在未合併的情況下關閉。"
+    "other": "它的 {count} 個開啟的 pull request 會在未合併的情況下關閉。"
   },
   "settingsDevicesRemoveRunsAfter": {
     "plural": "count",

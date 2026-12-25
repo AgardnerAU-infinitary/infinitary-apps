@@ -900,7 +900,7 @@
   "settingsDevicesRemoveOtherFirstmate": "Gỡ bỏ {device}? Máy hiện chạy công việc cho một thuyền phó khác.",
   "settingsDevicesRemovePullsClose": {
     "plural": "count",
-    "other": "{count} yêu cầu hợp nhất đang mở của máy sẽ bị đóng mà không được hợp nhất."
+    "other": "{count} pull request đang mở của máy sẽ đóng mà không được gộp."
   },
   "settingsDevicesRemoveRunsAfter": {
     "plural": "count",

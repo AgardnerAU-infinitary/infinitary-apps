@@ -964,6 +964,27 @@ describe("Settings -> Devices", () => {
       "Remove Mac mini? It is out of reach.",
       "Its unmerged work on website and api is still there. Wait, and it comes to this computer before Mac mini is removed.",
     ]);
+    // Out of reach or on another version, Remove still stops its tasks and closes their pull requests.
+    expect(removeLines({ ...MINI, tasks: 2, pulls: 1 })).toEqual([
+      "Remove Mac mini? It is out of reach.",
+      "Its 2 tasks on website and api stop. Infinitary then removes what it set up there, with its sign-ins.",
+      "Its open pull request closes unmerged.",
+      "Its unmerged work on website and api is still there. Wait, and it comes to this computer before Mac mini is removed.",
+    ]);
+    const older = {
+      ...MINI,
+      otherVersion: { app: "0.1.12", than: "older", takesWork: false, updateBy: "command" },
+      tasks: 3,
+      pulls: 2,
+    } as const;
+    expect(removeLines(older)[1]).toBe(
+      "Its 3 tasks on website and api stop. Infinitary then removes what it set up there, with its sign-ins.",
+    );
+    expect(removeLines(older)[2]).toBe("Its 2 open pull requests close unmerged.");
+    // The question as the window draws it: the counts sit in the rendered Remove question.
+    const asked = render({ devices: [{ ...MINI, tasks: 2, pulls: 1 }], removing: "mini" });
+    expect(asked).toContain("Its 2 tasks on website and api stop.");
+    expect(asked).toContain("Its open pull request closes unmerged.");
     const away = render({ devices: [MINI], removing: "mini" });
     expect(away).toContain("Remove when it is back");
     expect(away).toContain("Remove now");

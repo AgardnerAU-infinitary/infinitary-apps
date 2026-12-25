@@ -38,6 +38,7 @@ import {
   CREW_GROUPING_NONE_UNREAD,
   CREW_LABELS,
   DEVICE_ADDS_BY_ADDRESS,
+  DEVICE_PULL_REQUESTS,
   DEVICE_SAVED_NAMES,
   DISCORD_INTEGRATION,
   DISCORD_UNREAD,
@@ -240,6 +241,8 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, COMPUTER_RESTARTING) ? [] : ["restarting"]),
     // A computer's awake line, which an older view's strict device list and own names cannot read.
     ...(listsChange(hello.changes, COMPUTER_AWAKE) ? [] : ["awake"]),
+    // A computer's live tasks with an open pull request, which an older view's strict device list cannot read.
+    ...(listsChange(hello.changes, DEVICE_PULL_REQUESTS) ? [] : ["pulls"]),
     // A computer's scheduler switch, which an older view's strict device list and own names cannot read.
     ...(listsChange(hello.changes, LOAD_SCHEDULER) ? [] : ["scheduler"]),
     // A computer's work hours, which an older view's strict device list and own names cannot read.

@@ -928,9 +928,9 @@
   "settingsDevicesRemoveOtherFirstmate": "Remover {device}? Agora ele roda trabalho para outro imediato.",
   "settingsDevicesRemovePullsClose": {
     "plural": "count",
-    "one": "O pull request aberto dele é fechado sem ser mesclado.",
-    "many": "Os {count} pull requests abertos dele são fechados sem serem mesclados.",
-    "other": "Os {count} pull requests abertos dele são fechados sem serem mesclados."
+    "one": "A solicitação de pull aberta dele é fechada sem ser mesclada.",
+    "many": "As {count} solicitações de pull abertas dele são fechadas sem serem mescladas.",
+    "other": "As {count} solicitações de pull abertas dele são fechadas sem serem mescladas."
   },
   "settingsDevicesRemoveRunsAfter": {
     "plural": "count",
