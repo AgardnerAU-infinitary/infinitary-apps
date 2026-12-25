@@ -5411,6 +5411,22 @@
       <string>· %1$ld skipped</string>
     </dict>
   </dict>
+  <key>uiTaskResourceRunDeclared</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@processors@</string>
+    <key>processors</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$ld processor · %1$@ GB declared</string>
+      <key>other</key>
+      <string>%2$ld processors · %1$@ GB declared</string>
+    </dict>
+  </dict>
   <key>uiTaskResourceRunFree</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -5441,6 +5457,22 @@
       <string>Program ended on %1$@ · %2$ld process left</string>
       <key>other</key>
       <string>Program ended on %1$@ · %2$ld processes left</string>
+    </dict>
+  </dict>
+  <key>uiTaskResourceRunProgramEndedHere</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@processes@</string>
+    <key>processes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Program ended on this computer · %1$ld process left</string>
+      <key>other</key>
+      <string>Program ended on this computer · %1$ld processes left</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunWaited</key>

@@ -1,6 +1,6 @@
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
-import { loadRunWords } from "@shared/load";
+import { loadRunUnavailableWords, loadRunWords } from "@shared/load";
 import {
   type ComputerResourcesView,
   RESOURCE_DEMAND_RENEW_MS,
@@ -68,8 +68,7 @@ export function TaskResourceUse({ taskId }: { taskId: string }) {
       const own = computer.load?.runs.filter((run) => run.taskId === taskId) ?? [];
       const label = computer.computerId === null ? here(HERE.this) : computer.label;
       if (!own.length) return [];
-      if (computer.load?.status !== "fresh")
-        return [m.uiTaskResourceRunUnavailable({ computer: label })];
+      if (computer.load?.status !== "fresh") return [loadRunUnavailableWords(label)];
       return own.map((run) => loadRunWords(run, label));
     }) ?? [];
   const sampled = view?.computers.some(

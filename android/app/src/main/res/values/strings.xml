@@ -10798,6 +10798,11 @@
     <string name="uiTaskPriorityNormal">Normal</string>
     <string name="uiTaskPriorityUrgent">Urgent</string>
     <string name="uiTaskResourceRun">Run</string>
+    <string name="uiTaskResourceRunAhead">%1$s ahead</string>
+    <plurals name="uiTaskResourceRunDeclared">
+        <item quantity="one">%2$s processor · %1$s GB declared</item>
+        <item quantity="other">%2$s processors · %1$s GB declared</item>
+    </plurals>
     <string name="uiTaskResourceRunDisk">waiting for disk space · %1$s GB free</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="one">first in line · %2$s processor and %1$s GB free</item>
@@ -10805,17 +10810,28 @@
     </plurals>
     <string name="uiTaskResourceRunHigh">high priority</string>
     <string name="uiTaskResourceRunLow">low priority</string>
+    <string name="uiTaskResourceRunPressure">memory pressure</string>
     <plurals name="uiTaskResourceRunProgramEnded">
         <item quantity="one">Program ended on %1$s · %2$s process left</item>
         <item quantity="other">Program ended on %1$s · %2$s processes left</item>
     </plurals>
+    <plurals name="uiTaskResourceRunProgramEndedHere">
+        <item quantity="one">Program ended on this computer · %1$s process left</item>
+        <item quantity="other">Program ended on this computer · %1$s processes left</item>
+    </plurals>
+    <string name="uiTaskResourceRunReadingsUnavailable">readings unavailable</string>
+    <string name="uiTaskResourceRunRunning">Running on %1$s</string>
+    <string name="uiTaskResourceRunRunningHere">Running on this computer</string>
     <string name="uiTaskResourceRunUnavailable">Run status unavailable on %1$s</string>
+    <string name="uiTaskResourceRunUnavailableHere">Run status unavailable on this computer</string>
     <string name="uiTaskResourceRunUrgent">urgent</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="one">waited %1$s minute</item>
         <item quantity="other">waited %1$s minutes</item>
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">waited under a minute</string>
+    <string name="uiTaskResourceRunWaiting">Waiting in line to run on %1$s</string>
+    <string name="uiTaskResourceRunWaitingHere">Waiting in line to run on this computer</string>
     <string name="uiTaskResourceUse">Use</string>
     <string name="uiTaskResourceUseEmpty">No processes running for this task</string>
     <string name="uiTaskResourceUseGigabytes">%1$s GB resident</string>

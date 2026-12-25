@@ -8115,6 +8115,30 @@
       <string>· تم تخطي %1$ld</string>
     </dict>
   </dict>
+  <key>uiTaskResourceRunDeclared</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@processors@</string>
+    <key>processors</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%2$ld معالج · %1$@ غيغابايت مُعلنة</string>
+      <key>one</key>
+      <string>%2$ld معالج · %1$@ غيغابايت مُعلنة</string>
+      <key>two</key>
+      <string>%2$ld معالج · %1$@ غيغابايت مُعلنة</string>
+      <key>few</key>
+      <string>%2$ld معالج · %1$@ غيغابايت مُعلنة</string>
+      <key>many</key>
+      <string>%2$ld معالج · %1$@ غيغابايت مُعلنة</string>
+      <key>other</key>
+      <string>%2$ld معالج · %1$@ غيغابايت مُعلنة</string>
+    </dict>
+  </dict>
   <key>uiTaskResourceRunFree</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -8161,6 +8185,30 @@
       <string>انتهى البرنامج على %1$@ · بقيت %2$ld عملية</string>
       <key>other</key>
       <string>انتهى البرنامج على %1$@ · بقيت %2$ld عملية</string>
+    </dict>
+  </dict>
+  <key>uiTaskResourceRunProgramEndedHere</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@processes@</string>
+    <key>processes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>انتهى البرنامج على هذا الحاسوب · بقيت %1$ld عملية</string>
+      <key>one</key>
+      <string>انتهى البرنامج على هذا الحاسوب · بقيت عملية واحدة</string>
+      <key>two</key>
+      <string>انتهى البرنامج على هذا الحاسوب · بقيت عمليتان</string>
+      <key>few</key>
+      <string>انتهى البرنامج على هذا الحاسوب · بقيت %1$ld عمليات</string>
+      <key>many</key>
+      <string>انتهى البرنامج على هذا الحاسوب · بقيت %1$ld عملية</string>
+      <key>other</key>
+      <string>انتهى البرنامج على هذا الحاسوب · بقيت %1$ld عملية</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunWaited</key>

@@ -10460,21 +10460,35 @@
     <string name="uiTaskPriorityNormal">Bình thường</string>
     <string name="uiTaskPriorityUrgent">Khẩn cấp</string>
     <string name="uiTaskResourceRun">Lượt chạy</string>
+    <string name="uiTaskResourceRunAhead">%1$s lượt phía trước</string>
+    <plurals name="uiTaskResourceRunDeclared">
+        <item quantity="other">%2$s bộ xử lý · khai báo %1$s GB</item>
+    </plurals>
     <string name="uiTaskResourceRunDisk">đang chờ dung lượng đĩa · còn trống %1$s GB</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="other">đứng đầu hàng chờ · còn trống %2$s bộ xử lý và %1$s GB</item>
     </plurals>
     <string name="uiTaskResourceRunHigh">ưu tiên cao</string>
     <string name="uiTaskResourceRunLow">ưu tiên thấp</string>
+    <string name="uiTaskResourceRunPressure">áp lực bộ nhớ</string>
     <plurals name="uiTaskResourceRunProgramEnded">
         <item quantity="other">Chương trình đã kết thúc trên %1$s · còn %2$s tiến trình</item>
     </plurals>
+    <plurals name="uiTaskResourceRunProgramEndedHere">
+        <item quantity="other">Chương trình đã kết thúc trên máy tính này · còn %1$s tiến trình</item>
+    </plurals>
+    <string name="uiTaskResourceRunReadingsUnavailable">không có số đo</string>
+    <string name="uiTaskResourceRunRunning">Đang chạy trên %1$s</string>
+    <string name="uiTaskResourceRunRunningHere">Đang chạy trên máy tính này</string>
     <string name="uiTaskResourceRunUnavailable">Không có trạng thái lượt chạy trên %1$s</string>
+    <string name="uiTaskResourceRunUnavailableHere">Không có trạng thái lượt chạy trên máy tính này</string>
     <string name="uiTaskResourceRunUrgent">khẩn cấp</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="other">đã chờ %1$s phút</item>
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">đã chờ dưới một phút</string>
+    <string name="uiTaskResourceRunWaiting">Đang chờ đến lượt chạy trên %1$s</string>
+    <string name="uiTaskResourceRunWaitingHere">Đang chờ đến lượt chạy trên máy tính này</string>
     <string name="uiTaskResourceUse">Mức dùng</string>
     <string name="uiTaskResourceUseEmpty">Không có tiến trình nào đang chạy cho tác vụ này</string>
     <string name="uiTaskResourceUseGigabytes">%1$s GB bộ nhớ</string>

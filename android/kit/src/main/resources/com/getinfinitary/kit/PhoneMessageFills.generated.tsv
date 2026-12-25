@@ -9780,15 +9780,25 @@ uiTaskPriorityLow
 uiTaskPriorityNormal		
 uiTaskPriorityUrgent		
 uiTaskResourceRun		
+uiTaskResourceRunAhead	ahead	
+uiTaskResourceRunDeclared	memory,processors	processors
 uiTaskResourceRunDisk	space	
 uiTaskResourceRunFree	memory,processors	processors
 uiTaskResourceRunHigh		
 uiTaskResourceRunLow		
+uiTaskResourceRunPressure		
 uiTaskResourceRunProgramEnded	computer,processes	processes
+uiTaskResourceRunProgramEndedHere	processes	processes
+uiTaskResourceRunReadingsUnavailable		
+uiTaskResourceRunRunning	computer	
+uiTaskResourceRunRunningHere		
 uiTaskResourceRunUnavailable	computer	
+uiTaskResourceRunUnavailableHere		
 uiTaskResourceRunUrgent		
 uiTaskResourceRunWaited	minutes	minutes
 uiTaskResourceRunWaitedUnderMinute		
+uiTaskResourceRunWaiting	computer	
+uiTaskResourceRunWaitingHere		
 uiTaskResourceUse		
 uiTaskResourceUseEmpty		
 uiTaskResourceUseGigabytes	memory	

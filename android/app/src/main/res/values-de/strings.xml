@@ -10798,6 +10798,11 @@
     <string name="uiTaskPriorityNormal">Normal</string>
     <string name="uiTaskPriorityUrgent">Dringend</string>
     <string name="uiTaskResourceRun">Lauf</string>
+    <string name="uiTaskResourceRunAhead">%1$s davor</string>
+    <plurals name="uiTaskResourceRunDeclared">
+        <item quantity="one">%2$s Prozessor · %1$s GB angegeben</item>
+        <item quantity="other">%2$s Prozessoren · %1$s GB angegeben</item>
+    </plurals>
     <string name="uiTaskResourceRunDisk">wartet auf Speicherplatz · %1$s GB frei</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="one">als Nächster an der Reihe · %2$s Prozessor und %1$s GB frei</item>
@@ -10805,17 +10810,28 @@
     </plurals>
     <string name="uiTaskResourceRunHigh">hohe Priorität</string>
     <string name="uiTaskResourceRunLow">niedrige Priorität</string>
+    <string name="uiTaskResourceRunPressure">Arbeitsspeicher knapp</string>
     <plurals name="uiTaskResourceRunProgramEnded">
         <item quantity="one">Programm auf %1$s beendet · %2$s Prozess übrig</item>
         <item quantity="other">Programm auf %1$s beendet · %2$s Prozesse übrig</item>
     </plurals>
+    <plurals name="uiTaskResourceRunProgramEndedHere">
+        <item quantity="one">Programm auf diesem Computer beendet · %1$s Prozess übrig</item>
+        <item quantity="other">Programm auf diesem Computer beendet · %1$s Prozesse übrig</item>
+    </plurals>
+    <string name="uiTaskResourceRunReadingsUnavailable">keine Messwerte verfügbar</string>
+    <string name="uiTaskResourceRunRunning">Läuft auf %1$s</string>
+    <string name="uiTaskResourceRunRunningHere">Läuft auf diesem Computer</string>
     <string name="uiTaskResourceRunUnavailable">Laufstatus auf %1$s nicht verfügbar</string>
+    <string name="uiTaskResourceRunUnavailableHere">Laufstatus auf diesem Computer nicht verfügbar</string>
     <string name="uiTaskResourceRunUrgent">dringend</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="one">wartet seit %1$s Minute</item>
         <item quantity="other">wartet seit %1$s Minuten</item>
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">wartet seit weniger als einer Minute</string>
+    <string name="uiTaskResourceRunWaiting">Wartet in der Warteschlange für %1$s</string>
+    <string name="uiTaskResourceRunWaitingHere">Wartet in der Warteschlange für diesen Computer</string>
     <string name="uiTaskResourceUse">Auslastung</string>
     <string name="uiTaskResourceUseEmpty">Für diese Aufgabe laufen keine Prozesse</string>
     <string name="uiTaskResourceUseGigabytes">%1$s GB im Speicher</string>

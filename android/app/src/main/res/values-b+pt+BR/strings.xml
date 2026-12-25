@@ -11136,6 +11136,12 @@
     <string name="uiTaskPriorityNormal">Normal</string>
     <string name="uiTaskPriorityUrgent">Urgente</string>
     <string name="uiTaskResourceRun">Execução</string>
+    <string name="uiTaskResourceRunAhead">%1$s à frente</string>
+    <plurals name="uiTaskResourceRunDeclared">
+        <item quantity="one">%2$s processador · %1$s GB declarados</item>
+        <item quantity="many">%2$s processadores · %1$s GB declarados</item>
+        <item quantity="other">%2$s processadores · %1$s GB declarados</item>
+    </plurals>
     <string name="uiTaskResourceRunDisk">aguardando espaço em disco · %1$s GB livres</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="one">primeiro da fila · %2$s processador e %1$s GB livres</item>
@@ -11144,12 +11150,22 @@
     </plurals>
     <string name="uiTaskResourceRunHigh">prioridade alta</string>
     <string name="uiTaskResourceRunLow">prioridade baixa</string>
+    <string name="uiTaskResourceRunPressure">pressão de memória</string>
     <plurals name="uiTaskResourceRunProgramEnded">
         <item quantity="one">Programa encerrado em %1$s · resta %2$s processo</item>
         <item quantity="many">Programa encerrado em %1$s · restam %2$s processos</item>
         <item quantity="other">Programa encerrado em %1$s · restam %2$s processos</item>
     </plurals>
+    <plurals name="uiTaskResourceRunProgramEndedHere">
+        <item quantity="one">Programa encerrado neste computador · resta %1$s processo</item>
+        <item quantity="many">Programa encerrado neste computador · restam %1$s processos</item>
+        <item quantity="other">Programa encerrado neste computador · restam %1$s processos</item>
+    </plurals>
+    <string name="uiTaskResourceRunReadingsUnavailable">leituras indisponíveis</string>
+    <string name="uiTaskResourceRunRunning">Executando em %1$s</string>
+    <string name="uiTaskResourceRunRunningHere">Executando neste computador</string>
     <string name="uiTaskResourceRunUnavailable">Status da execução indisponível em %1$s</string>
+    <string name="uiTaskResourceRunUnavailableHere">Status da execução indisponível neste computador</string>
     <string name="uiTaskResourceRunUrgent">urgente</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="one">esperando há %1$s minuto</item>
@@ -11157,6 +11173,8 @@
         <item quantity="other">esperando há %1$s minutos</item>
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">esperando há menos de um minuto</string>
+    <string name="uiTaskResourceRunWaiting">Aguardando na fila para executar em %1$s</string>
+    <string name="uiTaskResourceRunWaitingHere">Aguardando na fila para executar neste computador</string>
     <string name="uiTaskResourceUse">Uso</string>
     <string name="uiTaskResourceUseEmpty">Nenhum processo em execução para esta tarefa</string>
     <string name="uiTaskResourceUseGigabytes">%1$s GB na memória</string>

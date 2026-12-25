@@ -12150,6 +12150,15 @@
     <string name="uiTaskPriorityNormal">عادية</string>
     <string name="uiTaskPriorityUrgent">عاجلة</string>
     <string name="uiTaskResourceRun">التشغيل</string>
+    <string name="uiTaskResourceRunAhead">أمامه في الدور: %1$s</string>
+    <plurals name="uiTaskResourceRunDeclared">
+        <item quantity="zero">%2$s معالج · %1$s غيغابايت مُعلنة</item>
+        <item quantity="one">%2$s معالج · %1$s غيغابايت مُعلنة</item>
+        <item quantity="two">%2$s معالج · %1$s غيغابايت مُعلنة</item>
+        <item quantity="few">%2$s معالج · %1$s غيغابايت مُعلنة</item>
+        <item quantity="many">%2$s معالج · %1$s غيغابايت مُعلنة</item>
+        <item quantity="other">%2$s معالج · %1$s غيغابايت مُعلنة</item>
+    </plurals>
     <string name="uiTaskResourceRunDisk">بانتظار مساحة على القرص · المتاح: %1$s غيغابايت</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="zero">الأول في الدور · المتاح: %2$s معالج و%1$s غيغابايت</item>
@@ -12161,6 +12170,7 @@
     </plurals>
     <string name="uiTaskResourceRunHigh">أولوية عالية</string>
     <string name="uiTaskResourceRunLow">أولوية منخفضة</string>
+    <string name="uiTaskResourceRunPressure">ضغط على الذاكرة</string>
     <plurals name="uiTaskResourceRunProgramEnded">
         <item quantity="zero">انتهى البرنامج على %1$s · بقيت %2$s عملية</item>
         <item quantity="one">انتهى البرنامج على %1$s · بقيت عملية واحدة</item>
@@ -12169,7 +12179,19 @@
         <item quantity="many">انتهى البرنامج على %1$s · بقيت %2$s عملية</item>
         <item quantity="other">انتهى البرنامج على %1$s · بقيت %2$s عملية</item>
     </plurals>
+    <plurals name="uiTaskResourceRunProgramEndedHere">
+        <item quantity="zero">انتهى البرنامج على هذا الحاسوب · بقيت %1$s عملية</item>
+        <item quantity="one">انتهى البرنامج على هذا الحاسوب · بقيت عملية واحدة</item>
+        <item quantity="two">انتهى البرنامج على هذا الحاسوب · بقيت عمليتان</item>
+        <item quantity="few">انتهى البرنامج على هذا الحاسوب · بقيت %1$s عمليات</item>
+        <item quantity="many">انتهى البرنامج على هذا الحاسوب · بقيت %1$s عملية</item>
+        <item quantity="other">انتهى البرنامج على هذا الحاسوب · بقيت %1$s عملية</item>
+    </plurals>
+    <string name="uiTaskResourceRunReadingsUnavailable">القراءات غير متاحة</string>
+    <string name="uiTaskResourceRunRunning">يعمل على %1$s</string>
+    <string name="uiTaskResourceRunRunningHere">يعمل على هذا الحاسوب</string>
     <string name="uiTaskResourceRunUnavailable">حالة التشغيل غير متاحة على %1$s</string>
+    <string name="uiTaskResourceRunUnavailableHere">حالة التشغيل غير متاحة على هذا الحاسوب</string>
     <string name="uiTaskResourceRunUrgent">عاجلة</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="zero">ينتظر منذ %1$s دقيقة</item>
@@ -12180,6 +12202,8 @@
         <item quantity="other">ينتظر منذ %1$s دقيقة</item>
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">ينتظر منذ أقل من دقيقة</string>
+    <string name="uiTaskResourceRunWaiting">بانتظار الدور للتشغيل على %1$s</string>
+    <string name="uiTaskResourceRunWaitingHere">بانتظار الدور للتشغيل على هذا الحاسوب</string>
     <string name="uiTaskResourceUse">الاستهلاك</string>
     <string name="uiTaskResourceUseEmpty">لا عمليات قيد التشغيل لهذه المهمة</string>
     <string name="uiTaskResourceUseGigabytes">%1$s غيغابايت في الذاكرة</string>

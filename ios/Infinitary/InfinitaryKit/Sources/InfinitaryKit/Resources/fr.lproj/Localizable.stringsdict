@@ -6087,6 +6087,24 @@
       <string>· %1$ld ignorées</string>
     </dict>
   </dict>
+  <key>uiTaskResourceRunDeclared</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@processors@</string>
+    <key>processors</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$ld processeur · %1$@ Go déclarés</string>
+      <key>many</key>
+      <string>%2$ld processeurs · %1$@ Go déclarés</string>
+      <key>other</key>
+      <string>%2$ld processeurs · %1$@ Go déclarés</string>
+    </dict>
+  </dict>
   <key>uiTaskResourceRunFree</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -6121,6 +6139,24 @@
       <string>Programme terminé sur %1$@ · %2$ld processus restants</string>
       <key>other</key>
       <string>Programme terminé sur %1$@ · %2$ld processus restants</string>
+    </dict>
+  </dict>
+  <key>uiTaskResourceRunProgramEndedHere</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@processes@</string>
+    <key>processes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Programme terminé sur cet ordinateur · %1$ld processus restant</string>
+      <key>many</key>
+      <string>Programme terminé sur cet ordinateur · %1$ld processus restants</string>
+      <key>other</key>
+      <string>Programme terminé sur cet ordinateur · %1$ld processus restants</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunWaited</key>

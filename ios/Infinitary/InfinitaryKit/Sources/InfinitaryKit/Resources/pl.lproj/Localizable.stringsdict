@@ -6763,6 +6763,26 @@
       <string>· %1$ld pominiętego</string>
     </dict>
   </dict>
+  <key>uiTaskResourceRunDeclared</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@processors@</string>
+    <key>processors</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$ld procesor · zadeklarowano %1$@ GB</string>
+      <key>few</key>
+      <string>%2$ld procesory · zadeklarowano %1$@ GB</string>
+      <key>many</key>
+      <string>%2$ld procesorów · zadeklarowano %1$@ GB</string>
+      <key>other</key>
+      <string>%2$ld procesora · zadeklarowano %1$@ GB</string>
+    </dict>
+  </dict>
   <key>uiTaskResourceRunFree</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -6801,6 +6821,26 @@
       <string>Program zakończył się na komputerze %1$@ · pozostało %2$ld procesów</string>
       <key>other</key>
       <string>Program zakończył się na komputerze %1$@ · pozostało %2$ld procesu</string>
+    </dict>
+  </dict>
+  <key>uiTaskResourceRunProgramEndedHere</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@processes@</string>
+    <key>processes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Program zakończył się na tym komputerze · pozostał %1$ld proces</string>
+      <key>few</key>
+      <string>Program zakończył się na tym komputerze · pozostały %1$ld procesy</string>
+      <key>many</key>
+      <string>Program zakończył się na tym komputerze · pozostało %1$ld procesów</string>
+      <key>other</key>
+      <string>Program zakończył się na tym komputerze · pozostało %1$ld procesu</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunWaited</key>

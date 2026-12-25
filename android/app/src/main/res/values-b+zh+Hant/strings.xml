@@ -10460,21 +10460,35 @@
     <string name="uiTaskPriorityNormal">普通</string>
     <string name="uiTaskPriorityUrgent">緊急</string>
     <string name="uiTaskResourceRun">執行</string>
+    <string name="uiTaskResourceRunAhead">前面還有 %1$s 個</string>
+    <plurals name="uiTaskResourceRunDeclared">
+        <item quantity="other">%2$s 個處理器 · 申報 %1$s GB</item>
+    </plurals>
     <string name="uiTaskResourceRunDisk">等待磁碟空間 · 閒置 %1$s GB</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="other">排在最前 · 閒置 %2$s 個處理器和 %1$s GB</item>
     </plurals>
     <string name="uiTaskResourceRunHigh">高優先順序</string>
     <string name="uiTaskResourceRunLow">低優先順序</string>
+    <string name="uiTaskResourceRunPressure">記憶體吃緊</string>
     <plurals name="uiTaskResourceRunProgramEnded">
         <item quantity="other">%1$s 上的命令已結束 · 剩餘 %2$s 個處理程序</item>
     </plurals>
+    <plurals name="uiTaskResourceRunProgramEndedHere">
+        <item quantity="other">這台電腦上的命令已結束 · 剩餘 %1$s 個處理程序</item>
+    </plurals>
+    <string name="uiTaskResourceRunReadingsUnavailable">沒有讀數</string>
+    <string name="uiTaskResourceRunRunning">正在 %1$s 上執行</string>
+    <string name="uiTaskResourceRunRunningHere">正在這台電腦上執行</string>
     <string name="uiTaskResourceRunUnavailable">無法取得 %1$s 上的執行狀態</string>
+    <string name="uiTaskResourceRunUnavailableHere">無法取得這台電腦上的執行狀態</string>
     <string name="uiTaskResourceRunUrgent">緊急</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="other">已等待 %1$s 分鐘</item>
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">已等待不到 1 分鐘</string>
+    <string name="uiTaskResourceRunWaiting">正在排隊等待在 %1$s 上執行</string>
+    <string name="uiTaskResourceRunWaitingHere">正在排隊等待在這台電腦上執行</string>
     <string name="uiTaskResourceUse">使用量</string>
     <string name="uiTaskResourceUseEmpty">這項任務沒有執行中的處理程序</string>
     <string name="uiTaskResourceUseGigabytes">記憶體 %1$s GB</string>

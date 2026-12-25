@@ -11474,6 +11474,13 @@
     <string name="uiTaskPriorityNormal">Běžná</string>
     <string name="uiTaskPriorityUrgent">Naléhavá</string>
     <string name="uiTaskResourceRun">Běh</string>
+    <string name="uiTaskResourceRunAhead">před ním: %1$s</string>
+    <plurals name="uiTaskResourceRunDeclared">
+        <item quantity="one">%2$s procesor · deklarováno %1$s GB</item>
+        <item quantity="few">%2$s procesory · deklarováno %1$s GB</item>
+        <item quantity="many">%2$s procesoru · deklarováno %1$s GB</item>
+        <item quantity="other">%2$s procesorů · deklarováno %1$s GB</item>
+    </plurals>
     <string name="uiTaskResourceRunDisk">čeká na místo na disku · volno: %1$s GB</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="one">první na řadě · volno: %2$s procesor a %1$s GB</item>
@@ -11483,13 +11490,24 @@
     </plurals>
     <string name="uiTaskResourceRunHigh">vysoká priorita</string>
     <string name="uiTaskResourceRunLow">nízká priorita</string>
+    <string name="uiTaskResourceRunPressure">nedostatek paměti</string>
     <plurals name="uiTaskResourceRunProgramEnded">
         <item quantity="one">Program na počítači %1$s skončil · zbývá %2$s proces</item>
         <item quantity="few">Program na počítači %1$s skončil · zbývají %2$s procesy</item>
         <item quantity="many">Program na počítači %1$s skončil · zbývá %2$s procesu</item>
         <item quantity="other">Program na počítači %1$s skončil · zbývá %2$s procesů</item>
     </plurals>
+    <plurals name="uiTaskResourceRunProgramEndedHere">
+        <item quantity="one">Program na tomto počítači skončil · zbývá %1$s proces</item>
+        <item quantity="few">Program na tomto počítači skončil · zbývají %1$s procesy</item>
+        <item quantity="many">Program na tomto počítači skončil · zbývá %1$s procesu</item>
+        <item quantity="other">Program na tomto počítači skončil · zbývá %1$s procesů</item>
+    </plurals>
+    <string name="uiTaskResourceRunReadingsUnavailable">údaje nejsou k dispozici</string>
+    <string name="uiTaskResourceRunRunning">Běží na počítači %1$s</string>
+    <string name="uiTaskResourceRunRunningHere">Běží na tomto počítači</string>
     <string name="uiTaskResourceRunUnavailable">Stav běhu na počítači %1$s není k dispozici</string>
+    <string name="uiTaskResourceRunUnavailableHere">Stav běhu na tomto počítači není k dispozici</string>
     <string name="uiTaskResourceRunUrgent">naléhavá priorita</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="one">čekal %1$s minutu</item>
@@ -11498,6 +11516,8 @@
         <item quantity="other">čekal %1$s minut</item>
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">čekal méně než minutu</string>
+    <string name="uiTaskResourceRunWaiting">Čeká ve frontě na spuštění na počítači %1$s</string>
+    <string name="uiTaskResourceRunWaitingHere">Čeká ve frontě na spuštění na tomto počítači</string>
     <string name="uiTaskResourceUse">Vytížení</string>
     <string name="uiTaskResourceUseEmpty">Pro tento úkol neběží žádné procesy</string>
     <string name="uiTaskResourceUseGigabytes">%1$s GB v paměti</string>

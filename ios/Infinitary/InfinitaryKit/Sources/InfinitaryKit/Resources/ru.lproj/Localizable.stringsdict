@@ -6763,6 +6763,26 @@
       <string>· пропущено: %1$ld</string>
     </dict>
   </dict>
+  <key>uiTaskResourceRunDeclared</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@processors@</string>
+    <key>processors</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$ld процессор · заявлено %1$@ ГБ</string>
+      <key>few</key>
+      <string>%2$ld процессора · заявлено %1$@ ГБ</string>
+      <key>many</key>
+      <string>%2$ld процессоров · заявлено %1$@ ГБ</string>
+      <key>other</key>
+      <string>%2$ld процессора · заявлено %1$@ ГБ</string>
+    </dict>
+  </dict>
   <key>uiTaskResourceRunFree</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -6801,6 +6821,26 @@
       <string>Программа завершилась на компьютере %1$@ · осталось %2$ld процессов</string>
       <key>other</key>
       <string>Программа завершилась на компьютере %1$@ · осталось %2$ld процесса</string>
+    </dict>
+  </dict>
+  <key>uiTaskResourceRunProgramEndedHere</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@processes@</string>
+    <key>processes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Программа завершилась на этом компьютере · остался %1$ld процесс</string>
+      <key>few</key>
+      <string>Программа завершилась на этом компьютере · осталось %1$ld процесса</string>
+      <key>many</key>
+      <string>Программа завершилась на этом компьютере · осталось %1$ld процессов</string>
+      <key>other</key>
+      <string>Программа завершилась на этом компьютере · осталось %1$ld процесса</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunWaited</key>

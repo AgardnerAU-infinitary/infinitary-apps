@@ -6087,6 +6087,24 @@
       <string>· %1$ld omitidos</string>
     </dict>
   </dict>
+  <key>uiTaskResourceRunDeclared</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@processors@</string>
+    <key>processors</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$ld procesador · %1$@ GB declarados</string>
+      <key>many</key>
+      <string>%2$ld procesadores · %1$@ GB declarados</string>
+      <key>other</key>
+      <string>%2$ld procesadores · %1$@ GB declarados</string>
+    </dict>
+  </dict>
   <key>uiTaskResourceRunFree</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -6121,6 +6139,24 @@
       <string>Programa terminado en %1$@ · quedan %2$ld procesos</string>
       <key>other</key>
       <string>Programa terminado en %1$@ · quedan %2$ld procesos</string>
+    </dict>
+  </dict>
+  <key>uiTaskResourceRunProgramEndedHere</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@processes@</string>
+    <key>processes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Programa terminado en esta computadora · queda %1$ld proceso</string>
+      <key>many</key>
+      <string>Programa terminado en esta computadora · quedan %1$ld procesos</string>
+      <key>other</key>
+      <string>Programa terminado en esta computadora · quedan %1$ld procesos</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunWaited</key>

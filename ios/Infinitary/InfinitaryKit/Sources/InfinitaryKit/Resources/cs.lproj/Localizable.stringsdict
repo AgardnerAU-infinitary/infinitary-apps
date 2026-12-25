@@ -6763,6 +6763,26 @@
       <string>· %1$ld přeskočeno</string>
     </dict>
   </dict>
+  <key>uiTaskResourceRunDeclared</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@processors@</string>
+    <key>processors</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$ld procesor · deklarováno %1$@ GB</string>
+      <key>few</key>
+      <string>%2$ld procesory · deklarováno %1$@ GB</string>
+      <key>many</key>
+      <string>%2$ld procesoru · deklarováno %1$@ GB</string>
+      <key>other</key>
+      <string>%2$ld procesorů · deklarováno %1$@ GB</string>
+    </dict>
+  </dict>
   <key>uiTaskResourceRunFree</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -6801,6 +6821,26 @@
       <string>Program na počítači %1$@ skončil · zbývá %2$ld procesu</string>
       <key>other</key>
       <string>Program na počítači %1$@ skončil · zbývá %2$ld procesů</string>
+    </dict>
+  </dict>
+  <key>uiTaskResourceRunProgramEndedHere</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@processes@</string>
+    <key>processes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Program na tomto počítači skončil · zbývá %1$ld proces</string>
+      <key>few</key>
+      <string>Program na tomto počítači skončil · zbývají %1$ld procesy</string>
+      <key>many</key>
+      <string>Program na tomto počítači skončil · zbývá %1$ld procesu</string>
+      <key>other</key>
+      <string>Program na tomto počítači skončil · zbývá %1$ld procesů</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunWaited</key>

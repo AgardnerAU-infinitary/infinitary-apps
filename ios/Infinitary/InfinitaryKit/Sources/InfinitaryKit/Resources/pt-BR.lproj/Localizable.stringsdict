@@ -6087,6 +6087,24 @@
       <string>· %1$ld pulados</string>
     </dict>
   </dict>
+  <key>uiTaskResourceRunDeclared</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@processors@</string>
+    <key>processors</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$ld processador · %1$@ GB declarados</string>
+      <key>many</key>
+      <string>%2$ld processadores · %1$@ GB declarados</string>
+      <key>other</key>
+      <string>%2$ld processadores · %1$@ GB declarados</string>
+    </dict>
+  </dict>
   <key>uiTaskResourceRunFree</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -6121,6 +6139,24 @@
       <string>Programa encerrado em %1$@ · restam %2$ld processos</string>
       <key>other</key>
       <string>Programa encerrado em %1$@ · restam %2$ld processos</string>
+    </dict>
+  </dict>
+  <key>uiTaskResourceRunProgramEndedHere</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@processes@</string>
+    <key>processes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Programa encerrado neste computador · resta %1$ld processo</string>
+      <key>many</key>
+      <string>Programa encerrado neste computador · restam %1$ld processos</string>
+      <key>other</key>
+      <string>Programa encerrado neste computador · restam %1$ld processos</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunWaited</key>

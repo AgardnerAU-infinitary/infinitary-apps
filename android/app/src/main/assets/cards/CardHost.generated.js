@@ -328915,6 +328915,175 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Run`;
   }
+  function uiTaskResourceRunAhead(input2) {
+    const ahead = input2.ahead;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أمامه في الدور: ${ahead}`;
+      case "cs":
+        return `před ním: ${ahead}`;
+      case "de":
+        return `${ahead} davor`;
+      case "es":
+        return `${ahead} por delante`;
+      case "fr":
+        return `${ahead} devant`;
+      case "ja":
+        return `前に ${ahead} 件`;
+      case "ko":
+        return `앞에 ${ahead}개`;
+      case "pl":
+        return `przed nim: ${ahead}`;
+      case "pt-BR":
+        return `${ahead} à frente`;
+      case "ru":
+        return `впереди: ${ahead}`;
+      case "vi":
+        return `${ahead} lượt phía trước`;
+      case "zh-Hans":
+        return `前面还有 ${ahead} 个`;
+      case "zh-Hant":
+        return `前面還有 ${ahead} 個`;
+      case "en-XA":
+        return `[${ahead} áĥéáð ~~]`;
+      case "ar-XB":
+        return `${ahead}‮ ahead‬`;
+    }
+    return `${ahead} ahead`;
+  }
+  function uiTaskResourceRunDeclared(input2) {
+    const memory = input2.memory;
+    const processors = formatNumber(input2.processors);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.processors)) {
+          case "zero":
+            return `${processors} معالج · ${memory} غيغابايت مُعلنة`;
+          case "one":
+            return `${processors} معالج · ${memory} غيغابايت مُعلنة`;
+          case "two":
+            return `${processors} معالج · ${memory} غيغابايت مُعلنة`;
+          case "few":
+            return `${processors} معالج · ${memory} غيغابايت مُعلنة`;
+          case "many":
+            return `${processors} معالج · ${memory} غيغابايت مُعلنة`;
+          default:
+            return `${processors} معالج · ${memory} غيغابايت مُعلنة`;
+        }
+      case "cs":
+        switch (pluralCategory(input2.processors)) {
+          case "one":
+            return `${processors} procesor · deklarováno ${memory} GB`;
+          case "few":
+            return `${processors} procesory · deklarováno ${memory} GB`;
+          case "many":
+            return `${processors} procesoru · deklarováno ${memory} GB`;
+          default:
+            return `${processors} procesorů · deklarováno ${memory} GB`;
+        }
+      case "de":
+        switch (pluralCategory(input2.processors)) {
+          case "one":
+            return `${processors} Prozessor · ${memory} GB angegeben`;
+          default:
+            return `${processors} Prozessoren · ${memory} GB angegeben`;
+        }
+      case "es":
+        switch (pluralCategory(input2.processors)) {
+          case "one":
+            return `${processors} procesador · ${memory} GB declarados`;
+          case "many":
+            return `${processors} procesadores · ${memory} GB declarados`;
+          default:
+            return `${processors} procesadores · ${memory} GB declarados`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.processors)) {
+          case "one":
+            return `${processors} processeur · ${memory} Go déclarés`;
+          case "many":
+            return `${processors} processeurs · ${memory} Go déclarés`;
+          default:
+            return `${processors} processeurs · ${memory} Go déclarés`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.processors)) {
+          default:
+            return `${processors} プロセッサ・${memory} GB を申告`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.processors)) {
+          default:
+            return `프로세서 ${processors}개 · ${memory}GB 선언`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.processors)) {
+          case "one":
+            return `${processors} procesor · zadeklarowano ${memory} GB`;
+          case "few":
+            return `${processors} procesory · zadeklarowano ${memory} GB`;
+          case "many":
+            return `${processors} procesorów · zadeklarowano ${memory} GB`;
+          default:
+            return `${processors} procesora · zadeklarowano ${memory} GB`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.processors)) {
+          case "one":
+            return `${processors} processador · ${memory} GB declarados`;
+          case "many":
+            return `${processors} processadores · ${memory} GB declarados`;
+          default:
+            return `${processors} processadores · ${memory} GB declarados`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.processors)) {
+          case "one":
+            return `${processors} процессор · заявлено ${memory} ГБ`;
+          case "few":
+            return `${processors} процессора · заявлено ${memory} ГБ`;
+          case "many":
+            return `${processors} процессоров · заявлено ${memory} ГБ`;
+          default:
+            return `${processors} процессора · заявлено ${memory} ГБ`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.processors)) {
+          default:
+            return `${processors} bộ xử lý · khai báo ${memory} GB`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.processors)) {
+          default:
+            return `${processors} 个处理器 · 申报 ${memory} GB`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.processors)) {
+          default:
+            return `${processors} 個處理器 · 申報 ${memory} GB`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.processors, "en")) {
+          case "one":
+            return `[${processors} þŕöçéššöŕ · ${memory} ĜƁ ðéçļáŕéð ~~~~~~~~~]`;
+          default:
+            return `[${processors} þŕöçéššöŕš · ${memory} ĜƁ ðéçļáŕéð ~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.processors, "en")) {
+          case "one":
+            return `${processors}‮ processor · ‬${memory}‮ GB declared‬`;
+          default:
+            return `${processors}‮ processors · ‬${memory}‮ GB declared‬`;
+        }
+    }
+    switch (pluralCategory(input2.processors)) {
+      case "one":
+        return `${processors} processor · ${memory} GB declared`;
+      default:
+        return `${processors} processors · ${memory} GB declared`;
+    }
+  }
   function uiTaskResourceRunDisk(input2) {
     const space = input2.space;
     switch (currentLanguage()) {
@@ -329154,6 +329323,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `low priority`;
   }
+  function uiTaskResourceRunPressure() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ضغط على الذاكرة`;
+      case "cs":
+        return `nedostatek paměti`;
+      case "de":
+        return `Arbeitsspeicher knapp`;
+      case "es":
+        return `presión de memoria`;
+      case "fr":
+        return `pression mémoire`;
+      case "ja":
+        return `メモリ逼迫`;
+      case "ko":
+        return `메모리 부족`;
+      case "pl":
+        return `obciążenie pamięci`;
+      case "pt-BR":
+        return `pressão de memória`;
+      case "ru":
+        return `нехватка памяти`;
+      case "vi":
+        return `áp lực bộ nhớ`;
+      case "zh-Hans":
+        return `内存紧张`;
+      case "zh-Hant":
+        return `記憶體吃緊`;
+      case "en-XA":
+        return `[ɱéɱöŕý þŕéššûŕé ~~~~~]`;
+      case "ar-XB":
+        return `‮memory pressure‬`;
+    }
+    return `memory pressure`;
+  }
   function uiTaskResourceRunProgramEnded(input2) {
     const computer = input2.computer;
     const processes = formatNumber(input2.processes);
@@ -329287,6 +329491,244 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Program ended on ${computer} · ${processes} processes left`;
     }
   }
+  function uiTaskResourceRunProgramEndedHere(input2) {
+    const processes = formatNumber(input2.processes);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.processes)) {
+          case "zero":
+            return `انتهى البرنامج على هذا الحاسوب · بقيت ${processes} عملية`;
+          case "one":
+            return `انتهى البرنامج على هذا الحاسوب · بقيت عملية واحدة`;
+          case "two":
+            return `انتهى البرنامج على هذا الحاسوب · بقيت عمليتان`;
+          case "few":
+            return `انتهى البرنامج على هذا الحاسوب · بقيت ${processes} عمليات`;
+          case "many":
+            return `انتهى البرنامج على هذا الحاسوب · بقيت ${processes} عملية`;
+          default:
+            return `انتهى البرنامج على هذا الحاسوب · بقيت ${processes} عملية`;
+        }
+      case "cs":
+        switch (pluralCategory(input2.processes)) {
+          case "one":
+            return `Program na tomto počítači skončil · zbývá ${processes} proces`;
+          case "few":
+            return `Program na tomto počítači skončil · zbývají ${processes} procesy`;
+          case "many":
+            return `Program na tomto počítači skončil · zbývá ${processes} procesu`;
+          default:
+            return `Program na tomto počítači skončil · zbývá ${processes} procesů`;
+        }
+      case "de":
+        switch (pluralCategory(input2.processes)) {
+          case "one":
+            return `Programm auf diesem Computer beendet · ${processes} Prozess übrig`;
+          default:
+            return `Programm auf diesem Computer beendet · ${processes} Prozesse übrig`;
+        }
+      case "es":
+        switch (pluralCategory(input2.processes)) {
+          case "one":
+            return `Programa terminado en esta computadora · queda ${processes} proceso`;
+          case "many":
+            return `Programa terminado en esta computadora · quedan ${processes} procesos`;
+          default:
+            return `Programa terminado en esta computadora · quedan ${processes} procesos`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.processes)) {
+          case "one":
+            return `Programme terminé sur cet ordinateur · ${processes} processus restant`;
+          case "many":
+            return `Programme terminé sur cet ordinateur · ${processes} processus restants`;
+          default:
+            return `Programme terminé sur cet ordinateur · ${processes} processus restants`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.processes)) {
+          default:
+            return `このコンピューターでプログラム終了 · 残りのプロセス ${processes} 個`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.processes)) {
+          default:
+            return `이 컴퓨터에서 프로그램 종료 · 남은 프로세스 ${processes}개`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.processes)) {
+          case "one":
+            return `Program zakończył się na tym komputerze · pozostał ${processes} proces`;
+          case "few":
+            return `Program zakończył się na tym komputerze · pozostały ${processes} procesy`;
+          case "many":
+            return `Program zakończył się na tym komputerze · pozostało ${processes} procesów`;
+          default:
+            return `Program zakończył się na tym komputerze · pozostało ${processes} procesu`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.processes)) {
+          case "one":
+            return `Programa encerrado neste computador · resta ${processes} processo`;
+          case "many":
+            return `Programa encerrado neste computador · restam ${processes} processos`;
+          default:
+            return `Programa encerrado neste computador · restam ${processes} processos`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.processes)) {
+          case "one":
+            return `Программа завершилась на этом компьютере · остался ${processes} процесс`;
+          case "few":
+            return `Программа завершилась на этом компьютере · осталось ${processes} процесса`;
+          case "many":
+            return `Программа завершилась на этом компьютере · осталось ${processes} процессов`;
+          default:
+            return `Программа завершилась на этом компьютере · осталось ${processes} процесса`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.processes)) {
+          default:
+            return `Chương trình đã kết thúc trên máy tính này · còn ${processes} tiến trình`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.processes)) {
+          default:
+            return `这台电脑上的命令已结束 · 剩余 ${processes} 个进程`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.processes)) {
+          default:
+            return `這台電腦上的命令已結束 · 剩餘 ${processes} 個處理程序`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.processes, "en")) {
+          case "one":
+            return `[Þŕöĝŕáɱ éñðéð öñ ţĥîš çöɱþûţéŕ · ${processes} þŕöçéšš ļéƒţ ~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[Þŕöĝŕáɱ éñðéð öñ ţĥîš çöɱþûţéŕ · ${processes} þŕöçéššéš ļéƒţ ~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.processes, "en")) {
+          case "one":
+            return `‮Program ended on this computer · ‬${processes}‮ process left‬`;
+          default:
+            return `‮Program ended on this computer · ‬${processes}‮ processes left‬`;
+        }
+    }
+    switch (pluralCategory(input2.processes)) {
+      case "one":
+        return `Program ended on this computer · ${processes} process left`;
+      default:
+        return `Program ended on this computer · ${processes} processes left`;
+    }
+  }
+  function uiTaskResourceRunReadingsUnavailable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `القراءات غير متاحة`;
+      case "cs":
+        return `údaje nejsou k dispozici`;
+      case "de":
+        return `keine Messwerte verfügbar`;
+      case "es":
+        return `sin lecturas`;
+      case "fr":
+        return `aucune mesure`;
+      case "ja":
+        return `読み取りなし`;
+      case "ko":
+        return `측정값 없음`;
+      case "pl":
+        return `brak odczytów`;
+      case "pt-BR":
+        return `leituras indisponíveis`;
+      case "ru":
+        return `показания недоступны`;
+      case "vi":
+        return `không có số đo`;
+      case "zh-Hans":
+        return `没有读数`;
+      case "zh-Hant":
+        return `沒有讀數`;
+      case "en-XA":
+        return `[ŕéáðîñĝš ûñáṽáîļáƀļé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮readings unavailable‬`;
+    }
+    return `readings unavailable`;
+  }
+  function uiTaskResourceRunRunning(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل على ${computer}`;
+      case "cs":
+        return `Běží na počítači ${computer}`;
+      case "de":
+        return `Läuft auf ${computer}`;
+      case "es":
+        return `Ejecutándose en ${computer}`;
+      case "fr":
+        return `En cours sur ${computer}`;
+      case "ja":
+        return `${computer} で実行中`;
+      case "ko":
+        return `${computer}에서 실행 중`;
+      case "pl":
+        return `Działa na komputerze ${computer}`;
+      case "pt-BR":
+        return `Executando em ${computer}`;
+      case "ru":
+        return `Выполняется на компьютере ${computer}`;
+      case "vi":
+        return `Đang chạy trên ${computer}`;
+      case "zh-Hans":
+        return `正在 ${computer} 上运行`;
+      case "zh-Hant":
+        return `正在 ${computer} 上執行`;
+      case "en-XA":
+        return `[Ŕûññîñĝ öñ ${computer} ~~~~]`;
+      case "ar-XB":
+        return `‮Running on ‬${computer}`;
+    }
+    return `Running on ${computer}`;
+  }
+  function uiTaskResourceRunRunningHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل على هذا الحاسوب`;
+      case "cs":
+        return `Běží na tomto počítači`;
+      case "de":
+        return `Läuft auf diesem Computer`;
+      case "es":
+        return `Ejecutándose en esta computadora`;
+      case "fr":
+        return `En cours sur cet ordinateur`;
+      case "ja":
+        return `このコンピューターで実行中`;
+      case "ko":
+        return `이 컴퓨터에서 실행 중`;
+      case "pl":
+        return `Działa na tym komputerze`;
+      case "pt-BR":
+        return `Executando neste computador`;
+      case "ru":
+        return `Выполняется на этом компьютере`;
+      case "vi":
+        return `Đang chạy trên máy tính này`;
+      case "zh-Hans":
+        return `正在这台电脑上运行`;
+      case "zh-Hant":
+        return `正在這台電腦上執行`;
+      case "en-XA":
+        return `[Ŕûññîñĝ öñ ţĥîš çöɱþûţéŕ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Running on this computer‬`;
+    }
+    return `Running on this computer`;
+  }
   function uiTaskResourceRunUnavailable(input2) {
     const computer = input2.computer;
     switch (currentLanguage()) {
@@ -329322,6 +329764,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Run status unavailable on ‬${computer}`;
     }
     return `Run status unavailable on ${computer}`;
+  }
+  function uiTaskResourceRunUnavailableHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حالة التشغيل غير متاحة على هذا الحاسوب`;
+      case "cs":
+        return `Stav běhu na tomto počítači není k dispozici`;
+      case "de":
+        return `Laufstatus auf diesem Computer nicht verfügbar`;
+      case "es":
+        return `Estado de ejecución no disponible en esta computadora`;
+      case "fr":
+        return `État d’exécution indisponible sur cet ordinateur`;
+      case "ja":
+        return `このコンピューターの実行状況を取得できません`;
+      case "ko":
+        return `이 컴퓨터에서 실행 상태를 알 수 없음`;
+      case "pl":
+        return `Stan uruchomienia niedostępny na tym komputerze`;
+      case "pt-BR":
+        return `Status da execução indisponível neste computador`;
+      case "ru":
+        return `Состояние запуска недоступно на этом компьютере`;
+      case "vi":
+        return `Không có trạng thái lượt chạy trên máy tính này`;
+      case "zh-Hans":
+        return `无法获取这台电脑上的运行状态`;
+      case "zh-Hant":
+        return `無法取得這台電腦上的執行狀態`;
+      case "en-XA":
+        return `[Ŕûñ šţáţûš ûñáṽáîļáƀļé öñ ţĥîš çöɱþûţéŕ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Run status unavailable on this computer‬`;
+    }
+    return `Run status unavailable on this computer`;
   }
   function uiTaskResourceRunUrgent() {
     switch (currentLanguage()) {
@@ -329524,6 +330001,77 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮waited under a minute‬`;
     }
     return `waited under a minute`;
+  }
+  function uiTaskResourceRunWaiting(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار الدور للتشغيل على ${computer}`;
+      case "cs":
+        return `Čeká ve frontě na spuštění na počítači ${computer}`;
+      case "de":
+        return `Wartet in der Warteschlange für ${computer}`;
+      case "es":
+        return `Esperando en la cola para ejecutarse en ${computer}`;
+      case "fr":
+        return `En file d’attente sur ${computer}`;
+      case "ja":
+        return `${computer} で順番待ち`;
+      case "ko":
+        return `${computer}에서 실행 대기 중`;
+      case "pl":
+        return `Czeka w kolejce na uruchomienie na komputerze ${computer}`;
+      case "pt-BR":
+        return `Aguardando na fila para executar em ${computer}`;
+      case "ru":
+        return `В очереди на запуск на компьютере ${computer}`;
+      case "vi":
+        return `Đang chờ đến lượt chạy trên ${computer}`;
+      case "zh-Hans":
+        return `正在排队等待在 ${computer} 上运行`;
+      case "zh-Hant":
+        return `正在排隊等待在 ${computer} 上執行`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ îñ ļîñé ţö ŕûñ öñ ${computer} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting in line to run on ‬${computer}`;
+    }
+    return `Waiting in line to run on ${computer}`;
+  }
+  function uiTaskResourceRunWaitingHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار الدور للتشغيل على هذا الحاسوب`;
+      case "cs":
+        return `Čeká ve frontě na spuštění na tomto počítači`;
+      case "de":
+        return `Wartet in der Warteschlange für diesen Computer`;
+      case "es":
+        return `Esperando en la cola para ejecutarse en esta computadora`;
+      case "fr":
+        return `En file d’attente sur cet ordinateur`;
+      case "ja":
+        return `このコンピューターで順番待ち`;
+      case "ko":
+        return `이 컴퓨터에서 실행 대기 중`;
+      case "pl":
+        return `Czeka w kolejce na uruchomienie na tym komputerze`;
+      case "pt-BR":
+        return `Aguardando na fila para executar neste computador`;
+      case "ru":
+        return `В очереди на запуск на этом компьютере`;
+      case "vi":
+        return `Đang chờ đến lượt chạy trên máy tính này`;
+      case "zh-Hans":
+        return `正在排队等待在这台电脑上运行`;
+      case "zh-Hant":
+        return `正在排隊等待在這台電腦上執行`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ îñ ļîñé ţö ŕûñ öñ ţĥîš çöɱþûţéŕ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting in line to run on this computer‬`;
+    }
+    return `Waiting in line to run on this computer`;
   }
   function uiTaskResourceUse() {
     switch (currentLanguage()) {
@@ -345595,15 +346143,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiTaskPriorityNormal,
     uiTaskPriorityUrgent,
     uiTaskResourceRun,
+    uiTaskResourceRunAhead,
+    uiTaskResourceRunDeclared,
     uiTaskResourceRunDisk,
     uiTaskResourceRunFree,
     uiTaskResourceRunHigh,
     uiTaskResourceRunLow,
+    uiTaskResourceRunPressure,
     uiTaskResourceRunProgramEnded,
+    uiTaskResourceRunProgramEndedHere,
+    uiTaskResourceRunReadingsUnavailable,
+    uiTaskResourceRunRunning,
+    uiTaskResourceRunRunningHere,
     uiTaskResourceRunUnavailable,
+    uiTaskResourceRunUnavailableHere,
     uiTaskResourceRunUrgent,
     uiTaskResourceRunWaited,
     uiTaskResourceRunWaitedUnderMinute,
+    uiTaskResourceRunWaiting,
+    uiTaskResourceRunWaitingHere,
     uiTaskResourceUse,
     uiTaskResourceUseEmpty,
     uiTaskResourceUseGigabytes,
@@ -354191,15 +354749,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiTaskPriorityNormal": [],
     "uiTaskPriorityUrgent": [],
     "uiTaskResourceRun": [],
+    "uiTaskResourceRunAhead": ["ahead"],
+    "uiTaskResourceRunDeclared": ["memory", "processors"],
     "uiTaskResourceRunDisk": ["space"],
     "uiTaskResourceRunFree": ["memory", "processors"],
     "uiTaskResourceRunHigh": [],
     "uiTaskResourceRunLow": [],
+    "uiTaskResourceRunPressure": [],
     "uiTaskResourceRunProgramEnded": ["computer", "processes"],
+    "uiTaskResourceRunProgramEndedHere": ["processes"],
+    "uiTaskResourceRunReadingsUnavailable": [],
+    "uiTaskResourceRunRunning": ["computer"],
+    "uiTaskResourceRunRunningHere": [],
     "uiTaskResourceRunUnavailable": ["computer"],
+    "uiTaskResourceRunUnavailableHere": [],
     "uiTaskResourceRunUrgent": [],
     "uiTaskResourceRunWaited": ["minutes"],
     "uiTaskResourceRunWaitedUnderMinute": [],
+    "uiTaskResourceRunWaiting": ["computer"],
+    "uiTaskResourceRunWaitingHere": [],
     "uiTaskResourceUse": [],
     "uiTaskResourceUseEmpty": [],
     "uiTaskResourceUseGigabytes": ["memory"],

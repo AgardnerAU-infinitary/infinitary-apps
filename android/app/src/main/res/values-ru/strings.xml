@@ -11474,6 +11474,13 @@
     <string name="uiTaskPriorityNormal">Обычный</string>
     <string name="uiTaskPriorityUrgent">Срочно</string>
     <string name="uiTaskResourceRun">Запуск</string>
+    <string name="uiTaskResourceRunAhead">впереди: %1$s</string>
+    <plurals name="uiTaskResourceRunDeclared">
+        <item quantity="one">%2$s процессор · заявлено %1$s ГБ</item>
+        <item quantity="few">%2$s процессора · заявлено %1$s ГБ</item>
+        <item quantity="many">%2$s процессоров · заявлено %1$s ГБ</item>
+        <item quantity="other">%2$s процессора · заявлено %1$s ГБ</item>
+    </plurals>
     <string name="uiTaskResourceRunDisk">ждёт места на диске · свободно: %1$s ГБ</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="one">первый в очереди · свободно: %2$s процессор и %1$s ГБ</item>
@@ -11483,13 +11490,24 @@
     </plurals>
     <string name="uiTaskResourceRunHigh">высокий приоритет</string>
     <string name="uiTaskResourceRunLow">низкий приоритет</string>
+    <string name="uiTaskResourceRunPressure">нехватка памяти</string>
     <plurals name="uiTaskResourceRunProgramEnded">
         <item quantity="one">Программа завершилась на компьютере %1$s · остался %2$s процесс</item>
         <item quantity="few">Программа завершилась на компьютере %1$s · осталось %2$s процесса</item>
         <item quantity="many">Программа завершилась на компьютере %1$s · осталось %2$s процессов</item>
         <item quantity="other">Программа завершилась на компьютере %1$s · осталось %2$s процесса</item>
     </plurals>
+    <plurals name="uiTaskResourceRunProgramEndedHere">
+        <item quantity="one">Программа завершилась на этом компьютере · остался %1$s процесс</item>
+        <item quantity="few">Программа завершилась на этом компьютере · осталось %1$s процесса</item>
+        <item quantity="many">Программа завершилась на этом компьютере · осталось %1$s процессов</item>
+        <item quantity="other">Программа завершилась на этом компьютере · осталось %1$s процесса</item>
+    </plurals>
+    <string name="uiTaskResourceRunReadingsUnavailable">показания недоступны</string>
+    <string name="uiTaskResourceRunRunning">Выполняется на компьютере %1$s</string>
+    <string name="uiTaskResourceRunRunningHere">Выполняется на этом компьютере</string>
     <string name="uiTaskResourceRunUnavailable">Состояние запуска недоступно на компьютере %1$s</string>
+    <string name="uiTaskResourceRunUnavailableHere">Состояние запуска недоступно на этом компьютере</string>
     <string name="uiTaskResourceRunUrgent">срочно</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="one">ожидание: %1$s минута</item>
@@ -11498,6 +11516,8 @@
         <item quantity="other">ожидание: %1$s минуты</item>
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">ожидание: меньше минуты</string>
+    <string name="uiTaskResourceRunWaiting">В очереди на запуск на компьютере %1$s</string>
+    <string name="uiTaskResourceRunWaitingHere">В очереди на запуск на этом компьютере</string>
     <string name="uiTaskResourceUse">Потребление</string>
     <string name="uiTaskResourceUseEmpty">Для этой задачи нет запущенных процессов</string>
     <string name="uiTaskResourceUseGigabytes">%1$s ГБ в памяти</string>

@@ -10460,21 +10460,35 @@
     <string name="uiTaskPriorityNormal">보통</string>
     <string name="uiTaskPriorityUrgent">긴급</string>
     <string name="uiTaskResourceRun">실행</string>
+    <string name="uiTaskResourceRunAhead">앞에 %1$s개</string>
+    <plurals name="uiTaskResourceRunDeclared">
+        <item quantity="other">프로세서 %2$s개 · %1$sGB 선언</item>
+    </plurals>
     <string name="uiTaskResourceRunDisk">디스크 공간 대기 중 · %1$sGB 여유</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="other">다음 차례 · 프로세서 %2$s개와 %1$sGB 여유</item>
     </plurals>
     <string name="uiTaskResourceRunHigh">우선순위 높음</string>
     <string name="uiTaskResourceRunLow">우선순위 낮음</string>
+    <string name="uiTaskResourceRunPressure">메모리 부족</string>
     <plurals name="uiTaskResourceRunProgramEnded">
         <item quantity="other">%1$s에서 프로그램 종료 · 남은 프로세스 %2$s개</item>
     </plurals>
+    <plurals name="uiTaskResourceRunProgramEndedHere">
+        <item quantity="other">이 컴퓨터에서 프로그램 종료 · 남은 프로세스 %1$s개</item>
+    </plurals>
+    <string name="uiTaskResourceRunReadingsUnavailable">측정값 없음</string>
+    <string name="uiTaskResourceRunRunning">%1$s에서 실행 중</string>
+    <string name="uiTaskResourceRunRunningHere">이 컴퓨터에서 실행 중</string>
     <string name="uiTaskResourceRunUnavailable">%1$s에서 실행 상태를 알 수 없음</string>
+    <string name="uiTaskResourceRunUnavailableHere">이 컴퓨터에서 실행 상태를 알 수 없음</string>
     <string name="uiTaskResourceRunUrgent">긴급</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="other">%1$s분째 대기 중</item>
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">대기 1분 미만</string>
+    <string name="uiTaskResourceRunWaiting">%1$s에서 실행 대기 중</string>
+    <string name="uiTaskResourceRunWaitingHere">이 컴퓨터에서 실행 대기 중</string>
     <string name="uiTaskResourceUse">사용</string>
     <string name="uiTaskResourceUseEmpty">이 작업에서 실행 중인 프로세스 없음</string>
     <string name="uiTaskResourceUseGigabytes">메모리 %1$sGB</string>
