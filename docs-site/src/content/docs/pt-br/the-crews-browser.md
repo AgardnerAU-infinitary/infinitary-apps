@@ -95,7 +95,7 @@ Enquanto você tem o controle:
 
 Depois que você devolve o controle, o tripulante olha a página de novo.
 Ele não lê o que você digitou nos campos da página: eles aparecem como preenchidos, com as palavras ocultas.
-Ele só tira uma imagem da página com um motivo que ele informa, que vai para a Atividade da tarefa, e nunca de uma página que contenha o que você digitou.
+Ele só tira uma imagem da página com um motivo que ele informa, que vai para a Atividade da tarefa, e nunca de uma página que contenha o que você digitou ou que mostre uma chave, como uma nova chave de API ou códigos de recuperação.
 
 Se a página mostrar uma chave ou um código novo, marque **Ocultar esta página do tripulante** na linha abaixo do endereço antes de apertar **Devolver o controle**.
 Assim o tripulante não lê nada dessa página até recarregá-la, mesmo que abra outra página e volte.

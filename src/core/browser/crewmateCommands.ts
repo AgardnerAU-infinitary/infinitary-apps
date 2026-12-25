@@ -42,6 +42,7 @@ import {
   type RefStanding,
   refusedRefWords,
   typedHidden,
+  unreadKeyOn,
   unreadTypedOn,
 } from "./outline";
 import { clip, guardRefusalLead } from "./pageNotices";
@@ -760,6 +761,12 @@ export class CrewmateCommands {
         if (keys) {
           return notTaken(
             `it shows a key, which reads as ${KEY_HIDDEN} in your answers, and a picture would show it. Read the page with ${browserCommand("snapshot")} instead, which says how to keep that key in Secrets, or ask the captain on a card.`,
+          );
+        }
+        if (unreadKeyOn(nodes)) {
+          // i18n-exempt: only a crewmate reads it
+          return notTaken(
+            `it shows a key your outline does not list, since the page hides it from screen readers or shows a dialog over it, and a picture would show it. Read the page with ${browserCommand("snapshot")} instead, or ask the captain on a card.`,
           );
         }
       }

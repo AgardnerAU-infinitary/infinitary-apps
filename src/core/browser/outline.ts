@@ -80,7 +80,23 @@ export type BrowserNode = {
    * it only keeps a picture from being taken.
    */
   drawnTyped?: readonly (DrawnTyped | "unknown")[];
+  /**
+   * On the page's first node: every word a picture shows, its frames'
+   * included (`drawnText` in `reading.ts`). Never read out, as `drawnTyped`
+   * is not.
+   */
+  drawnText?: DrawnText;
 };
+
+/** The words a picture shows, in the page's reading order, and whether the tree leaves any out. */
+export type DrawnText = { pieces: readonly DrawnPiece[]; unread: boolean };
+
+/**
+ * A piece of text, a field's own included; a field's hint, a list's option or
+ * an image's words, which are `aside`, since they name no key after them; or
+ * the element of a frame from another site, where that frame's own words go.
+ */
+export type DrawnPiece = { text: string; aside?: boolean } | { frame: number };
 
 /** A field or an editable part, and the text it holds. */
 export type DrawnTyped = { target: number; text: string };
@@ -400,6 +416,32 @@ export function unreadTypedOn(
   return found.includes("unknown") ? "unknown" : "none";
 }
 
+/**
+ * Whether a picture of the page would show a key its tree does not read. The
+ * words it draws are judged as a page's own are (`keysHidden`), so one rule
+ * says what a key is; the page's own come with them, since words anywhere on
+ * a page name its recovery codes, its title and what is around a frame included.
+ */
+export function unreadKeyOn(nodes: readonly BrowserNode[]): boolean {
+  const drawn = nodes.find((node) => node.drawnText)?.drawnText;
+  if (!drawn?.unread) return false;
+  const words = drawn.pieces.flatMap((piece, at): BrowserNode[] =>
+    "frame" in piece
+      ? []
+      : [
+          {
+            id: `${at}`,
+            role: piece.aside ? "generic" : "StaticText",
+            name: piece.text,
+            ignored: false,
+            properties: {},
+            childIds: [],
+          },
+        ],
+  );
+  return keysHidden(words, nodes).hidden;
+}
+
 /** One line each, children folded into the line: a heading's or a button's text is its name. */
 const LEAVES = new Set([...CONTROLS, "heading", "image", "img", "math", "meter", "progressbar"]);
 
@@ -649,13 +691,16 @@ export type OutlineOptions = {
  * The page's nodes with every key in a known format, every run shaped like
  * a key and every recovery code hidden in their words
  * (`OutlineOptions.hideKeys`), and whether any was: then a picture would
- * show it.
+ * show it. `around` is what else the page says (`pageKeyRule`).
  */
-export function keysHidden(nodes: readonly BrowserNode[]): {
+export function keysHidden(
+  nodes: readonly BrowserNode[],
+  around: readonly BrowserNode[] = [],
+): {
   nodes: BrowserNode[];
   hidden: boolean;
 } {
-  const rule = pageKeyRule(nodes);
+  const rule = pageKeyRule(nodes, around);
   const read = nodes.map((node) => nodeKeysHidden(node, rule));
   return { nodes: read.map((each) => each.node), hidden: read.some((each) => each.hidden) };
 }

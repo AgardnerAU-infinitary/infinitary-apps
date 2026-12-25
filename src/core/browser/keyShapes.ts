@@ -164,10 +164,18 @@ export function labelledNodes(
 /** How a page's words read, each judged by what the whole page says: the rule for one node's text. */
 export type PageKeyRule = (node: BrowserNode, text: string) => string;
 
-export function pageKeyRule(nodes: readonly BrowserNode[]): PageKeyRule {
+/**
+ * `around` is what else the page says, which names and lists its recovery
+ * codes too; a label there reaches none of these nodes, since what it stands
+ * beside is not known.
+ */
+export function pageKeyRule(
+  nodes: readonly BrowserNode[],
+  around: readonly BrowserNode[] = [],
+): PageKeyRule {
   const labelled = labelledNodes(nodes);
   const byCodes = labelledNodes(nodes, namesCodes);
-  const texts = nodes.flatMap((node) => [node.name, String(node.value ?? "")]);
+  const texts = [...nodes, ...around].flatMap((node) => [node.name, String(node.value ?? "")]);
   const listed = new PageCodes(texts);
   return (node, text) =>
     hidePageKeys(text, labelled.has(node.id), { listed, near: byCodes.has(node.id) });

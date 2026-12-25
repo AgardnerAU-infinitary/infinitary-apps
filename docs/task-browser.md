@@ -715,7 +715,25 @@ The host reads that from typed facts - the captain returned control, the browser
   When the browser gives no page snapshot, or another site's frame that is still on the page could not be read, nothing tells,
   so the picture is refused with words to try once more.
   Nor is a page that shows a hidden key or recovery code, element pictures included.
-  The host judges a page by its accessibility tree, so a key drawn in a picture or a canvas is not found, and its picture is still taken.
+  That includes a key the page draws as text and the accessibility tree leaves out,
+  in the same places as such a field.
+  The host keeps every word a page draws, in reading order, on the page's first node (`drawnText`, `BrowserNode.drawnText`),
+  and whether the tree leaves any of them out: only then are they judged,
+  all of them, since the label that tells a key may be one the tree does read;
+  each frame's words go where the frame stands (`drawInPlace` for another site's), so a label before a frame reaches the key in it.
+  They include what the browser draws from a value or an attribute:
+  a button's text, a field's hint, a list's chosen option, or each of an open list's, by its label when it has one,
+  and the words in an image's place, which count whether or not the image loaded.
+  The outline's own rule judges them (`unreadKeyOn`, `keysHidden`),
+  so what is a key is said once,
+  and the page's other words count too in naming a recovery code, as they do in the outline.
+  Those words are never read out: the refusal says there is a key the outline does not list.
+  A masked key, which the page draws as bullets, refuses nothing;
+  one clipped to nothing, or in the page's own background color, still counts as drawn.
+  The host judges a page by its text,
+  so a key drawn in a picture or a canvas is not found,
+  nor one a style sheet writes (`content`) where screen readers cannot see it,
+  and its picture is still taken.
 - What the page logged is counted, never quoted.
 - Every address the crewmate reads - the page's, where it moved, a link's, a refused popup's - is read without its query and fragment, where sites keep tokens and codes, and Open again starts from that bare address.
 - Every answer's help from such a browser says to keep only the results the task needs, such as a booking reference, a status or a total, and never passwords, codes, card numbers or whole account pages, in a card, a report or a picture.
@@ -1496,7 +1514,12 @@ and `tests/e2e/task-browser-typed-names.spec.ts` holds it on the engine itself f
 a way it is named and a kind of field.
 `taskBrowsers.drawnTyped.test.ts` holds that no picture is taken of typed text the outline cannot read,
 over a form recorded from the engine behind an open dialog (`tests/fixtures/drawn-typed/reading.json`),
-and `tests/e2e/task-browser-drawn-typed.spec.ts` holds it on the engine itself for every pairing of a kind of field and a way the page shows, covers or hides it.
+and `tests/e2e/task-browser-drawn-typed.spec.ts` holds it on the engine itself for every pairing of a kind of field,
+or of a key shown as text,
+and a way the page shows, covers or hides it.
+`taskBrowsers.drawnKeys.test.ts` holds the same for a key the outline cannot read,
+over a page recorded from the engine (`tests/fixtures/drawn-keys/reading.json`),
+and that other words there refuse nothing.
 `outline.test.ts` also holds every line of a long page with its words and whether the window shows it, a line the host could not place read as where its parent is.
 `changes.test.ts` holds unchanged outlines, additions and removals with old and current numbers, repeated lines, and bounded work and output for a wholesale replacement.
 `taskBrowsers.actions.test.ts` holds hover, drag, multi-field fill without submitting, edge scrolls, a stale destination or later field refusing before input, stopping a fill on a page move, element captures and whole-page privacy and captain-control guards.

@@ -1,4 +1,4 @@
-import { type BrowserNode, isFrame } from "@core/browser/outline";
+import { type BrowserNode, type DrawnPiece, isFrame } from "@core/browser/outline";
 import type { HostBrowserBox } from "@core/host";
 
 /**
@@ -123,6 +123,21 @@ function keepDrawn(nodes: BrowserNode[], drawnTyped: NonNullable<BrowserNode["dr
   const root = rootOf(nodes);
   if (!root || drawnTyped.length === 0) return;
   root.drawnTyped = [...(root.drawnTyped ?? []), ...drawnTyped];
+}
+
+/** Move the words a frame's document draws to where the frame stands in the words around it. */
+function drawInPlace(nodes: BrowserNode[], owner: number, document: BrowserNode[]): void {
+  const root = rootOf(nodes);
+  const shown = rootOf(document);
+  const inner = shown?.drawnText;
+  if (!root || !shown || !inner) return;
+  const outer = root.drawnText ?? { pieces: [], unread: false };
+  const here = (piece: DrawnPiece): boolean => "frame" in piece && piece.frame === owner;
+  const pieces = outer.pieces.some(here)
+    ? outer.pieces.flatMap((piece) => (here(piece) ? inner.pieces : [piece]))
+    : [...outer.pieces, ...inner.pieces];
+  root.drawnText = { pieces, unread: outer.unread || inner.unread };
+  shown.drawnText = undefined;
 }
 
 function frameNode(nodes: readonly BrowserNode[], owner: number): BrowserNode | undefined {
@@ -361,6 +376,16 @@ export class PageFrames {
             ),
           }
         : {}),
+      ...(node.drawnText
+        ? {
+            drawnText: {
+              ...node.drawnText,
+              pieces: node.drawnText.pieces.map((piece) =>
+                "frame" in piece ? { frame: this.targetOf(piece.frame, sessionId) } : piece,
+              ),
+            },
+          }
+        : {}),
     }));
     // The frames from other sites attached through this session.
     for (const frame of [...this.bySession.values()].filter((f) => f.parent === sessionId)) {
@@ -379,6 +404,7 @@ export class PageFrames {
         const target = this.targetOf(owner.backendNodeId, sessionId);
         const inPlace = placed && frameNode(nodes, target) !== undefined;
         const document = await this.session(frame.sessionId, marked, inPlace);
+        drawInPlace(nodes, target, document);
         if (!graft(nodes, target, url, document)) {
           keepDrawn(
             nodes,
@@ -386,7 +412,7 @@ export class PageFrames {
           );
         }
       } catch {
-        // One that went away mid-read shows nothing; one still there may show what was typed in it.
+        // One that went away mid-read shows nothing; one still there may show what was typed in it, or a key.
         if (this.bySession.has(frame.sessionId)) keepDrawn(nodes, ["unknown"]);
       }
     }
