@@ -271,12 +271,13 @@ export function SubscriptionsTab() {
   const policy = useManagedPolicy();
   const personalOff = policy?.effective.disablePersonalResources === true;
   // The channel reads the switch off under the policy, so its saved value is
-  // read again once the policy changes either way.
+  // read again at every policy that arrives, never only when personalOff
+  // changes: a policy that lifts as the tab opens may never be drawn here.
   const refreshPersonal = personalSave.refresh;
   useEffect(() => {
-    void personalOff;
+    void policy;
     void refreshPersonal();
-  }, [personalOff, refreshPersonal]);
+  }, [policy, refreshPersonal]);
   // A sign-in made with Settings open, here or from a locked row's Connect,
   // names its decision models at once rather than at the next poll.
   const decisionsAccountsKey = liveVoiceAccountsKey(accounts);

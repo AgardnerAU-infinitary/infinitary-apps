@@ -499,7 +499,21 @@ The Kinds of connections allowed row names the remote access kinds every source 
 The Where runbooks and panels come from row names every entry any source lists, or says nothing can be added when an unreadable source or empty lists allow nothing.
 The Update channel row names the channel and what it means, and the Runbooks row names the runbooks kept on and off, and those not installed here by their ids.
 The MCP servers allowed row names each entry, saying when several sources each limit them that a server must be on every one, and Nothing is allowed when any list is empty; the MCP tools blocked row names each entry's server and tools.
-The window reads the policy over `inf:policy:get` and follows the `inf:policy` push.
+The window reads the policy over `inf:policy:get`, follows the `inf:policy` push, and reads again each time its link comes back.
+Settings, the first launch and the shell all follow the policy through `followPolicy` (`src/renderer/src/app/followPolicy.ts`), which never goes back to an older policy than it last heard.
+A row whose saved value the home answers as off while the policy holds,
+such as Global instructions and skills,
+reads it again at every policy that arrives,
+never only when the row's own lock changes:
+a policy that lifts as the tab opens may never be drawn there (`tests/browser/settings-policy-lift.test.tsx`).
+A row whose list or status the home answers by the policy,
+as Hooks,
+Update channel,
+the runbooks and the project panels are,
+reads it as it is drawn and again through `followPolicyChanges` on each push and each return,
+never a second time for the policy it was drawn with,
+which would replace what a press answered meanwhile,
+such as a Check for updates that failed.
 
 A setting a key locks also changes where it lives: its row shows its value, such as Off, in place of its control, with a line under it naming the sources that set it, as a value a repository's own settings file sets does (`docs/project-files.md`, "In Settings and on the phone").
 The pieces are `useManagedPolicy`, `PolicyLockedValue` and `PolicyLockedLine` (`src/renderer/src/settings/policyLock.tsx`), so every locked row reads alike.

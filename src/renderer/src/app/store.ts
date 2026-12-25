@@ -36,6 +36,7 @@ import { startCardDrafts } from "./cardDrafts";
 import { readCardsAgain } from "./cardsReadAgain";
 import { type ComposerSlice, composerSlice, mainInputHeld, mainSendWaits } from "./composer";
 import { keepWordsByFirstMate } from "./firstMateWords";
+import { followPolicy } from "./followPolicy";
 import { followOverlayLending } from "./lendDraft";
 import { conversationFocus, projectFocus } from "./projectFocus";
 import { mirrorCardAnswers } from "./savedCardAnswers";
@@ -356,18 +357,6 @@ function readCallsShown(round = new ReadRound()): Promise<void> {
     .catch(() => {});
 }
 
-function setBrowserPolicy(policy: import("@shared/managedPolicy").ManagedPolicy): void {
-  useShellStore.setState({ browserDisabled: policy.effective.disableBrowser });
-}
-
-function readBrowserPolicy(round = new ReadRound()): Promise<void> {
-  if (!window.infinitary.policy) return Promise.resolve();
-  return round
-    .ask("inf:policy:get", [], () => window.infinitary.policy.get())
-    .then(setBrowserPolicy)
-    .catch(() => {});
-}
-
 /**
  * Reads the cards and sets what `loaded` gives once they are applied, and
  * resolves to whether they were read. A read that fails is remembered (`cardsReadFailed`) rather than only swallowed, as
@@ -392,7 +381,6 @@ windowReads.follow(readReleaseNotes);
 windowReads.follow(readDevicesShown);
 windowReads.follow(readSecretsShown);
 windowReads.follow(readCallsShown);
-windowReads.follow(readBrowserPolicy);
 windowReads.follow(readBoard);
 windowReads.follow((round, reload) => {
   const { getState, setState } = useShellStore;
@@ -563,8 +551,8 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     // The first status read also covers a lock already present at startup.
     readSecretsShown();
     readCallsShown();
-    window.infinitary.policy?.onChange(setBrowserPolicy);
-    readBrowserPolicy();
+    if (window.infinitary.policy)
+      followPolicy((policy) => set({ browserDisabled: policy.effective.disableBrowser }));
     window.infinitary.cards.onCards((cards) => get().applyCards(cards));
     // The project focus holds other projects' cards back (docs/project-focus.md "The card stack").
     projectFocus.subscribe(() => get().applyHold());
