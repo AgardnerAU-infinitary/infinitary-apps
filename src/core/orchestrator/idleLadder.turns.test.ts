@@ -6,7 +6,7 @@
  * record.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fakeCrewmate, fakeCrewTimersEachTest } from "../../../tests/helpers/crewHarness";
 import {
   idleLadderHarness,
@@ -104,7 +104,10 @@ describe("the start's idle sweep, a page of tasks per turn (INF-17647)", () => {
         if (way === "sweep") turns = await h.sweep();
         else await h.pass();
       }
-      expect(h.crewmate.promptCalls).toEqual(Array(STARTED).fill(IDLE_NUDGE_TEXT));
+      // The nudged conversations open again one per turn of the main thread (INF-17249).
+      await vi.waitFor(() =>
+        expect(h.crewmate.promptCalls).toEqual(Array(STARTED).fill(IDLE_NUDGE_TEXT)),
+      );
       expect(h.ops.filter((line) => line.includes("is begun work"))).toHaveLength(PARTS);
       if (way === "sweep") expect(turns).toBe(2 + 2 + 1);
       seen.push({
