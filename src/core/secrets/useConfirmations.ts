@@ -1,4 +1,4 @@
-import type { LocalApprovals, LocalProof } from "./approvals";
+import type { ConfirmReason, LocalApprovals, LocalProof } from "./approvals";
 import { canonical, sha256 } from "./custody";
 import { SHORT_READ_SECONDS, SHORT_READ_USES } from "./readAccess";
 
@@ -24,7 +24,7 @@ export class UseConfirmations {
     request: string,
     digest: string,
     expires: number,
-    reason: string,
+    reason: ConfirmReason,
   ): Promise<LocalProof | undefined> {
     return this.ready?.local.confirm(`use:${request}`, digest, expires, reason);
   }
@@ -37,7 +37,7 @@ export class UseConfirmations {
   async confirmUseAndAuthority(
     use: { request: string; digest: string; expires: number },
     authority: { digest: string; expires: number },
-    reason: string,
+    reason: ConfirmReason,
   ): Promise<{ use: LocalProof; authority: LocalProof } | undefined> {
     const proofs = await this.ready?.local.confirmEach(
       [
@@ -63,7 +63,7 @@ export class UseConfirmations {
   async confirmUses(
     uses: readonly { request: string; digest: string; expires: number }[],
     kind: "once" | "task",
-    reason: string,
+    reason: ConfirmReason,
     authority?: { digest: string; expires: number },
   ): Promise<{ uses: LocalProof[]; authority?: LocalProof } | undefined> {
     if (uses.length === 0) return undefined;
@@ -94,7 +94,7 @@ export class UseConfirmations {
     request: string,
     digest: string,
     expires: number,
-    reason: string,
+    reason: ConfirmReason,
   ): Promise<LocalProof | undefined> {
     if (this.host.forTask(request) === undefined) return undefined;
     return this.ready?.local.confirm(
@@ -116,7 +116,7 @@ export class UseConfirmations {
     request: string,
     digest: string,
     expires: number,
-    reason: string,
+    reason: ConfirmReason,
   ): Promise<LocalProof | undefined> {
     if (!this.host.shortReadEligible(request)) return undefined;
     return this.ready?.local.confirm(
