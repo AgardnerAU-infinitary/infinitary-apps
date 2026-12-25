@@ -117,17 +117,21 @@ export function sweepAtBoot({
  * cut-off that ended while the app was closed is heard first, so the inbox
  * and idle sweeps that follow deliver each lane's kept guidance as one turn;
  * wakes a previous version parked on the retired supervision lane go to the
- * first mate. It settles once the idle sweep has run, on turns of its own
- * after the rest of the start.
+ * first mate. Its steps after the first page of job ends run after the rest
+ * of the start, the later pages and the idle sweep on turns of their own,
+ * and it settles once the idle sweep has run.
  */
 export async function recoverAtBoot(options: {
   /** This launch entered safe mode and switched the panels off. */
   enteredSafeMode: boolean;
-  jobs: Pick<JobEnds, "recover">;
+  jobs: Pick<JobEnds, "recoverInTurns">;
   supervisor: Pick<CrewSupervisor, "reconcileCutOffs"> & {
     costLimits: Pick<CostLimits, "clearClosed">;
     steer: Pick<CrewSteer, "resumeCrossing">;
-    watch: Pick<CrewWatch, "announceCarryOn" | "sweepInbox" | "reconcileIdleInTurns">;
+    watch: Pick<
+      CrewWatch,
+      "announceCarryOn" | "sweepInbox" | "reconcileIdleInTurns" | "holdJobDeliveries"
+    >;
     turns: Pick<CrewTurns, "tellCrashHolds">;
   };
   inbox: Pick<InboxStore, "allFor" | "reassign">;
@@ -146,8 +150,15 @@ export async function recoverAtBoot(options: {
   // copies the last run cut off holds its lane until they cross again.
   supervisor.steer.resumeCrossing();
   // Before the sweeps, so a crewmate's job end the last run left is on its
-  // lane when they deliver.
-  options.jobs.recover();
+  // lane when they deliver. A few on each turn: told in one, they made the
+  // start's longest stretch of the main thread (INF-17511). Their
+  // deliveries start once the last is told, as they did from one stretch.
+  const deliver = supervisor.watch.holdJobDeliveries();
+  try {
+    await options.jobs.recoverInTurns(afterDueTimers);
+  } finally {
+    deliver();
+  }
   // A cost card the last version left up on a closed task comes down
   // before the stack is read: none of its choices can be taken (#526).
   supervisor.costLimits.clearClosed();
