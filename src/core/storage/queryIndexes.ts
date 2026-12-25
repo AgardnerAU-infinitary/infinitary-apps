@@ -14,7 +14,7 @@ export { hasQueryIndex, indexedBy };
 import { savedWorkNote } from "./savedWork";
 import { UNFILED_CHAIN, UNRESOLVED_SEND } from "./taskDeliveryStore";
 import { COMPACTION_CANDIDATE } from "./taskEventCompaction";
-import { ORIGIN_EVENT, START_GO_LINE } from "./taskEventStore";
+import { ORIGIN_EVENT, START_GO_LINE, STEER_READS } from "./taskEventStore";
 import { EVERY_STATUS, everyTask, MISSING_INVARIANTS } from "./taskInvariants";
 import { STOP_LINE } from "./taskStopLine";
 
@@ -262,6 +262,11 @@ export const QUERY_INDEXES: readonly QueryIndexDefinition[] = [
     name: "task_events_task_kind_at",
     table: "task_events",
     sql: "CREATE INDEX task_events_task_kind_at ON task_events (task_id, kind, at DESC, id DESC)",
+  },
+  {
+    name: "task_events_steer_reads",
+    table: "task_events",
+    sql: `CREATE INDEX task_events_steer_reads ON task_events (task_id, at, id, (${STEER_READS})) WHERE kind = 'steered'`,
   },
   {
     name: "task_events_escalated",

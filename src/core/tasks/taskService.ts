@@ -36,6 +36,7 @@ import type {
   TaskConcern,
   TaskEvent,
   TaskEventActor,
+  TranscriptMarks,
 } from "../storage/taskEventStore";
 import type { MarkerMatch, MarkerSetter } from "../storage/taskMarkerStore";
 import type {
@@ -781,6 +782,11 @@ export class TaskService {
   /** The task's events of these kinds in timeline order, decoding no other. */
   eventsOfKinds(id: string, kinds: readonly TaskEvent["kind"][]): TaskEvent[] {
     return this.writer.events.listOfKinds(id, kinds);
+  }
+
+  /** `TaskEventStore.transcriptMarks`: what the task's transcript revision reads of its record, its words left unread. */
+  transcriptMarks(id: string): TranscriptMarks {
+    return this.writer.events.transcriptMarks(id);
   }
 
   /** Whether the task closed at or after `since`, read from its history: opening it again clears `closedAt`. */

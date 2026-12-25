@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { TaskRecord } from "../storage/taskRecords";
-import { CrewTranscripts } from "./crewTranscript";
+import { CrewTranscripts, heldTranscriptRecord } from "./crewTranscript";
 
 vi.mock("node:fs", { spy: true });
 vi.mock("node:fs/promises", { spy: true });
@@ -42,7 +42,7 @@ it("reads ahead, off the main thread, every file the first read after a start op
     return path;
   });
   const before = reader();
-  before.captainSent(TASK, [], false);
+  before.captainSent(TASK, heldTranscriptRecord([]), false);
   await before.kept();
   expect(existsSync(keptWordsOf(TASK.id))).toBe(true);
 
@@ -52,7 +52,7 @@ it("reads ahead, off the main thread, every file the first read after a start op
   const ahead = opened(vi.mocked(stat), vi.mocked(readFile));
   expect(onMain()).toEqual(new Set());
 
-  started.captainSent(TASK, [], false);
+  started.captainSent(TASK, heldTranscriptRecord([]), false);
   expect(onMain()).toEqual(new Set([...sessions, keptWordsOf(TASK.id)]));
   expect(ahead).toEqual(onMain());
 });

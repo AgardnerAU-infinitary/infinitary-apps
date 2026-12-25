@@ -5,7 +5,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { pickFrom, seededRandom } from "../../../tests/helpers/seededRandom";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
-import { CrewTranscripts, captainSentWords } from "./crewTranscript";
+import { CrewTranscripts, captainSentWords, heldTranscriptRecord } from "./crewTranscript";
 
 /**
  * INF-17326: the merge question reads the captain's words from the prompts of
@@ -191,7 +191,10 @@ it(`reads the captain's words from new lines as from the whole transcript, over 
       );
       const expected = captainSentWords(transcript.lines);
       whole.mockClear();
-      expect(followed.captainSent(task, known, closed), `case ${index}`).toEqual(expected);
+      expect(
+        followed.captainSent(task, heldTranscriptRecord(known), closed),
+        `case ${index}`,
+      ).toEqual(expected);
       if (whole.mock.calls.length === 0) seen.fromPrompts += 1;
       if (transcript.earlier > 0) seen.cut += 1;
       expect(transcript.lines.length).toBeLessThanOrEqual(LINES_MAX);

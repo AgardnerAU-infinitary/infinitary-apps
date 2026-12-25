@@ -41,7 +41,7 @@ import {
   SessionFollower,
   sessionFilesIn,
 } from "../storage/sessionReader";
-import type { TaskEvent } from "../storage/taskEventStore";
+import type { TaskEvent, TranscriptMarks } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { CaptainPrompts, entryTimeOf } from "./captainPrompts";
 import { actionText } from "./crewActions";
@@ -91,6 +91,22 @@ export const TRANSCRIPT_EVENT_KINDS = [
   "interrupted",
   "briefed",
 ] as const satisfies readonly TaskEvent["kind"][];
+
+/**
+ * What `captainSent` reads of a task's record: the marks of its `TRANSCRIPT_EVENT_KINDS`
+ * (`TaskService.transcriptMarks`), and the events themselves, read only when the words must be
+ * read again. A steer's or brief's words can run to many pages, which SQLite reads from the file
+ * around its cache, so a read whose marks have not moved leaves them unread.
+ */
+export type TranscriptRecord = {
+  marks: TranscriptMarks;
+  events(): readonly TaskEvent[];
+};
+
+/** A record whose events are already read, its marks taken from them. */
+export function heldTranscriptRecord(events: readonly TaskEvent[]): TranscriptRecord {
+  return { marks: transcriptMarksOf(events), events: () => events };
+}
 
 /**
  * A session file of a task, and a read of it through this reader's follower,
@@ -155,10 +171,9 @@ export class CrewTranscripts {
     servedBrief: (receipt: TaskEvent) => string = (receipt) => receipt.text,
   ): CrewTranscript {
     const sessions = this.files(task).map((path) => ({ path, ...this.follower(path).read() }));
-    const { steers, stops } = recordParts(events);
     const revision = [
       ...sessions.map((session) => `${basename(session.path)}:${session.generation}`),
-      ...recordMarks(steers, stops, closed),
+      ...recordMarks(transcriptMarksOf(events), closed),
     ].join("|");
     const held = this.built.get(task.id);
     if (held?.revision === revision) return held;
@@ -195,11 +210,11 @@ export class CrewTranscripts {
    * a follower, in memory and in the task's kept words file (`keptWordsOf`). Once one moved, only
    * its new lines are read, for its prompts alone (`captainLines`). A reader that needs
    * only these - the merge question's current answer, read for every approved change on each pass
-   * over a project's batch - then reads and redacts no session while none moved, however many
-   * other tasks' transcripts pushed this one out of the followers and transcripts this reader
-   * keeps, and after a start.
+   * over a project's batch - then reads and redacts no session, and none of the record's events,
+   * while none moved, however many other tasks' transcripts pushed this one out of the followers
+   * and transcripts this reader keeps, and after a start.
    */
-  captainSent(task: TaskRecord, events: readonly TaskEvent[], closed: boolean): readonly string[] {
+  captainSent(task: TaskRecord, record: TranscriptRecord, closed: boolean): readonly string[] {
     const recorded = jsonlFilesIn(this.options.recordDirOf(task.id));
     const current = this.options.currentSession?.(task) ?? null;
     // More than `files` reads, sidecars and the copy the current session stands in for included,
@@ -211,9 +226,8 @@ export class CrewTranscripts {
     // A file gone from under its name reads as whatever its follower still holds, which no mark
     // can name: `of` answers for it each time.
     if (marks.some((mark) => mark === undefined))
-      return captainSentWords(this.of(task, events, closed).lines);
-    const { steers, stops } = recordParts(events);
-    const revision = [...marks, ...recordMarks(steers, stops, closed)].join("|");
+      return captainSentWords(this.of(task, record.events(), closed).lines);
+    const revision = [...marks, ...recordMarks(record.marks, closed)].join("|");
     // Only a task whose record dir holds a session keeps its words, so no read makes a task's folder.
     const keptAt = recorded.length > 0 ? this.options.keptWordsOf?.(task.id) : undefined;
     let sent =
@@ -223,6 +237,7 @@ export class CrewTranscripts {
           ? undefined
           : keptWordsAt(keptAt, revision);
     if (!sent) {
+      const events = record.events();
       const read = captainSentWords(
         this.captainLines(task, events, closed) ?? this.of(task, events, closed).lines,
       );
@@ -408,17 +423,24 @@ function recordParts(events: readonly TaskEvent[]) {
   };
 }
 
-/** The part of a transcript's revision its record gives. */
-function recordMarks(
-  steers: readonly TaskEvent[],
-  stops: readonly TaskEvent[],
-  closed: boolean,
-): string[] {
+/** `TaskService.transcriptMarks` of a task whose events these are, worked out from the events. */
+export function transcriptMarksOf(events: readonly TaskEvent[]): TranscriptMarks {
+  const { steers, stops } = recordParts(events);
+  return {
+    steers: steers.length,
+    lastSteer: steers.at(-1)?.id ?? 0,
+    reads: steers.reduce((count, steer) => count + (readsOf(steer)?.length ?? 0), 0),
+    stops: stops.length,
+  };
+}
+
+/** The part of a transcript's revision its record gives, the same text a kept words file holds. */
+function recordMarks(marks: TranscriptMarks, closed: boolean): string[] {
   return [
-    `s${steers.length}:${steers.at(-1)?.id ?? 0}`,
+    `s${marks.steers}:${marks.lastSteer}`,
     // A read noted on a steer already recorded changes where it reads, though no event was added.
-    `r${steers.reduce((count, steer) => count + (readsOf(steer)?.length ?? 0), 0)}`,
-    `i${stops.length}`,
+    `r${marks.reads}`,
+    `i${marks.stops}`,
     closed ? "closed" : "open",
   ];
 }

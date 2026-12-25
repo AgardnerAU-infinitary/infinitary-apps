@@ -160,6 +160,8 @@ export class RecordReadEngine {
       rows += started.length;
       if (started.length === 0 && this.events.firstRunNote(taskId)) rows++;
       rows += this.events.listOfKinds(taskId, kinds).length;
+      // The marks the question reads first, its index pages among them; their rows are counted above.
+      this.events.transcriptMarks(taskId);
     }
     return { rows };
   }

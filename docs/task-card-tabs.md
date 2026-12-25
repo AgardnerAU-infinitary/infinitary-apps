@@ -94,6 +94,14 @@ It reads three things and stores nothing:
   A reader whose tail does not fit what it holds reads the whole transcript again.
   The revision names each session by its file's name and its follower's generation, which no other follower shares, because the client's own file and the app's copy share a name: when one stands in for the other, the transcript moves too, and never keeps lines from before the swap.
   The merge question reads only the words of the lines the captain sent (`captainSent`), from the task's steer, interrupt and brief events alone (`TaskService.eventsOfKinds`), which the reader keeps per task with each session file's path, inode, size and last write and the record's own part of the revision; while none of them moved, a read takes those words without reading or redacting a session, even after other tasks' reads pushed the task out of the followers and transcripts the reader keeps.
+  The record's part of the revision is read without the events' words (`TaskService.transcriptMarks`):
+  the steers,
+  the newest one's id and the inputs that carried them from the `task_events_steer_reads` index,
+  and the stopped turns,
+  whose rows are short;
+  a steer's or brief's words can run to many pages,
+  which SQLite reads from the file around its cache,
+  so the events themselves are read only when the words are read again.
   Once a session grew,
   that read takes only its new lines:
   `CaptainPrompts` (`src/core/tasks/captainPrompts.ts`) keeps each session's prompts whole and,
