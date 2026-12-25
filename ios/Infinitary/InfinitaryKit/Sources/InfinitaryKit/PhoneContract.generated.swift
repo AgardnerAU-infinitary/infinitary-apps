@@ -740,6 +740,7 @@ public enum PhonePanelRequest: String, Sendable, CaseIterable {
     case `sqlQuery` = "inf:sql:query"
     case `taskPin` = "inf:task:pin"
     case `taskRun` = "inf:task:run"
+    case `tasksAsks` = "inf:tasks:asks"
     case `tasksBoard` = "inf:tasks:board"
     case `tasksCrewmate` = "inf:tasks:crewmate"
     case `tasksCrewmateLive` = "inf:tasks:crewmate:live"
@@ -759,7 +760,7 @@ public enum PhonePanelRequest: String, Sendable, CaseIterable {
     /// The pushes a panel's or card's page hears: what the reads it may declare re-read on, and its store's, cards' and feed's.
     public static let pagePushes: Set<String> = ["inf:cards", "inf:computers:resources", "inf:event", "inf:forges", "inf:plugins:db", "inf:quota", "inf:shell:preferences", "inf:tasks", "inf:tasks:delta"]
     /// The asks a crewmate card's page may make for its live reads: only reads, never a panel's store, files or work.
-    public static let cardReads: Set<PhonePanelRequest> = [.automationKept, .automationList, .batchesList, .cardsList, .computersResources, .feedRecent, .forgesChanges, .knowledgeCollections, .knowledgeConcepts, .knowledgeDirection, .knowledgeDirections, .knowledgeEntry, .knowledgeFindings, .knowledgeGraph, .quotaSnapshot, .settingsCurrent, .sqlQuery, .tasksBoard, .tasksDetail, .tasksSearch]
+    public static let cardReads: Set<PhonePanelRequest> = [.automationKept, .automationList, .batchesList, .cardsList, .computersResources, .feedRecent, .forgesChanges, .knowledgeCollections, .knowledgeConcepts, .knowledgeDirection, .knowledgeDirections, .knowledgeEntry, .knowledgeFindings, .knowledgeGraph, .quotaSnapshot, .settingsCurrent, .sqlQuery, .tasksAsks, .tasksBoard, .tasksDetail, .tasksSearch]
     public static let change = "panels-on-the-phone"
     public static let appPanelsChange = "app-panels-on-the-phone"
     public static let settingsChange = "panel-settings-from-a-view"

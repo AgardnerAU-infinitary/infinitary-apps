@@ -62,6 +62,7 @@ import type { JobManager } from "./jobs/jobManager";
 import type { KnowledgeService } from "./knowledge/knowledgeService";
 import type { ServedModels } from "./models/servedModels";
 import type { ObserveService } from "./observe/observeService";
+import type { AskBoard } from "./orchestrator/askBoard";
 import type { CardDrafts } from "./orchestrator/cardDrafts";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
@@ -218,6 +219,10 @@ export type CoreServices = {
   timeline: TaskTimeline;
   /** The task protocol's reads and emitter (P3): board, detail, projects, feed. */
   taskProtocol: TaskProtocol;
+  /** Your asks (docs/task-board.md, "Your asks"). */
+  askBoard: AskBoard;
+  /** Stops Your asks' release looks and its catch-up. */
+  stopAsks: () => void;
   firstmate: FirstmateAgent;
   /** The first launch: the gate on the stage and the once-only welcome (docs/first-launch.md). */
   firstRun: FirstRunService;

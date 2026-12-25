@@ -206,6 +206,8 @@
   "commandPanelKnowledgeOpen": "Открыть Знания",
   "commandPanelKnowledgeOpenWords": "понятия, выводы, граф, изученное, свидетельства, указания, заметки",
   "commandPanelNowBoard": "Открыть доску задач",
+  "commandPanelNowBoardAsks": "Показать ваши просьбы",
+  "commandPanelNowBoardAsksWords": "канбан, доска, сообщения, просьбы, просил",
   "commandPanelNowBoardBacklog": "Показать бэклог",
   "commandPanelNowBoardBacklogWords": "канбан, доска, запланированные",
   "commandPanelNowBoardDone": "Показать завершённые задачи",

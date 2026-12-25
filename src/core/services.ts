@@ -56,6 +56,7 @@ import { startHomeObserve } from "./observe/homeObserve";
 import { CardDrafts } from "./orchestrator/cardDrafts";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
+import { startHomeAsks } from "./orchestrator/homeAsks";
 import { startHomeAutomation } from "./orchestrator/homeAutomation";
 import { startHomeChangeDelivery } from "./orchestrator/homeChangeDelivery";
 import { startHomeCrew } from "./orchestrator/homeCrew";
@@ -1298,6 +1299,19 @@ export async function createServices(
     scheduler.start(ticker);
     projectFiles.start(ticker);
   }
+  // Your asks (docs/task-board.md, "Your asks"), with the tag waits' reader.
+  const asks = startHomeAsks({
+    tasks,
+    taskProtocol,
+    supervisor,
+    repos,
+    sourceLocation,
+    starter,
+    devices,
+    work: workDevices,
+    ticker,
+    broadcast: broadcastEvent,
+  });
   const savedOutsideData = startHomeSavedOutsideData({
     paths,
     outsideReads,
@@ -1552,6 +1566,8 @@ export async function createServices(
     supervisor,
     tasks,
     taskProtocol,
+    askBoard: asks.board,
+    stopAsks: asks.stop,
     firstmate,
     firstRun: firstLaunch.firstRun,
     localOrchestrator,
