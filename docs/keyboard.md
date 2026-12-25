@@ -200,7 +200,13 @@ The page tells the window its panels' commands whenever the panels change (`star
 `resolveBindings` places a panel command's keys after the catalog's at each step: a key a person gave it with the other changed commands, and the key its panel suggests last of all, in the order the panels were added, so a suggestion is taken only where no other command already uses it and the first panel to ask keeps it.
 The main process runs a panel command's key once no catalog command took the press (`panelCommandFor`, `secondKeyPanelCommand`) and tells the page its id on the same `inf:keyboard:command` push.
 
-Command search lists the panels' commands after the catalog's, each panel's under its title, found by its words, its panel's title or the other words its manifest names (`words`); Keyboard settings lists them in the same list, saying where each works as "<panel title> · anywhere in the window", with Record, Remove and Reset like any row.
+Command search lists the panels' commands after the catalog's,
+each panel's under its title,
+found by its words,
+its panel's title or the other words its manifest names (`words`);
+Keyboard settings lists them in the same list,
+saying where each works as "<panel title> · anywhere in the window",
+with Record and the ⋯ menu like any row.
 The app's own panels' commands read as the window's own, as the app's own panels carry no maker's name (`PanelCommand.own`): both lists show them among the catalog's, before Open Settings (`APP_PANEL_COMMANDS_BEFORE`, `allCommandIds`), under no title, found by their words alone, and Keyboard settings says only where they work.
 They are worded as the catalog's commands are, in the window's language and found by their English words too, from the catalog's messages rather than their manifest's English (`panelCommandEntry`; `docs/i18n.md`, "The app's own panels").
 A header button shows the key of its panel's command that does the same: the one that presses it, or that puts up the same card - with the same data first, else with any.
@@ -602,6 +608,7 @@ The task record's body is a page of its own, which the window's label cannot rea
 
 - Settings -> Intelligence, an account's row: its status dot (`StatusDot`'s `focusable`), the ✱ crew work prefers, the lit stop of a one-active provider's account in use ("{account}, the active {provider} account") and the first mate tag, each named by its meaning, and each quota meter that has a reset time, named by its window, what is left and the reset (`quotaMeterName`).
 - Settings -> Intelligence and the first-launch gate: a provider chip that cannot be pressed stays a stop, marked `aria-disabled` rather than disabled, with its reason on rest and in its description; an account the gate shows in a chip's place says why it cannot answer yet the same way.
+- Settings' info marks (`InfoMark`), each named by what it says about the setting beside it.
 - Settings -> Projects: the projects folder's path while it is cut; a custom API's model rows' dots in its form.
 - Settings -> Integrations: another computer's own GitHub row's status dot.
 - The task record: the ages of Now, Progress and each finished item, each named by the short age and the exact time, and the checks' words, named by their words, when they started and when they were last read; the crew summary, which takes neither pointer nor keyboard, names them for assistive technology alone.
@@ -1111,7 +1118,7 @@ An expand on a folded header pins it after the other panels in the fold order, w
 
 A window binding may carry `when: "not-typing"`; omission keeps the existing anywhere path, so old saved keys and every default retain their behavior.
 Keyboard settings automatically records a bare key with this place, and shows "When not typing" beside its caps.
-A saved key held with ⌘, ⌃ or ⌥, or a function key, has an Anywhere / When not typing selector beside it, outside the recorder so Tab and the arrows reach it normally.
+A saved key held with ⌘, ⌃ or ⌥, or a function key, has Only when not typing in its row's ⋯ menu, outside the recorder so the menu's own keys reach it normally.
 A key without Command or Control may bind a close-risk command, including card answer 1–4, Done and Decline.
 When recording a key without Command or Control for one of these commands, Keyboard settings shows the non-blocking warning "One press of this key can answer or close a card.
 This can also happen while typing inside a card if Infinitary does not recognize its text field." while keeping the normal verdict and valid save controls available.

@@ -70,7 +70,7 @@ Xem [Tích hợp](/vi/integrations/).
 
 ## Các mô hình quyết định bạn bật {#decision-models-you-turn-on}
 
-Trong Cài đặt → **Trí tuệ** → **Mô hình** → **Quyết định**, một mô hình do chính bạn bật có thể trả lời các câu hỏi quyết định của Infinitary, chẳng hạn Jev của TypeSafe hoặc Gemini Decision 1 của Google.
+Trong Cài đặt → **Trí tuệ** → **Quyết định**, một mô hình do chính bạn bật có thể trả lời các câu hỏi quyết định của Infinitary, chẳng hạn Jev của TypeSafe hoặc Gemini Decision 1 của Google.
 Mỗi mô hình tắt cho đến khi bạn dán khóa của riêng mình và chấp nhận màn hình phê duyệt của nó.
 Một câu hỏi có thể bao gồm chi tiết tác vụ, phản hồi của bạn, cuộc trò chuyện gần đó và mã nguồn.
 Câu hỏi đi từ máy tính của bạn đến dịch vụ của nhà sản xuất bằng khóa của bạn: Jev đến TypeSafe, còn Gemini Decision 1 đến API Gemini của Google tại `generativelanguage.googleapis.com`.
@@ -145,7 +145,7 @@ Mỗi máy tính có phím đọc chính tả, công tắc và mô hình giọng
 Cuộc gọi là lần duy nhất giọng nói của bạn rời khỏi máy tính của bạn.
 Trong lúc một cuộc gọi do bạn bắt đầu đang diễn ra, những gì bạn nói, tiêu đề, nội dung và các lựa chọn của thẻ trước mặt bạn, cùng các câu trả lời bằng lời của thuyền phó sẽ được gửi đến mô hình giọng nói trực tiếp bạn đã chọn, bằng đăng nhập hoặc khóa của chính bạn: đến xAI với Grok Voice, Google với Gemini, OpenAI với GPT-Live và GPT-Realtime, Amazon với Nova Sonic, hoặc OpenRouter, rồi OpenRouter chuyển tiếp đến xAI.
 Việc chọn một mô hình cũng thực hiện một cuộc gọi thử ngắn, gửi những lời cố định chứ không phải giọng nói của bạn.
-Không có gì được gửi đi cho đến khi bạn chấp nhận màn hình phê duyệt của nhà cung cấp đó trong Cài đặt → **Trí tuệ** → **Mô hình** → **Giọng nói trực tiếp**.
+Không có gì được gửi đi cho đến khi bạn chấp nhận màn hình phê duyệt của nhà cung cấp đó trong Cài đặt → **Trí tuệ** → **Giọng nói trực tiếp**.
 Cuộc gọi từ điện thoại hoặc máy tính bảng của bạn gửi giọng nói của bạn đến máy tính của bạn qua cùng kết nối với mọi việc khác của thiết bị đó ([Các máy tính khác và điện thoại của bạn](#your-other-computers-and-your-phone)), rồi máy tính của bạn gửi tiếp đi.
 Infinitary giữ những lời đã nghe và đã nói dưới dạng chữ trên máy tính của bạn, và không bao giờ giữ âm thanh.
 Trên các bản alpha, nó cũng giữ trong một tuần một ghi chú về 20 giây đầu của mỗi cuộc gọi, để tìm vì sao cuộc gọi mở đầu bị cắt: mỗi phần mười giây to đến đâu và mỗi bên nói lúc nào, kèm số từ, nhưng không bao giờ giữ lời nói hay âm thanh.

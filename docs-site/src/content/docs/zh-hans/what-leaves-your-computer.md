@@ -71,7 +71,7 @@ Infinitary 在你的电脑上运行，使用的是你已有的订阅。
 
 ## 你自己开启的决定模型 {#decision-models-you-turn-on}
 
-在设置 → **智能** → **模型** → **决定**中，你可以让自己开启的模型来回答 Infinitary 的决定问题，例如 TypeSafe 的 Jev 或 Google 的 Gemini Decision 1。
+在设置 → **智能** → **决定**中，你可以让自己开启的模型来回答 Infinitary 的决定问题，例如 TypeSafe 的 Jev 或 Google 的 Gemini Decision 1。
 每一个在你粘贴自己的密钥并接受它的批准界面之前都是关闭的。
 问题可能包含任务详情、你的回复、附近的对话和代码。
 问题会带着你的密钥，从你的电脑发送到制造商的服务：Jev 发送到 TypeSafe，Gemini Decision 1 发送到 `generativelanguage.googleapis.com` 上的 Google Gemini API。
@@ -146,7 +146,7 @@ Infinitary 每隔几个小时会从发布版本的地方检查是否有新版本
 通话是你的声音离开你的电脑的唯一情况。
 在你发起的通话期间，你说的话、你面前卡片的标题、文字和选项，以及你的大副的语音回复，会凭你自己的登录或密钥发送给你选择的实时语音模型：Grok Voice 发送到 xAI，Gemini 发送到 Google，GPT-Live 和 GPT-Realtime 发送到 OpenAI，Nova Sonic 发送到 Amazon，或者发送到 OpenRouter，再由它转交给 xAI。
 选择模型时还会进行一次简短的测试通话，发送的是固定的文字，而不是你的声音。
-在你于设置 → **智能** → **模型** → **实时语音**中接受该服务商的批准界面之前，什么都不会发送。
+在你于设置 → **智能** → **实时语音**中接受该服务商的批准界面之前，什么都不会发送。
 从手机或平板电脑发起的通话，会通过与它其他工作相同的连接把你的声音发送到你的电脑（[你的其他电脑和手机](#your-other-computers-and-your-phone)），再由你的电脑转发出去。
 Infinitary 会把通话中听到和说出的话以文字形式保存在你的电脑上，绝不保存声音。
 为了查明通话开头为何被截断，alpha 版还会把每次通话前 20 秒的记录保存一周：每 0.1 秒的音量、双方各在何时说话以及字数，但绝不保存话语内容或声音。

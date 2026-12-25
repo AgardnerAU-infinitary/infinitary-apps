@@ -3307,6 +3307,20 @@
       <string>%1$@ · %2$ld件はサインインが必要</string>
     </dict>
   </dict>
+  <key>settingsAppearanceThemeAll</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld個のテーマをすべて表示</string>
+    </dict>
+  </dict>
   <key>settingsAutomationCostDay</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3767,6 +3781,20 @@
       <string>ld</string>
       <key>other</key>
       <string>一等航海士のコンピュータです。どのコンピュータの一等航海士と乗組員も、このサインインで %2$@ に届きます。</string>
+    </dict>
+  </dict>
+  <key>settingsKeyboardKeylessShow</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>キーのないコマンドを%1$ld個表示</string>
     </dict>
   </dict>
   <key>settingsPhoneAutomationActive</key>

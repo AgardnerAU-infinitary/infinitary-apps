@@ -4723,6 +4723,26 @@
       <string>%1$@ · %2$ld potřebuje přihlášení</string>
     </dict>
   </dict>
+  <key>settingsAppearanceThemeAll</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Zobrazit %1$ld motiv</string>
+      <key>few</key>
+      <string>Zobrazit všechny %1$ld motivy</string>
+      <key>many</key>
+      <string>Zobrazit všech %1$ld motivu</string>
+      <key>other</key>
+      <string>Zobrazit všech %1$ld motivů</string>
+    </dict>
+  </dict>
   <key>settingsAutomationCostDay</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -5381,6 +5401,26 @@
       <string>Počítač prvního důstojníka. Váš první důstojník a posádka na všech počítačích přistupují ke službám %2$@ přes tato přihlášení.</string>
       <key>other</key>
       <string>Počítač prvního důstojníka. Váš první důstojník a posádka na všech počítačích přistupují ke službám %2$@ přes tato přihlášení.</string>
+    </dict>
+  </dict>
+  <key>settingsKeyboardKeylessShow</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Zobrazit %1$ld příkaz bez klávesy</string>
+      <key>few</key>
+      <string>Zobrazit %1$ld příkazy bez klávesy</string>
+      <key>many</key>
+      <string>Zobrazit %1$ld příkazu bez klávesy</string>
+      <key>other</key>
+      <string>Zobrazit %1$ld příkazů bez klávesy</string>
     </dict>
   </dict>
   <key>settingsPhoneAutomationActive</key>

@@ -1989,17 +1989,9 @@
         "issues": [
           "span text: Catppuccin Frappé",
           "span text: Catppuccin Latte",
-          "span text: Catppuccin Macchiato",
-          "span text: Catppuccin Mocha",
-          "span text: Dracula",
-          "span text: Night Owl",
-          "span text: Night Owl Light",
-          "span text: One Dark",
-          "span text: One Light",
           "span text: Rosé Pine",
           "span text: Rosé Pine Dawn",
           "span text: Rosé Pine Moon",
-          "span text: Tokyo Night",
           "span vertical overflow",
           "span vertical overflow",
           "span vertical overflow",
@@ -2184,12 +2176,6 @@
         "issues": [
           "data-projects-folder-path horizontal overflow",
           "data-projects-folder-path text: <project path>",
-          "data-screen-label horizontal overflow",
-          "data-settings-column horizontal overflow",
-          "data-settings-section horizontal overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
           "span text: personal"
         ]
       },

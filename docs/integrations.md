@@ -948,7 +948,23 @@ A row's chevron opens its actions under their group lines ("Group rules"), each 
 Its foot's chips connect a kind not yet connected: the "MCP server" chip is always there, and its form takes a name and what the server runs, and Connect opens the new row on the server's tools, or says in the form why it could not; for a server that asks for a sign-in, Connect opens its page first ("MCP servers that sign in"), and the Notion, Linear, Atlassian and Slack picks beside the chip connect with one press.
 A pick stays after its first account ("Several accounts"): pressed again while a row already reaches its address, it opens the form with its address filled in and the name empty, so the next account takes a name of its own before Connect.
 For Google it shows the setup in the same place while no client of the person's is kept or Google refused the kept one ("Google"), and otherwise Google's notice ("Google's notice"), whose accept opens Google's page in the browser (`inf:integrations:sign-in`); an aside then says to finish there, with Open the page again and Cancel (`inf:integrations:sign-in-cancel`); the new row opens once the browser is back, and a sign-in that did not finish says why in the tab.
-While nothing at all is connected, its one quiet line says so.
+While nothing is connected,
+each box holds its name and its chips alone:
+the tab's intro,
+a box's lead and a lone computer's name and line show once there is a connection (the captain's pick on INF-17677).
+
+### Logos on the connect chips
+
+A chip leads with the service's own logo in the plus's place only where its owner's published rules let a product name its integration with it (`src/renderer/src/accounts/BrandMark.tsx`),
+and keeps the plus otherwise.
+Read the owner's current rules before adding one.
+
+| Service | Its owner's rules | Chip |
+| --- | --- | --- |
+| GitHub, GitHub Enterprise | [brand.github.com](https://brand.github.com/foundations/logo): the Invertocat, black on light and white on dark, unchanged | logo |
+| Bitbucket, Atlassian | [Atlassian's trademarks](https://www.atlassian.com/legal/trademark) and [logos](https://atlassian.design/foundations/logos): to name compatibility, unchanged, in its neutral version | logo |
+| GitLab, Google, Notion, Slack, X, MCP | the rules refuse it, set a smallest size over 14 px, or allow no one-color mark | plus |
+| Linear, Discord | the rules give no clear leave for this use | plus |
 
 The Infinitary command's box, the inbox's, sits under Connections, with no row and no chip: its switch turns it and its rule on the first time, and after that pauses and resumes it, keeping its key and notes ("The inbox").
 The Data section closes the tab, under the inbox: Delete Google content, and Delete X content while an X row is there, one row for each kind that deletes only that kind's words, each armed on the first press and run on the second, as Purge task data is ([Task retention](task-retention.md#words-from-outside)), and, while the inbox is kept, Delete Infinitary Inbox notes, armed and run the same way, which deletes its key and log.

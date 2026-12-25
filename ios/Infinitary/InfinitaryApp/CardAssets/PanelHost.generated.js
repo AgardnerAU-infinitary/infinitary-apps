@@ -181290,41 +181290,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Crew animation not grouped`;
   }
-  function settingsAppearanceHeading() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `المظهر`;
-      case "cs":
-        return `Vzhled`;
-      case "de":
-        return `Erscheinungsbild`;
-      case "es":
-        return `Apariencia`;
-      case "fr":
-        return `Apparence`;
-      case "ja":
-        return `外観`;
-      case "ko":
-        return `모양`;
-      case "pl":
-        return `Wygląd`;
-      case "pt-BR":
-        return `Aparência`;
-      case "ru":
-        return `Оформление`;
-      case "vi":
-        return `Giao diện`;
-      case "zh-Hans":
-        return `外观`;
-      case "zh-Hant":
-        return `外觀`;
-      case "en-XA":
-        return `[Åþþéáŕáñçé ~~~~]`;
-      case "ar-XB":
-        return `‮Appearance‬`;
-    }
-    return `Appearance`;
-  }
   function settingsAppearanceKeepMaximized() {
     switch (currentLanguage()) {
       case "ar":
@@ -181680,6 +181645,138 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Theme`;
   }
+  function settingsAppearanceThemeAll(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `عرض ${count} سمة`;
+          case "one":
+            return `عرض ${count} سمة`;
+          case "two":
+            return `عرض السمتين (${count})`;
+          case "few":
+            return `عرض كل ${count} سمات`;
+          case "many":
+            return `عرض كل ${count} سمة`;
+          default:
+            return `عرض كل ${count} سمة`;
+        }
+      case "cs":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Zobrazit ${count} motiv`;
+          case "few":
+            return `Zobrazit všechny ${count} motivy`;
+          case "many":
+            return `Zobrazit všech ${count} motivu`;
+          default:
+            return `Zobrazit všech ${count} motivů`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Design zeigen`;
+          default:
+            return `Alle ${count} Designs zeigen`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Mostrar ${count} tema`;
+          case "many":
+            return `Mostrar los ${count} de temas`;
+          default:
+            return `Mostrar los ${count} temas`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Afficher ${count} thème`;
+          case "many":
+            return `Afficher les ${count} thèmes`;
+          default:
+            return `Afficher les ${count} thèmes`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}個のテーマをすべて表示`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `테마 ${count}개 모두 보기`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Pokaż ${count} motyw`;
+          case "few":
+            return `Pokaż wszystkie ${count} motywy`;
+          case "many":
+            return `Pokaż wszystkie ${count} motywów`;
+          default:
+            return `Pokaż wszystkie ${count} motywu`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Mostrar ${count} tema`;
+          case "many":
+            return `Mostrar todos os ${count} temas`;
+          default:
+            return `Mostrar todos os ${count} temas`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Показать ${count} тему`;
+          case "few":
+            return `Показать все ${count} темы`;
+          case "many":
+            return `Показать все ${count} тем`;
+          default:
+            return `Показать все ${count} темы`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Hiện cả ${count} chủ đề`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `显示全部 ${count} 个主题`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `顯示全部 ${count} 個主題`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Šĥöŵ ${count} ţĥéɱé ~~~~]`;
+          default:
+            return `[Šĥöŵ áļļ ${count} ţĥéɱéš ~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Show ‬${count}‮ theme‬`;
+          default:
+            return `‮Show all ‬${count}‮ themes‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Show ${count} theme`;
+      default:
+        return `Show all ${count} themes`;
+    }
+  }
   function settingsAppearanceThemeDark() {
     switch (currentLanguage()) {
       case "ar":
@@ -181715,40 +181812,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Dark`;
   }
-  function settingsAppearanceThemeDescription() {
+  function settingsAppearanceThemeFewer() {
     switch (currentLanguage()) {
       case "ar":
-        return `داكنة أو فاتحة أو سمة باسم صانعيها. تتبعها كل ألوان النافذة.`;
+        return `عرض سمات أقل`;
       case "cs":
-        return `Tmavý, Světlý nebo motiv pojmenovaný jeho autorem. Řídí se jím každá barva v okně.`;
+        return `Zobrazit méně motivů`;
       case "de":
-        return `Dunkel, Hell oder ein Design unter dem Namen seiner Macher. Jede Farbe im Fenster folgt.`;
+        return `Weniger Designs zeigen`;
       case "es":
-        return `Oscuro, Claro o un tema con el nombre que le dio su autor. Todos los colores de la ventana lo siguen.`;
+        return `Mostrar menos temas`;
       case "fr":
-        return `Sombre, Clair ou un thème sous le nom donné par ses auteurs. Toutes les couleurs de la fenêtre suivent.`;
+        return `Afficher moins de thèmes`;
       case "ja":
-        return `ダーク、ライト、または作者が名付けたテーマ。ウィンドウのすべての色が切り替わります。`;
+        return `テーマの表示を減らす`;
       case "ko":
-        return `다크, 라이트, 또는 제작자가 이름 붙인 테마. 창의 모든 색이 따라 바뀝니다.`;
+        return `테마 적게 보기`;
       case "pl":
-        return `Ciemny, Jasny albo motyw nazwany przez jego autora. Dostosowuje się do niego każdy kolor w oknie.`;
+        return `Pokaż mniej motywów`;
       case "pt-BR":
-        return `Escuro, Claro ou um tema com o nome dado por quem o criou. Todas as cores da janela acompanham.`;
+        return `Mostrar menos temas`;
       case "ru":
-        return `Тёмная, светлая или тема, которой автор дал своё название. Ей следуют все цвета в окне.`;
+        return `Показать меньше тем`;
       case "vi":
-        return `Tối, Sáng hoặc chủ đề do tác giả đặt tên. Mọi màu sắc trong cửa sổ đều theo đó.`;
+        return `Hiện ít chủ đề hơn`;
       case "zh-Hans":
-        return `深色、浅色，或由作者命名的主题。窗口中的所有颜色都会随之改变。`;
+        return `显示较少主题`;
       case "zh-Hant":
-        return `深色、淺色，或由作者命名的主題。視窗中的所有顏色都會隨之改變。`;
+        return `顯示較少主題`;
       case "en-XA":
-        return `[Ðáŕķ, Ļîĝĥţ, öŕ á ţĥéɱé îţš ɱáķéŕ ñáɱéð. Éṽéŕý çöļöŕ îñ ţĥé ŵîñðöŵ ƒöļļöŵš. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Šĥöŵ ƒéŵéŕ ţĥéɱéš ~~~~~~]`;
       case "ar-XB":
-        return `‮Dark, Light, or a theme its maker named. Every color in the window follows.‬`;
+        return `‮Show fewer themes‬`;
     }
-    return `Dark, Light, or a theme its maker named. Every color in the window follows.`;
+    return `Show fewer themes`;
   }
   function settingsAppearanceThemeLight() {
     switch (currentLanguage()) {
@@ -193340,6 +193437,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Ask first`;
   }
+  function settingsCrewActionsAskDoes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يسألك طاقمك على بطاقة قبل أي أمر، أو أي تعديل خارج نسخة العمل.`;
+      case "cs":
+        return `Posádka se vás na kartě zeptá před každým příkazem nebo úpravou mimo pracovní kopii.`;
+      case "de":
+        return `Deine Crew fragt auf einer Karte vor jedem Befehl oder jeder Bearbeitung außerhalb der Arbeitskopie.`;
+      case "es":
+        return `Tu tripulación pregunta en una tarjeta antes de un comando, o de una edición fuera de su copia de trabajo.`;
+      case "fr":
+        return `Votre équipage demande sur une carte avant une commande, ou une modification hors de sa copie de travail.`;
+      case "ja":
+        return `コマンドや作業コピー外の編集の前に、乗組員がカードで確認します。`;
+      case "ko":
+        return `명령이나 작업 사본 밖의 편집 전에 선원들이 카드로 물어봐요.`;
+      case "pl":
+        return `Załoga pyta na karcie przed poleceniem lub edycją poza swoją kopią roboczą.`;
+      case "pt-BR":
+        return `Sua tripulação pergunta em um cartão antes de um comando, ou de uma edição fora da cópia de trabalho.`;
+      case "ru":
+        return `Экипаж спрашивает на карточке перед командой или правкой вне своей рабочей копии.`;
+      case "vi":
+        return `Thủy thủ đoàn hỏi bạn trên một thẻ trước một lệnh, hay một chỉnh sửa ngoài bản sao làm việc.`;
+      case "zh-Hans":
+        return `执行命令或工作副本之外的编辑前，船员会先在卡片上询问你。`;
+      case "zh-Hant":
+        return `執行指令或工作副本之外的編輯前，船員會先在卡片上問過你。`;
+      case "en-XA":
+        return `[Ýöûŕ çŕéŵ ášķš öñ á çáŕð ƀéƒöŕé á çöɱɱáñð, öŕ áñ éðîţ öûţšîðé îţš ŵöŕķîñĝ çöþý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your crew asks on a card before a command, or an edit outside its working copy.‬`;
+    }
+    return `Your crew asks on a card before a command, or an edit outside its working copy.`;
+  }
   function settingsCrewActionsAuto() {
     switch (currentLanguage()) {
       case "ar":
@@ -193374,6 +193506,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Automatic review‬`;
     }
     return `Automatic review`;
+  }
+  function settingsCrewActionsAutoDoes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتحقق مراجِع أولًا من كل أمر وكل تعديل وفق قواعد مؤسستك.`;
+      case "cs":
+        return `Každý příkaz a úpravu nejdřív zkontroluje posuzovatel podle pravidel vaší organizace.`;
+      case "de":
+        return `Ein Reviewer prüft jeden Befehl und jede Bearbeitung zuerst anhand der Regeln deiner Organisation.`;
+      case "es":
+        return `Un revisor comprueba antes cada comando y cada edición según las reglas de tu organización.`;
+      case "fr":
+        return `Un relecteur vérifie d’abord chaque commande et chaque modification selon les règles de votre organisation.`;
+      case "ja":
+        return `レビュー担当が、すべてのコマンドと編集を組織のルールに照らして先に確認します。`;
+      case "ko":
+        return `검토자가 모든 명령과 편집을 조직의 규칙에 맞춰 먼저 확인해요.`;
+      case "pl":
+        return `Recenzent najpierw sprawdza każde polecenie i każdą edycję pod kątem reguł twojej organizacji.`;
+      case "pt-BR":
+        return `Um revisor confere antes cada comando e cada edição com as regras da sua organização.`;
+      case "ru":
+        return `Ревьюер сначала проверяет каждую команду и правку по правилам вашей организации.`;
+      case "vi":
+        return `Một trình rà soát kiểm tra trước từng lệnh và chỉnh sửa theo quy tắc của tổ chức bạn.`;
+      case "zh-Hans":
+        return `审查者会先按你组织的规则检查每条命令和每次编辑。`;
+      case "zh-Hant":
+        return `審查者會先依你組織的規則檢查每個指令和每次編輯。`;
+      case "en-XA":
+        return `[Å ŕéṽîéŵéŕ çĥéçķš éáçĥ çöɱɱáñð áñð éðîţ áĝáîñšţ ýöûŕ öŕĝáñîžáţîöñ'š ŕûļéš ƒîŕšţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A reviewer checks each command and edit against your organization's rules first.‬`;
+    }
+    return `A reviewer checks each command and edit against your organization's rules first.`;
   }
   function settingsCrewActionsDescription() {
     switch (currentLanguage()) {
@@ -193445,6 +193612,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Full access`;
   }
+  function settingsCrewActionsFullDoes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشغّل طاقمك كل أمر وكل تعديل دون سؤالك.`;
+      case "cs":
+        return `Posádka spouští každý příkaz a úpravu bez ptaní.`;
+      case "de":
+        return `Deine Crew führt jeden Befehl und jede Bearbeitung aus, ohne zu fragen.`;
+      case "es":
+        return `Tu tripulación ejecuta cada comando y cada edición sin preguntar.`;
+      case "fr":
+        return `Votre équipage exécute chaque commande et chaque modification sans demander.`;
+      case "ja":
+        return `乗組員はすべてのコマンドと編集を確認なしで実行します。`;
+      case "ko":
+        return `선원들이 모든 명령과 편집을 묻지 않고 실행해요.`;
+      case "pl":
+        return `Załoga wykonuje każde polecenie i każdą edycję bez pytania.`;
+      case "pt-BR":
+        return `Sua tripulação executa todo comando e toda edição sem perguntar.`;
+      case "ru":
+        return `Экипаж выполняет каждую команду и правку, не спрашивая.`;
+      case "vi":
+        return `Thủy thủ đoàn chạy mọi lệnh và mọi chỉnh sửa mà không hỏi.`;
+      case "zh-Hans":
+        return `船员执行每条命令和每次编辑，无需询问。`;
+      case "zh-Hant":
+        return `船員執行每個指令和每次編輯，不會先問你。`;
+      case "en-XA":
+        return `[Ýöûŕ çŕéŵ ŕûñš éṽéŕý çöɱɱáñð áñð éðîţ ŵîţĥöûţ ášķîñĝ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your crew runs every command and edit without asking.‬`;
+    }
+    return `Your crew runs every command and edit without asking.`;
+  }
   function settingsCrewActionsRunsAs(input2) {
     const mode = input2.mode;
     switch (currentLanguage()) {
@@ -193480,6 +193682,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Your crew runs under ‬${mode}‮, the nearest mode your organization allows.‬`;
     }
     return `Your crew runs under ${mode}, the nearest mode your organization allows.`;
+  }
+  function settingsDecisionUseActionReviewDoes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يوقف الأوامر الخطِرة قبل أن تعمل`;
+      case "cs":
+        return `Zastaví riskantní příkazy, než se spustí`;
+      case "de":
+        return `Stoppt riskante Befehle, bevor sie laufen`;
+      case "es":
+        return `Detiene los comandos arriesgados antes de que se ejecuten`;
+      case "fr":
+        return `Arrête les commandes risquées avant leur exécution`;
+      case "ja":
+        return `危険なコマンドを実行前に止める`;
+      case "ko":
+        return `위험한 명령은 실행 전에 멈춰요`;
+      case "pl":
+        return `Zatrzymuje ryzykowne polecenia przed wykonaniem`;
+      case "pt-BR":
+        return `Interrompe comandos arriscados antes que rodem`;
+      case "ru":
+        return `Останавливает рискованные команды до запуска`;
+      case "vi":
+        return `Chặn lệnh rủi ro trước khi chạy`;
+      case "zh-Hans":
+        return `在有风险的命令运行前拦下`;
+      case "zh-Hant":
+        return `在有風險的指令執行前攔下`;
+      case "en-XA":
+        return `[Šţöþš ŕîšķý çöɱɱáñðš ƀéƒöŕé ţĥéý ŕûñ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stops risky commands before they run‬`;
+    }
+    return `Stops risky commands before they run`;
   }
   function settingsDecisionUseActionReviewName() {
     switch (currentLanguage()) {
@@ -193550,6 +193787,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Under Automatic review, each command, web request or outside edit a crewmate is about to make is checked before it runs, and a risky one is stopped. It reads the action, the task's goal, your words, the crewmate's recent work and your organization's review rules.‬`;
     }
     return `Under Automatic review, each command, web request or outside edit a crewmate is about to make is checked before it runs, and a risky one is stopped. It reads the action, the task's goal, your words, the crewmate's recent work and your organization's review rules.`;
+  }
+  function settingsDecisionUseAwakeDoes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبقى مستيقظًا وهو موصول بالكهرباء ويعمل`;
+      case "cs":
+        return `Zůstane vzhůru, když je v zásuvce a pracuje`;
+      case "de":
+        return `Bleibt wach, solange er am Strom hängt und arbeitet`;
+      case "es":
+        return `Sigue despierta mientras está enchufada y trabaja`;
+      case "fr":
+        return `Reste éveillé tant qu’il est branché et travaille`;
+      case "ja":
+        return `電源につながり作業している間はスリープしない`;
+      case "ko":
+        return `전원에 연결되어 일하는 동안 깨어 있어요`;
+      case "pl":
+        return `Nie zasypia, gdy jest podłączony i pracuje`;
+      case "pt-BR":
+        return `Fica acordado enquanto está na tomada e trabalhando`;
+      case "ru":
+        return `Не засыпает, пока подключён к питанию и работает`;
+      case "vi":
+        return `Luôn thức khi cắm điện và đang làm việc`;
+      case "zh-Hans":
+        return `接通电源并工作时保持唤醒`;
+      case "zh-Hant":
+        return `接上電源並工作時保持喚醒`;
+      case "en-XA":
+        return `[Šţáýš áŵáķé ŵĥîļé þļûĝĝéð îñ áñð ŵöŕķîñĝ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stays awake while plugged in and working‬`;
+    }
+    return `Stays awake while plugged in and working`;
   }
   function settingsDecisionUseAwakeName() {
     switch (currentLanguage()) {
@@ -193691,6 +193963,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Three short questions per card. With your own models answering, that takes a few seconds and a little of your plan's allowance each time.`;
   }
+  function settingsDecisionUseCardReaderDoes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعيد الطاقم كتابة البطاقات صعبة القراءة`;
+      case "cs":
+        return `Posádka přepíše karty, které se špatně čtou`;
+      case "de":
+        return `Die Crew schreibt schwer lesbare Karten neu`;
+      case "es":
+        return `La tripulación reescribe las tarjetas difíciles de leer`;
+      case "fr":
+        return `L’équipage réécrit les cartes difficiles à lire`;
+      case "ja":
+        return `読みにくいカードを乗組員が書き直す`;
+      case "ko":
+        return `읽기 어려운 카드를 선원들이 다시 써요`;
+      case "pl":
+        return `Załoga przepisuje karty trudne w czytaniu`;
+      case "pt-BR":
+        return `A tripulação reescreve cartões difíceis de ler`;
+      case "ru":
+        return `Экипаж переписывает карточки, которые трудно читать`;
+      case "vi":
+        return `Thủy thủ đoàn viết lại các thẻ khó đọc`;
+      case "zh-Hans":
+        return `船员会重写难读的卡片`;
+      case "zh-Hant":
+        return `船員會重寫難讀的卡片`;
+      case "en-XA":
+        return `[Çŕéŵ ŕéŵŕîţé çáŕðš ţĥáţ áŕé ĥáŕð ţö ŕéáð ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Crew rewrite cards that are hard to read‬`;
+    }
+    return `Crew rewrite cards that are hard to read`;
+  }
   function settingsDecisionUseCardReaderName() {
     switch (currentLanguage()) {
       case "ar":
@@ -193795,6 +194102,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮The title and open text of each card a crewmate shows you go to the model answering decisions.‬`;
     }
     return `The title and open text of each card a crewmate shows you go to the model answering decisions.`;
+  }
+  function settingsDecisionUseComputerDoes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبدأ المهمة على الحاسوب الذي تحدده توجيهاتك`;
+      case "cs":
+        return `Spustí úkol tam, kam ukazují vaše pokyny`;
+      case "de":
+        return `Startet eine Aufgabe dort, wo deine Anweisungen es vorsehen`;
+      case "es":
+        return `Inicia una tarea donde indican tus directrices`;
+      case "fr":
+        return `Démarre une tâche là où vos directives l’indiquent`;
+      case "ja":
+        return `指示が示すコンピューターでタスクを開始`;
+      case "ko":
+        return `지침이 가리키는 컴퓨터에서 작업을 시작해요`;
+      case "pl":
+        return `Uruchamia zadanie tam, gdzie wskazują twoje wytyczne`;
+      case "pt-BR":
+        return `Inicia uma tarefa onde suas diretrizes indicam`;
+      case "ru":
+        return `Запускает задачу там, куда указывают ваши указания`;
+      case "vi":
+        return `Bắt đầu tác vụ ở nơi chỉ dẫn của bạn nêu`;
+      case "zh-Hans":
+        return `在你的指引指定的电脑上开始任务`;
+      case "zh-Hant":
+        return `在你的指引指定的電腦上開始任務`;
+      case "en-XA":
+        return `[Šţáŕţš á ţášķ ŵĥéŕé ýöûŕ ðîŕéçţîöñš þöîñţ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Starts a task where your directions point‬`;
+    }
+    return `Starts a task where your directions point`;
   }
   function settingsDecisionUseComputerName() {
     switch (currentLanguage()) {
@@ -193935,6 +194277,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮One short question per event. When the answer is unclear, or no answer comes, the event reaches your first mate as before.‬`;
     }
     return `One short question per event. When the answer is unclear, or no answer comes, the event reaches your first mate as before.`;
+  }
+  function settingsDecisionUseEventScreenDoes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتخطى الأحداث التي لا تستوفي شرط الأتمتة`;
+      case "cs":
+        return `Přeskočí události, které nesplní podmínku automatizace`;
+      case "de":
+        return `Überspringt Ereignisse, die die Bedingung einer Automatisierung verfehlen`;
+      case "es":
+        return `Omite los eventos que no cumplen la condición de una automatización`;
+      case "fr":
+        return `Ignore les événements qui ne remplissent pas la condition d’une automatisation`;
+      case "ja":
+        return `自動化の条件に合わないイベントを飛ばす`;
+      case "ko":
+        return `자동화 조건에 맞지 않는 이벤트는 건너뛰어요`;
+      case "pl":
+        return `Pomija zdarzenia, które nie spełniają warunku automatyzacji`;
+      case "pt-BR":
+        return `Pula eventos que não atendem à condição de uma automação`;
+      case "ru":
+        return `Пропускает события, не подходящие под условие автоматизации`;
+      case "vi":
+        return `Bỏ qua sự kiện không khớp điều kiện của tự động hóa`;
+      case "zh-Hans":
+        return `跳过不符合自动化条件的事件`;
+      case "zh-Hant":
+        return `略過不符合自動化條件的事件`;
+      case "en-XA":
+        return `[Šķîþš éṽéñţš ţĥáţ ɱîšš áñ áûţöɱáţîöñ'š çöñðîţîöñ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Skips events that miss an automation's condition‬`;
+    }
+    return `Skips events that miss an automation's condition`;
   }
   function settingsDecisionUseEventScreenName() {
     switch (currentLanguage()) {
@@ -194111,6 +194488,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `For each request that would otherwise wait for your answer, up to one short question for each job you allowed that task, all within 15 seconds. If the chosen decision model cannot answer, one of your own models may answer instead. With your own models answering, each question takes a few seconds and a little of your plan's allowance.`;
   }
+  function settingsDecisionUseInsideJobDoes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمرّر الطلبات التي يشملها عمل سمحت به`;
+      case "cs":
+        return `Propustí žádosti, které pokrývá povolená práce`;
+      case "de":
+        return `Lässt Anfragen durch, die eine erlaubte Arbeit abdeckt`;
+      case "es":
+        return `Deja pasar las solicitudes que cubre un trabajo permitido`;
+      case "fr":
+        return `Laisse passer les demandes couvertes par un travail autorisé`;
+      case "ja":
+        return `許可した作業に含まれる依頼を通す`;
+      case "ko":
+        return `허락한 일에 포함되는 요청을 통과시켜요`;
+      case "pl":
+        return `Przepuszcza prośby objęte dozwoloną pracą`;
+      case "pt-BR":
+        return `Deixa passar pedidos cobertos por um trabalho permitido`;
+      case "ru":
+        return `Пропускает запросы, которые покрывает разрешённая работа`;
+      case "vi":
+        return `Cho qua các yêu cầu thuộc công việc bạn đã cho phép`;
+      case "zh-Hans":
+        return `放行你已允许的工作所涵盖的请求`;
+      case "zh-Hant":
+        return `放行你已允許的工作所涵蓋的請求`;
+      case "en-XA":
+        return `[Ļéţš ţĥŕöûĝĥ ŕéǫûéšţš á ĵöƀ ýöû áļļöŵéð çöṽéŕš ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Lets through requests a job you allowed covers‬`;
+    }
+    return `Lets through requests a job you allowed covers`;
+  }
   function settingsDecisionUseInsideJobName() {
     switch (currentLanguage()) {
       case "ar":
@@ -194216,6 +194628,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The lines and reason of a job you allowed a task, and the method, project and path of that task's new request, go to the model answering decisions. The new request's own reason does not.`;
   }
+  function settingsDecisionUseKindDoes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعمل المهام السهلة على نماذج أقل كلفة`;
+      case "cs":
+        return `Snadné úkoly běží na levnějších modelech`;
+      case "de":
+        return `Leichte Aufgaben laufen auf günstigeren Modellen`;
+      case "es":
+        return `Las tareas fáciles usan modelos que cuestan menos`;
+      case "fr":
+        return `Les tâches faciles passent par des modèles moins chers`;
+      case "ja":
+        return `簡単なタスクは費用の少ないモデルで実行`;
+      case "ko":
+        return `쉬운 작업은 비용이 적은 모델로 실행해요`;
+      case "pl":
+        return `Łatwe zadania działają na tańszych modelach`;
+      case "pt-BR":
+        return `Tarefas fáceis rodam em modelos que custam menos`;
+      case "ru":
+        return `Простые задачи идут на более дешёвых моделях`;
+      case "vi":
+        return `Tác vụ dễ chạy trên mô hình ít tốn kém hơn`;
+      case "zh-Hans":
+        return `简单的任务使用费用更低的模型`;
+      case "zh-Hant":
+        return `簡單的任務使用費用較低的模型`;
+      case "en-XA":
+        return `[Éášý ţášķš ŕûñ öñ ɱöðéļš ţĥáţ çöšţ ļéšš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Easy tasks run on models that cost less‬`;
+    }
+    return `Easy tasks run on models that cost less`;
+  }
   function settingsDecisionUseKindName() {
     switch (currentLanguage()) {
       case "ar":
@@ -194285,6 +194732,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Each new task runs on a model that fits the work, so easy tasks spend less of your plan's allowance. It reads the task's title, goal and your words, its project and related work.‬`;
     }
     return `Each new task runs on a model that fits the work, so easy tasks spend less of your plan's allowance. It reads the task's title, goal and your words, its project and related work.`;
+  }
+  function settingsDecisionUseMergeDoes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتحقق من الدمج وفق توجيهاتك`;
+      case "cs":
+        return `Zkontroluje sloučení podle vašich pokynů`;
+      case "de":
+        return `Prüft eine Zusammenführung anhand deiner Anweisungen`;
+      case "es":
+        return `Comprueba una fusión según tus directrices`;
+      case "fr":
+        return `Vérifie une fusion selon vos directives`;
+      case "ja":
+        return `マージを指示に照らして確認`;
+      case "ko":
+        return `병합을 지침과 비교해 확인해요`;
+      case "pl":
+        return `Sprawdza scalenie pod kątem twoich wytycznych`;
+      case "pt-BR":
+        return `Confere uma mesclagem com suas diretrizes`;
+      case "ru":
+        return `Сверяет слияние с вашими указаниями`;
+      case "vi":
+        return `Kiểm tra việc gộp theo chỉ dẫn của bạn`;
+      case "zh-Hans":
+        return `按你的指引检查合并`;
+      case "zh-Hant":
+        return `依你的指引檢查合併`;
+      case "en-XA":
+        return `[Çĥéçķš á ɱéŕĝé áĝáîñšţ ýöûŕ ðîŕéçţîöñš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Checks a merge against your directions‬`;
+    }
+    return `Checks a merge against your directions`;
   }
   function settingsDecisionUseMergeName() {
     switch (currentLanguage()) {
@@ -194356,6 +194838,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `At a merge request, compare the card, changed file names and counts, task origin, review and your words with your standing directions. No diff is sent.`;
   }
+  function settingsDecisionUseReplyChecksDoes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعرض أن يتذكر الطريقة التي تفضّلها`;
+      case "cs":
+        return `Nabídne zapamatovat si, jak to máte rádi`;
+      case "de":
+        return `Bietet an, sich zu merken, wie du es magst`;
+      case "es":
+        return `Ofrece recordar cómo te gustan las cosas`;
+      case "fr":
+        return `Propose de retenir comment vous aimez les choses`;
+      case "ja":
+        return `好みのやり方を覚えるよう提案`;
+      case "ko":
+        return `좋아하는 방식을 기억할지 물어봐요`;
+      case "pl":
+        return `Proponuje zapamiętać, jak lubisz pracować`;
+      case "pt-BR":
+        return `Oferece lembrar como você gosta das coisas`;
+      case "ru":
+        return `Предлагает запомнить, как вам нравится`;
+      case "vi":
+        return `Đề nghị ghi nhớ cách bạn thích làm việc`;
+      case "zh-Hans":
+        return `提议记住你喜欢的做法`;
+      case "zh-Hant":
+        return `提議記住你喜歡的做法`;
+      case "en-XA":
+        return `[Öƒƒéŕš ţö ŕéɱéɱƀéŕ ĥöŵ ýöû ļîķé ţĥîñĝš ðöñé ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Offers to remember how you like things done‬`;
+    }
+    return `Offers to remember how you like things done`;
+  }
   function settingsDecisionUseReplyChecksName() {
     switch (currentLanguage()) {
       case "ar":
@@ -194425,6 +194942,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮When you tell your first mate how you like things done, it offers to keep that as a standing direction for the project, so you don't have to say it again. It reads your new replies, the conversation around them and the card you answered.‬`;
     }
     return `When you tell your first mate how you like things done, it offers to keep that as a standing direction for the project, so you don't have to say it again. It reads your new replies, the conversation around them and the card you answered.`;
+  }
+  function settingsDecisionUseReviewerDoes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتبع توجيهاتك في من يراجع`;
+      case "cs":
+        return `Řídí se vašimi pokyny, kdo posuzuje`;
+      case "de":
+        return `Folgt deinen Anweisungen, wer prüft`;
+      case "es":
+        return `Sigue tus directrices sobre quién revisa`;
+      case "fr":
+        return `Suit vos directives sur qui relit`;
+      case "ja":
+        return `誰がレビューするかの指示に従う`;
+      case "ko":
+        return `누가 검토할지는 지침을 따라요`;
+      case "pl":
+        return `Stosuje twoje wytyczne, kto recenzuje`;
+      case "pt-BR":
+        return `Segue suas diretrizes sobre quem revisa`;
+      case "ru":
+        return `Следует вашим указаниям, кто проверяет`;
+      case "vi":
+        return `Theo chỉ dẫn của bạn về việc ai rà soát`;
+      case "zh-Hans":
+        return `按你的指引决定由谁审查`;
+      case "zh-Hant":
+        return `依你的指引決定由誰審查`;
+      case "en-XA":
+        return `[Ƒöļļöŵš ýöûŕ ðîŕéçţîöñš ƒöŕ ŵĥö ŕéṽîéŵš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Follows your directions for who reviews‬`;
+    }
+    return `Follows your directions for who reviews`;
   }
   function settingsDecisionUseReviewerName() {
     switch (currentLanguage()) {
@@ -194496,6 +195048,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `When an independent review starts, it runs on the model your standing directions call for, or on the usual pick. It reads the task's title and goal, your standing directions and the models you placed.`;
   }
+  function settingsDecisionUseSavedResetDoes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يستخدم إعادة تعيين محفوظة في Codex حين تستحق ذلك`;
+      case "cs":
+        return `Uplatní uložený reset Codexu, když se to vyplatí`;
+      case "de":
+        return `Löst einen gespeicherten Codex-Reset ein, wenn es sich lohnt`;
+      case "es":
+        return `Usa un restablecimiento guardado de Codex cuando vale la pena`;
+      case "fr":
+        return `Utilise une réinitialisation Codex enregistrée quand elle en vaut la peine`;
+      case "ja":
+        return `価値があるときに保存済みの Codex のリセットを使う`;
+      case "ko":
+        return `그럴 만할 때 저장된 Codex 재설정을 써요`;
+      case "pl":
+        return `Używa zapisanego resetu Codex, gdy się to opłaca`;
+      case "pt-BR":
+        return `Usa uma redefinição salva do Codex quando vale a pena`;
+      case "ru":
+        return `Тратит сохранённый сброс Codex, когда это того стоит`;
+      case "vi":
+        return `Dùng một lượt đặt lại Codex đã lưu khi đáng dùng`;
+      case "zh-Hans":
+        return `值得时使用一次已保存的 Codex 重置`;
+      case "zh-Hant":
+        return `值得時使用一次已儲存的 Codex 重設`;
+      case "en-XA":
+        return `[Šþéñðš á šáṽéð Çöðéẋ ŕéšéţ ŵĥéñ îţ îš ŵöŕţĥ îţ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Spends a saved Codex reset when it is worth it‬`;
+    }
+    return `Spends a saved Codex reset when it is worth it`;
+  }
   function settingsDecisionUseSavedResetName() {
     switch (currentLanguage()) {
       case "ar":
@@ -194565,6 +195152,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮When work waits on a Codex account whose Use saved resets on their own is on, it weighs using one of its saved resets against waiting for the allowance to refill. It reads the account's plan, how much of each allowance is left and when it refills, how many saved resets it holds, and which work waits.‬`;
     }
     return `When work waits on a Codex account whose Use saved resets on their own is on, it weighs using one of its saved resets against waiting for the allowance to refill. It reads the account's plan, how much of each allowance is left and when it refills, how many saved resets it holds, and which work waits.`;
+  }
+  function settingsDecisionUseTagsDoes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يضيف وسوم المشروع المناسبة`;
+      case "cs":
+        return `Přidá štítky projektu, které se hodí`;
+      case "de":
+        return `Fügt die passenden Tags des Projekts hinzu`;
+      case "es":
+        return `Agrega las etiquetas del proyecto que encajan`;
+      case "fr":
+        return `Ajoute les étiquettes du projet qui conviennent`;
+      case "ja":
+        return `プロジェクトの合うタグを追加`;
+      case "ko":
+        return `프로젝트 태그 중 맞는 것을 달아요`;
+      case "pl":
+        return `Dodaje pasujące etykiety projektu`;
+      case "pt-BR":
+        return `Adiciona as etiquetas do projeto que se encaixam`;
+      case "ru":
+        return `Добавляет подходящие метки проекта`;
+      case "vi":
+        return `Thêm các nhãn phù hợp của dự án`;
+      case "zh-Hans":
+        return `添加合适的项目标签`;
+      case "zh-Hant":
+        return `加上合適的專案標籤`;
+      case "en-XA":
+        return `[Åððš ţĥé þŕöĵéçţ'š ţáĝš ţĥáţ ƒîţ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Adds the project's tags that fit‬`;
+    }
+    return `Adds the project's tags that fit`;
   }
   function settingsDecisionUseTagsName() {
     switch (currentLanguage()) {
@@ -198309,37 +198931,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsDecisionsSubtitle() {
     switch (currentLanguage()) {
       case "ar":
-        return `اتخاذ قرارات بكفاءة`;
+        return `نموذج واحد يجيب عن الأسئلة السريعة، مثل المستوى الذي تحتاج إليه المهمة.`;
       case "cs":
-        return `Efektivní rozhodování`;
+        return `Jeden model odpovídá na rychlé otázky, třeba jakou úroveň úkol potřebuje.`;
       case "de":
-        return `Effizient entscheiden`;
+        return `Ein Modell beantwortet schnelle Fragen, etwa welche Stufe eine Aufgabe braucht.`;
       case "es":
-        return `Decisiones eficientes`;
+        return `Un modelo responde preguntas rápidas, como qué nivel necesita una tarea.`;
       case "fr":
-        return `Prise de décision efficace`;
+        return `Un modèle répond aux questions rapides, comme le niveau dont une tâche a besoin.`;
       case "ja":
-        return `効率的な判断`;
+        return `タスクに必要なレベルなど、すばやい質問に1つのモデルが答えます。`;
       case "ko":
-        return `효율적인 결정`;
+        return `작업에 어떤 수준이 필요한지 같은 간단한 질문에 모델 하나가 답해요.`;
       case "pl":
-        return `Sprawne podejmowanie decyzji`;
+        return `Jeden model odpowiada na szybkie pytania, na przykład jakiego poziomu wymaga zadanie.`;
       case "pt-BR":
-        return `Decisões eficientes`;
+        return `Um modelo responde perguntas rápidas, como o nível de que uma tarefa precisa.`;
       case "ru":
-        return `Эффективные решения`;
+        return `Одна модель отвечает на быстрые вопросы, например какой уровень нужен задаче.`;
       case "vi":
-        return `Ra quyết định hiệu quả`;
+        return `Một mô hình trả lời các câu hỏi nhanh, như tác vụ cần mức nào.`;
       case "zh-Hans":
-        return `高效做出决定`;
+        return `由一个模型回答简短问题，例如任务需要哪个级别。`;
       case "zh-Hant":
-        return `有效率地做出決定`;
+        return `由一個模型回答簡短的問題，例如任務需要哪個等級。`;
       case "en-XA":
-        return `[Éƒƒîçîéñţ ðéçîšîöñ ɱáķîñĝ ~~~~~~~~~]`;
+        return `[Öñé ɱöðéļ áñšŵéŕš ǫûîçķ ǫûéšţîöñš, šûçĥ áš ŵĥîçĥ ļéṽéļ á ţášķ ñééðš. ~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Efficient decision making‬`;
+        return `‮One model answers quick questions, such as which level a task needs.‬`;
     }
-    return `Efficient decision making`;
+    return `One model answers quick questions, such as which level a task needs.`;
   }
   function settingsDecisionsTurnOnThrough(input2) {
     const model = input2.model;
@@ -217689,37 +218311,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const place = input2.place;
     switch (currentLanguage()) {
       case "ar":
-        return `اضغط المفتاح أو اضغط عليه مطولًا لتتحدث بدل الكتابة، ويُحوَّل كلامك إلى نص على ${place}. الإيقاف يترك المفتاح والميكروفون للتطبيقات الأخرى.`;
+        return `اضغط المفتاح أو اضغط عليه مطولًا لتتحدث. يُحوَّل كلامك إلى نص على ${place}.`;
       case "cs":
-        return `Stiskněte nebo podržte klávesu a mluvte místo psaní; přepis zajišťuje ${place}. Vypnutím přenecháte klávesu i mikrofon jiným aplikacím.`;
+        return `Stiskněte nebo podržte klávesu a mluvte. Přepis zajišťuje ${place}.`;
       case "de":
-        return `Drück oder halte die Taste, um zu sprechen statt zu tippen, transkribiert auf ${place}. Aus überlässt die Taste und das Mikrofon anderen Apps.`;
+        return `Drück oder halte die Taste, um zu sprechen. Deine Worte werden auf ${place} transkribiert.`;
       case "es":
-        return `Presiona o mantén la tecla para hablar en lugar de escribir; se transcribe en ${place}. Desactivado deja la tecla y el micrófono a otras apps.`;
+        return `Presiona o mantén la tecla para hablar. Tus palabras se transcriben en ${place}.`;
       case "fr":
-        return `Appuyez sur la touche ou maintenez-la pour parler au lieu d’écrire, avec une transcription sur ${place}. Désactivé, la touche et le micro restent aux autres apps.`;
+        return `Appuyez sur la touche ou maintenez-la pour parler. Vos paroles sont transcrites sur ${place}.`;
       case "ja":
-        return `キーを押すか押し続けると、入力する代わりに話せます。文字起こしは ${place} で行われます。オフにすると、キーとマイクはほかのアプリが使えます。`;
+        return `キーを押すか押し続けると話せます。文字起こしは ${place} で行われます。`;
       case "ko":
-        return `타이핑 대신 말하려면 키를 누르거나 누르고 있으세요. 받아쓰기는 ${place}에서 처리돼요. 끄면 키와 마이크를 다른 앱이 쓸 수 있어요.`;
+        return `말하려면 키를 누르거나 누르고 있으세요. 받아쓰기는 ${place}에서 처리돼요.`;
       case "pl":
-        return `Naciśnij lub przytrzymaj klawisz, aby mówić zamiast pisać; mowę zamienia na tekst ${place}. Po wyłączeniu klawisz i mikrofon zostają dla innych aplikacji.`;
+        return `Naciśnij lub przytrzymaj klawisz, aby mówić. Mowę zamienia na tekst ${place}.`;
       case "pt-BR":
-        return `Pressione ou segure a tecla para falar em vez de digitar, com transcrição em ${place}. Desligado deixa a tecla e o microfone para outros apps.`;
+        return `Pressione ou segure a tecla para falar. Suas palavras são transcritas em ${place}.`;
       case "ru":
-        return `Нажмите или удерживайте клавишу, чтобы говорить вместо набора текста; речь распознаёт ${place}. Если выключено, клавиша и микрофон остаются другим приложениям.`;
+        return `Нажмите или удерживайте клавишу, чтобы говорить. Речь распознаёт ${place}.`;
       case "vi":
-        return `Nhấn hoặc giữ phím để nói thay vì gõ, được chuyển thành chữ trên ${place}. Khi tắt, phím và micrô được dành cho các ứng dụng khác.`;
+        return `Nhấn hoặc giữ phím để nói. Lời bạn được chuyển thành chữ trên ${place}.`;
       case "zh-Hans":
-        return `按下或按住这个键即可用说话代替打字，在 ${place} 上转写。关闭后，这个键和麦克风会留给其他应用。`;
+        return `按下或按住这个键即可说话。你的话会在 ${place} 上转写。`;
       case "zh-Hant":
-        return `按下或按住這個鍵，就能用說的代替打字，在 ${place} 上轉成文字。關閉後，這個鍵和麥克風會留給其他 App 使用。`;
+        return `按下或按住這個鍵就能說話。你的話會在 ${place} 上轉成文字。`;
       case "en-XA":
-        return `[Þŕéšš öŕ ĥöļð ţĥé ķéý ţö ţáļķ îñšţéáð öƒ ţýþîñĝ, ţŕáñšçŕîƀéð öñ ${place}. Öƒƒ ļéáṽéš ţĥé ķéý áñð ţĥé ɱîçŕöþĥöñé ţö öţĥéŕ áþþš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Þŕéšš öŕ ĥöļð ţĥé ķéý ţö ţáļķ. Ýöûŕ ŵöŕðš áŕé ţŕáñšçŕîƀéð öñ ${place}. ~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Press or hold the key to talk instead of typing, transcribed on ‬${place}‮. Off leaves the key and the microphone to other apps.‬`;
+        return `‮Press or hold the key to talk. Your words are transcribed on ‬${place}‮.‬`;
     }
-    return `Press or hold the key to talk instead of typing, transcribed on ${place}. Off leaves the key and the microphone to other apps.`;
+    return `Press or hold the key to talk. Your words are transcribed on ${place}.`;
   }
   function settingsGeneralDictationKey() {
     switch (currentLanguage()) {
@@ -219178,37 +219800,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsGeneralPrivateDetailsDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `عند الإيقاف، تظهر عناوين البريد الإلكتروني وعناوين الشبكة والمفاتيح كأشرطة رمادية، لتتمكن من مشاركة شاشتك أو تسجيلها. انقر على شريط لإظهاره. الصور لا تتغير.`;
+        return `الإيقاف يغطي عناوين البريد الإلكتروني وعناوين الشبكة والمفاتيح بأشرطة رمادية.`;
       case "cs":
-        return `Po vypnutí se e-maily, síťové adresy a klíče zobrazují jako šedé pruhy, takže můžete sdílet nebo nahrávat obrazovku. Kliknutím na pruh ho zobrazíte. Obrázky se nemění.`;
+        return `Vypnutím zakryjete e-maily, síťové adresy a klíče šedými pruhy.`;
       case "de":
-        return `Wenn aus, erscheinen E-Mail-Adressen, Netzwerkadressen und Schlüssel als graue Balken, damit du deinen Bildschirm teilen oder aufnehmen kannst. Klick auf einen Balken, um ihn zu zeigen. Bilder bleiben unverändert.`;
+        return `Aus verdeckt E-Mail-Adressen, Netzwerkadressen und Schlüssel mit grauen Balken.`;
       case "es":
-        return `Si está desactivado, los correos, las direcciones de red y las claves se ven como barras grises, para que puedas compartir o grabar tu pantalla. Haz clic en una barra para mostrarla. Las imágenes no cambian.`;
+        return `Desactivado cubre los correos, las direcciones de red y las claves con barras grises.`;
       case "fr":
-        return `Désactivé, les adresses e-mail, les adresses réseau et les clés s’affichent en barres grises, pour que tu puisses partager ou enregistrer ton écran. Clique sur une barre pour l’afficher. Les images ne changent pas.`;
+        return `Désactivé, les adresses e-mail, les adresses réseau et les clés sont couvertes de barres grises.`;
       case "ja":
-        return `オフのとき、メールアドレス、ネットワークアドレス、キーは灰色のバーで表示されるので、画面を共有したり録画したりできます。バーをクリックすると表示されます。画像は変わりません。`;
+        return `オフにすると、メールアドレス、ネットワークアドレス、キーを灰色のバーで隠します。`;
       case "ko":
-        return `끄면 이메일, 네트워크 주소, 키가 회색 막대로 보이므로 화면을 공유하거나 녹화할 수 있습니다. 막대를 클릭하면 표시됩니다. 이미지는 바뀌지 않습니다.`;
+        return `끄면 이메일, 네트워크 주소, 키를 회색 막대로 가려요.`;
       case "pl":
-        return `Po wyłączeniu adresy e-mail, adresy sieciowe i klucze są widoczne jako szare paski, więc możesz udostępniać lub nagrywać ekran. Kliknij pasek, aby go pokazać. Obrazy się nie zmieniają.`;
+        return `Wyłączenie zakrywa adresy e-mail, adresy sieciowe i klucze szarymi paskami.`;
       case "pt-BR":
-        return `Desligado, e-mails, endereços de rede e chaves aparecem como barras cinza, para que você possa compartilhar ou gravar a tela. Clique em uma barra para mostrá-la. As imagens não mudam.`;
+        return `Desligado cobre e-mails, endereços de rede e chaves com barras cinza.`;
       case "ru":
-        return `Когда выключено, адреса почты, сетевые адреса и ключи видны как серые полосы, и экран можно показывать или записывать. Нажмите на полосу, чтобы показать её. Изображения не меняются.`;
+        return `Если выключено, адреса почты, сетевые адреса и ключи закрыты серыми полосами.`;
       case "vi":
-        return `Khi tắt, email, địa chỉ mạng và khóa hiện thành thanh xám, để bạn có thể chia sẻ hoặc ghi lại màn hình. Bấm vào một thanh để hiện nó. Hình ảnh không thay đổi.`;
+        return `Khi tắt, email, địa chỉ mạng và khóa được che bằng thanh xám.`;
       case "zh-Hans":
-        return `关闭时，电子邮件地址、网络地址和密钥显示为灰色条，方便你共享或录制屏幕。点按灰色条即可显示。图片不会改变。`;
+        return `关闭后，用灰色条遮住电子邮件地址、网络地址和密钥。`;
       case "zh-Hant":
-        return `關閉時，電子郵件地址、網路位址和金鑰會顯示為灰色條，方便你分享或錄製螢幕。按一下灰色條即可顯示。圖片不會改變。`;
+        return `關閉後，用灰色條遮住電子郵件地址、網路位址和金鑰。`;
       case "en-XA":
-        return `[Ŵĥéñ öƒƒ, éɱáîļš, ñéţŵöŕķ áððŕéššéš áñð ķéýš šĥöŵ áš ĝŕáý ƀáŕš, šö ýöû çáñ šĥáŕé öŕ ŕéçöŕð ýöûŕ šçŕééñ. Çļîçķ á ƀáŕ ţö šĥöŵ îţ. Þîçţûŕéš áŕé ñöţ çĥáñĝéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Öƒƒ çöṽéŕš éɱáîļš, ñéţŵöŕķ áððŕéššéš áñð ķéýš ŵîţĥ ĝŕáý ƀáŕš. ~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮When off, emails, network addresses and keys show as gray bars, so you can share or record your screen. Click a bar to show it. Pictures are not changed.‬`;
+        return `‮Off covers emails, network addresses and keys with gray bars.‬`;
     }
-    return `When off, emails, network addresses and keys show as gray bars, so you can share or record your screen. Click a bar to show it. Pictures are not changed.`;
+    return `Off covers emails, network addresses and keys with gray bars.`;
+  }
+  function settingsGeneralPrivateDetailsNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لمشاركة شاشتك أو تسجيلها. انقر على شريط لإظهار ما يغطيه. الصور لا تتغير.`;
+      case "cs":
+        return `Pro sdílení nebo nahrávání obrazovky. Kliknutím na pruh zobrazíte, co zakrývá. Obrázky se nemění.`;
+      case "de":
+        return `Zum Teilen oder Aufnehmen deines Bildschirms. Klick auf einen Balken, um zu zeigen, was er verdeckt. Bilder bleiben unverändert.`;
+      case "es":
+        return `Para compartir o grabar tu pantalla. Haz clic en una barra para mostrar lo que cubre. Las imágenes no cambian.`;
+      case "fr":
+        return `Pour partager ou enregistrer votre écran. Cliquez sur une barre pour afficher ce qu’elle couvre. Les images ne changent pas.`;
+      case "ja":
+        return `画面の共有や録画のためのものです。バーをクリックすると、隠れた内容が表示されます。画像は変わりません。`;
+      case "ko":
+        return `화면을 공유하거나 녹화할 때 써요. 막대를 클릭하면 가린 내용이 보여요. 이미지는 바뀌지 않아요.`;
+      case "pl":
+        return `Do udostępniania lub nagrywania ekranu. Kliknij pasek, aby pokazać, co zakrywa. Obrazy się nie zmieniają.`;
+      case "pt-BR":
+        return `Para compartilhar ou gravar a tela. Clique em uma barra para mostrar o que ela cobre. As imagens não mudam.`;
+      case "ru":
+        return `Для показа или записи экрана. Нажмите на полосу, чтобы увидеть, что под ней. Изображения не меняются.`;
+      case "vi":
+        return `Dùng khi chia sẻ hoặc ghi lại màn hình. Bấm vào một thanh để hiện nội dung nó che. Hình ảnh không thay đổi.`;
+      case "zh-Hans":
+        return `用于共享或录制屏幕。点按灰色条即可显示它遮住的内容。图片不会改变。`;
+      case "zh-Hant":
+        return `用於分享或錄製螢幕。按一下灰色條即可顯示它遮住的內容。圖片不會改變。`;
+      case "en-XA":
+        return `[Ƒöŕ šĥáŕîñĝ öŕ ŕéçöŕðîñĝ ýöûŕ šçŕééñ. Çļîçķ á ƀáŕ ţö šĥöŵ ŵĥáţ îţ çöṽéŕš. Þîçţûŕéš áŕé ñöţ çĥáñĝéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮For sharing or recording your screen. Click a bar to show what it covers. Pictures are not changed.‬`;
+    }
+    return `For sharing or recording your screen. Click a bar to show what it covers. Pictures are not changed.`;
   }
   function settingsGeneralPurge() {
     switch (currentLanguage()) {
@@ -219318,72 +219975,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsGeneralPurgeDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `يزيل كل مهمة مع نسخة العمل الخاصة بها وملاحظاتها وبطاقاتها وملفات العمل المحتفظ بها. تبقى مشاريعك وتسجيلات دخولك وإعداداتك.`;
+        return `يحذف كل مهمة مع ملفاتها وملاحظاتها وبطاقاتها. تبقى المشاريع وتسجيلات الدخول والإعدادات.`;
       case "cs":
-        return `Odstraní všechny úkoly včetně jejich pracovních kopií, poznámek, karet a uchovaných pracovních souborů. Vaše projekty, přihlášení a nastavení zůstanou.`;
+        return `Smaže všechny úkoly s jejich soubory, poznámkami a kartami. Projekty, přihlášení a nastavení zůstanou.`;
       case "de":
-        return `Entfernt jede Aufgabe samt Arbeitskopie, Notizen, Karten und behaltenen Arbeitsdateien. Deine Projekte, Anmeldungen und Einstellungen bleiben.`;
+        return `Löscht jede Aufgabe mit ihren Dateien, Notizen und Karten. Projekte, Anmeldungen und Einstellungen bleiben.`;
       case "es":
-        return `Elimina todas las tareas, con su copia de trabajo, sus notas, sus tarjetas y sus archivos de trabajo conservados. Tus proyectos, inicios de sesión y configuración se conservan.`;
+        return `Elimina todas las tareas con sus archivos, notas y tarjetas. Los proyectos, inicios de sesión y configuración se conservan.`;
       case "fr":
-        return `Efface toutes les tâches, avec leur copie de travail, leurs notes, leurs cartes et leurs fichiers de travail gardés. Vos projets, connexions et réglages restent.`;
+        return `Supprime toutes les tâches avec leurs fichiers, notes et cartes. Les projets, connexions et réglages restent.`;
       case "ja":
-        return `すべてのタスクを、その作業コピー、メモ、カード、残した作業ファイルとともに削除します。プロジェクト、サインイン、設定は残ります。`;
+        return `すべてのタスクを、ファイル、メモ、カードとともに削除します。プロジェクト、サインイン、設定は残ります。`;
       case "ko":
-        return `모든 작업을 작업 사본, 메모, 카드, 보관한 작업 파일과 함께 지워요. 프로젝트, 로그인, 설정은 그대로 남아요.`;
+        return `모든 작업을 파일, 메모, 카드와 함께 지워요. 프로젝트, 로그인, 설정은 그대로 남아요.`;
       case "pl":
-        return `Usuwa wszystkie zadania wraz z ich kopiami roboczymi, notatkami, kartami i zachowanymi plikami roboczymi. Twoje projekty, logowania i ustawienia zostają.`;
+        return `Usuwa wszystkie zadania z ich plikami, notatkami i kartami. Projekty, logowania i ustawienia zostają.`;
       case "pt-BR":
-        return `Remove todas as tarefas, com a cópia de trabalho, as notas, os cartões e os arquivos de trabalho mantidos de cada uma. Seus projetos, logins e ajustes ficam.`;
+        return `Exclui todas as tarefas com seus arquivos, notas e cartões. Projetos, logins e ajustes ficam.`;
       case "ru":
-        return `Удаляет все задачи вместе с их рабочими копиями, заметками, карточками и сохранёнными рабочими файлами. Ваши проекты, входы и настройки остаются.`;
+        return `Удаляет все задачи с их файлами, заметками и карточками. Проекты, входы и настройки остаются.`;
       case "vi":
-        return `Xóa mọi tác vụ cùng bản sao làm việc, ghi chú, thẻ và tệp làm việc đã giữ của chúng. Các dự án, thông tin đăng nhập và cài đặt của bạn vẫn được giữ nguyên.`;
+        return `Xóa mọi tác vụ cùng tệp, ghi chú và thẻ của chúng. Dự án, thông tin đăng nhập và cài đặt vẫn còn.`;
       case "zh-Hans":
-        return `移除每个任务及其工作副本、笔记、卡片和保留的工作文件。你的项目、登录和设置会保留。`;
+        return `删除每个任务及其文件、笔记和卡片。项目、登录和设置会保留。`;
       case "zh-Hant":
-        return `移除每一項任務，連同它的工作副本、筆記、卡片和保留的工作檔案。你的專案、登入和設定會保留。`;
+        return `刪除每一項任務，連同它的檔案、筆記和卡片。專案、登入和設定會保留。`;
       case "en-XA":
-        return `[Ŕéɱöṽéš éṽéŕý ţášķ, ŵîţĥ îţš ŵöŕķîñĝ çöþý, îţš ñöţéš, îţš çáŕðš áñð îţš ķéþţ ŵöŕķîñĝ ƒîļéš. Ýöûŕ þŕöĵéçţš, šîĝñ-îñš áñð šéţţîñĝš šţáý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ðéļéţéš éṽéŕý ţášķ ŵîţĥ îţš ƒîļéš, ñöţéš áñð çáŕðš. Þŕöĵéçţš, šîĝñ-îñš áñð šéţţîñĝš šţáý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Removes every task, with its working copy, its notes, its cards and its kept working files. Your projects, sign-ins and settings stay.‬`;
+        return `‮Deletes every task with its files, notes and cards. Projects, sign-ins and settings stay.‬`;
     }
-    return `Removes every task, with its working copy, its notes, its cards and its kept working files. Your projects, sign-ins and settings stay.`;
+    return `Deletes every task with its files, notes and cards. Projects, sign-ins and settings stay.`;
   }
   function settingsGeneralPurgeDescriptionKnowledge() {
     switch (currentLanguage()) {
       case "ar":
-        return `يزيل كل مهمة مع نسخة العمل الخاصة بها وملاحظاتها وبطاقاتها وملفات العمل المحتفظ بها، وكل المعرفة التي دوّنها الطاقم. تبقى مشاريعك وتسجيلات دخولك وإعداداتك.`;
+        return `يحذف كل مهمة مع ملفاتها وملاحظاتها وبطاقاتها، وكل المعرفة. تبقى المشاريع وتسجيلات الدخول والإعدادات.`;
       case "cs":
-        return `Odstraní všechny úkoly včetně jejich pracovních kopií, poznámek, karet a uchovaných pracovních souborů a také všechny znalosti, které posádka zaznamenala. Vaše projekty, přihlášení a nastavení zůstanou.`;
+        return `Smaže všechny úkoly s jejich soubory, poznámkami a kartami a také všechny znalosti. Projekty, přihlášení a nastavení zůstanou.`;
       case "de":
-        return `Entfernt jede Aufgabe samt Arbeitskopie, Notizen, Karten und behaltenen Arbeitsdateien sowie das gesamte Wissen, das die Crew festgehalten hat. Deine Projekte, Anmeldungen und Einstellungen bleiben.`;
+        return `Löscht jede Aufgabe mit ihren Dateien, Notizen und Karten sowie das gesamte Wissen. Projekte, Anmeldungen und Einstellungen bleiben.`;
       case "es":
-        return `Elimina todas las tareas, con su copia de trabajo, sus notas, sus tarjetas y sus archivos de trabajo conservados, y todo el conocimiento que registró la tripulación. Tus proyectos, inicios de sesión y configuración se conservan.`;
+        return `Elimina todas las tareas con sus archivos, notas y tarjetas, y todo el conocimiento. Los proyectos, inicios de sesión y configuración se conservan.`;
       case "fr":
-        return `Efface toutes les tâches, avec leur copie de travail, leurs notes, leurs cartes et leurs fichiers de travail gardés, ainsi que toutes les connaissances enregistrées par l’équipage. Vos projets, connexions et réglages restent.`;
+        return `Supprime toutes les tâches avec leurs fichiers, notes et cartes, ainsi que toutes les connaissances. Les projets, connexions et réglages restent.`;
       case "ja":
-        return `すべてのタスクを、その作業コピー、メモ、カード、残した作業ファイルとともに削除し、乗組員が記録したナレッジもすべて削除します。プロジェクト、サインイン、設定は残ります。`;
+        return `すべてのタスクを、ファイル、メモ、カードとともに削除し、ナレッジもすべて削除します。プロジェクト、サインイン、設定は残ります。`;
       case "ko":
-        return `모든 작업을 작업 사본, 메모, 카드, 보관한 작업 파일과 함께 지우고, 선원들이 기록한 지식도 모두 지워요. 프로젝트, 로그인, 설정은 그대로 남아요.`;
+        return `모든 작업을 파일, 메모, 카드와 함께 지우고, 지식도 모두 지워요. 프로젝트, 로그인, 설정은 그대로 남아요.`;
       case "pl":
-        return `Usuwa wszystkie zadania wraz z ich kopiami roboczymi, notatkami, kartami i zachowanymi plikami roboczymi, a także całą wiedzę zapisaną przez załogę. Twoje projekty, logowania i ustawienia zostają.`;
+        return `Usuwa wszystkie zadania z ich plikami, notatkami i kartami oraz całą wiedzę. Projekty, logowania i ustawienia zostają.`;
       case "pt-BR":
-        return `Remove todas as tarefas, com a cópia de trabalho, as notas, os cartões e os arquivos de trabalho mantidos de cada uma, e todo o conhecimento que a tripulação registrou. Seus projetos, logins e ajustes ficam.`;
+        return `Exclui todas as tarefas com seus arquivos, notas e cartões, e todo o conhecimento. Projetos, logins e ajustes ficam.`;
       case "ru":
-        return `Удаляет все задачи вместе с их рабочими копиями, заметками, карточками и сохранёнными рабочими файлами, а также все знания, которые записал экипаж. Ваши проекты, входы и настройки остаются.`;
+        return `Удаляет все задачи с их файлами, заметками и карточками, а также все знания. Проекты, входы и настройки остаются.`;
       case "vi":
-        return `Xóa mọi tác vụ cùng bản sao làm việc, ghi chú, thẻ, tệp làm việc đã giữ của chúng và toàn bộ kiến thức thủy thủ đoàn đã ghi nhận. Các dự án, thông tin đăng nhập và cài đặt của bạn vẫn được giữ nguyên.`;
+        return `Xóa mọi tác vụ cùng tệp, ghi chú và thẻ của chúng, và toàn bộ kiến thức. Dự án, thông tin đăng nhập và cài đặt vẫn còn.`;
       case "zh-Hans":
-        return `移除每个任务及其工作副本、笔记、卡片和保留的工作文件，以及船员们记录的所有知识。你的项目、登录和设置会保留。`;
+        return `删除每个任务及其文件、笔记和卡片，以及所有知识。项目、登录和设置会保留。`;
       case "zh-Hant":
-        return `移除每一項任務，連同它的工作副本、筆記、卡片和保留的工作檔案，以及船員記錄的所有知識。你的專案、登入和設定會保留。`;
+        return `刪除每一項任務，連同它的檔案、筆記和卡片，以及所有知識。專案、登入和設定會保留。`;
       case "en-XA":
-        return `[Ŕéɱöṽéš éṽéŕý ţášķ, ŵîţĥ îţš ŵöŕķîñĝ çöþý, îţš ñöţéš, îţš çáŕðš áñð îţš ķéþţ ŵöŕķîñĝ ƒîļéš, áñð áļļ ţĥé ķñöŵļéðĝé ţĥé çŕéŵ ŕéçöŕðéð. Ýöûŕ þŕöĵéçţš, šîĝñ-îñš áñð šéţţîñĝš šţáý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ðéļéţéš éṽéŕý ţášķ ŵîţĥ îţš ƒîļéš, ñöţéš áñð çáŕðš, áñð áļļ Ķñöŵļéðĝé. Þŕöĵéçţš, šîĝñ-îñš áñð šéţţîñĝš šţáý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Removes every task, with its working copy, its notes, its cards and its kept working files, and all the knowledge the crew recorded. Your projects, sign-ins and settings stay.‬`;
+        return `‮Deletes every task with its files, notes and cards, and all Knowledge. Projects, sign-ins and settings stay.‬`;
     }
-    return `Removes every task, with its working copy, its notes, its cards and its kept working files, and all the knowledge the crew recorded. Your projects, sign-ins and settings stay.`;
+    return `Deletes every task with its files, notes and cards, and all Knowledge. Projects, sign-ins and settings stay.`;
   }
   function settingsGeneralPurging() {
     switch (currentLanguage()) {
@@ -220178,41 +220835,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Show in dock`;
   }
-  function settingsGeneralShowInDockDescription() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الإيقاف يخفي أيقونة Dock مع بقاء النافذة.`;
-      case "cs":
-        return `Vypnutí skryje ikonu v Docku, okno zůstane.`;
-      case "de":
-        return `Aus blendet das Dock-Symbol aus, das Fenster bleibt.`;
-      case "es":
-        return `Desactivado oculta el icono del Dock y la ventana sigue abierta.`;
-      case "fr":
-        return `Désactivé, l’icône du Dock est masquée et la fenêtre reste.`;
-      case "ja":
-        return `オフにすると、ウインドウはそのままで Dock のアイコンが非表示になります。`;
-      case "ko":
-        return `끄면 창은 그대로 두고 Dock 아이콘만 숨겨요.`;
-      case "pl":
-        return `Po wyłączeniu ikona w Docku znika, a okno zostaje.`;
-      case "pt-BR":
-        return `Desligado oculta o ícone do Dock, e a janela continua.`;
-      case "ru":
-        return `Если выключено, значок в Dock скрыт, а окно остаётся.`;
-      case "vi":
-        return `Tắt để ẩn biểu tượng trên Dock trong khi cửa sổ vẫn mở.`;
-      case "zh-Hans":
-        return `关闭后会隐藏程序坞图标，窗口仍会保留。`;
-      case "zh-Hant":
-        return `關閉後會隱藏 Dock 圖像，視窗仍會保留。`;
-      case "en-XA":
-        return `[Öƒƒ ĥîðéš ţĥé ðöçķ îçöñ ŵĥîļé ţĥé ŵîñðöŵ šţáýš. ~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Off hides the dock icon while the window stays.‬`;
-    }
-    return `Off hides the dock icon while the window stays.`;
-  }
   function settingsGeneralStartAtLogin() {
     switch (currentLanguage()) {
       case "ar":
@@ -220247,41 +220869,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Start at login‬`;
     }
     return `Start at login`;
-  }
-  function settingsGeneralStartAtLoginDescription() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تشغيل Infinitary عند تسجيل دخولك.`;
-      case "cs":
-        return `Otevřít aplikaci Infinitary, když se přihlásíte.`;
-      case "de":
-        return `Infinitary öffnen, wenn du dich anmeldest.`;
-      case "es":
-        return `Abre Infinitary cuando inicias sesión.`;
-      case "fr":
-        return `Lancer Infinitary quand vous vous connectez.`;
-      case "ja":
-        return `サインインしたときに Infinitary を起動します。`;
-      case "ko":
-        return `로그인하면 Infinitary를 실행해요.`;
-      case "pl":
-        return `Uruchamiaj Infinitary po zalogowaniu się na komputerze.`;
-      case "pt-BR":
-        return `Abre o Infinitary quando você faz login.`;
-      case "ru":
-        return `Запускать Infinitary при входе в систему.`;
-      case "vi":
-        return `Mở Infinitary khi bạn đăng nhập vào máy tính.`;
-      case "zh-Hans":
-        return `登录时启动 Infinitary。`;
-      case "zh-Hant":
-        return `登入時啟動 Infinitary。`;
-      case "en-XA":
-        return `[Ļáûñçĥ Îñƒîñîţáŕý ŵĥéñ ýöû šîĝñ îñ. ~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Launch Infinitary when you sign in.‬`;
-    }
-    return `Launch Infinitary when you sign in.`;
   }
   function settingsGeneralTasksPurged(input2) {
     const count = formatNumber(input2.count);
@@ -220453,37 +221040,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsGeneralYourPanelsOn() {
     switch (currentLanguage()) {
       case "ar":
-        return `اللوحات التي صنعها لك نائب القبطان والتي أضفتها بنفسك. الإيقاف يزيلها كلها حتى تعيد تشغيلها.`;
+        return `لوحات صنعها نائب القبطان أو أضفتها بنفسك.`;
       case "cs":
-        return `Panely, které pro vás postavil váš první důstojník, i panely přidané vámi. Vypnutím je všechny skryjete, dokud je znovu nezapnete.`;
+        return `Panely, které postavil váš první důstojník nebo jste je přidali vy.`;
       case "de":
-        return `Die Panels, die dein erster Offizier für dich gebaut hat, und die, die du hinzugefügt hast. Aus blendet sie alle aus, bis du sie wieder einschaltest.`;
+        return `Panels, die dein erster Offizier gebaut hat oder die du hinzugefügt hast.`;
       case "es":
-        return `Los paneles que tu primer oficial creó para ti y los que agregaste. Desactivado los quita todos hasta que vuelvas a activarlos.`;
+        return `Paneles que tu primer oficial creó o que tú agregaste.`;
       case "fr":
-        return `Les panneaux que votre second a créés pour vous et ceux que vous avez ajoutés. Désactivé, ils sont tous retirés jusqu’à ce que vous les réactiviez.`;
+        return `Des panneaux que votre second a créés ou que vous avez ajoutés.`;
       case "ja":
-        return `一等航海士があなたのために作ったパネルと、あなたが追加したパネルです。オフにすると、オンに戻すまですべて取り下げられます。`;
+        return `一等航海士が作ったパネルと、あなたが追加したパネルです。`;
       case "ko":
-        return `일등항해사가 만들어 준 패널과 직접 추가한 패널이에요. 끄면 다시 켤 때까지 모두 내려가요.`;
+        return `일등항해사가 만들었거나 직접 추가한 패널이에요.`;
       case "pl":
-        return `Panele zbudowane dla ciebie przez pierwszego oficera oraz te dodane przez ciebie. Wyłączenie chowa je wszystkie, dopóki nie włączysz ich ponownie.`;
+        return `Panele zbudowane przez pierwszego oficera lub dodane przez ciebie.`;
       case "pt-BR":
-        return `Os painéis que seu imediato criou para você e os que você adicionou. Desligado, todos saem até você ligá-los de novo.`;
+        return `Painéis que seu imediato criou ou que você adicionou.`;
       case "ru":
-        return `Панели, которые ваш старпом сделал для вас, и те, что вы добавили. Если выключить, все они убираются, пока вы не включите их снова.`;
+        return `Панели, которые сделал ваш старпом или добавили вы.`;
       case "vi":
-        return `Các bảng thuyền phó đã xây dựng cho bạn và những bảng bạn tự thêm. Tắt sẽ hạ tất cả xuống cho đến khi bạn bật lại.`;
+        return `Các bảng thuyền phó đã xây dựng hoặc bạn đã thêm.`;
       case "zh-Hans":
-        return `你的大副为你制作的面板，以及你添加的面板。关闭后会把它们全部撤下，直到你重新打开。`;
+        return `你的大副制作的或你添加的面板。`;
       case "zh-Hant":
-        return `你的大副為你製作的面板，以及你加入的面板。關閉後會把它們全部撤下，直到你重新開啟。`;
+        return `你的大副製作的或你加入的面板。`;
       case "en-XA":
-        return `[Ţĥé þáñéļš ýöûŕ ƒîŕšţ ɱáţé ƀûîļţ ƒöŕ ýöû áñð ţĥé öñéš ýöû áððéð. Öƒƒ ţáķéš ţĥéɱ áļļ ðöŵñ ûñţîļ ýöû ţûŕñ ţĥéɱ ƀáçķ öñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Þáñéļš ýöûŕ ƒîŕšţ ɱáţé ƀûîļţ öŕ ýöû áððéð. ~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮The panels your first mate built for you and the ones you added. Off takes them all down until you turn them back on.‬`;
+        return `‮Panels your first mate built or you added.‬`;
     }
-    return `The panels your first mate built for you and the ones you added. Off takes them all down until you turn them back on.`;
+    return `Panels your first mate built or you added.`;
   }
   function settingsGeneralYourPanelsSafeMode() {
     switch (currentLanguage()) {
@@ -222888,37 +223475,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsHooksDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `شغّل خطافات Claude Code الخاصة بك قبل كل استدعاء من أفراد الطاقم وبعده، على كل نموذج. يمكن للخطاف أن يوقف الاستدعاء أو أن يجعل نتيجته فاشلة. لا يعمل شيء حتى تشغّل خطافًا أدناه.`;
+        return `شغّل خطافات Claude Code الخاصة بك قبل كل استدعاء من أفراد الطاقم وبعده.`;
       case "cs":
-        return `Vlastní hooky Claude Code se spouštějí před každým voláním člena posádky a po něm, na každém modelu. Hook může volání zastavit nebo jeho výsledek označit za neúspěšný. Nic se nespustí, dokud níže nezapnete některý hook.`;
+        return `Spouštějte vlastní hooky Claude Code před každým voláním člena posádky a po něm.`;
       case "de":
-        return `Führ deine eigenen Claude-Code-Hooks vor und nach jedem Aufruf eines Crewmitglieds aus, auf jedem Modell. Ein Hook kann einen Aufruf stoppen oder sein Ergebnis als fehlgeschlagen werten. Nichts läuft, bis du unten einen Hook einschaltest.`;
+        return `Führ deine eigenen Claude-Code-Hooks vor und nach jedem Aufruf eines Crewmitglieds aus.`;
       case "es":
-        return `Ejecuta tus propios hooks de Claude Code antes y después de cada llamada de un tripulante, en cualquier modelo. Un hook puede detener una llamada o dar su resultado por fallido. No se ejecuta nada hasta que actives un hook abajo.`;
+        return `Ejecuta tus propios hooks de Claude Code antes y después de cada llamada de un tripulante.`;
       case "fr":
-        return `Exécutez vos propres hooks Claude Code avant et après chaque appel d’un équipier, sur tous les modèles. Un hook peut arrêter un appel ou faire échouer son résultat. Rien ne s’exécute tant que vous n’activez pas un hook ci-dessous.`;
+        return `Exécutez vos propres hooks Claude Code avant et après chaque appel d’un équipier.`;
       case "ja":
-        return `乗組員の呼び出しの前後に、自分の Claude Code フックをどのモデルでも実行します。フックは呼び出しを止めたり、その結果を失敗にしたりできます。下でフックをオンにするまで、何も実行されません。`;
+        return `乗組員の呼び出しの前後に、自分の Claude Code フックを実行します。`;
       case "ko":
-        return `모든 모델에서 선원의 각 호출 전후에 직접 만든 Claude Code 훅을 실행해요. 훅은 호출을 멈추거나 결과를 실패로 처리할 수 있어요. 아래에서 훅을 켜기 전에는 아무것도 실행되지 않아요.`;
+        return `선원의 각 호출 전후에 직접 만든 Claude Code 훅을 실행해요.`;
       case "pl":
-        return `Uruchamiaj własne hooki Claude Code przed każdym wywołaniem członka załogi i po nim, na każdym modelu. Hook może zatrzymać wywołanie albo oznaczyć jego wynik jako nieudany. Nic się nie uruchomi, dopóki nie włączysz hooka poniżej.`;
+        return `Uruchamiaj własne hooki Claude Code przed każdym wywołaniem członka załogi i po nim.`;
       case "pt-BR":
-        return `Execute seus próprios hooks do Claude Code antes e depois de cada chamada de um tripulante, em qualquer modelo. Um hook pode parar uma chamada ou marcar o resultado dela como falha. Nada é executado até você ativar um hook abaixo.`;
+        return `Execute seus próprios hooks do Claude Code antes e depois de cada chamada de um tripulante.`;
       case "ru":
-        return `Запускайте собственные хуки Claude Code до и после каждого вызова члена экипажа, на любой модели. Хук может остановить вызов или признать его результат неудачным. Ничего не запускается, пока вы не включите хук ниже.`;
+        return `Запускайте собственные хуки Claude Code до и после каждого вызова члена экипажа.`;
       case "vi":
-        return `Chạy hook Claude Code của riêng bạn trước và sau mỗi lệnh gọi của thủy thủ, trên mọi mô hình. Một hook có thể dừng lệnh gọi hoặc đánh dấu kết quả của nó là thất bại. Không có gì chạy cho đến khi bạn bật một hook bên dưới.`;
+        return `Chạy hook Claude Code của riêng bạn trước và sau mỗi lệnh gọi của thủy thủ.`;
       case "zh-Hans":
-        return `在每个模型上，于每次船员调用前后运行你自己的 Claude Code 钩子。钩子可以停止一次调用，或把它的结果判为失败。在你于下方打开某个钩子之前，什么都不会运行。`;
+        return `在每次船员调用前后运行你自己的 Claude Code 钩子。`;
       case "zh-Hant":
-        return `在每個模型上，於每次船員呼叫前後執行你自己的 Claude Code Hook。Hook 可以停止一次呼叫，或把它的結果判為失敗。在你於下方開啟某個 Hook 之前，什麼都不會執行。`;
+        return `在每次船員呼叫前後執行你自己的 Claude Code Hook。`;
       case "en-XA":
-        return `[Ŕûñ ýöûŕ öŵñ Çļáûðé Çöðé ĥööķš ƀéƒöŕé áñð áƒţéŕ éáçĥ çŕéŵɱáţé çáļļ, öñ éṽéŕý ɱöðéļ. Å ĥööķ çáñ šţöþ á çáļļ öŕ ƒáîļ îţš ŕéšûļţ. Ñöţĥîñĝ ŕûñš ûñţîļ ýöû ţûŕñ öñ á ĥööķ ƀéļöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ŕûñ ýöûŕ öŵñ Çļáûðé Çöðé ĥööķš ƀéƒöŕé áñð áƒţéŕ éáçĥ çŕéŵɱáţé çáļļ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Run your own Claude Code hooks before and after each crewmate call, on every model. A hook can stop a call or fail its result. Nothing runs until you turn on a hook below.‬`;
+        return `‮Run your own Claude Code hooks before and after each crewmate call.‬`;
     }
-    return `Run your own Claude Code hooks before and after each crewmate call, on every model. A hook can stop a call or fail its result. Nothing runs until you turn on a hook below.`;
+    return `Run your own Claude Code hooks before and after each crewmate call.`;
   }
   function settingsHooksFile(input2) {
     const fingerprint2 = input2.fingerprint;
@@ -223519,6 +224106,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Its command names a project file Infinitary cannot keep a copy of, so a crewmate's working copy would decide what runs.‬`;
     }
     return `Its command names a project file Infinitary cannot keep a copy of, so a crewmate's working copy would decide what runs.`;
+  }
+  function settingsHooksNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعمل الخطافات على كل نموذج. يمكن للخطاف أن يوقف الاستدعاء أو أن يجعل نتيجته فاشلة. لا يعمل شيء حتى تشغّل خطافًا من القائمة.`;
+      case "cs":
+        return `Hooky běží na každém modelu. Hook může volání zastavit nebo jeho výsledek označit za neúspěšný. Nic se nespustí, dokud v seznamu nezapnete některý hook.`;
+      case "de":
+        return `Hooks laufen auf jedem Modell. Ein Hook kann einen Aufruf stoppen oder sein Ergebnis als fehlgeschlagen werten. Nichts läuft, bis du in der Liste einen Hook einschaltest.`;
+      case "es":
+        return `Los hooks se ejecutan en cualquier modelo. Un hook puede detener una llamada o dar su resultado por fallido. No se ejecuta nada hasta que actives un hook en la lista.`;
+      case "fr":
+        return `Les hooks s’exécutent sur tous les modèles. Un hook peut arrêter un appel ou faire échouer son résultat. Rien ne s’exécute tant que vous n’activez pas un hook dans la liste.`;
+      case "ja":
+        return `フックはどのモデルでも実行されます。フックは呼び出しを止めたり、その結果を失敗にしたりできます。一覧でフックをオンにするまで、何も実行されません。`;
+      case "ko":
+        return `훅은 모든 모델에서 실행돼요. 훅은 호출을 멈추거나 결과를 실패로 처리할 수 있어요. 목록에서 훅을 켜기 전에는 아무것도 실행되지 않아요.`;
+      case "pl":
+        return `Hooki działają na każdym modelu. Hook może zatrzymać wywołanie albo oznaczyć jego wynik jako nieudany. Nic się nie uruchomi, dopóki nie włączysz hooka na liście.`;
+      case "pt-BR":
+        return `Os hooks são executados em qualquer modelo. Um hook pode parar uma chamada ou marcar o resultado dela como falha. Nada é executado até você ativar um hook na lista.`;
+      case "ru":
+        return `Хуки работают на любой модели. Хук может остановить вызов или признать его результат неудачным. Ничего не запускается, пока вы не включите хук в списке.`;
+      case "vi":
+        return `Hook chạy trên mọi mô hình. Một hook có thể dừng lệnh gọi hoặc đánh dấu kết quả của nó là thất bại. Không có gì chạy cho đến khi bạn bật một hook trong danh sách.`;
+      case "zh-Hans":
+        return `钩子在每个模型上运行。钩子可以停止一次调用，或把它的结果判为失败。在你于列表中打开某个钩子之前，什么都不会运行。`;
+      case "zh-Hant":
+        return `Hook 在每個模型上執行。Hook 可以停止一次呼叫，或把它的結果判為失敗。在你於清單中開啟某個 Hook 之前，什麼都不會執行。`;
+      case "en-XA":
+        return `[Ĥööķš ŕûñ öñ éṽéŕý ɱöðéļ. Å ĥööķ çáñ šţöþ á çáļļ öŕ ƒáîļ îţš ŕéšûļţ. Ñöţĥîñĝ ŕûñš ûñţîļ ýöû ţûŕñ öñ á ĥööķ îñ ţĥé ļîšţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Hooks run on every model. A hook can stop a call or fail its result. Nothing runs until you turn on a hook in the list.‬`;
+    }
+    return `Hooks run on every model. A hook can stop a call or fail its result. Nothing runs until you turn on a hook in the list.`;
   }
   function settingsHooksOrganization() {
     switch (currentLanguage()) {
@@ -225594,72 +226216,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const computer = input2.computer;
     switch (currentLanguage()) {
       case "ar":
-        return `تستطيع البرامج على ${computer} ووكلاء الذكاء الاصطناعي الخاصون بك قراءة بطاقاتك ومهامك والتصرف فيها والتحدث إلى نائب القبطان باسمك، بأمر واحد. لا يحصل عليه فرد الطاقم أبدًا، والملاحظة معلومة وليست تعليمات أبدًا.`;
+        return `يتيح لبرامجك ووكلاء الذكاء الاصطناعي الخاصين بك على ${computer} قراءة بطاقاتك ومهامك والتصرف فيها باسمك.`;
       case "cs":
-        return `Programy, které spouští ${computer}, a vaši vlastní agenti AI mohou jedním příkazem vaším jménem číst vaše karty a úkoly, pracovat s nimi a mluvit s vaším prvním důstojníkem. Člen posádky ho nikdy nedostane a poznámka je informace, nikdy pokyn.`;
+        return `Vaše vlastní programy a agenti AI, které spouští ${computer}, mohou vaším jménem číst vaše karty a úkoly a pracovat s nimi.`;
       case "de":
-        return `Programme auf ${computer} und deine eigenen KI-Agenten können mit einem Befehl in deinem Namen deine Karten und Aufgaben lesen und bearbeiten und mit deinem ersten Offizier sprechen. Ein Crewmitglied bekommt ihn nie, und eine Notiz ist eine Information, nie eine Anweisung.`;
+        return `Lässt deine eigenen Programme und KI-Agenten auf ${computer} in deinem Namen deine Karten und Aufgaben lesen und bearbeiten.`;
       case "es":
-        return `Los programas en ${computer}, y tus propios agentes de IA, pueden leer y actuar sobre tus tarjetas y tareas y hablar con tu primer oficial en tu nombre, con un solo comando. Un tripulante nunca lo recibe, y una nota es información, nunca una instrucción.`;
+        return `Permite que tus propios programas y agentes de IA en ${computer} lean tus tarjetas y tareas y actúen sobre ellas en tu nombre.`;
       case "fr":
-        return `Les programmes sur ${computer}, et vos propres agents d’IA, peuvent lire et agir sur vos cartes et vos tâches et parler à votre second en votre nom, avec une seule commande. Un équipier ne la reçoit jamais, et une note est une information, jamais une instruction.`;
+        return `Permet à vos propres programmes et agents d’IA sur ${computer} de lire vos cartes et vos tâches et d’agir dessus en votre nom.`;
       case "ja":
-        return `${computer}上のプログラムやあなた自身の AI エージェントは、1つのコマンドで、あなたとしてカードやタスクを読んで操作し、一等航海士と話せます。乗組員がこれを受け取ることはなく、メモは情報であって指示にはなりません。`;
+        return `${computer}上のあなた自身のプログラムや AI エージェントが、あなたとしてカードやタスクを読んで操作できるようにします。`;
       case "ko":
-        return `${computer}의 프로그램과 내 AI 에이전트는 명령 하나로 내 이름으로 카드와 작업을 읽고 처리하며 일등항해사와 대화할 수 있어요. 선원은 절대 이걸 받지 않고, 메모는 정보일 뿐 지시가 아니에요.`;
+        return `${computer}에 있는 내 프로그램과 AI 에이전트가 내 이름으로 카드와 작업을 읽고 처리할 수 있어요.`;
       case "pl":
-        return `Programy na komputerze ${computer} oraz twoi własni agenci AI mogą jednym poleceniem odczytywać twoje karty i zadania, działać na nich i rozmawiać z twoim pierwszym oficerem jako ty. Członek załogi nigdy go nie dostaje, a notatka jest informacją, nigdy poleceniem.`;
+        return `Pozwala twoim własnym programom i agentom AI na komputerze ${computer} odczytywać twoje karty i zadania i działać na nich jako ty.`;
       case "pt-BR":
-        return `Programas em ${computer}, e seus próprios agentes de IA, podem ler e agir sobre seus cartões e tarefas e falar com seu imediato como você, com um só comando. Um tripulante nunca o recebe, e uma nota é informação, nunca uma instrução.`;
+        return `Permite que seus próprios programas e agentes de IA em ${computer} leiam seus cartões e tarefas e ajam sobre eles como você.`;
       case "ru":
-        return `Программы, которые запускает ${computer}, и ваши собственные ИИ-агенты могут с помощью одной команды читать ваши карточки и задачи, работать с ними и говорить со старпомом от вашего имени. Член экипажа никогда её не получает, а заметка — это информация, но никогда не инструкция.`;
+        return `Позволяет вашим собственным программам и ИИ-агентам, которые запускает ${computer}, читать ваши карточки и задачи и работать с ними от вашего имени.`;
       case "vi":
-        return `Các chương trình trên ${computer} và các tác nhân AI của riêng bạn có thể đọc, xử lý thẻ và tác vụ, cũng như trò chuyện với thuyền phó thay mặt bạn bằng một lệnh duy nhất. Thủy thủ không bao giờ được cấp lệnh này, và ghi chú chỉ là thông tin chứ không phải chỉ dẫn.`;
+        return `Cho phép các chương trình và tác nhân AI của riêng bạn trên ${computer} đọc và xử lý thẻ và tác vụ thay mặt bạn.`;
       case "zh-Hans":
-        return `${computer} 上的程序和你自己的 AI 智能体，可以用一条命令以你的身份读取和处理你的卡片与任务，并和你的大副对话。船员永远拿不到它，而且便条只是信息，从来不是指令。`;
+        return `让 ${computer} 上你自己的程序和 AI 智能体以你的身份读取和处理你的卡片与任务。`;
       case "zh-Hant":
-        return `${computer} 上的程式和你自己的 AI 代理程式，可以用一條指令以你的身分讀取和處理你的卡片與任務，並和你的大副對話。船員永遠拿不到它，而且便條只是資訊，從來不是指令。`;
+        return `讓 ${computer} 上你自己的程式和 AI 代理程式以你的身分讀取和處理你的卡片與任務。`;
       case "en-XA":
-        return `[Þŕöĝŕáɱš öñ ${computer}, áñð ýöûŕ öŵñ ÅÎ áĝéñţš, çáñ ŕéáð áñð áçţ öñ ýöûŕ çáŕðš áñð ţášķš áñð ţáļķ ţö ýöûŕ ƒîŕšţ ɱáţé áš ýöû, ŵîţĥ öñé çöɱɱáñð. Å çŕéŵɱáţé ñéṽéŕ ĝéţš îţ, áñð á ñöţé îš îñƒöŕɱáţîöñ, ñéṽéŕ áñ îñšţŕûçţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ļéţš ýöûŕ öŵñ þŕöĝŕáɱš áñð ÅÎ áĝéñţš öñ ${computer} ŕéáð áñð áçţ öñ ýöûŕ çáŕðš áñð ţášķš áš ýöû. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Programs on ‬${computer}‮, and your own AI agents, can read and act on your cards and tasks and talk to your first mate as you, with one command. A crewmate never gets it, and a note is information, never an instruction.‬`;
+        return `‮Lets your own programs and AI agents on ‬${computer}‮ read and act on your cards and tasks as you.‬`;
     }
-    return `Programs on ${computer}, and your own AI agents, can read and act on your cards and tasks and talk to your first mate as you, with one command. A crewmate never gets it, and a note is information, never an instruction.`;
-  }
-  function settingsIntegrationsCommandOff() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `فعّله لترى السطر الذي تشغّله.`;
-      case "cs":
-        return `Zapněte ho a uvidíte řádek, který je třeba spustit.`;
-      case "de":
-        return `Schalte ihn ein, um die Zeile zu sehen, die du ausführst.`;
-      case "es":
-        return `Actívalo para ver la línea que hay que ejecutar.`;
-      case "fr":
-        return `Activez-la pour voir la ligne à exécuter.`;
-      case "ja":
-        return `オンにすると、実行する行が表示されます。`;
-      case "ko":
-        return `켜면 실행할 줄이 보여요.`;
-      case "pl":
-        return `Włącz, aby zobaczyć wiersz do uruchomienia.`;
-      case "pt-BR":
-        return `Ative para ver a linha a executar.`;
-      case "ru":
-        return `Включите её, чтобы увидеть строку для запуска.`;
-      case "vi":
-        return `Bật lên để xem dòng lệnh cần chạy.`;
-      case "zh-Hans":
-        return `开启后即可看到要运行的命令行。`;
-      case "zh-Hant":
-        return `開啟後即可看到要執行的指令列。`;
-      case "en-XA":
-        return `[Ţûŕñ îţ öñ ţö šéé ţĥé ļîñé ţö ŕûñ. ~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Turn it on to see the line to run.‬`;
-    }
-    return `Turn it on to see the line to run.`;
+    return `Lets your own programs and AI agents on ${computer} read and act on your cards and tasks as you.`;
   }
   function settingsIntegrationsCommandOffKept() {
     switch (currentLanguage()) {
@@ -225695,6 +226282,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Off. The saved notes stay, and the command answers with an error until you turn it on.‬`;
     }
     return `Off. The saved notes stay, and the command answers with an error until you turn it on.`;
+  }
+  function settingsIntegrationsCommandReach() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يحصل عليه فرد الطاقم أبدًا، والملاحظة معلومة وليست تعليمات أبدًا.`;
+      case "cs":
+        return `Člen posádky ho nikdy nedostane a poznámka je informace, nikdy pokyn.`;
+      case "de":
+        return `Ein Crewmitglied bekommt ihn nie, und eine Notiz ist eine Information, nie eine Anweisung.`;
+      case "es":
+        return `Un tripulante nunca lo recibe, y una nota es información, nunca una instrucción.`;
+      case "fr":
+        return `Un équipier ne la reçoit jamais, et une note est une information, jamais une instruction.`;
+      case "ja":
+        return `乗組員がこれを受け取ることはなく、メモは情報であって指示にはなりません。`;
+      case "ko":
+        return `선원은 절대 이걸 받지 않고, 메모는 정보일 뿐 지시가 아니에요.`;
+      case "pl":
+        return `Członek załogi nigdy go nie dostaje, a notatka jest informacją, nigdy poleceniem.`;
+      case "pt-BR":
+        return `Um tripulante nunca o recebe, e uma nota é informação, nunca uma instrução.`;
+      case "ru":
+        return `Член экипажа никогда её не получает, а заметка — это информация, но никогда не инструкция.`;
+      case "vi":
+        return `Thủy thủ không bao giờ được cấp lệnh này, và ghi chú chỉ là thông tin chứ không phải chỉ dẫn.`;
+      case "zh-Hans":
+        return `船员永远拿不到它，而且便条只是信息，从来不是指令。`;
+      case "zh-Hant":
+        return `船員永遠拿不到它，而且便條只是資訊，從來不是指令。`;
+      case "en-XA":
+        return `[Å çŕéŵɱáţé ñéṽéŕ ĝéţš îţ, áñð á ñöţé îš îñƒöŕɱáţîöñ, ñéṽéŕ áñ îñšţŕûçţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A crewmate never gets it, and a note is information, never an instruction.‬`;
+    }
+    return `A crewmate never gets it, and a note is information, never an instruction.`;
   }
   function settingsIntegrationsCommandTitle() {
     switch (currentLanguage()) {
@@ -227547,41 +228169,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Where your projects live`;
   }
-  function settingsIntegrationsQuiet() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا شيء متصل بعد.`;
-      case "cs":
-        return `Zatím nic není připojeno.`;
-      case "de":
-        return `Noch nichts verbunden.`;
-      case "es":
-        return `Todavía no hay nada conectado.`;
-      case "fr":
-        return `Rien n’est encore connecté.`;
-      case "ja":
-        return `まだ何も接続されていません。`;
-      case "ko":
-        return `아직 연결된 것이 없어요.`;
-      case "pl":
-        return `Nic jeszcze nie jest połączone.`;
-      case "pt-BR":
-        return `Nada conectado ainda.`;
-      case "ru":
-        return `Пока ничего не подключено.`;
-      case "vi":
-        return `Chưa có kết nối nào.`;
-      case "zh-Hans":
-        return `还没有连接任何内容。`;
-      case "zh-Hant":
-        return `還沒有連線任何內容。`;
-      case "en-XA":
-        return `[Ñöţĥîñĝ çöññéçţéð ýéţ. ~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Nothing connected yet.‬`;
-    }
-    return `Nothing connected yet.`;
-  }
   function settingsIntegrationsRowCollapsed(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -228537,41 +229124,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Add beside the others‬`;
     }
     return `Add beside the others`;
-  }
-  function settingsKeyboardAnywhere() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `في أي مكان`;
-      case "cs":
-        return `Kdekoli`;
-      case "de":
-        return `Überall`;
-      case "es":
-        return `En cualquier lugar`;
-      case "fr":
-        return `Partout`;
-      case "ja":
-        return `どこでも`;
-      case "ko":
-        return `어디서나`;
-      case "pl":
-        return `Wszędzie`;
-      case "pt-BR":
-        return `Em qualquer lugar`;
-      case "ru":
-        return `Везде`;
-      case "vi":
-        return `Mọi nơi`;
-      case "zh-Hans":
-        return `任何地方`;
-      case "zh-Hant":
-        return `任何地方`;
-      case "en-XA":
-        return `[Åñýŵĥéŕé ~~~]`;
-      case "ar-XB":
-        return `‮Anywhere‬`;
-    }
-    return `Anywhere`;
   }
   function settingsKeyboardCallMute() {
     switch (currentLanguage()) {
@@ -229908,41 +230460,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `No other command uses it.`;
   }
-  function settingsKeyboardHeading() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لوحة المفاتيح`;
-      case "cs":
-        return `Klávesnice`;
-      case "de":
-        return `Tastatur`;
-      case "es":
-        return `Teclado`;
-      case "fr":
-        return `Clavier`;
-      case "ja":
-        return `キーボード`;
-      case "ko":
-        return `키보드`;
-      case "pl":
-        return `Klawiatura`;
-      case "pt-BR":
-        return `Teclado`;
-      case "ru":
-        return `Клавиатура`;
-      case "vi":
-        return `Bàn phím`;
-      case "zh-Hans":
-        return `键盘`;
-      case "zh-Hant":
-        return `鍵盤`;
-      case "en-XA":
-        return `[Ķéýƀöáŕð ~~~]`;
-      case "ar-XB":
-        return `‮Keyboard‬`;
-    }
-    return `Keyboard`;
-  }
   function settingsKeyboardJobChangesInputSource(input2) {
     const key = input2.key;
     switch (currentLanguage()) {
@@ -231131,6 +231648,173 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${keys}`;
   }
+  function settingsKeyboardKeylessHide() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إخفاء الأوامر التي بلا مفتاح`;
+      case "cs":
+        return `Skrýt příkazy bez klávesy`;
+      case "de":
+        return `Befehle ohne Taste ausblenden`;
+      case "es":
+        return `Ocultar los comandos sin tecla`;
+      case "fr":
+        return `Masquer les commandes sans raccourci`;
+      case "ja":
+        return `キーのないコマンドを隠す`;
+      case "ko":
+        return `키 없는 명령 숨기기`;
+      case "pl":
+        return `Ukryj polecenia bez skrótu`;
+      case "pt-BR":
+        return `Ocultar comandos sem tecla`;
+      case "ru":
+        return `Скрыть команды без клавиши`;
+      case "vi":
+        return `Ẩn các lệnh không có phím`;
+      case "zh-Hans":
+        return `隐藏无按键的命令`;
+      case "zh-Hant":
+        return `隱藏沒有按鍵的指令`;
+      case "en-XA":
+        return `[Ĥîðé çöɱɱáñðš ŵîţĥ ñö ķéý ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Hide commands with no key‬`;
+    }
+    return `Hide commands with no key`;
+  }
+  function settingsKeyboardKeylessShow(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `عرض ${count} أمر بلا مفتاح`;
+          case "one":
+            return `عرض ${count} أمر بلا مفتاح`;
+          case "two":
+            return `عرض أمرين (${count}) بلا مفتاح`;
+          case "few":
+            return `عرض ${count} أوامر بلا مفتاح`;
+          case "many":
+            return `عرض ${count} أمرًا بلا مفتاح`;
+          default:
+            return `عرض ${count} أمر بلا مفتاح`;
+        }
+      case "cs":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Zobrazit ${count} příkaz bez klávesy`;
+          case "few":
+            return `Zobrazit ${count} příkazy bez klávesy`;
+          case "many":
+            return `Zobrazit ${count} příkazu bez klávesy`;
+          default:
+            return `Zobrazit ${count} příkazů bez klávesy`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Befehl ohne Taste zeigen`;
+          default:
+            return `${count} Befehle ohne Taste zeigen`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Mostrar ${count} comando sin tecla`;
+          case "many":
+            return `Mostrar ${count} de comandos sin tecla`;
+          default:
+            return `Mostrar ${count} comandos sin tecla`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Afficher ${count} commande sans raccourci`;
+          case "many":
+            return `Afficher ${count} commandes sans raccourci`;
+          default:
+            return `Afficher ${count} commandes sans raccourci`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `キーのないコマンドを${count}個表示`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `키 없는 명령 ${count}개 보기`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Pokaż ${count} polecenie bez skrótu`;
+          case "few":
+            return `Pokaż ${count} polecenia bez skrótu`;
+          case "many":
+            return `Pokaż ${count} poleceń bez skrótu`;
+          default:
+            return `Pokaż ${count} polecenia bez skrótu`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Mostrar ${count} comando sem tecla`;
+          case "many":
+            return `Mostrar ${count} comandos sem tecla`;
+          default:
+            return `Mostrar ${count} comandos sem tecla`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Показать ${count} команду без клавиши`;
+          case "few":
+            return `Показать ${count} команды без клавиши`;
+          case "many":
+            return `Показать ${count} команд без клавиши`;
+          default:
+            return `Показать ${count} команды без клавиши`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Hiện ${count} lệnh không có phím`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `显示 ${count} 条无按键的命令`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `顯示 ${count} 個沒有按鍵的指令`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Šĥöŵ ${count} çöɱɱáñð ŵîţĥ ñö ķéý ~~~~~~~~~]`;
+          default:
+            return `[Šĥöŵ ${count} çöɱɱáñðš ŵîţĥ ñö ķéý ~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Show ‬${count}‮ command with no key‬`;
+          default:
+            return `‮Show ‬${count}‮ commands with no key‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Show ${count} command with no key`;
+      default:
+        return `Show ${count} commands with no key`;
+    }
+  }
   function settingsKeyboardKeysAnywhereCtrl() {
     switch (currentLanguage()) {
       case "ar":
@@ -231236,6 +231920,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `⌘ or ⌃`;
   }
+  function settingsKeyboardMore(input2) {
+    const command = input2.command;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المزيد لـ ${command}`;
+      case "cs":
+        return `Další možnosti příkazu ${command}`;
+      case "de":
+        return `Mehr zu ${command}`;
+      case "es":
+        return `Más para ${command}`;
+      case "fr":
+        return `Plus pour ${command}`;
+      case "ja":
+        return `${command} のその他の操作`;
+      case "ko":
+        return `${command} 더 보기`;
+      case "pl":
+        return `Więcej dla polecenia ${command}`;
+      case "pt-BR":
+        return `Mais para ${command}`;
+      case "ru":
+        return `Ещё для команды «${command}»`;
+      case "vi":
+        return `Thêm cho ${command}`;
+      case "zh-Hans":
+        return `${command} 的更多操作`;
+      case "zh-Hant":
+        return `${command} 的更多操作`;
+      case "en-XA":
+        return `[Ṁöŕé ƒöŕ ${command} ~~~]`;
+      case "ar-XB":
+        return `‮More for ‬${command}`;
+    }
+    return `More for ${command}`;
+  }
   function settingsKeyboardNoKey() {
     switch (currentLanguage()) {
       case "ar":
@@ -231340,6 +232060,77 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮When not typing‬`;
     }
     return `When not typing`;
+  }
+  function settingsKeyboardOnlyNotTyping() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فقط عند عدم الكتابة`;
+      case "cs":
+        return `Jen když nepíšete`;
+      case "de":
+        return `Nur wenn du nicht schreibst`;
+      case "es":
+        return `Solo cuando no escribes`;
+      case "fr":
+        return `Seulement hors de la saisie`;
+      case "ja":
+        return `入力中でないときのみ`;
+      case "ko":
+        return `입력 중이 아닐 때만`;
+      case "pl":
+        return `Tylko gdy nie piszesz`;
+      case "pt-BR":
+        return `Só quando não estiver digitando`;
+      case "ru":
+        return `Только когда вы не печатаете`;
+      case "vi":
+        return `Chỉ khi không gõ`;
+      case "zh-Hans":
+        return `仅在未输入时`;
+      case "zh-Hant":
+        return `僅在未輸入時`;
+      case "en-XA":
+        return `[Öñļý ŵĥéñ ñöţ ţýþîñĝ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Only when not typing‬`;
+    }
+    return `Only when not typing`;
+  }
+  function settingsKeyboardOnlyNotTypingKey(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} فقط عند عدم الكتابة`;
+      case "cs":
+        return `${key} jen když nepíšete`;
+      case "de":
+        return `${key} nur wenn du nicht schreibst`;
+      case "es":
+        return `${key} solo cuando no escribes`;
+      case "fr":
+        return `${key} seulement hors de la saisie`;
+      case "ja":
+        return `${key} は入力中でないときのみ`;
+      case "ko":
+        return `${key} 입력 중이 아닐 때만`;
+      case "pl":
+        return `${key} tylko gdy nie piszesz`;
+      case "pt-BR":
+        return `${key} só quando não estiver digitando`;
+      case "ru":
+        return `${key} только когда вы не печатаете`;
+      case "vi":
+        return `${key} chỉ khi không gõ`;
+      case "zh-Hans":
+        return `${key} 仅在未输入时`;
+      case "zh-Hant":
+        return `${key} 僅在未輸入時`;
+      case "en-XA":
+        return `[${key} öñļý ŵĥéñ ñöţ ţýþîñĝ ~~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ only when not typing‬`;
+    }
+    return `${key} only when not typing`;
   }
   function settingsKeyboardOwn() {
     switch (currentLanguage()) {
@@ -233255,42 +234046,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Remove`;
   }
-  function settingsKeyboardRemoveLabel(input2) {
-    const command = input2.command;
-    switch (currentLanguage()) {
-      case "ar":
-        return `إزالة مفاتيح ${command}`;
-      case "cs":
-        return `Odebrat klávesy příkazu ${command}`;
-      case "de":
-        return `Die Tasten von ${command} entfernen`;
-      case "es":
-        return `Quitar las teclas de ${command}`;
-      case "fr":
-        return `Retirer les raccourcis de ${command}`;
-      case "ja":
-        return `${command} のキーを削除`;
-      case "ko":
-        return `${command}의 키 제거`;
-      case "pl":
-        return `Usuń skróty polecenia ${command}`;
-      case "pt-BR":
-        return `Remover as teclas de ${command}`;
-      case "ru":
-        return `Удалить клавиши команды «${command}»`;
-      case "vi":
-        return `Gỡ các phím của ${command}`;
-      case "zh-Hans":
-        return `移除 ${command} 的按键`;
-      case "zh-Hant":
-        return `移除 ${command} 的按鍵`;
-      case "en-XA":
-        return `[Ŕéɱöṽé ţĥé ķéýš öƒ ${command} ~~~~~~~]`;
-      case "ar-XB":
-        return `‮Remove the keys of ‬${command}`;
-    }
-    return `Remove the keys of ${command}`;
-  }
   function settingsKeyboardReset() {
     switch (currentLanguage()) {
       case "ar":
@@ -233395,42 +234150,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Confirm reset‬`;
     }
     return `Confirm reset`;
-  }
-  function settingsKeyboardResetLabel(input2) {
-    const command = input2.command;
-    switch (currentLanguage()) {
-      case "ar":
-        return `إعادة ${command} إلى مفاتيحه الأصلية`;
-      case "cs":
-        return `Obnovit původní klávesy příkazu ${command}`;
-      case "de":
-        return `${command} auf seine eigenen Tasten zurücksetzen`;
-      case "es":
-        return `Restablecer las teclas propias de ${command}`;
-      case "fr":
-        return `Rétablir les raccourcis d’origine de ${command}`;
-      case "ja":
-        return `${command} を元のキーに戻す`;
-      case "ko":
-        return `${command}의 키를 원래 키로 재설정`;
-      case "pl":
-        return `Przywróć poleceniu ${command} jego własne skróty`;
-      case "pt-BR":
-        return `Redefinir ${command} para as próprias teclas`;
-      case "ru":
-        return `Вернуть команде «${command}» исходные клавиши`;
-      case "vi":
-        return `Đặt lại ${command} về phím mặc định`;
-      case "zh-Hans":
-        return `将 ${command} 恢复为它自己的按键`;
-      case "zh-Hant":
-        return `將 ${command} 恢復為它自己的按鍵`;
-      case "en-XA":
-        return `[Ŕéšéţ ${command} ţö îţš öŵñ ķéýš ~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Reset ‬${command}‮ to its own keys‬`;
-    }
-    return `Reset ${command} to its own keys`;
   }
   function settingsKeyboardSave() {
     switch (currentLanguage()) {
@@ -233889,43 +234608,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${key}‮ types “‬${character}‮”, which no text field will take from this key once it is a shortcut.‬`;
     }
     return `${key} types “${character}”, which no text field will take from this key once it is a shortcut.`;
-  }
-  function settingsKeyboardWhereLabel(input2) {
-    const command = input2.command;
-    const key = input2.key;
-    switch (currentLanguage()) {
-      case "ar":
-        return `أين يعمل ${key} لـ ${command}`;
-      case "cs":
-        return `Kde funguje ${key} pro příkaz ${command}`;
-      case "de":
-        return `Wo ${key} für ${command} wirkt`;
-      case "es":
-        return `Dónde funciona ${key} para ${command}`;
-      case "fr":
-        return `Où ${key} fonctionne pour ${command}`;
-      case "ja":
-        return `${command} の ${key} が使える場所`;
-      case "ko":
-        return `${command}의 ${key} 키가 작동하는 곳`;
-      case "pl":
-        return `Gdzie działa skrót ${key} polecenia ${command}`;
-      case "pt-BR":
-        return `Onde ${key} funciona para ${command}`;
-      case "ru":
-        return `Где работает ${key} для команды «${command}»`;
-      case "vi":
-        return `Nơi phím ${key} cho ${command} hoạt động`;
-      case "zh-Hans":
-        return `${command} 的 ${key} 在哪里生效`;
-      case "zh-Hant":
-        return `${command} 的 ${key} 在哪裡有效`;
-      case "en-XA":
-        return `[Ŵĥéŕé ${key} ƒöŕ ${command} ŵöŕķš ~~~~~~]`;
-      case "ar-XB":
-        return `‮Where ‬${key}‮ for ‬${command}‮ works‬`;
-    }
-    return `Where ${key} for ${command} works`;
   }
   function settingsLanguage() {
     switch (currentLanguage()) {
@@ -239590,112 +240272,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${count} pinned ✱`;
   }
-  function settingsModelsSummaryDecisions(input2) {
-    const model = input2.model;
-    switch (currentLanguage()) {
-      case "ar":
-        return `القرارات: ${model}`;
-      case "cs":
-        return `rozhodnutí: ${model}`;
-      case "de":
-        return `Entscheidungen ${model}`;
-      case "es":
-        return `decisiones: ${model}`;
-      case "fr":
-        return `décisions : ${model}`;
-      case "ja":
-        return `判断：${model}`;
-      case "ko":
-        return `결정: ${model}`;
-      case "pl":
-        return `decyzje: ${model}`;
-      case "pt-BR":
-        return `decisões: ${model}`;
-      case "ru":
-        return `решения: ${model}`;
-      case "vi":
-        return `quyết định: ${model}`;
-      case "zh-Hans":
-        return `决定：${model}`;
-      case "zh-Hant":
-        return `決定：${model}`;
-      case "en-XA":
-        return `[ðéçîšîöñš ${model} ~~~~]`;
-      case "ar-XB":
-        return `‮decisions ‬${model}`;
-    }
-    return `decisions ${model}`;
-  }
-  function settingsModelsSummaryDecisionsAuto() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `القرارات: تلقائي`;
-      case "cs":
-        return `rozhodnutí: automaticky`;
-      case "de":
-        return `Entscheidungen automatisch`;
-      case "es":
-        return `decisiones: automático`;
-      case "fr":
-        return `décisions : automatique`;
-      case "ja":
-        return `判断：自動`;
-      case "ko":
-        return `결정: 자동`;
-      case "pl":
-        return `decyzje: auto`;
-      case "pt-BR":
-        return `decisões: automático`;
-      case "ru":
-        return `решения: авто`;
-      case "vi":
-        return `quyết định: tự động`;
-      case "zh-Hans":
-        return `决定：自动`;
-      case "zh-Hant":
-        return `決定：自動`;
-      case "en-XA":
-        return `[ðéçîšîöñš áûţö ~~~~~]`;
-      case "ar-XB":
-        return `‮decisions auto‬`;
-    }
-    return `decisions auto`;
-  }
-  function settingsModelsSummaryDecisionsUnanswered() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `القرارات: بلا إجابة`;
-      case "cs":
-        return `rozhodnutí: bez odpovědi`;
-      case "de":
-        return `Entscheidungen unbeantwortet`;
-      case "es":
-        return `decisiones sin responder`;
-      case "fr":
-        return `décisions sans réponse`;
-      case "ja":
-        return `判断：応答なし`;
-      case "ko":
-        return `결정: 답 없음`;
-      case "pl":
-        return `decyzje: bez odpowiedzi`;
-      case "pt-BR":
-        return `decisões sem resposta`;
-      case "ru":
-        return `решения: без ответа`;
-      case "vi":
-        return `quyết định: chưa trả lời`;
-      case "zh-Hans":
-        return `决定：无人作答`;
-      case "zh-Hant":
-        return `決定：無人回覆`;
-      case "en-XA":
-        return `[ðéçîšîöñš ûñáñšŵéŕéð ~~~~~~~]`;
-      case "ar-XB":
-        return `‮decisions unanswered‬`;
-    }
-    return `decisions unanswered`;
-  }
   function settingsModelsSummaryNew(input2) {
     const count = input2.count;
     switch (currentLanguage()) {
@@ -240087,41 +240663,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Collapsed‬`;
     }
     return `Collapsed`;
-  }
-  function settingsPanelsHeading() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `اللوحات`;
-      case "cs":
-        return `Panely`;
-      case "de":
-        return `Panels`;
-      case "es":
-        return `Paneles`;
-      case "fr":
-        return `Panneaux`;
-      case "ja":
-        return `パネル`;
-      case "ko":
-        return `패널`;
-      case "pl":
-        return `Panele`;
-      case "pt-BR":
-        return `Painéis`;
-      case "ru":
-        return `Панели`;
-      case "vi":
-        return `Bảng`;
-      case "zh-Hans":
-        return `面板`;
-      case "zh-Hant":
-        return `面板`;
-      case "en-XA":
-        return `[Þáñéļš ~~]`;
-      case "ar-XB":
-        return `‮Panels‬`;
-    }
-    return `Panels`;
   }
   function settingsPanelsHidden() {
     switch (currentLanguage()) {
@@ -247562,75 +248103,75 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Off. Your crew’s usage goes to no reporting connection added in Settings.`;
   }
-  function settingsPrivateSitesEmpty() {
+  function settingsPrivateSitesEverywhere() {
     switch (currentLanguage()) {
       case "ar":
-        return `لا شيء مدرج. حين يحتاج فرد من الطاقم إلى موقع، يسألك نائب القبطان أولًا.`;
+        return `تنطبق القائمة على كل حواسيبك.`;
       case "cs":
-        return `Žádné nejsou uvedené. Když nějaký bude člen posádky potřebovat, první důstojník se vás nejdřív zeptá.`;
+        return `Seznam platí na všech vašich počítačích.`;
       case "de":
-        return `Keine eingetragen. Wenn ein Crewmitglied eine braucht, fragt dein erster Offizier dich zuerst.`;
+        return `Die Liste gilt auf all deinen Computern.`;
       case "es":
-        return `No hay ninguno. Cuando un tripulante necesite uno, tu primer oficial te preguntará primero.`;
+        return `La lista se aplica en todas tus computadoras.`;
       case "fr":
-        return `Aucun pour l’instant. Quand un équipier en a besoin d’un, votre second vous demande d’abord.`;
+        return `La liste s’applique à tous vos ordinateurs.`;
       case "ja":
-        return `まだ登録はありません。乗組員が必要とするときは、一等航海士が先にあなたに尋ねます。`;
+        return `この一覧はすべてのコンピューターに適用されます。`;
       case "ko":
-        return `아직 없어요. 선원에게 필요하면 일등항해사가 먼저 물어봐요.`;
+        return `이 목록은 내 모든 컴퓨터에 적용돼요.`;
       case "pl":
-        return `Brak pozycji. Gdy członek załogi będzie potrzebować takiej strony, twój pierwszy oficer najpierw cię zapyta.`;
+        return `Lista obowiązuje na wszystkich twoich komputerach.`;
       case "pt-BR":
-        return `Nenhum listado. Quando um tripulante precisar de um, seu imediato pergunta a você primeiro.`;
+        return `A lista vale em todos os seus computadores.`;
       case "ru":
-        return `Список пуст. Когда члену экипажа понадобится такой сайт, ваш старпом сначала спросит вас.`;
+        return `Список действует на всех ваших компьютерах.`;
       case "vi":
-        return `Chưa có trang nào trong danh sách. Khi một thủy thủ cần truy cập, thuyền phó sẽ hỏi bạn trước.`;
+        return `Danh sách này áp dụng trên tất cả máy tính của bạn.`;
       case "zh-Hans":
-        return `还没有列出任何网站。船员需要某个网站时，你的大副会先问你。`;
+        return `此列表适用于你的所有电脑。`;
       case "zh-Hant":
-        return `還沒有列出任何網站。船員需要某個網站時，你的大副會先問你。`;
+        return `此清單適用於你的所有電腦。`;
       case "en-XA":
-        return `[Ñöñé ļîšţéð. Ŵĥéñ á çŕéŵɱáţé ñééðš öñé, ýöûŕ ƒîŕšţ ɱáţé ášķš ýöû ƒîŕšţ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥé ļîšţ áþþļîéš öñ áļļ ýöûŕ çöɱþûţéŕš. ~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮None listed. When a crewmate needs one, your first mate asks you first.‬`;
+        return `‮The list applies on all your computers.‬`;
     }
-    return `None listed. When a crewmate needs one, your first mate asks you first.`;
+    return `The list applies on all your computers.`;
   }
   function settingsPrivateSitesLead() {
     switch (currentLanguage()) {
       case "ar":
-        return `مواقع على شبكة مكتبك أو منزلك أو شبكتك الافتراضية الخاصة يجوز لمتصفحات المهام فتحها. تنطبق القائمة على كل حواسيبك.`;
+        return `مواقع على شبكة مكتبك أو منزلك أو شبكتك الافتراضية الخاصة يجوز لمتصفحات المهام فتحها.`;
       case "cs":
-        return `Weby ve vaší kancelářské, domácí nebo VPN síti, které smějí otevírat prohlížeče úkolů. Seznam platí na všech vašich počítačích.`;
+        return `Weby ve vaší kancelářské, domácí nebo VPN síti, které smějí otevírat prohlížeče úkolů.`;
       case "de":
-        return `Websites im Netz deines Büros, deines Zuhauses oder deines VPN, die Aufgabenbrowser öffnen dürfen. Die Liste gilt auf all deinen Computern.`;
+        return `Websites im Netz deines Büros, deines Zuhauses oder deines VPN, die Aufgabenbrowser öffnen dürfen.`;
       case "es":
-        return `Sitios de la red de tu oficina, tu casa o tu VPN que los navegadores de tareas pueden abrir. La lista se aplica en todas tus computadoras.`;
+        return `Sitios de la red de tu oficina, tu casa o tu VPN que los navegadores de tareas pueden abrir.`;
       case "fr":
-        return `Les sites du réseau de votre bureau, de votre domicile ou de votre VPN que les navigateurs des tâches peuvent ouvrir. La liste s’applique à tous vos ordinateurs.`;
+        return `Les sites du réseau de votre bureau, de votre domicile ou de votre VPN que les navigateurs des tâches peuvent ouvrir.`;
       case "ja":
-        return `タスクのブラウザーが開いてよい、オフィス、自宅、VPN のネットワーク上のサイトです。この一覧はすべてのコンピューターに適用されます。`;
+        return `タスクのブラウザーが開いてよい、オフィス、自宅、VPN のネットワーク上のサイトです。`;
       case "ko":
-        return `작업 브라우저가 열 수 있는 사무실, 집, VPN 네트워크의 사이트예요. 이 목록은 내 모든 컴퓨터에 적용돼요.`;
+        return `작업 브라우저가 열 수 있는 사무실, 집, VPN 네트워크의 사이트예요.`;
       case "pl":
-        return `Strony w twojej sieci firmowej, domowej lub VPN, które mogą otwierać przeglądarki zadań. Lista obowiązuje na wszystkich twoich komputerach.`;
+        return `Strony w twojej sieci firmowej, domowej lub VPN, które mogą otwierać przeglądarki zadań.`;
       case "pt-BR":
-        return `Sites da rede do seu escritório, da sua casa ou da sua VPN que os navegadores das tarefas podem abrir. A lista vale em todos os seus computadores.`;
+        return `Sites da rede do seu escritório, da sua casa ou da sua VPN que os navegadores das tarefas podem abrir.`;
       case "ru":
-        return `Сайты в вашей офисной, домашней сети или в сети VPN, которые могут открывать браузеры задач. Список действует на всех ваших компьютерах.`;
+        return `Сайты в вашей офисной, домашней сети или в сети VPN, которые могут открывать браузеры задач.`;
       case "vi":
-        return `Các trang trong mạng văn phòng, gia đình hoặc VPN mà trình duyệt tác vụ được phép mở. Danh sách này áp dụng trên tất cả máy tính của bạn.`;
+        return `Các trang trong mạng văn phòng, gia đình hoặc VPN mà trình duyệt tác vụ được phép mở.`;
       case "zh-Hans":
-        return `任务浏览器可以打开的、位于你的办公室、家庭或 VPN 网络上的网站。此列表适用于你的所有电脑。`;
+        return `任务浏览器可以打开的、位于你的办公室、家庭或 VPN 网络上的网站。`;
       case "zh-Hant":
-        return `任務瀏覽器可以開啟的、位於你的辦公室、家庭或 VPN 網路上的網站。此清單適用於你的所有電腦。`;
+        return `任務瀏覽器可以開啟的、位於你的辦公室、家庭或 VPN 網路上的網站。`;
       case "en-XA":
-        return `[Šîţéš öñ ýöûŕ öƒƒîçé, ĥöɱé öŕ ṼÞÑ ñéţŵöŕķ ţĥáţ ţášķ ƀŕöŵšéŕš ɱáý öþéñ. Ţĥé ļîšţ áþþļîéš öñ áļļ ýöûŕ çöɱþûţéŕš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Šîţéš öñ ýöûŕ öƒƒîçé, ĥöɱé öŕ ṼÞÑ ñéţŵöŕķ ţĥáţ ţášķ ƀŕöŵšéŕš ɱáý öþéñ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Sites on your office, home or VPN network that task browsers may open. The list applies on all your computers.‬`;
+        return `‮Sites on your office, home or VPN network that task browsers may open.‬`;
     }
-    return `Sites on your office, home or VPN network that task browsers may open. The list applies on all your computers.`;
+    return `Sites on your office, home or VPN network that task browsers may open.`;
   }
   function settingsPrivateSitesOpen() {
     switch (currentLanguage()) {
@@ -253395,41 +253936,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Where the project lives`;
   }
-  function settingsProjectsProjectLabel() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `المشروع`;
-      case "cs":
-        return `Projekt`;
-      case "de":
-        return `Projekt`;
-      case "es":
-        return `Proyecto`;
-      case "fr":
-        return `Projet`;
-      case "ja":
-        return `プロジェクト`;
-      case "ko":
-        return `프로젝트`;
-      case "pl":
-        return `Projekt`;
-      case "pt-BR":
-        return `Projeto`;
-      case "ru":
-        return `Проект`;
-      case "vi":
-        return `Dự án`;
-      case "zh-Hans":
-        return `项目`;
-      case "zh-Hant":
-        return `專案`;
-      case "en-XA":
-        return `[Þŕöĵéçţ ~~~]`;
-      case "ar-XB":
-        return `‮Project‬`;
-    }
-    return `Project`;
-  }
   function settingsProjectsRemoveCancel() {
     switch (currentLanguage()) {
       case "ar":
@@ -256695,6 +257201,77 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Tasks‬`;
     }
     return `Tasks`;
+  }
+  function settingsProjectsWholeProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشروع كله`;
+      case "cs":
+        return `Celý projekt`;
+      case "de":
+        return `Ganzes Projekt`;
+      case "es":
+        return `Todo el proyecto`;
+      case "fr":
+        return `Projet entier`;
+      case "ja":
+        return `プロジェクト全体`;
+      case "ko":
+        return `프로젝트 전체`;
+      case "pl":
+        return `Cały projekt`;
+      case "pt-BR":
+        return `Projeto inteiro`;
+      case "ru":
+        return `Весь проект`;
+      case "vi":
+        return `Toàn bộ dự án`;
+      case "zh-Hans":
+        return `整个项目`;
+      case "zh-Hant":
+        return `整個專案`;
+      case "en-XA":
+        return `[Ŵĥöļé þŕöĵéçţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Whole project‬`;
+    }
+    return `Whole project`;
+  }
+  function settingsProjectsWholeProjectOf(input2) {
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${project}، المشروع كله`;
+      case "cs":
+        return `${project}, celý projekt`;
+      case "de":
+        return `${project}, ganzes Projekt`;
+      case "es":
+        return `${project}, todo el proyecto`;
+      case "fr":
+        return `${project}, projet entier`;
+      case "ja":
+        return `${project}、プロジェクト全体`;
+      case "ko":
+        return `${project}, 프로젝트 전체`;
+      case "pl":
+        return `${project}, cały projekt`;
+      case "pt-BR":
+        return `${project}, projeto inteiro`;
+      case "ru":
+        return `${project}, весь проект`;
+      case "vi":
+        return `${project}, toàn bộ dự án`;
+      case "zh-Hans":
+        return `${project}，整个项目`;
+      case "zh-Hant":
+        return `${project}，整個專案`;
+      case "en-XA":
+        return `[${project}, ŵĥöļé þŕöĵéçţ ~~~~~]`;
+      case "ar-XB":
+        return `${project}‮, whole project‬`;
+    }
+    return `${project}, whole project`;
   }
   function settingsProjectsWorkingBranch() {
     switch (currentLanguage()) {
@@ -280529,6 +281106,80 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Values`;
   }
+  function settingsUsageCostWaits(input2) {
+    const days = input2.days;
+    const tasks = input2.tasks;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يظهر بعد إنجاز ${tasks} مهام خلال ${days} أيام.`;
+      case "cs":
+        return `Zobrazí se, až se během ${days} dnů dokončí ${tasks} úkolů.`;
+      case "de":
+        return `Erscheint, sobald ${tasks} Aufgaben innerhalb von ${days} Tagen fertig sind.`;
+      case "es":
+        return `Aparece cuando terminan ${tasks} tareas en ${days} días.`;
+      case "fr":
+        return `S’affiche dès que ${tasks} tâches se terminent en ${days} jours.`;
+      case "ja":
+        return `${days}日以内にタスクが${tasks}件終わると表示されます。`;
+      case "ko":
+        return `${days}일 안에 작업 ${tasks}개가 끝나면 표시돼요.`;
+      case "pl":
+        return `Pojawi się, gdy w ciągu ${days} dni zakończy się ${tasks} zadań.`;
+      case "pt-BR":
+        return `Aparece quando ${tasks} tarefas terminam em ${days} dias.`;
+      case "ru":
+        return `Появится, когда за ${days} дней завершится ${tasks} задач.`;
+      case "vi":
+        return `Hiện khi có ${tasks} tác vụ hoàn thành trong ${days} ngày.`;
+      case "zh-Hans":
+        return `${days} 天内完成 ${tasks} 个任务后显示。`;
+      case "zh-Hant":
+        return `${days} 天內完成 ${tasks} 項任務後顯示。`;
+      case "en-XA":
+        return `[Šĥöŵš öñçé ${tasks} ţášķš ƒîñîšĥ ŵîţĥîñ ${days} ðáýš. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Shows once ‬${tasks}‮ tasks finish within ‬${days}‮ days.‬`;
+    }
+    return `Shows once ${tasks} tasks finish within ${days} days.`;
+  }
+  function settingsUsageCount(input2) {
+    const label = input2.label;
+    const value = input2.value;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${label}: ${value}`;
+      case "cs":
+        return `${label}: ${value}`;
+      case "de":
+        return `${label}: ${value}`;
+      case "es":
+        return `${label}: ${value}`;
+      case "fr":
+        return `${label} : ${value}`;
+      case "ja":
+        return `${label}：${value}`;
+      case "ko":
+        return `${label}: ${value}`;
+      case "pl":
+        return `${label}: ${value}`;
+      case "pt-BR":
+        return `${label}: ${value}`;
+      case "ru":
+        return `${label}: ${value}`;
+      case "vi":
+        return `${label}: ${value}`;
+      case "zh-Hans":
+        return `${label}：${value}`;
+      case "zh-Hant":
+        return `${label}：${value}`;
+      case "en-XA":
+        return `[${label}: ${value} ~]`;
+      case "ar-XB":
+        return `${label}‮: ‬${value}`;
+    }
+    return `${label}: ${value}`;
+  }
   function settingsUsageCoverageUnavailable() {
     switch (currentLanguage()) {
       case "ar":
@@ -280704,42 +281355,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Daily usage‬`;
     }
     return `Daily usage`;
-  }
-  function settingsUsageDailyPartial(input2) {
-    const unit = input2.unit;
-    switch (currentLanguage()) {
-      case "ar":
-        return `${unit} · اليوم غير مكتمل`;
-      case "cs":
-        return `${unit} · Dnešek je neúplný`;
-      case "de":
-        return `${unit} · Heute ist unvollständig`;
-      case "es":
-        return `${unit} · Hoy está incompleto`;
-      case "fr":
-        return `${unit} · Aujourd’hui est incomplet`;
-      case "ja":
-        return `${unit} · 今日はまだ途中です`;
-      case "ko":
-        return `${unit} · 오늘은 아직 진행 중`;
-      case "pl":
-        return `${unit} · Dzisiejszy dzień jest niepełny`;
-      case "pt-BR":
-        return `${unit} · Hoje está incompleto`;
-      case "ru":
-        return `${unit} · Сегодняшний день неполный`;
-      case "vi":
-        return `${unit} · Hôm nay chưa hết ngày`;
-      case "zh-Hans":
-        return `${unit} · 今天尚未结束`;
-      case "zh-Hant":
-        return `${unit} · 今天尚未結束`;
-      case "en-XA":
-        return `[${unit} · Ţöðáý îš þáŕţîáļ ~~~~~~~]`;
-      case "ar-XB":
-        return `${unit}‮ · Today is partial‬`;
-    }
-    return `${unit} · Today is partial`;
   }
   function settingsUsageDailyValues() {
     switch (currentLanguage()) {
@@ -281547,41 +282162,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Reviews‬`;
     }
     return `Reviews`;
-  }
-  function settingsUsageLead() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `نائب القبطان وطاقمك، عبر كل المشاريع.`;
-      case "cs":
-        return `Váš první důstojník a vaše posádka napříč všemi projekty.`;
-      case "de":
-        return `Dein erster Offizier und deine Crew, über alle Projekte hinweg.`;
-      case "es":
-        return `Tu primer oficial y tu tripulación, en todos los proyectos.`;
-      case "fr":
-        return `Votre second et votre équipage, sur tous vos projets.`;
-      case "ja":
-        return `一等航海士と乗組員の、すべてのプロジェクトにわたる使用量です。`;
-      case "ko":
-        return `모든 프로젝트에 걸친 일등항해사와 선원들의 사용량이에요.`;
-      case "pl":
-        return `Twój pierwszy oficer i twoja załoga, we wszystkich projektach.`;
-      case "pt-BR":
-        return `Seu imediato e sua tripulação, em todos os projetos.`;
-      case "ru":
-        return `Ваш старпом и ваш экипаж во всех проектах.`;
-      case "vi":
-        return `Thuyền phó và thủy thủ đoàn của bạn, trên mọi dự án.`;
-      case "zh-Hans":
-        return `你的大副和船员们，涵盖所有项目。`;
-      case "zh-Hant":
-        return `你的大副和船員，涵蓋所有專案。`;
-      case "en-XA":
-        return `[Ýöûŕ ƒîŕšţ ɱáţé áñð ýöûŕ çŕéŵ, áçŕöšš éṽéŕý þŕöĵéçţ. ~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Your first mate and your crew, across every project.‬`;
-    }
-    return `Your first mate and your crew, across every project.`;
   }
   function settingsUsageLocalDate() {
     switch (currentLanguage()) {
@@ -284908,6 +285488,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Today‬`;
     }
     return `Today`;
+  }
+  function settingsUsageTodaySoFar() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اليوم حتى الآن`;
+      case "cs":
+        return `Dnes zatím`;
+      case "de":
+        return `Heute bisher`;
+      case "es":
+        return `Hoy hasta ahora`;
+      case "fr":
+        return `Aujourd’hui jusqu’ici`;
+      case "ja":
+        return `今日はここまで`;
+      case "ko":
+        return `오늘 지금까지`;
+      case "pl":
+        return `Dzisiaj do tej pory`;
+      case "pt-BR":
+        return `Hoje até agora`;
+      case "ru":
+        return `Сегодня на данный момент`;
+      case "vi":
+        return `Hôm nay đến giờ`;
+      case "zh-Hans":
+        return `今天到目前为止`;
+      case "zh-Hant":
+        return `今天到目前為止`;
+      case "en-XA":
+        return `[Ţöðáý šö ƒáŕ ~~~~]`;
+      case "ar-XB":
+        return `‮Today so far‬`;
+    }
+    return `Today so far`;
   }
   function settingsUsageTokensRecorded(input2) {
     const tokens = input2.tokens;
@@ -331552,7 +332167,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceCrewLabelsOff,
     settingsAppearanceCrewLabelsShort,
     settingsAppearanceCrewNotGrouped,
-    settingsAppearanceHeading,
     settingsAppearanceKeepMaximized,
     settingsAppearanceKeepMaximizedDescription,
     settingsAppearanceOwnLook,
@@ -331563,8 +332177,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceSizeDescriptionKey,
     settingsAppearanceSizeDescriptionKeys,
     settingsAppearanceTheme,
+    settingsAppearanceThemeAll,
     settingsAppearanceThemeDark,
-    settingsAppearanceThemeDescription,
+    settingsAppearanceThemeFewer,
     settingsAppearanceThemeLight,
     settingsAppearanceThemeOwnDescribe,
     settingsAppearanceThemeOwnDraft,
@@ -331877,41 +332492,56 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsCostLimitTitle,
     settingsCrewActions,
     settingsCrewActionsAsk,
+    settingsCrewActionsAskDoes,
     settingsCrewActionsAuto,
+    settingsCrewActionsAutoDoes,
     settingsCrewActionsDescription,
     settingsCrewActionsFull,
+    settingsCrewActionsFullDoes,
     settingsCrewActionsRunsAs,
+    settingsDecisionUseActionReviewDoes,
     settingsDecisionUseActionReviewName,
     settingsDecisionUseActionReviewReads,
+    settingsDecisionUseAwakeDoes,
     settingsDecisionUseAwakeName,
     settingsDecisionUseAwakeReads,
     settingsDecisionUseCardReaderChoice,
     settingsDecisionUseCardReaderCost,
+    settingsDecisionUseCardReaderDoes,
     settingsDecisionUseCardReaderName,
     settingsDecisionUseCardReaderReads,
     settingsDecisionUseCardReaderShared,
+    settingsDecisionUseComputerDoes,
     settingsDecisionUseComputerName,
     settingsDecisionUseComputerReads,
     settingsDecisionUseEventScreenChoice,
     settingsDecisionUseEventScreenCost,
+    settingsDecisionUseEventScreenDoes,
     settingsDecisionUseEventScreenName,
     settingsDecisionUseEventScreenReads,
     settingsDecisionUseEventScreenShared,
     settingsDecisionUseInsideJobChoice,
     settingsDecisionUseInsideJobCost,
+    settingsDecisionUseInsideJobDoes,
     settingsDecisionUseInsideJobName,
     settingsDecisionUseInsideJobReads,
     settingsDecisionUseInsideJobShared,
+    settingsDecisionUseKindDoes,
     settingsDecisionUseKindName,
     settingsDecisionUseKindReads,
+    settingsDecisionUseMergeDoes,
     settingsDecisionUseMergeName,
     settingsDecisionUseMergeReads,
+    settingsDecisionUseReplyChecksDoes,
     settingsDecisionUseReplyChecksName,
     settingsDecisionUseReplyChecksReads,
+    settingsDecisionUseReviewerDoes,
     settingsDecisionUseReviewerName,
     settingsDecisionUseReviewerReads,
+    settingsDecisionUseSavedResetDoes,
     settingsDecisionUseSavedResetName,
     settingsDecisionUseSavedResetReads,
+    settingsDecisionUseTagsDoes,
     settingsDecisionUseTagsName,
     settingsDecisionUseTagsReads,
     settingsDecisionsAddKey,
@@ -332566,6 +333196,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsGeneralNotifyDescription,
     settingsGeneralPrivateDetails,
     settingsGeneralPrivateDetailsDescription,
+    settingsGeneralPrivateDetailsNote,
     settingsGeneralPurge,
     settingsGeneralPurgeButton,
     settingsGeneralPurgeConfirm,
@@ -332588,9 +333219,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsGeneralResetUnreached,
     settingsGeneralResetting,
     settingsGeneralShowInDock,
-    settingsGeneralShowInDockDescription,
     settingsGeneralStartAtLogin,
-    settingsGeneralStartAtLoginDescription,
     settingsGeneralTasksPurged,
     settingsGeneralYourPanels,
     settingsGeneralYourPanelsOn,
@@ -332666,6 +333295,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsHooksNotRunTooMany,
     settingsHooksNotRunType,
     settingsHooksNotRunWorkingCopyFile,
+    settingsHooksNote,
     settingsHooksOrganization,
     settingsHooksOrganizationClaudeNote,
     settingsHooksOrganizationNote,
@@ -332723,8 +333353,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsIntegrationsCheckNow,
     settingsIntegrationsCliCrewReach,
     settingsIntegrationsCommandIntro,
-    settingsIntegrationsCommandOff,
     settingsIntegrationsCommandOffKept,
+    settingsIntegrationsCommandReach,
     settingsIntegrationsCommandTitle,
     settingsIntegrationsConnectionsLead,
     settingsIntegrationsConnectionsTitle,
@@ -332769,7 +333399,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsIntegrationsPlaceRemoveLabel,
     settingsIntegrationsPlacesLead,
     settingsIntegrationsPlacesTitle,
-    settingsIntegrationsQuiet,
     settingsIntegrationsRowCollapsed,
     settingsIntegrationsRowExpanded,
     settingsIntegrationsRuleAsker,
@@ -332797,7 +333426,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsKeepHomeSay,
     settingsKeepHomeWaits,
     settingsKeyboardAddBeside,
-    settingsKeyboardAnywhere,
     settingsKeyboardCallMute,
     settingsKeyboardCallMuteChangeLabel,
     settingsKeyboardCallMuteDescription,
@@ -332835,7 +333463,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsKeyboardClashSame,
     settingsKeyboardClashStarts,
     settingsKeyboardFree,
-    settingsKeyboardHeading,
     settingsKeyboardJobChangesInputSource,
     settingsKeyboardJobCharacterBack,
     settingsKeyboardJobCharacterForward,
@@ -332869,12 +333496,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsKeyboardJobTypesByCode,
     settingsKeyboardJobUndoes,
     settingsKeyboardKeyCap,
+    settingsKeyboardKeylessHide,
+    settingsKeyboardKeylessShow,
     settingsKeyboardKeysAnywhereCtrl,
     settingsKeyboardKeysAnywhereMac,
     settingsKeyboardKeysCommandMac,
+    settingsKeyboardMore,
     settingsKeyboardNoKey,
     settingsKeyboardNoMatch,
     settingsKeyboardNotTyping,
+    settingsKeyboardOnlyNotTyping,
+    settingsKeyboardOnlyNotTypingKey,
     settingsKeyboardOwn,
     settingsKeyboardOwnJobArrows,
     settingsKeyboardOwnJobDelete,
@@ -332929,11 +333561,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsKeyboardReminders,
     settingsKeyboardRemindersDescription,
     settingsKeyboardRemove,
-    settingsKeyboardRemoveLabel,
     settingsKeyboardReset,
     settingsKeyboardResetAll,
     settingsKeyboardResetAllConfirm,
-    settingsKeyboardResetLabel,
     settingsKeyboardSave,
     settingsKeyboardSaveFailed,
     settingsKeyboardSaving,
@@ -332947,7 +333577,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsKeyboardWarningClose,
     settingsKeyboardWarningOption,
     settingsKeyboardWarningOptionTypes,
-    settingsKeyboardWhereLabel,
     settingsLanguage,
     settingsLanguageDefault,
     settingsLanguageDescription,
@@ -333108,9 +333737,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsModelsSaving,
     settingsModelsStartingLevelsSummary,
     settingsModelsSummaryAlwaysUse,
-    settingsModelsSummaryDecisions,
-    settingsModelsSummaryDecisionsAuto,
-    settingsModelsSummaryDecisionsUnanswered,
     settingsModelsSummaryNew,
     settingsModelsSummaryNotInUse,
     settingsOffPanelFromProject,
@@ -333122,7 +333748,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPanelsAppOnlyHides,
     settingsPanelsBottom,
     settingsPanelsCollapsed,
-    settingsPanelsHeading,
     settingsPanelsHidden,
     settingsPanelsIntro,
     settingsPanelsKeysMove,
@@ -333320,7 +333945,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicyUpdateChannelStable,
     settingsPolicyUsageConnection,
     settingsPolicyUsageConnectionOff,
-    settingsPrivateSitesEmpty,
+    settingsPrivateSitesEverywhere,
     settingsPrivateSitesLead,
     settingsPrivateSitesOpen,
     settingsPrivateSitesTitle,
@@ -333466,7 +334091,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsOrigin,
     settingsProjectsOriginDescription,
     settingsProjectsOriginLabel,
-    settingsProjectsProjectLabel,
     settingsProjectsRemoveCancel,
     settingsProjectsRemoveCheckFailed,
     settingsProjectsRemoveConfirm,
@@ -333543,6 +334167,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsTagsSuggestWords,
     settingsProjectsTagsTasks,
     settingsProjectsTasksLabel,
+    settingsProjectsWholeProject,
+    settingsProjectsWholeProjectOf,
     settingsProjectsWorkingBranch,
     settingsProjectsWorkingBranchDescription,
     settingsProjectsWorkingBranchEmpty,
@@ -334185,12 +334811,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsUsageCostUnit,
     settingsUsageCostUp,
     settingsUsageCostValues,
+    settingsUsageCostWaits,
+    settingsUsageCount,
     settingsUsageCoverageUnavailable,
     settingsUsageCreated,
     settingsUsageDailyChartTokens,
     settingsUsageDailyChartUsd,
     settingsUsageDailyHeading,
-    settingsUsageDailyPartial,
     settingsUsageDailyValues,
     settingsUsageDayValue,
     settingsUsageEmptyLead,
@@ -334214,7 +334841,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsUsageKindResearch,
     settingsUsageKindRetrieval,
     settingsUsageKindReview,
-    settingsUsageLead,
     settingsUsageLocalDate,
     settingsUsageMilestoneFinished,
     settingsUsageMilestoneFinishedOne,
@@ -334309,6 +334935,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsUsageTaskUnpriced,
     settingsUsageTitle,
     settingsUsageToday,
+    settingsUsageTodaySoFar,
     settingsUsageTokensRecorded,
     settingsUsageTryAgain,
     settingsUsageUnitTokens,
@@ -339881,7 +340508,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceCrewLabelsOff": [],
     "settingsAppearanceCrewLabelsShort": [],
     "settingsAppearanceCrewNotGrouped": [],
-    "settingsAppearanceHeading": [],
     "settingsAppearanceKeepMaximized": [],
     "settingsAppearanceKeepMaximizedDescription": [],
     "settingsAppearanceOwnLook": ["computer", "place"],
@@ -339892,8 +340518,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceSizeDescriptionKey": ["key"],
     "settingsAppearanceSizeDescriptionKeys": ["larger", "smaller"],
     "settingsAppearanceTheme": [],
+    "settingsAppearanceThemeAll": ["count"],
     "settingsAppearanceThemeDark": [],
-    "settingsAppearanceThemeDescription": [],
+    "settingsAppearanceThemeFewer": [],
     "settingsAppearanceThemeLight": [],
     "settingsAppearanceThemeOwnDescribe": [],
     "settingsAppearanceThemeOwnDraft": [],
@@ -340206,41 +340833,56 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsCostLimitTitle": [],
     "settingsCrewActions": [],
     "settingsCrewActionsAsk": [],
+    "settingsCrewActionsAskDoes": [],
     "settingsCrewActionsAuto": [],
+    "settingsCrewActionsAutoDoes": [],
     "settingsCrewActionsDescription": [],
     "settingsCrewActionsFull": [],
+    "settingsCrewActionsFullDoes": [],
     "settingsCrewActionsRunsAs": ["mode"],
+    "settingsDecisionUseActionReviewDoes": [],
     "settingsDecisionUseActionReviewName": [],
     "settingsDecisionUseActionReviewReads": [],
+    "settingsDecisionUseAwakeDoes": [],
     "settingsDecisionUseAwakeName": [],
     "settingsDecisionUseAwakeReads": [],
     "settingsDecisionUseCardReaderChoice": [],
     "settingsDecisionUseCardReaderCost": [],
+    "settingsDecisionUseCardReaderDoes": [],
     "settingsDecisionUseCardReaderName": [],
     "settingsDecisionUseCardReaderReads": [],
     "settingsDecisionUseCardReaderShared": [],
+    "settingsDecisionUseComputerDoes": [],
     "settingsDecisionUseComputerName": [],
     "settingsDecisionUseComputerReads": [],
     "settingsDecisionUseEventScreenChoice": [],
     "settingsDecisionUseEventScreenCost": [],
+    "settingsDecisionUseEventScreenDoes": [],
     "settingsDecisionUseEventScreenName": [],
     "settingsDecisionUseEventScreenReads": [],
     "settingsDecisionUseEventScreenShared": [],
     "settingsDecisionUseInsideJobChoice": [],
     "settingsDecisionUseInsideJobCost": [],
+    "settingsDecisionUseInsideJobDoes": [],
     "settingsDecisionUseInsideJobName": [],
     "settingsDecisionUseInsideJobReads": [],
     "settingsDecisionUseInsideJobShared": [],
+    "settingsDecisionUseKindDoes": [],
     "settingsDecisionUseKindName": [],
     "settingsDecisionUseKindReads": [],
+    "settingsDecisionUseMergeDoes": [],
     "settingsDecisionUseMergeName": [],
     "settingsDecisionUseMergeReads": [],
+    "settingsDecisionUseReplyChecksDoes": [],
     "settingsDecisionUseReplyChecksName": [],
     "settingsDecisionUseReplyChecksReads": [],
+    "settingsDecisionUseReviewerDoes": [],
     "settingsDecisionUseReviewerName": [],
     "settingsDecisionUseReviewerReads": [],
+    "settingsDecisionUseSavedResetDoes": [],
     "settingsDecisionUseSavedResetName": [],
     "settingsDecisionUseSavedResetReads": [],
+    "settingsDecisionUseTagsDoes": [],
     "settingsDecisionUseTagsName": [],
     "settingsDecisionUseTagsReads": [],
     "settingsDecisionsAddKey": ["vendor"],
@@ -340895,6 +341537,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsGeneralNotifyDescription": [],
     "settingsGeneralPrivateDetails": [],
     "settingsGeneralPrivateDetailsDescription": [],
+    "settingsGeneralPrivateDetailsNote": [],
     "settingsGeneralPurge": [],
     "settingsGeneralPurgeButton": [],
     "settingsGeneralPurgeConfirm": [],
@@ -340917,9 +341560,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsGeneralResetUnreached": ["home"],
     "settingsGeneralResetting": [],
     "settingsGeneralShowInDock": [],
-    "settingsGeneralShowInDockDescription": [],
     "settingsGeneralStartAtLogin": [],
-    "settingsGeneralStartAtLoginDescription": [],
     "settingsGeneralTasksPurged": ["count"],
     "settingsGeneralYourPanels": [],
     "settingsGeneralYourPanelsOn": [],
@@ -340995,6 +341636,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsHooksNotRunTooMany": [],
     "settingsHooksNotRunType": [],
     "settingsHooksNotRunWorkingCopyFile": [],
+    "settingsHooksNote": [],
     "settingsHooksOrganization": [],
     "settingsHooksOrganizationClaudeNote": [],
     "settingsHooksOrganizationNote": [],
@@ -341052,8 +341694,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsIntegrationsCheckNow": [],
     "settingsIntegrationsCliCrewReach": [],
     "settingsIntegrationsCommandIntro": ["computer"],
-    "settingsIntegrationsCommandOff": [],
     "settingsIntegrationsCommandOffKept": [],
+    "settingsIntegrationsCommandReach": [],
     "settingsIntegrationsCommandTitle": [],
     "settingsIntegrationsConnectionsLead": [],
     "settingsIntegrationsConnectionsTitle": [],
@@ -341098,7 +341740,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsIntegrationsPlaceRemoveLabel": ["place"],
     "settingsIntegrationsPlacesLead": [],
     "settingsIntegrationsPlacesTitle": [],
-    "settingsIntegrationsQuiet": [],
     "settingsIntegrationsRowCollapsed": ["name"],
     "settingsIntegrationsRowExpanded": ["name"],
     "settingsIntegrationsRuleAsker": ["asker"],
@@ -341126,7 +341767,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsKeepHomeSay": ["other"],
     "settingsKeepHomeWaits": [],
     "settingsKeyboardAddBeside": [],
-    "settingsKeyboardAnywhere": [],
     "settingsKeyboardCallMute": [],
     "settingsKeyboardCallMuteChangeLabel": [],
     "settingsKeyboardCallMuteDescription": ["key"],
@@ -341164,7 +341804,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsKeyboardClashSame": ["command", "keys", "place"],
     "settingsKeyboardClashStarts": ["command", "keys", "place"],
     "settingsKeyboardFree": [],
-    "settingsKeyboardHeading": [],
     "settingsKeyboardJobChangesInputSource": ["key"],
     "settingsKeyboardJobCharacterBack": ["key"],
     "settingsKeyboardJobCharacterForward": ["key"],
@@ -341198,12 +341837,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsKeyboardJobTypesByCode": ["key"],
     "settingsKeyboardJobUndoes": ["key"],
     "settingsKeyboardKeyCap": ["keys"],
+    "settingsKeyboardKeylessHide": [],
+    "settingsKeyboardKeylessShow": ["count"],
     "settingsKeyboardKeysAnywhereCtrl": [],
     "settingsKeyboardKeysAnywhereMac": [],
     "settingsKeyboardKeysCommandMac": [],
+    "settingsKeyboardMore": ["command"],
     "settingsKeyboardNoKey": [],
     "settingsKeyboardNoMatch": [],
     "settingsKeyboardNotTyping": [],
+    "settingsKeyboardOnlyNotTyping": [],
+    "settingsKeyboardOnlyNotTypingKey": ["key"],
     "settingsKeyboardOwn": [],
     "settingsKeyboardOwnJobArrows": [],
     "settingsKeyboardOwnJobDelete": [],
@@ -341258,11 +341902,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsKeyboardReminders": [],
     "settingsKeyboardRemindersDescription": [],
     "settingsKeyboardRemove": [],
-    "settingsKeyboardRemoveLabel": ["command"],
     "settingsKeyboardReset": [],
     "settingsKeyboardResetAll": [],
     "settingsKeyboardResetAllConfirm": [],
-    "settingsKeyboardResetLabel": ["command"],
     "settingsKeyboardSave": [],
     "settingsKeyboardSaveFailed": [],
     "settingsKeyboardSaving": [],
@@ -341276,7 +341918,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsKeyboardWarningClose": [],
     "settingsKeyboardWarningOption": ["key"],
     "settingsKeyboardWarningOptionTypes": ["character", "key"],
-    "settingsKeyboardWhereLabel": ["command", "key"],
     "settingsLanguage": [],
     "settingsLanguageDefault": ["language"],
     "settingsLanguageDescription": [],
@@ -341437,9 +342078,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsModelsSaving": [],
     "settingsModelsStartingLevelsSummary": [],
     "settingsModelsSummaryAlwaysUse": ["count"],
-    "settingsModelsSummaryDecisions": ["model"],
-    "settingsModelsSummaryDecisionsAuto": [],
-    "settingsModelsSummaryDecisionsUnanswered": [],
     "settingsModelsSummaryNew": ["count"],
     "settingsModelsSummaryNotInUse": ["count"],
     "settingsOffPanelFromProject": ["project"],
@@ -341451,7 +342089,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPanelsAppOnlyHides": [],
     "settingsPanelsBottom": [],
     "settingsPanelsCollapsed": [],
-    "settingsPanelsHeading": [],
     "settingsPanelsHidden": [],
     "settingsPanelsIntro": [],
     "settingsPanelsKeysMove": [],
@@ -341649,7 +342286,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicyUpdateChannelStable": [],
     "settingsPolicyUsageConnection": [],
     "settingsPolicyUsageConnectionOff": [],
-    "settingsPrivateSitesEmpty": [],
+    "settingsPrivateSitesEverywhere": [],
     "settingsPrivateSitesLead": [],
     "settingsPrivateSitesOpen": [],
     "settingsPrivateSitesTitle": [],
@@ -341795,7 +342432,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsOrigin": [],
     "settingsProjectsOriginDescription": ["place"],
     "settingsProjectsOriginLabel": [],
-    "settingsProjectsProjectLabel": [],
     "settingsProjectsRemoveCancel": [],
     "settingsProjectsRemoveCheckFailed": [],
     "settingsProjectsRemoveConfirm": [],
@@ -341872,6 +342508,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsTagsSuggestWords": ["project"],
     "settingsProjectsTagsTasks": ["count"],
     "settingsProjectsTasksLabel": [],
+    "settingsProjectsWholeProject": [],
+    "settingsProjectsWholeProjectOf": ["project"],
     "settingsProjectsWorkingBranch": [],
     "settingsProjectsWorkingBranchDescription": [],
     "settingsProjectsWorkingBranchEmpty": [],
@@ -342514,12 +343152,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsUsageCostUnit": ["unit"],
     "settingsUsageCostUp": ["percent"],
     "settingsUsageCostValues": [],
+    "settingsUsageCostWaits": ["days", "tasks"],
+    "settingsUsageCount": ["label", "value"],
     "settingsUsageCoverageUnavailable": [],
     "settingsUsageCreated": ["when"],
     "settingsUsageDailyChartTokens": [],
     "settingsUsageDailyChartUsd": [],
     "settingsUsageDailyHeading": [],
-    "settingsUsageDailyPartial": ["unit"],
     "settingsUsageDailyValues": [],
     "settingsUsageDayValue": ["date", "value"],
     "settingsUsageEmptyLead": [],
@@ -342543,7 +343182,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsUsageKindResearch": [],
     "settingsUsageKindRetrieval": [],
     "settingsUsageKindReview": [],
-    "settingsUsageLead": [],
     "settingsUsageLocalDate": [],
     "settingsUsageMilestoneFinished": ["count"],
     "settingsUsageMilestoneFinishedOne": [],
@@ -342638,6 +343276,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsUsageTaskUnpriced": [],
     "settingsUsageTitle": [],
     "settingsUsageToday": [],
+    "settingsUsageTodaySoFar": [],
     "settingsUsageTokensRecorded": ["tokens"],
     "settingsUsageTryAgain": [],
     "settingsUsageUnitTokens": [],

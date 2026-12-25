@@ -5875,7 +5875,6 @@ settingsAppearanceCrewLabelsModel
 settingsAppearanceCrewLabelsOff		
 settingsAppearanceCrewLabelsShort		
 settingsAppearanceCrewNotGrouped		
-settingsAppearanceHeading		
 settingsAppearanceKeepMaximized		
 settingsAppearanceKeepMaximizedDescription		
 settingsAppearanceOwnLook	computer,place	
@@ -5886,8 +5885,9 @@ settingsAppearanceSizeDescription
 settingsAppearanceSizeDescriptionKey	key	
 settingsAppearanceSizeDescriptionKeys	larger,smaller	
 settingsAppearanceTheme		
+settingsAppearanceThemeAll	count	count
 settingsAppearanceThemeDark		
-settingsAppearanceThemeDescription		
+settingsAppearanceThemeFewer		
 settingsAppearanceThemeLight		
 settingsAppearanceThemeOwnDescribe		
 settingsAppearanceThemeOwnDraft		
@@ -6200,41 +6200,56 @@ settingsCostLimitSwitchLabel
 settingsCostLimitTitle		
 settingsCrewActions		
 settingsCrewActionsAsk		
+settingsCrewActionsAskDoes		
 settingsCrewActionsAuto		
+settingsCrewActionsAutoDoes		
 settingsCrewActionsDescription		
 settingsCrewActionsFull		
+settingsCrewActionsFullDoes		
 settingsCrewActionsRunsAs	mode	
+settingsDecisionUseActionReviewDoes		
 settingsDecisionUseActionReviewName		
 settingsDecisionUseActionReviewReads		
+settingsDecisionUseAwakeDoes		
 settingsDecisionUseAwakeName		
 settingsDecisionUseAwakeReads		
 settingsDecisionUseCardReaderChoice		
 settingsDecisionUseCardReaderCost		
+settingsDecisionUseCardReaderDoes		
 settingsDecisionUseCardReaderName		
 settingsDecisionUseCardReaderReads		
 settingsDecisionUseCardReaderShared		
+settingsDecisionUseComputerDoes		
 settingsDecisionUseComputerName		
 settingsDecisionUseComputerReads		
 settingsDecisionUseEventScreenChoice		
 settingsDecisionUseEventScreenCost		
+settingsDecisionUseEventScreenDoes		
 settingsDecisionUseEventScreenName		
 settingsDecisionUseEventScreenReads		
 settingsDecisionUseEventScreenShared		
 settingsDecisionUseInsideJobChoice		
 settingsDecisionUseInsideJobCost		
+settingsDecisionUseInsideJobDoes		
 settingsDecisionUseInsideJobName		
 settingsDecisionUseInsideJobReads		
 settingsDecisionUseInsideJobShared		
+settingsDecisionUseKindDoes		
 settingsDecisionUseKindName		
 settingsDecisionUseKindReads		
+settingsDecisionUseMergeDoes		
 settingsDecisionUseMergeName		
 settingsDecisionUseMergeReads		
+settingsDecisionUseReplyChecksDoes		
 settingsDecisionUseReplyChecksName		
 settingsDecisionUseReplyChecksReads		
+settingsDecisionUseReviewerDoes		
 settingsDecisionUseReviewerName		
 settingsDecisionUseReviewerReads		
+settingsDecisionUseSavedResetDoes		
 settingsDecisionUseSavedResetName		
 settingsDecisionUseSavedResetReads		
+settingsDecisionUseTagsDoes		
 settingsDecisionUseTagsName		
 settingsDecisionUseTagsReads		
 settingsDecisionsAddKey	vendor	
@@ -6889,6 +6904,7 @@ settingsGeneralNotify
 settingsGeneralNotifyDescription		
 settingsGeneralPrivateDetails		
 settingsGeneralPrivateDetailsDescription		
+settingsGeneralPrivateDetailsNote		
 settingsGeneralPurge		
 settingsGeneralPurgeButton		
 settingsGeneralPurgeConfirm		
@@ -6911,9 +6927,7 @@ settingsGeneralResetQuestionBoth	home
 settingsGeneralResetUnreached	home	
 settingsGeneralResetting		
 settingsGeneralShowInDock		
-settingsGeneralShowInDockDescription		
 settingsGeneralStartAtLogin		
-settingsGeneralStartAtLoginDescription		
 settingsGeneralTasksPurged	count	count
 settingsGeneralYourPanels		
 settingsGeneralYourPanelsOn		
@@ -6989,6 +7003,7 @@ settingsHooksNotRunTimeout
 settingsHooksNotRunTooMany		
 settingsHooksNotRunType		
 settingsHooksNotRunWorkingCopyFile		
+settingsHooksNote		
 settingsHooksOrganization		
 settingsHooksOrganizationClaudeNote		
 settingsHooksOrganizationNote		
@@ -7046,8 +7061,8 @@ settingsIntegrationsAskerLine	asker
 settingsIntegrationsCheckNow		
 settingsIntegrationsCliCrewReach		
 settingsIntegrationsCommandIntro	computer	
-settingsIntegrationsCommandOff		
 settingsIntegrationsCommandOffKept		
+settingsIntegrationsCommandReach		
 settingsIntegrationsCommandTitle		
 settingsIntegrationsConnectionsLead		
 settingsIntegrationsConnectionsTitle		
@@ -7092,7 +7107,6 @@ settingsIntegrationsPlaceRemove
 settingsIntegrationsPlaceRemoveLabel	place	
 settingsIntegrationsPlacesLead		
 settingsIntegrationsPlacesTitle		
-settingsIntegrationsQuiet		
 settingsIntegrationsRowCollapsed	name	
 settingsIntegrationsRowExpanded	name	
 settingsIntegrationsRuleAsker	asker	
@@ -7120,7 +7134,6 @@ settingsKeepHomeOther	other
 settingsKeepHomeSay	other	
 settingsKeepHomeWaits		
 settingsKeyboardAddBeside		
-settingsKeyboardAnywhere		
 settingsKeyboardCallMute		
 settingsKeyboardCallMuteChangeLabel		
 settingsKeyboardCallMuteDescription	key	
@@ -7158,7 +7171,6 @@ settingsKeyboardClashPlaceWindow
 settingsKeyboardClashSame	command,keys,place	
 settingsKeyboardClashStarts	command,keys,place	
 settingsKeyboardFree		
-settingsKeyboardHeading		
 settingsKeyboardJobChangesInputSource	key	
 settingsKeyboardJobCharacterBack	key	
 settingsKeyboardJobCharacterForward	key	
@@ -7192,12 +7204,17 @@ settingsKeyboardJobTextConsole	key
 settingsKeyboardJobTypesByCode	key	
 settingsKeyboardJobUndoes	key	
 settingsKeyboardKeyCap	keys	
+settingsKeyboardKeylessHide		
+settingsKeyboardKeylessShow	count	count
 settingsKeyboardKeysAnywhereCtrl		
 settingsKeyboardKeysAnywhereMac		
 settingsKeyboardKeysCommandMac		
+settingsKeyboardMore	command	
 settingsKeyboardNoKey		
 settingsKeyboardNoMatch		
 settingsKeyboardNotTyping		
+settingsKeyboardOnlyNotTyping		
+settingsKeyboardOnlyNotTypingKey	key	
 settingsKeyboardOwn		
 settingsKeyboardOwnJobArrows		
 settingsKeyboardOwnJobDelete		
@@ -7252,11 +7269,9 @@ settingsKeyboardRefusalTwoKeysWindow
 settingsKeyboardReminders		
 settingsKeyboardRemindersDescription		
 settingsKeyboardRemove		
-settingsKeyboardRemoveLabel	command	
 settingsKeyboardReset		
 settingsKeyboardResetAll		
 settingsKeyboardResetAllConfirm		
-settingsKeyboardResetLabel	command	
 settingsKeyboardSave		
 settingsKeyboardSaveFailed		
 settingsKeyboardSaving		
@@ -7270,7 +7285,6 @@ settingsKeyboardUnreadable
 settingsKeyboardWarningClose		
 settingsKeyboardWarningOption	key	
 settingsKeyboardWarningOptionTypes	character,key	
-settingsKeyboardWhereLabel	command,key	
 settingsLanguage		
 settingsLanguageDefault	language	
 settingsLanguageDescription		
@@ -7431,9 +7445,6 @@ settingsModelsRestorePins
 settingsModelsSaving		
 settingsModelsStartingLevelsSummary		
 settingsModelsSummaryAlwaysUse	count	
-settingsModelsSummaryDecisions	model	
-settingsModelsSummaryDecisionsAuto		
-settingsModelsSummaryDecisionsUnanswered		
 settingsModelsSummaryNew	count	
 settingsModelsSummaryNotInUse	count	
 settingsOffPanelFromProject	project	
@@ -7445,7 +7456,6 @@ settingsOutsideDataXContent
 settingsPanelsAppOnlyHides		
 settingsPanelsBottom		
 settingsPanelsCollapsed		
-settingsPanelsHeading		
 settingsPanelsHidden		
 settingsPanelsIntro		
 settingsPanelsKeysMove		
@@ -7643,7 +7653,7 @@ settingsPolicyUpdateChannelAlpha
 settingsPolicyUpdateChannelStable		
 settingsPolicyUsageConnection		
 settingsPolicyUsageConnectionOff		
-settingsPrivateSitesEmpty		
+settingsPrivateSitesEverywhere		
 settingsPrivateSitesLead		
 settingsPrivateSitesOpen		
 settingsPrivateSitesTitle		
@@ -7789,7 +7799,6 @@ settingsProjectsNone
 settingsProjectsOrigin		
 settingsProjectsOriginDescription	place	
 settingsProjectsOriginLabel		
-settingsProjectsProjectLabel		
 settingsProjectsRemoveCancel		
 settingsProjectsRemoveCheckFailed		
 settingsProjectsRemoveConfirm		
@@ -7866,6 +7875,8 @@ settingsProjectsTagsSuggestUnknown
 settingsProjectsTagsSuggestWords	project	
 settingsProjectsTagsTasks	count	count
 settingsProjectsTasksLabel		
+settingsProjectsWholeProject		
+settingsProjectsWholeProjectOf	project	
 settingsProjectsWorkingBranch		
 settingsProjectsWorkingBranchDescription		
 settingsProjectsWorkingBranchEmpty		
@@ -8508,12 +8519,13 @@ settingsUsageCostTooFewCell
 settingsUsageCostUnit	unit	
 settingsUsageCostUp	percent	
 settingsUsageCostValues		
+settingsUsageCostWaits	days,tasks	
+settingsUsageCount	label,value	
 settingsUsageCoverageUnavailable		
 settingsUsageCreated	when	
 settingsUsageDailyChartTokens		
 settingsUsageDailyChartUsd		
 settingsUsageDailyHeading		
-settingsUsageDailyPartial	unit	
 settingsUsageDailyValues		
 settingsUsageDayValue	date,value	
 settingsUsageEmptyLead		
@@ -8537,7 +8549,6 @@ settingsUsageKindReproduce
 settingsUsageKindResearch		
 settingsUsageKindRetrieval		
 settingsUsageKindReview		
-settingsUsageLead		
 settingsUsageLocalDate		
 settingsUsageMilestoneFinished	count	
 settingsUsageMilestoneFinishedOne		
@@ -8632,6 +8643,7 @@ settingsUsageTaskTokensPartial
 settingsUsageTaskUnpriced		
 settingsUsageTitle		
 settingsUsageToday		
+settingsUsageTodaySoFar		
 settingsUsageTokensRecorded	tokens	
 settingsUsageTryAgain		
 settingsUsageUnitTokens		

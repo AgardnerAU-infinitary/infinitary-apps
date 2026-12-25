@@ -218,7 +218,7 @@ Une version plus ancienne d’Infinitary, ou un autre ordinateur qui n’a pas e
 
 ## Modèles de décision {#decision-models}
 
-Dans Réglages → **Intelligence** → **Modèles** → **Décisions**, vous choisissez le modèle qui répond aux questions de décision d’Infinitary, comme le type de travail d’une tâche.
+Dans Réglages → **Intelligence** → **Décisions**, vous choisissez le modèle qui répond aux questions de décision d’Infinitary, comme le type de travail d’une tâche.
 Chaque choix y figure en clair : **Automatique**, votre modèle placé le moins cher ; **Un modèle précis** parmi vos modèles placés ; **Jev** de TypeSafe et **Gemini Decision 1** de Google, chacun avec votre propre clé ; et les modèles de décision d’**OpenRouter** et d’**OpenCode Go**, avec le nombre que chacun propose.
 Un choix que vous ne pouvez pas encore utiliser dit ce qu’il lui faut, comme une clé ou une connexion, et son bouton lance cette étape.
 Quand le choix enregistré ne peut pas encore répondre, la ligne en haut du groupe le dit, avec le modèle qui répond d’ici là.
@@ -358,7 +358,7 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 ## Utilisation {#usage}
 
 Réglages → **Utilisation** montre ce qu’ont utilisé votre second et votre équipage, dans tous les projets.
-Elle s’ouvre en **$ estimés** ; sous **Afficher l’utilisation en**, vous pouvez passer à **Jetons**.
+Elle s’ouvre en **$ estimés** ; les boutons à côté de **Wrapped** la font passer à **Jetons**.
 Choisissez une **Période** et le type de **Travail** à compter.
 Les dollars estimés donnent une idée de la valeur, ce n’est pas une facture.
 

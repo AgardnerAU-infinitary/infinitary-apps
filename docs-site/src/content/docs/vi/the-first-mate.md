@@ -95,7 +95,7 @@ Thẻ bạn gọi theo tiêu đề sẽ ra phía trước dù nó đang ở đâ
 Khi gọi từ máy tính, bạn có thể yêu cầu xem thẻ dưới dạng danh sách hoặc chồng thẻ, hay mở cuộc trò chuyện. Khi các chế độ xem nằm cạnh nhau, tiêu điểm bàn phím sẽ chuyển sang cột bạn yêu cầu.
 Điều này hoạt động với mọi mô hình giọng nói trực tiếp trừ GPT-Live, vốn chỉ nói chuyện.
 
-Trước tiên, hãy chọn một mô hình giọng nói trực tiếp trong Cài đặt → **Trí tuệ** → **Mô hình** → **Giọng nói trực tiếp**.
+Trước tiên, hãy chọn một mô hình giọng nói trực tiếp trong Cài đặt → **Trí tuệ** → **Giọng nói trực tiếp**.
 Danh sách gồm mọi nhà cung cấp mà Infinitary có thể giữ cuộc gọi qua đó, dù bạn đã đăng nhập vào nhà cung cấp đó hay chưa:
 
 - **Grok**: Grok Voice, với gói đăng ký Grok. Khóa API Grok không bao gồm nó.

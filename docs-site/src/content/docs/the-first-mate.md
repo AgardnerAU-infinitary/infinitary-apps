@@ -95,7 +95,7 @@ A card you name by its title comes to the front wherever it is, even when you pu
 On a call from your computer, ask to see your cards as a list or a stack, or to see the conversation. When views stand side by side, the keyboard moves to the column you ask for.
 This works with every live voice model but GPT-Live, which only talks.
 
-First pick a live voice model in Settings → **Intelligence** → **Models** → **Live voice**.
+First pick a live voice model in Settings → **Intelligence** → **Live voice**.
 It lists every provider Infinitary can hold a call through, whether or not you have signed in to it yet:
 
 - **Grok**: Grok Voice, with a Grok subscription. A Grok API key does not include it.

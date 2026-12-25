@@ -18,8 +18,8 @@ Words such as inbox, theme or spending find the setting even where its name lack
 <img class="picture-dark" src="/pictures/command-search-settings-dark.webp" alt="Command search after typing inbox: a Settings group lists Infinitary command, with Integrations, its section, on the line below. A window command whose words hold inbox is listed above it." width="600" height="300" />
 <img class="picture-light" src="/pictures/command-search-settings-light.webp" alt="Command search after typing inbox: a Settings group lists Infinitary command, with Integrations, its section, on the line below. A window command whose words hold inbox is listed above it." width="600" height="300" />
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Settings open on General: the sections down the left, from General to Devices with Observe below them, and the Start at login, Show in dock, notification, Dictation, Your panels, Keep a closed task's working files, Purge task data and Reset Infinitary rows. A Find a setting field sits above the sections, and the Crew actions row sits below the notification row." width="1280" height="866" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="Settings open on General: the sections down the left, from General to Devices with Observe below them, and the Start at login, Show in dock, notification, Dictation, Your panels, Keep a closed task's working files, Purge task data and Reset Infinitary rows. A Find a setting field sits above the sections, and the Crew actions row sits below the notification row." width="1280" height="866" />
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Settings open on General: the sections down the left in three groups, from General to Observe, with a Find a setting field above them, and General's settings in short lines beside them." width="1280" height="920" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="Settings open on General: the sections down the left in three groups, from General to Observe, with a Find a setting field above them, and General's settings in short lines beside them." width="1280" height="920" />
 
 ## The sections
 
@@ -108,6 +108,7 @@ Nothing there can be changed in the app; see [Manage Infinitary in your organiza
 - **Window wash**, on a Mac, sets how much of the theme color covers the blurred background.
   40% is the default, which keeps words readable over a bright desktop.
 - **Theme** is **Dark**, **Light**, or one of thirteen themes under their makers' names, such as **Dracula**, **Catppuccin Mocha** or **Rosé Pine Dawn**.
+  The row shows a few of them; press **Show all 15 themes** for the rest.
   A pick recolors the window, its cards and its panels at once, and the arrow keys move between the choices.
   To make a theme of your own, describe it to your first mate, such as "an old green terminal": it saves the theme under **Yours** and puts it on at once, and Infinitary keeps every color easy to read.
   **Describe your own** starts that message, and **Remove** takes away the theme of yours you have on.

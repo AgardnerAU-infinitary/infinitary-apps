@@ -218,7 +218,7 @@ An older version of Infinitary, or another computer that has not updated yet, ru
 
 ## Decision models
 
-Settings → **Intelligence** → **Models** → **Decisions** picks the model that answers Infinitary's decision questions, such as what kind of work a task is.
+Settings → **Intelligence** → **Decisions** picks the model that answers Infinitary's decision questions, such as what kind of work a task is.
 It lists every choice in the open: **Auto**, your cheapest placed model; **A specific model** from your placed models; **Jev** from TypeSafe and **Gemini Decision 1** from Google, each with your own key; and the decision models of **OpenRouter** and **OpenCode Go**, with how many each offers.
 A choice you can't use yet says what it needs, such as a key or a sign-in, and its button starts that step.
 When the choice you saved can't answer yet, the line at the top of the group says so and which model answers until then.
@@ -358,7 +358,7 @@ See [Your other computers](/your-other-computers/).
 ## Usage
 
 Settings → **Usage** shows how much your first mate and your crew have used, across every project.
-It opens in **Estimated $**; under **Show usage as** you can switch to **Tokens**.
+It opens in **Estimated $**; the buttons beside **Wrapped** switch it to **Tokens**.
 Choose a **Period** and the kind of **Work** to count.
 Estimated dollars are a guide to value, not a bill.
 

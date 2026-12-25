@@ -95,7 +95,7 @@ Una tarjeta que pides por su título pasa al frente esté donde esté, aunque la
 En una llamada desde el ordenador, pide ver las tarjetas en una lista o en una pila, o ver la conversación. Si las vistas están una al lado de la otra, el foco del teclado pasa a la columna que pidas.
 Funciona con todos los modelos de voz en directo salvo GPT-Live, que solo habla.
 
-Primero elige un modelo de voz en vivo en Configuración → **Inteligencia** → **Modelos** → **Voz en vivo**.
+Primero elige un modelo de voz en vivo en Configuración → **Inteligencia** → **Voz en vivo**.
 Ahí aparecen todos los proveedores con los que Infinitary puede mantener una llamada, hayas iniciado sesión en ellos o no:
 
 - **Grok**: Grok Voice, con una suscripción de Grok. Una clave de API de Grok no lo incluye.

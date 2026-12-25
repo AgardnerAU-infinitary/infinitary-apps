@@ -3779,6 +3779,22 @@
       <string>%1$@ · %2$ld need a sign-in</string>
     </dict>
   </dict>
+  <key>settingsAppearanceThemeAll</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Show %1$ld theme</string>
+      <key>other</key>
+      <string>Show all %1$ld themes</string>
+    </dict>
+  </dict>
   <key>settingsAutomationCostDay</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4305,6 +4321,22 @@
       <string>The first mate’s computer. Your first mate and your crew on every computer reach %2$@ through this sign-in.</string>
       <key>other</key>
       <string>The first mate’s computer. Your first mate and your crew on every computer reach %2$@ through these sign-ins.</string>
+    </dict>
+  </dict>
+  <key>settingsKeyboardKeylessShow</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Show %1$ld command with no key</string>
+      <key>other</key>
+      <string>Show %1$ld commands with no key</string>
     </dict>
   </dict>
   <key>settingsPhoneAutomationActive</key>

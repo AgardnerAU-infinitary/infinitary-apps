@@ -47,7 +47,16 @@ import { commandMatches, commandOffered } from "../app/commandRows";
 import { setKeyReminders, useKeyReminders } from "../app/keyReminderState";
 import { useShellStore } from "../app/store";
 import { markWindowKeys } from "../app/windowKeysMark";
-import { Badge, Button, GroupedPills, Input, KeyCap, Switch } from "../design";
+import {
+  Badge,
+  Button,
+  GroupedPills,
+  Input,
+  KeyCap,
+  RowMenu,
+  type RowMenuItem,
+  Switch,
+} from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { setInstalledKeymap, useInstalledKeymap } from "../design/core/installedKeys";
 import {
@@ -57,7 +66,7 @@ import {
   savedAfterRecording,
   takesSecondKey,
 } from "./keyRecorder";
-import { ROW_GAP, SectionLabel, SettingError, SettingRow } from "./settingRows";
+import { ROW_GAP, SettingError, SettingRow } from "./settingRows";
 
 /**
  * Settings → Keyboard (docs/keyboard.md, "Changing keys"; design
@@ -290,10 +299,76 @@ export function KeyboardTab() {
       commandMatches(rowText(id, snapshot.bindings, panels), query),
   );
   const unknown = unknownCommands(snapshot.saved, panels);
+  // With no search, a command with no key and no change waits behind a button.
+  // One the person acts on keeps its place until they leave the tab, so a
+  // recorded or removed key never moves the row they are working in.
+  const [keyless, setKeyless] = useState(false);
+  const [placed, setPlaced] = useState<Readonly<Record<string, boolean>>>({});
+  const waits = (id: AnyCommandId) =>
+    placed[id] ?? (keysOf(snapshot.bindings, id).length === 0 && !isChanged(snapshot.saved, id));
+  const keepPlace = (id: AnyCommandId) => setPlaced((held) => ({ [id]: waits(id), ...held }));
+  const waiting = query.trim() === "" ? shown.filter(waits) : [];
+  const listed = waiting.length === 0 ? shown : shown.filter((id) => !waits(id));
+  const commandRow = (id: AnyCommandId, index: number) => (
+    <CommandRow
+      key={id}
+      id={id}
+      first={index === 0}
+      snapshot={snapshot}
+      recording={recording?.id === id ? recording : null}
+      busy={saving}
+      prefix={prefix}
+      error={error?.at === id ? error.text : null}
+      onRecord={() => {
+        keepPlace(id);
+        setError(null);
+        setPrefixRecording(null);
+        setOverlayRecording(false);
+        setRecording({ id, keys: null });
+      }}
+      onCancel={() => setRecording(null)}
+      onSave={(mode) => {
+        const next = savedAfterRecording(
+          snapshot.saved,
+          snapshot.bindings,
+          id,
+          recording?.keys ?? null,
+          mode,
+          panels,
+          thisDesktop().keys,
+          prefix,
+        );
+        if (next) write(next, id);
+      }}
+      onPlace={(binding, when) =>
+        write(
+          withKeys(
+            snapshot.saved,
+            id,
+            keysOf(snapshot.bindings, id).map((key) => {
+              if (!sameBinding(key, binding)) return key;
+              const { when: _old, ...chord } = key;
+              return when ? { ...chord, when } : chord;
+            }),
+            snapshot.panels,
+            thisDesktop().keys,
+          ),
+          id,
+        )
+      }
+      onRemove={() => {
+        keepPlace(id);
+        write(withKeys(snapshot.saved, id, [], panels, thisDesktop().keys), id);
+      }}
+      onReset={() => {
+        keepPlace(id);
+        write(withCatalogKeys(snapshot.saved, id), id);
+      }}
+    />
+  );
 
   return (
     <div data-keyboard-settings="">
-      <SectionLabel>{m.settingsKeyboardHeading()}</SectionLabel>
       <div style={{ marginBottom: ROW_GAP }}>
         <SettingRow
           id="keyboard-preset"
@@ -400,56 +475,23 @@ export function KeyboardTab() {
       )}
       {error?.at === "all" && <SettingError error={error.text} surface="keyboard" />}
       <ul style={LIST}>
-        {shown.map((id, index) => (
-          <CommandRow
-            key={id}
-            id={id}
-            first={index === 0}
-            snapshot={snapshot}
-            recording={recording?.id === id ? recording : null}
-            busy={saving}
-            prefix={prefix}
-            error={error?.at === id ? error.text : null}
-            onRecord={() => {
-              setError(null);
-              setPrefixRecording(null);
-              setOverlayRecording(false);
-              setRecording({ id, keys: null });
-            }}
-            onCancel={() => setRecording(null)}
-            onSave={(mode) => {
-              const next = savedAfterRecording(
-                snapshot.saved,
-                snapshot.bindings,
-                id,
-                recording?.keys ?? null,
-                mode,
-                panels,
-                thisDesktop().keys,
-                prefix,
-              );
-              if (next) write(next, id);
-            }}
-            onPlace={(binding, when) =>
-              write(
-                withKeys(
-                  snapshot.saved,
-                  id,
-                  keysOf(snapshot.bindings, id).map((key) => {
-                    if (!sameBinding(key, binding)) return key;
-                    const { when: _old, ...chord } = key;
-                    return when ? { ...chord, when } : chord;
-                  }),
-                  snapshot.panels,
-                  thisDesktop().keys,
-                ),
-                id,
-              )
-            }
-            onRemove={() => write(withKeys(snapshot.saved, id, [], panels, thisDesktop().keys), id)}
-            onReset={() => write(withCatalogKeys(snapshot.saved, id), id)}
-          />
-        ))}
+        {listed.map(commandRow)}
+        {waiting.length > 0 && (
+          <li style={{ ...ROW, padding: "var(--space-1) var(--space-2)" }}>
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-expanded={keyless}
+              data-keyboard-keyless=""
+              onClick={() => setKeyless(!keyless)}
+            >
+              {keyless
+                ? m.settingsKeyboardKeylessHide()
+                : m.settingsKeyboardKeylessShow({ count: waiting.length })}
+            </Button>
+          </li>
+        )}
+        {keyless && waiting.map((id) => commandRow(id, listed.length))}
         {shown.length === 0 && (
           <li
             style={{ ...ROW, borderTop: "none", color: "var(--fg-3)", fontSize: "var(--text-sm)" }}
@@ -535,36 +577,65 @@ function CommandRow({
   const label = labelOf(id, snapshot.panels);
   const keys = keysOf(snapshot.bindings, id);
   const changed = isChanged(snapshot.saved, id);
+  const inWindow = commandEntry(id, snapshot.panels)?.scope === "window";
+  const panel = snapshot.panels.find((command) => command.id === id);
+  // Said only where it is not the usual place, the whole window.
+  const where = inWindow && (!panel || panel.own) ? null : whereOf(id, snapshot.panels);
+  const places: RowMenuItem[] = !inWindow
+    ? []
+    : keys
+        .filter((key) => key.meta || key.ctrl || key.alt || /^F\d+$/.test(key.key))
+        .map((key) => {
+          const words = bindingLabel(key, thisDesktop().keys);
+          return {
+            id: `when-${words}`,
+            label:
+              keys.length > 1
+                ? m.settingsKeyboardOnlyNotTypingKey({ key: words })
+                : m.settingsKeyboardOnlyNotTyping(),
+            checked: key.when === "not-typing",
+            disabled: busy || recording !== null,
+            onSelect: () => onPlace(key, key.when === "not-typing" ? undefined : "not-typing"),
+          };
+        });
+  const items: RowMenuItem[] = [
+    ...places,
+    ...(places.length > 0 && (keys.length > 0 || changed) ? [{ separator: true as const }] : []),
+    ...(keys.length > 0
+      ? [{ id: "remove", label: m.settingsKeyboardRemove(), disabled: busy, onSelect: onRemove }]
+      : []),
+    ...(changed
+      ? [{ id: "reset", label: m.settingsKeyboardReset(), disabled: busy, onSelect: onReset }]
+      : []),
+  ];
   return (
     <li
       data-keyboard-command={id}
       data-keyboard-changed={changed || undefined}
-      style={{ ...ROW, ...(first ? { borderTop: "none" } : {}) }}
+      style={{
+        ...ROW,
+        padding: "var(--space-1) var(--space-3) var(--space-1) var(--space-4)",
+        ...(first ? { borderTop: "none" } : {}),
+      }}
     >
-      <div style={{ flex: "1 1 calc(var(--space-9) * 2)", minWidth: 0 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
-          <span style={{ fontSize: "var(--text-base)", color: "var(--fg-1)", fontWeight: 500 }}>
-            {label}
-          </span>
-          {changed && <Badge>{m.settingsKeyboardChanged()}</Badge>}
-        </div>
-        <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)" }}>
-          {whereOf(id, snapshot.panels)}
-        </div>
+      <div
+        style={{
+          flex: "1 1 calc(var(--space-9) * 2)",
+          minWidth: 0,
+          display: "flex",
+          alignItems: "baseline",
+          flexWrap: "wrap",
+          gap: "0 var(--space-3)",
+        }}
+      >
+        <span style={{ fontSize: "var(--text-base)", color: "var(--fg-1)", fontWeight: 500 }}>
+          {label}
+        </span>
+        {where && <span style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)" }}>{where}</span>}
+        {changed && <Badge>{m.settingsKeyboardChanged()}</Badge>}
         {error && <SettingError error={error} surface="keyboard" />}
       </div>
-      <Keys
-        keys={keys}
-        place={
-          commandEntry(id, snapshot.panels)?.scope === "window"
-            ? {
-                label,
-                busy: busy || recording !== null,
-                onChange: onPlace,
-              }
-            : undefined
-        }
-      />
+      <Keys keys={keys} />
       <div style={{ display: "flex", alignItems: "center", gap: "var(--space-1)" }}>
         <Button
           variant="secondary"
@@ -576,24 +647,12 @@ function CommandRow({
         >
           {m.settingsKeyboardRecord()}
         </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-label={m.settingsKeyboardRemoveLabel({ command: label })}
-          disabled={busy || keys.length === 0}
-          onClick={onRemove}
-        >
-          {m.settingsKeyboardRemove()}
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-label={m.settingsKeyboardResetLabel({ command: label })}
-          disabled={busy || !changed}
-          onClick={onReset}
-        >
-          {m.settingsKeyboardReset()}
-        </Button>
+        {/* Its room stays where a row has nothing to offer, so the buttons line up. */}
+        <span style={{ width: 28, height: 28, flexShrink: 0 }}>
+          {items.length > 0 && (
+            <RowMenu label={m.settingsKeyboardMore({ command: label })} items={items} />
+          )}
+        </span>
       </div>
       {recording && (
         <Recorder
@@ -612,12 +671,7 @@ function CommandRow({
   );
 }
 
-type PlaceControl = {
-  label: string;
-  busy: boolean;
-  onChange: (binding: KeyBinding, when: "not-typing" | undefined) => void;
-};
-function Keys({ keys, place }: { keys: readonly KeyBinding[]; place?: PlaceControl }) {
+function Keys({ keys }: { keys: readonly KeyBinding[] }) {
   if (keys.length === 0)
     return (
       <span data-keyboard-keys="" style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)" }}>
@@ -635,40 +689,7 @@ function Keys({ keys, place }: { keys: readonly KeyBinding[]; place?: PlaceContr
       }}
     >
       {keys.map((binding) => (
-        <span
-          key={bindingLabel(binding, thisDesktop().keys)}
-          style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-2)" }}
-        >
-          <BindingCaps binding={binding} />
-          {place && (binding.meta || binding.ctrl || binding.alt || /^F\d+$/.test(binding.key)) && (
-            <select
-              aria-label={m.settingsKeyboardWhereLabel({
-                key: bindingLabel(binding, thisDesktop().keys),
-                command: place.label,
-              })}
-              value={binding.when ?? "anywhere"}
-              disabled={place.busy}
-              onChange={(event) =>
-                place.onChange(
-                  binding,
-                  event.target.value === "not-typing" ? "not-typing" : undefined,
-                )
-              }
-              style={{
-                fontFamily: "var(--font-ui)",
-                fontSize: "var(--text-xs)",
-                color: "var(--fg-3)",
-                background: "var(--bg-1)",
-                border: "1px solid var(--line-1)",
-                borderRadius: "var(--radius-s)",
-                padding: "var(--space-1)",
-              }}
-            >
-              <option value="anywhere">{m.settingsKeyboardAnywhere()}</option>
-              <option value="not-typing">{m.settingsKeyboardNotTyping()}</option>
-            </select>
-          )}
-        </span>
+        <BindingCaps key={bindingLabel(binding, thisDesktop().keys)} binding={binding} />
       ))}
     </span>
   );

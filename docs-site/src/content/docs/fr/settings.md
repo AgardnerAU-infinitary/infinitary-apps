@@ -18,8 +18,8 @@ Des mots comme boîte de réception, thème ou dépenses trouvent le réglage m�
 <img class="picture-dark" src="/pictures/command-search-settings-dark.webp" alt="La recherche de commandes après avoir tapé inbox : un groupe Réglages affiche Commande Infinitary, avec sa section, Intégrations, sur la ligne du dessous. Au-dessus figure une commande de la fenêtre dont les mots contiennent inbox." width="600" height="300" />
 <img class="picture-light" src="/pictures/command-search-settings-light.webp" alt="La recherche de commandes après avoir tapé inbox : un groupe Réglages affiche Commande Infinitary, avec sa section, Intégrations, sur la ligne du dessous. Au-dessus figure une commande de la fenêtre dont les mots contiennent inbox." width="600" height="300" />
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Les Réglages ouverts sur Général : les sections sur la gauche, de Général à Appareils avec Observer en dessous, et les lignes Ouvrir à la connexion, Afficher dans le Dock, notification, Dictée, Vos panneaux, Garder les fichiers de travail d’une tâche close, Effacer les données des tâches et Réinitialiser Infinitary. Le champ Trouver un réglage se trouve au-dessus des sections, et la ligne des actions de l'équipage sous la ligne de notification." width="1280" height="866" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="Les Réglages ouverts sur Général : les sections sur la gauche, de Général à Appareils avec Observer en dessous, et les lignes Ouvrir à la connexion, Afficher dans le Dock, notification, Dictée, Vos panneaux, Garder les fichiers de travail d’une tâche close, Effacer les données des tâches et Réinitialiser Infinitary. Le champ Trouver un réglage se trouve au-dessus des sections, et la ligne des actions de l'équipage sous la ligne de notification." width="1280" height="866" />
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Les Réglages ouverts sur Général : les sections sur la gauche en trois groupes, de Général à Observer, avec le champ Trouver un réglage au-dessus, et à côté les réglages de Général en lignes courtes." width="1280" height="920" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="Les Réglages ouverts sur Général : les sections sur la gauche en trois groupes, de Général à Observer, avec le champ Trouver un réglage au-dessus, et à côté les réglages de Général en lignes courtes." width="1280" height="920" />
 
 ## Les sections {#the-sections}
 
@@ -110,6 +110,7 @@ Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur
 - **Voile de la fenêtre**, sur un Mac, règle la part de la couleur du thème qui recouvre l’arrière-plan flouté.
   40 % est la valeur par défaut, qui garde le texte lisible sur un bureau clair.
 - **Thème** est **Sombre**, **Clair** ou l’un de treize thèmes sous le nom que leur a donné leur auteur, comme **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.
+  La ligne en montre quelques-uns ; appuyez sur **Afficher les 15 thèmes** pour voir les autres.
   Votre choix recolore aussitôt la fenêtre, ses cartes et ses panneaux, et les touches fléchées passent d’un choix à l’autre.
   Pour avoir votre propre thème, décrivez-le à votre second, par exemple « un vieux terminal vert » : il l’enregistre sous **Les vôtres** et l’applique aussitôt, et Infinitary garde chaque couleur facile à lire.
   **Décrire le vôtre** commence ce message, et **Supprimer** retire le thème à vous que vous portez.

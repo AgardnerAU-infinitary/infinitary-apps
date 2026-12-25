@@ -70,7 +70,7 @@ See [Integrations](/integrations/).
 
 ## Decision models you turn on
 
-Settings → **Intelligence** → **Models** → **Decisions** can let a model you turn on yourself answer Infinitary's decision questions, such as Jev from TypeSafe or Gemini Decision 1 from Google.
+Settings → **Intelligence** → **Decisions** can let a model you turn on yourself answer Infinitary's decision questions, such as Jev from TypeSafe or Gemini Decision 1 from Google.
 Each is off until you paste your own key and accept its approval screen.
 A question can include task details, your replies, nearby conversation and code.
 It goes from your computer to the maker's service with your key: Jev to TypeSafe, and Gemini Decision 1 to Google's Gemini API at `generativelanguage.googleapis.com`.
@@ -145,7 +145,7 @@ Each computer has its own dictation key, switch and speech model.
 A call is the one time your voice leaves your computer.
 While a call you started is on, what you say, the title, words and choices of the card in front of you, and your first mate's spoken replies go to the live voice model you picked, with your own sign-in or key: to xAI for Grok Voice, Google for Gemini, OpenAI for GPT-Live and GPT-Realtime, Amazon for Nova Sonic, or OpenRouter, which passes them on to xAI.
 Picking a model also holds one short test call, which sends fixed words, not your voice.
-Nothing goes until you accept that provider's approval screen in Settings → **Intelligence** → **Models** → **Live voice**.
+Nothing goes until you accept that provider's approval screen in Settings → **Intelligence** → **Live voice**.
 A call from your phone or tablet sends your voice to your computer over the same connection as the rest of its work ([Your other computers and your phone](#your-other-computers-and-your-phone)), and your computer sends it on.
 Infinitary keeps the words heard and said as text on your computer, and never keeps the sound.
 On alpha builds, for a week it also keeps a note of each call's first 20 seconds, to find why a call opens cut off: how loud each tenth of a second was and when each side spoke, with how many words but never the words or the sound.

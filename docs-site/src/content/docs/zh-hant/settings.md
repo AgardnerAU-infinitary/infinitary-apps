@@ -18,8 +18,8 @@ description: 設定的每個部分裡有什麼；這裡說明「一般」和「�
 <img class="picture-dark" src="/pictures/command-search-settings-dark.webp" alt="輸入 inbox 之後的指令搜尋：「設定」群組列出「Infinitary 指令」，下一行是它所在的部分「整合」。 它上方列出一條詞語含有 inbox 的視窗指令。" width="600" height="300" />
 <img class="picture-light" src="/pictures/command-search-settings-light.webp" alt="輸入 inbox 之後的指令搜尋：「設定」群組列出「Infinitary 指令」，下一行是它所在的部分「整合」。 它上方列出一條詞語含有 inbox 的視窗指令。" width="600" height="300" />
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="打開在「一般」的設定：左側從「一般」到「裝置」的部分，下方是「觀察」，以及登入時啟動、在 Dock 中顯示、通知、聽寫、你的面板、保留已關閉任務的工作檔案、清除任務資料和重設 Infinitary 這幾列。 部分上方是「尋找設定項」輸入框，通知那一列下面是船員動作那一列。" width="1280" height="866" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="打開在「一般」的設定：左側從「一般」到「裝置」的部分，下方是「觀察」，以及登入時啟動、在 Dock 中顯示、通知、聽寫、你的面板、保留已關閉任務的工作檔案、清除任務資料和重設 Infinitary 這幾列。 部分上方是「尋找設定項」輸入框，通知那一列下面是船員動作那一列。" width="1280" height="866" />
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="打開在「一般」的設定：左側的部分分為三組，從「一般」到「觀察」，上方是「尋找設定項」輸入框，旁邊是「一般」的設定，每項只占一兩列。" width="1280" height="920" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="打開在「一般」的設定：左側的部分分為三組，從「一般」到「觀察」，上方是「尋找設定項」輸入框，旁邊是「一般」的設定，每項只占一兩列。" width="1280" height="920" />
 
 ## 各個部分 {#the-sections}
 
@@ -110,6 +110,7 @@ description: 設定的每個部分裡有什麼；這裡說明「一般」和「�
 - **視窗底色**（在 Mac 上）設定主題顏色覆蓋模糊背景的程度。
   預設是 40%，讓文字在明亮的桌面上也清楚易讀。
 - **主題** 有 **深色**、**淺色**，或沿用作者命名的十三個主題之一，例如 **Dracula**、**Catppuccin Mocha** 或 **Rosé Pine Dawn**。
+  這一列只顯示其中幾個，按下 **顯示全部 15 個主題** 可查看其餘的。
   選好後，視窗、卡片和面板的顏色會立刻跟著改變，方向鍵可在各選項間移動。
   想要自己的主題，就向大副描述它，例如「老式綠色終端機」：大副會把它儲存在 **你的** 底下並立刻換上，Infinitary 會讓每種顏色都清楚易讀。
   **描述你自己的** 會幫你開始這則訊息，**移除** 會刪掉你正在用的自己的主題。

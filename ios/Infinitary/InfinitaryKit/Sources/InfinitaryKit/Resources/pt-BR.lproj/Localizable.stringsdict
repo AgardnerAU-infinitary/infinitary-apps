@@ -4251,6 +4251,24 @@
       <string>%1$@ · %2$ld precisam de login</string>
     </dict>
   </dict>
+  <key>settingsAppearanceThemeAll</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Mostrar %1$ld tema</string>
+      <key>many</key>
+      <string>Mostrar todos os %1$ld temas</string>
+      <key>other</key>
+      <string>Mostrar todos os %1$ld temas</string>
+    </dict>
+  </dict>
   <key>settingsAutomationCostDay</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4843,6 +4861,24 @@
       <string>O computador do imediato. Seu imediato e sua tripulação em todos os computadores chegam a %2$@ por estes logins.</string>
       <key>other</key>
       <string>O computador do imediato. Seu imediato e sua tripulação em todos os computadores chegam a %2$@ por estes logins.</string>
+    </dict>
+  </dict>
+  <key>settingsKeyboardKeylessShow</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Mostrar %1$ld comando sem tecla</string>
+      <key>many</key>
+      <string>Mostrar %1$ld comandos sem tecla</string>
+      <key>other</key>
+      <string>Mostrar %1$ld comandos sem tecla</string>
     </dict>
   </dict>
   <key>settingsPhoneAutomationActive</key>

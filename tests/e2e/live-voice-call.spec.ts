@@ -57,6 +57,7 @@ import {
   pressKey,
   pressWindowKey,
   runFromSearch,
+  showKeyless,
   typeInto,
 } from "./windowKeys";
 
@@ -163,8 +164,8 @@ test("a Grok subscription's Grok Voice is picked by keyboard after its test call
     expect(standIn?.urls).toEqual([]);
   });
 
-  // Settings keeps the Models heading's state only while it stays open, so ⌥⌘C is pressed there.
-  await test.step("with the Models heading closed in Settings, ⌥⌘C opens it on the first voice to pick", async () => {
+  // Live voice is a section beside Models (INF-17677, candidate 23), so a closed Models hides none of it.
+  await test.step("with the Models heading closed in Settings, ⌥⌘C still lands on the first voice to pick", async () => {
     const heading = page.locator('button[aria-controls="fm-subs-models-panel"]');
     await expect(heading).toHaveAttribute("aria-expanded", "true");
     await focusOn(heading);
@@ -173,7 +174,7 @@ test("a Grok subscription's Grok Voice is picked by keyboard after its test call
     await pressWindowKey(app.app, "C", ["meta", "alt"]);
     const choose = page.locator("[data-live-voice-land]");
     await expect(choose).toBeFocused();
-    await expect(heading).toHaveAttribute("aria-expanded", "true");
+    await expect(heading).toHaveAttribute("aria-expanded", "false");
     await expect(choose).toHaveAccessibleName(
       m.settingsLiveVoiceLine({ model: GROK_VOICE_NAME, provider: "Grok" }),
     );
@@ -872,12 +873,12 @@ for (const version of ["0.1.30", "0.1.31-alpha.4"])
 
     await test.step("Settings: Keyboard and Intelligence", async () => {
       await runFromSearch(app, page, "settings.keyboard");
-      await expect(page.locator('[data-keyboard-command="firstmate.reply"]')).toBeVisible();
-      await expect(page.locator('[data-keyboard-command="call.toggle"]')).toHaveCount(1);
+      await showKeyless(page, "firstmate.reply");
+      await showKeyless(page, "call.toggle");
       const tab = page.locator('[role="tab"][id$="-tab-subscriptions"]');
       await focusOn(tab);
       await pressKey(tab, "Enter");
-      await expect(page.locator("[data-decision-row]").first()).toBeVisible();
+      await expect(page.locator('[data-decision-choice="auto"]')).toBeVisible();
       await expect(liveVoice).toHaveCount(1);
       await page.screenshot({ path: test.info().outputPath("intelligence.png") });
     });

@@ -95,7 +95,7 @@ Eine Karte, die du nach ihrem Titel nennst, kommt nach vorn, wo immer sie ist, a
 Bei einem Anruf vom Computer kannst du dir die Karten als Liste oder Stapel anzeigen lassen oder das Gespräch öffnen. Stehen die Ansichten nebeneinander, wechselt der Tastaturfokus in die gewünschte Spalte.
 Das klappt mit jedem Live-Sprachmodell außer GPT-Live, das nur spricht.
 
-Wähl zuerst ein Live-Sprachmodell unter Einstellungen → **Intelligenz** → **Modelle** → **Live-Sprache**.
+Wähl zuerst ein Live-Sprachmodell unter Einstellungen → **Intelligenz** → **Live-Sprache**.
 Dort steht jeder Anbieter, über den Infinitary einen Anruf führen kann, ob du dich schon bei ihm angemeldet hast oder nicht:
 
 - **Grok**: Grok Voice, mit einem Grok-Abo. Ein Grok-API-Schlüssel umfasst es nicht.

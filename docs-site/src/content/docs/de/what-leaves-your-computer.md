@@ -70,7 +70,7 @@ Siehe [Integrationen](/de/integrations/).
 
 ## Entscheidungsmodelle, die du einschaltest {#decision-models-you-turn-on}
 
-Unter Einstellungen → **Intelligenz** → **Modelle** → **Entscheidungen** kann ein Modell, das du selbst einschaltest, die Entscheidungsfragen von Infinitary beantworten, etwa Jev von TypeSafe oder Gemini Decision 1 von Google.
+Unter Einstellungen → **Intelligenz** → **Entscheidungen** kann ein Modell, das du selbst einschaltest, die Entscheidungsfragen von Infinitary beantworten, etwa Jev von TypeSafe oder Gemini Decision 1 von Google.
 Jedes ist aus, bis du deinen eigenen Schlüssel einfügst und seinen Bestätigungsbildschirm akzeptierst.
 Eine Frage kann Aufgabendetails, deine Antworten, das Gespräch drumherum und Code enthalten.
 Sie geht mit deinem Schlüssel von deinem Computer an den Dienst des Herstellers: Jev an TypeSafe und Gemini Decision 1 an die Gemini-API von Google unter `generativelanguage.googleapis.com`.
@@ -145,7 +145,7 @@ Jeder Computer hat seine eigene Diktattaste, seinen eigenen Schalter und sein ei
 Ein Anruf ist das einzige Mal, dass deine Stimme deinen Computer verlässt.
 Während ein Anruf läuft, den du gestartet hast, gehen das, was du sagst, Titel, Text und Auswahlmöglichkeiten der Karte vor dir sowie die gesprochenen Antworten deines ersten Offiziers mit deiner eigenen Anmeldung oder deinem Schlüssel an das Live-Sprachmodell, das du gewählt hast: an xAI für Grok Voice, an Google für Gemini, an OpenAI für GPT-Live und GPT-Realtime, an Amazon für Nova Sonic oder an OpenRouter, das sie an xAI weitergibt.
 Beim Wählen eines Modells läuft außerdem ein kurzer Testanruf, der feste Worte sendet, nicht deine Stimme.
-Nichts wird gesendet, bevor du den Bestätigungsbildschirm dieses Anbieters unter Einstellungen → **Intelligenz** → **Modelle** → **Live-Sprache** akzeptiert hast.
+Nichts wird gesendet, bevor du den Bestätigungsbildschirm dieses Anbieters unter Einstellungen → **Intelligenz** → **Live-Sprache** akzeptiert hast.
 Ein Anruf von deinem Telefon oder Tablet sendet deine Stimme über dieselbe Verbindung wie seine übrige Arbeit an deinen Computer ([Deine anderen Computer und dein Telefon](#your-other-computers-and-your-phone)), und dein Computer gibt sie weiter.
 Infinitary bewahrt die gehörten und gesprochenen Worte als Text auf deinem Computer auf, den Ton aber nie.
 In Alpha-Versionen bewahrt es außerdem eine Woche lang eine Notiz zu den ersten 20 Sekunden jedes Anrufs auf, um herauszufinden, warum ein Anruf abgeschnitten beginnt: wie laut jede Zehntelsekunde war und wann jede Seite sprach, mit der Zahl der Worte, aber nie den Worten oder dem Ton.

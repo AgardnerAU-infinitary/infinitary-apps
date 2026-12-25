@@ -23,6 +23,7 @@ import {
   hookWhenWords,
   organizationProblemWords,
 } from "./hooksWords";
+import { InfoMark } from "./InfoMark";
 import { PolicyLockedValue, PolicySourcesLine } from "./policyLock";
 import { SETTINGS_QUIET_TEXT, SettingRow } from "./settingRows";
 
@@ -85,6 +86,7 @@ export function HooksRow() {
       id="hooks"
       error={error}
       title={m.settingsHooks()}
+      titleTag={managedOnly ? undefined : <InfoMark words={m.settingsHooksNote()} />}
       description={managedOnly ? m.settingsHooksManagedOnly() : m.settingsHooksDescription()}
       detail={
         managedOnly ? (

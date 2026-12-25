@@ -4723,6 +4723,26 @@
       <string>%1$@ · %2$ld wymaga logowania</string>
     </dict>
   </dict>
+  <key>settingsAppearanceThemeAll</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Pokaż %1$ld motyw</string>
+      <key>few</key>
+      <string>Pokaż wszystkie %1$ld motywy</string>
+      <key>many</key>
+      <string>Pokaż wszystkie %1$ld motywów</string>
+      <key>other</key>
+      <string>Pokaż wszystkie %1$ld motywu</string>
+    </dict>
+  </dict>
   <key>settingsAutomationCostDay</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -5381,6 +5401,26 @@
       <string>Komputer pierwszego oficera. Twój pierwszy oficer i twoja załoga na każdym komputerze mają dostęp do %2$@ przez te logowania.</string>
       <key>other</key>
       <string>Komputer pierwszego oficera. Twój pierwszy oficer i twoja załoga na każdym komputerze mają dostęp do %2$@ przez te logowania.</string>
+    </dict>
+  </dict>
+  <key>settingsKeyboardKeylessShow</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Pokaż %1$ld polecenie bez skrótu</string>
+      <key>few</key>
+      <string>Pokaż %1$ld polecenia bez skrótu</string>
+      <key>many</key>
+      <string>Pokaż %1$ld poleceń bez skrótu</string>
+      <key>other</key>
+      <string>Pokaż %1$ld polecenia bez skrótu</string>
     </dict>
   </dict>
   <key>settingsPhoneAutomationActive</key>

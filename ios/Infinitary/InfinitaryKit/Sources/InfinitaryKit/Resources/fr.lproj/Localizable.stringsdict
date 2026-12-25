@@ -4251,6 +4251,24 @@
       <string>%1$@ · %2$ld nécessitent une connexion</string>
     </dict>
   </dict>
+  <key>settingsAppearanceThemeAll</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Afficher %1$ld thème</string>
+      <key>many</key>
+      <string>Afficher les %1$ld thèmes</string>
+      <key>other</key>
+      <string>Afficher les %1$ld thèmes</string>
+    </dict>
+  </dict>
   <key>settingsAutomationCostDay</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4843,6 +4861,24 @@
       <string>L’ordinateur du second. Votre second et votre équipage, sur chaque ordinateur, atteignent %2$@ par ces connexions.</string>
       <key>other</key>
       <string>L’ordinateur du second. Votre second et votre équipage, sur chaque ordinateur, atteignent %2$@ par ces connexions.</string>
+    </dict>
+  </dict>
+  <key>settingsKeyboardKeylessShow</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Afficher %1$ld commande sans raccourci</string>
+      <key>many</key>
+      <string>Afficher %1$ld commandes sans raccourci</string>
+      <key>other</key>
+      <string>Afficher %1$ld commandes sans raccourci</string>
     </dict>
   </dict>
   <key>settingsPhoneAutomationActive</key>

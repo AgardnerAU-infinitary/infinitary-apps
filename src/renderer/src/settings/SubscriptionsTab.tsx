@@ -578,8 +578,8 @@ export function SubscriptionsTab() {
       ? readerSheetAccount(s.settingsItem.item)
       : undefined,
   );
-  // Call with no voice picked lands on the Live voice list, inside the Models heading.
-  // Secrets' kept decision model key lands on the Decisions list, inside the same heading.
+  // Call with no voice picked lands on the Live voice list, and Secrets' kept decision
+  // model key on the Decisions list: each group takes the focus itself.
   const liveVoiceArrival = useShellStore(
     (s) =>
       s.settingsItem?.section === "subscriptions" &&
@@ -588,7 +588,6 @@ export function SubscriptionsTab() {
   useEffect(() => {
     if (!liveVoiceArrival) return;
     useShellStore.getState().clearSettingsItem();
-    setModelsOpen(true);
   }, [liveVoiceArrival]);
   useEffect(() => {
     if (readerArrival === undefined) return;

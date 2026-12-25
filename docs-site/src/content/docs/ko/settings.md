@@ -18,8 +18,8 @@ description: 설정의 각 항목에 무엇이 있는지 알려 주고, 일반�
 <img class="picture-dark" src="/pictures/command-search-settings-dark.webp" alt="inbox를 입력한 뒤의 명령 검색: 설정 그룹에 Infinitary 명령이 나오고, 그 아래 줄에 항목 이름인 연동이 나옵니다. 그 위에는 단어에 inbox가 들어 있는 창 명령이 나옵니다." width="600" height="300" />
 <img class="picture-light" src="/pictures/command-search-settings-light.webp" alt="inbox를 입력한 뒤의 명령 검색: 설정 그룹에 Infinitary 명령이 나오고, 그 아래 줄에 항목 이름인 연동이 나옵니다. 그 위에는 단어에 inbox가 들어 있는 창 명령이 나옵니다." width="600" height="300" />
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="일반이 열린 설정: 왼쪽에 일반부터 기기까지의 항목과 그 아래 관찰, 그리고 로그인 시 시작, Dock에 표시, 알림, 받아쓰기, 내 패널, 끝난 작업의 작업 파일 보관, 작업 데이터 완전 삭제, Infinitary 재설정 줄. 항목 위에 설정 항목 찾기 입력란이 있고, 알림 줄 아래에 크루 작업 줄이 있습니다." width="1280" height="866" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="일반이 열린 설정: 왼쪽에 일반부터 기기까지의 항목과 그 아래 관찰, 그리고 로그인 시 시작, Dock에 표시, 알림, 받아쓰기, 내 패널, 끝난 작업의 작업 파일 보관, 작업 데이터 완전 삭제, Infinitary 재설정 줄. 항목 위에 설정 항목 찾기 입력란이 있고, 알림 줄 아래에 크루 작업 줄이 있습니다." width="1280" height="866" />
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="일반이 열린 설정: 왼쪽에 일반부터 관찰까지의 항목이 세 묶음으로 나뉘어 있고, 그 위에 설정 항목 찾기 입력란이, 옆에는 일반의 설정이 짧은 줄로 있습니다." width="1280" height="920" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="일반이 열린 설정: 왼쪽에 일반부터 관찰까지의 항목이 세 묶음으로 나뉘어 있고, 그 위에 설정 항목 찾기 입력란이, 옆에는 일반의 설정이 짧은 줄로 있습니다." width="1280" height="920" />
 
 ## 항목 {#the-sections}
 
@@ -117,6 +117,7 @@ description: 설정의 각 항목에 무엇이 있는지 알려 주고, 일반�
   기본값은 40%이고, 밝은 데스크톱 위에서도 글자를 읽기 쉽게 해 줘요.
 - **테마**는 **다크**, **라이트**, 또는 만든 사람이 붙인 이름 그대로인 열세 가지 테마 중 하나예요.
   **Dracula**, **Catppuccin Mocha**, **Rosé Pine Dawn** 같은 것이 있어요.
+  이 줄에는 몇 가지만 보여요. **테마 15개 모두 보기**를 누르면 나머지도 보여요.
   고르면 창과 카드, 패널의 색이 바로 바뀌고, 화살표 키로 선택지 사이를 옮겨 다닐 수 있어요.
   나만의 테마를 만들려면 일등항해사에게 "옛날 초록색 터미널"처럼 설명해 주세요. 테마가 **내 테마** 아래에 저장되고 바로 적용되며, Infinitary가 모든 색을 읽기 쉽게 지켜 줘요.
   **직접 설명하기**로 그 메시지를 시작하고, **삭제**로 지금 쓰는 내 테마를 지울 수 있어요.

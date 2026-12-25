@@ -4723,6 +4723,26 @@
       <string>%1$@ · %2$ld ждут входа</string>
     </dict>
   </dict>
+  <key>settingsAppearanceThemeAll</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Показать %1$ld тему</string>
+      <key>few</key>
+      <string>Показать все %1$ld темы</string>
+      <key>many</key>
+      <string>Показать все %1$ld тем</string>
+      <key>other</key>
+      <string>Показать все %1$ld темы</string>
+    </dict>
+  </dict>
   <key>settingsAutomationCostDay</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -5381,6 +5401,26 @@
       <string>Компьютер старпома. Старпом и экипаж на каждом компьютере попадают в %2$@ через эти входы.</string>
       <key>other</key>
       <string>Компьютер старпома. Старпом и экипаж на каждом компьютере попадают в %2$@ через эти входы.</string>
+    </dict>
+  </dict>
+  <key>settingsKeyboardKeylessShow</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Показать %1$ld команду без клавиши</string>
+      <key>few</key>
+      <string>Показать %1$ld команды без клавиши</string>
+      <key>many</key>
+      <string>Показать %1$ld команд без клавиши</string>
+      <key>other</key>
+      <string>Показать %1$ld команды без клавиши</string>
     </dict>
   </dict>
   <key>settingsPhoneAutomationActive</key>

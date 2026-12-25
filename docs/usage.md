@@ -341,9 +341,18 @@ The first mate can answer an ask to see Wrapped with a card whose action opens i
 
 ## The tab
 
-The captain's design (FI3-925, Overview): the header with the Tokens / Estimated $ switch, Period and Work, three readouts, the daily bars with their Daily values table, tokens per model beside Where it went, a model's details, and the milestone strip.
+The captain's design (FI3-925,
+Overview,
+opened on one total since their picks on INF-17677):
+one line with Period,
+Work and the Tokens / Estimated $ switch,
+one total over the daily bars with their Daily values table,
+tokens per model beside Where it went,
+a model's details,
+Cost per task,
+and the milestone strip.
 FI3-993 took the lines from between rows, grouped Where it went by project, and added Recent tasks under the milestone strip.
-INF-6217's plan added Cost per task under the daily bars.
+INF-6217's plan added Cost per task, which is one line until a week of the period holds 5 finished tasks (`COST_MIN_TASKS`, `COST_WINDOW_DAYS`).
 
 - Where it went lists the first mate first whenever the work includes it, "No activity" when it has no record, then each project by its subtotal with its kinds of work beneath it under category names (Plans, Research, Lookups and explanations, Issue reproduction, Implementation, Fixes, Maintenance, Reviews, Other task work), then other work.
   Projects and kinds go largest first in the unit shown, those with no value in it after, and names break ties.
@@ -405,11 +414,29 @@ An open record refreshes after model responses (including a part's), project con
 Usage works from the keyboard (`docs/keyboard.md`).
 Open Usage (`settings.usage`) opens Settings at Usage from anywhere with focus on the unit switch; Switch Usage units (`usage.unit`) switches the unit and opens Usage.
 Neither has a default key.
-In the tab the unit switch takes the arrows, Tab reaches Period, Work, Daily values and each model; Enter or Space on a model opens its details with focus on Close details, and Escape closes them and puts focus back on the model, leaving Settings open.
+In the tab the unit switch takes the arrows,
+Shift+Tab reaches Work and Period before it on its line,
+and Tab reaches Daily values and each model;
+Enter or Space on a model opens its details with focus on Close details,
+and Escape closes them and puts focus back on the model,
+leaving Settings open.
 Each recent task's key is a link to that task in two parts, each a Tab stop of its own (FI3-1271, #311; the design skill's core rule "Task keys"): resting on or focusing its number part opens the task's summary and its project part the project's, and a click or Enter leaves Settings and opens the task on the main view.
-Under the daily bars Tab reaches Cost per task's Projects and Kinds; Enter or Space opens one, Tab moves through All and each choice and Space ticks one, Tab past the last choice closes it, and Escape closes it and leaves focus on its row with Settings open.
+After the models and where it went,
+Tab reaches Cost per task's Projects and Kinds;
+Enter or Space opens one,
+Tab moves through All and each choice and Space ticks one,
+Tab past the last choice closes it,
+and Escape closes it and leaves focus on its row with Settings open.
 Its Values table, also a Tab stop, gives every day's median, middle half and task count, so nothing the line shows needs a pointer.
-Open Wrapped (`usage.wrapped`), with no default key, opens Usage's Wrapped view with focus on its Look; from the tab the Wrapped button at the end of the header, a Tab stop after Period and Work, does the same, and so does the top bar's December door, a Tab stop in the top bar, or a card's Open Wrapped.
+Open Wrapped (`usage.wrapped`),
+with no default key,
+opens Usage's Wrapped view with focus on its Look;
+from the tab the Wrapped button at the end of that line,
+a Tab stop after the unit switch,
+does the same,
+and so does the top bar's December door,
+a Tab stop in the top bar,
+or a card's Open Wrapped.
 In the view Tab reaches Back to Usage, each number on the picture, then Look, Colors and Period, which take the arrows, Name on the picture, Reset numbers, Save picture… and Copy picture.
 Enter or Space on a number opens its menu with focus on the number shown there; the arrows, Home and End move through it, Enter or Space picks one and puts focus back on the number, Escape closes it onto the number, and Tab past it closes it.
 Escape anywhere else in the view leaves for Usage with focus on the Wrapped button; a view the top bar's door opened leaves Settings instead, with focus back on the door.

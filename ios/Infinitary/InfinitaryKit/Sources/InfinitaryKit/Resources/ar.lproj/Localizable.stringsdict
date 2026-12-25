@@ -5667,6 +5667,30 @@
       <string>%1$@ · %2$ld تحتاج إلى تسجيل الدخول</string>
     </dict>
   </dict>
+  <key>settingsAppearanceThemeAll</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>عرض %1$ld سمة</string>
+      <key>one</key>
+      <string>عرض %1$ld سمة</string>
+      <key>two</key>
+      <string>عرض السمتين (%1$ld)</string>
+      <key>few</key>
+      <string>عرض كل %1$ld سمات</string>
+      <key>many</key>
+      <string>عرض كل %1$ld سمة</string>
+      <key>other</key>
+      <string>عرض كل %1$ld سمة</string>
+    </dict>
+  </dict>
   <key>settingsAutomationCostDay</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -6457,6 +6481,30 @@
       <string>حاسوب نائب القبطان. يصل نائب القبطان والطاقم على كل حاسوب إلى %2$@ عبر تسجيلات الدخول هذه.</string>
       <key>other</key>
       <string>حاسوب نائب القبطان. يصل نائب القبطان والطاقم على كل حاسوب إلى %2$@ عبر تسجيلات الدخول هذه.</string>
+    </dict>
+  </dict>
+  <key>settingsKeyboardKeylessShow</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>عرض %1$ld أمر بلا مفتاح</string>
+      <key>one</key>
+      <string>عرض %1$ld أمر بلا مفتاح</string>
+      <key>two</key>
+      <string>عرض أمرين (%1$ld) بلا مفتاح</string>
+      <key>few</key>
+      <string>عرض %1$ld أوامر بلا مفتاح</string>
+      <key>many</key>
+      <string>عرض %1$ld أمرًا بلا مفتاح</string>
+      <key>other</key>
+      <string>عرض %1$ld أمر بلا مفتاح</string>
     </dict>
   </dict>
   <key>settingsPhoneAutomationActive</key>

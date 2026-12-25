@@ -38,7 +38,7 @@ The first mate's computer sends the list as the view's `sources` (`LiveVoiceMode
 The list is read again when Settings asks for the group, when the accounts change, when the Gemini key changes and when the custom API form closes.
 The group shows whenever calls are offered, even when the Models board has nothing to place.
 It draws once Intelligence has read the model slots and pins, which say whether it sits inside the board or alone, so it is drawn in one place and never redrawn there with focus on it (`SubscriptionsTab`, `ModelsSection`).
-Call with no voice picked opens Settings with the Models heading open and focus on the first voice to pick, or else the first unlock button (`openLiveVoiceModels`).
+Call with no voice picked opens Settings at Live voice, a section beside Models, with focus on the first voice to pick, or else the first unlock button (`openLiveVoiceModels`).
 A view from before `sources` gets the view without it (`liveVoiceCatalogFor`, `src/core/connection/liveVoiceCatalogCompatibility.ts`), and a view of a first mate from before it lists only the ready voices.
 
 A source is ready while these sign-ins and keys reach its voices (`LiveVoiceModels.models`, `src/core/call/liveVoiceModels.ts`):
@@ -163,7 +163,11 @@ How it is drawn is the design skill's `components/voice/VoiceInput.prompt.md`, "
 
 - **Call** is the phone at the end of the empty message box, and `call.toggle` (⌥⌘C, `docs/keyboard.md`) does the same.
   Neither starts a call while a recording runs in any field, since the call takes the dictation key that would stop it; the button is then not drawn.
-  With no live voice model picked, or one the app stopped offering, either calls nobody and opens Settings with the Models heading open, on the Live voice list's first voice to pick or else its first unlock button (`callFirstMate`, `src/renderer/src/app/shellCommands.ts`; "Settings" above).
+  With no live voice model picked,
+  or one the app stopped offering,
+  either calls nobody and opens Settings on the Live voice list's first voice to pick or else its first unlock button (`callFirstMate`,
+  `src/renderer/src/app/shellCommands.ts`;
+  "Settings" above).
 - During a call the message box grows by one row: End, the voice level, the time and Mute (`CallRow`, `src/renderer/src/design/voice/CallControls.tsx`).
   The box stays open for typing, and a typed message is an ordinary one.
   The voice level shows who speaks: the person's bars, the first mate's line, or the line of work under way while a request has no answer.

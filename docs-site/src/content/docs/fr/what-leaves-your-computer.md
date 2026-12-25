@@ -70,7 +70,7 @@ Voir [Intégrations](/fr/integrations/).
 
 ## Les modèles de décision que vous activez {#decision-models-you-turn-on}
 
-Dans Réglages → **Intelligence** → **Modèles** → **Décisions**, un modèle que vous activez vous-même peut répondre aux questions de décision d’Infinitary, comme Jev de TypeSafe ou Gemini Decision 1 de Google.
+Dans Réglages → **Intelligence** → **Décisions**, un modèle que vous activez vous-même peut répondre aux questions de décision d’Infinitary, comme Jev de TypeSafe ou Gemini Decision 1 de Google.
 Chacun est désactivé tant que vous n’avez pas collé votre propre clé et accepté son écran d’approbation.
 Une question peut inclure les détails des tâches, vos réponses, la conversation autour et du code.
 Elle part de votre ordinateur vers le service du fabricant avec votre clé : Jev vers TypeSafe, et Gemini Decision 1 vers l’API Gemini de Google, à `generativelanguage.googleapis.com`.
@@ -145,7 +145,7 @@ Chaque ordinateur a sa propre touche de dictée, son propre interrupteur et son 
 Un appel est le seul moment où votre voix quitte votre ordinateur.
 Pendant un appel que vous avez lancé, ce que vous dites, le titre, le texte et les choix de la carte devant vous, ainsi que les réponses parlées de votre second, vont au modèle de voix en direct que vous avez choisi, avec votre propre connexion ou clé : à xAI pour Grok Voice, à Google pour Gemini, à OpenAI pour GPT-Live et GPT-Realtime, à Amazon pour Nova Sonic, ou à OpenRouter, qui les transmet à xAI.
 Choisir un modèle passe aussi un court appel de test, qui envoie des mots fixes, pas votre voix.
-Rien ne part tant que vous n’avez pas accepté l’écran d’approbation de ce fournisseur dans Réglages → **Intelligence** → **Modèles** → **Voix en direct**.
+Rien ne part tant que vous n’avez pas accepté l’écran d’approbation de ce fournisseur dans Réglages → **Intelligence** → **Voix en direct**.
 Un appel depuis votre téléphone ou votre tablette envoie votre voix à votre ordinateur par la même connexion que le reste de son travail ([Vos autres ordinateurs et votre téléphone](#your-other-computers-and-your-phone)), et votre ordinateur la transmet ensuite.
 Infinitary garde sur votre ordinateur, sous forme de texte, les mots entendus et dits, et ne garde jamais le son.
 Dans les versions alpha, il garde aussi pendant une semaine une note des 20 premières secondes de chaque appel, pour comprendre pourquoi un appel commence coupé : le volume de chaque dixième de seconde et le moment où chaque côté a parlé, avec le nombre de mots, mais jamais les mots ni le son.

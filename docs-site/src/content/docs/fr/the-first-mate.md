@@ -95,7 +95,7 @@ Une carte demandée d’après son titre passe devant où qu’elle soit, même 
 Lors d’un appel depuis votre ordinateur, demandez à voir vos cartes en liste ou en pile, ou à afficher la conversation. Si les vues sont côte à côte, le clavier passe à la colonne demandée.
 Cela marche avec tous les modèles de voix en direct sauf GPT-Live, qui ne fait que parler.
 
-Choisissez d’abord un modèle de voix en direct dans Réglages → **Intelligence** → **Modèles** → **Voix en direct**.
+Choisissez d’abord un modèle de voix en direct dans Réglages → **Intelligence** → **Voix en direct**.
 On y trouve chaque fournisseur par lequel Infinitary peut tenir un appel, que vous vous y soyez déjà connecté ou non :
 
 - **Grok** : Grok Voice, avec un abonnement Grok. Une clé API Grok ne l’inclut pas.

@@ -218,7 +218,7 @@ Una versión anterior de Infinitary, u otra computadora que aún no se actualiz�
 
 ## Modelos de decisión {#decision-models}
 
-En Configuración → **Inteligencia** → **Modelos** → **Decisiones** eliges el modelo que responde las preguntas de decisión de Infinitary, como qué tipo de trabajo es una tarea.
+En Configuración → **Inteligencia** → **Decisiones** eliges el modelo que responde las preguntas de decisión de Infinitary, como qué tipo de trabajo es una tarea.
 Ahí está cada opción a la vista: **Automático**, tu modelo colocado más barato; **Un modelo específico** de tus modelos colocados; **Jev** de TypeSafe y **Gemini Decision 1** de Google, cada uno con tu propia clave; y los modelos de decisión de **OpenRouter** y **OpenCode Go**, con cuántos ofrece cada uno.
 Una opción que aún no puedes usar dice lo que necesita, como una clave o un inicio de sesión, y su botón empieza ese paso.
 Cuando la opción que guardaste aún no puede responder, la línea de arriba del grupo lo dice y qué modelo responde hasta entonces.
@@ -358,7 +358,7 @@ Consulta [Tus otras computadoras](/es/your-other-computers/).
 ## Uso {#usage}
 
 Configuración → **Uso** muestra cuánto han usado tu primer oficial y tu tripulación, en todos los proyectos.
-Se abre en **$ estimados**; en **Mostrar el uso en** puedes cambiar a **Tokens**.
+Se abre en **$ estimados**; los botones junto a **Wrapped** lo cambian a **Tokens**.
 Elige un **Período** y el tipo de **Trabajo** que quieres contar.
 Los dólares estimados son una guía del valor, no una factura.
 

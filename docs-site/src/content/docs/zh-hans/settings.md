@@ -18,8 +18,8 @@ description: 设置的每个分区里有什么，其中“通用”和“外观�
 <img class="picture-dark" src="/pictures/command-search-settings-dark.webp" alt="输入 inbox 之后的命令搜索：“设置”组列出“Infinitary 命令”，下一行是它所在的分区“集成”。 它上方列出一条词语含有 inbox 的窗口命令。" width="600" height="300" />
 <img class="picture-light" src="/pictures/command-search-settings-light.webp" alt="输入 inbox 之后的命令搜索：“设置”组列出“Infinitary 命令”，下一行是它所在的分区“集成”。 它上方列出一条词语含有 inbox 的窗口命令。" width="600" height="300" />
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="设置已打开“通用”：左侧是从“通用”到“设备”的分区，下面是“观测”，右侧是“登录时启动”“在程序坞中显示”、通知、“听写”、“你的面板”、“保留已关闭任务的工作文件”、“清除任务数据”和“重置 Infinitary”这几行。 分区上方是“查找设置项”输入框，通知那一行下面是船员操作那一行。" width="1280" height="866" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="设置已打开“通用”：左侧是从“通用”到“设备”的分区，下面是“观测”，右侧是“登录时启动”“在程序坞中显示”、通知、“听写”、“你的面板”、“保留已关闭任务的工作文件”、“清除任务数据”和“重置 Infinitary”这几行。 分区上方是“查找设置项”输入框，通知那一行下面是船员操作那一行。" width="1280" height="866" />
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="设置已打开“通用”：左侧的分区分为三组，从“通用”到“观测”，上方是“查找设置项”输入框，旁边是“通用”的设置，每项只占一两行。" width="1280" height="920" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="设置已打开“通用”：左侧的分区分为三组，从“通用”到“观测”，上方是“查找设置项”输入框，旁边是“通用”的设置，每项只占一两行。" width="1280" height="920" />
 
 ## 各个分区 {#the-sections}
 
@@ -110,6 +110,7 @@ description: 设置的每个分区里有什么，其中“通用”和“外观�
 - 在 Mac 上，“**窗口底色**”设置主题颜色覆盖模糊背景的程度。
   默认为 40%，让文字在明亮的桌面上也清晰可读。
 - “**主题**”可以是“**深色**”“**浅色**”，或沿用作者命名的十三个主题之一，例如 **Dracula**、**Catppuccin Mocha** 或 **Rosé Pine Dawn**。
+  这一行只显示其中几个，点击“**显示全部 15 个主题**”可查看其余的。
   选中后，窗口、卡片和面板的颜色立即随之改变，方向键可在各选项间移动。
   想要自己的主题，就向大副描述它，例如“老式绿色终端”：大副会把它保存在“**你的**”下并立即换上，Infinitary 会让每种颜色都清晰易读。
   “**描述你自己的**”会帮你开始这条消息，“**移除**”会删掉你正在用的自己的主题。

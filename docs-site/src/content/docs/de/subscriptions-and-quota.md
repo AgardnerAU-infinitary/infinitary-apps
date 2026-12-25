@@ -218,7 +218,7 @@ Eine ältere Version von Infinitary oder ein anderer Computer, der noch nicht ak
 
 ## Entscheidungsmodelle {#decision-models}
 
-Unter Einstellungen → **Intelligenz** → **Modelle** → **Entscheidungen** wählst du das Modell, das die Entscheidungsfragen von Infinitary beantwortet, etwa welche Art von Arbeit eine Aufgabe ist.
+Unter Einstellungen → **Intelligenz** → **Entscheidungen** wählst du das Modell, das die Entscheidungsfragen von Infinitary beantwortet, etwa welche Art von Arbeit eine Aufgabe ist.
 Dort steht jede Wahl offen in der Liste: **Automatisch**, dein günstigstes eingeordnetes Modell; **Ein bestimmtes Modell** aus deinen eingeordneten Modellen; **Jev** von TypeSafe und **Gemini Decision 1** von Google, jeweils mit deinem eigenen Schlüssel; und die Entscheidungsmodelle von **OpenRouter** und **OpenCode Go**, mit der Zahl, die jeder anbietet.
 Eine Wahl, die du noch nicht nutzen kannst, sagt, was ihr fehlt, etwa ein Schlüssel oder eine Anmeldung, und ihr Button startet diesen Schritt.
 Wenn deine gespeicherte Wahl noch nicht antworten kann, sagt das die Zeile oben in der Gruppe, und welches Modell bis dahin antwortet.
@@ -358,7 +358,7 @@ Siehe [Deine anderen Computer](/de/your-other-computers/).
 ## Nutzung {#usage}
 
 Einstellungen → **Nutzung** zeigt, wie viel dein erster Offizier und deine Crew über alle Projekte hinweg genutzt haben.
-Die Nutzung öffnet sich in **Geschätzt $**; unter **Nutzung anzeigen als** kannst du zu **Tokens** wechseln.
+Die Nutzung öffnet sich in **Geschätzt $**; die Schaltflächen neben **Wrapped** wechseln zu **Tokens**.
 Wähl einen **Zeitraum** und die Art der **Arbeit**, die gezählt werden soll.
 Geschätzte Dollar sind ein Richtwert für den Wert, keine Rechnung.
 

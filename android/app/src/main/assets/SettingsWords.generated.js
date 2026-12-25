@@ -32443,16 +32443,17 @@ ${events}` : prompt;
       return settingsProjectsReviewGate();
     },
     /**
-     * What the Merges need a review row says under its name: on, that the
-     * crew's pull requests open as drafts the merge click sends for review,
-     * and where the app found the rule when it found it; off, that they open
-     * ready for review.
+     * What Merges need a review does: on, that the crew's pull requests open
+     * as drafts the merge click sends for review; off, that they open ready
+     * for review.
      */
-    reviewGate: (record2) => {
-      if (record2?.state !== "on") return settingsProjectsReviewGateOff();
+    reviewGate: (record2) => record2?.state === "on" ? settingsProjectsReviewGateOn() : settingsProjectsReviewGateOff(),
+    /** Since when, and where the app found the rule, when it found it itself. */
+    reviewGateFound: (record2) => {
+      if (record2?.state !== "on") return void 0;
       const date2 = formatDate(record2.at, { month: "short", day: "numeric" });
-      const found = record2.from === "rules" ? settingsProjectsReviewGateRules({ date: date2 }) : record2.from === "pull" && record2.task ? settingsProjectsReviewGatePull({ date: date2, task: record2.task }) : void 0;
-      return found ? `${settingsProjectsReviewGateOn()} ${found}` : settingsProjectsReviewGateOn();
+      if (record2.from === "rules") return settingsProjectsReviewGateRules({ date: date2 });
+      return record2.from === "pull" && record2.task ? settingsProjectsReviewGatePull({ date: date2, task: record2.task }) : void 0;
     },
     /** The Disclose AI assistance row's name and its switch's (docs/forge.md, "Disclosing AI assistance"). */
     get disclosureTitle() {

@@ -95,7 +95,7 @@ Um cartão que você pede pelo título vem para a frente onde quer que esteja, m
 Em uma chamada pelo computador, peça para ver os cartões em lista ou em pilha, ou para ver a conversa. Se as visualizações estiverem lado a lado, o foco do teclado vai para a coluna que você pedir.
 Isso funciona com todo modelo de voz ao vivo, menos o GPT-Live, que só conversa.
 
-Primeiro escolha um modelo de voz ao vivo em Ajustes → **Inteligência** → **Modelos** → **Voz ao vivo**.
+Primeiro escolha um modelo de voz ao vivo em Ajustes → **Inteligência** → **Voz ao vivo**.
 A lista mostra todos os provedores pelos quais o Infinitary consegue manter uma ligação, tenha você feito login neles ou não:
 
 - **Grok**: o Grok Voice, com uma assinatura do Grok. Uma chave de API do Grok não o inclui.
