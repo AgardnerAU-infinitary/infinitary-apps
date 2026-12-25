@@ -60,6 +60,25 @@ export function dueRule(kinds: readonly DueKind[]): ScrubRule {
 }
 
 /**
+ * Removes files from outside, by kept name, from a task's hand-over folder,
+ * and answers each that stays with why, such as one open in another program
+ * on Windows. One already gone counts as removed.
+ */
+export async function removeSavedFiles(
+  dir: string,
+  files: readonly string[],
+): Promise<{ file: string; error: unknown }[]> {
+  const stays: { file: string; error: unknown }[] = [];
+  for (const file of files)
+    try {
+      await rm(join(dir, file), { force: true });
+    } catch (error) {
+      stays.push({ file, error });
+    }
+  return stays;
+}
+
+/**
  * A crewmate's saved conversation: its record folder, the record its
  * session names when that lies outside it, and the Claude client's own
  * files for each Claude session the folder holds a copy of, where that

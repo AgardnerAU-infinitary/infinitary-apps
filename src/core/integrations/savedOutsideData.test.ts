@@ -6,6 +6,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  rmSync,
   writeFileSync,
 } from "node:fs";
 import { appendFile, open, readFile } from "node:fs/promises";
@@ -411,6 +412,83 @@ describe("words from outside in saved conversations", () => {
     await w.saved.deleteNow();
     expect(existsSync(second)).toBe(false);
     expect(w.reads.filesOf("task-1")).toEqual([]);
+  });
+
+  // INF-17555: "When a saved attachment in a task's own hand-over folder cannot be removed, that
+  // conversation's due Google words still go, the file is tried again later".
+  // Stands in on every system for a file another program holds open: a folder with something in it is not removed.
+  const holdOpen = (file: string) => {
+    rmSync(file);
+    mkdirSync(file);
+    writeFileSync(join(file, "held"), "made-up bytes");
+  };
+  const letGoOf = (file: string) => {
+    rmSync(file, { recursive: true });
+    writeFileSync(file, "made-up bytes");
+  };
+
+  it("go while a saved attachment cannot be removed, which is tried again without reading the conversation again", async () => {
+    const w = await world();
+    w.append(w.piFile, w.piTurn("call-1", await w.crewReads("task-1")));
+    const attachment = await w.crewSaves("task-1", randomBytes(4_096));
+    holdOpen(attachment);
+    w.clock.now += 31 * DAY;
+    await w.saved.sweep();
+    expect(readFileSync(w.piFile, "utf8")).not.toContain("Payment is due by Nov 4");
+    expect(w.reads.filesOf("task-1")).toHaveLength(1);
+
+    const listed = w.listings.count;
+    w.clock.now += 60_000;
+    await w.saved.sweep();
+    expect(w.listings.count).toBe(listed);
+    expect(w.reads.filesOf("task-1")).toHaveLength(1);
+
+    letGoOf(attachment);
+    w.clock.now += 60_000;
+    await w.saved.sweep();
+    expect(existsSync(attachment)).toBe(false);
+    expect(w.reads.filesOf("task-1")).toEqual([]);
+    expect(w.listings.count).toBe(listed);
+  });
+
+  it("go on Google's own delete while a saved attachment cannot be removed, which goes at the first sweep that can", async () => {
+    const w = await world();
+    w.append(w.piFile, w.piTurn("call-1", await w.crewReads("task-1")));
+    const attachment = await w.crewSaves("task-1", randomBytes(4_096));
+    holdOpen(attachment);
+    // Counted as one that follows, since its attachment is still there.
+    expect(await w.saved.deleteNow(GOOGLE_DATA_FENCE)).toEqual({ conversations: 0, waiting: 1 });
+    expect(readFileSync(w.piFile, "utf8")).not.toContain("Payment is due by Nov 4");
+
+    letGoOf(attachment);
+    w.clock.now += 60_000;
+    await w.saved.sweep();
+    expect(existsSync(attachment)).toBe(false);
+    expect(w.reads.filesOf("task-1")).toEqual([]);
+  });
+
+  // INF-17555: "a task whose computer is no longer listed is not read again every minute for a
+  // saved file nobody can remove".
+  it("go once from the copy of a computer no longer on the list, whose saved attachment brings no later sweep back", async () => {
+    const w = await world();
+    seedTask(w.tasks, {
+      id: "task-3",
+      title: "File the invoice there",
+      status: "cancelled",
+      deviceId: "875ece86-3e09-4c54-a108-15fafad9b31b",
+    });
+    const copy = join(crewmateSessionsDir(w.paths, "task-3"), "s1.jsonl");
+    w.append(copy, w.piTurn("call-1", await w.crewReads("task-3")));
+    await w.crewSaves("task-3", randomBytes(1_024));
+    w.clock.now += 31 * DAY;
+    await w.saved.sweep();
+    expect(readFileSync(copy, "utf8")).not.toContain("Payment is due by Nov 4");
+
+    const listed = w.listings.count;
+    w.clock.now += 60_000;
+    await w.saved.sweep();
+    expect(w.listings.count).toBe(listed);
+    expect(w.placed.calls).toHaveLength(1);
   });
 
   it("name a due attachment to the computer that runs its task, and keep it listed until that computer took the order", async () => {

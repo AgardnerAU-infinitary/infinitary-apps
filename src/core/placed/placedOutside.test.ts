@@ -7,6 +7,7 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
+  rmSync,
   statSync,
   symlinkSync,
   writeFileSync,
@@ -42,6 +43,7 @@ import { renderFilesReply } from "../axi/fileCommands";
 import { renderIntegrationReply } from "../axi/integrationCommands";
 import type { ChannelReply } from "../axi/protocol";
 import { CONTRACT_CHANGES } from "../connection/contractChanges";
+import { ABILITIES_FILE, LIST_FILE } from "../devices/pairingRecords";
 import { CardFileReads } from "../files/cardFileReads";
 import { saveIntoDownloads } from "../files/downloadsSave";
 import * as hostEnvironment from "../hostEnv";
@@ -1110,6 +1112,110 @@ describe("Google content on a computer that runs work", () => {
     await outsideData.deleteNow();
     expect(existsSync(path)).toBe(false);
   });
+
+  // INF-17555: a saved attachment that cannot be removed holds up none of the conversation's words,
+  // on the computer that runs it too, and is tried again later.
+  it("replaces the words while a saved attachment there cannot be removed, and later asks for that file alone", async () => {
+    const { google, at, home, outsideData } = await withGoogle();
+    const id = google.deliver({
+      ...LENA,
+      attachment: {
+        name: "invoice-2214.pdf",
+        type: "application/pdf",
+        size: 9,
+        bytes: Buffer.from("made-up 1"),
+      },
+    });
+    await runThere(
+      at,
+      "t-lena",
+      `${INTEGRATIONS_COMMAND} call Google read_message '${JSON.stringify({ id })}' --reason '${REASON}' && ${INTEGRATIONS_COMMAND} call Google save_attachment '${JSON.stringify({ id, part: "1" })}' --reason '${REASON}'`,
+    );
+    const { sessions: there, temp } = at.folders("t-lena");
+    const here = crewmateSessionsDir(home.paths, "t-lena");
+    await expect.poll(() => filesHolding(here, LENA.subject)).not.toEqual([]);
+    const [file = "missing"] = readdirSync(join(temp, "handover"));
+    const attachment = join(temp, "handover", file);
+    // Stands in on every system for a file another program holds open: a folder with something in it is not removed.
+    rmSync(attachment);
+    mkdirSync(attachment);
+    writeFileSync(join(attachment, "held"), "made-up bytes");
+
+    expect(await outsideData.deleteNow()).toEqual({ conversations: 0, waiting: 1 });
+    expect(filesHolding(there, LENA.subject)).toEqual([]);
+    expect(filesHolding(dirname(here), LENA.subject)).toEqual([]);
+    expect(filesHolding(here, NOTE)).not.toEqual([]);
+
+    const asked = vi.spyOn(home.devices, "ask");
+    const cleanUps = () =>
+      asked.mock.calls.flatMap(([, channel, args]) =>
+        channel === "inf:session:delete-outside" ? [args] : [],
+      );
+    await outsideData.sweep();
+    expect(existsSync(attachment)).toBe(true);
+    rmSync(attachment, { recursive: true });
+    writeFileSync(attachment, "made-up bytes");
+    await outsideData.sweep();
+    expect(existsSync(attachment)).toBe(false);
+    // Nothing is left to ask for.
+    await outsideData.sweep();
+    expect(cleanUps()).toMatchObject([
+      [{ files: [file], filesOnly: true }],
+      [{ files: [file], filesOnly: true }],
+    ]);
+  });
+
+  // INF-18496's review of INF-17555: an unreadable list "holds no device, yet loses none", so a
+  // saved attachment due then "is tried again later" too, once the list reads again.
+  it.each([LIST_FILE, ABILITIES_FILE])(
+    "keeps the words and a saved attachment there to remove later while %s cannot be read",
+    async (unreadable) => {
+      const { google, at } = await withGoogle();
+      const id = google.deliver({
+        ...LENA,
+        attachment: {
+          name: "invoice-2214.pdf",
+          type: "application/pdf",
+          size: 9,
+          bytes: Buffer.from("made-up 1"),
+        },
+      });
+      await runThere(
+        at,
+        "t-lena",
+        `${INTEGRATIONS_COMMAND} call Google read_message '${JSON.stringify({ id })}' --reason '${REASON}' && ${INTEGRATIONS_COMMAND} call Google save_attachment '${JSON.stringify({ id, part: "1" })}' --reason '${REASON}'`,
+      );
+      const { sessions: there, temp } = at.folders("t-lena");
+      const handover = join(temp, "handover");
+      expect(readdirSync(handover)).toHaveLength(1);
+      const devices = join(at.home().paths.userData, "devices");
+      // A computer that controls too, with Can take work off, is listed by its narrower kind.
+      await at.restartHome(() => {
+        const list = join(devices, LIST_FILE);
+        writeFileSync(list, readFileSync(list, "utf8").replace(/"kind": "work"/, '"kind": "mac"'));
+      });
+      expect(at.pairing().setAbility(at.deviceId, "work", false)).toEqual({ ok: true });
+      const file = join(devices, unreadable);
+      const saved = readFileSync(file, "utf8");
+
+      await at.restartHome(() => writeFileSync(file, saved.slice(0, saved.length >> 1)));
+      expect(await at.home().outsideData?.deleteNow()).toMatchObject({
+        conversations: 0,
+        elsewhere: [{ conversations: 1, until: "reach" }],
+      });
+      expect(readdirSync(handover)).toHaveLength(1);
+      expect(filesHolding(there, LENA.subject)).not.toEqual([]);
+
+      await at.restartHome(() => writeFileSync(file, saved));
+      await expect.poll(() => at.home().devices.inReach(at.deviceId)).toBe(true);
+      await expect
+        .poll(async () => {
+          await at.home().outsideData?.sweep();
+          return [...readdirSync(handover), ...filesHolding(there, LENA.subject)];
+        })
+        .toEqual([]);
+    },
+  );
 
   it("replaces what it read there and in this Mac's copy on the captain's delete, counts it, and its next turn reads the note", async () => {
     // The current work major includes deletion without the retired minor name.

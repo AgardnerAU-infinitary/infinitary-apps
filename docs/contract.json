@@ -220379,6 +220379,10 @@
                     "pattern": "^[0-9a-f]{16}-[A-Za-z0-9_-]{1,100}\\.[A-Za-z0-9]{1,16}$"
                   }
                 },
+                "filesOnly": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "holdReopen": {
                   "type": "boolean"
                 }
@@ -220607,6 +220611,14 @@
                 "controlProfile",
                 "streaming"
               ]
+            },
+            "stays": {
+              "maxItems": 1024,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{16}-[A-Za-z0-9_-]{1,100}\\.[A-Za-z0-9]{1,16}$"
+              }
             },
             "reopen": {
               "type": "boolean",

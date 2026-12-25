@@ -73,7 +73,7 @@ export function startHomeSavedOutsideData({
           : supervisor.sessions.conversationHeld(reader),
     },
     // A crewmate on a computer that runs work: replaced there, by that computer.
-    placed: (record, due, files) => placed.deleteOutside(record, due, files),
+    placed: (record, due, files, filesOnly) => placed.deleteOutside(record, due, files, filesOnly),
     runs: { rewrite: (scrub) => scheduleStore.rewriteRuns(scrub) },
     inbox: { rewrite: (scrub) => inbox.rewritePending(scrub) },
     setAside,

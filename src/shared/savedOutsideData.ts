@@ -23,8 +23,9 @@ export const keptOutsideDataSchema = z.strictObject({
 export type KeptOutsideData = z.infer<typeof keptOutsideDataSchema>;
 
 /**
- * What one delete did: the conversations it changed, those still working
- * that follow, and those on a computer that runs work that follow once it
+ * What one delete did: the conversations it finished with a change, those
+ * that follow, still working or with a saved file that could not be removed
+ * yet though their words are gone (`waiting`), and those on a computer that runs work that follow once it
  * is back in reach, or once Infinitary there is updated (`outside-data-there.md`).
  */
 export const outsideDataDeletedSchema = z.strictObject({
@@ -65,6 +66,13 @@ export const outsideDueSchema = z.object({
     )
     .max(64),
 });
+
+/**
+ * The contract change a computer lists once it names the due files it could
+ * not remove and takes an order for files alone, and a home once it reads
+ * those names (`outside-files-stay.md`).
+ */
+export const OUTSIDE_FILES_STAY_CHANGE = "outside-files-stay";
 
 /** What stands in a saved conversation where the words were. */
 export function outsideDataDeletedNote(what: string): string {

@@ -38,6 +38,7 @@ export {
   dueAmong,
   dueIn,
   dueRule,
+  removeSavedFiles,
   rewrite as rewriteOutsideData,
   textFilesUnder,
   writeDue as writeDueOutsideData,

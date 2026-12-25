@@ -1,4 +1,4 @@
-import { access, lstat, readFile, rm } from "node:fs/promises";
+import { access, lstat, readFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { SET_ASIDE_WORDS_ORDER, setAsideWordsOrders } from "@shared/outsideWordsSetAside";
@@ -10,6 +10,7 @@ import {
   dueAmong,
   dueRule,
   type OutsideDue,
+  removeSavedFiles,
   textFilesUnder,
   writeDueOutsideData,
 } from "../integrations";
@@ -103,14 +104,13 @@ export class SetAsideWords {
    */
   async deleteFiles(taskId: string, files: readonly string[]): Promise<string[]> {
     const stays = new Set<string>();
-    for (const task of await setAsideTasks(this.homeData))
-      for (const file of task.taskId === taskId ? files : [])
-        try {
-          await removeHandedOver(task.dir, [file]);
-        } catch (error) {
-          stays.add(file);
-          this.fault(taskId, error);
-        }
+    for (const task of await setAsideTasks(this.homeData)) {
+      if (task.taskId !== taskId) continue;
+      for (const { file, error } of await removeSavedFiles(handedOverIn(task.dir), files)) {
+        stays.add(file);
+        this.fault(taskId, error);
+      }
+    }
     return [...stays];
   }
 
@@ -142,10 +142,7 @@ export class SetAsideWords {
   }
 }
 
-async function removeHandedOver(taskDir: string, files: Iterable<string>): Promise<void> {
-  for (const file of files)
-    await rm(join(taskDir, TEMP_DIR_NAME, HANDOVER_IN_DIR_NAME, file), { force: true });
-}
+const handedOverIn = (taskDir: string) => join(taskDir, TEMP_DIR_NAME, HANDOVER_IN_DIR_NAME);
 
 /**
  * What a computer that runs work keeps for its home beside a conversation,
@@ -236,7 +233,8 @@ async function readFolder(
   };
   const { due: found, unread } = await dueAmong(files, noting, due.legacy);
   // Before the words that name them go, so a file that could not be removed is named again by the next pass.
-  await removeHandedOver(dir, saved);
+  const [stays] = await removeSavedFiles(handedOverIn(dir), [...saved]);
+  if (stays) throw stays.error;
   if (found.length === 0) return { read: { ...facts, left }, changed: false, unread };
   const written = await writeDueOutsideData(found, rule, due.legacy);
   if (!written.finished) throw new Error("a file was written again each time its due words were");
