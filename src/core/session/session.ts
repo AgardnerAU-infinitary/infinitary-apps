@@ -459,6 +459,12 @@ export type SessionEvent =
        * A backend that cannot tell leaves it absent and says `unknown`.
        */
       turn?: "goes-on" | "unknown";
+      /**
+       * Pi's overflow recovery: it folded to send the refused request again.
+       * Pi sends it again once per input it reads, so a line steered into the
+       * turn now would earn it another fold (`CrewSessions.hearFold`).
+       */
+      retry?: true;
     }
   | {
       type: "background_work_changed";

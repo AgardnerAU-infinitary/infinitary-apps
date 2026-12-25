@@ -440,6 +440,8 @@ export const placedEventSchema = z.union([
     z.object({
       type: z.literal("context_compacted"),
       turn: z.enum(["goes-on", "unknown"]).optional(),
+      /** Pi's overflow recovery folded to send the refused request again (`fold-retry.md`). */
+      retry: z.literal(true).optional(),
     }),
     z.object({ type: z.literal("request_started") }),
     inputReadEventSchema,

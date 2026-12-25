@@ -403,6 +403,10 @@ Each input the first mate is served opens with one context, and a context carrie
   A fold the host heard also serves the task's Already allowed list as it stands now, or that nothing is allowed now, after the line (`docs/delivery-rigor.md`, "What the captain already allowed").
   The line stays on each turn until one carrying it is read, as the directions a fold drops do (`primitives/standing-directions.md`).
   A fold during a turn that goes on, or one whose backend cannot say, is steered into that running turn at once, ahead of the steers still queued, as the first mate's recovery is (`CrewSteer.steerFold`); a backend that takes guidance only between turns, a review, or a turn held for its computer hears it on the next turn instead.
+  A fold Pi makes to send a refused request again (`context_compacted`'s `retry`) is steered once until the crewmate's next tool call:
+  Pi retries once per input it reads,
+  so a line after every such fold would let a turn that never fits fold without end (`CrewSessions.hearFold`,
+  issue #1509).
   Only the steered line's own read tells the fold, since a request can begin before a steer is taken, so a steered line the turn ended without is told on the next turn, never handed back as guidance.
   Until it is read the fold is kept on the task record by the conversation's resume token (`TaskTurns.holdFold`, `foldTold`), so the same conversation reopened after a quit, an update, a move or a stop still tells it on its first turn.
   A renewed conversation hears none, since it starts from its brief with the restart's own reason.

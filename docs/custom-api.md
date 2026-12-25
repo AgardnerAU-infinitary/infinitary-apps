@@ -436,9 +436,19 @@ Like every sign-in card, it never quotes the failure: Pi's own text names its te
 Every consumer (turns, compaction and decision/background sessions) uses this same guarded stream; custom sessions disable automatic provider retries.
 Infinitary does not estimate each request's tokens or refuse it for the documented window before it is sent.
 A first mate's or crewmate's prompt is the exception: it is measured with Pi's character estimate before it is sent, shortened first, and never sent past the window less the smaller of Pi's 16,384 and the session's compaction reserve (`docs/inbox.md`, "The honest retry").
+When the model's instructions,
+tool schemas and output limit already fill its window,
+no history room is left:
+every prompt then ends its turn unsent on the context limit (`NO_HISTORY_ROOM_TEXT`),
+whose words say to choose a model with a larger window or a smaller output limit (issue #1509).
 Pi sizes each request and compacts a rolling session from the server's reported count when it sends one.
 When it sends none, the token counts stay zero rather than an invalid number, and Pi compacts from its own character estimate.
 A server overflow is recognized from the error reply and raised as the context refusal Pi already compacts and retries once.
+Pi grants that one retry per input it reads,
+and the fold line a crewmate hears after a fold is such an input,
+so after one retry fold's line the next retry fold is told on the next input until the crewmate makes a tool call,
+and a turn that never fits ends after two folds (`CrewSessions.hearFold`,
+issue #1509).
 Custom rolling sessions budget compaction at each prompt boundary in that same count, against the current model's window, bounded output, instructions and tool schemas.
 Kept turns are a quarter of the remaining history room, and never more than Pi's default of 20,000.
 The reserve is sized so the summary is that quarter, and never more than Pi's default of 16,384.

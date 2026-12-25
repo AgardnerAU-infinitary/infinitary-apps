@@ -478,6 +478,7 @@ export class CrewTurns {
     task.lastTurnTooLong = undefined;
     task.lastTurnRefused = undefined;
     task.lastTurnServerReason = undefined;
+    task.retryFoldSteered = undefined;
     task.heardRows = undefined;
     task.lastEventAt = this.core.now();
     task.clientLetGo = undefined;

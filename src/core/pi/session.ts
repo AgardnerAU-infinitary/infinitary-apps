@@ -297,6 +297,10 @@ const PI_PICTURE_NOTE = /^\[Image\b.*\]$/;
 // i18n-exempt: a turn's failure text; a person reads the catalog's conversation-full line for it (`crewProblem`)
 export const PAST_WINDOW_TEXT =
   "This conversation and its next message do not fit the model's context window, even after shortening it, so the request was not sent.";
+/** A custom model whose window its instructions, tool schemas and output limit already fill (`budgetCustomCompaction`). */
+// i18n-exempt: a turn's failure text; a person reads the catalog's conversation-full line for it (`crewProblem`)
+export const NO_HISTORY_ROOM_TEXT =
+  "This model's context window is too small for these instructions, tools and its output limit together, so no conversation on it has room and the request was not sent. Choose a model with a larger context window, or a smaller output limit.";
 
 class PiOneShotSession implements ModelSession {
   readonly controlProfile = PI_CONTROL_PROFILE;
@@ -681,7 +685,7 @@ class PiRollingSession implements ModelSession {
     });
     this.promptFinishes.add(promptFinished);
     try {
-      const reserve = budgetCustomCompaction(
+      const { reserve, roomless } = budgetCustomCompaction(
         this.session,
         compactionNow(this.options.compaction),
         this.options.summaryBudget,
@@ -709,7 +713,14 @@ class PiRollingSession implements ModelSession {
       }
       // Every Pi conversation is measured whole before sending (`fitsWindow`); a local
       // model keeps its own measure above.
-      const fits = this.options.local ? true : await this.fitsWindow(text, parts, reserve);
+      // With no history room a reply gets a token or none and every fold has
+      // only its summary to shorten (#1509): end on the limit, sending nothing.
+      const roomFailure = { error: NO_HISTORY_ROOM_TEXT, contextOverflow: true } as const;
+      const fits = this.options.local
+        ? true
+        : roomless
+          ? roomFailure
+          : await this.fitsWindow(text, parts, reserve);
       if (this.disposed) throw new Error(ENDED_SESSION_TEXT);
       if (this.failure !== undefined) throw new Error(this.failure);
       // A safe stop came while the prompt was prepared: Pi never takes it,
@@ -1360,19 +1371,20 @@ async function openOneShot(
  * what the reserve Pi is given leaves of it. The spec's app-owned rule
  * lowers the trigger further (`compactionCeiling`). Rebudget at
  * each prompt boundary so a resumed session uses the current model. Overflow
- * still uses Pi's real compactor and its single retry.
+ * still uses Pi's real compactor and its single retry. `roomless`: a custom
+ * model's instructions, tool schemas and output limit leave no history room.
  */
 function budgetCustomCompaction(
   session: AgentSession,
   compaction: SessionCompaction | undefined,
   summaryBudget: { maxTokens: number | undefined },
   defaultReserve = DEFAULT_COMPACTION_SETTINGS.reserveTokens,
-): number {
+): { reserve: number; roomless: boolean } {
   summaryBudget.maxTokens = undefined;
   const model = session.model;
-  if (!model) return defaultReserve;
+  if (!model) return { reserve: defaultReserve, roomless: false };
   const custom = isCustomApiProvider(model.provider);
-  if (!custom && !compaction) return defaultReserve;
+  if (!custom && !compaction) return { reserve: defaultReserve, roomless: false };
   const historyRoom = custom
     ? Math.max(0, model.contextWindow - model.maxTokens - piPrefixTokens(session))
     : 0;
@@ -1409,7 +1421,7 @@ function budgetCustomCompaction(
   // Size the first summary attempt from the history reserve, not from an
   // earlier trigger for price. The request observer handles a failed attempt.
   summaryBudget.maxTokens = custom ? Math.max(1, Math.floor(reserve * summaryShare)) : undefined;
-  return reserve;
+  return { reserve, roomless: custom && historyRoom === 0 };
 }
 
 /**

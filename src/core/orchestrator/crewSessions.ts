@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { basename, isAbsolute, join } from "node:path";
 import { isCustomApiProvider } from "@shared/customApi";
 import { COMPUTER, HOME } from "@shared/deviceNames";
+import { isProgressTool } from "@shared/events";
 import { said } from "@shared/i18n/said";
 import { NO_POLICY } from "@shared/managedPolicy";
 import { offeringKey, parseOfferingKey } from "@shared/modelSlots";
@@ -609,15 +610,27 @@ export class CrewSessions {
    * conversation's resume token until an input telling it is read, so a
    * reopen still tells it; one in a turn that goes on, or whose backend
    * cannot say, is steered into that turn at once.
+   *
+   * Pi folds and sends a refused request again once per input it reads
+   * (`_overflowRecoveryAttempted`), and a steered line is such an input. A
+   * line after each of its retry folds would let a turn that never fits fold
+   * without end (#1509), so after one retry fold's line the next retry fold
+   * is told on the next input, until the crewmate's own tool call shows a
+   * reply got through.
    */
   hearFold(task: TaskRuntime, event: SessionEvent): void {
+    if (event.type === "tool_start" && !isProgressTool(event.toolName))
+      task.retryFoldSteered = undefined;
     const before = task.fold;
     task.fold = heardFold(before, event, task.session?.sessionId);
     if (task.fold === before) return;
     const token = this.core.options.tasks.get(task.id)?.sessionFile;
     if (event.type === "context_compacted") {
       if (token) this.core.options.tasks.turns.holdFold(task.id, token);
-      if (event.turn !== undefined) this.core.steer.steerFold(task);
+      if (event.turn !== undefined && !(event.retry && task.retryFoldSteered)) {
+        if (event.retry) task.retryFoldSteered = true;
+        this.core.steer.steerFold(task);
+      }
     } else if (!task.fold) {
       task.foldSteer = undefined;
       if (token) this.core.options.tasks.turns.foldTold(task.id, token);

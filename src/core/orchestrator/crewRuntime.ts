@@ -454,6 +454,11 @@ export type TaskRuntime = {
   /** The fold line steered into the running turn, which a turn's end never hands back as guidance. */
   foldSteer?: string;
   /**
+   * A fold line went into the running turn after a fold Pi retries, and the
+   * crewmate has made no tool call since (`CrewSessions.hearFold`).
+   */
+  retryFoldSteered?: true;
+  /**
    * The conversation a turn was last handed to: on a computer that cannot
    * say it folded, every later turn of it names a fold as possible.
    */

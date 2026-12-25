@@ -184090,6 +184090,10 @@
                                     "goes-on",
                                     "unknown"
                                   ]
+                                },
+                                "retry": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
