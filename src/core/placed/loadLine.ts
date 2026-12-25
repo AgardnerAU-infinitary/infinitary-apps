@@ -37,6 +37,7 @@ import {
   MOVING_REFUSAL,
 } from "./loadClaims";
 import { ENDED_FILE, EndedRuns, type LineEnded, type LinePeak, lineEndedOf } from "./loadEnded";
+import { LoadFront } from "./loadFront";
 import {
   callerGone,
   type LoadJobs,
@@ -46,7 +47,8 @@ import {
 } from "./loadGroup";
 import { JOURNAL_FILE, LoadJournal } from "./loadJournal";
 import { addReading, compareInLine, type InLine, round, taskHoldings } from "./loadOrder";
-import { RESTART_PLACES_FILE, RestartPlaces, rejoinBehind } from "./loadRestartPlaces";
+import { LoadPlaces } from "./loadPlaces";
+import { RESTART_PLACES_FILE, RestartPlaces } from "./loadRestartPlaces";
 import {
   CANCEL_GRACE_MS,
   CANCELLED_WHY,
@@ -68,35 +70,12 @@ import { emptyCapacity, pressureBlocksAdmission, resourceCapacity } from "./reso
 import type { CpuWindow, ProcessWindow } from "./resourceSampler";
 import { windowsJobs } from "./windowsProcesses";
 
+export { PASSING_WINDOW_MS } from "./loadFront";
 export { JOURNAL_FILE, JOURNAL_MAX_BYTES } from "./loadJournal";
+export { KEPT_PLACE_MS, MOVED_PLACE_MS } from "./loadPlaces";
 
 // i18n-exempt: a journal line for reading later, never shown in the window
 const MOVING_WHY = "its task is moving to another computer";
-/**
- * How long a run that fits may start ahead of a bigger run first in line,
- * counted from when that run became first (INF-9271, the captain's 5 minutes).
- * After it nothing passes. Only a run of the first run's own priority whose
- * task holds no more passes it (INF-10591, the captain's "only runs of its own
- * priority pass it"; INF-11418); a first run that a run ranking before it put
- * back, more urgent or of a task holding less, keeps the window time it used.
- * In memory only: a restart never restarts a window.
- */
-export const PASSING_WINDOW_MS = 5 * 60_000;
-/**
- * How long a waiting run whose wrapper or caller ended while the app ran keeps
- * its place, so the same task asking again with the same declaration rejoins
- * where it was, such as after its shell's time limit stopped the wait. In
- * memory only; a run an app restart ended keeps a saved place (`RestartPlaces`).
- */
-export const KEPT_PLACE_MS = 2 * 60_000;
-/**
- * How long a place given back after its task's move ended waits for the task's
- * claim (docs/heavy-runs.md, "A task that moves"). The crewmate is woken as the
- * move ends and asks again in its next turn, which may first wait for its
- * conversation to open and its dependencies to install on another computer.
- * In memory only.
- */
-export const MOVED_PLACE_MS = 30 * 60_000;
 /**
  * How long an admission no verified claim has collected counts as running.
  * Admission saves `running` before any wrapper hears it, and a wrapper that
@@ -240,34 +219,6 @@ export class LoadLine {
    */
   private readonly left = new Map<string, string>();
   /**
-   * Places of waiting runs that left because their group or caller ended, and
-   * places the home gave back after a move (`takePlaces`), until `until` on
-   * this host lifetime's clock: their join time, and their passing window's
-   * start when they had been first in line.
-   */
-  private kept: {
-    taskId: string;
-    demand: LoadDemand;
-    joined?: number;
-    since?: number;
-    until: number;
-    /** The task's stay the home named on a place it gave back (`stay-numbers.md`). */
-    stay?: number;
-  }[] = [];
-  /**
-   * The newest stay of each task this line heard of, from the session host
-   * here (`beganStay`) or a place the home gave back: a place of an earlier
-   * stay is an ended stay's, never taken.
-   */
-  private readonly stays = new Map<string, number>();
-  /**
-   * The home's places given back after a move (`takePlaces`) that the newest
-   * order listed, kept or already taken, so an order sent again gives none twice.
-   */
-  private readonly placesSeen = new Set<string>();
-  /** Places of runs an app restart ended, waiting or running, saved beside the holds (#2120). */
-  private readonly away: RestartPlaces;
-  /**
    * Holds restored from the last app lifetime that nothing since showed alive: no verified
    * claim, nor, for a running one, a process table listing its program. One whose group is
    * gone ended while the app was away, so it leaves with a saved place (`keepRestartPlaces`).
@@ -314,19 +265,11 @@ export class LoadLine {
   /** Runs the disk held at the last pass, by their disk's free bytes; each journaled once per hold. */
   private diskHeld = new Map<string, number>();
   /**
-   * The run first in line and when its passing window started, on this host
-   * lifetime's monotonic clock: when it became first, less the window time it
-   * used before a more urgent run put it back.
-   */
-  private front: { id: string; since: number } | undefined;
-  /**
    * Window time used by waiting runs that were first in line and are no longer,
    * because a more urgent run joined ahead of them or their priority fell.
    * Infinity is a window already over, as a restart leaves one.
    */
   private readonly used = new Map<string, number>();
-  /** The restored waiting runs until priorities are known; idle: its task ran nothing then. */
-  private restored: readonly { id: string; taskId: string; idle: boolean }[] | undefined;
   /** What the line had to give when it last compared the run first in line and it did not fit. */
   private room: { id: string; free: LoadDemand } | undefined;
   /**
@@ -345,6 +288,8 @@ export class LoadLine {
   private readonly listeners = new Set<LoadListener>();
   /** Runs that left the line, oldest first, until the home keeps them (`loadEnded.ts`). */
   private readonly unkept: EndedRuns;
+  private readonly front: LoadFront;
+  private readonly places: LoadPlaces;
   private readonly runCalls: LoadRunCalls;
   private readonly claims: LoadClaims;
 
@@ -426,8 +371,25 @@ export class LoadLine {
         this.fail(new LoadStoreFailure("unreadable", { cause: error }), true);
     }
     this.unkept = new EndedRuns(options.endedFile ?? join(dirname(options.stateFile), ENDED_FILE));
-    const places = join(dirname(options.stateFile), RESTART_PLACES_FILE);
-    this.away = new RestartPlaces(places, this.wallNow(), options.closed);
+    const saved = join(dirname(options.stateFile), RESTART_PLACES_FILE);
+    this.places = new LoadPlaces({
+      away: new RestartPlaces(saved, this.wallNow(), options.closed),
+      now: () => this.now(),
+      wallNow: () => this.wallNow(),
+      granted: this.granted,
+      unclaimed: this.unclaimed,
+      restoredRunning: this.restoredRunning,
+      used: this.used,
+      windowUsed: (held) => this.front.windowUsed(held),
+    });
+    this.front = new LoadFront({
+      now: () => this.now(),
+      held: () => this.held,
+      used: this.used,
+      priorityOf: (taskId) => this.priorityOf(taskId),
+      priorities: () => this.priorities(),
+      ordered: (priorities) => this.ordered(priorities),
+    });
     this.runCalls = new LoadRunCalls({
       check: () => this.check(),
       now: () => this.now(),
@@ -505,49 +467,13 @@ export class LoadLine {
         this.held = dated;
       }
     }
-    const running = (taskId: string) =>
-      this.held.some((run) => run.taskId === taskId && run.state === "running");
-    this.restored = this.held
-      .filter((held) => held.state === "waiting")
-      .map((held) => ({ id: held.id, taskId: held.taskId, idle: !running(held.taskId) }));
-    this.spendRestoredWindows();
+    this.front.restore();
     this.watch();
   }
 
-  /**
-   * The priorities this line reads are now its home's: a computer that runs work
-   * ranks every run as normal until its home's first order names them, so the
-   * restart rule runs again with the priorities it names, once.
-   */
+  /** The priorities this line reads are now its home's (`LoadFront.prioritiesArrived`). */
   prioritiesArrived(): void {
-    if (!this.restored) return;
-    this.spendRestoredWindows();
-    this.restored = undefined;
-  }
-
-  /**
-   * Any run that could have been first in line before the restart keeps no
-   * window. Measured memory and exited programs are not saved, so within a
-   * priority that is each task's first waiting run, up to the first of a task
-   * that ran nothing, which held nothing and ranked ahead of every later run.
-   * Picked among every restored run, even one that started or left since, so a
-   * run that only became first after the restart keeps its window.
-   */
-  private spendRestoredWindows(): void {
-    const settled = new Set<number>();
-    const tasks = new Set<string>();
-    for (const { id, taskId, idle } of this.restored ?? []) {
-      const level = this.priorityOf(taskId);
-      if (settled.has(level) || tasks.has(taskId)) continue;
-      tasks.add(taskId);
-      if (idle) settled.add(level);
-      const held = this.held.find((other) => other.id === id);
-      if (held?.state !== "waiting") continue;
-      // markFront keeps the front's window as now less its start, so the front's start moves instead.
-      if (this.front?.id === held.id) this.front = { id: held.id, since: -Infinity };
-      else this.used.set(held.id, Infinity);
-    }
-    this.markFront();
+    this.front.prioritiesArrived();
   }
 
   get active(): boolean {
@@ -556,7 +482,7 @@ export class LoadLine {
 
   /** Whether the line holds a run or a place an app restart ended (the scheduler's update rule). */
   holdsRun(): boolean {
-    return this.held.length > 0 || this.away.any();
+    return this.held.length > 0 || this.places.anyAway();
   }
 
   forTask(taskId: string): TaskLoad {
@@ -948,39 +874,7 @@ export class LoadLine {
    * one the order no longer lists is forgotten.
    */
   takePlaces(places: readonly LoadPlace[]): string[] {
-    const listed = new Set(places.map((place) => place.id));
-    for (const id of this.placesSeen) if (!listed.has(id)) this.placesSeen.delete(id);
-    const fresh = places.filter((place) => !this.placesSeen.has(place.id));
-    if (fresh.length === 0) return [...listed];
-    const now = this.now();
-    const wall = this.wallNow();
-    let next = this.held;
-    for (const place of fresh) {
-      this.placesSeen.add(place.id);
-      if (place.stay !== undefined) {
-        // Given back, taken by nothing: an ended stay's run never rejoins.
-        if (place.stay < (this.stays.get(place.taskId) ?? 0)) continue;
-        this.stays.set(place.taskId, place.stay);
-      }
-      const joined = Math.max(0, wall - place.waitedMs);
-      const since = place.windowUsedMs === undefined ? undefined : now - place.windowUsedMs;
-      const rejoined = rejoinBehind(
-        next,
-        { ...place, joined },
-        (held) => !this.granted.has(held.id),
-      );
-      next = rejoined.next;
-      if (rejoined.taken && since !== undefined) this.used.set(rejoined.taken.id, now - since);
-      if (!rejoined.taken)
-        this.kept.push({
-          taskId: place.taskId,
-          demand: place.demand,
-          joined,
-          ...(since === undefined ? {} : { since }),
-          until: now + MOVED_PLACE_MS,
-          ...(place.stay === undefined ? {} : { stay: place.stay }),
-        });
-    }
+    const { listed, next } = this.places.given(places, this.held);
     if (next !== this.held) {
       try {
         this.commit(next);
@@ -990,80 +884,19 @@ export class LoadLine {
       }
       this.notify();
     }
-    return [...listed];
+    return listed;
   }
 
-  /**
-   * The task began `stay` on this computer (docs/helper.md, "A task's
-   * stay"): the places kept for its ended stays go, and a place the home
-   * gives back for one of them later is never taken.
-   */
+  /** The task began `stay` on this computer (`LoadPlaces.beganStay`). */
   beganStay(taskId: string, stay: number): void {
-    if (stay <= (this.stays.get(taskId) ?? 0)) return;
-    this.stays.set(taskId, stay);
-    this.kept = this.kept.filter(
-      (place) => place.taskId !== taskId || place.stay === undefined || place.stay >= stay,
-    );
+    this.places.beganStay(taskId, stay);
   }
 
-  /** Takes the oldest place kept for this task and declaration, in memory or saved (`RestartPlaces`). */
   private keptPlace(
     taskId: string,
     demand: LoadDemand,
   ): { joined?: number; since?: number } | undefined {
-    const now = this.now();
-    this.kept = this.kept.filter((place) => place.until > now);
-    const matching = this.kept.filter(
-      (place) =>
-        place.taskId === taskId &&
-        place.demand.cpu === demand.cpu &&
-        place.demand.memoryBytes === demand.memoryBytes,
-    );
-    const place = matching.sort((a, b) => (a.joined ?? Infinity) - (b.joined ?? Infinity))[0];
-    const away = this.away.oldest(taskId, demand, this.wallNow());
-    if (away && (place?.joined === undefined || away.joined < place.joined)) {
-      this.away.take(away);
-      return {
-        joined: away.joined,
-        ...(away.windowUsedMs === undefined ? {} : { since: now - away.windowUsedMs }),
-      };
-    }
-    if (place) this.kept = this.kept.filter((each) => each !== place);
-    return place;
-  }
-
-  /**
-   * Saves the place of each hold in `leaving` an app restart ended, unless a run
-   * that asked before the line saw its group end takes it at once (`rejoinBehind`).
-   */
-  private keepRestartPlaces(next: Held[], leaving: readonly Held[]): Held[] {
-    const wall = this.wallNow();
-    for (const held of leaving) {
-      const place = {
-        hold: held.id,
-        taskId: held.taskId,
-        demand: held.demand,
-        joined: held.joined ?? wall,
-      };
-      // A run that started could have been first in line, so the restart spends its window too.
-      const windowUsedMs = this.restoredRunning.has(held.id)
-        ? PASSING_WINDOW_MS
-        : this.windowUsed(held);
-      const free = (other: Held) => !this.granted.has(other.id) && !this.unclaimed.has(other.id);
-      const rejoined = rejoinBehind(next, place, free);
-      next = rejoined.next;
-      if (!rejoined.taken)
-        this.away.add({ ...place, ...(windowUsedMs === undefined ? {} : { windowUsedMs }) }, wall);
-      else if (windowUsedMs !== undefined) this.used.set(rejoined.taken.id, windowUsedMs);
-    }
-    return next;
-  }
-
-  /** The passing-window time a waiting run used; a window a restart spent reads as used up. */
-  private windowUsed(held: Held): number | undefined {
-    const used =
-      this.front?.id === held.id ? this.now() - this.front.since : this.used.get(held.id);
-    return used === undefined ? undefined : Math.min(Math.max(0, used), PASSING_WINDOW_MS);
+    return this.places.take(taskId, demand);
   }
 
   private runOf(id: string): LoadRun {
@@ -1164,7 +997,7 @@ export class LoadLine {
     this.leaveForMoves();
     // Read once for the whole pass: its commits only take runs out or start them.
     const priorities = this.priorities();
-    this.markFront(priorities);
+    this.front.mark(priorities);
     const remaining = off ? null : this.capacity();
     const outside = this.outsideUsed();
     let running = 0;
@@ -1295,10 +1128,7 @@ export class LoadLine {
           frontTask = held.taskId;
           // A run that becomes first in this pass, because the first started, has the
           // window time it used before a more urgent run put it back, or none.
-          frontPassing =
-            this.front?.id === held.id
-              ? this.now() - this.front.since < PASSING_WINDOW_MS
-              : (this.used.get(held.id) ?? 0) < PASSING_WINDOW_MS;
+          frontPassing = this.front.passing(held.id);
           const passingRule: "window" | "closed" = frontPassing ? "window" : "closed";
           // Uncovered startup charges can push the room below zero; none is free then.
           if (entry.capacity)
@@ -1349,7 +1179,7 @@ export class LoadLine {
       if (!this.granted.has(held.id) && !this.admittedAt.has(held.id))
         this.admittedAt.set(held.id, now);
     }
-    this.markFront(priorities);
+    this.front.mark(priorities);
     this.blocked = blocked;
     this.diskHeld = diskHeld;
     this.room = room;
@@ -1396,28 +1226,6 @@ export class LoadLine {
         why: "no claim collected its admission, so it reserves nothing and waits in its place for its wrapper's next verified claim",
       });
     }
-  }
-
-  /**
-   * A run that became first in line starts its passing window now, less any
-   * window time it used before a more urgent run put it back; a first run put
-   * back keeps the time it used until it is first again, starts or leaves.
-   */
-  private markFront(priorities = this.priorities()): void {
-    const order = this.ordered(priorities);
-    const waiting = new Set(order.map((held) => held.id));
-    for (const id of this.used.keys()) if (!waiting.has(id)) this.used.delete(id);
-    const first = order[0];
-    if (first?.id === this.front?.id) return;
-    const now = this.now();
-    if (this.front && waiting.has(this.front.id))
-      this.used.set(this.front.id, now - this.front.since);
-    if (!first) {
-      this.front = undefined;
-      return;
-    }
-    this.front = { id: first.id, since: now - (this.used.get(first.id) ?? 0) };
-    this.used.delete(first.id);
   }
 
   /** What each task's running runs hold (`taskHoldings`). */
@@ -1486,7 +1294,7 @@ export class LoadLine {
   ): void {
     if (JSON.stringify(next) === JSON.stringify(this.held)) return;
     const now = this.now();
-    this.kept = this.kept.filter((place) => place.until > now);
+    this.places.expire(now);
     const restarted = this.held.filter(
       (held) =>
         keep &&
@@ -1497,7 +1305,7 @@ export class LoadLine {
         !next.some((row) => row.id === held.id),
     );
     // Saved before the holds, so a quit between the writes loses no place (`RestartPlaces.add`).
-    if (restarted.length) next = this.keepRestartPlaces(next, restarted);
+    if (restarted.length) next = this.places.keepRestartPlaces(next, restarted);
     // Persist before a caller can receive a grant. A failed write grants nothing.
     this.save(next);
     const ended: LineEnded[] = [];
@@ -1523,20 +1331,7 @@ export class LoadLine {
       this.unclaimed.delete(held.id);
       const waiter = held.state === "waiting" && !restarted.includes(held);
       if (keep && waiter && !held.over && !this.cancelling.has(held.id)) {
-        const usedBefore = this.used.get(held.id);
-        const since =
-          this.front?.id === held.id
-            ? this.front.since
-            : usedBefore === undefined
-              ? undefined
-              : now - usedBefore;
-        this.kept.push({
-          taskId: held.taskId,
-          demand: held.demand,
-          ...(held.joined === undefined ? {} : { joined: held.joined }),
-          ...(since === undefined ? {} : { since }),
-          until: this.now() + KEPT_PLACE_MS,
-        });
+        this.places.keep(held, this.front.since(held.id, now));
       }
       // Whichever pass sees a cancelled run's group end first releases it, and
       // the cancel then finds nothing left to release: the reason stays the cancel.
@@ -1568,7 +1363,7 @@ export class LoadLine {
       if (ending === null) continue;
       const record = lineEndedOf(held, how, ran, peak, this.wallNow());
       if (moving?.has(held.id)) {
-        const used = this.windowUsed(held);
+        const used = this.front.windowUsed(held);
         record.place = used === undefined ? {} : { windowUsedMs: Math.round(used) };
       }
       ended.push(record);
