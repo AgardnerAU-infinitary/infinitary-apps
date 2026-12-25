@@ -592,6 +592,8 @@
         "!src/core/orchestrator/mergeDirections.bounded.test.ts",
         "!src/core/orchestrator/mergeDirections.lifetime.test.ts",
         "!src/core/orchestrator/mergeReviews.test.ts",
+        "!src/core/orchestrator/mergeReviews.contributor.test.ts",
+        "!src/core/orchestrator/mergeReviews.skipRules.test.ts",
         "!src/core/orchestrator/mergeReviews.forkUpdate.test.ts",
         "!src/core/orchestrator/mergeReviews.forkUpdate.bounded.test.ts",
         "!src/core/orchestrator/mergeRefreshRace.test.ts",
