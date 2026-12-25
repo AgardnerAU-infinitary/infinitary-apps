@@ -135,6 +135,8 @@ Veja [Atualizar e remover o Infinitary](/pt-br/update-and-remove/).
 
 O Ditado transforma sua voz em palavras no seu computador.
 Na primeira vez que você o usa, ele pergunta antes de baixar, uma única vez, o modelo de fala dele.
+Mesmo quando o imediato roda em outro computador, o áudio não sai do computador em que você dita.
+Cada computador tem sua própria tecla de ditado, seu próprio botão para ativá-lo e seu próprio modelo de fala.
 
 ## Ligações com o seu imediato {#calls-with-your-first-mate}
 

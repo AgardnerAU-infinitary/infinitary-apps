@@ -135,6 +135,8 @@ Voir [Mettre à jour et supprimer Infinitary](/fr/update-and-remove/).
 
 La dictée transforme votre voix en mots sur votre ordinateur.
 La première fois que vous l’utilisez, elle demande avant de télécharger une fois son modèle vocal.
+Même si votre second fonctionne sur un autre ordinateur, le son ne quitte pas celui sur lequel vous dictez.
+Chaque ordinateur a sa propre touche de dictée, son propre interrupteur et son propre modèle vocal.
 
 ## Les appels avec votre second {#calls-with-your-first-mate}
 

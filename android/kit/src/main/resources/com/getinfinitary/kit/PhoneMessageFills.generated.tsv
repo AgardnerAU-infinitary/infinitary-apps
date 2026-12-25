@@ -6692,6 +6692,7 @@ settingsGeneralCustomApi
 settingsGeneralDictation		
 settingsGeneralDictationDescription	place	
 settingsGeneralDictationKey		
+settingsGeneralDictationOnView		
 settingsGeneralDictationPicking	choices,key	
 settingsGeneralDictationRight		
 settingsGeneralFirstMateModel		

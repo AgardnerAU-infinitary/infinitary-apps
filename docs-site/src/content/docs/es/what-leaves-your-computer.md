@@ -135,6 +135,8 @@ Consulta [Actualizar y quitar Infinitary](/es/update-and-remove/).
 
 El dictado convierte tu voz en palabras en tu computadora.
 La primera vez que lo usas, pregunta antes de una descarga única de su modelo de voz.
+Aunque tu primer oficial se ejecute en otra computadora, el audio no sale de la computadora en la que dictas.
+Cada computadora tiene su propia tecla de dictado, su propio interruptor y su propio modelo de voz.
 
 ## Llamadas con tu primer oficial {#calls-with-your-first-mate}
 

@@ -1084,6 +1084,12 @@ export async function startApp(
         keyReminders: () => keyReminders,
         chooseBrowserFiles: host.browser?.chooseFiles,
         keySystem: desktop.keys,
+        speech: {
+          userData: dataDir,
+          key: desktop.dictationKey,
+          packaged: app.isPackaged,
+          voice: voiceModel,
+        },
         policy,
         ...viewTailscale(dataDir, app.isPackaged, process.resourcesPath, remoteAccessDisabled),
         joined: new JoinedHome(join(dataDir, "joined")),
