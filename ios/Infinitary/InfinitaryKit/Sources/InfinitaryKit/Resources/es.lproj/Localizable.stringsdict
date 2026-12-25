@@ -4503,6 +4503,24 @@
       <string>Sus %1$ld tareas continúan en %2$@, cada una desde la última confirmación que esta computadora trajo.</string>
     </dict>
   </dict>
+  <key>settingsDevicesCarryAskOnThis</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Su tarea continúa en esta computadora, desde la última confirmación que esta computadora trajo.</string>
+      <key>many</key>
+      <string>Sus %1$ld de tareas continúan en esta computadora, cada una desde la última confirmación que esta computadora trajo.</string>
+      <key>other</key>
+      <string>Sus %1$ld tareas continúan en esta computadora, cada una desde la última confirmación que esta computadora trajo.</string>
+    </dict>
+  </dict>
   <key>settingsDevicesCarryEarlier</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

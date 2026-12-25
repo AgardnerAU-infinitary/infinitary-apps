@@ -5003,6 +5003,26 @@
       <string>Jeho %1$ld úkolů bude pokračovat na počítači %2$@, každý od posledního commitu, který tento počítač stáhl.</string>
     </dict>
   </dict>
+  <key>settingsDevicesCarryAskOnThis</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Jeho úkol bude pokračovat na tomto počítači od posledního commitu, který tento počítač stáhl.</string>
+      <key>few</key>
+      <string>Jeho %1$ld úkoly budou pokračovat na tomto počítači, každý od posledního commitu, který tento počítač stáhl.</string>
+      <key>many</key>
+      <string>Jeho %1$ld úkolu bude pokračovat na tomto počítači, každý od posledního commitu, který tento počítač stáhl.</string>
+      <key>other</key>
+      <string>Jeho %1$ld úkolů bude pokračovat na tomto počítači, každý od posledního commitu, který tento počítač stáhl.</string>
+    </dict>
+  </dict>
   <key>settingsDevicesCarryEarlier</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

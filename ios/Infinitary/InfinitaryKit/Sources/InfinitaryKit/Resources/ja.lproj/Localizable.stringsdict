@@ -3503,6 +3503,20 @@
       <string>%1$ld件のタスクが%2$@で続きます。それぞれ、このコンピューターが持ち帰った最後のコミットから続きます。</string>
     </dict>
   </dict>
+  <key>settingsDevicesCarryAskOnThis</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld件のタスクがこのコンピューターで続きます。それぞれ、このコンピューターが持ち帰った最後のコミットから続きます。</string>
+    </dict>
+  </dict>
   <key>settingsDevicesCarryEarlier</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

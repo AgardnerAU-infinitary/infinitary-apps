@@ -7585,6 +7585,7 @@
     <string name="settingsDevicesAbilityControl">Pode controlar seu imediato</string>
     <string name="settingsDevicesAbilityControlLine">O Infinitary aberto lá mostra seu imediato e os cartões dele.</string>
     <string name="settingsDevicesAbilityControlNamed">%1$s pode controlar seu imediato</string>
+    <string name="settingsDevicesAbilityControlNamedHere">Este computador pode controlar seu imediato</string>
     <string name="settingsDevicesAbilityFixedAnotherUser">O Infinitary aberto como %1$s é de %1$s.</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">Entrou antes de os computadores poderem fazer as duas coisas. Adicione-o de novo para mudar isso.</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">Nenhum outro computador poderia executar seu imediato ainda.</string>
@@ -7602,16 +7603,19 @@
     <string name="settingsDevicesAbilityRunHereLine">Ele guarda o registro do seu imediato.</string>
     <string name="settingsDevicesAbilityRunLine">Ele mantém uma cópia ao vivo do seu imediato, então pode assumir se o computador que o executa estiver fora de alcance.</string>
     <string name="settingsDevicesAbilityRunNamed">%1$s pode executar seu imediato</string>
+    <string name="settingsDevicesAbilityRunNamedHere">Este computador pode executar seu imediato</string>
     <string name="settingsDevicesAbilityRuns">Executa seu imediato</string>
     <string name="settingsDevicesAbilityRunsHereLine">Seu imediato roda aqui. Só um computador o executa.</string>
     <string name="settingsDevicesAbilityRunsLine">Ative para mudar seu imediato para cá. Só um computador o executa.</string>
     <string name="settingsDevicesAbilityRunsNamed">%1$s executa seu imediato</string>
+    <string name="settingsDevicesAbilityRunsNamedHere">Este computador executa seu imediato</string>
     <string name="settingsDevicesAbilityRunsOn">Seu imediato roda em %1$s. Só um computador o executa.</string>
     <string name="settingsDevicesAbilityTurnOff">Desativar</string>
     <string name="settingsDevicesAbilityUnreadable">Não é possível ler agora o que cada computador pode fazer, então nada mudou.</string>
     <string name="settingsDevicesAbilityWork">Pode aceitar trabalho</string>
     <string name="settingsDevicesAbilityWorkLine">Novas tarefas podem começar lá.</string>
     <string name="settingsDevicesAbilityWorkNamed">%1$s pode aceitar trabalho</string>
+    <string name="settingsDevicesAbilityWorkNamedHere">Este computador pode aceitar trabalho</string>
     <string name="settingsDevicesAdd">Adicionar</string>
     <string name="settingsDevicesAddByAddress">Adicionar pelo endereço</string>
     <string name="settingsDevicesAddByAddressNamed">Adicionar %1$s pelo endereço</string>
@@ -7632,6 +7636,7 @@
     <string name="settingsDevicesAddedRemoveFailed">Não foi possível remover esse endereço. Tente de novo.</string>
     <string name="settingsDevicesAddedRemoveNamed">Remover %1$s</string>
     <string name="settingsDevicesAddedSay">Seus dispositivos tentam estes depois dos endereços de %1$s, que não escuta neles: cada um o alcança por algo no meio, como uma porta encaminhada.</string>
+    <string name="settingsDevicesAddedSayHere">Seus dispositivos tentam estes depois dos endereços deste computador, que não escuta neles: cada um o alcança por algo no meio, como uma porta encaminhada.</string>
     <string name="settingsDevicesAddingDetail">um computador · %1$s</string>
     <string name="settingsDevicesAddressAddSay">O endereço que você usa com SSH para ele. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">O endereço que você usa com SSH para ele, como %2$s. %1$s</string>
@@ -7660,6 +7665,11 @@
         <item quantity="other">As %1$s tarefas dele continuam em %2$s, cada uma a partir do último commit que este computador trouxe.</item>
     </plurals>
     <string name="settingsDevicesCarryAskNone">Nenhuma tarefa roda nele agora.</string>
+    <plurals name="settingsDevicesCarryAskOnThis">
+        <item quantity="one">A tarefa dele continua neste computador, a partir do último commit que este computador trouxe.</item>
+        <item quantity="many">As %1$s tarefas dele continuam neste computador, cada uma a partir do último commit que este computador trouxe.</item>
+        <item quantity="other">As %1$s tarefas dele continuam neste computador, cada uma a partir do último commit que este computador trouxe.</item>
+    </plurals>
     <string name="settingsDevicesCarryConfirm">Continuar</string>
     <plurals name="settingsDevicesCarryEarlier">
         <item quantity="one">Uma entrada anterior com este nome e usuário está fora de alcance, com %1$s tarefa esperando.</item>
@@ -7673,9 +7683,11 @@
     <string name="settingsDevicesCarryLeft">O que só %1$s tem fica lá: commits posteriores, edições sem commit, arquivos que o git não acompanha e os arquivos das pastas de tarefa dele lá.</string>
     <string name="settingsDevicesCarryPick">Onde as tarefas de %1$s devem continuar?</string>
     <string name="settingsDevicesCarryThen">Depois, %1$s, fora de alcance, sai da sua lista, e os projetos dele rodam em %2$s.</string>
+    <string name="settingsDevicesCarryThenOnThis">Depois, %1$s, fora de alcance, sai da sua lista, e os projetos dele rodam neste computador.</string>
     <string name="settingsDevicesCarryTo">Mover as tarefas dele para…</string>
     <string name="settingsDevicesCarryToNamed">Mover as tarefas de %1$s para outro computador</string>
     <string name="settingsDevicesCarrying">Movendo as tarefas dele para %1$s…</string>
+    <string name="settingsDevicesCarryingToThis">Movendo as tarefas dele para este computador…</string>
     <string name="settingsDevicesChangeAddress">Mudar endereço</string>
     <string name="settingsDevicesChangeAddressFailed">Não foi possível mudar onde este computador é alcançado.</string>
     <string name="settingsDevicesChangeAddressNamed">Mudar o endereço de %1$s</string>
@@ -7699,6 +7711,9 @@
     <string name="settingsDevicesExpiredLink">O link expirou antes de algum computador usá-lo.</string>
     <string name="settingsDevicesExpiredPhone">O link expirou antes de algum celular usá-lo.</string>
     <string name="settingsDevicesExpiredPhoneReady">Crie um novo quando o celular estiver pronto.</string>
+    <string name="settingsDevicesFirewallHere">O firewall deste computador pode barrar seus outros computadores.</string>
+    <string name="settingsDevicesFirewallNixos">Para deixá-los entrar, adicione isto à sua configuração do NixOS e a recompile:</string>
+    <string name="settingsDevicesFirewallRunOnce">Para deixá-los entrar, execute isto uma vez em um terminal:</string>
     <string name="settingsDevicesFixIt">Corrigir</string>
     <string name="settingsDevicesFixItNamed">Preparar de novo o trabalho: %1$s</string>
     <string name="settingsDevicesHeldLine">Ele não alcançou este computador desde que entrou. O macOS só deixa o Infinitary em %1$s usar sua rede local depois que alguém lá permitir. Adicionado pelo endereço, ele é alcançado por este computador com sua chave SSH.</string>
@@ -7715,6 +7730,12 @@
     <string name="settingsDevicesLabel">Seus dispositivos</string>
     <string name="settingsDevicesLastAbilityAsk">%1$s ficaria sem nada para fazer. Remover?</string>
     <string name="settingsDevicesLeaveAndAdd">Sair dele e adicionar</string>
+    <string name="settingsDevicesLinkPaste">Cole este link no Infinitary do seu outro computador, na primeira vez que ele abrir.</string>
+    <string name="settingsDevicesLinkRouteLocal">Só há endereços locais disponíveis. Seu celular precisa estar na mesma rede que este computador.</string>
+    <string name="settingsDevicesLinkRoutePrivate">Este link prefere sua rede privada, com os endereços locais como reserva. Os dois dispositivos precisam ter acesso a essa rede.</string>
+    <string name="settingsDevicesLinkScan">Escaneie o código dentro do Infinitary no seu celular ou cole este link lá.</string>
+    <string name="settingsDevicesLinkStays">Seu imediato fica neste computador. Seu outro computador vai mostrá-lo e pode executar trabalho para ele.</string>
+    <string name="settingsDevicesLinkStaysPhone">Seu imediato fica neste computador. Seu celular mostra os cartões e a Atividade dele.</string>
     <string name="settingsDevicesListMode">Lista</string>
     <string name="settingsDevicesLivesHere">Seu imediato mora aqui</string>
     <string name="settingsDevicesLivesThere">Seu imediato mora lá</string>
@@ -7860,6 +7881,7 @@
     <string name="settingsDevicesRenameSave">Salvar</string>
     <string name="settingsDevicesRenameSay">Todos os lugares do Infinitary mostram este nome.</string>
     <string name="settingsDevicesRowActions">Ações de %1$s</string>
+    <string name="settingsDevicesRowActionsHere">Ações deste computador</string>
     <string name="settingsDevicesRunOffAsk">Parar de manter uma cópia em %1$s? Ele não poderá mais assumir enquanto %2$s estiver fora de alcance.</string>
     <string name="settingsDevicesRunningAs">rodando como %1$s</string>
     <string name="settingsDevicesRuns">Roda %1$s</string>
@@ -7988,7 +8010,23 @@
     <string name="settingsDevicesUserReadsMac">Como todo usuário daqui, esse usuário pode ler arquivos da sua pasta pessoal.</string>
     <string name="settingsDevicesUserReadsThere">Como todo usuário deste computador, esse usuário pode ler os arquivos que sua pasta pessoal permite que outros usuários leiam.</string>
     <string name="settingsDevicesUserReadsWindows">O Windows não deixa esse usuário acessar sua pasta de usuário, a menos que ele seja administrador.</string>
+    <string name="settingsDevicesVersionApp">O app dele tem o Infinitary %1$s.</string>
+    <string name="settingsDevicesVersionAppNewer">O app dele tem o Infinitary %1$s, uma versão mais nova que a deste computador.</string>
+    <string name="settingsDevicesVersionAppOlder">O app dele tem o Infinitary %1$s, uma versão mais antiga que a deste computador.</string>
+    <string name="settingsDevicesVersionAppPhone">O app dele tem a versão %1$s.</string>
+    <string name="settingsDevicesVersionAppPhoneUnsaid">O app dele não informou a versão.</string>
+    <string name="settingsDevicesVersionAppSame">O app dele tem o Infinitary %1$s, como este computador.</string>
+    <string name="settingsDevicesVersionAppTooOld">O app dele tem um Infinitary mais antigo, antigo demais para informar a versão.</string>
+    <string name="settingsDevicesVersionHasNewer">Tem o Infinitary %1$s, uma versão mais nova que a deste computador.</string>
+    <string name="settingsDevicesVersionHasOlder">Tem o Infinitary %1$s, uma versão mais antiga que a deste computador.</string>
+    <string name="settingsDevicesVersionHasOther">Tem o Infinitary %1$s, uma versão diferente da deste computador.</string>
+    <string name="settingsDevicesVersionInstallThere">Instale o Infinitary mais novo naquele computador.</string>
     <string name="settingsDevicesVersionMark">Infinitary %1$s</string>
+    <string name="settingsDevicesVersionNewer">Tem um Infinitary mais novo que este computador.</string>
+    <string name="settingsDevicesVersionNoWork">Ele não aceita trabalho novo até ser atualizado.</string>
+    <string name="settingsDevicesVersionOlder">Tem um Infinitary mais antigo que este computador.</string>
+    <string name="settingsDevicesVersionOther">Tem uma versão do Infinitary diferente da deste computador.</string>
+    <string name="settingsDevicesVersionWorkSame">O trabalho dele roda no Infinitary %1$s, como este computador.</string>
     <plurals name="settingsDevicesWayCount">
         <item quantity="one">%1$s computador</item>
         <item quantity="many">%1$s computadores</item>

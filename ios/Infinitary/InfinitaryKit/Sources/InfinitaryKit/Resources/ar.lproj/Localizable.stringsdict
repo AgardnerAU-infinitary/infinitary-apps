@@ -6003,6 +6003,30 @@
       <string>تكمل مهامه الـ%1$ld على %2$@، كل منها من آخر إيداع أحضره هذا الحاسوب.</string>
     </dict>
   </dict>
+  <key>settingsDevicesCarryAskOnThis</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لا تكمل أي مهمة على هذا الحاسوب.</string>
+      <key>one</key>
+      <string>تكمل مهمته على هذا الحاسوب، من آخر إيداع أحضره هذا الحاسوب.</string>
+      <key>two</key>
+      <string>تكمل مهمتاه على هذا الحاسوب، كل منهما من آخر إيداع أحضره هذا الحاسوب.</string>
+      <key>few</key>
+      <string>تكمل مهامه الـ%1$ld على هذا الحاسوب، كل منها من آخر إيداع أحضره هذا الحاسوب.</string>
+      <key>many</key>
+      <string>تكمل مهامه الـ%1$ld على هذا الحاسوب، كل منها من آخر إيداع أحضره هذا الحاسوب.</string>
+      <key>other</key>
+      <string>تكمل مهامه الـ%1$ld على هذا الحاسوب، كل منها من آخر إيداع أحضره هذا الحاسوب.</string>
+    </dict>
+  </dict>
   <key>settingsDevicesCarryEarlier</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

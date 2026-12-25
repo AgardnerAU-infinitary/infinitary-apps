@@ -7087,6 +7087,7 @@
     <string name="settingsDevicesAbilityControl">一等航海士を操作できる</string>
     <string name="settingsDevicesAbilityControlLine">そこで開いた Infinitary に一等航海士とカードが表示されます。</string>
     <string name="settingsDevicesAbilityControlNamed">%1$s は一等航海士を操作できる</string>
+    <string name="settingsDevicesAbilityControlNamedHere">このコンピューターは一等航海士を操作できる</string>
     <string name="settingsDevicesAbilityFixedAnotherUser">%1$s として開いた Infinitary は %1$s 自身のものです。</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">コンピューターが両方を行えるようになる前に参加しました。変更するには追加し直してください。</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">一等航海士を実行できるほかのコンピューターはまだありません。</string>
@@ -7104,16 +7105,19 @@
     <string name="settingsDevicesAbilityRunHereLine">一等航海士の記録を持っています。</string>
     <string name="settingsDevicesAbilityRunLine">一等航海士の最新のコピーを常に置いているため、一等航海士を実行するコンピューターと連絡がつかないときに引き継げます。</string>
     <string name="settingsDevicesAbilityRunNamed">%1$s は一等航海士を実行できる</string>
+    <string name="settingsDevicesAbilityRunNamedHere">このコンピューターは一等航海士を実行できる</string>
     <string name="settingsDevicesAbilityRuns">一等航海士を実行している</string>
     <string name="settingsDevicesAbilityRunsHereLine">一等航海士はここで動いています。一等航海士を実行するコンピューターは1台だけです。</string>
     <string name="settingsDevicesAbilityRunsLine">オンにすると一等航海士をここへ移します。一等航海士を実行するコンピューターは1台だけです。</string>
     <string name="settingsDevicesAbilityRunsNamed">%1$s は一等航海士を実行している</string>
+    <string name="settingsDevicesAbilityRunsNamedHere">このコンピューターは一等航海士を実行している</string>
     <string name="settingsDevicesAbilityRunsOn">一等航海士は %1$s で動いています。一等航海士を実行するコンピューターは1台だけです。</string>
     <string name="settingsDevicesAbilityTurnOff">オフにする</string>
     <string name="settingsDevicesAbilityUnreadable">各コンピューターにできることを今は読み取れないため、何も変更されていません。</string>
     <string name="settingsDevicesAbilityWork">作業を引き受けられる</string>
     <string name="settingsDevicesAbilityWorkLine">新しいタスクをそこで開始できます。</string>
     <string name="settingsDevicesAbilityWorkNamed">%1$s は作業を引き受けられる</string>
+    <string name="settingsDevicesAbilityWorkNamedHere">このコンピューターは作業を引き受けられる</string>
     <string name="settingsDevicesAdd">追加</string>
     <string name="settingsDevicesAddByAddress">アドレスで追加</string>
     <string name="settingsDevicesAddByAddressNamed">%1$s をアドレスで追加</string>
@@ -7134,6 +7138,7 @@
     <string name="settingsDevicesAddedRemoveFailed">そのアドレスを削除できませんでした。もう一度お試しください。</string>
     <string name="settingsDevicesAddedRemoveNamed">%1$s を削除</string>
     <string name="settingsDevicesAddedSay">デバイスは %1$s のアドレスの後にこれらを試します。%1$s はこれらで待ち受けません。それぞれ、転送したポートなどの中継を通じて届きます。</string>
+    <string name="settingsDevicesAddedSayHere">デバイスはこのコンピューターのアドレスの後にこれらを試します。このコンピューターはこれらで待ち受けません。それぞれ、転送したポートなどの中継を通じて届きます。</string>
     <string name="settingsDevicesAddingDetail">コンピューター · %1$s</string>
     <string name="settingsDevicesAddressAddSay">SSH で接続するときのアドレスです。%1$s</string>
     <string name="settingsDevicesAddressAddSayAs">%2$s として SSH で接続するときのアドレスです。%1$s</string>
@@ -7160,6 +7165,9 @@
         <item quantity="other">%1$s件のタスクが%2$sで続きます。それぞれ、このコンピューターが持ち帰った最後のコミットから続きます。</item>
     </plurals>
     <string name="settingsDevicesCarryAskNone">いまこのコンピューターで動いているタスクはありません。</string>
+    <plurals name="settingsDevicesCarryAskOnThis">
+        <item quantity="other">%1$s件のタスクがこのコンピューターで続きます。それぞれ、このコンピューターが持ち帰った最後のコミットから続きます。</item>
+    </plurals>
     <string name="settingsDevicesCarryConfirm">続ける</string>
     <plurals name="settingsDevicesCarryEarlier">
         <item quantity="other">同じ名前とユーザーの以前の項目が連絡がつきません。%1$s件のタスクが待っています。</item>
@@ -7171,9 +7179,11 @@
     <string name="settingsDevicesCarryLeft">%1$sだけが持っているものはそこに残ります：それ以降のコミット、コミットしていない編集、gitが追跡していないファイル、そしてそこのタスクフォルダーのファイルです。</string>
     <string name="settingsDevicesCarryPick">%1$sのタスクをどこで続けますか？</string>
     <string name="settingsDevicesCarryThen">そのあと、連絡がつかない%1$sはリストから外れ、そのプロジェクトは%2$sで動きます。</string>
+    <string name="settingsDevicesCarryThenOnThis">そのあと、連絡がつかない%1$sはリストから外れ、そのプロジェクトはこのコンピューターで動きます。</string>
     <string name="settingsDevicesCarryTo">タスクの移動先…</string>
     <string name="settingsDevicesCarryToNamed">%1$sのタスクを別のコンピューターに移す</string>
     <string name="settingsDevicesCarrying">タスクを%1$sに移しています…</string>
+    <string name="settingsDevicesCarryingToThis">タスクをこのコンピューターに移しています…</string>
     <string name="settingsDevicesChangeAddress">アドレスを変更</string>
     <string name="settingsDevicesChangeAddressFailed">このコンピューターへの接続先を変更できませんでした。</string>
     <string name="settingsDevicesChangeAddressNamed">%1$s のアドレスを変更</string>
@@ -7197,6 +7207,9 @@
     <string name="settingsDevicesExpiredLink">どのコンピューターにも使われないまま、リンクの期限が切れました。</string>
     <string name="settingsDevicesExpiredPhone">どのスマートフォンにも使われないまま、リンクの期限が切れました。</string>
     <string name="settingsDevicesExpiredPhoneReady">スマートフォンの準備ができたら、新しく作成してください。</string>
+    <string name="settingsDevicesFirewallHere">このコンピューターのファイアウォールが、ほかのコンピューターからの接続を拒む可能性があります。</string>
+    <string name="settingsDevicesFirewallNixos">許可するには、これを NixOS の設定に追加して再ビルドしてください:</string>
+    <string name="settingsDevicesFirewallRunOnce">許可するには、ターミナルでこれを一度実行してください:</string>
     <string name="settingsDevicesFixIt">修正</string>
     <string name="settingsDevicesFixItNamed">作業をもう一度設定：%1$s</string>
     <string name="settingsDevicesHeldLine">参加してから一度もこのコンピューターに接続していません。macOS では、%1$s 側で誰かが許可するまで、そちらの Infinitary はローカルネットワークを使えません。アドレスで追加すると、このコンピューターが代わりに SSH キーで接続します。</string>
@@ -7213,6 +7226,12 @@
     <string name="settingsDevicesLabel">あなたのデバイス</string>
     <string name="settingsDevicesLastAbilityAsk">%1$s にはできることがなくなります。削除しますか？</string>
     <string name="settingsDevicesLeaveAndAdd">離脱して追加</string>
+    <string name="settingsDevicesLinkPaste">もう1台のコンピューターで Infinitary を初めて起動したときに、このリンクを貼り付けてください。</string>
+    <string name="settingsDevicesLinkRouteLocal">使えるのはローカルアドレスだけです。スマートフォンをこのコンピューターと同じネットワークに接続してください。</string>
+    <string name="settingsDevicesLinkRoutePrivate">このリンクはプライベートネットワークを優先し、ローカルアドレスを予備として使います。両方のデバイスがそのネットワークに接続できる必要があります。</string>
+    <string name="settingsDevicesLinkScan">スマートフォンの Infinitary でコードをスキャンするか、そこにこのリンクを貼り付けてください。</string>
+    <string name="settingsDevicesLinkStays">一等航海士はこのコンピューターにとどまります。もう1台のコンピューターは一等航海士を表示し、その作業を実行できます。</string>
+    <string name="settingsDevicesLinkStaysPhone">一等航海士はこのコンピューターにとどまります。スマートフォンにはそのカードとアクティビティが表示されます。</string>
     <string name="settingsDevicesListMode">リスト</string>
     <string name="settingsDevicesLivesHere">一等航海士はここにいます</string>
     <string name="settingsDevicesLivesThere">一等航海士はそちらにいます</string>
@@ -7352,6 +7371,7 @@
     <string name="settingsDevicesRenameSave">保存</string>
     <string name="settingsDevicesRenameSay">Infinitary のすべての場所にこの名前が表示されます。</string>
     <string name="settingsDevicesRowActions">%1$s の操作</string>
+    <string name="settingsDevicesRowActionsHere">このコンピューターの操作</string>
     <string name="settingsDevicesRunOffAsk">%1$s にコピーを置くのをやめますか？%2$s と連絡がつかない間、引き継げなくなります。</string>
     <string name="settingsDevicesRunningAs">%1$s として実行中</string>
     <string name="settingsDevicesRuns">%1$s を実行</string>
@@ -7472,7 +7492,23 @@
     <string name="settingsDevicesUserReadsMac">ここのすべてのユーザーと同じように、そのユーザーはあなたのホームフォルダ内のファイルを読めます。</string>
     <string name="settingsDevicesUserReadsThere">このコンピューターのすべてのユーザーと同じように、そのユーザーはあなたのホームフォルダがほかのユーザーに読み取りを許可しているファイルを読めます。</string>
     <string name="settingsDevicesUserReadsWindows">そのユーザーが管理者でない限り、Windows はあなたのユーザーフォルダへのアクセスを許可しません。</string>
+    <string name="settingsDevicesVersionApp">そのアプリの Infinitary は %1$s です。</string>
+    <string name="settingsDevicesVersionAppNewer">そのアプリの Infinitary は %1$s で、このコンピューターより新しいバージョンです。</string>
+    <string name="settingsDevicesVersionAppOlder">そのアプリの Infinitary は %1$s で、このコンピューターより古いバージョンです。</string>
+    <string name="settingsDevicesVersionAppPhone">そのアプリのバージョンは %1$s です。</string>
+    <string name="settingsDevicesVersionAppPhoneUnsaid">そのアプリはバージョンを知らせていません。</string>
+    <string name="settingsDevicesVersionAppSame">そのアプリの Infinitary は %1$s で、このコンピューターと同じです。</string>
+    <string name="settingsDevicesVersionAppTooOld">そのアプリの Infinitary は古く、バージョンを知らせることができません。</string>
+    <string name="settingsDevicesVersionHasNewer">Infinitary は %1$s で、このコンピューターより新しいバージョンです。</string>
+    <string name="settingsDevicesVersionHasOlder">Infinitary は %1$s で、このコンピューターより古いバージョンです。</string>
+    <string name="settingsDevicesVersionHasOther">Infinitary は %1$s で、このコンピューターとは別のバージョンです。</string>
+    <string name="settingsDevicesVersionInstallThere">そのコンピューターに新しい Infinitary をインストールしてください。</string>
     <string name="settingsDevicesVersionMark">Infinitary %1$s</string>
+    <string name="settingsDevicesVersionNewer">Infinitary がこのコンピューターより新しいバージョンです。</string>
+    <string name="settingsDevicesVersionNoWork">アップデートするまで新しい作業を受け付けません。</string>
+    <string name="settingsDevicesVersionOlder">Infinitary がこのコンピューターより古いバージョンです。</string>
+    <string name="settingsDevicesVersionOther">Infinitary がこのコンピューターとは別のバージョンです。</string>
+    <string name="settingsDevicesVersionWorkSame">その作業は Infinitary %1$s で動いていて、このコンピューターと同じです。</string>
     <plurals name="settingsDevicesWayCount">
         <item quantity="other">%1$s台のコンピューター</item>
     </plurals>

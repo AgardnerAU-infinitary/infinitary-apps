@@ -4503,6 +4503,24 @@
       <string>As %1$ld tarefas dele continuam em %2$@, cada uma a partir do último commit que este computador trouxe.</string>
     </dict>
   </dict>
+  <key>settingsDevicesCarryAskOnThis</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>A tarefa dele continua neste computador, a partir do último commit que este computador trouxe.</string>
+      <key>many</key>
+      <string>As %1$ld tarefas dele continuam neste computador, cada uma a partir do último commit que este computador trouxe.</string>
+      <key>other</key>
+      <string>As %1$ld tarefas dele continuam neste computador, cada uma a partir do último commit que este computador trouxe.</string>
+    </dict>
+  </dict>
   <key>settingsDevicesCarryEarlier</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

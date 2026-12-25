@@ -7834,6 +7834,7 @@
     <string name="settingsDevicesAbilityControl">Может управлять вашим старпомом</string>
     <string name="settingsDevicesAbilityControlLine">Infinitary, открытый там, показывает вашего старпома и его карточки.</string>
     <string name="settingsDevicesAbilityControlNamed">Компьютер %1$s может управлять вашим старпомом</string>
+    <string name="settingsDevicesAbilityControlNamedHere">Этот компьютер может управлять вашим старпомом</string>
     <string name="settingsDevicesAbilityFixedAnotherUser">Infinitary, открытый от имени %1$s, принадлежит пользователю %1$s.</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">Подключён до того, как компьютеры научились делать и то и другое. Чтобы это изменить, добавьте его заново.</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">Пока ни один другой компьютер не может запускать вашего старпома.</string>
@@ -7851,16 +7852,19 @@
     <string name="settingsDevicesAbilityRunHereLine">Здесь хранится журнал вашего старпома.</string>
     <string name="settingsDevicesAbilityRunLine">Он хранит актуальную копию вашего старпома, поэтому может принять роль, если компьютер, на котором тот работает, вне досягаемости.</string>
     <string name="settingsDevicesAbilityRunNamed">Компьютер %1$s может запускать вашего старпома</string>
+    <string name="settingsDevicesAbilityRunNamedHere">Этот компьютер может запускать вашего старпома</string>
     <string name="settingsDevicesAbilityRuns">Запускает вашего старпома</string>
     <string name="settingsDevicesAbilityRunsHereLine">Ваш старпом работает здесь. Запускать его может только один компьютер.</string>
     <string name="settingsDevicesAbilityRunsLine">Включите, чтобы перенести старпома сюда. Запускать его может только один компьютер.</string>
     <string name="settingsDevicesAbilityRunsNamed">Компьютер %1$s запускает вашего старпома</string>
+    <string name="settingsDevicesAbilityRunsNamedHere">Этот компьютер запускает вашего старпома</string>
     <string name="settingsDevicesAbilityRunsOn">Ваш старпом работает на %1$s. Запускать его может только один компьютер.</string>
     <string name="settingsDevicesAbilityTurnOff">Выключить</string>
     <string name="settingsDevicesAbilityUnreadable">Сейчас не удаётся прочитать, что может каждый компьютер, поэтому ничего не изменилось.</string>
     <string name="settingsDevicesAbilityWork">Может брать задачи</string>
     <string name="settingsDevicesAbilityWorkLine">Там могут начинаться новые задачи.</string>
     <string name="settingsDevicesAbilityWorkNamed">Компьютер %1$s может брать задачи</string>
+    <string name="settingsDevicesAbilityWorkNamedHere">Этот компьютер может брать задачи</string>
     <string name="settingsDevicesAdd">Добавить</string>
     <string name="settingsDevicesAddByAddress">Добавить по адресу</string>
     <string name="settingsDevicesAddByAddressNamed">Добавить %1$s по адресу</string>
@@ -7881,6 +7885,7 @@
     <string name="settingsDevicesAddedRemoveFailed">Не удалось удалить этот адрес. Попробуйте ещё раз.</string>
     <string name="settingsDevicesAddedRemoveNamed">Удалить %1$s</string>
     <string name="settingsDevicesAddedSay">Ваши устройства пробуют эти адреса после адресов компьютера %1$s, который их не прослушивает: каждый ведёт к нему через что-то посередине, например через перенаправленный порт.</string>
+    <string name="settingsDevicesAddedSayHere">Ваши устройства пробуют эти адреса после адресов этого компьютера, который их не прослушивает: каждый ведёт к нему через что-то посередине, например через перенаправленный порт.</string>
     <string name="settingsDevicesAddingDetail">компьютер · %1$s</string>
     <string name="settingsDevicesAddressAddSay">Адрес, который вы используете для него в SSH. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">Адрес, который вы используете для него в SSH, входя как %2$s. %1$s</string>
@@ -7910,6 +7915,12 @@
         <item quantity="other">Его %1$s задачи продолжатся на компьютере %2$s, каждая с последнего коммита, который этот компьютер забрал к себе.</item>
     </plurals>
     <string name="settingsDevicesCarryAskNone">Сейчас на нём не работает ни одна задача.</string>
+    <plurals name="settingsDevicesCarryAskOnThis">
+        <item quantity="one">Его %1$s задача продолжится на этом компьютере с последнего коммита, который этот компьютер забрал к себе.</item>
+        <item quantity="few">Его %1$s задачи продолжатся на этом компьютере, каждая с последнего коммита, который этот компьютер забрал к себе.</item>
+        <item quantity="many">Его %1$s задач продолжатся на этом компьютере, каждая с последнего коммита, который этот компьютер забрал к себе.</item>
+        <item quantity="other">Его %1$s задачи продолжатся на этом компьютере, каждая с последнего коммита, который этот компьютер забрал к себе.</item>
+    </plurals>
     <string name="settingsDevicesCarryConfirm">Продолжить их</string>
     <plurals name="settingsDevicesCarryEarlier">
         <item quantity="one">Прежняя запись с этим именем и пользователем вне досягаемости, на ней ждёт %1$s задача.</item>
@@ -7924,9 +7935,11 @@
     <string name="settingsDevicesCarryLeft">Всё, что есть только на компьютере %1$s, остаётся там: коммиты после этого, изменения без коммита, файлы, которые git не отслеживает, и файлы в папках его задач.</string>
     <string name="settingsDevicesCarryPick">Где продолжить задачи устройства %1$s?</string>
     <string name="settingsDevicesCarryThen">Затем компьютер %1$s, который вне досягаемости, уйдёт из вашего списка, а его проекты будут работать на компьютере %2$s.</string>
+    <string name="settingsDevicesCarryThenOnThis">Затем компьютер %1$s, который вне досягаемости, уйдёт из вашего списка, а его проекты будут работать на этом компьютере.</string>
     <string name="settingsDevicesCarryTo">Перенести его задачи на…</string>
     <string name="settingsDevicesCarryToNamed">Перенести задачи устройства %1$s на другой компьютер</string>
     <string name="settingsDevicesCarrying">Перенос его задач на компьютер %1$s…</string>
+    <string name="settingsDevicesCarryingToThis">Перенос его задач на этот компьютер…</string>
     <string name="settingsDevicesChangeAddress">Изменить адрес</string>
     <string name="settingsDevicesChangeAddressFailed">Не удалось изменить адрес, по которому доступен этот компьютер.</string>
     <string name="settingsDevicesChangeAddressNamed">Изменить адрес устройства %1$s</string>
@@ -7950,6 +7963,9 @@
     <string name="settingsDevicesExpiredLink">Срок ссылки истёк раньше, чем ею воспользовался какой-либо компьютер.</string>
     <string name="settingsDevicesExpiredPhone">Срок ссылки истёк раньше, чем ею воспользовался какой-либо телефон.</string>
     <string name="settingsDevicesExpiredPhoneReady">Создайте новую, когда телефон будет готов.</string>
+    <string name="settingsDevicesFirewallHere">Брандмауэр на этом компьютере может не пропускать другие ваши компьютеры.</string>
+    <string name="settingsDevicesFirewallNixos">Чтобы пропустить их, добавьте это в конфигурацию NixOS и пересоберите её:</string>
+    <string name="settingsDevicesFirewallRunOnce">Чтобы пропустить их, один раз выполните это в терминале:</string>
     <string name="settingsDevicesFixIt">Исправить</string>
     <string name="settingsDevicesFixItNamed">Заново настроить работу на компьютере %1$s</string>
     <string name="settingsDevicesHeldLine">С момента подключения он ни разу не связался с этим компьютером. macOS разрешает Infinitary на компьютере %1$s пользоваться вашей локальной сетью только после того, как кто-то там это разрешит. Если добавить его по адресу, этот компьютер будет связываться с ним с помощью вашего ключа SSH.</string>
@@ -7966,6 +7982,12 @@
     <string name="settingsDevicesLabel">Ваши устройства</string>
     <string name="settingsDevicesLastAbilityAsk">Компьютеру %1$s больше нечего будет делать. Удалить его?</string>
     <string name="settingsDevicesLeaveAndAdd">Покинуть и добавить</string>
+    <string name="settingsDevicesLinkPaste">Вставьте эту ссылку в Infinitary на другом своём компьютере при первом запуске.</string>
+    <string name="settingsDevicesLinkRouteLocal">Доступны только локальные адреса. Телефон должен быть в той же сети, что и этот компьютер.</string>
+    <string name="settingsDevicesLinkRoutePrivate">Эта ссылка сначала использует вашу частную сеть, а локальные адреса держит про запас. Обоим устройствам нужен доступ к этой сети.</string>
+    <string name="settingsDevicesLinkScan">Отсканируйте код в Infinitary на телефоне или вставьте туда эту ссылку.</string>
+    <string name="settingsDevicesLinkStays">Ваш старпом остаётся на этом компьютере. Другой ваш компьютер будет показывать его и сможет выполнять для него работу.</string>
+    <string name="settingsDevicesLinkStaysPhone">Ваш старпом остаётся на этом компьютере. Ваш телефон показывает его карточки и Активность.</string>
     <string name="settingsDevicesListMode">Список</string>
     <string name="settingsDevicesLivesHere">Здесь живёт ваш старпом</string>
     <string name="settingsDevicesLivesThere">Там живёт ваш старпом</string>
@@ -8114,6 +8136,7 @@
     <string name="settingsDevicesRenameSave">Сохранить</string>
     <string name="settingsDevicesRenameSay">Это имя будет показано везде в Infinitary.</string>
     <string name="settingsDevicesRowActions">Действия: %1$s</string>
+    <string name="settingsDevicesRowActionsHere">Действия: этот компьютер</string>
     <string name="settingsDevicesRunOffAsk">Перестать хранить копию на компьютере %1$s? Он больше не сможет принять роль, пока компьютер %2$s вне досягаемости.</string>
     <string name="settingsDevicesRunningAs">работает как %1$s</string>
     <string name="settingsDevicesRuns">Выполняет: %1$s</string>
@@ -8246,7 +8269,23 @@
     <string name="settingsDevicesUserReadsMac">Как и все пользователи здесь, этот пользователь может читать файлы в вашей домашней папке.</string>
     <string name="settingsDevicesUserReadsThere">Как и все пользователи этого компьютера, этот пользователь может читать файлы, которые ваша домашняя папка разрешает читать другим пользователям.</string>
     <string name="settingsDevicesUserReadsWindows">Windows не даёт этому пользователю доступа к вашей папке пользователя, если он не администратор.</string>
+    <string name="settingsDevicesVersionApp">В его приложении Infinitary %1$s.</string>
+    <string name="settingsDevicesVersionAppNewer">В его приложении Infinitary %1$s: эта версия новее, чем у этого компьютера.</string>
+    <string name="settingsDevicesVersionAppOlder">В его приложении Infinitary %1$s: эта версия старее, чем у этого компьютера.</string>
+    <string name="settingsDevicesVersionAppPhone">Версия его приложения — %1$s.</string>
+    <string name="settingsDevicesVersionAppPhoneUnsaid">Его приложение не сообщило свою версию.</string>
+    <string name="settingsDevicesVersionAppSame">В его приложении Infinitary %1$s, как и этот компьютер.</string>
+    <string name="settingsDevicesVersionAppTooOld">В его приложении более старая версия Infinitary, которая ещё не умеет сообщать свой номер.</string>
+    <string name="settingsDevicesVersionHasNewer">Там Infinitary %1$s: эта версия новее, чем у этого компьютера.</string>
+    <string name="settingsDevicesVersionHasOlder">Там Infinitary %1$s: эта версия старее, чем у этого компьютера.</string>
+    <string name="settingsDevicesVersionHasOther">Там Infinitary %1$s: это не та версия, что у этого компьютера.</string>
+    <string name="settingsDevicesVersionInstallThere">Установите более новую версию Infinitary на том компьютере.</string>
     <string name="settingsDevicesVersionMark">Infinitary %1$s</string>
+    <string name="settingsDevicesVersionNewer">Там более новая версия Infinitary, чем у этого компьютера.</string>
+    <string name="settingsDevicesVersionNoWork">Он не берёт новую работу, пока не будет обновлён.</string>
+    <string name="settingsDevicesVersionOlder">Там более старая версия Infinitary, чем у этого компьютера.</string>
+    <string name="settingsDevicesVersionOther">Там не та версия Infinitary, что у этого компьютера.</string>
+    <string name="settingsDevicesVersionWorkSame">Его работа идёт на Infinitary %1$s, как и этот компьютер.</string>
     <plurals name="settingsDevicesWayCount">
         <item quantity="one">%1$s компьютер</item>
         <item quantity="few">%1$s компьютера</item>

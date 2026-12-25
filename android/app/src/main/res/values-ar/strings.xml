@@ -8332,6 +8332,7 @@
     <string name="settingsDevicesAbilityControl">يمكنه التحكم في نائب القبطان</string>
     <string name="settingsDevicesAbilityControlLine">يعرض Infinitary المفتوح هناك نائب القبطان وبطاقاته.</string>
     <string name="settingsDevicesAbilityControlNamed">يمكن لـ %1$s التحكم في نائب القبطان</string>
+    <string name="settingsDevicesAbilityControlNamedHere">يمكن لهذا الحاسوب التحكم في نائب القبطان</string>
     <string name="settingsDevicesAbilityFixedAnotherUser">Infinitary المفتوح باسم %1$s خاص بـ %1$s.</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">انضم قبل أن تتمكن الحواسيب من فعل الأمرين. أضفه مجددًا لتغيير ذلك.</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">لا يوجد بعد حاسوب آخر يمكنه تشغيل نائب القبطان.</string>
@@ -8349,16 +8350,19 @@
     <string name="settingsDevicesAbilityRunHereLine">يحمل سجل نائب القبطان.</string>
     <string name="settingsDevicesAbilityRunLine">يحتفظ بنسخة حية من نائب القبطان، لذا يمكنه التولي إذا كان الحاسوب الذي يشغّله خارج المتناول.</string>
     <string name="settingsDevicesAbilityRunNamed">يمكن لـ %1$s تشغيل نائب القبطان</string>
+    <string name="settingsDevicesAbilityRunNamedHere">يمكن لهذا الحاسوب تشغيل نائب القبطان</string>
     <string name="settingsDevicesAbilityRuns">يشغّل نائب القبطان</string>
     <string name="settingsDevicesAbilityRunsHereLine">يعمل نائب القبطان هنا. حاسوب واحد فقط يشغّله.</string>
     <string name="settingsDevicesAbilityRunsLine">فعّله لنقل نائب القبطان إلى هنا. حاسوب واحد فقط يشغّله.</string>
     <string name="settingsDevicesAbilityRunsNamed">يشغّل %1$s نائب القبطان</string>
+    <string name="settingsDevicesAbilityRunsNamedHere">يشغّل هذا الحاسوب نائب القبطان</string>
     <string name="settingsDevicesAbilityRunsOn">يعمل نائب القبطان على %1$s. حاسوب واحد فقط يشغّله.</string>
     <string name="settingsDevicesAbilityTurnOff">إيقاف</string>
     <string name="settingsDevicesAbilityUnreadable">لا يمكن قراءة ما يُسمح لكل حاسوب بفعله الآن، لذا لم يتغير شيء.</string>
     <string name="settingsDevicesAbilityWork">يمكنه أخذ العمل</string>
     <string name="settingsDevicesAbilityWorkLine">يمكن أن تبدأ مهام جديدة هناك.</string>
     <string name="settingsDevicesAbilityWorkNamed">يمكن لـ %1$s أخذ العمل</string>
+    <string name="settingsDevicesAbilityWorkNamedHere">يمكن لهذا الحاسوب أخذ العمل</string>
     <string name="settingsDevicesAdd">إضافة</string>
     <string name="settingsDevicesAddByAddress">إضافته بعنوانه</string>
     <string name="settingsDevicesAddByAddressNamed">إضافة %1$s بعنوانه</string>
@@ -8379,6 +8383,7 @@
     <string name="settingsDevicesAddedRemoveFailed">تعذّرت إزالة هذا العنوان. يُرجى المحاولة مرة أخرى.</string>
     <string name="settingsDevicesAddedRemoveNamed">إزالة %1$s</string>
     <string name="settingsDevicesAddedSay">تجرّب أجهزتك هذه بعد عناوين %1$s، الذي لا يستمع عليها: كل عنوان يصل إليه عبر شيء في المنتصف، مثل منفذ مُعاد توجيهه.</string>
+    <string name="settingsDevicesAddedSayHere">تجرّب أجهزتك هذه بعد عناوين هذا الحاسوب، الذي لا يستمع عليها: كل عنوان يصل إليه عبر شيء في المنتصف، مثل منفذ مُعاد توجيهه.</string>
     <string name="settingsDevicesAddingDetail">حاسوب · %1$s</string>
     <string name="settingsDevicesAddressAddSay">العنوان الذي تستخدمه معه عبر SSH. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">العنوان الذي تستخدمه معه عبر SSH، باسم %2$s. %1$s</string>
@@ -8410,6 +8415,14 @@
         <item quantity="other">تكمل مهامه الـ%1$s على %2$s، كل منها من آخر إيداع أحضره هذا الحاسوب.</item>
     </plurals>
     <string name="settingsDevicesCarryAskNone">لا تعمل عليه أي مهمة الآن.</string>
+    <plurals name="settingsDevicesCarryAskOnThis">
+        <item quantity="zero">لا تكمل أي مهمة على هذا الحاسوب.</item>
+        <item quantity="one">تكمل مهمته على هذا الحاسوب، من آخر إيداع أحضره هذا الحاسوب.</item>
+        <item quantity="two">تكمل مهمتاه على هذا الحاسوب، كل منهما من آخر إيداع أحضره هذا الحاسوب.</item>
+        <item quantity="few">تكمل مهامه الـ%1$s على هذا الحاسوب، كل منها من آخر إيداع أحضره هذا الحاسوب.</item>
+        <item quantity="many">تكمل مهامه الـ%1$s على هذا الحاسوب، كل منها من آخر إيداع أحضره هذا الحاسوب.</item>
+        <item quantity="other">تكمل مهامه الـ%1$s على هذا الحاسوب، كل منها من آخر إيداع أحضره هذا الحاسوب.</item>
+    </plurals>
     <string name="settingsDevicesCarryConfirm">إكمالها</string>
     <plurals name="settingsDevicesCarryEarlier">
         <item quantity="zero">إدخال سابق بهذا الاسم والمستخدم خارج المتناول، ولا مهام تنتظر.</item>
@@ -8426,9 +8439,11 @@
     <string name="settingsDevicesCarryLeft">ما يحتفظ به %1$s وحده يبقى هناك: الإيداعات اللاحقة، والتعديلات غير المودعة، والملفات التي لا يتتبعها git، وملفات مجلدات مهامه هناك.</string>
     <string name="settingsDevicesCarryPick">أين تكمل مهام %1$s؟</string>
     <string name="settingsDevicesCarryThen">ثم يخرج %1$s، الذي هو خارج المتناول، من قائمتك، وتعمل مشاريعه على %2$s.</string>
+    <string name="settingsDevicesCarryThenOnThis">ثم يخرج %1$s، الذي هو خارج المتناول، من قائمتك، وتعمل مشاريعه على هذا الحاسوب.</string>
     <string name="settingsDevicesCarryTo">نقل مهامه إلى…</string>
     <string name="settingsDevicesCarryToNamed">نقل مهام %1$s إلى حاسوب آخر</string>
     <string name="settingsDevicesCarrying">جارٍ نقل مهامه إلى %1$s…</string>
+    <string name="settingsDevicesCarryingToThis">جارٍ نقل مهامه إلى هذا الحاسوب…</string>
     <string name="settingsDevicesChangeAddress">تغيير العنوان</string>
     <string name="settingsDevicesChangeAddressFailed">تعذّر تغيير العنوان الذي يُوصل منه إلى هذا الحاسوب.</string>
     <string name="settingsDevicesChangeAddressNamed">تغيير عنوان %1$s</string>
@@ -8452,6 +8467,9 @@
     <string name="settingsDevicesExpiredLink">انتهت صلاحية الرابط قبل أن يستخدمه أي حاسوب.</string>
     <string name="settingsDevicesExpiredPhone">انتهت صلاحية الرابط قبل أن يستخدمه أي هاتف.</string>
     <string name="settingsDevicesExpiredPhoneReady">أنشئ واحدًا جديدًا عندما يكون الهاتف جاهزًا.</string>
+    <string name="settingsDevicesFirewallHere">قد يمنع جدار الحماية على هذا الحاسوب حواسيبك الأخرى من الوصول.</string>
+    <string name="settingsDevicesFirewallNixos">للسماح لها بالدخول، أضف هذا إلى إعدادات NixOS لديك وأعد بناءها:</string>
+    <string name="settingsDevicesFirewallRunOnce">للسماح لها بالدخول، شغّل هذا مرة واحدة في الطرفية:</string>
     <string name="settingsDevicesFixIt">إصلاح</string>
     <string name="settingsDevicesFixItNamed">إعداد العمل من جديد: %1$s</string>
     <string name="settingsDevicesHeldLine">لم يصل إلى هذا الحاسوب منذ انضمامه. لا يسمح macOS لـInfinitary على %1$s باستخدام شبكتك المحلية إلا بعد أن يأذن بذلك شخص هناك. إذا أُضيف بعنوانه، يصل إليه هذا الحاسوب بمفتاح SSH الخاص بك بدلًا من ذلك.</string>
@@ -8468,6 +8486,12 @@
     <string name="settingsDevicesLabel">أجهزتك</string>
     <string name="settingsDevicesLastAbilityAsk">لن يبقى لـ %1$s ما يفعله. إزالته؟</string>
     <string name="settingsDevicesLeaveAndAdd">المغادرة والإضافة</string>
+    <string name="settingsDevicesLinkPaste">الصق هذا الرابط في Infinitary على حاسوبك الآخر، عند تشغيله لأول مرة.</string>
+    <string name="settingsDevicesLinkRouteLocal">العناوين المحلية وحدها متاحة. يجب أن يكون هاتفك على شبكة هذا الحاسوب نفسها.</string>
+    <string name="settingsDevicesLinkRoutePrivate">يفضّل هذا الرابط شبكتك الخاصة، مع العناوين المحلية كبديل. يحتاج كلا الجهازين إلى الوصول إلى تلك الشبكة.</string>
+    <string name="settingsDevicesLinkScan">امسح الرمز داخل Infinitary على هاتفك، أو الصق هذا الرابط هناك.</string>
+    <string name="settingsDevicesLinkStays">يبقى نائب القبطان على هذا الحاسوب. سيعرضه حاسوبك الآخر ويمكنه تشغيل العمل له.</string>
+    <string name="settingsDevicesLinkStaysPhone">يبقى نائب القبطان على هذا الحاسوب. يعرض هاتفك بطاقاته ونشاطه.</string>
     <string name="settingsDevicesListMode">القائمة</string>
     <string name="settingsDevicesLivesHere">يقيم نائب القبطان هنا</string>
     <string name="settingsDevicesLivesThere">يقيم نائب القبطان هناك</string>
@@ -8622,6 +8646,7 @@
     <string name="settingsDevicesRenameSave">حفظ</string>
     <string name="settingsDevicesRenameSay">تعرض كل الأماكن في Infinitary هذا الاسم.</string>
     <string name="settingsDevicesRowActions">إجراءات %1$s</string>
+    <string name="settingsDevicesRowActionsHere">إجراءات هذا الحاسوب</string>
     <string name="settingsDevicesRunOffAsk">هل تريد إيقاف الاحتفاظ بنسخة على %1$s؟ لن يتمكن بعد ذلك من التولي ما دام %2$s خارج المتناول.</string>
     <string name="settingsDevicesRunningAs">يعمل باسم %1$s</string>
     <string name="settingsDevicesRuns">يشغّل %1$s</string>
@@ -8762,7 +8787,23 @@
     <string name="settingsDevicesUserReadsMac">مثل كل مستخدم هنا، يستطيع ذلك المستخدم قراءة الملفات في مجلد المنزل الخاص بك.</string>
     <string name="settingsDevicesUserReadsThere">مثل كل مستخدم على هذا الحاسوب، يستطيع ذلك المستخدم قراءة الملفات التي يسمح مجلد المنزل الخاص بك للمستخدمين الآخرين بقراءتها.</string>
     <string name="settingsDevicesUserReadsWindows">يمنع Windows ذلك المستخدم من الوصول إلى مجلد المستخدم الخاص بك، ما لم يكن مسؤولًا.</string>
+    <string name="settingsDevicesVersionApp">لدى تطبيقه Infinitary %1$s.</string>
+    <string name="settingsDevicesVersionAppNewer">لدى تطبيقه Infinitary %1$s، وهو أحدث مما لدى هذا الحاسوب.</string>
+    <string name="settingsDevicesVersionAppOlder">لدى تطبيقه Infinitary %1$s، وهو أقدم مما لدى هذا الحاسوب.</string>
+    <string name="settingsDevicesVersionAppPhone">لدى تطبيقه الإصدار %1$s.</string>
+    <string name="settingsDevicesVersionAppPhoneUnsaid">لم يذكر تطبيقه إصداره.</string>
+    <string name="settingsDevicesVersionAppSame">لدى تطبيقه Infinitary %1$s، مثل هذا الحاسوب.</string>
+    <string name="settingsDevicesVersionAppTooOld">لدى تطبيقه نسخة أقدم من Infinitary، أقدم من أن تذكر إصدارها.</string>
+    <string name="settingsDevicesVersionHasNewer">لديه Infinitary %1$s، وهو أحدث مما لدى هذا الحاسوب.</string>
+    <string name="settingsDevicesVersionHasOlder">لديه Infinitary %1$s، وهو أقدم مما لدى هذا الحاسوب.</string>
+    <string name="settingsDevicesVersionHasOther">لديه Infinitary %1$s، وهو إصدار مختلف عما لدى هذا الحاسوب.</string>
+    <string name="settingsDevicesVersionInstallThere">ثبّت إصدار Infinitary الأحدث على ذلك الحاسوب.</string>
     <string name="settingsDevicesVersionMark">Infinitary %1$s</string>
+    <string name="settingsDevicesVersionNewer">لديه Infinitary أحدث مما لدى هذا الحاسوب.</string>
+    <string name="settingsDevicesVersionNoWork">لا يقبل عملًا جديدًا حتى يتم تحديثه.</string>
+    <string name="settingsDevicesVersionOlder">لديه Infinitary أقدم مما لدى هذا الحاسوب.</string>
+    <string name="settingsDevicesVersionOther">لديه إصدار من Infinitary مختلف عما لدى هذا الحاسوب.</string>
+    <string name="settingsDevicesVersionWorkSame">يعمل عمله على Infinitary %1$s، مثل هذا الحاسوب.</string>
     <plurals name="settingsDevicesWayCount">
         <item quantity="zero">%1$s حاسوب</item>
         <item quantity="one">%1$s حاسوب</item>

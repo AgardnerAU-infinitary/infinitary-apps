@@ -3503,6 +3503,20 @@
       <string>작업 %1$ld개가 %2$@에서 이어집니다. 각각 이 컴퓨터가 가져온 마지막 커밋부터 이어집니다.</string>
     </dict>
   </dict>
+  <key>settingsDevicesCarryAskOnThis</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>작업 %1$ld개가 이 컴퓨터에서 이어집니다. 각각 이 컴퓨터가 가져온 마지막 커밋부터 이어집니다.</string>
+    </dict>
+  </dict>
   <key>settingsDevicesCarryEarlier</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

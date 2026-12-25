@@ -4003,6 +4003,22 @@
       <string>Seine %1$ld Aufgaben laufen auf %2$@ weiter, jede ab dem letzten Commit, den dieser Computer geholt hat.</string>
     </dict>
   </dict>
+  <key>settingsDevicesCarryAskOnThis</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Seine Aufgabe läuft auf diesem Computer weiter, ab dem letzten Commit, den dieser Computer geholt hat.</string>
+      <key>other</key>
+      <string>Seine %1$ld Aufgaben laufen auf diesem Computer weiter, jede ab dem letzten Commit, den dieser Computer geholt hat.</string>
+    </dict>
+  </dict>
   <key>settingsDevicesCarryEarlier</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

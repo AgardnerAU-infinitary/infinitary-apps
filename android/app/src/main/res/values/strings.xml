@@ -7336,6 +7336,7 @@
     <string name="settingsDevicesAbilityControl">Can control your first mate</string>
     <string name="settingsDevicesAbilityControlLine">Infinitary open there shows your first mate and its cards.</string>
     <string name="settingsDevicesAbilityControlNamed">%1$s can control your first mate</string>
+    <string name="settingsDevicesAbilityControlNamedHere">This computer can control your first mate</string>
     <string name="settingsDevicesAbilityFixedAnotherUser">Infinitary opened as %1$s is %1$s\'s own.</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">Joined before computers could do both. Add it again to change this.</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">No other computer could run your first mate yet.</string>
@@ -7353,16 +7354,19 @@
     <string name="settingsDevicesAbilityRunHereLine">It holds your first mate\'s record.</string>
     <string name="settingsDevicesAbilityRunLine">It keeps a live copy of your first mate, so it can take over if the computer that runs it is out of reach.</string>
     <string name="settingsDevicesAbilityRunNamed">%1$s can run your first mate</string>
+    <string name="settingsDevicesAbilityRunNamedHere">This computer can run your first mate</string>
     <string name="settingsDevicesAbilityRuns">Runs your first mate</string>
     <string name="settingsDevicesAbilityRunsHereLine">Your first mate runs here. Only one computer runs it.</string>
     <string name="settingsDevicesAbilityRunsLine">Turn on to move your first mate here. Only one computer runs it.</string>
     <string name="settingsDevicesAbilityRunsNamed">%1$s runs your first mate</string>
+    <string name="settingsDevicesAbilityRunsNamedHere">This computer runs your first mate</string>
     <string name="settingsDevicesAbilityRunsOn">Your first mate runs on %1$s. Only one computer runs it.</string>
     <string name="settingsDevicesAbilityTurnOff">Turn off</string>
     <string name="settingsDevicesAbilityUnreadable">What each computer may do cannot be read right now, so nothing changed.</string>
     <string name="settingsDevicesAbilityWork">Can take work</string>
     <string name="settingsDevicesAbilityWorkLine">New tasks can start there.</string>
     <string name="settingsDevicesAbilityWorkNamed">%1$s can take work</string>
+    <string name="settingsDevicesAbilityWorkNamedHere">This computer can take work</string>
     <string name="settingsDevicesAdd">Add</string>
     <string name="settingsDevicesAddByAddress">Add it by its address</string>
     <string name="settingsDevicesAddByAddressNamed">Add %1$s by its address</string>
@@ -7383,6 +7387,7 @@
     <string name="settingsDevicesAddedRemoveFailed">Could not remove that address. Please try again.</string>
     <string name="settingsDevicesAddedRemoveNamed">Remove %1$s</string>
     <string name="settingsDevicesAddedSay">Your devices try these after the addresses of %1$s, which does not listen on them: each reaches it through something in between, such as a forwarded port.</string>
+    <string name="settingsDevicesAddedSayHere">Your devices try these after the addresses of this computer, which does not listen on them: each reaches it through something in between, such as a forwarded port.</string>
     <string name="settingsDevicesAddingDetail">a computer · %1$s</string>
     <string name="settingsDevicesAddressAddSay">The address you use with SSH for it. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">The address you use with SSH for it, as %2$s. %1$s</string>
@@ -7410,6 +7415,10 @@
         <item quantity="other">Its %1$s tasks continue on %2$s, each from the last commit this computer brought home.</item>
     </plurals>
     <string name="settingsDevicesCarryAskNone">No task runs on it now.</string>
+    <plurals name="settingsDevicesCarryAskOnThis">
+        <item quantity="one">Its task continues on this computer, from the last commit this computer brought home.</item>
+        <item quantity="other">Its %1$s tasks continue on this computer, each from the last commit this computer brought home.</item>
+    </plurals>
     <string name="settingsDevicesCarryConfirm">Carry them on</string>
     <plurals name="settingsDevicesCarryEarlier">
         <item quantity="one">An earlier entry with this name and user is out of reach, with %1$s task waiting.</item>
@@ -7422,9 +7431,11 @@
     <string name="settingsDevicesCarryLeft">What only %1$s holds stays there: commits after that one, edits not committed, files git does not track, and the files in its task folders there.</string>
     <string name="settingsDevicesCarryPick">Where should the tasks of %1$s continue?</string>
     <string name="settingsDevicesCarryThen">Then %1$s, out of reach, comes off your list, and its projects run on %2$s.</string>
+    <string name="settingsDevicesCarryThenOnThis">Then %1$s, out of reach, comes off your list, and its projects run on this computer.</string>
     <string name="settingsDevicesCarryTo">Move its tasks to…</string>
     <string name="settingsDevicesCarryToNamed">Move the tasks of %1$s to another computer</string>
     <string name="settingsDevicesCarrying">Moving its tasks to %1$s…</string>
+    <string name="settingsDevicesCarryingToThis">Moving its tasks to this computer…</string>
     <string name="settingsDevicesChangeAddress">Change address</string>
     <string name="settingsDevicesChangeAddressFailed">Could not change where this computer is reached.</string>
     <string name="settingsDevicesChangeAddressNamed">Change the address of %1$s</string>
@@ -7448,6 +7459,9 @@
     <string name="settingsDevicesExpiredLink">The link expired before any computer used it.</string>
     <string name="settingsDevicesExpiredPhone">The link expired before any phone used it.</string>
     <string name="settingsDevicesExpiredPhoneReady">Make a new one when the phone is ready.</string>
+    <string name="settingsDevicesFirewallHere">The firewall on this computer may keep your other computers out.</string>
+    <string name="settingsDevicesFirewallNixos">To let them in, add this to your NixOS configuration and rebuild it:</string>
+    <string name="settingsDevicesFirewallRunOnce">To let them in, run this once in a terminal:</string>
     <string name="settingsDevicesFixIt">Fix it</string>
     <string name="settingsDevicesFixItNamed">Set up the work on %1$s again</string>
     <string name="settingsDevicesHeldLine">It has not reached this computer since it joined. macOS lets Infinitary on %1$s use your local network only once someone there allows it. Added by its address, this computer reaches it with your SSH key instead.</string>
@@ -7464,6 +7478,12 @@
     <string name="settingsDevicesLabel">Your devices</string>
     <string name="settingsDevicesLastAbilityAsk">%1$s would have nothing left to do. Remove it?</string>
     <string name="settingsDevicesLeaveAndAdd">Leave it and add</string>
+    <string name="settingsDevicesLinkPaste">Paste this link into Infinitary on your other computer, at its first launch.</string>
+    <string name="settingsDevicesLinkRouteLocal">Only local addresses are available. Your phone needs to share this computer’s network.</string>
+    <string name="settingsDevicesLinkRoutePrivate">This link prefers your private network, with local addresses as fallbacks. Both devices need access to that network.</string>
+    <string name="settingsDevicesLinkScan">Scan the code inside Infinitary on your phone, or paste this link there.</string>
+    <string name="settingsDevicesLinkStays">Your first mate stays on this computer. Your other computer will show it and can run work for it.</string>
+    <string name="settingsDevicesLinkStaysPhone">Your first mate stays on this computer. Your phone shows its cards and Activity.</string>
     <string name="settingsDevicesListMode">List</string>
     <string name="settingsDevicesLivesHere">Your first mate lives here</string>
     <string name="settingsDevicesLivesThere">Your first mate lives there</string>
@@ -7606,6 +7626,7 @@
     <string name="settingsDevicesRenameSave">Save</string>
     <string name="settingsDevicesRenameSay">Every place in Infinitary shows this name.</string>
     <string name="settingsDevicesRowActions">%1$s actions</string>
+    <string name="settingsDevicesRowActionsHere">This computer actions</string>
     <string name="settingsDevicesRunOffAsk">Stop keeping a copy on %1$s? It can no longer take over while %2$s is out of reach.</string>
     <string name="settingsDevicesRunningAs">running as %1$s</string>
     <string name="settingsDevicesRuns">Runs %1$s</string>
@@ -7730,7 +7751,23 @@
     <string name="settingsDevicesUserReadsMac">Like every user here, it can read files in your home folder.</string>
     <string name="settingsDevicesUserReadsThere">Like every user on this computer, it can read the files your home folder lets other users read.</string>
     <string name="settingsDevicesUserReadsWindows">Windows keeps your user folder from it, unless it is an administrator.</string>
+    <string name="settingsDevicesVersionApp">Its app has Infinitary %1$s.</string>
+    <string name="settingsDevicesVersionAppNewer">Its app has Infinitary %1$s, newer than this computer\'s.</string>
+    <string name="settingsDevicesVersionAppOlder">Its app has Infinitary %1$s, older than this computer\'s.</string>
+    <string name="settingsDevicesVersionAppPhone">Its app has version %1$s.</string>
+    <string name="settingsDevicesVersionAppPhoneUnsaid">Its app did not say its version.</string>
+    <string name="settingsDevicesVersionAppSame">Its app has Infinitary %1$s, as this computer does.</string>
+    <string name="settingsDevicesVersionAppTooOld">Its app has an older Infinitary, too old to say its version.</string>
+    <string name="settingsDevicesVersionHasNewer">Has Infinitary %1$s, newer than this computer\'s.</string>
+    <string name="settingsDevicesVersionHasOlder">Has Infinitary %1$s, older than this computer\'s.</string>
+    <string name="settingsDevicesVersionHasOther">Has Infinitary %1$s, another version than this computer\'s.</string>
+    <string name="settingsDevicesVersionInstallThere">Install the newer Infinitary on that computer.</string>
     <string name="settingsDevicesVersionMark">Infinitary %1$s</string>
+    <string name="settingsDevicesVersionNewer">Has a newer Infinitary than this computer.</string>
+    <string name="settingsDevicesVersionNoWork">It takes no new work until it is updated.</string>
+    <string name="settingsDevicesVersionOlder">Has an older Infinitary than this computer.</string>
+    <string name="settingsDevicesVersionOther">Has another version of Infinitary than this computer.</string>
+    <string name="settingsDevicesVersionWorkSame">Its work runs Infinitary %1$s, as this computer does.</string>
     <plurals name="settingsDevicesWayCount">
         <item quantity="one">%1$s computer</item>
         <item quantity="other">%1$s computers</item>

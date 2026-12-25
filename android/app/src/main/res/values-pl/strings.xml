@@ -7834,6 +7834,7 @@
     <string name="settingsDevicesAbilityControl">Może sterować twoim pierwszym oficerem</string>
     <string name="settingsDevicesAbilityControlLine">Infinitary otwarte na tym urządzeniu pokazuje twojego pierwszego oficera i jego karty.</string>
     <string name="settingsDevicesAbilityControlNamed">Urządzenie %1$s może sterować twoim pierwszym oficerem</string>
+    <string name="settingsDevicesAbilityControlNamedHere">Ten komputer może sterować twoim pierwszym oficerem</string>
     <string name="settingsDevicesAbilityFixedAnotherUser">Infinitary otwarte jako %1$s należy do użytkownika %1$s.</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">Połączono, zanim komputery mogły robić jedno i drugie. Dodaj go ponownie, aby to zmienić.</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">Żaden inny komputer nie mógł jeszcze uruchamiać twojego pierwszego oficera.</string>
@@ -7851,16 +7852,19 @@
     <string name="settingsDevicesAbilityRunHereLine">Przechowuje dziennik twojego pierwszego oficera.</string>
     <string name="settingsDevicesAbilityRunLine">Przechowuje aktualną kopię twojego pierwszego oficera, więc może przejąć pracę, gdy komputer, na którym on działa, jest poza zasięgiem.</string>
     <string name="settingsDevicesAbilityRunNamed">Urządzenie %1$s może uruchamiać twojego pierwszego oficera</string>
+    <string name="settingsDevicesAbilityRunNamedHere">Ten komputer może uruchamiać twojego pierwszego oficera</string>
     <string name="settingsDevicesAbilityRuns">Uruchamia twojego pierwszego oficera</string>
     <string name="settingsDevicesAbilityRunsHereLine">Twój pierwszy oficer działa tutaj. Działa tylko na jednym komputerze.</string>
     <string name="settingsDevicesAbilityRunsLine">Włącz, aby przenieść tu twojego pierwszego oficera. Działa tylko na jednym komputerze.</string>
     <string name="settingsDevicesAbilityRunsNamed">Urządzenie %1$s uruchamia twojego pierwszego oficera</string>
+    <string name="settingsDevicesAbilityRunsNamedHere">Ten komputer uruchamia twojego pierwszego oficera</string>
     <string name="settingsDevicesAbilityRunsOn">Twój pierwszy oficer działa na komputerze %1$s. Działa tylko na jednym komputerze.</string>
     <string name="settingsDevicesAbilityTurnOff">Wyłącz</string>
     <string name="settingsDevicesAbilityUnreadable">Nie można teraz odczytać, co wolno każdemu komputerowi, więc nic się nie zmieniło.</string>
     <string name="settingsDevicesAbilityWork">Może przyjmować pracę</string>
     <string name="settingsDevicesAbilityWorkLine">Nowe zadania mogą się tam uruchamiać.</string>
     <string name="settingsDevicesAbilityWorkNamed">Urządzenie %1$s może przyjmować pracę</string>
+    <string name="settingsDevicesAbilityWorkNamedHere">Ten komputer może przyjmować pracę</string>
     <string name="settingsDevicesAdd">Dodaj</string>
     <string name="settingsDevicesAddByAddress">Dodaj go po adresie</string>
     <string name="settingsDevicesAddByAddressNamed">Dodaj urządzenie %1$s po adresie</string>
@@ -7881,6 +7885,7 @@
     <string name="settingsDevicesAddedRemoveFailed">Nie udało się usunąć tego adresu. Spróbuj ponownie.</string>
     <string name="settingsDevicesAddedRemoveNamed">Usuń adres %1$s</string>
     <string name="settingsDevicesAddedSay">Twoje urządzenia próbują ich po adresach komputera %1$s, który sam na nich nie nasłuchuje: każdy prowadzi do niego przez coś pośredniego, na przykład przekierowany port.</string>
+    <string name="settingsDevicesAddedSayHere">Twoje urządzenia próbują ich po adresach tego komputera, który sam na nich nie nasłuchuje: każdy prowadzi do niego przez coś pośredniego, na przykład przekierowany port.</string>
     <string name="settingsDevicesAddingDetail">komputer · %1$s</string>
     <string name="settingsDevicesAddressAddSay">Adres, którego używasz do łączenia się z nim przez SSH. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">Adres, którego używasz do łączenia się z nim przez SSH, jako %2$s. %1$s</string>
@@ -7910,6 +7915,12 @@
         <item quantity="other">Jego %1$s zadania będzie kontynuowane na komputerze %2$s, każde od ostatniego commita, który ten komputer pobrał do siebie.</item>
     </plurals>
     <string name="settingsDevicesCarryAskNone">Teraz nie działa na nim żadne zadanie.</string>
+    <plurals name="settingsDevicesCarryAskOnThis">
+        <item quantity="one">Jego zadanie będzie kontynuowane na tym komputerze, od ostatniego commita, który ten komputer pobrał do siebie.</item>
+        <item quantity="few">Jego %1$s zadania będą kontynuowane na tym komputerze, każde od ostatniego commita, który ten komputer pobrał do siebie.</item>
+        <item quantity="many">Jego %1$s zadań będzie kontynuowanych na tym komputerze, każde od ostatniego commita, który ten komputer pobrał do siebie.</item>
+        <item quantity="other">Jego %1$s zadania będzie kontynuowane na tym komputerze, każde od ostatniego commita, który ten komputer pobrał do siebie.</item>
+    </plurals>
     <string name="settingsDevicesCarryConfirm">Kontynuuj je</string>
     <plurals name="settingsDevicesCarryEarlier">
         <item quantity="one">Wcześniejszy wpis o tej nazwie i z tym użytkownikiem jest poza zasięgiem, a czeka na nim %1$s zadanie.</item>
@@ -7924,9 +7935,11 @@
     <string name="settingsDevicesCarryLeft">To, co ma tylko komputer %1$s, zostaje na nim: commity późniejsze niż ten, zmiany bez commita, pliki, których git nie śledzi, oraz pliki w tamtejszych folderach zadań.</string>
     <string name="settingsDevicesCarryPick">Gdzie mają być kontynuowane zadania urządzenia %1$s?</string>
     <string name="settingsDevicesCarryThen">Potem komputer %1$s, który jest poza zasięgiem, zniknie z twojej listy, a jego projekty będą działać na komputerze %2$s.</string>
+    <string name="settingsDevicesCarryThenOnThis">Potem komputer %1$s, który jest poza zasięgiem, zniknie z twojej listy, a jego projekty będą działać na tym komputerze.</string>
     <string name="settingsDevicesCarryTo">Przenieś jego zadania na…</string>
     <string name="settingsDevicesCarryToNamed">Przenieś zadania urządzenia %1$s na inny komputer</string>
     <string name="settingsDevicesCarrying">Przenoszenie jego zadań na komputer %1$s…</string>
+    <string name="settingsDevicesCarryingToThis">Przenoszenie jego zadań na ten komputer…</string>
     <string name="settingsDevicesChangeAddress">Zmień adres</string>
     <string name="settingsDevicesChangeAddressFailed">Nie udało się zmienić adresu, pod którym ten komputer jest osiągalny.</string>
     <string name="settingsDevicesChangeAddressNamed">Zmień adres urządzenia %1$s</string>
@@ -7950,6 +7963,9 @@
     <string name="settingsDevicesExpiredLink">Link wygasł, zanim użył go jakikolwiek komputer.</string>
     <string name="settingsDevicesExpiredPhone">Link wygasł, zanim użył go jakikolwiek telefon.</string>
     <string name="settingsDevicesExpiredPhoneReady">Utwórz nowy, gdy telefon będzie gotowy.</string>
+    <string name="settingsDevicesFirewallHere">Zapora na tym komputerze może nie wpuszczać twoich innych komputerów.</string>
+    <string name="settingsDevicesFirewallNixos">Aby je wpuścić, dodaj to do konfiguracji NixOS i przebuduj ją:</string>
+    <string name="settingsDevicesFirewallRunOnce">Aby je wpuścić, uruchom to raz w terminalu:</string>
     <string name="settingsDevicesFixIt">Napraw</string>
     <string name="settingsDevicesFixItNamed">Skonfiguruj ponownie pracę na komputerze %1$s</string>
     <string name="settingsDevicesHeldLine">Od momentu połączenia nie udało mu się dotrzeć do tego komputera. macOS pozwala aplikacji Infinitary na komputerze %1$s korzystać z twojej sieci lokalnej dopiero wtedy, gdy ktoś tam na to zezwoli. Jeśli dodasz go po adresie, ten komputer połączy się z nim za pomocą twojego klucza SSH.</string>
@@ -7966,6 +7982,12 @@
     <string name="settingsDevicesLabel">Twoje urządzenia</string>
     <string name="settingsDevicesLastAbilityAsk">Urządzenie %1$s nie miałoby już nic do zrobienia. Usunąć je?</string>
     <string name="settingsDevicesLeaveAndAdd">Opuść i dodaj</string>
+    <string name="settingsDevicesLinkPaste">Wklej ten link w Infinitary na drugim komputerze przy jego pierwszym uruchomieniu.</string>
+    <string name="settingsDevicesLinkRouteLocal">Dostępne są tylko adresy lokalne. Twój telefon musi być w tej samej sieci co ten komputer.</string>
+    <string name="settingsDevicesLinkRoutePrivate">Ten link woli twoją sieć prywatną, a adresy lokalne ma w zapasie. Oba urządzenia muszą mieć dostęp do tej sieci.</string>
+    <string name="settingsDevicesLinkScan">Zeskanuj kod w Infinitary na telefonie albo wklej tam ten link.</string>
+    <string name="settingsDevicesLinkStays">Twój pierwszy oficer zostaje na tym komputerze. Twój drugi komputer będzie go pokazywać i może wykonywać dla niego pracę.</string>
+    <string name="settingsDevicesLinkStaysPhone">Twój pierwszy oficer zostaje na tym komputerze. Twój telefon pokazuje jego karty i Aktywność.</string>
     <string name="settingsDevicesListMode">Lista</string>
     <string name="settingsDevicesLivesHere">Twój pierwszy oficer mieszka tutaj</string>
     <string name="settingsDevicesLivesThere">Twój pierwszy oficer mieszka tam</string>
@@ -8114,6 +8136,7 @@
     <string name="settingsDevicesRenameSave">Zapisz</string>
     <string name="settingsDevicesRenameSay">Ta nazwa jest widoczna w całym Infinitary.</string>
     <string name="settingsDevicesRowActions">Działania: %1$s</string>
+    <string name="settingsDevicesRowActionsHere">Działania: ten komputer</string>
     <string name="settingsDevicesRunOffAsk">Przestać przechowywać kopię na komputerze %1$s? Nie będzie on już mógł przejąć pracy, gdy komputer %2$s jest poza zasięgiem.</string>
     <string name="settingsDevicesRunningAs">działa jako %1$s</string>
     <string name="settingsDevicesRuns">Obsługuje: %1$s</string>
@@ -8246,7 +8269,23 @@
     <string name="settingsDevicesUserReadsMac">Jak każdy użytkownik tutaj, ten użytkownik może czytać pliki w twoim folderze domowym.</string>
     <string name="settingsDevicesUserReadsThere">Jak każdy użytkownik tego komputera, ten użytkownik może czytać pliki, które twój folder domowy pozwala czytać innym użytkownikom.</string>
     <string name="settingsDevicesUserReadsWindows">Windows nie daje temu użytkownikowi dostępu do twojego folderu użytkownika, chyba że jest on administratorem.</string>
+    <string name="settingsDevicesVersionApp">Aplikacja na nim ma Infinitary %1$s.</string>
+    <string name="settingsDevicesVersionAppNewer">Aplikacja na nim ma Infinitary %1$s, nowszą wersję niż ten komputer.</string>
+    <string name="settingsDevicesVersionAppOlder">Aplikacja na nim ma Infinitary %1$s, starszą wersję niż ten komputer.</string>
+    <string name="settingsDevicesVersionAppPhone">Aplikacja na nim ma wersję %1$s.</string>
+    <string name="settingsDevicesVersionAppPhoneUnsaid">Aplikacja na nim nie podała swojej wersji.</string>
+    <string name="settingsDevicesVersionAppSame">Aplikacja na nim ma Infinitary %1$s, tak jak ten komputer.</string>
+    <string name="settingsDevicesVersionAppTooOld">Aplikacja na nim ma starsze Infinitary, zbyt stare, aby podać swoją wersję.</string>
+    <string name="settingsDevicesVersionHasNewer">Ma Infinitary %1$s, nowszą wersję niż ten komputer.</string>
+    <string name="settingsDevicesVersionHasOlder">Ma Infinitary %1$s, starszą wersję niż ten komputer.</string>
+    <string name="settingsDevicesVersionHasOther">Ma Infinitary %1$s, inną wersję niż ten komputer.</string>
+    <string name="settingsDevicesVersionInstallThere">Zainstaluj nowsze Infinitary na tamtym komputerze.</string>
     <string name="settingsDevicesVersionMark">Infinitary %1$s</string>
+    <string name="settingsDevicesVersionNewer">Ma nowsze Infinitary niż ten komputer.</string>
+    <string name="settingsDevicesVersionNoWork">Nie przyjmuje nowej pracy do czasu aktualizacji.</string>
+    <string name="settingsDevicesVersionOlder">Ma starsze Infinitary niż ten komputer.</string>
+    <string name="settingsDevicesVersionOther">Ma inną wersję Infinitary niż ten komputer.</string>
+    <string name="settingsDevicesVersionWorkSame">Jego praca działa na Infinitary %1$s, tak jak ten komputer.</string>
     <plurals name="settingsDevicesWayCount">
         <item quantity="one">%1$s komputer</item>
         <item quantity="few">%1$s komputery</item>

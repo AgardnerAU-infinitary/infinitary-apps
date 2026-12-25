@@ -5003,6 +5003,26 @@
       <string>Его %1$ld задачи продолжатся на компьютере %2$@, каждая с последнего коммита, который этот компьютер забрал к себе.</string>
     </dict>
   </dict>
+  <key>settingsDevicesCarryAskOnThis</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Его %1$ld задача продолжится на этом компьютере с последнего коммита, который этот компьютер забрал к себе.</string>
+      <key>few</key>
+      <string>Его %1$ld задачи продолжатся на этом компьютере, каждая с последнего коммита, который этот компьютер забрал к себе.</string>
+      <key>many</key>
+      <string>Его %1$ld задач продолжатся на этом компьютере, каждая с последнего коммита, который этот компьютер забрал к себе.</string>
+      <key>other</key>
+      <string>Его %1$ld задачи продолжатся на этом компьютере, каждая с последнего коммита, который этот компьютер забрал к себе.</string>
+    </dict>
+  </dict>
   <key>settingsDevicesCarryEarlier</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
