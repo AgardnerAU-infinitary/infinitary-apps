@@ -3,6 +3,7 @@ import {
   BATCH_GAP_WORDS,
   keepsCommits,
   mergeWait,
+  pauseAfter,
   SQUASH_ONLY_WORDS,
 } from "@shared/batches";
 import { CONTRIBUTION_WORDS } from "@shared/contributions";
@@ -633,6 +634,7 @@ function RepositorySettings({
   const held = !personal && repo.batch?.open?.hold ? repo.batch.open : undefined;
   // A merge the host took and still reads as running: shown, with Try again, while it lasts.
   const waiting = personal ? undefined : mergeWait(repo.batch?.open);
+  const paused = pauseAfter(repo.batch, repo.batchAsks);
   // A project that allows only squash merges is not offered batches.
   const squashOnly =
     !personal &&
@@ -720,7 +722,7 @@ function RepositorySettings({
         <PolicyRow
           title={BATCH_GAP_WORDS.title}
           note={BATCH_GAP_WORDS.description}
-          line={repo.batch?.paused && BATCH_GAP_WORDS.paused(repo.batch.paused.at)}
+          line={paused && BATCH_GAP_WORDS.paused(paused.at)}
           wrapsBesideControl
           control={
             <BatchGapPicker gap={repo.batchGap} onChange={(batchGap) => onPatch({ batchGap })} />

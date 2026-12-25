@@ -23909,6 +23909,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${project} does not send its changes in batches, so nothing was done.`;
   }
+  function batchesControlStartCut() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استغرق مضيف المشروع وقتًا طويلًا في الرد، لذا لم تبدأ أي دفعة. تحتفظ التغييرات بمكانها في الانتظار.`;
+      case "cs":
+        return `Hostitel projektu příliš dlouho neodpovídal, takže se žádná dávka nespustila. Změny si drží své místo ve frontě.`;
+      case "de":
+        return `Der Host des Projekts hat zu lange nicht geantwortet, also wurde kein Bündel gestartet. Die Änderungen behalten ihren Platz in der Warteschlange.`;
+      case "es":
+        return `El servicio donde vive el proyecto tardó demasiado en responder, así que no se inició ningún lote. Los cambios conservan su lugar en la fila.`;
+      case "fr":
+        return `L’hébergeur du projet a mis trop de temps à répondre, donc aucun lot n’a démarré. Les modifications gardent leur place dans la file.`;
+      case "ja":
+        return `プロジェクトのホストの応答に時間がかかりすぎたため、一括プルリクエストは始まっていません。変更は待機中の順番のままです。`;
+      case "ko":
+        return `프로젝트 호스트의 응답이 너무 오래 걸려서 일괄 끌어오기 요청이 시작되지 않았어요. 변경은 대기 순서를 그대로 유지해요.`;
+      case "pl":
+        return `Serwis, w którym znajduje się projekt, zbyt długo nie odpowiadał, więc nie uruchomiono żadnego pakietu. Zmiany zachowują miejsce w kolejce.`;
+      case "pt-BR":
+        return `O serviço onde o projeto fica demorou demais para responder, então nenhum lote começou. As alterações mantêm o lugar na fila.`;
+      case "ru":
+        return `Сервис, где размещён проект, слишком долго не отвечал, поэтому пакет не запущен. Изменения сохраняют своё место в очереди.`;
+      case "vi":
+        return `Nơi lưu trữ dự án phản hồi quá lâu nên không có lô nào khởi chạy. Các thay đổi vẫn giữ chỗ trong hàng chờ.`;
+      case "zh-Hans":
+        return `项目所在的托管方太久没有回应，所以没有开始新的一批。这些改动仍留在原来的位置等待。`;
+      case "zh-Hant":
+        return `專案所在的代管方太久沒有回應，所以沒有開始批次。這些變更仍留在原來的位置等待。`;
+      case "en-XA":
+        return `[Ţĥé þŕöĵéçţ'š ĥöšţ ţööķ ţöö ļöñĝ ţö áñšŵéŕ, šö ñö ƀáţçĥ šţáŕţéð. Ţĥé çĥáñĝéš ķééþ ţĥéîŕ þļáçé îñ ļîñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The project's host took too long to answer, so no batch started. The changes keep their place in line.‬`;
+    }
+    return `The project's host took too long to answer, so no batch started. The changes keep their place in line.`;
+  }
   function batchesControlStartEmpty(input2) {
     const project = input2.project;
     switch (currentLanguage()) {
@@ -23944,6 +23979,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${project}‮ has no change in line that can go in a batch now, so no batch started.‬`;
     }
     return `${project} has no change in line that can go in a batch now, so no batch started.`;
+  }
+  function batchesControlStartNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يمكن إدخال أي من التغييرات المنتظرة في دفعة، لذا لم تبدأ أي دفعة. تذكر مهمة كل تغيير السبب.`;
+      case "cs":
+        return `Žádná z čekajících změn nemohla jít do dávky, takže se žádná dávka nespustila. Proč, uvádí úkol každé změny.`;
+      case "de":
+        return `Keine der wartenden Änderungen konnte in ein Bündel, also wurde kein Bündel gestartet. Die Aufgabe jeder Änderung nennt den Grund.`;
+      case "es":
+        return `Ninguno de los cambios en espera pudo entrar en un lote, así que no se inició ningún lote. La tarea de cada cambio dice por qué.`;
+      case "fr":
+        return `Aucune des modifications en attente n’a pu entrer dans un lot, donc aucun lot n’a démarré. La tâche de chaque modification dit pourquoi.`;
+      case "ja":
+        return `待機中の変更はどれも一括プルリクエストに入れられなかったため、始まっていません。理由は各変更のタスクにあります。`;
+      case "ko":
+        return `대기 중인 변경 중 일괄 끌어오기 요청에 넣을 수 있는 것이 없어서 시작되지 않았어요. 이유는 각 변경의 작업에 있어요.`;
+      case "pl":
+        return `Żadna z czekających zmian nie mogła wejść do pakietu, więc nie uruchomiono żadnego pakietu. Zadanie każdej zmiany podaje powód.`;
+      case "pt-BR":
+        return `Nenhuma das alterações esperando pôde entrar em um lote, então nenhum lote começou. A tarefa de cada alteração diz por quê.`;
+      case "ru":
+        return `Ни одно из ожидающих изменений не смогло войти в пакет, поэтому пакет не запущен. Причина указана в задаче каждого изменения.`;
+      case "vi":
+        return `Không thay đổi nào trong hàng chờ vào được lô nên không có lô nào khởi chạy. Tác vụ của từng thay đổi nêu lý do.`;
+      case "zh-Hans":
+        return `等待中的改动都不能放进一批，所以没有开始新的一批。每个改动的任务里写明了原因。`;
+      case "zh-Hant":
+        return `等待中的變更都不能放進批次，所以沒有開始批次。每個變更的任務裡寫明了原因。`;
+      case "en-XA":
+        return `[Ñöñé öƒ ţĥé çĥáñĝéš îñ ļîñé çöûļð ĝö îñ á ƀáţçĥ, šö ñö ƀáţçĥ šţáŕţéð. Éáçĥ çĥáñĝé'š ţášķ šáýš ŵĥý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮None of the changes in line could go in a batch, so no batch started. Each change's task says why.‬`;
+    }
+    return `None of the changes in line could go in a batch, so no batch started. Each change's task says why.`;
   }
   function batchesControlStartOpen(input2) {
     const label = input2.label;
@@ -87945,37 +88015,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const project = input2.project;
     switch (currentLanguage()) {
       case "ar":
-        return `بدأت الدفعة التالية من ${project} الآن`;
+        return `طُلب بدء الدفعة التالية من ${project} الآن`;
       case "cs":
-        return `další dávka projektu ${project} spuštěna hned`;
+        return `vyžádáno okamžité spuštění další dávky projektu ${project}`;
       case "de":
-        return `nächstes Bündel von ${project} jetzt gestartet`;
+        return `um den sofortigen Start des nächsten Bündels von ${project} gebeten`;
       case "es":
-        return `se empezó ahora el siguiente lote de ${project}`;
+        return `se pidió empezar ahora el siguiente lote de ${project}`;
       case "fr":
-        return `lot suivant de ${project} démarré maintenant`;
+        return `démarrage immédiat du lot suivant de ${project} demandé`;
       case "ja":
-        return `${project} の次の一括プルリクエストを今すぐ開始しました`;
+        return `${project} の次の一括プルリクエストを今すぐ開始するよう依頼しました`;
       case "ko":
-        return `${project}의 다음 일괄 끌어오기 요청을 지금 시작했어요`;
+        return `${project}의 다음 일괄 끌어오기 요청을 지금 시작하도록 요청했어요`;
       case "pl":
-        return `uruchomiono teraz następny pakiet w projekcie ${project}`;
+        return `poproszono o uruchomienie teraz następnego pakietu w projekcie ${project}`;
       case "pt-BR":
-        return `próximo lote de ${project} começado agora`;
+        return `início imediato do próximo lote de ${project} pedido`;
       case "ru":
-        return `следующий пакет проекта ${project} запущен сейчас`;
+        return `запрошен немедленный запуск следующего пакета проекта ${project}`;
       case "vi":
-        return `đã bắt đầu ngay lô tiếp theo của ${project}`;
+        return `đã yêu cầu bắt đầu ngay lô tiếp theo của ${project}`;
       case "zh-Hans":
-        return `立即开始了 ${project} 的下一批`;
+        return `要求立即开始 ${project} 的下一批`;
       case "zh-Hant":
-        return `立即開始了 ${project} 的下一個批次`;
+        return `要求立即開始 ${project} 的下一個批次`;
       case "en-XA":
-        return `[šţáŕţéð ţĥé ñéẋţ ƀáţçĥ öƒ ${project} ñöŵ ~~~~~~~~~~]`;
+        return `[ášķéð ƒöŕ ţĥé ñéẋţ ƀáţçĥ öƒ ${project} ţö šţáŕţ ñöŵ ~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮started the next batch of ‬${project}‮ now‬`;
+        return `‮asked for the next batch of ‬${project}‮ to start now‬`;
     }
-    return `started the next batch of ${project} now`;
+    return `asked for the next batch of ${project} to start now`;
   }
   function feedBatchControlStop(input2) {
     const number2 = input2.number;
@@ -89067,6 +89137,43 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${project}‮: "‬${title}‮" was sent back from its batch: ‬${reason}`;
     }
     return `${project}: "${title}" was sent back from its batch: ${reason}`;
+  }
+  function feedBatchStartFailed(input2) {
+    const project = input2.project;
+    const reason = input2.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${project}: لم يبدأ «ابدأ الآن» أي دفعة. ${reason}`;
+      case "cs":
+        return `${project}: „Spustit hned“ nespustilo žádnou dávku. ${reason}`;
+      case "de":
+        return `${project}: „Jetzt starten“ hat kein Bündel gestartet. ${reason}`;
+      case "es":
+        return `${project}: «Empezar ahora» no inició ningún lote. ${reason}`;
+      case "fr":
+        return `${project} : « Démarrer maintenant » n’a démarré aucun lot. ${reason}`;
+      case "ja":
+        return `${project}：「今すぐ開始」で一括プルリクエストは始まりませんでした。${reason}`;
+      case "ko":
+        return `${project}: ‘지금 시작’으로 일괄 끌어오기 요청이 시작되지 않았어요. ${reason}`;
+      case "pl":
+        return `${project}: „Uruchom teraz” nie uruchomiło żadnego pakietu. ${reason}`;
+      case "pt-BR":
+        return `${project}: “Começar agora” não iniciou nenhum lote. ${reason}`;
+      case "ru":
+        return `${project}: «Запустить сейчас» не запустило пакет. ${reason}`;
+      case "vi":
+        return `${project}: “Bắt đầu ngay” không khởi chạy lô nào. ${reason}`;
+      case "zh-Hans":
+        return `${project}：“立即开始”没有开始新的一批。${reason}`;
+      case "zh-Hant":
+        return `${project}：「立即開始」沒有開始批次。${reason}`;
+      case "en-XA":
+        return `[${project}: Šţáŕţ ñöŵ ðîð ñöţ šţáŕţ á ƀáţçĥ. ${reason} ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${project}‮: Start now did not start a batch. ‬${reason}`;
+    }
+    return `${project}: Start now did not start a batch. ${reason}`;
   }
   function feedBatchStoryTooLong(input2) {
     const label = input2.label;
@@ -328246,7 +328353,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     automationWhenOnce,
     automationWhenWeekly,
     batchesControlNotBatched,
+    batchesControlStartCut,
     batchesControlStartEmpty,
+    batchesControlStartNone,
     batchesControlStartOpen,
     batchesControlStartOpenPaused,
     batchesControlStopEnded,
@@ -329910,6 +330019,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedBatchQueuedHost,
     feedBatchRetried,
     feedBatchSentBack,
+    feedBatchStartFailed,
     feedBatchStoryTooLong,
     feedBatchTrial,
     feedBatchTrialFailed,
@@ -336590,7 +336700,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "automationWhenOnce": ["date"],
     "automationWhenWeekly": ["days", "times"],
     "batchesControlNotBatched": ["project"],
+    "batchesControlStartCut": [],
     "batchesControlStartEmpty": ["project"],
+    "batchesControlStartNone": [],
     "batchesControlStartOpen": ["label", "project"],
     "batchesControlStartOpenPaused": ["label", "project"],
     "batchesControlStopEnded": [],
@@ -338254,6 +338366,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedBatchQueuedHost": ["label", "project"],
     "feedBatchRetried": ["label", "project"],
     "feedBatchSentBack": ["project", "reason", "title"],
+    "feedBatchStartFailed": ["project", "reason"],
     "feedBatchStoryTooLong": ["label", "project", "titles"],
     "feedBatchTrial": ["label", "project"],
     "feedBatchTrialFailed": ["checks", "label", "project"],
@@ -356804,6 +356917,35 @@ ${FRAME_KEYBOARD_SCRIPT}
       })
     )
   });
+  const batchPushingSchema = object({
+    branch: string(),
+    origin: string().nullable(),
+    head: string(),
+    base: string(),
+    /** The version the branch had where the project lives, or null for a new branch. */
+    expected: string().nullable(),
+    /** When it was combined (epoch ms), which the project's batch gap counts from. */
+    at: number(),
+    /** The open batch combined again, rather than a new batch from the line. */
+    again: literal(true).optional(),
+    members: array(batchMemberSchema),
+    /** Each change the combine left out, with why, as `Combined.leftOut` (src/core/batches/combine.ts). */
+    leftOut: array(
+      object({
+        change: batchChangeSchema,
+        reason: string(),
+        ahead: string().optional(),
+        clash: literal(true).optional(),
+        stackFrom: string().optional(),
+        stackMain: object({ branch: string(), head: string() }).optional(),
+        stackLanded: literal(true).optional(),
+        alone: literal(true).optional(),
+        behind: literal(true).optional(),
+        stacked: literal(true).optional()
+      })
+    ),
+    waiting: array(batchChangeSchema).optional()
+  });
   const batchRecordShape = object({
     line: array(batchChangeSchema),
     open: openBatchSchema.optional(),
@@ -356881,7 +357023,8 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     practiced: array(string()).optional(),
     /** The last finished check of the line, replaced by the next. An older app ignores it. */
-    checked: batchCheckedSchema.optional()
+    checked: batchCheckedSchema.optional(),
+    pushing: batchPushingSchema.optional()
   });
   const batchRecordSchema = batchRecordShape;
   discriminatedUnion("action", [
@@ -356903,6 +357046,25 @@ ${FRAME_KEYBOARD_SCRIPT}
     object({ control: literal("resume") }),
     object({ control: literal("stop"), head: string().min(1) })
   ]);
+  const batchAskSchema = object({
+    control: _enum(["start-now", "pause", "resume"]),
+    /** When it was asked (epoch ms): a pause counts from it. */
+    at: number(),
+    /** The first mate asked, so it hears of a start that fails. */
+    wake: literal(true).optional()
+  });
+  const batchAsksSchema = object({
+    /** In the order they were asked. */
+    waiting: array(batchAskSchema),
+    /** The last Start now that started no batch, until a batch opens or a control is asked again. */
+    failed: object({
+      at: number(),
+      /** Why, in English, or as the host or git said it. */
+      reason: string(),
+      /** The app's own words for why, which a view says in the captain's language. */
+      said: saidSchema.optional()
+    }).optional()
+  });
   object({
     fix: boolean().optional(),
     sendBack: array(object({ task: string(), reason: string() })).optional(),
@@ -356956,6 +357118,10 @@ ${FRAME_KEYBOARD_SCRIPT}
          * as `head` and `stopped` below: a home from before batch controls sends none.
          */
         paused: number().nullable().optional(),
+        /** Since when a Start now waits for its batch to open; absent with none, and from an older home. */
+        starting: number().optional(),
+        /** The last Start now, when it started no batch, and why. */
+        startFailed: object({ at: number(), reason: string() }).optional(),
         /** Waiting-line practice ran against a verified snapshot of the currently held batch. */
         practiceOnHeld: boolean().optional(),
         /**
@@ -360208,6 +360374,11 @@ ${FRAME_KEYBOARD_SCRIPT}
      * while there is either (docs/forge.md, "Batches of your own").
      */
     batch: batchRecordSchema.optional(),
+    /**
+     * Batch controls saved until a turn at the project's batches carries them out, and the last
+     * start that failed (docs/forge.md, "Batch controls").
+     */
+    batchAsks: batchAsksSchema.optional(),
     /**
      * The record that the project runs no pull request checks, while it has
      * one; absent, its changes' checks hold their merge (docs/forge.md, "A
