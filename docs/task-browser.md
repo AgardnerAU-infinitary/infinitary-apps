@@ -679,6 +679,27 @@ The host reads that from typed facts - the captain returned control, the browser
   the refusal names each such field,
   or the button or heading whose one line holds it,
   and the crewmate reads the page instead.
+  That includes a field the page draws but the accessibility tree leaves out:
+  one hidden from screen readers (`aria-hidden`, `inert`),
+  one behind an open modal dialog,
+  or one in a frame that is itself hidden from them.
+  The tree has nothing to say of such a field,
+  so the host reads it from the page snapshot, with its text,
+  and keeps it on the document's first node (`unreadTyped`, `BrowserNode.drawnTyped`).
+  The refusal says there is a field the outline does not list, never its text,
+  and what the crewmate typed there itself refuses nothing (`unreadTypedOn`).
+  A part one writes in counts as a field, whether an attribute, a style or a script (`designMode`) made it editable;
+  the last two are read from its computed `-webkit-user-modify` style.
+  A field the page keeps from people's sight refuses nothing,
+  since scripts fill many of those:
+  one not laid out, invisible, fully transparent,
+  or no more than a pixel wide or high.
+  A number or date field typed in part gives its text to nobody,
+  so one the outline does not list refuses the picture even when it is empty (`PARTLY_TYPED_INPUTS`).
+  One covered by another element, scrolled away or inside a frame that is itself transparent still counts as drawn,
+  and so does one a script filled.
+  When the browser gives no page snapshot, or another site's frame that is still on the page could not be read, nothing tells,
+  so the picture is refused with words to try once more.
   Nor is a page that shows a hidden key or recovery code, element pictures included.
   The host judges a page by its accessibility tree, so a key drawn in a picture or a canvas is not found, and its picture is still taken.
 - What the page logged is counted, never quoted.
@@ -1399,6 +1420,9 @@ in every way a crewmate or Point at reads a page,
 over a page recorded from the engine (`tests/helpers/typedNamesPage.ts`),
 and `tests/e2e/task-browser-typed-names.spec.ts` holds it on the engine itself for every pairing of a control,
 a way it is named and a kind of field.
+`taskBrowsers.drawnTyped.test.ts` holds that no picture is taken of typed text the outline cannot read,
+over a form recorded from the engine behind an open dialog (`tests/fixtures/drawn-typed/reading.json`),
+and `tests/e2e/task-browser-drawn-typed.spec.ts` holds it on the engine itself for every pairing of a kind of field and a way the page shows, covers or hides it.
 `outline.test.ts` also holds every line of a long page with its words and whether the window shows it, a line the host could not place read as where its parent is.
 `changes.test.ts` holds unchanged outlines, additions and removals with old and current numbers, repeated lines, and bounded work and output for a wholesale replacement.
 `taskBrowsers.actions.test.ts` holds hover, drag, multi-field fill without submitting, edge scrolls, a stale destination or later field refusing before input, stopping a fill on a page move, element captures and whole-page privacy and captain-control guards.

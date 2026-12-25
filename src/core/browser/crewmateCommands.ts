@@ -40,6 +40,7 @@ import {
   type RefStanding,
   refusedRefWords,
   typedHidden,
+  unreadTypedOn,
 } from "./outline";
 import { clip, guardRefusalLead } from "./pageNotices";
 import { foundWords, nextBlock, type WindowAsk, windowOf } from "./window";
@@ -68,6 +69,11 @@ const REF_IN_OUTLINE = new RegExp(` \\[${REF_PATTERN}\\]`);
  * signed-in page"): why the crewmate cannot read it.
  */
 const WITHHELD_WORDS = `What reads ${HIDDEN_VALUE_WORDS} holds a password, or text you did not type yourself since the captain handed this page back, which may be theirs - card details, a code: it is never read out.`;
+
+/** What a refused picture names a field by when no outline line answers for it. */
+// i18n-exempt: only a crewmate reads it
+const UNREAD_FIELD_WORDS =
+  "a field your outline does not list, which holds text or may, as a number or date typed in part, since the page hides it from screen readers or shows a dialog over it";
 
 /**
  * Under an outline that hid a key, in a known format or shaped like one
@@ -685,21 +691,29 @@ export class CrewmateCommands {
     return this.guarded(taskId, browser, "photograph the page", async () => {
       if (signedIn(browser)) {
         // A picture would show the typed text, or a key, the outline holds back.
-        const { withheld, keys } = outlinePage(
-          await browser.current.page.nodes(),
-          browser.current.refs,
-          outlineOptions(browser),
-        );
-        if (withheld.length > 0) {
+        const notTaken = (why: string): BrowserAnswer => {
           browser.did = "did not photograph the page";
-          return refused(
-            `${browser.notices.take()}Did not photograph the page: it holds text you did not type yourself since the captain handed it back, which may be theirs - ${clip(withheld.join(", "))}. A picture would show it. Read the page with ${browserCommand("snapshot")} instead, which says what is filled without its text, or ask the captain on a card.`,
+          return refused(`${browser.notices.take()}Did not photograph the page: ${why}`);
+        };
+        const nodes = await browser.current.page.nodes();
+        const { refs } = browser.current;
+        const { withheld, keys } = outlinePage(nodes, refs, outlineOptions(browser));
+        const unread = unreadTypedOn(nodes, refs);
+        if (unread === "some") withheld.push(UNREAD_FIELD_WORDS);
+        if (withheld.length > 0) {
+          return notTaken(
+            `it holds text you did not type yourself since the captain handed it back, which may be theirs - ${clip(withheld.join(", "))}. A picture would show it. Read the page with ${browserCommand("snapshot")} instead, which says what is filled without its text, or ask the captain on a card.`,
+          );
+        }
+        if (unread === "unknown") {
+          // i18n-exempt: only a crewmate reads it
+          return notTaken(
+            `the browser did not say whether a field on it holds text that may be the captain's. Run ${browserCommand("screenshot")} once more, or read the page with ${browserCommand("snapshot")} instead.`,
           );
         }
         if (keys) {
-          browser.did = "did not photograph the page";
-          return refused(
-            `${browser.notices.take()}Did not photograph the page: it shows a key, which reads as ${KEY_HIDDEN} in your answers, and a picture would show it. Read the page with ${browserCommand("snapshot")} instead, or ask the captain on a card.`,
+          return notTaken(
+            `it shows a key, which reads as ${KEY_HIDDEN} in your answers, and a picture would show it. Read the page with ${browserCommand("snapshot")} instead, or ask the captain on a card.`,
           );
         }
       }

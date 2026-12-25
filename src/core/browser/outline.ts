@@ -67,7 +67,16 @@ export type BrowserNode = {
    * has no node for. The browser still puts it in the names it builds from there.
    */
   typedInside?: boolean;
+  /**
+   * On a document's first node: the typed text it draws that its tree does
+   * not read, with `unknown` where the host could not tell. Never read out:
+   * it only keeps a picture from being taken.
+   */
+  drawnTyped?: readonly (DrawnTyped | "unknown")[];
 };
+
+/** A field or an editable part, and the text it holds. */
+export type DrawnTyped = { target: number; text: string };
 
 /**
  * What a ref names: the element, the words the crewmate read it by, and
@@ -231,7 +240,7 @@ function typedInto(node: BrowserNode): boolean {
 }
 
 /** Whether a node is a frame, whose content is another document's. */
-function isFrame(node: BrowserNode): boolean {
+export function isFrame(node: BrowserNode): boolean {
   return node.role === "Iframe" || node.role === "IframePresentational";
 }
 
@@ -368,6 +377,20 @@ export function typedHidden(nodes: readonly BrowserNode[], refs?: RefBook): Type
       return { ...node, name, ...(inValue ? { value: "•" } : {}) };
     }),
   };
+}
+
+/**
+ * Whether a picture of the page would show typed text that no line of its
+ * outline answers for, less what the crewmate typed itself (`refs`).
+ */
+export function unreadTypedOn(
+  nodes: readonly BrowserNode[],
+  refs: RefBook,
+): "none" | "some" | "unknown" {
+  const found = nodes.flatMap((node) => node.drawnTyped ?? []);
+  if (found.some((each) => each !== "unknown" && !refs.holdsTyped(each.target, each.text)))
+    return "some";
+  return found.includes("unknown") ? "unknown" : "none";
 }
 
 /** One line each, children folded into the line: a heading's or a button's text is its name. */

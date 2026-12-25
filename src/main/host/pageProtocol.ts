@@ -1,13 +1,16 @@
 import { randomUUID } from "node:crypto";
 import type { BrowserKey } from "@core/browser/keys";
 import {
+  applyDrawnTyped,
   applyMarks,
   applyScreen,
   applyTyped,
   fullPageClip,
   marksFromSnapshot,
   type PageSnapshot,
+  SNAPSHOT_STYLES,
   screenFromSnapshot,
+  unreadTyped,
 } from "@core/browser/reading";
 import {
   HOST_ASK_KINDS,
@@ -1083,17 +1086,23 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       // The page's own document and each frame's, beneath its frame's node;
       // only the page's own elements are placed on its window, and a
       // frame's read as where their frame is.
-      return frames.nodes(async (nodes, sessionId) => {
+      return frames.nodes(async (nodes, sessionId, placed) => {
         try {
           const snapshot = await sendTo<PageSnapshot>(
             "DOMSnapshot.captureSnapshot",
-            { computedStyles: [], includeDOMRects: false },
+            { computedStyles: [...SNAPSHOT_STYLES], includeDOMRects: false },
             sessionId,
           );
-          const marked = applyMarks(applyTyped(nodes, snapshot), marksFromSnapshot(snapshot));
+          const marked = applyMarks(
+            applyDrawnTyped(
+              applyTyped(nodes, snapshot),
+              unreadTyped(snapshot, placed ? nodes : []),
+            ),
+            marksFromSnapshot(snapshot),
+          );
           return sessionId ? marked : applyScreen(marked, screenFromSnapshot(snapshot, state.size));
         } catch {
-          return applyTyped(nodes, undefined);
+          return applyDrawnTyped(applyTyped(nodes, undefined), ["unknown"]);
         }
       });
     },

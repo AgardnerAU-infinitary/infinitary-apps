@@ -6,7 +6,7 @@
  * signed-out page logs on its own.
  */
 
-import type { BrowserNode } from "./outline";
+import type { BrowserNode, DrawnTyped } from "./outline";
 
 /** One element's machine-readable time and title tooltip, keyed by the host's node id. */
 export type PageMark = { datetime?: string; title?: string };
@@ -31,6 +31,9 @@ export function applyMarks(
   });
 }
 
+/** The computed styles the host asks a snapshot for, in the order it gives them. */
+export const SNAPSHOT_STYLES = ["visibility", "opacity", "overlay", "-webkit-user-modify"] as const;
+
 /**
  * The snapshot the host reads (`DOMSnapshot.captureSnapshot`): string
  * indexes, one attribute pair list per node. Only the fields the marks
@@ -40,6 +43,8 @@ export type PageSnapshot = {
   documents?: {
     nodes?: {
       nodeName?: number[];
+      /** A text node's own text. */
+      nodeValue?: number[];
       backendNodeId?: number[];
       attributes?: number[][];
       /** What each `input` or `textarea` holds now, by its index in this list; -1 for an empty one. */
@@ -48,8 +53,8 @@ export type PageSnapshot = {
       /** Index of each node's parent in this list, or -1 for a root. */
       parentIndex?: number[];
     };
-    /** The laid-out nodes: each one's index in `nodes`, and its box on the page. */
-    layout?: { nodeIndex?: number[]; bounds?: number[][] };
+    /** The laid-out nodes: each one's index in `nodes`, its box on the page and its `SNAPSHOT_STYLES`. */
+    layout?: { nodeIndex?: number[]; bounds?: number[][]; styles?: number[][] };
     /** How far the document is scrolled, in the page's own pixels. */
     scrollOffsetX?: number;
     scrollOffsetY?: number;
@@ -135,12 +140,84 @@ const UNTYPED_INPUTS = new Set([
   "submit",
 ]);
 
+type SnapshotDocument = NonNullable<PageSnapshot["documents"]>[number];
+
 /**
  * Inputs whose value stays empty until what was typed makes a whole number or
  * date, such as `123-45-6789` in a number field, though the browser names
  * things by what is there so far. Only their type tells that they may hold some.
  */
 const PARTLY_TYPED_INPUTS = new Set(["date", "datetime-local", "month", "number", "time", "week"]);
+
+/**
+ * The fields of one document that hold text someone typed, by their place in
+ * it, each with that text: none for one that may be partly filled.
+ */
+function typedFields({ nodes }: SnapshotDocument, strings: string[]): Map<number, string> {
+  const fields = new Map<number, string>();
+  for (const held of [nodes?.inputValue, nodes?.textValue]) {
+    held?.index.forEach((at, place) => {
+      const type = attributeAt(nodes?.attributes?.[at], strings, "type") ?? "";
+      const text = textAt(strings, held.value[place]);
+      if (UNTYPED_INPUTS.has(type) || !(text || PARTLY_TYPED_INPUTS.has(type))) return;
+      fields.set(at, text);
+    });
+  }
+  return fields;
+}
+
+type SnapshotStyle = (typeof SNAPSHOT_STYLES)[number];
+
+/** The computed styles of one document's nodes, by their place in it: "" for one that is not laid out. */
+function stylesIn(
+  { layout }: SnapshotDocument,
+  strings: string[],
+): (at: number, name: SnapshotStyle) => string {
+  const placed = new Map((layout?.nodeIndex ?? []).map((at, place) => [at, place]));
+  return (at, name) =>
+    textAt(strings, layout?.styles?.[placed.get(at) ?? -1]?.[SNAPSHOT_STYLES.indexOf(name)]);
+}
+
+/**
+ * The editable part each node of one document sits in, by the place of the
+ * part's outermost element. A script makes a whole document editable with
+ * `designMode`, which no attribute tells and only the style does; a part that
+ * is not laid out has no style, so the attribute counts beside it. What a
+ * field holds inside itself, such as its hint, is the field's and never the
+ * part's.
+ */
+function editableParts(document: SnapshotDocument, strings: string[]): (number | undefined)[] {
+  const { nodes } = document;
+  const style = stylesIn(document, strings);
+  const parts: (number | undefined)[] = [];
+  const field = (at: number): boolean =>
+    /^(input|textarea)$/i.test(textAt(strings, nodes?.nodeName?.[at]));
+  // The list holds each element after its parent.
+  (nodes?.backendNodeId ?? []).forEach((_, at) => {
+    const parent = nodes?.parentIndex?.[at] ?? -1;
+    const own = attributeAt(nodes?.attributes?.[at], strings, "contenteditable");
+    const around = field(parent) ? undefined : parts[parent];
+    const inherits = own === undefined || own === "inherit";
+    const styled = style(at, "-webkit-user-modify").startsWith("read-write");
+    if (styled || (!inherits && own !== "false")) parts[at] = around ?? at;
+    else if (inherits) parts[at] = around;
+  });
+  return parts;
+}
+
+function attributeAt(
+  pairs: number[] | undefined,
+  strings: string[],
+  name: string,
+): string | undefined {
+  for (let pair = 0; pair + 1 < (pairs?.length ?? 0); pair += 2) {
+    if (textAt(strings, pairs?.[pair]).toLowerCase() === name)
+      return textAt(strings, pairs?.[pair + 1])
+        .trim()
+        .toLowerCase();
+  }
+  return undefined;
+}
 
 /**
  * The elements that hold text someone typed, from a page snapshot: a field
@@ -151,39 +228,74 @@ const PARTLY_TYPED_INPUTS = new Set(["date", "datetime-local", "month", "number"
 export function typedFromSnapshot(snapshot: PageSnapshot): Set<number> {
   const typed = new Set<number>();
   const strings = snapshot.strings ?? [];
-  for (const { nodes } of snapshot.documents ?? []) {
-    if (!nodes) continue;
-    const ids = nodes.backendNodeId ?? [];
-    const attribute = (at: number, name: string): string | undefined => {
-      const pairs = nodes.attributes?.[at] ?? [];
-      for (let pair = 0; pair + 1 < pairs.length; pair += 2) {
-        if (textAt(strings, pairs[pair]).toLowerCase() === name)
-          return textAt(strings, pairs[pair + 1])
-            .trim()
-            .toLowerCase();
-      }
-      return undefined;
-    };
-    for (const held of [nodes.inputValue, nodes.textValue]) {
-      held?.index.forEach((at, place) => {
-        const id = ids[at];
-        const type = attribute(at, "type") ?? "";
-        if (id === undefined || UNTYPED_INPUTS.has(type)) return;
-        if (textAt(strings, held.value[place]) || PARTLY_TYPED_INPUTS.has(type)) typed.add(id);
-      });
-    }
-    const editable: boolean[] = [];
-    ids.forEach((id, at) => {
-      // The list holds each element after its parent.
-      const own = attribute(at, "contenteditable");
-      editable[at] =
-        own === undefined || own === "inherit"
-          ? (editable[nodes.parentIndex?.[at] ?? -1] ?? false)
-          : own !== "false";
-      if (editable[at]) typed.add(id);
+  for (const document of snapshot.documents ?? []) {
+    const fields = typedFields(document, strings);
+    const parts = editableParts(document, strings);
+    document.nodes?.backendNodeId?.forEach((id, at) => {
+      if (fields.has(at) || parts[at] !== undefined) typed.add(id);
     });
   }
   return typed;
+}
+
+/**
+ * Whether a picture shows what sits at a place of one document. A page hides
+ * a script's own field from people by not laying it out, by `visibility` or
+ * `opacity`, or by leaving it no more than a pixel. Any other field counts
+ * as drawn, one another element covers or the page scrolled away included:
+ * a whole-page or an element's picture may move either into view.
+ */
+function drawnIn(document: SnapshotDocument, strings: string[]): (at: number) => boolean {
+  const { nodes, layout } = document;
+  const placed = new Map((layout?.nodeIndex ?? []).map((at, place) => [at, place]));
+  const style = stylesIn(document, strings);
+  return (at) => {
+    const place = placed.get(at);
+    if (place === undefined || style(at, "visibility") === "hidden") return false;
+    const [, , width = 0, height = 0] = layout?.bounds?.[place] ?? [];
+    if (width <= 1 || height <= 1) return false;
+    for (let up = at; up >= 0; up = nodes?.parentIndex?.[up] ?? -1) {
+      if (style(up, "opacity") === "0") return false;
+      // An open dialog or popover is drawn above the page, whatever holds it.
+      if (style(up, "overlay") === "auto") break;
+    }
+    return true;
+  };
+}
+
+/**
+ * The typed text a page draws and its accessibility tree does not read, which
+ * only a picture would show (`BrowserNode.drawnTyped`): a field hidden from
+ * screen readers, or one behind an open dialog, is not in the tree at all, so
+ * this goes by the snapshot's fields and never by the tree's.
+ */
+export function unreadTyped(snapshot: PageSnapshot, nodes: readonly BrowserNode[]): DrawnTyped[] {
+  const read = new Set(nodes.flatMap((node) => (node.ignored ? [] : (node.target ?? []))));
+  const strings = snapshot.strings ?? [];
+  const unread: DrawnTyped[] = [];
+  for (const document of snapshot.documents ?? []) {
+    const ids = document.nodes?.backendNodeId ?? [];
+    const drawn = drawnIn(document, strings);
+    const missed = (at: number): boolean => !read.has(ids[at] ?? -1);
+    for (const [at, text] of typedFields(document, strings)) {
+      const target = ids[at];
+      if (target !== undefined && missed(at) && drawn(at)) unread.push({ target, text });
+    }
+    const written = new Map<number, { text: string[]; missed: boolean }>();
+    editableParts(document, strings).forEach((part, at) => {
+      const text = textAt(strings, document.nodes?.nodeValue?.[at]).trim();
+      if (part === undefined || !text || !drawn(at)) return;
+      const known = written.get(part) ?? { text: [], missed: false };
+      known.text.push(text);
+      known.missed ||= missed(at);
+      written.set(part, known);
+    });
+    for (const [part, { text, missed }] of written) {
+      const target = ids[part];
+      if (target !== undefined && missed) unread.push({ target, text: text.join(" ") });
+    }
+  }
+  return unread;
 }
 
 /**
@@ -253,6 +365,15 @@ function aroundTyped(snapshot: PageSnapshot, typed: ReadonlySet<number>): Set<nu
     });
   }
   return around;
+}
+
+/** Say on the document's first node what `unreadTyped` found; nothing found says nothing. */
+export function applyDrawnTyped(
+  nodes: readonly BrowserNode[],
+  drawnTyped: NonNullable<BrowserNode["drawnTyped"]>,
+): BrowserNode[] {
+  const [root, ...rest] = nodes;
+  return root && drawnTyped.length > 0 ? [{ ...root, drawnTyped }, ...rest] : [...nodes];
 }
 
 /**
