@@ -2011,6 +2011,7 @@ devicesMoveListing	computer
 devicesMoveLookOff		
 devicesMoveLookRoom	computer	
 devicesMoveLookStarted	computer	
+devicesMoveOverSsh	computer,device	
 devicesMovePanelBarLabel	computer	
 devicesMovePanelBarText	percent,step	
 devicesMovePanelBarTextLeft	left,percent,step	
