@@ -254,7 +254,18 @@ The strip is at most two parts: the status line, and under it what needs the cap
   A state keeps its detail for rest: the checks' counts, how long they took, when they started and when they were last read (`3 skipped · 1 passed in 7m · started 9:01 PM · read 9:13 PM`, `docs/forge.md` "The checks cell's time"); a review's version, risk and risk note; a batch check's own words while nothing is wrong; the captain's words behind an override and how long they stand; the plain words a section's runbook draws for rest.
   Words on rest ride the state's `title` for the pointer.
   For the keyboard a state with such words is a Tab stop, by itself or through the link its words hold, and while it holds focus the same words show on a line under the states (`data-rest`), which never moves the reference.
-  At the line's far end stands the reference, in quiet mono: the project (or "Default workspace"), the PR number as a link for the change the card offers (its completion offer or merge review, else the task's current change), the lines the offered change adds and deletes (`+128 −42`, with `+128 added · −42 deleted` on rest, INF-820; local counts are omitted for a card whose target is not the task's current change so it never shows another change's counts), and the task's effective care only when it is not Default (`Quick care`, `Careful care`, including a per-task ask).
+  At the line's far end stands the reference,
+  in quiet mono:
+  the project (or "Default workspace"),
+  the PR number as a link for the change the card offers (its completion offer or merge review,
+  else the task's current change),
+  the lines the offered change adds and deletes (`+128 −42`,
+  with `+128 added · −42 deleted` on rest,
+  INF-820;
+  local counts are omitted for a card whose target is not the task's current change so it never shows another change's counts),
+  and the task's effective care only when it is not Default (`Quick care`,
+  `Careful care`,
+  including a per-task ask).
   On a card about someone else's pull request,
   its author's own Infinitary Careful record fills the Review state the crew's own review leaves empty,
   as Review passed with Careful rigor when it covers the version on offer and as passed at an earlier version when it does not,
@@ -268,7 +279,12 @@ The strip is at most two parts: the status line, and under it what needs the cap
   "Someone else's own story").
   The reference wraps under the states as a whole when they do not fit one line together, so no state is cut while the reference could move under it; only a state or a reference wider than the card is cut by an ellipsis, never widening the card.
   The strip names no model and no computer, because the card's top line shows both; the branch is deliberately not shown.
-  A GitHub contribution note instead shows the numbered upstream pull request's additions, deletions and file total from its existing read, matched to repository, request, head and target branch; an unavailable reading shows no count and triggers no extra request.
+  A GitHub contribution note instead shows the numbered upstream pull request's additions,
+  deletions and file total from its existing read,
+  matched to repository,
+  request,
+  head and target branch;
+  an unavailable reading shows no count and triggers no extra request.
   A note targeting a non-current contribution reads only that request's own saved version facts, never the current request's totals.
   For other changes the host reads the lines from git at the offered version: the head the last check reading saw, else the task's branch.
   It counts from the merge base with the branch work goes into, the project's working branch when set,
@@ -321,7 +337,10 @@ The strip is at most two parts: the status line, and under it what needs the cap
   A failed check whose newest run on the default branch failed too (`TaskDelivery.mainChecks`, INF-1915 fix 1) reads Fails on main too when the crewmate has not diagnosed it, and under its line the host writes, in the open, that main's newest run of this check failed as well, at which version and when it was read, so the captain sees what failed and why it is outside the change without opening anything; a diagnosed check keeps the crewmate's verdict as its row and gets the same host line under it.
 - A Review finding card, one naming a review with no merge or settle of its own, carries the reference alone: no state and nothing under the line (`taskFactsPartOf`, "Review finding attribution" below).
   A card already up with the whole strip takes the reference alone at its next refresh.
-- The strip is rendered from the task record every time the card is emitted or revised, scoped to the change the card's completion offer or merge review names (or the task's current change when neither is set); a card whose target is not the task's current change reads its link, checks and review from that pull request's own `ChangeRecord` and omits local line counts.
+- The strip is rendered from the task record every time the card is emitted or revised,
+  scoped to the change the card's completion offer or merge review names (or the task's current change when neither is set);
+  a card whose target is not the task's current change reads its link,
+  checks and review from that pull request's own `ChangeRecord` and omits local line counts.
   A non-current GitHub contribution note shows only that request's own matching saved upstream totals, or no count when they are unavailable or mismatched.
   The host refreshes open strips on task changes and their running times on the shared tick.
   Host fact refreshes update both the shown and staged card without an author revision or thread message, so the card, record and paired view read the same delivery facts.

@@ -515,7 +515,12 @@ The change says where it is - the project, the branch it merges into as the host
 For remote delivery, a version is a head pushed (the captain's plan), so the record makes one of each head the project's host saw: a check read, an owned merge review, a published story, a merge click and the repairs it was carried to, a merge card, and an override given for one version.
 A saved story's completion binding also supplies its confirmed plain-branch head or committed local head, without inventing a hosted request or upload.
 Each version, in the order the host saw them, holds the facts the host held at it: the checks it read with their states, times and lines, the newest run on the branch work goes into of each check that reading found red where the host read it (`ChangeChecks.main`, INF-1915 fix 1; evidence about the failure's cause for the crew and the card, never a merge input), the review verdict declared with its risk, its typed findings and its reading, the story revisions prepared and the one published, and the consent given.
-A GitHub contribution's optional `upstreamLines` check fact retains the numbered pull request's own additions, deletions, file total and target tip (`target`, not the diff’s merge base) with its upstream identity, head and target branch, separate from the local `lines` fact.
+A GitHub contribution's optional `upstreamLines` check fact retains the numbered pull request's own additions,
+deletions,
+file total and target tip (`target`,
+not the diff’s merge base) with its upstream identity,
+head and target branch,
+separate from the local `lines` fact.
 The task’s latest contribution-read token orders the whole identity, state and optional totals observation, including responses without totals.
 Older records without it remain readable and show no upstream count until an existing pull read supplies one.
 A version a declared repair carried the approval to before the host read it follows the version the repair started from, in the lineage's own order, whatever the host read in between.
