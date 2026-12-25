@@ -1018,6 +1018,10 @@
 "cardRecordChecking" = "Vérification du démarrage";
 "cardRecordChildrenClosed" = "%1$@ sur %2$@ closes";
 "cardRecordCouldNotStart" = "Démarrage impossible. %1$@";
+"cardRecordDelivered" = "Livré";
+"cardRecordDeliveredChecked" = "Vérifié";
+"cardRecordDeliveredStated" = "Comme indiqué";
+"cardRecordDeliveredUnread" = "Non lu";
 "cardRecordDelivery" = "Livraison";
 "cardRecordDeliveryDirectPr" = "Demande de tirage";
 "cardRecordDeliveryInPlace" = "Construit sur place";
@@ -9012,6 +9016,14 @@
 "uiTaskFactsPriority" = "Priorité";
 "uiTaskFactsProgress" = "Avancement";
 "uiTaskFactsProject" = "Projet";
+"uiTaskFactsPullChecksFailed" = "vérifications échouées";
+"uiTaskFactsPullChecksMergedOutside" = "vérifications : fusionnée en dehors de l’app";
+"uiTaskFactsPullChecksPassed" = "vérifications réussies";
+"uiTaskFactsPullChecksRunning" = "vérifications en cours";
+"uiTaskFactsPullChecksUnread" = "vérifications pas encore lues";
+"uiTaskFactsPullCloses" = "la fusionner ferme la tâche";
+"uiTaskFactsPullMerged" = "fusionnée";
+"uiTaskFactsPullRequests" = "Demandes de tirage";
 "uiTaskFactsReadDaysBefore" = "lu %1$@ j avant";
 "uiTaskFactsReadHoursBefore" = "lu %1$@ h avant";
 "uiTaskFactsReadJustBefore" = "lu juste avant";

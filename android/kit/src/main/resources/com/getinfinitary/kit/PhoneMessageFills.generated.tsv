@@ -1079,6 +1079,10 @@ cardRecordCare	care
 cardRecordChecking		
 cardRecordChildrenClosed	closed,total	
 cardRecordCouldNotStart	reason	
+cardRecordDelivered		
+cardRecordDeliveredChecked		
+cardRecordDeliveredStated		
+cardRecordDeliveredUnread		
 cardRecordDelivery		
 cardRecordDeliveryDirectPr		
 cardRecordDeliveryInPlace		
@@ -9337,6 +9341,14 @@ uiTaskFactsPlanSkipped	count	count
 uiTaskFactsPriority		
 uiTaskFactsProgress		
 uiTaskFactsProject		
+uiTaskFactsPullChecksFailed		
+uiTaskFactsPullChecksMergedOutside		
+uiTaskFactsPullChecksPassed		
+uiTaskFactsPullChecksRunning		
+uiTaskFactsPullChecksUnread		
+uiTaskFactsPullCloses		
+uiTaskFactsPullMerged		
+uiTaskFactsPullRequests		
 uiTaskFactsReadDaysBefore	days	
 uiTaskFactsReadHoursBefore	hours	
 uiTaskFactsReadJustBefore		
