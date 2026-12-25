@@ -23,6 +23,12 @@ const isMigrationLedger = (path: string): boolean =>
  * Reads made through node:fs come from the read ledger instead (scripts/read-ledger.ts).
  */
 export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
+  // The scale check runs the batch code over real git through a helper, which puts most of its
+  // modules a third import away.
+  {
+    owns: (path) => path.startsWith("src/core/batches/") && !path.endsWith(".test.ts"),
+    readers: ["tests/scale-check.test.ts"],
+  },
   {
     owns: (path) =>
       path === "src/core/orchestrator/taskMoves.ts" ||

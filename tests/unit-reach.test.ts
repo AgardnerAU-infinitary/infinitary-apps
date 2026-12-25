@@ -766,6 +766,14 @@ describe("local direct unit reach", () => {
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });
 
+  // INF-17854's approved part "batch tests at real size" runs when batch code changes.
+  it("selects the scale check for a batch module it runs a third import away", () => {
+    for (const owner of ["turns", "combine", "line", "practice"])
+      expect(
+        directUnitReach([`src/core/batches/${owner}.ts`], ["tests/scale-check.test.ts"], root),
+      ).toEqual(["tests/scale-check.test.ts"]);
+  });
+
   it("keeps the task-move readers selected when eligibility moves to its owner", () => {
     const readers = [
       "src/core/orchestrator/taskMoves.computer.test.ts",
