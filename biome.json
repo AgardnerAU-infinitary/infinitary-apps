@@ -1003,6 +1003,7 @@
         "!tests/test-workload.test.ts",
         "!tests/universal-file-types.test.ts",
         "!tests/osx-sign-walk.test.ts",
+        "!tests/release-sign-files.test.ts",
         "!tests/run-evidence-playwright.test.ts",
         "!tests/playwright-transform-cache.test.ts",
         "!tests/e2e/scenarios/mergeShell.test.ts",
