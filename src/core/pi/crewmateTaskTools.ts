@@ -197,7 +197,10 @@ export function fileFollowupToolFor(mode?: AppToolWordsMode) {
     parameters: Type.Object({
       title: Type.String({ description: "Short sentence-case title (max 64 chars)" }),
       short_title: Type.Optional(Type.String({ description: SHORT_TITLE_DESCRIPTION })),
-      goal: Type.String({ description: "One sentence: what done looks like" }),
+      goal: Type.String({
+        description:
+          "What done looks like: one sentence, then any lines a procedure you follow puts in the goal",
+      }),
       why: Type.String({
         description:
           "What you found, in plain words: the evidence on the current main line, what it breaks and for whom, and what you are unsure of",

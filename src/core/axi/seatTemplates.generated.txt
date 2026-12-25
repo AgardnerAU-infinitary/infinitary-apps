@@ -7,7 +7,7 @@
   - `infinitary-task-axi report --text "<The report: outcome first, then what you verified; plain prose>" --summary "<summary>" [--check-back-minutes <minutes> --check-back-waiting-for "<What you wait for.>"] [--needs-firstmate "<needs_firstmate>"]`
   - `infinitary-task-axi progress --text "<One line, sentence case, factual>" --plan-json <{label: string; short: string; state: 'done'|'current'|'next'|'skipped'}[]>`
     Put one line on your task's timeline (milestone, decision, next step); never a card or feed line. Call at real milestones, as soon as a plan item finishes or the work moves on, mid-turn, never held to the end or instead of a report. Pass plan for the whole task list (<8 items, one current; shown as dots with short labels): send with your brief and the whole list with every later note, unchanged if nothing moved, folding finished items to make room; the final report leaves every item done or skipped.
-  - `infinitary-task-axi followup --title "<Short sentence-case title (max 64 chars)>" --short-title "<short_title>" --goal "<One sentence: what done looks like>" --why "<why>"`
+  - `infinitary-task-axi followup --title "<Short sentence-case title (max 64 chars)>" --short-title "<short_title>" --goal "<goal>" --why "<why>"`
   - `infinitary-task-axi program`
   - `infinitary-task-axi tasks --key "<One task by key or id>" [--field "<field>"] [--limit <1-100 list rows (default 30) or history entries>]`
   - `infinitary-task-axi conversation --since "<since>"`
@@ -49,7 +49,7 @@
   - `infinitary-task-axi report --text "<The report: outcome first, then what you verified; plain prose>" --summary "<summary>" [--check-back-minutes <minutes> --check-back-waiting-for "<What you wait for.>"] [--needs-firstmate "<needs_firstmate>"]`
   - `infinitary-task-axi progress --text "<One line, sentence case, factual>" --plan-json <{label: string; short: string; state: 'done'|'current'|'next'|'skipped'}[]>`
     Put one line on your task's timeline (milestone, decision, next step); never a card or feed line. Call at real milestones, as soon as a plan item finishes or the work moves on, mid-turn, never held to the end or instead of a report. Pass plan for the whole task list (<8 items, one current; shown as dots with short labels): send with your brief and the whole list with every later note, unchanged if nothing moved, folding finished items to make room; the final report leaves every item done or skipped.
-  - `infinitary-task-axi followup --title "<Short sentence-case title (max 64 chars)>" --short-title "<short_title>" --goal "<One sentence: what done looks like>" --why "<why>"`
+  - `infinitary-task-axi followup --title "<Short sentence-case title (max 64 chars)>" --short-title "<short_title>" --goal "<goal>" --why "<why>"`
   - `infinitary-task-axi program`
   - `infinitary-task-axi tasks --key "<One task by key or id>" [--field "<field>"] [--limit <1-100 list rows (default 30) or history entries>]`
   - `infinitary-task-axi conversation --since "<since>"`
@@ -160,6 +160,7 @@ infinitary-task-axi create origin: description 346 characters
 infinitary-task-axi create short_title: description 156 characters
 infinitary-task-axi create title: description 116 characters
 infinitary-task-axi create user_words: description 118 characters
+infinitary-task-axi followup goal: description 90 characters
 infinitary-task-axi followup short_title: description 156 characters
 infinitary-task-axi followup why: description 126 characters
 infinitary-task-axi report needs_firstmate: description 305 characters
