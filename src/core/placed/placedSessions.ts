@@ -1,5 +1,10 @@
 import { statSync } from "node:fs";
-import { speaksChangePresentations, speaksKnowledge, speaksSeed } from "@shared/contractFeatures";
+import {
+  speaksChangePresentations,
+  speaksKnowledge,
+  speaksSeed,
+  takesWork,
+} from "@shared/contractFeatures";
 import { COMPUTER, PLACE_SAID } from "@shared/deviceNames";
 import { type ComputerReach, type ListedDevice, ownPlaceWord } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
@@ -465,8 +470,14 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     return listsChange(this.options.devices.version(machine)?.changes, change);
   }
 
+  /**
+   * True while the computer is out of reach: its version is unknown then, and the message waits
+   * on the lane until it is back, where a computer behind the home's major takes no turn before
+   * its update (`ComputerBehindError`). Refusing then named an update nothing needed (INF-17850).
+   */
   takesResponses(machine: string): boolean {
-    return this.options.devices.takesCurrentWork(machine);
+    const version = this.options.devices.version(machine);
+    return version ? takesWork(version.contract) : true;
   }
 
   takesSharedCards(machine: string): boolean {

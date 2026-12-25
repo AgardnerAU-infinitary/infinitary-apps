@@ -315,7 +315,10 @@ export type CrewMachines = {
    * false while it is not connected (`ComputerBehindError`).
    */
   listsChange?(machine: string, change: ContractChangeName): boolean;
-  /** Individually correlated responses, saved immediately at home. */
+  /**
+   * Individually correlated responses, saved immediately at home; true while the computer is
+   * out of reach, whose turns wait for any update it needs once it is back.
+   */
   takesResponses?(machine: string): boolean;
   /**
    * Whether the computer's crewmates read a shared-card write's typed result
