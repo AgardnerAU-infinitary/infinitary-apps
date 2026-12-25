@@ -7,7 +7,7 @@ import { ANDROID_APP, ANDROID_KIT, keepGenerated, kt, ktChar, ktDouble, ktEnum, 
 import { assertPhoneReaderShapes } from "./phone-contract-shapes.ts";
 import { staleGeneratedFile } from "./github-errors.ts";
 
-/** Wire constants and feed-changing types come from their Mac owners, not native copies. */
+/** Wire constants come from their Mac owners, not native copies. */
 const contract = JSON.parse(readFileSync(join(REPO_ROOT, "docs/contract.json"), "utf8"));
 assertPhoneReaderShapes(contract);
 const reads = { cards: "inf:cards:list", feed: "inf:feed:recent" };
@@ -299,11 +299,9 @@ try {
   const { TAKE_BACK_WINDOW_MS } = await runner.import<typeof import("../src/shared/takeBack.ts")>(join(REPO_ROOT, "src/shared/takeBack.ts"));
   const { PHONE_PUSH_RELAY } = await runner.import<typeof import("../src/shared/phonePush.ts")>(join(REPO_ROOT, "src/shared/phonePush.ts"));
   const { PRIVACY_POLICY_PAGE, DOWNLOADS_PAGE, APP_STORE_PAGE, GOOGLE_PLAY_PAGE } = await runner.import<typeof import("../src/shared/sitePages.ts")>(join(REPO_ROOT, "src/shared/sitePages.ts"));
-  const { FEED_EVENT_TYPES } = await runner.import<typeof import("../src/shared/feed.ts")>(join(REPO_ROOT, "src/shared/feed.ts"));
-  const cases = FEED_EVENT_TYPES.map((type) => {
-    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(type)) throw new Error(`Cannot generate a Swift feed case for ${type}`);
-    return `    case \`${type}\` = ${JSON.stringify(type)}`;
-  }).join("\n");
+  // The phones read Activity again on the home's stamp, so no event type list is generated for them.
+  const { FEED_PUSH_STAMP: feedPushStampChange } = await runner.import<typeof import("../src/shared/feed.ts")>(join(REPO_ROOT, "src/shared/feed.ts"));
+  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${feedPushStampChange}.md`))) throw new Error(`No contract change ${feedPushStampChange}`);
   // INF-209's five groups use the Mac's rule, including required actions and starts in flight.
   // A finite table keeps Swift from owning another implementation of that rule.
   const { NOW_GROUPS, NOW_GROUP_TITLES, nowGroupOf } = await runner.import<typeof import("../src/shared/nowPanel.ts")>(join(REPO_ROOT, "src/shared/nowPanel.ts"));
@@ -389,6 +387,7 @@ public enum PhoneContract {
     public static let cardAnsweredByCrewmate = ${JSON.stringify(answeredByCrewmateChange)}
     public static let settingsCurrent = ${JSON.stringify(settingsCurrentChange)}
     public static let cardDrafts = ${JSON.stringify(cardDraftsChange)}
+    public static let feedPushStamp = ${JSON.stringify(feedPushStampChange)}
     public static let choiceAttachments = ${JSON.stringify(choiceAttachmentsChange)}
     public static let catchUpShown = ${JSON.stringify(catchUpShownChange)}
     public static let removalNotice = ${JSON.stringify(removalNoticeChange)}
@@ -454,10 +453,6 @@ public enum PhoneContract {
     public static let saidList = ${JSON.stringify(SAID_LIST)}
     public static let saidTally = ${JSON.stringify(SAID_TALLY)}
     public static let placeOn = ${JSON.stringify((placesAs({ m: "x", a: { place: PLACE_SAID.here } }, "N").a?.place as { m: string }).m)}
-}
-
-enum FeedChange: String {
-${cases}
 }
 `;
   // INF-499 #2: past-card attribution uses the shared wording owner for every published ending.
@@ -664,7 +659,7 @@ ${cases}
       frameParts: partsChange, cardAnnotations: annotationsChange, boardWithoutClosed: boardWithoutClosedChange,
       secretsAsk: secretsAskChange, secretsBring: secretsBringChange, secretBringCardPrefix: bringCardPrefix,
       cardAnswerSkipped: answerSkippedChange, cardAnsweredByCrewmate: answeredByCrewmateChange, settingsCurrent: settingsCurrentChange,
-      cardDrafts: cardDraftsChange, choiceAttachments: choiceAttachmentsChange, catchUpShown: catchUpShownChange,
+      cardDrafts: cardDraftsChange, feedPushStamp: feedPushStampChange, choiceAttachments: choiceAttachmentsChange, catchUpShown: catchUpShownChange,
       removalNotice: removalNoticeChange,
     }).map(([name, value]) => ktConst(name, value)),
     ktConst("draftQuietMs", DRAFT_QUIET_MS),
@@ -713,7 +708,6 @@ ${cases}
     ktConst("placeOn", (placesAs({ m: "x", a: { place: PLACE_SAID.here } }, "N").a?.place as { m: string }).m),
     "}",
   ].join("\n");
-  const ktFeed = ktEnum("FeedChange", FEED_EVENT_TYPES.map((type) => [type, type] as const));
   const ktRequests = ktEnum("PhoneRequest", Object.entries(requests), {
     changes: Object.entries(requests).filter(([, channel]) => contract.requests[channel].effect === "change").map(([name]) => name),
   });
@@ -852,7 +846,7 @@ ${cases}
   ].join("\n")}\n}\n`;
   keepGenerated(
     `${ANDROID_KIT}/PhoneContract.generated.kt`,
-    `${ktHeader("scripts/generate-phone-contract.ts", "docs/contract.json, the computer's word owners and the message catalog", "kit")}\n${ktContract}\n${ktFeed}${ktCardRequests}${ktRequests}${ktRefusals}${ktLimits}${ktGroups}${ktRowWords}${ktRowMoves}${ktRecordWords}${ktPastWords}${ktSsh}${ktAddressRule}${ktDiagnostics}${ktDecision}${ktGoogle}${ktPanel}${ktStandby}`,
+    `${ktHeader("scripts/generate-phone-contract.ts", "docs/contract.json, the computer's word owners and the message catalog", "kit")}\n${ktContract}\n${ktCardRequests}${ktRequests}${ktRefusals}${ktLimits}${ktGroups}${ktRowWords}${ktRowMoves}${ktRecordWords}${ktPastWords}${ktSsh}${ktAddressRule}${ktDiagnostics}${ktDecision}${ktGoogle}${ktPanel}${ktStandby}`,
     "node scripts/generate-phone-contract.ts",
   );
   keepGenerated(`${ANDROID_APP}/PhoneCardWords.generated.kt`, await phoneCardWordsKotlin(runner), "node scripts/generate-phone-contract.ts");
