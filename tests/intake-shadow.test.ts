@@ -24,6 +24,7 @@ import {
   localReplies,
   usageReport,
 } from "../scripts/intake/shadow/compare.mjs";
+import { dropAlreadyRead, nextCursor, sinceFrom } from "../scripts/intake/shadow/cursor.mjs";
 import { checkDigest } from "../scripts/intake/shadow/digest.mjs";
 import { decide, gateBatch, owesReply } from "../scripts/intake/shadow/gate.mjs";
 import { gitHubReader } from "../scripts/intake/shadow/github.mjs";
@@ -31,13 +32,10 @@ import {
   BATCHES_PER_DAY,
   BATCHES_PER_RUN,
   capBatches,
-  dropAlreadyRead,
   type Ledger,
   manualBatches,
-  nextCursor,
   recount,
   rerunBatches,
-  sinceFrom,
 } from "../scripts/intake/shadow/list.mjs";
 import { type Artifact, newestArtifact } from "../scripts/intake/shadow/newest-artifact.mjs";
 import { TOKEN_SHAPES, tokenShapes } from "../scripts/intake/shadow/token-shape.mjs";
@@ -113,7 +111,7 @@ describe("the list's caps", () => {
   it("moves the window only after a run that listed the metadata and left no batch waiting", () => {
     const now = Date.parse("2026-12-19T22:00:00Z");
     const kept = { day: "2026-12-19", since: "2026-12-19T21:30:00Z", read: {} };
-    const run = { now, started: [], acts: {} };
+    const run = { now, started: [], acts: {}, finished: [] };
     expect(nextCursor(kept, { ...run, listedMetadata: true, waiting: 0 }).since).toBe(
       "2026-12-19T22:00:00.000Z",
     );
@@ -140,6 +138,7 @@ describe("the list's caps", () => {
       waiting: 0,
       started: [412, 413, 414],
       acts: { 412: "2026-12-19T09:10:00Z", 413: "2026-12-19T09:30:00Z", 414: null },
+      finished: [412, 413, 414],
     });
     expect(cursor.read).toEqual({ 412: "2026-12-19T09:10:00Z", 413: "2026-12-19T09:30:00Z" });
     const again = dropAlreadyRead(listing, cursor, { now });

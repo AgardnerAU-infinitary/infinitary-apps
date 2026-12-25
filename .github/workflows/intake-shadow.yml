@@ -109,7 +109,8 @@ jobs:
           node scripts/intake/shadow/start-check.mjs --claude "$RUNNER_TEMP/claude-code/node_modules/.bin/claude" \
             --cwd "$RUNNER_TEMP/start-cwd" --home "$RUNNER_TEMP/start-home"
       # The ledger counts every started batch against the day's cap, so it is
-      # kept at once; the cursor moves only once the whole run succeeds.
+      # kept at once; the last job makes the cursor, once it is known which
+      # batches finished.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: intake-shadow-ledger
@@ -117,8 +118,8 @@ jobs:
           retention-days: 2
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: intake-shadow-cursor-candidate
-          path: ${{ runner.temp }}/list/cursor.json
+          name: intake-shadow-cursor-inputs
+          path: ${{ runner.temp }}/list/cursor-inputs.json
           retention-days: 2
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -372,23 +373,42 @@ jobs:
           retention-days: 14
 
   keep-cursor:
-    # The list's window and the items read today move on only when no job of
-    # this run failed or was stopped, which is how a time cap ends a job;
-    # otherwise the next run lists the same window again. A
-    # run a bot's comment starts skips the list and leaves no candidate.
+    # Runs even when a batch failed or was stopped at its time cap, so the next
+    # run reads only that batch again and none this run finished. Never in a
+    # later attempt that reused this run's list, as Re-run failed jobs does: a
+    # newer run may have kept a cursor since, and this older one would replace
+    # it. A run a bot's comment starts skips the list and leaves no inputs.
     needs: [list, read, draft, check, gate]
-    if: ${{ !cancelled() && needs.list.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+    if: ${{ !cancelled() && needs.list.result == 'success' && needs.list.outputs.attempt == github.run_attempt }}
     name: ${{ github.event_name == 'issues' && 'New issue' || github.event_name == 'issue_comment' && 'New comment' || github.event_name == 'schedule' && 'Every 30 minutes' || 'Manual request' }} · Keep the list's cursor
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    permissions: {}
+    permissions:
+      contents: read
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/intake/shadow
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          name: intake-shadow-cursor-candidate
-          path: ${{ runner.temp }}/cursor
+          name: intake-shadow-cursor-inputs
+          path: ${{ runner.temp }}/in
+      # A pattern, since a run that starts no batch has no gate result.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: intake-gate-*
+          path: ${{ runner.temp }}/gates
+          merge-multiple: true
+      - name: Keep what the finished batches read
+        run: node scripts/intake/shadow/cursor.mjs --inputs "$RUNNER_TEMP/in/cursor-inputs.json" --gates "$RUNNER_TEMP/gates" --out "$RUNNER_TEMP/cursor.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: intake-shadow-cursor
-          path: ${{ runner.temp }}/cursor/cursor.json
+          path: ${{ runner.temp }}/cursor.json
           retention-days: 2

@@ -105,7 +105,8 @@ export function gateBatch({ batch, digest, drafts, verdicts, metas, releases, st
     const draft = draftsBy.get(number);
     const actAt = metas[number] ? newestOutsideAct(metas[number]) : null;
     if (!digests.has(number)) {
-      decisions.push({ number, actAt, decision: "unread", reasons: ["not in the digest; it is read again after a new outside act or on the next Pacific day"] });
+      const reason = digest ? "not in the digest; it is read again after a new outside act or on the next Pacific day" : "the batch's read left no digest";
+      decisions.push({ number, actAt, decision: "unread", reasons: [reason] });
     } else if (draft) {
       const result = decide({ draft, digest: digests.get(number), verdict: verdictsBy.get(number), meta: metas[number], releases, strategyFile, pagePath });
       decisions.push({ number, actAt, kind: draft.kind, noMark: Boolean(draft.noMark), offer: draft.offer ?? null, ...result, ...(result.decision === "refused" ? {} : { body: draft.body }) });
@@ -171,16 +172,19 @@ async function main() {
   }
   const batch = values.batch.split(",").map(Number);
   const gh = gitHubReader({ repository: process.env.GITHUB_REPOSITORY, token: process.env.GITHUB_TOKEN });
+  const [digest, drafts, verdicts] = [values.digest, values.drafts, values.verdicts].map(readJson);
   const decisions = gateBatch({
     batch,
-    digest: readJson(values.digest),
-    drafts: readJson(values.drafts),
-    verdicts: readJson(values.verdicts),
+    digest,
+    drafts,
+    verdicts,
     metas: await readMetas(gh, batch),
     releases: readJson(values.releases) ?? [],
     strategyFile: values.strategy,
   });
-  writeFileSync(values.out, `${JSON.stringify({ batch, decisions }, null, 2)}\n`);
+  // A step that fails leaves no file, so the cursor counts the batch as read only when all three did.
+  const finished = Boolean(digest && drafts && verdicts);
+  writeFileSync(values.out, `${JSON.stringify({ batch, finished, decisions }, null, 2)}\n`);
   const count = (kind) => decisions.filter((d) => d.decision === kind).length;
   console.log(`Gate: ${count("would-send")} would send, ${count("hold")} held, ${count("skip")} skipped, ${count("unread")} unread, ${count("refused")} refused. Nothing was posted.`);
 }

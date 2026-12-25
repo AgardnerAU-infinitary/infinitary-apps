@@ -14,8 +14,8 @@ const WORKFLOW = ".github/workflows/intake-shadow.yml";
  * Whether `run` is this workflow's own on this repository's main. An outside pull request's run
  * is listed as this repository's, can run an edited copy of this workflow's file and can come from a
  * branch called main; only its head repository, the fork, tells it apart. The run's conclusion is
- * left out on purpose: a failed run's ledger still counts the batches it started, and the workflow
- * saves a cursor only when no job failed. GitHub documents a run's path as one that may end in "@"
+ * left out on purpose: a failed run's ledger still counts the batches it started, and its cursor
+ * holds the batches it finished. GitHub documents a run's path as one that may end in "@"
  * and a ref.
  */
 export const isOwnRun = (run) =>

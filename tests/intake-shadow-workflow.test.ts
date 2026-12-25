@@ -21,7 +21,7 @@ import {
 import { BATCHES_PER_RUN } from "../scripts/intake/shadow/list.mjs";
 import { type Artifact, newestArtifact } from "../scripts/intake/shadow/newest-artifact.mjs";
 import { artifactReader, OWN_RUN } from "./helpers/intakeArtifacts";
-import { loadYamlFile } from "./helpers/releaseWorkflows";
+import { jobStarts, loadYamlFile } from "./helpers/releaseWorkflows";
 
 type Step = {
   id?: string;
@@ -147,18 +147,44 @@ describe("the intake shadow's workflow", () => {
     }
   });
 
-  // A bot's comment starts a run whose list is skipped, and a failed cursor job would sit on
-  // main's newest commit as a failed check (docs/forge.md, "A main failure's wake").
-  it("keeps the list's cursor only after a list ran and no job failed or was stopped", () => {
+  // Intent: a bot's comment starts a run whose list is skipped, and a failed cursor job would sit on
+  // main's newest commit as a failed check (docs/forge.md, "A main failure's wake"); INF-17916: one
+  // failed batch no longer keeps the run's finished ones from the cursor; and an old list's cursor,
+  // kept again by Re-run failed jobs, would replace a newer run's.
+  it("keeps the list's cursor after its own attempt's list ran, whichever batch failed", () => {
     const keep = workflow.jobs["keep-cursor"] as Job & { needs: string[]; if: string };
     expect(keep.needs).toEqual(["list", "read", "draft", "check", "gate"]);
-    expect(keep.if).toBe(
-      "${{ !cancelled() && needs.list.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}",
-    );
+    const starts = (
+      results: Record<string, string>,
+      { listed = 1, now = 1, cancelled = false } = {},
+    ) => {
+      const needs = Object.fromEntries(
+        keep.needs.map((id) => [id, { result: results[id] ?? "success", outputs: {} }]),
+      );
+      if (needs.list!.result === "success") needs.list!.outputs = { attempt: String(listed) };
+      const failed = Object.values(needs).some((job) => job.result === "failure");
+      return jobStarts(
+        keep.if,
+        { needs, github: { run_attempt: now } },
+        { success: !failed && !cancelled, failure: failed, always: true, cancelled },
+      );
+    };
+    expect(starts({})).toBe(true);
+    for (const id of ["read", "draft", "check", "gate"]) {
+      expect(starts({ [id]: "failure" }), id).toBe(true);
+      expect(starts({ [id]: "cancelled" }), id).toBe(true);
+    }
+    const none = { read: "skipped", draft: "skipped", check: "skipped", gate: "skipped" };
+    expect(starts(none)).toBe(true);
+    expect(starts({ ...none, list: "skipped" })).toBe(false);
+    expect(starts({ ...none, list: "failure" })).toBe(false);
+    expect(starts({}, { cancelled: true })).toBe(false);
+    expect(starts({}, { listed: 1, now: 2 })).toBe(false);
+    expect(starts({}, { listed: 2, now: 2 })).toBe(true);
   });
 
-  // A cursor is renewed only by a whole successful run and kept 2 days, so after 2 days of failed
-  // runs the newest one has expired, and downloading it would fail every later list.
+  // A cursor is kept 2 days and a run whose list fails renews none, so after 2 days of those the
+  // newest one has expired, and downloading it would fail every later list.
   it("takes the ledger and cursor only from artifacts that have not expired", async () => {
     const row = (id: number, created_at: string, expired: boolean) => ({
       id,

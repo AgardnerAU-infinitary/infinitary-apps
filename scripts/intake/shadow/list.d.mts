@@ -18,16 +18,5 @@ export function recount(
   started: Record<string, number>,
   options: { now: number; as: string },
 ): Ledger;
-export type Cursor = { day: string; since: string | null; read: Record<string, string> };
-export function sinceFrom(cursor: Cursor | null, now: number): string | null;
-export function dropAlreadyRead<T extends { batches: number[][]; acts?: Record<string, string | null> }>(
-  listing: T,
-  cursor: Cursor | null,
-  options: { now: number; batchSize?: number },
-): T & { alreadyRead: number };
-export function nextCursor(
-  cursor: Cursor | null,
-  options: { now: number; listedMetadata: boolean; waiting: number; started: number[]; acts?: Record<string, string | null> },
-): Cursor;
 export function readListMetadata(gh: GitHubReader, options: { since: string | null; now: number }): Promise<Saved>;
 export function manualBatches(items: string, batchSize: number): number[][];
