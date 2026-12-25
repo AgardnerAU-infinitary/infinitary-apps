@@ -852,7 +852,11 @@ function renderTakenBack(facts: Extract<WakeFacts, { kind: "taken-back" }>): str
 export const THREAD_BROWSER_HELD =
   "The captain has control of your browser and wrote this from beside its page, where your card stays docked. You cannot see the page or use the browser until they return control: answer from what you know, and revise the card under the same id when the steps or values on it should change.";
 
-export const THREAD_APP_CARD_PREAMBLE = appCardThreadPreamble(THIS_CARD_RELAY);
+export function threadAppCardPreamble(mode?: AppToolWordsMode): string {
+  return appCardThreadPreamble(THIS_CARD_RELAY, mode);
+}
+
+export const THREAD_APP_CARD_PREAMBLE = threadAppCardPreamble("tools");
 
 /**
  * What a thread reply's steer adds when the card had already ended: the
@@ -870,7 +874,7 @@ export const CAPTAIN_WORDS_HEAD = "The captain's words, verbatim:";
 
 export function threadReplyLead(facts: Extract<WakeFacts, { kind: "thread-reply" }>): string {
   return [
-    facts.appCard ? THREAD_APP_CARD_PREAMBLE : threadSteerPreamble(),
+    facts.appCard ? threadAppCardPreamble() : threadSteerPreamble(),
     ...(facts.browserHeld ? [THREAD_BROWSER_HELD] : []),
     ...(facts.ended ? [threadEndedCard(facts.card.messageId)] : []),
     `Card "${facts.card.title}" (${facts.card.id}).${facts.card.messageId !== undefined ? ` This is the captain's message ${facts.card.messageId}${facts.card.lifecycle ? ` in lifecycle ${facts.card.lifecycle}` : ""}; a line on this card answers it only when it names it in answers_message.` : ""}${fromText(facts.from, "wrote it")}`,

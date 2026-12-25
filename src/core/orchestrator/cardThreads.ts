@@ -1489,7 +1489,7 @@ export class CardThreads {
     facts: CardContribution,
   ): string | undefined {
     if (closed) {
-      return "the card is closed, so its offered words, choices and decision history stay as they were. Add a dated clarification with reply alone.";
+      return "the card is closed, so its offered words, choices and decision history stay as they were. Add a dated clarification as a reply alone, without expected_revision.";
     }
     const task = card.taskId ? this.host.tasks.get(card.taskId) : undefined;
     if (task?.delivery?.captainAction?.cardId === card.id) {
@@ -1506,10 +1506,10 @@ export class CardThreads {
     }
     const effect = [...card.actions, ...raw.actions].find((action) => action.effect);
     if (effect || takesTaskFacts(card)) {
-      return `choice "${effect?.id ?? "merge"}" carries an effect the app checks against this card's own task, checks and version, so only its author's own path changes it. Write on its thread with reply instead.`;
+      return `choice "${effect?.id ?? "merge"}" carries an effect the app checks against this card's own task, checks and version, so only its author's own path changes it. Write on its thread instead, as a reply alone without expected_revision.`;
     }
     if (task?.delivery?.presentation && card.author === "crewmate") {
-      return "this task's saved change story owns its completion words, bound to its checked version; its own crewmate revises the story. Write on its thread with reply instead.";
+      return "this task's saved change story owns its completion words, bound to its checked version; its own crewmate revises the story. Write on its thread instead, as a reply alone without expected_revision.";
     }
     const owned = [
       raw.requiredActions !== undefined && "required_actions",

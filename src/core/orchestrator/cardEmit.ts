@@ -570,7 +570,7 @@ export class CardEmits {
         : [];
     if (waiting.length > 0) {
       throw new Error(
-        `Card refused: reply answers the captain's reply under ${waitingCardWords(waiting)}, and ${stableId ? `id "${stableId}" names a new card` : "a card without that card's id is a new card"}, so that answer would be lost. Revise that card under its own id with reply, or answer it with reply(card_id, text) and emit this card without reply. Nothing was shown.`,
+        `Card refused: reply answers the captain's reply under ${waitingCardWords(waiting)}, and ${stableId ? `id "${stableId}" names a new card` : "a card without that card's id is a new card"}, so that answer would be lost. Revise that card under its own id carrying this reply, or answer it with ${appTool("reply")} on its card_id and emit this card without reply. Nothing was shown.`,
       );
     }
     const id = resolved && !this.stack.cards.has(resolved) ? resolved : context.mintId();
