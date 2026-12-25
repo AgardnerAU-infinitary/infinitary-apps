@@ -550,6 +550,34 @@ describe("the first mate's commands", () => {
     expect(ran).toEqual([]);
   });
 
+  // Intent: INF-17722's goal: "A first mate's first use-integration call with the action's input
+  // runs, without a refused line and a retry". In INF-17702's checks a Claude first mate sent the
+  // action's input under --input in 5 of 6 fresh turns, and the line was refused.
+  it("take an --input naming no field of use-integration as the action's input", async () => {
+    const { ran, run } = await recording();
+    const read = { path: "/repos/o/r/actions/runs/1/jobs", fields: ["jobs[].name"] };
+    const head = 'infinitary-app-axi use-integration --name "github" --action "read"';
+    await run(`${head} --input ${bashQuote(JSON.stringify(read))}`);
+    await run(`${head} --input-json ${bashQuote(JSON.stringify(read))}`);
+    const whole = { name: "github", action: "read", input: read };
+    await run(`infinitary-app-axi use-integration --input ${bashQuote(JSON.stringify(whole))}`);
+    const call = {
+      tool: "use_integration",
+      params: { name: "github", action: "read", input: read },
+    };
+    expect(ran).toEqual([call, call, call]);
+
+    await expect(
+      run(`${head} --input ${bashQuote(JSON.stringify({ ...read, reason: "Read jobs" }))}`),
+    ).rejects.toThrow('--input names "path", which is no field of use-integration');
+    await expect(
+      run(
+        `${head} --input ${bashQuote(JSON.stringify(read))} --input-json ${bashQuote(JSON.stringify(read))}`,
+      ),
+    ).rejects.toThrow('--input names "path", which is no field of use-integration');
+    expect(ran).toHaveLength(3);
+  });
+
   // Intent: INF-15552, from INF-15538's reading of the captain's first mate on commands: the
   // misses most often named a field of shape at the top of spawn's --input, and the refusal should
   // name where that field goes. The key is the one the first mate wrote.

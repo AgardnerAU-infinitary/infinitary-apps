@@ -660,7 +660,8 @@ function parseScalar(
  * for `user_words`), and any other key refuses the call, naming where the key
  * belongs when it is a field inside one of the verb's fields. A model that
  * has read a verb's flags writes a whole call in their spelling, and without
- * this the call runs with those fields missing.
+ * this the call runs with those fields missing. On a verb with a JSON field
+ * named input, an object naming none of the verb's fields is that field.
  */
 export function parseAppToolParams(
   _commandName: string,
@@ -715,8 +716,22 @@ export function parseAppToolParams(
       // i18n-exempt: served to the crew in English
       invalid(`${source} must be one JSON object`, shapeHelp);
     }
+    const inputField = fields.find((entry) => entry.name === "input" && entry.kind === "json");
+    const knownKey = (k: string) =>
+      fields.some((entry) => entry.name === k || entry.kebab === k || entry.flag === `--${k}`);
+    const keys = Object.keys(parsed);
+    // A model reads `--input` as the action's input on a verb with a field named
+    // input, such as use-integration, far more often than as the whole call. An
+    // object that names none of the verb's fields cannot be the whole call, so it
+    // is that field's value; one naming any field stays the whole call.
+    const asInputField =
+      inputField !== undefined &&
+      keys.length > 0 &&
+      !keys.some(knownKey) &&
+      !Object.hasOwn(args.flags, inputField.flag);
+    if (asInputField) params[inputField.name] = parsed;
     const writtenAs = new Map<string, string>();
-    for (const [k, v] of Object.entries(parsed)) {
+    for (const [k, v] of asInputField ? [] : Object.entries(parsed)) {
       if (v === undefined) continue;
       const field =
         fields.find((entry) => entry.name === k) ??
