@@ -27,9 +27,7 @@ vi.setConfig({ testTimeout: 10_000 });
 
 /** The Lines cell's words in the open, with its markup taken off. */
 const linesCell = (strip: string | undefined) =>
-  strip
-    ?.match(/<span data-fact="lines"(?: title="[^"]*")?>(.*?<\/span>)<\/span>/)?.[1]
-    ?.replace(/<[^>]*>/g, "");
+  strip?.match(/<span data-fact="lines"[^>]*>(.*?<\/span>)<\/span>/)?.[1]?.replace(/<[^>]*>/g, "");
 
 /** A change that adds 7 lines, built by hand on another task's change, whose approval covers its two versions. */
 async function stackedChange() {
