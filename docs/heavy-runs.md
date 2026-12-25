@@ -468,6 +468,18 @@ The program starts only once the outer wrapper answers with a WINCH signal (INF-
 Bash runs a trap in its `wait` builtin by jumping out of its bookkeeping of ended children, so a USR1 still pending as that wait reaps a quick run would lose the program's exit status, and the run would end 255 or 127 although its program passed; a busy computer that leaves the outer wrapper unscheduled between the signal and the program's end makes that happen.
 The group waits for the answer in short foreground pauses rather than in `wait`, since bash 3.2 can crash when a trap ends a `wait` just as it begins.
 An outer wrapper that ends, or gives no answer for about ten seconds, lets the program start without one, and WINCH is ignored by default, so an answer that comes after the program started changes nothing.
+The same loss can meet a signal from outside:
+`pkill -f` reaches the outer wrapper and the run together,
+and on Linux the wrapper's `wait` can collect the ended run and jump out to its trap before it saves the status,
+which happens when a busy computer leaves the wrapper unscheduled at that moment;
+a second `wait` would then answer 255 (INF-17029).
+Bash then still lists the ended run as running,
+which is how the wrapper knows;
+nothing can read that status any more,
+so the run ends with the signal's own status,
+such as 143,
+and prints its `ended:` line,
+even when its program caught the signal and ended itself at that same moment.
 A program's own crash or broken pipe is its own exit status and prints nothing.
 
 ## A task that moves
@@ -611,6 +623,12 @@ The iPhone and iPad app retains its existing surface and ignores these optional 
 
 `src/core/placed/loadLine.integration.test.ts` runs real native wrappers through the task channel with a recorded ordinary-use Mac reading and explicitly supplied pressure states.
 It exercises queue order, a fitting run passing a blocked first in line only during its window, the room the first in line prints, the minutes a waiting wrapper prints, the warning a waiting wrapper with a large ask prints, a run too big for its computer refused at once, unchanged streams and exit status, pressure admission, unknown and stale readings, interrupted claim commands retaining their identity and hold, revoked waiters, surviving descendants, restart restoration, failed state writes, nested demands, an outer hold kept through a process-table reading older than its admission so its nested run rides it, recorded overrides, and an urgent run that joined later starting first with its wrapper naming its priority while no less urgent run passes it.
+`src/core/placed/loadWrapper.integration.test.ts` runs the real wrapper and native supervisor behind a stand-in launcher:
+the caller's error output and descriptors kept run after run,
+the program starting only once the outer wrapper took the started signal,
+a run ended by `pkill` with a hangup,
+interrupt or termination signal while the outer wrapper gets no processor time (Linux only) ending with that signal's status and its `ended:` line,
+and a program that catches one of them keeping its own status.
 `src/core/placed/loadLostConnection.integration.test.ts` cuts the way between real native wrappers and the task channel: a waiting run keeps its hold and starts only once the app answers again, and one whose key went meanwhile ends; behind a stand-in launcher it runs the real wrapper through every order of a first wait or timeout and up to four more waits, lost connections and timeouts before a start or a refused key, and holds the limit of 150 lost claims in a row.
 It also loses a started run's first receipt and checks that a later run is admitted once the repeated one is saved and an interval measured,
 and runs the real receipt worker through every order of up to four lost connections,
