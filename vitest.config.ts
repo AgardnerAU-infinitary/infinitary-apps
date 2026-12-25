@@ -64,6 +64,7 @@ const isolatedUnit = [
   "src/core/tasks/keptJobs.reads.test.ts",
   "src/core/userBin.keptLookup.test.ts",
   "src/core/forge/signInStore.test.ts",
+  "src/core/standby/wal.test.ts",
   // Names the files a read opens on and off the main thread by autospying node:fs
   // and node:fs/promises, whose spies stay on Node's own fs objects.
   "src/core/tasks/crewTranscript.readAhead.test.ts",
