@@ -760,6 +760,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     takeOver?.dispose();
     moveReach.close();
     loadLine.dispose();
+    const lineJournal = loadLine.journalLog.written();
     crewWatch.stop();
     peers.stop();
     void options.tailscale?.close(remoteSignal?.aborted);
@@ -772,6 +773,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     const letGo = Promise.race([
       Promise.all([
         leftSignedOut,
+        lineJournal,
         ...updates.pending(),
         conversations
           ?.then(async (held) => {

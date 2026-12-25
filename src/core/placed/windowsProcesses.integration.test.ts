@@ -9,6 +9,7 @@ import type { ResourceObservation } from "@shared/resources";
 import { build } from "vite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
+import { readLoadJournal } from "../../../tests/helpers/loadJournal";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { verifyPowerShellTaskCommands } from "../../../tests/windows/powershellAxiCheck";
 import { AxiChannel } from "../axi/channel";
@@ -18,7 +19,7 @@ import { JobManager } from "../jobs/jobManager";
 import { windowsBash } from "../pi/windowsBash";
 import { forkChildProcess } from "../sql/forkChildProcess";
 import { endHolder, findFolderHolders } from "./folderHolders";
-import { JOURNAL_FILE, LoadLine } from "./loadLine";
+import { LoadLine } from "./loadLine";
 import { loopbackCaller } from "./loopbackCaller";
 import { descendsFrom, readProcesses } from "./processResources";
 import { ShellGroups } from "./shellGroups";
@@ -520,13 +521,8 @@ const reading: ResourceObservation = {
   },
 };
 
-function journalEvents(dir: string): string[] {
-  const file = join(dir, JOURNAL_FILE);
-  if (!existsSync(file)) return [];
-  return readFileSync(file, "utf8")
-    .split("\n")
-    .filter(Boolean)
-    .map((entry) => (JSON.parse(entry) as { event: string }).event);
+async function journalEvents(dir: string): Promise<string[]> {
+  return (await readLoadJournal(dir)).map((entry) => entry.event);
 }
 
 describe.skipIf(!windows)("a heavy run on Windows through its command", () => {
@@ -612,19 +608,12 @@ describe.skipIf(!windows)("a heavy run on Windows through its command", () => {
         expect(leader?.group).toBe(leader?.pid);
         // A reading while the program runs finds its leader alive: the run has not ended.
         line.observe(reading, await readProcesses());
-        expect(journalEvents(dir)).not.toContain("exited");
+        expect(await journalEvents(dir)).not.toContain("exited");
         child.stdin?.end("finish\n");
         expect(await ended).toBe(7);
         // INF-10486 part run-peak-line: the wrapper's last line names the peak of the one
         // reading above, as the run's release entry writes it, after the program's output.
-        const release = readFileSync(join(dir, JOURNAL_FILE), "utf8")
-          .split("\n")
-          .filter(Boolean)
-          .map(
-            (entry) =>
-              JSON.parse(entry) as { event: string; peakBytes?: number; readings?: number },
-          )
-          .find((entry) => entry.event === "release");
+        const release = (await readLoadJournal(dir)).find((entry) => entry.event === "release");
         expect(release?.readings).toBe(1);
         // The exit can come before the wrapper's last output arrives.
         await expect
@@ -844,11 +833,7 @@ describe.skipIf(!windows)("a heavy run on Windows through its command", () => {
           { timeout: 30_000 },
         )
         .toEqual([]);
-      const released = readFileSync(join(dir, JOURNAL_FILE), "utf8")
-        .split("\n")
-        .filter(Boolean)
-        .map((entry) => JSON.parse(entry) as { event: string; why?: string })
-        .filter((entry) => entry.event === "release");
+      const released = (await readLoadJournal(dir)).filter((entry) => entry.event === "release");
       expect(released).toMatchObject([{ why: "it left the line: its caller ended" }]);
       // The wrapper that waited asks once more, hears its caller ended and stops,
       // while the line can still answer it; its program never started.

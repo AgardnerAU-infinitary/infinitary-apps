@@ -44,7 +44,7 @@ import {
   programExited,
   stopLoadGroup,
 } from "./loadGroup";
-import { appendJournal, JOURNAL_FILE } from "./loadJournal";
+import { JOURNAL_FILE, LoadJournal } from "./loadJournal";
 import { addReading, compareInLine, type InLine, round, taskHoldings } from "./loadOrder";
 import { RESTART_PLACES_FILE, RestartPlaces, rejoinBehind } from "./loadRestartPlaces";
 import {
@@ -260,6 +260,7 @@ export class LoadLine {
    * with how many living processes the newest readable table listed in each group.
    */
   private exited = new Map<string, number>();
+  readonly journalLog: LoadJournal;
   private readonly journaledExits = new Set<string>();
   /**
    * Each running hold's highest summed resident memory, how many readings measured it,
@@ -452,6 +453,8 @@ export class LoadLine {
       crew?: () => LoadSnapshot["crew"];
     },
   ) {
+    const folder = dirname(options.stateFile);
+    this.journalLog = new LoadJournal(options.journalFile ?? join(folder, JOURNAL_FILE));
     try {
       this.held = z.array(heldSchema).parse(JSON.parse(readFileSync(options.stateFile, "utf8")));
     } catch (error) {
@@ -1623,8 +1626,7 @@ export class LoadLine {
   }
 
   private journal(entry: Omit<LoadJournalEntry, "at"> | Omit<LineJournalEntry, "at">): void {
-    const file = this.options.journalFile ?? join(dirname(this.options.stateFile), JOURNAL_FILE);
-    appendJournal(file, { at: new Date(this.wallNow()).toISOString(), ...entry });
+    this.journalLog.add({ at: new Date(this.wallNow()).toISOString(), ...entry });
   }
 
   private track(held: Held): void {

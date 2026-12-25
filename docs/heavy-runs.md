@@ -543,6 +543,14 @@ A running run's exit and release entries add `countedSinceRestart: true` when th
 A blocked front is written when the front, its reason or its passing rule changes, not on every two-second pass.
 A run the disk holds is written once when its hold begins, with its disk's free bytes (`diskFreeBytes`).
 The file keeps its newest lines within `JOURNAL_MAX_BYTES`; the oldest half drops.
+Entries are written one after another in the order the line gave them,
+off the main thread,
+so a claim,
+a cancel or a pass never waits for a busy disk (`src/core/placed/loadJournal.ts`,
+INF-17611);
+a quit waits for the entries already given,
+and a crash can lose the ones still waiting to be written.
+An entry the disk refuses, such as on a full disk, is lost alone: a part of it that was written is cut off again, so the entries after it stay whole.
 The journal is a record for reading later: a failed write never changes admission, and the saved holds stay the truth.
 It stores no command, arguments, environment, process identity or credentials.
 
@@ -614,6 +622,11 @@ with the same limit.
 `tests/e2e/task-heavy-run-kept.spec.ts` walks it in the app: a run on the first mate's computer kept once with no command, read on the Timeline tab as Checks and Waiting in line and still there after a restart, and a run that ended on a joined computer before its app started, kept once that computer is in reach and gone from its saved list.
 `src/core/placed/loadLine.test.ts` covers how long a run has waited, read at the home as its owner counted it, and its join time across a restart, an update and a failed save, an exited program's reservation dropping to its leftovers' use, a bounded check that a waiting or running run leaves the line once its group holds exited processes alone, in every leader and group state up to two other processes, with how many living processes a run whose program ended left and its words, a waiter whose caller ended leaving the line, a run admitted after a reading began staying through that reading with its nested claim riding it, the journal's entries and size, a Windows run's launch taken from the table on the #1979 reporter's 24-processor numbers and a later reading letting a run beside it start, a restored running run's from a program born after its admission, and a bounded check of which program the table gives as a Windows launch, in every leader state with up to two other programs.
 `src/core/placed/loadLineDisk.test.ts` covers the disk hold on the real line: a bounded check over every free space just under, at and over the floor on two volumes, a task the reading lists nowhere, and with and without a recorded override, a run already going kept when its disk falls, held runs starting in their usual order once the disk reads more, a reading older than a minute holding nothing, and the Run row's words; the native-wrapper case in `loadLine.integration.test.ts` holds a real wrapper on a real sampler's reading of a real task folder at 6 GiB and starts it at 12 GiB, and `tests/e2e/task-load.spec.ts` shows the wait on the task record at 6 GiB.
+`src/core/placed/loadJournal.bounded.test.ts` holds and refuses each step of the journal's writes in turn,
+over a missing,
+a short and a full journal,
+and checks that every other entry is kept whole and in order,
+and that a claim is answered while the disk holds the journal's write.
 `src/core/placed/loadLineOrder.test.ts` covers the line's order: a run too big for its computer refused and released, the warning a waiting run asking over half of an empty computer gets and its words, the 5-minute passing window and its journal entry, its bound under a stream of small runs, runs starting by priority with a less urgent run never passing and a put-back first in line keeping its window time, a seeded property check of the ordering rules with generated priorities and priority changes, the run whose task holds the least starting first and passing the first in line only for a task holding no more, with a seeded property check of that order over generated arrivals of several runs per task, ends, readings, measured memory above declarations and clocks, what "ahead" counts, and a dropped wait's place.
 `src/core/placed/loadRestartPlaces.test.ts` covers a place an app restart ended: a run first in line keeps its spent passing window when it takes the place back, a claim before the app's first reading takes it as the line sees the old group end, the place survives further restarts and goes a day after the app last opened or when its task closes, and another declaration or another task never takes it.
 `src/core/placed/loadLineRestart.bounded.test.ts` checks on the real line, in every sequence of 4 restarts, claims with the same or another declaration, newcomers, ends while the app runs and 3-minute waits, that the waiting runs read in first-join order with their first join times, and that with room for one more run the first of them starts, so a place away reserves nothing.

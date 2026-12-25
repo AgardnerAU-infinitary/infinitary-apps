@@ -16,6 +16,7 @@ import { RESOURCE_MAX_AGE_MS, type ResourceObservation } from "@shared/resources
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
 import { deferred } from "../../../tests/helpers/deferred";
+import { readLoadJournal } from "../../../tests/helpers/loadJournal";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { AxiChannel, type TaskShell } from "../axi/channel";
 import { hostEnv } from "../hostEnv";
@@ -637,10 +638,7 @@ describe("the declared heavy-run line through its native command", () => {
       expect(line.snapshot().runs.map((row) => [row.taskId, row.state])).toEqual([
         ["front", "running"],
       ]);
-      const journal = readFileSync(join(dir, "journal.jsonl"), "utf8")
-        .trim()
-        .split("\n")
-        .map((text) => JSON.parse(text) as { event: string; taskId: string; why?: string });
+      const journal = await readLoadJournal(dir);
       expect(
         journal.filter((entry) => entry.taskId === "moving").map((entry) => entry.event),
       ).toContain("release");
