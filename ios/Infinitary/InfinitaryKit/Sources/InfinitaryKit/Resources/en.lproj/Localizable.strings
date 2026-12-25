@@ -746,6 +746,10 @@
 "cardBrowserPageYours" = "The page at %1$@, under your control";
 "cardBrowserPageYoursOff" = "The page at %2$@, under your control · %1$@";
 "cardBrowserQuitLead" = "This browser stopped when Infinitary quit.";
+"cardBrowserReachAllowed" = "%2$@ may reach %1$@ until you return control. Start the sign-in again on the page.";
+"cardBrowserReachApp" = "%2$@ wants to open another app through its %1$@: link. If you allow it, the app opens on the browser's computer and may ask you to confirm there.";
+"cardBrowserReachAppFailed" = "The computer could not open that app.";
+"cardBrowserReachPort" = "%2$@ wants to reach a program on the browser's computer at %1$@, such as a sign-in app.";
 "cardBrowserRecord" = "Task record";
 "cardBrowserReload" = "Reload";
 "cardBrowserReport" = "Report a problem";

@@ -257,6 +257,7 @@ export const PROBES = [
       "src/main/host/chrome/chromeEngine.integration.test.ts",
       "src/main/host/chrome/chromeEngine.ownBrowser.integration.test.ts",
       "src/main/host/chrome/chromeEngine.profiles.integration.test.ts",
+      "src/main/host/chrome/chromeReach.integration.test.ts",
       "src/main/host/chrome/installedBrowserPolicy.integration.test.ts",
     ],
     paths: [

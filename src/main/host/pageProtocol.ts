@@ -442,13 +442,8 @@ export function protocolMessage(
     } else if (payload === "menu") state.copying.menu = true;
     else if (payload.startsWith("app ")) {
       // A move to another app the guard cancelled: the core's no is already the page's.
-      const [, where = "", ...address] = payload.split(" ");
-      const url = page.url();
-      page.allow({
-        url: address.join(" "),
-        topLevel: where === "top" && !sessionId,
-        ...(url ? { page: url } : {}),
-      });
+      const [, where = "", maker = "", ...address] = payload.split(" ");
+      page.allow({ url: address.join(" "), topLevel: where === "top" && !sessionId, page: maker });
     } else if (payload.startsWith("ask ")) {
       pageAsked(page, state, payload, Number(params.executionContextId), sessionId);
     } else if (payload.startsWith("done ")) {

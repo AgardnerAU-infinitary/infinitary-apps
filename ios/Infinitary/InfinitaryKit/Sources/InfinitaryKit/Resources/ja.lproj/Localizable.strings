@@ -746,6 +746,10 @@
 "cardBrowserPageYours" = "%1$@ のページ（あなたが操作中）";
 "cardBrowserPageYoursOff" = "%2$@ のページ（あなたが操作中） · %1$@";
 "cardBrowserQuitLead" = "このブラウザは Infinitary の終了時に停止しました。";
+"cardBrowserReachAllowed" = "操作を返すまで、%2$@ は %1$@ に届きます。ページでサインインをやり直してください。";
+"cardBrowserReachApp" = "%2$@ が %1$@: リンクで別のアプリを開こうとしています。許可すると、アプリはブラウザーのコンピューターで開き、そこで確認を求めることがあります。";
+"cardBrowserReachAppFailed" = "コンピューターがそのアプリを開けませんでした。";
+"cardBrowserReachPort" = "%2$@ がブラウザーのコンピューター上の %1$@ にあるプログラム (サインイン用アプリなど) に届こうとしています。";
 "cardBrowserRecord" = "タスクの記録";
 "cardBrowserReload" = "再読み込み";
 "cardBrowserReport" = "問題を報告";

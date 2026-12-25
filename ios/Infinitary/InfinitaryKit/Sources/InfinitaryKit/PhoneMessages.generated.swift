@@ -791,6 +791,10 @@ public enum PhoneMessages {
     public static func `cardBrowserPageYours`(`site`: String) -> String { PhoneWords.format("cardBrowserPageYours", [`site`]) }
     public static func `cardBrowserPageYoursOff`(`off`: String, `site`: String) -> String { PhoneWords.format("cardBrowserPageYoursOff", [`off`, `site`]) }
     public static func `cardBrowserQuitLead`() -> String { PhoneWords.format("cardBrowserQuitLead", []) }
+    public static func `cardBrowserReachAllowed`(`port`: String, `site`: String) -> String { PhoneWords.format("cardBrowserReachAllowed", [`port`, `site`]) }
+    public static func `cardBrowserReachApp`(`app`: String, `site`: String) -> String { PhoneWords.format("cardBrowserReachApp", [`app`, `site`]) }
+    public static func `cardBrowserReachAppFailed`() -> String { PhoneWords.format("cardBrowserReachAppFailed", []) }
+    public static func `cardBrowserReachPort`(`port`: String, `site`: String) -> String { PhoneWords.format("cardBrowserReachPort", [`port`, `site`]) }
     public static func `cardBrowserRecord`() -> String { PhoneWords.format("cardBrowserRecord", []) }
     public static func `cardBrowserReload`() -> String { PhoneWords.format("cardBrowserReload", []) }
     public static func `cardBrowserReport`() -> String { PhoneWords.format("cardBrowserReport", []) }
@@ -10287,6 +10291,10 @@ extension PhoneWords {
         "cardBrowserPageYours": ["site"],
         "cardBrowserPageYoursOff": ["off", "site"],
         "cardBrowserQuitLead": [],
+        "cardBrowserReachAllowed": ["port", "site"],
+        "cardBrowserReachApp": ["app", "site"],
+        "cardBrowserReachAppFailed": [],
+        "cardBrowserReachPort": ["port", "site"],
         "cardBrowserRecord": [],
         "cardBrowserReload": [],
         "cardBrowserReport": [],

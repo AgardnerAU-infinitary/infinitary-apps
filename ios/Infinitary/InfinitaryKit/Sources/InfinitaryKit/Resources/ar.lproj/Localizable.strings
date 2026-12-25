@@ -746,6 +746,10 @@
 "cardBrowserPageYours" = "الصفحة على %1$@، تحت تحكمك";
 "cardBrowserPageYoursOff" = "الصفحة على %2$@، تحت تحكمك · %1$@";
 "cardBrowserQuitLead" = "توقف هذا المتصفح عند إغلاق Infinitary.";
+"cardBrowserReachAllowed" = "يمكن لـ ‏%2$@ الوصول إلى ‏%1$@ حتى تعيد التحكم. ابدأ تسجيل الدخول من جديد في الصفحة.";
+"cardBrowserReachApp" = "يريد ‏%2$@ فتح تطبيق آخر برابط ‏%1$@:. إذا سمحت بذلك، يُفتح التطبيق على حاسوب المتصفح وقد يطلب منك التأكيد هناك.";
+"cardBrowserReachAppFailed" = "تعذّر على الحاسوب فتح هذا التطبيق.";
+"cardBrowserReachPort" = "يريد ‏%2$@ الوصول إلى برنامج على حاسوب المتصفح عند ‏%1$@، مثل تطبيق تسجيل دخول.";
 "cardBrowserRecord" = "سجل المهمة";
 "cardBrowserReload" = "إعادة التحميل";
 "cardBrowserReport" = "الإبلاغ عن مشكلة";

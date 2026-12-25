@@ -24,9 +24,9 @@ Google lehnt die Anmeldung in einem Browser ab, der in eine App eingebaut ist; f
 Auf einem Computer, den deine Organisation verwaltet, kann ihr Administrator Chrome oder Edge vorschreiben: Dann startet jeder Browser mit einem frischen Profil unter der Browserrichtlinie der Organisation, und ist keiner nutzbar, öffnet sich der Browser nicht, und das Crewmitglied und der Browser-Tab sagen, warum.
 Sein Fenster bleibt minimiert, und die Bilder, die das Crewmitglied von der Seite macht, holen es nie auf deinen Bildschirm.
 Es kann kurz erscheinen, wenn eine Website eine zweite Seite öffnet, und unter Linux auch, wenn der Browser startet.
-Nichts, was eine Seite verlangt, öffnet sich in deinem eigenen Browser oder in einer anderen App.
-Auch eine Anmeldung, die eine App auf deinem Computer öffnen will, etwa einen Authenticator, wird abgelehnt.
-Wenn du die Steuerung hast, sagt es dir die Zeile unter der Adressleiste: Melde dich anders an, etwa mit einem Code.
+Nichts, was eine Seite verlangt, öffnet sich von selbst in deinem eigenen Browser oder in einer anderen App.
+Eine Anmeldung, die eine App auf deinem Computer erreichen will, etwa einen Authenticator, wird abgelehnt, solange das Crewmitglied steuert.
+Wenn du die Steuerung hast, fragt dich zuerst die Zeile über der Seite, oder sie sagt, dass die Seite eine andere App öffnen wollte.
 
 Der Browser eines Crewmitglieds darf Folgendes öffnen:
 
@@ -89,6 +89,7 @@ Solange du die Steuerung hast:
 - du kannst eine Webadresse ins Adressfeld tippen oder einfügen, in das dich ein Klick oder ⌥⌘L (Strg+Alt+L unter Linux und Windows) bringt, und sie mit Enter öffnen; nichts hält fest, was du dort tippst, also muss ein Anmeldelink aus deinen E-Mails nie durch eine Karte;
 - eine Website, die über https nicht antwortet, oder ein Link, der zu einfachem http führt, bietet in der Zeile unter dem Adressfeld **Über http öffnen** an; dein Klick öffnet diese Website über http, bis du die Steuerung zurückgibst, das Feld zeigt dort **Nicht sicher**, und das Crewmitglied öffnet Websites weiterhin nur über https;
 - fragt dich eine Seite, die deine Kamera, dein Mikrofon, die Zwischenablage oder Mitteilungen verlangt, in einer Zeile über der Seite, mit **Einmal erlauben** und **Nicht jetzt**, und „Steuerung zurückgeben“ nimmt zurück, was du erlaubt hast;
+- fragt dich eine Anmeldung, die eine App auf diesem Computer erreichen will, etwa einen Authenticator, in derselben Zeile, mit **Einmal erlauben** und **Nicht jetzt**: Bei einer App, die auf einem Port lauscht, startest du die Anmeldung nach dem Erlauben neu, und beim eigenen Link eines Authenticators, etwa dem von Okta Verify oder Microsoft Authenticator, öffnet „Einmal erlauben“ die App auf diesem Computer, wo sie dich vielleicht um eine Bestätigung bittet; ein Link, der einen Befehl ausführt, den Computer durchsucht oder eine Netzwerkfreigabe öffnet, und jeder App-Link auf einem Computer, der Arbeit für einen anderen ausführt, bekommt nur eine Zeile, dass die Seite eine andere App öffnen wollte; „Steuerung zurückgeben“ nimmt einen erlaubten Port zurück;
 - öffnet eine Seite, die eine Datei verlangt, die eigene Dateiauswahl von Infinitary für dich.
   Bei einer Seite auf dem Computer deines ersten Offiziers wählst du die Datei auf dem Computer aus, den du gerade benutzt.
 

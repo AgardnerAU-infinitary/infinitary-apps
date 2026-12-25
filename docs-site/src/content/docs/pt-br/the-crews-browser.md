@@ -24,9 +24,9 @@ O Google recusa o login em um navegador embutido em um app, então entrar no Goo
 Em um computador que sua organização gerencia, o administrador pode exigir o Chrome ou o Edge: então cada navegador começa com um perfil novo sob a política de navegador da organização e, se nenhum puder ser usado, o navegador não abre, e o tripulante e a aba Navegador dizem por quê.
 A janela dele continua minimizada, e as imagens que o tripulante tira da página nunca a trazem para a sua tela.
 Ela pode aparecer por um instante quando um site abre uma segunda página, e no Linux também quando o navegador abre.
-Nada que uma página peça se abre no seu próprio navegador ou em outro app.
-Um login que tenta abrir um app do seu computador, como um autenticador, também é recusado.
-Enquanto você tem o controle, a linha abaixo da barra de endereço avisa: faça login de outro jeito, como com um código.
+Nada que uma página peça se abre sozinho no seu próprio navegador ou em outro app.
+Um login que tenta chegar a um app do seu computador, como um autenticador, é recusado enquanto o tripulante conduz.
+Enquanto você tem o controle, a linha acima da página pergunta a você antes, ou diz que a página tentou abrir outro app.
 
 O navegador de um tripulante pode abrir:
 
@@ -89,6 +89,7 @@ Enquanto você tem o controle:
 - você pode digitar ou colar um endereço da web no campo de endereço, aonde um clique ou ⌥⌘L (Ctrl+Alt+L no Linux e no Windows) leva você, e apertar Enter para abri-lo; nada registra o que você digita ali, então um link de login do seu e-mail nunca precisa passar por um cartão;
 - um site que não responde por https, ou um link que leva a http simples, oferece **Abrir por http** na linha abaixo do campo de endereço; seu clique abre esse site por http até você devolver o controle, o campo diz **Não seguro** enquanto você estiver lá, e o tripulante continua abrindo sites só por https;
 - uma página que pede sua câmera, seu microfone, sua área de transferência ou notificações pergunta a você em uma linha acima da página, com **Permitir uma vez** e **Agora não**, e Devolver o controle retira o que você permitiu;
+- um login que tenta chegar a um app desse computador, como um autenticador, pergunta a você na mesma linha, com **Permitir uma vez** e **Agora não**: se o app escuta numa porta, comece o login de novo depois de permitir, e se é o link próprio de um autenticador, como o do Okta Verify ou do Microsoft Authenticator, Permitir uma vez abre o app nesse computador, onde ele pode pedir que você confirme; um link que executa um comando, pesquisa o computador ou abre um compartilhamento de rede, e qualquer link de app num computador que executa trabalho para outro, só recebe uma linha dizendo que a página tentou abrir outro app; Devolver o controle retira a porta que você permitiu;
 - uma página que pede um arquivo abre para você o seletor de arquivos do próprio Infinitary.
   Para uma página no computador do seu imediato, escolha o arquivo no computador que você está usando.
 

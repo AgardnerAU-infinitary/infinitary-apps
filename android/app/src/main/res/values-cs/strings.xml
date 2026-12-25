@@ -989,6 +989,10 @@
     <string name="cardBrowserPageYours">Stránka na adrese %1$s, kterou ovládáte vy</string>
     <string name="cardBrowserPageYoursOff">Stránka na adrese %2$s, kterou ovládáte vy · %1$s</string>
     <string name="cardBrowserQuitLead">Tento prohlížeč se zastavil při ukončení aplikace Infinitary.</string>
+    <string name="cardBrowserReachAllowed">Web %2$s se může připojovat k %1$s, dokud nevrátíte ovládání. Začněte přihlášení na stránce znovu.</string>
+    <string name="cardBrowserReachApp">Web %2$s chce otevřít jinou aplikaci pomocí odkazu %1$s:. Pokud to povolíte, aplikace se otevře na počítači s prohlížečem a může vás tam požádat o potvrzení.</string>
+    <string name="cardBrowserReachAppFailed">Počítač tuto aplikaci nemohl otevřít.</string>
+    <string name="cardBrowserReachPort">Web %2$s se chce připojit k programu na počítači s prohlížečem na adrese %1$s, například k aplikaci pro přihlášení.</string>
     <string name="cardBrowserRecord">Záznam úkolu</string>
     <string name="cardBrowserReload">Načíst znovu</string>
     <string name="cardBrowserReport">Nahlásit problém</string>

@@ -132,6 +132,8 @@ const NOTICE_HEIGHT = 32;
 const QUESTION_HEIGHT = 44 + 28;
 /** The row of a page's ask: its line and its buttons (docs/task-browser.md, "A site's asks"). */
 const ASK_HEIGHT = 44;
+/** An app link's ask, whose line also says where the app opens, in up to three lines at the smallest window. */
+const APP_ASK_HEIGHT = 76;
 /**
  * The page's room: the card's cap less the surface's own border, the card's
  * top as it draws (`top`), the row above the page with its hairline, any
@@ -1231,19 +1233,35 @@ export function TaskBrowserView({
   // A dialog the page waits on the captain to answer (docs/task-browser.md, "A page's dialog").
   const dialog = captain ? fact.dialog : undefined;
   const told = captain && !ask && fact.told?.site === fact.site ? fact.told : undefined;
+  // A refused call to a program on the browser's computer, while its site is on the page
+  // (docs/task-browser.md, "A program on the browser's computer").
+  const reach = captain && !ask && fact.reach?.site === fact.site ? fact.reach : undefined;
+  const reachAsks = reach !== undefined && !reach.allowed;
   const toldApp =
-    captain && !ask && !told && fact.toldApp?.site === fact.site ? fact.toldApp : undefined;
+    captain && !ask && !told && !reach && fact.toldApp?.site === fact.site
+      ? fact.toldApp
+      : undefined;
   const toldLine = told
     ? toldWords(told)
     : toldApp
       ? m.cardBrowserToldApp({ site: toldApp.site })
-      : undefined;
+      : reach?.allowed && reach.port
+        ? m.cardBrowserReachAllowed({ site: reach.site, port: reach.port })
+        : undefined;
+  const asked = ask ?? (reachAsks ? reach : undefined);
+  const askLine = ask
+    ? askWords(ask)
+    : reach?.port
+      ? m.cardBrowserReachPort({ site: reach.site, port: reach.port })
+      : reach?.app
+        ? m.cardBrowserReachApp({ site: reach.site, app: reach.app })
+        : "";
   const answerAsk = async (answer: TaskBrowserAskAnswer) => {
-    if (!handle || !ask) return;
+    if (!handle || !asked) return;
     setAnswering(answer);
     setRefusal(null);
     try {
-      const result = await window.infinitary.browser.ask(taskId, handle, ask.id, answer);
+      const result = await window.infinitary.browser.ask(taskId, handle, asked.id, answer);
       if (!result.ok) setRefusal(result.text);
     } catch {
       setRefusal(ASK_FAILED_WORDS);
@@ -1251,7 +1269,9 @@ export function TaskBrowserView({
       setAnswering(null);
     }
   };
-  const asksHeight = (ask ? ASK_HEIGHT + 1 : 0) + (toldLine ? NOTICE_HEIGHT + 1 : 0);
+  const appAsk = !ask && reach?.app !== undefined;
+  const askHeight = appAsk ? APP_ASK_HEIGHT : ASK_HEIGHT;
+  const asksHeight = (asked ? askHeight + 1 : 0) + (toldLine ? NOTICE_HEIGHT + 1 : 0);
   // Use passkey answers "show", which a computer without the ask-first change also takes.
   const askButtons =
     ask?.kind === "passkey"
@@ -1267,16 +1287,18 @@ export function TaskBrowserView({
         ] as const);
   const asks = (
     <>
-      {ask && (
+      {asked && (
         <fieldset
-          aria-label={askWords(ask)}
-          data-browser-ask={ask.kind}
+          aria-label={askLine}
+          {...(ask
+            ? { "data-browser-ask": ask.kind }
+            : { "data-browser-reach": reach?.port ? "port" : "app" })}
           style={{
             margin: 0,
             display: "flex",
             alignItems: "center",
             gap: "var(--space-2)",
-            height: ASK_HEIGHT,
+            height: askHeight,
             padding: "0 var(--space-3)",
             // A fieldset draws a border all round: only the hairline under it stays.
             borderWidth: "0 0 1px",
@@ -1289,8 +1311,22 @@ export function TaskBrowserView({
             minWidth: 0,
           }}
         >
-          <span title={askWords(ask)} style={{ ...LINE, flex: 1 }}>
-            {askWords(ask)}
+          <span
+            title={askLine}
+            style={
+              appAsk
+                ? {
+                    flex: 1,
+                    minWidth: 0,
+                    overflow: "hidden",
+                    display: "-webkit-box",
+                    WebkitLineClamp: 3,
+                    WebkitBoxOrient: "vertical",
+                  }
+                : { ...LINE, flex: 1 }
+            }
+          >
+            {askLine}
           </span>
           {askButtons.map(([answer, label, variant]) => (
             <Button
@@ -1313,7 +1349,7 @@ export function TaskBrowserView({
       {toldLine && (
         <div
           role="status"
-          data-browser-told={told ? told.where : "app"}
+          data-browser-told={told ? told.where : toldApp ? "app" : "reach"}
           title={toldLine}
           style={{
             ...LINE,

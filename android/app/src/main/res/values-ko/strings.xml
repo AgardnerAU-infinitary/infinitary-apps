@@ -869,6 +869,10 @@
     <string name="cardBrowserPageYours">%1$s 페이지, 내가 제어 중</string>
     <string name="cardBrowserPageYoursOff">%2$s 페이지, 내가 제어 중 · %1$s</string>
     <string name="cardBrowserQuitLead">이 브라우저는 Infinitary가 종료될 때 중지됐어요.</string>
+    <string name="cardBrowserReachAllowed">제어를 돌려줄 때까지 %2$s이(가) %1$s에 닿을 수 있어요. 페이지에서 로그인을 다시 시작하세요.</string>
+    <string name="cardBrowserReachApp">%2$s이(가) %1$s: 링크로 다른 앱을 열려고 해요. 허용하면 앱이 브라우저 컴퓨터에서 열리고, 거기서 확인을 요청할 수 있어요.</string>
+    <string name="cardBrowserReachAppFailed">컴퓨터가 그 앱을 열지 못했어요.</string>
+    <string name="cardBrowserReachPort">%2$s이(가) 브라우저 컴퓨터의 %1$s에 있는 프로그램(로그인 앱 등)에 닿으려고 해요.</string>
     <string name="cardBrowserRecord">작업 기록</string>
     <string name="cardBrowserReload">새로 고침</string>
     <string name="cardBrowserReport">문제 신고</string>

@@ -949,6 +949,10 @@
     <string name="cardBrowserPageYours">A página em %1$s, sob seu controle</string>
     <string name="cardBrowserPageYoursOff">A página em %2$s, sob seu controle · %1$s</string>
     <string name="cardBrowserQuitLead">Este navegador parou quando o Infinitary foi fechado.</string>
+    <string name="cardBrowserReachAllowed">%2$s pode chegar a %1$s até você devolver o controle. Comece o login de novo na página.</string>
+    <string name="cardBrowserReachApp">%2$s quer abrir outro app com um link %1$s:. Se você permitir, o app abre no computador do navegador e pode pedir que você confirme lá.</string>
+    <string name="cardBrowserReachAppFailed">O computador não conseguiu abrir esse app.</string>
+    <string name="cardBrowserReachPort">%2$s quer chegar a um programa no computador do navegador em %1$s, como um app de login.</string>
     <string name="cardBrowserRecord">Registro da tarefa</string>
     <string name="cardBrowserReload">Recarregar</string>
     <string name="cardBrowserReport">Relatar um problema</string>
