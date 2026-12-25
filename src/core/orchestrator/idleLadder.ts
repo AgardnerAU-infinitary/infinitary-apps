@@ -32,6 +32,7 @@ import { idleCardFacts } from "./idleCardFacts";
 import { DependencySteers, type TaskWait } from "./idleDependencySteers";
 import { raiseStallCard } from "./idleStallCard";
 import { stallCardId, stallCardTitle } from "./idleStallCardNames";
+import { TimedWaits } from "./idleTimedWaits";
 import { finishedOpenOnce, finishedOpenWake, idleNudge, type WakeNote } from "./idleWakes";
 import { JOB_BOUND_MS } from "./jobBound";
 import {
@@ -44,7 +45,6 @@ import {
   jobBoundOnce,
   jobBoundWake,
   type RunningJob,
-  timedWaitOver,
 } from "./jobWakes";
 import { stoppedKeptMerge } from "./keptMergeStop";
 import { keptMergeRestsNow } from "./mergeAuthorization";
@@ -303,6 +303,8 @@ export class IdleLadder {
 
   private readonly steers: DependencySteers;
 
+  private readonly timedWaits: TimedWaits;
+
   /** Begun work's parts that wait for a start (INF-3846 piece 2). */
   private readonly nextMove: NextMove;
   /** Who owns each task's wait (`WaitOwners`), read by the next-move check and the third rung. */
@@ -324,6 +326,7 @@ export class IdleLadder {
     );
     this.nextMove = new NextMove(host, this.owners, STALL_WAKE_MS, IDLE_IGNORED_MS);
     this.steers = new DependencySteers(host, (record) => this.liveWaits(record));
+    this.timedWaits = new TimedWaits(host, (taskId) => this.decisionCardsFor(taskId));
     this.accountHolds = new AccountHolds(host);
   }
 
@@ -1589,14 +1592,15 @@ export class IdleLadder {
    * row to heal a crash between two writes. A change on an idle record is an
    * act on it - a card the captain answered or closed - so the idle clock restarts there:
    * the first rung acts ten minutes after the close, not on the next tick.
-   * Rung 3 stays terminal. A timed wait is left to the sweep.
+   * Rung 3 stays terminal. A timed wait is left to the sweep, and a gate
+   * leaving over a check-back still owed gives the slot back to its time.
    */
   syncCaptainGate(taskId: string, now: number): void {
     const record = this.host.tasks.get(taskId);
     if (record?.status !== "active" || record.kind !== "work") return;
     const want = this.captainGateFor(record);
     if (sameGate(want, liveGates(record).decision)) return;
-    this.host.tasks.placement.setGate(taskId, want);
+    this.host.tasks.placement.setGate(taskId, want ?? this.timedWaits.checkBackGate(record));
     this.restartClock(record, now);
   }
 
@@ -1680,9 +1684,11 @@ export class IdleLadder {
     for (const record of tasks.listActive()) {
       if (record.kind !== "work") continue;
       this.syncCaptainGate(record.id, now);
-      const gate = liveGates(tasks.get(record.id)).continuation;
+      const { continuation: gate, decision } = liveGates(tasks.get(record.id));
       if (gate && gate.until !== undefined && gate.until <= now) {
-        this.endTimedWait(record.id, gate, now);
+        this.timedWaits.end(record.id, gate, now);
+      } else if (decision) {
+        this.timedWaits.endCheckBackUnderCard(record.id, decision, now);
       }
       // The part under a part built on it says more than its wait's close does.
       const told = this.steers.followBase(record);
@@ -1733,24 +1739,6 @@ export class IdleLadder {
   }
 
   /**
-   * A timed wait on an active task is over: the gate clears and the task
-   * hears it as one steer on its own lane, a bare check-back's too (INF-7775
-   * part B). The wait's end opens a new idle episode, so the turn it starts
-   * is the task's own, not a ladder turn.
-   */
-  private endTimedWait(taskId: string, gate: TaskGate, now: number, event?: string): void {
-    this.host.tasks.placement.setGate(taskId, null);
-    this.host.tasks.turns.endIdle(taskId);
-    const job = this.host.hasRunningJobs?.(taskId)
-      ? (this.host.crewJob?.(taskId, now) ?? this.host.oldestRunningJob?.(taskId))
-      : undefined;
-    void this.host.steer(taskId, timedWaitOver(gate, job, now, event)).catch((caught: unknown) => {
-      // No conversation to resume: the ladder reads the task on its own clock.
-      console.warn("[crew] timed wait's steer not delivered:", caught);
-    });
-  }
-
-  /**
    * The event a started task's hold waited for came (INF-5145 part 2): its
    * rule's run ends the hold it names, as its time would, with the events
    * in the steer; with no `ref`, the app update the hold names was
@@ -1762,7 +1750,7 @@ export class IdleLadder {
     const gate = liveGates(record).continuation;
     const named = ref === undefined ? gate?.update !== undefined : gate?.ref === ref;
     if (record?.status !== "active" || !gate || !named) return false;
-    this.endTimedWait(taskId, gate, this.host.now(), events);
+    this.timedWaits.end(taskId, gate, this.host.now(), events);
     return true;
   }
 }
