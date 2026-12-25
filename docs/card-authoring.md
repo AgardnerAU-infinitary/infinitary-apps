@@ -1265,6 +1265,12 @@ approved,
 it stays off the stack for its merge;
 on any other answer it is a merge card with its buttons,
 which shows at the close-out for the captain to decide.
+The same holds under the task's own merge setting,
+and for one change of the task at a time:
+the note of another of its changes stays as it is (INF-17474).
+When another of the task's approvals takes the place of one new work ended,
+that approval keeps the ended one (`MergeAuthorization.replaced`),
+so the ended one's note goes on waiting by the same rule.
 The merge record alone owns that line and when the held note shows (INF-2678): the captain asked why the line was tied to how the task closed, and the plan they approved made the change's receipt its one owner.
 The card stack redraws it in the same pass that keeps the fact strip current (`CardService.refreshSettleFacts`, on every task change and at start): once the receipt says merged (`currentReceipt`, `src/core/storage/changeProjection.ts`), `StoryNoteReads.mergedLineOf` draws the merged line from it - when, on its own or by the captain (a captain's own click is named on its review's receipt), the pull request linked, that the task continued when the merge kept it open, and the first mate's closing sentence when the close that merged recorded one (`receiptMergedLine`, `src/core/orchestrator/settleWords.ts`).
 A later close that merged nothing leaves the line as the merge drew it.

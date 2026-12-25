@@ -199,6 +199,7 @@ export function putInFront(
     guidance: _marks,
     queueRemovals: _removals,
     unsettled: _unsettled,
+    replaced: _replaced,
     ...stepped
   } = top;
   return {
@@ -206,6 +207,7 @@ export function putInFront(
     guidance: top.guidance,
     queueRemovals: top.queueRemovals,
     unsettled: top.unsettled,
+    replaced: top.replaced,
     queued: toBack ? [...rest, stepped] : [stepped, ...rest],
   };
 }

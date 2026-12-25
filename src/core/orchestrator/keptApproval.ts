@@ -38,6 +38,7 @@ import {
 } from "./mergeAuthorization";
 import { approvalOwner } from "./mergeIssuerWords";
 import { publicationRepo } from "./publicationRepo";
+import { carryReplaced } from "./replacedApprovals";
 import { readingBasesOf } from "./reviewCarry";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";
 import type { SettleLocks } from "./settleLocks";
@@ -348,6 +349,7 @@ export class KeptApproval {
           ...standing,
           queueRemovals: this.pendingRemovals(taskId),
           queued: [...(standing.queued ?? []).filter((item) => !samePull(item, minted)), minted],
+          replaced: standing.replaced?.filter((item) => !samePull(item, minted)),
         },
       });
       this.host.tasks.note(taskId, approvedBy(minted, standing), {
@@ -412,7 +414,11 @@ export class KeptApproval {
     const previous = this.host.tasks.get(taskId)?.delivery?.mergeAuthorization;
     this.host.tasks.delivery.recordPermissionRecords(taskId, {
       mergeAuthorization: {
-        ...carryUnsettled(previous, authorization, this.hostKindAt),
+        ...carryReplaced(
+          previous,
+          carryUnsettled(previous, authorization, this.hostKindAt),
+          this.hostKindAt,
+        ),
         queueRemovals: this.pendingRemovals(taskId),
       },
     });

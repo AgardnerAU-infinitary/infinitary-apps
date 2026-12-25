@@ -375,6 +375,13 @@ export type MergeAuthorization = {
    * any other end.
    */
   newerVersion?: true;
+  /**
+   * Approvals the app took for the task's other changes that new work ended,
+   * one per change, kept once another approval stands in their place: each
+   * still names the story note held for its change's merge (INF-17474). An
+   * end that ends the app's other approvals too drops them.
+   */
+  replaced?: MergeAuthorization[];
   /** What the newest run stopped on while it stands. */
   waiting?: { on: MergeWait; head?: string; at: number };
   /**

@@ -351,12 +351,13 @@ export class MergeDirections {
    */
   mayApproveAgain(record: TaskRecord, ended: MergeAuthorization): boolean {
     if (!ended.newerVersion || !ended.direction) return false;
-    const t = target(record, ended.review?.id);
-    if (!t || !mergeQuestionDecides(this.host.tasks.policiesOf(record), this.enabled()))
-      return false;
+    if (!mergeQuestionDecides(this.host.tasks.policiesOf(record), this.enabled())) return false;
     const { id } = ended.direction;
     try {
-      return this.input.directions(t.repo).some((d) => d.id === id && permitsMerges(d));
+      // The ended approval's own project: the task may have another project's change selected now.
+      return this.input
+        .directions(ended.target.repoId)
+        .some((d) => d.id === id && permitsMerges(d));
     } catch {
       // Directions that cannot be read approve nothing, and a card release at
       // start reads this: its note shows instead of stopping the start.

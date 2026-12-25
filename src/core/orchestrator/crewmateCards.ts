@@ -464,17 +464,28 @@ export class CrewmateCards {
   }
 
   /**
-   * The story note of the task's own change that still waits off the stack
-   * for the merge a standing direction approved, whether or not a newer
-   * version ended that approval.
+   * The story note of the task's own current change that still waits off the
+   * stack for the merge the app approved, under a direction or the task's own
+   * setting (INF-17474), whether or not a newer version ended that approval.
    */
   private heldNote(taskId: string): Card | undefined {
-    const approval = this.options.tasks.get(taskId)?.delivery?.mergeAuthorization;
-    if (approval?.issuer !== "direction" || approval.review) return undefined;
-    const card = this.host.cards.get(approval.card.id);
-    if (!card || !isStoryNote(card) || !card.id.startsWith(crewmateCardId(taskId, "")))
-      return undefined;
-    return this.host.cards.place(card.id)?.place === "waiting" ? card : undefined;
+    const record = this.options.tasks.get(taskId);
+    const top = record?.delivery?.mergeAuthorization;
+    if (!record || !top) return undefined;
+    const change = currentChange(record.delivery, record.branch);
+    for (const approval of [top, ...(top.queued ?? []), ...(top.replaced ?? [])]) {
+      if (approval.issuer === "captain" || approval.review || approval.status === "consumed")
+        continue;
+      // A task may hold the note of an earlier change of its own too: only this change's is revised.
+      const { branch, prNumber } = approval.target;
+      const otherNumber =
+        prNumber !== undefined && change.number !== undefined && prNumber !== change.number;
+      if (branch !== change.branch || otherNumber) continue;
+      const card = this.host.cards.get(approval.card.id);
+      if (!card || !isStoryNote(card) || !card.id.startsWith(crewmateCardId(taskId, ""))) continue;
+      if (this.host.cards.place(card.id)?.place === "waiting") return card;
+    }
+    return undefined;
   }
 
   /**
