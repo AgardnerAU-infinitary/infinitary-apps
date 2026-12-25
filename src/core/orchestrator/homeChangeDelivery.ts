@@ -78,8 +78,8 @@ export function startHomeChangeDelivery({
   holdUpdates: () => () => void;
   broadcastEvent: (event: FmEvent) => void;
   beforeAct: () => Promise<void>;
-  /** The board's rows, which the stuck rule reads of a held batch's repair (`batchHoldFactsOf`). */
-  boardRows: () => readonly BatchHoldRow[];
+  /** The board's rows, which the stuck rule reads of a held batch's repair (`batchHoldFactsOf`); null before the board is built. */
+  boardRows: () => readonly BatchHoldRow[] | null;
   /** Owners built after this one, read when a callback runs. */
   later: {
     supervisor: () => Pick<CrewSupervisor, "settling" | "reportIntake" | "mergeDirections">;

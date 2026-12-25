@@ -603,7 +603,7 @@ export async function createServices(
     tasks,
     repos,
     cardStore,
-    board: () => taskProtocol.board(),
+    board: () => taskProtocol.builtBoard(),
     homeName,
   });
   atHome = () => someoneHere.atHome();
@@ -634,7 +634,7 @@ export async function createServices(
     inbox,
     broadcastEvent,
     beforeAct,
-    boardRows: () => taskProtocol.board().tasks,
+    boardRows: () => taskProtocol.builtBoard()?.tasks ?? null,
     later: {
       supervisor: () => supervisor,
       firstmate: () => firstmateForSeat,

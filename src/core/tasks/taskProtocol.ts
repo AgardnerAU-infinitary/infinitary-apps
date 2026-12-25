@@ -450,6 +450,23 @@ export class TaskProtocol {
   }
 
   /**
+   * The board for a reader that cannot wait and can go without it: a phone
+   * push's widget facts and the stalled batches look. With no board built it
+   * answers nothing and starts the build a page per turn, as `boardRead`
+   * does, so a later read finds it built; `board` would finish the parts at
+   * once, about 0.6 s of the main thread at the start of a long record in
+   * memory and about 3 s with a cold file cache (INF-17647).
+   */
+  builtBoard(): TaskBoard | undefined {
+    if (this.disposed) return undefined;
+    if (this.unbuilt()) {
+      if (!this.warming) this.warm(false);
+      return undefined;
+    }
+    return this.board();
+  }
+
+  /**
    * Waits for a board from nothing to be built a page per turn, and answers
    * whether it waited. A purge calls a build off and a failed part ends it,
    * and either can happen again; after a few builds the read behind this wait

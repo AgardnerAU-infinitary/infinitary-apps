@@ -992,7 +992,13 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   One that finds no board starts this build itself and answers once it is in, pushing nothing unless a push was asked for meanwhile.
   One read finishing the parts at once held the main thread 340 ms at the start of a long record on hosted Linux (INF-15928).
   A read of the projects with their counts waits the same way (`inf:projects:list`, `TaskProtocol.projectsRead`).
-  A read inside the core, such as the phone notifier's, finishes the parts at once (`taskProtocol.push.test.ts`).
+  A read inside the core that cannot wait,
+  a phone push's widget facts and the stalled batches look,
+  reads a board only once it is built (`TaskProtocol.builtBoard`):
+  before that it gets none and starts the build if none runs,
+  so the push goes without the widget's facts and the look reads no rows,
+  since finishing the parts at once took about 0.6 s of the main thread at the start of a long record in memory and about 3 s with a cold file cache (INF-17647,
+  `taskProtocol.push.test.ts`).
   Such a read of a board already built is answered on a turn of its own too, past the next due timers and once any push built before it is sent, since an answer built and written on the turn of the work that ran before it was heard made one stall of the two (`docs/freeze-recorder.md`, `taskProtocol.push.test.ts`).
   A record's `tasks.detail` reads the same way: the record, the rows its concerning events, standing waits and gate's card name, its parts and every row beneath them, of which it views only the open work and the finished rows on the way to it, since a finished row at any depth passes up the open work under it (INF-13436), the rows at the other ends of their links, and one row on its own for any other task its Activity names, never the whole history, since each open of the Info tab reads it several times (INF-939).
   Each of those reads runs through a statement compiled once per database (`prepared`, `src/core/storage/statements.ts`), as the ready sweep's open-work queries do (`TaskStore.listReady`, `listAwaitingApproval` and `listDeadBlocked`): every open record, panel and phone reads `tasks.detail` again at each board push that moves a row it names, and compiling its statements again took a fifth to three fifths of each read (outside issue #2091, `src/core/core.repeatReads.test.ts`).

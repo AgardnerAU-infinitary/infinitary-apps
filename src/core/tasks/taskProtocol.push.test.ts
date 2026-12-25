@@ -972,6 +972,50 @@ describe("a board pushed from nothing", () => {
     f.db.close();
   });
 
+  // INF-17647's follow-up: a phone push and the stalled batches look, read before the first
+  // board, finished every part at once.
+  it("answers a reader that cannot wait with nothing until every part ran on a turn of its own", async () => {
+    const f = turnByTurn({ boardPage: 2 });
+    for (const id of ["notes", "changes", "summary", "review", "send"])
+      f.tasks.create({ id, title: `Draft the ${id}`, prompt: "Draft it", repoId: "r1" });
+    expect(f.protocol.builtBoard()).toBeUndefined();
+    expect(f.turns).toHaveLength(1);
+    let turns = 0;
+    while (f.turns.length > 0) {
+      expect(f.protocol.builtBoard()).toBeUndefined();
+      expect(f.turns).toHaveLength(1);
+      f.next();
+      turns += 1;
+    }
+    expect(turns).toBeGreaterThan(3);
+    expect(f.protocol.builtBoard()).toEqual(f.fresh());
+    expect(f.turns).toEqual([]);
+    await f.settle();
+    expect(f.boards()).toEqual([f.fresh()]);
+    f.protocol.dispose();
+    f.db.close();
+  });
+
+  it("starts the build again for a reader that cannot wait once the rows vanish wholesale", async () => {
+    const f = turnByTurn();
+    f.tasks.create({ id: "notes", title: "Draft the notes", prompt: "Draft them", repoId: "r1" });
+    f.tasks.close("notes", { status: "dropped", reason: "cancelled", actor: "host" });
+    expect(f.protocol.board()).toEqual(f.fresh());
+    f.turns.length = 0;
+    expect(f.protocol.builtBoard()).toEqual(f.fresh());
+    expect(f.turns).toEqual([]);
+    f.tasks.archive.purge();
+    expect(f.protocol.builtBoard()).toBeUndefined();
+    expect(f.turns).toHaveLength(1);
+    while (f.turns.length > 0) f.next();
+    expect(f.protocol.builtBoard()).toEqual(f.fresh());
+    expect(f.protocol.builtBoard()?.tasks).toEqual([]);
+    await f.settle();
+    expect(f.boards().at(-1)).toEqual(f.fresh());
+    f.protocol.dispose();
+    f.db.close();
+  });
+
   // A window that asks for its projects as it opens finished the whole board at once.
   it("answers a window's projects once every part ran on a turn of its own", async () => {
     const f = turnByTurn({ boardPage: 2 });
