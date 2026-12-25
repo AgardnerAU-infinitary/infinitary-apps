@@ -669,6 +669,9 @@ A view posts the other Mac's card-worthy moments to this Mac's Notification Cent
 - It follows the other Mac's own Notifications switch (Settings → General there), asked with `inf:settings:notifications:get`, a `views` read, before each one.
   That switch covers the notifications computers post, the first mate's own computer's and each view's; a phone follows only its own notification setting (`docs/phone-push.md`, "When the computer sends").
   A switch it could not ask about posts nothing.
+- A note Infinitary writes from its own copy, the startup note and the first crewmate's note, posts nothing when it arrives (`Card.appNote`, #656; `docs/release-notes.md`, "The startup note").
+  An answer to a reply under it posts as under any card.
+  A view whose first mate predates the mark never sees the startup note as news either: every device reloads after the first mate's computer restarts, and the note goes up during that start.
 - What the view finds when it reads everything again - at its start, or after a reload - is old news, as restored cards are at a restart: it seeds from `inf:cards:list` and posts only what changes after.
 - A replay is news: a card that became ready while a dropped connection was being mended posts when its push arrives.
 

@@ -358294,6 +358294,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      */
     replies: literal(false).optional(),
     /**
+     * True on a note Infinitary wrote from its own copy rather than about the
+     * person's work (`cards.app_note`): the startup note and the first
+     * crewmate's note, which `CardService.addRecordedFirstmateNote` alone
+     * marks. Its arrival makes no notification on any surface, though an answer
+     * to a reply under it does (`CardNotifier`, #656). A note put off until
+     * later comes back without the mark, so its return notifies
+     * (`CardService.putOffs`).
+     * No emitted card can carry it, since `buildEmittedCard` names its fields.
+     */
+    appNote: literal(true).optional(),
+    /**
      * Who answers a reply under a card whose author cannot (`cards.answered_by`,
      * read through `cardAnswerer`): "crewmate" on the app's own card for a
      * crewmate's ask (a secret to keep or use, secrets to move in, an

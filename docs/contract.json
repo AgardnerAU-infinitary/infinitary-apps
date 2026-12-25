@@ -41788,6 +41788,10 @@
               "type": "boolean",
               "const": false
             },
+            "appNote": {
+              "type": "boolean",
+              "const": true
+            },
             "answeredBy": {
               "type": "string",
               "enum": [
@@ -43883,6 +43887,10 @@
               "replies": {
                 "type": "boolean",
                 "const": false
+              },
+              "appNote": {
+                "type": "boolean",
+                "const": true
               },
               "answeredBy": {
                 "type": "string",
@@ -50718,6 +50726,10 @@
                 "replies": {
                   "type": "boolean",
                   "const": false
+                },
+                "appNote": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "answeredBy": {
                   "type": "string",
@@ -193246,6 +193258,10 @@
             "replies": {
               "type": "boolean",
               "const": false
+            },
+            "appNote": {
+              "type": "boolean",
+              "const": true
             },
             "answeredBy": {
               "type": "string",

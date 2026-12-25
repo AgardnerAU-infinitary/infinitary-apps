@@ -72,6 +72,7 @@ import { isLoopback, listenAddresses, listenOn } from "./addresses";
 import {
   CARD_ANSWER_SKIPPED,
   CARD_ANSWERED_BY_CREWMATE,
+  CARD_APP_NOTE,
   CARD_ASKED_REPLIED,
   CARD_DRAFTS_CHANGE,
   CARD_FILE_KIND,
@@ -853,6 +854,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         modelEffort:
           isPhoneSystem(hello.system) || listsChange(hello.changes, FIRSTMATE_CARD_EFFORT),
         askedReplied: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_ASKED_REPLIED),
+        // An older desktop reads a card strictly; a phone ignores the mark.
+        appNote: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_APP_NOTE),
       };
       client.sharedCards =
         isPhoneSystem(hello.system) || readsSharedCards(hello.protocolVersion, hello.changes);

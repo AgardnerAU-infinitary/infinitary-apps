@@ -199,7 +199,9 @@ export class CardService {
       cardStore: host.cardStore,
       // The same card, back on top: its answer was only put off, so what the
       // captain left on it comes back too, into the opening `put` just made.
-      raise: ({ minimized: _aside, awaiting: _held, ...card }, draft) => {
+      // The captain asked for its return, so Infinitary's own note comes back
+      // without its mark and notifies like any card (#656).
+      raise: ({ minimized: _aside, awaiting: _held, appNote: _own, ...card }, draft) => {
         this.put({ ...card, priority: this.topPriority(card.priority) });
         const back = this.cards.get(card.id);
         if (draft && back) host.giveBackDraft?.(card.id, back.lifecycleId, draft);
