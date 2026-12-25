@@ -1616,7 +1616,7 @@
     {
       "from": "freeze",
       "to": "the system",
-      "why": "samples a stuck main thread's native stack with macOS's own tool, and reads the computer's memory and the process's priority"
+      "why": "samples a stuck main thread's native stack with macOS's own tool, and reads whether a stalled one is ready to run, the computer's memory and the process's priority"
     },
     {
       "from": "helper",

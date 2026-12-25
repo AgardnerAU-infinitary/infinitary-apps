@@ -4,7 +4,8 @@ The freeze recorder notices when the app's main thread, which handles the captai
 Its code is `src/core/freeze/freezeRecorder.ts`,
 its watchdog's is `src/core/freeze/watchdog.ts`,
 and the threads the watchdog starts are `src/core/freeze/recordWriter.ts`,
-`src/core/freeze/systemReader.ts` and `src/core/freeze/nativeSample.ts`.
+`src/core/freeze/systemReader.ts`,
+`src/core/freeze/nativeSample.ts` and `src/core/freeze/readyTime.ts`.
 
 ## When it runs
 
@@ -52,6 +53,7 @@ So the watchdog starts a thread for each kind of work that can wait,
 and only passes messages to it (INF-17299):
 one writes the record and the pass record ("The record"),
 one reads the system ("The system's memory"),
+one reads whether a stalled main thread is ready to run ("The ready time"),
 and on a Mac one takes the native sample ("The native sample").
 None of them can hold another, so a stuck program start never delays a stall's line, nor a stuck write a sample.
 
@@ -169,10 +171,55 @@ A line's names can be marked `uncertain`:
   The main thread stamps its read on the heartbeats' clock, and a read at or after the stamp of the heartbeat that ended the stall is late, in whichever order the answer and that heartbeat reach the watchdog.
 
 On a computer busy enough to take the processor away from the app, busy code can also fall under half and be marked `waited`; the mark then errs toward doubt, never toward trust.
+The line's `ready` tells the two apart ("The ready time").
 
 A stall spent inside one long built-in call, such as one JSON parse, is named at its caller, because the main thread answers only when JavaScript runs again, and the innermost name can be the code the caller ran next.
 Every stack is a captured location, not a cause or a duration for any named function, even when processor use is high and capture precedes the ending heartbeat.
 The absence of a `waited` or `late` mark establishes no cause.
+
+## The ready time
+
+A stall mostly off the processor is a wait for something,
+such as the disk or another program,
+or a main thread that could have run and had no processor (INF-17511,
+which found such stalls growing with the computer's load and could not tell the two apart).
+So a completed line carries `ready`:
+`ms`, how long the main thread was ready to run and not running,
+`overMs`, how much of the stall that was measured over,
+and `samples`, from how many readings.
+What is left of `overMs` after `ms` and the processor time is a wait for something else.
+
+As the watchdog notices a stall it tells a thread of its own (`src/core/freeze/readyTime.ts`),
+which reads the main thread every 5 ms (`READY_SAMPLE_MS`) until its next heartbeat and wakes for nothing at rest.
+Each reading is the main thread's state,
+ready or waiting,
+and its processor time so far:
+macOS answers both through `proc_pidinfo`,
+in about 3 microseconds,
+and Linux through the thread's `stat` and `schedstat` under `/proc`.
+A thread that runs also reads as ready,
+so the time it read as ready less its processor time is the time it had no processor.
+Nothing of this runs on the main thread,
+and the watchdog takes the newest answer from memory the threads share.
+
+`ms` is an estimate:
+
+- The readings begin once the stall is noticed, so the first 50 ms are in `wallMs` and not in `overMs`.
+- The state between two readings is taken from the readings at its ends, half and half where they differ.
+  A stall of one long wait is off by a few milliseconds, and one of hundreds of short waits, such as on small writes, by up to some tens.
+- It says the main thread had no processor, not which program had it.
+
+Where there is no such time, `ready` says why (`unavailable`), never zero:
+
+- `system`: the system gives no such reading.
+  Windows gives a thread's state only with every program's at once, too much to ask for every few milliseconds.
+- `failed`: the system should answer and did not, such as a Linux kernel built without scheduler counts.
+- `missed`: fewer than two readings fell inside the stall, as in one that ended just past the line or that the watchdog saw only at its end.
+
+An old line has no `ready`,
+and neither has an unfinished stall,
+which has no processor time either.
+The tally and the version's summary do not count it.
 
 ## The native sample
 
