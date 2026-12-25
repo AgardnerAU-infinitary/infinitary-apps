@@ -353,7 +353,8 @@ and `registry-upkeep.yml` started by hand does at once.
   Only a harmful verdict withdraws the listing (`withdrawn`, reason `harmful`) and labels the issue `needs maintainer`.
   One it is not sure of, one naming an unlisted version or files that cannot be fetched or read, and one whose review fails three times also reach a maintainer, and change nothing.
   A report with nothing to review is answered and closed.
-- Every hour, and after the agreement check finishes, it starts again each listing and report that waits: for the day's cap, a review that could not run, or the agreement.
+- Every hour it starts again each listing and report that waits: for the day's cap, a review that could not run, a run that failed, or the agreement.
+  After the agreement check finishes, on any pull request, it starts only a listing that passed and waited for the agreement.
 - Each night it marks a listing `withdrawn` with the reason `gone` when its repository is gone or private,
   or a fresh clone no longer holds its newest commit,
   and makes `index.json` again from the listing files.

@@ -1432,7 +1432,8 @@ is never a main push),
 `docs/public-ci.md` "Intake"),
 `Hourly` (the registry's start of what waits,
 `docs/public-ci.md` "The registry"),
-`Agreement check` (the same start once the contributor agreement check finishes) and `Handed over` (the list of issues that GitHub's side of intake hands the local rounds,
+`Agreement check` (the start of a listing that waited for the contributor agreement,
+once that check finishes) and `Handed over` (the list of issues that GitHub's side of intake hands the local rounds,
 which its own run starts,
 `docs/public-ci.md` "Intake").
 A called workflow takes its caller's trigger through its `trigger` input, so each level of GitHub's full name leads with it: `Main push · Desktop checks / Main push · Linux journeys / Main push · App journeys (Linux; serial group 3/4)`; a runner list that shows only the last level still says what started it.
