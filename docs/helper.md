@@ -834,7 +834,7 @@ These readings are observations only, never a scheduling commitment, a physical-
 The optional `processes` observation carries the process count and each task’s processor equivalents, resident bytes and process count, plus everything else as `other`.
 An absent field is an older computer; `unknown` is a failed process-table read, never zero use.
 Process identifiers, arguments, paths, usernames and environments never cross the connection.
-`ProcessRoots` owns explicit process roots registered by every shell job, including a synchronous one, and every coding Claude client.
+`ProcessRoots` owns explicit process roots registered by every shell job, including a synchronous one, every coding Claude client and every Antigravity crewmate's program.
 `ProcessAttribution` walks parent links and registered groups, retaining observed ownership across reparenting only while the process birth stamp is unchanged.
 Each process contributes once; a nested explicit root owns its subtree.
 A process outside those trees belongs to the open task whose working copy or temporary folder it, or the nearest process above it, works in (`src/core/placed/workingFolders.ts`), so a test program a task's shell left behind, reparented out of its tree, still counts as that task's.

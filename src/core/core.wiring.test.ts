@@ -406,6 +406,8 @@ describe("the app wiring's own answers, through the booted core", () => {
       stdio: "ignore",
       env: hostEnv(),
     });
+    // Nor from a program no shell of the task's leads to, so this one stands for its crewmate's shell.
+    core.services.shellGroups.add(run.pid ?? 0, "sounding-task");
     try {
       const line = core.services.loadLine.forTask("sounding-task");
       const claim = { pid: run.pid ?? 0, demand: { cpu: 1, memoryBytes: 512 * 1024 ** 2 } };

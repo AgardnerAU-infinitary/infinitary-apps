@@ -79,7 +79,10 @@ function setup() {
   const receipt = async (hold: string, index = 0) => {
     const leader = rowAt(rows, index);
     // Recorded child metadata, placed under the admitted leader for this fixture.
-    const child = rowAt(processesFromPs("1 0 1 2:01.03 23008 Tue Oct 27 11:03:29 2026") ?? [], 0);
+    const child = rowAt(
+      processesFromPs("121 1 121 2:01.03 23008 Tue Oct 27 11:03:29 2026") ?? [],
+      0,
+    );
     rows.push({ ...child, group: leader.pid, parent: leader.pid });
     const input = { hold, pid: leader.pid, payload: child.pid, started: child.started };
     await line.forTask("same-task").receipt(input);
@@ -498,7 +501,10 @@ describe("verified processor startup coverage", () => {
     now = 0; // deliberately a different monotonic origin
     line = new LoadLine(options);
     lines.push(line);
-    const nextRow = rowAt(processesFromPs("1 0 1 2:01.03 23008 Tue Oct 27 11:03:29 2026") ?? [], 0);
+    const nextRow = rowAt(
+      processesFromPs("121 1 121 2:01.03 23008 Tue Oct 27 11:03:29 2026") ?? [],
+      0,
+    );
     rows.push(nextRow);
     const next = { pid: nextRow.pid, demand: { cpu: 4, memoryBytes: 1024 ** 3 } };
     line.observe({ ...reading, cpu: { ...reading.cpu, idleFraction: 9.5 / 14 } }, rows);

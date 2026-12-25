@@ -8,7 +8,6 @@ import {
   type LoadPlace,
   type LoadRun,
   type LoadSnapshot,
-  type LoadStopCause,
   type LoadStopped,
   loadOrders,
   loadPriority,
@@ -23,6 +22,7 @@ import { z } from "zod";
 import { type StepRunner, unstepped } from "../freeze/passSteps";
 import type { JobStop } from "../jobs/jobManager";
 import { hostPlatform } from "../platform";
+import { appGroupsOf, type GroupOwners, NEVER_A_TASKS_WHY, neverATasks } from "./groupOwners";
 import { DiskHold, type LineDisk } from "./lineDisk";
 import {
   CALLER_GONE,
@@ -57,7 +57,9 @@ import {
   type LoadReceipt,
   LoadRunCalls,
   PEAK_WAIT_MS,
+  shownTheTasks,
 } from "./loadRunCalls";
+import { LoadStoreFailure, messageOf, refusalOf, STOP_WORDS, stopCauseOf } from "./loadStopped";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses } from "./processResources";
 import { processRoots } from "./processRoots";
@@ -110,49 +112,6 @@ export const UNCOLLECTED_MS = 2 * 60_000;
  * to read (`peak`), which asks as soon as its program ends. In memory only.
  */
 export const ENDED_KEPT_MS = 2 * 60_000;
-
-// i18n-exempt: served to crewmates in a refused claim and written to the journal, never shown in the window
-const STOP_WORDS: Record<LoadStopCause, string> = {
-  "disk-full": "the disk has no space left",
-  "not-writable": "the app cannot write its load folder",
-  unreadable: "the saved holds file cannot be read",
-  other: "saving them failed",
-};
-
-/**
- * A save of the holds that did not land. Only this stops the line; any other
- * error in a pass is logged and the next pass goes on (#1536).
- */
-class LoadStoreFailure extends Error {
-  constructor(
-    readonly stopCause: LoadStopCause,
-    options: { cause: unknown },
-  ) {
-    super(refusalOf(stopCause), options);
-  }
-}
-
-function refusalOf(cause: LoadStopCause): string {
-  return `The computer's load holds could not be kept: ${STOP_WORDS[cause]}; nothing started.`;
-}
-
-function stopCauseOf(error: unknown): LoadStopCause {
-  switch ((error as NodeJS.ErrnoException | undefined)?.code) {
-    case "ENOSPC":
-    case "EDQUOT":
-      return "disk-full";
-    case "EACCES":
-    case "EPERM":
-    case "EROFS":
-      return "not-writable";
-    default:
-      return "other";
-  }
-}
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
 
 /** A journal line about the whole line, naming no run: it stopped, and why, or it saved again. */
 export type LineJournalEntry = { at: string; event: "stopped" | "resumed"; why: string };
@@ -394,6 +353,8 @@ export class LoadLine {
       stateFile: string;
       processes?: () => Promise<ProcessReading[] | null>;
       groupExists?: (group: number) => boolean;
+      /** What tells whose a process group is; absent, as in a test that starts its runs itself, only group 1 is refused. */
+      owners?: GroupOwners;
       /**
        * Windows starts no group for the wrapper, so the line makes its asking
        * program lead a job (`WindowsJobs.lead`), answering its birth, and finds
@@ -474,7 +435,8 @@ export class LoadLine {
       commit: (next, why, keep, ending) => this.commit(next, why, keep, ending),
       processes: () => (options.processes ?? readProcesses)(),
       rowsFor: (pid) => this.rowsFor(pid),
-      groupExists: (group) => (options.groupExists ?? loadGroupExists)(group),
+      groupLives: (held) => this.groupLives(held),
+      owners: options.owners,
       stopGroup: () => options.stopGroup ?? stopLoadGroup(this.jobs()),
       cancelling: this.cancelling,
       left: this.left,
@@ -513,6 +475,14 @@ export class LoadLine {
       uncollected: this.uncollected,
       asked: this.asked,
     });
+    // Before the first `track`, which would count every program of this user as that hold's task's.
+    const possible = this.held.filter((held) => !neverATasks(held.pid));
+    try {
+      this.commit(possible, NEVER_A_TASKS_WHY, false, null);
+    } catch {
+      // Out where the save fails too, as on a full disk; a later save or open takes it off the disk.
+      this.held = possible;
+    }
     for (const held of this.held) {
       this.track(held);
       if (held.launch) this.verified.set(held.id, this.now());
@@ -650,6 +620,9 @@ export class LoadLine {
     try {
       if (processes) {
         const byPid = new Map(processes.map((row) => [row.pid, row]));
+        const app = appGroupsOf(processes, this.options.owners);
+        const possible = this.held.filter((held) => !neverATasks(held.pid, app));
+        this.commit(possible, NEVER_A_TASKS_WHY, false, null);
         // A group whose every process has exited holds only zombies a parent outside it has
         // not reaped: nothing in it runs, so it has ended, however long that parent lives (#1139).
         const living = new Map<number, number>();
@@ -768,6 +741,7 @@ export class LoadLine {
     const live = new Set<string>();
     for (const held of this.held) {
       if (held.state !== "running" || this.exited.has(held.id)) continue;
+      if (!shownTheTasks(held, this.options.owners)) continue;
       const next = nextQuietStretch(this.quiet.get(held.id), groups.get(held.id) ?? [], at);
       if (!next) continue;
       live.add(held.id);
@@ -1501,12 +1475,13 @@ export class LoadLine {
    * instead (`keepRestartPlaces`), waiting or running, unless it was already over (`Held.over`).
    * `moving` names waiting runs that leave for their task's move: the home keeps
    * their place until the move ends, so each ended record carries it (`place`).
+   * A null `ending` is no run of its task's: only the journal keeps it, never the task's Timeline.
    */
   private commit(
     next: Held[],
     why = "its process group ended",
     keep = true,
-    ending?: LoadEnding,
+    ending?: LoadEnding | null,
     moving?: ReadonlySet<string>,
   ): void {
     if (JSON.stringify(next) === JSON.stringify(this.held)) return;
@@ -1590,6 +1565,7 @@ export class LoadLine {
         ...peak,
         why: held.state === "waiting" ? `it left the line: ${reason}` : reason,
       });
+      if (ending === null) continue;
       const record = lineEndedOf(held, how, ran, peak, this.wallNow());
       if (moving?.has(held.id)) {
         const used = this.windowUsed(held);
@@ -1634,7 +1610,21 @@ export class LoadLine {
 
   private track(held: Held): void {
     this.jobs()?.adopt(held.pid, held.started);
-    this.roots.set(held.id, processRoots.addGroup(held.pid, held.taskId, held.started));
+    const shown = shownTheTasks(held, this.options.owners);
+    this.roots.set(
+      held.id,
+      shown ? processRoots.addGroup(held.pid, held.taskId, held.started) : () => {},
+    );
+  }
+
+  /**
+   * Whether a run's group still exists. On a Mac and Linux asking is a signal, so a group not
+   * shown to be its task's is not asked: that hold leaves with the first process table that
+   * lists no living program in its group (`observe`). On Windows the question reads a job.
+   */
+  private groupLives(held: Held): boolean {
+    if (hostPlatform() !== "win32" && !shownTheTasks(held, this.options.owners)) return true;
+    return (this.options.groupExists ?? loadGroupExists)(held.pid);
   }
 
   private jobs(): LoadJobs | undefined {
@@ -1646,8 +1636,7 @@ export class LoadLine {
     const pass = () => {
       if (!this.recover()) return;
       try {
-        const exists = this.options.groupExists ?? loadGroupExists;
-        this.commit(this.held.filter((held) => exists(held.pid)));
+        this.commit(this.held.filter((held) => this.groupLives(held)));
         this.admit();
         if (!this.active && this.timer) {
           clearInterval(this.timer);

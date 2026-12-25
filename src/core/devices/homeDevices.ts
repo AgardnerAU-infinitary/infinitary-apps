@@ -349,6 +349,7 @@ export async function startHomeDevices(options: {
       return record !== undefined && TaskService.isClosed(record);
     },
     changed: () => tasks.invalidatePresentation("load-line"),
+    owners: { shells: (group) => options.shellGroups.of(group) },
     ...(options.step ? { step: options.step } : {}),
   });
   const localResources = new ResourceSampler({

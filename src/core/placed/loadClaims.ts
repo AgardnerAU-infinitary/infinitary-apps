@@ -6,6 +6,7 @@ import {
   loadDemandSchema,
   NORMAL_PRIORITY,
 } from "@shared/load";
+import { NOT_THE_TASKS, neverATasks, taskOfProgram } from "./groupOwners";
 import { callerGone, type LoadJobs } from "./loadGroup";
 import type { LoadJournalEntry, LoadLine } from "./loadLine";
 import { round, shown } from "./loadOrder";
@@ -72,7 +73,7 @@ export type LoadListener = (read: () => LoadSnapshot) => void;
 export type LoadClaimHost = {
   options: Pick<
     ConstructorParameters<typeof LoadLine>[0],
-    "claimHoldMs" | "crewCeiling" | "moving" | "overridden"
+    "claimHoldMs" | "crewCeiling" | "moving" | "overridden" | "owners"
   >;
   check: () => void;
   now: () => number;
@@ -265,6 +266,14 @@ export class LoadClaims {
       throw new Error(
         `This run declares ${Math.ceil(demand.memoryBytes / MIB)} MiB of memory, more than this computer can ever give one run. Declare at most ${Math.floor(most / MIB)} MiB, ${most === this.host.options.crewCeiling?.() ? "the memory ceiling every task's programs share here" : "its installed memory less the margin"}; nothing started.`,
       );
+    const existing = this.host
+      .held()
+      .find((held) => held.pid === row.pid && held.started === row.started);
+    // Before `lead`, which would put another's program in a job a cancel ends. A hold already in
+    // the line is not asked again, since the shell that showed whose it is may have ended.
+    const { owners } = this.host.options;
+    const owned = () => !owners || taskOfProgram(row.pid, rows ?? [], owners) === taskId;
+    if (!existing && (neverATasks(row.pid) || !owned())) throw new Error(NOT_THE_TASKS);
     if (row.group !== row.pid && this.host.jobs()?.lead(row.pid, row.started) === row.started)
       row.group = row.pid;
     if (row.group !== row.pid)
@@ -284,9 +293,6 @@ export class LoadClaims {
       parentRow && !parentRow.exited
         ? { pid: parentRow.pid, started: parentRow.started }
         : undefined;
-    const existing = this.host
-      .held()
-      .find((held) => held.pid === row.pid && held.started === row.started);
     if (existing) {
       if (
         existing.taskId !== taskId ||
@@ -322,6 +328,7 @@ export class LoadClaims {
         state: "waiting",
         ...(caller ? { caller } : {}),
         joined: place?.joined ?? this.host.wallNow(),
+        ...(owners ? { owned: true as const } : {}),
       };
       const others = this.host.held().filter((held) => held.pid !== row.pid);
       // A kept place rejoins ahead of every run that joined after it.

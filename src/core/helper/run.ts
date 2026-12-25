@@ -355,6 +355,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     crewCeiling: crewWatch.ceiling,
     crew: crewWatch.crew,
     ...(captureWatch ? { captureStops: captureWatch.reading } : {}),
+    owners: { shells: (group) => shellGroups.of(group) },
   });
   // The one PlacedTasks of this run, which the conversations write through,
   // so the open tasks it keeps in memory see every close (docs/helper.md).

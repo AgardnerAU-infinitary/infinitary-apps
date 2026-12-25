@@ -84,6 +84,51 @@ A command that takes its own place in the line, as some projects' checks do, the
 A disconnected or revoked command cannot start a new program; a living, already admitted group keeps its memory growth reservation and any unconfirmed processor startup charge.
 An app restart refuses the old command keys, but restores the reservations of living groups before admitting new work, and keeps the place of each run the restart ended, waiting or started ("A whole group's lifetime").
 
+## Whose group it is
+
+A run takes a place in the line only when its process group is the asking task's (`src/core/placed/groupOwners.ts`).
+The app reads that from the process table and what it keeps itself,
+never from the claim:
+starting at the program the claim names and going up through its parents,
+the nearest one that the app started for a task (`ProcessRoots`),
+that is in a crewmate shell's group (`ShellGroups`,
+kept until the task closes) or that is in a run already in the line says whose it is.
+So a run whose kept shell has ended is still its task's, and so is one that a run's own program starts.
+Any other group is refused, with nothing held and nothing started: another task's, one the person started, the app's own, and the system's first process, which leads group 1.
+A run in a session that left the task's shell,
+as tmux and setsid do,
+reads the same as a program of the person's own once the program that started it has ended,
+so it is refused too,
+and the refusal says to start it from the task's own shell.
+A run left behind with `&` or nohup is refused the same way once its shell has ended when the app never kept that shell:
+
+- an Antigravity crewmate's on a Mac or Linux, since its program starts its shells itself and names none to the app;
+- a Claude crewmate's whose shell did not tell the app its number,
+  because it could not in time or because the person's own Claude setup names a `CLAUDE_CODE_SHELL_PREFIX` ([AXI commands](axi-commands.md),
+  "Never the crew's").
+
+While such a shell lives, its run is still found through the crewmate's program above it.
+On Windows,
+where Git Bash leaves no parents to go up through,
+a run needs its shell's job,
+so a Claude crewmate's run from such a shell is refused while the shell lives too,
+and so is any run whose shell got a number whose earlier job still holds a program ("On Windows").
+There the check comes before the app makes the claiming program lead a job.
+The line saves on the hold that its group was shown to be its task's (`owned`), since after a restart nothing the app keeps leads to a group that lived through it.
+
+A signal to group 1 is a signal to every program of the user, so no signal of the line ever goes there (`stopLoadGroup`), nor to a group holding the app or a program above it.
+A saved hold on group 1 leaves the line as the app opens,
+and one on a group holding the app or a program above it at the first process table:
+with no signal,
+with no place kept,
+and with its reason in the journal ("The journal").
+It keeps no ended run, since its task never waited for it or ran it, so the task's Timeline gets no time from it.
+A hold saved by a version before `owned` counts as shown once its own wrapper's launch receipt was verified ("Launch receipts").
+A launch the line read from the process table, as every Windows one is, shows nothing about whose program it is.
+A hold with neither keeps its reservation until its group ends, since it may be a real run that outlived the update.
+Until then the line refuses to cancel it, sends no quiet-run notice about it and counts no program's use as its task's.
+So on Windows a run that outlived the update to this version cannot be cancelled by its id until it ends.
+
 ## A listed command
 
 A project lists the commands that take their own place in the line in its `.infinitary/settings.json`, as `ownPlaceCommands`: each the program and its leading arguments, such as `pnpm check:changed` ([Project files](project-files.md), "Settings").
@@ -315,7 +360,7 @@ Every program holding the file open to write must be the same open task’s thro
 The pause takes each running writer of the file that started no other running writer of it, walking the process table’s parents.
 Through `infinitary-load-axi` with the output redirected into a log, the wrapper’s shell, its supervisor and the payload’s shell hold the log too, but only the program below them, such as a follower relaying the log into itself, is paused.
 The computer rereads the file’s holders before the pause and pauses nothing when a writer is missing from the process table, or a chosen writer is unnamed, stopped, reborn, the app or one of its parents, or a protected root itself.
-A protected root, a Claude client or a page start’s shell, is never paused, but the commands it runs are paused like any task program.
+A protected root, a Claude client, an Antigravity crewmate’s program or a page start’s shell, is never paused, but the commands it runs are paused like any task program.
 An ambiguous inode, incomplete writer scan, steady tight disk, brief burst or unowned writer does not qualify.
 The descriptor must match a file inside the owning task’s folders on the same mounted volume.
 Only the task-relative path is sent home.
@@ -354,7 +399,13 @@ It only informs: the line never ends, pauses or slows a run, and a run waiting o
 ## A whole group's lifetime
 
 A reservation belongs to the whole process group, not the requesting HTTP connection, model turn or group leader.
-The line checks group existence without sending a terminating or scheduling signal; a run takes one from the app only through its task's own `cancel` ("Cancelling a run") or, once the task has closed, the sweep of programs that still hold its folders ([Leftover programs](leftover-programs.md)).
+Every 2 seconds the line checks that each run's group still exists, without sending a terminating or scheduling signal.
+On a Mac and Linux that check is a signal too, signal zero, so the line sends it only to a group shown to be its task's ("Whose group it is") and never to group 1:
+`kill(-1, 0)` goes through every process on the computer, and froze the app for up to 15 seconds on a busy Mac.
+A saved run without that proof leaves with the first process table that lists no living program in its group.
+The app sends a run a terminating signal only through its task's own `cancel` ("Cancelling a run") or,
+once the task has closed,
+through the sweep of programs that still hold its folders ([Leftover programs](leftover-programs.md)).
 A completed process-table reading also detects an ended group or a reused group identifier with a different birth stamp.
 A reading that began before a hold's wrapper last asked proves nothing about that group, since the wrapper was alive when it asked: the sampler hands the line its table only after reading working folders and memory, so a wrapper can start, ask and be admitted in between, and such a table neither ends that hold nor marks its program exited (INF-12524).
 The line releases a declaration only after the registered group ends.
@@ -392,7 +443,19 @@ A run whose program a process table saw end, or that its task cancelled, while t
 The crew's load words say a restart ends a waiting run but keeps its place, so the crewmate runs the same command with the same declaration again.
 `ProcessRoots` registers group ownership separately from process roots, so an unrelated process that reuses the departed leader's PID cannot inherit its task attribution.
 
-The line persists only the task id, request id, declaration, group id, birth stamp, waiting/running state, when the run joined the line, when it was admitted if known, optional verified payload identity, optional caller identity and whether it was already over (`over`) in its own `load/holds.json`, under the home or work data folder.
+The line persists only the task id,
+request id,
+declaration,
+group id,
+birth stamp,
+waiting/running state,
+when the run joined the line,
+when it was admitted if known,
+optional verified payload identity,
+optional caller identity,
+whether it was already over (`over`) and whether its group was shown to be its task's (`owned`,
+"Whose group it is") in its own `load/holds.json`,
+under the home or work data folder.
 Beside it, `load/restart-places.json` keeps each place a restart ended: its task id, hold id, declaration, join time, the passing window it had used and when it goes.
 The join time is that computer's own wall clock in milliseconds, so a run's wait survives a restart.
 It is additive: a hold saved without one takes the time the line first reads it after an update, saved once, and older code ignores the field.
@@ -429,6 +492,7 @@ On Linux, when memory and swap run out, the kernel's out-of-memory killer stops 
 
 `infinitary-load-axi cancel <id>` stops one of the task's own runs, waiting or running, by the id the bare command lists.
 The app finds the hold only among the asking task's runs: a hold of another task answers exactly as one that does not exist, so a task can never stop, or learn of, another task's run.
+A run whose group was never shown to be the task's is refused, with no signal sent and its hold left as it was ("Whose group it is").
 It reads the process table first and never signals a group whose leader carries another birth stamp than the saved one, a reused process number; a group whose leader has ended but whose other processes live on still takes the signals, since its number cannot have been reused while the group exists, and a group that already ended just leaves the line.
 A group the table lists with exited processes alone has already ended and takes no signal (#1139).
 The whole group takes a termination signal, and a kill if a process in it still lives after `CANCEL_GRACE_MS` (5 seconds).
@@ -650,6 +714,17 @@ and that a claim is answered while the disk holds the journal's write.
 `src/core/placed/loadLineRestart.bounded.test.ts` checks on the real line, in every sequence of 4 restarts, claims with the same or another declaration, newcomers, ends while the app runs and 3-minute waits, that the waiting runs read in first-join order with their first join times, and that with room for one more run the first of them starts, so a place away reserves nothing.
 `src/core/placed/loadLineKilledRun.bounded.test.ts` checks on the real line, in every sequence of 4 of the app ending with every run or with only the waiting ones, a started run ending, leaving a process behind or being cancelled, its task asking again and a newcomer asking, that each run waits since its first join only when the app's end ended it; it also covers that run rejoining first in line, one whose leftover process outlives the restart, and an app that ends just after a cancel's signal.
 `src/core/placed/loadRestart.integration.test.ts` runs real native wrappers through the task channel on a saved line: three runs wait, the channel and line close as at an app quit so the wrappers end, and after the line reopens and 3 minutes pass, the runs asking again in reverse order wait in their first order with their first join times; and a started run killed with the app rejoins ahead of a run that joined after it, while one that had finished before joins at the back.
+`src/core/placed/groupOwners.bounded.test.ts` checks on the real line,
+with stand-in signals,
+that every program leading a process group in a recorded process table takes a place only for the task it runs for,
+whichever task asks,
+that a saved hold takes a signal only where its group was shown to be its task's,
+in each state and before and after the first reading,
+on Windows never for a launch the table shows,
+that the line asks the system whether a saved run's group exists only under that same proof and never about group 1,
+that a hold on the system's first process leaves as the app opens and keeps no ended run,
+and that no such hold sends a quiet-run notice or credits its task with another program's use.
+`src/core/core.lineOwners.integration.test.ts` starts the home and a computer that runs work and checks that each one's own line refuses a real program until its shells name it as the asking task's.
 `src/core/placed/quietRun.test.ts` covers a running run's quiet stretch from recorded process tables, beginning again when its processes work and absent while their processor time cannot be read, and the crewmate's one wake with what the run holds and how many wait, only while another run waits, never for a closed task or a run its lane already heard.
 `src/core/placed/loadLineScheduler.test.ts` covers a line whose scheduler is off: a claim with no reading, or larger than its computer, starting at its first claim with its id and a `scheduler-off` journal entry, the line's answer and a task's read saying so, the load command's help naming it, and the runs it started counting once it is turned on.
 `src/core/placed/waitAnswers.bounded.test.ts` checks on the real line, in every sequence of 4 events among the first waiting run leaving, room for one run, memory pressure rising or easing, 50 ms and a whole hold passing, that a held claim hears a start or an exit at once and any other wait in its turn, and that in lines of 188 and 600 runs one change spreads the asks that follow.
@@ -667,6 +742,12 @@ and that a claim is answered while the disk holds the journal's write.
 `src/core/placed/processResources.test.ts` exercises declared-group attribution, PID reuse and explicit nested roots using recorded process metadata.
 `src/core/placed/windowsProcesses.integration.test.ts` runs only on Windows: it reads the real process table, connection table and working folders, keeps a job's programs after its leader ends, runs a heavy run through the real launcher under Git Bash to its exit status, and checks that the line takes a native and a Git Bash program's launch from the real table, so a later reading lets a run beside it start.
 `src/core/jobs/jobStop.integration.test.ts` runs a task's background job through the real job manager, task channel, load wrapper and line: on a Mac, its owner's `cancel` stops the job and the heavy run it placed in a group of its own, and says none of the processes it found still runs; on Windows, in the Windows check's tests job, a job whose heavy run in Git Bash starts two disposable sleepers is stopped by its id, by its task's end and by the app's quit, and Windows' own process list shows none of its programs left and the run out of the line.
+It also checks that the line refuses a program the task did not start,
+on Windows making no job for it,
+and takes a task's own run:
+on a Mac and Linux one its ended shell left behind,
+which its task can cancel,
+and on Windows one from a Claude crewmate's shell.
 `src/core/placed/loadCancel.windows.integration.test.ts` runs only on Windows, in the Windows check's tests job: a run of a native program and one of a Git Bash script running two `sleep`s, each through the real launcher under Git Bash, task channel and line, cancelled by its id as a crewmate cancels it, exits 143 with one ended line before its peak line and the script's later work never runs, and a Git Bash script that ends on its own keeps its status with no ended line.
 `src/core/placed/windowsJobRestart.integration.test.ts` runs only on Windows, in the Windows check's tests job: a separate Node program leads a run's job through the real `WindowsJobs` as the line does and exits, and the job is reopened by its name while its program runs, and after its leader ended leaving a program it started once that Node program had exited.
 This project's own local phone gate and journey runs declare their runs through this command (`docs/testing.md`, "A local heavy run's place").
