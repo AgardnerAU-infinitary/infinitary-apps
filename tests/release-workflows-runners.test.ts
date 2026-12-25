@@ -793,6 +793,9 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // The rerun of a batch's jobs GitHub never placed, which holds an Actions
     // write token (docs/testing.md, "A job GitHub never placed").
     "unplaced-jobs.yml:rerun",
+    // The end of a merged change's waiting requests, which holds an Actions
+    // write token (docs/testing/ended-requests.md).
+    "ended-requests.yml:end",
     // The Mac placement probe's Linux jobs, which keep the disposable probe
     // on GitHub's own machines and off the project's (docs/testing.md, "A
     // probe of a job GitHub never placed").

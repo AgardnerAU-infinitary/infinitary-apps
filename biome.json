@@ -981,6 +981,7 @@
         "!tests/release-publication.test.ts",
         "!tests/release-windows-zip.test.ts",
         "!tests/release-notes.test.ts",
+        "!tests/ended-requests.test.ts",
         "!tests/requested-version.test.ts",
         "!tests/replay-captain-session.test.ts",
         "!tests/replay-synthetic-recordings.test.ts",

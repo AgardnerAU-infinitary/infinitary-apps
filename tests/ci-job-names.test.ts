@@ -648,6 +648,18 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
     trigger: "Manual request",
     scenario: { github: { event_name: "workflow_dispatch" } },
   },
+  // The requests a merged change left waiting (ended-requests.yml,
+  // docs/testing/ended-requests.md): a push to main, and a dry run by hand.
+  {
+    file: "ended-requests.yml",
+    trigger: "Main push",
+    scenario: { github: { event_name: "push", ref: "refs/heads/main" } },
+  },
+  {
+    file: "ended-requests.yml",
+    trigger: "Manual request",
+    scenario: { github: { event_name: "workflow_dispatch" } },
+  },
   // The Mac placement probe (mac-placement-probe.yml, docs/testing.md "A
   // probe of a job GitHub never placed"): requested by hand, or by a push of
   // its own branch, with GitHub never placing a leg so its retry runs.
