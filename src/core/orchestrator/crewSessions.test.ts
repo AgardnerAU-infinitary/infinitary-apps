@@ -26,6 +26,7 @@ import { crewmateSessionsDir } from "../paths";
 import { compactionNow } from "../session/compaction";
 import { seedTask } from "../tasks/seedTask";
 import type { TaskService } from "../tasks/taskService";
+import { PURGE_SETTLE_MS } from "./crewRuntime";
 
 fakeCrewTimersEachTest();
 
@@ -128,6 +129,29 @@ describe("a crewmate's session, as CrewSessions holds it", () => {
     await tick();
     expect(h.supervisor.sessions.accountHasActiveTurns("acct-work")).toBe(false);
     expect(h.supervisor.sessions.accountHasActiveTurns("acct-home")).toBe(true);
+  });
+
+  // INF-17743: the purge sweeps no programs holding a task's folders, so it
+  // ends a running turn's command inside its limit before the abort, which
+  // never reaches that command.
+  it("ends each purged task's commands, those inside their limit included, before it aborts the turn", async () => {
+    const crewmate = fakeCrewmate();
+    const kills: unknown[] = [];
+    const h = setup(crewmate, {
+      killJobs: (taskId, also) => kills.push([taskId, also, crewmate.aborts.length]),
+    });
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Count presses",
+      intent: intentOf("make the meter count every press"),
+    });
+    await tick();
+
+    const purging = h.supervisor.purgeAllTasks();
+    await vi.advanceTimersByTimeAsync(PURGE_SETTLE_MS);
+    await purging;
+    // Its turn not yet aborted when the kill came.
+    expect(kills).toEqual([[taskId, { inLimit: true }, 0]]);
+    expect(crewmate.aborts).toHaveLength(1);
   });
 
   it("answers a stop and a cancel that find no running turn, and restores a cancel whose abort failed", async () => {

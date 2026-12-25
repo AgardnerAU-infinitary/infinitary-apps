@@ -343,6 +343,17 @@ The Settings purge removes every file there (`removeOverflowFiles`), whatever wr
 It lists them right after the first mate's reset, which drops every message sent until then, so a message sent later keeps its pasted text.
 A file that refuses removal leaves the rest to go, and the purge answers that refusal at its end, as for a task's folder.
 A purged task's command can still be running, so `JobManager.killForOwner` drops all its output from then on, and it writes no file again.
+The purge also ends it:
+a background job takes a termination signal,
+as at any close,
+and a command still inside its limit,
+which Pi's abort does not reach,
+is ended as a stop by id ends a job (`JobManager.stopOwned`):
+the programs it started in groups of their own too,
+and whatever ignores the signal for `JOB_STOP_GRACE_MS` is killed.
+A close ends only background jobs this way,
+since a close the crewmate's own report asks for comes from such a command,
+and the close's sweep of the programs holding the task's folders ends what lingers.
 A job the captain asked to keep writes in its own kept folder, never here (`docs/leftover-programs.md`, "A job the captain asked to keep").
 
 On a computer that runs work, a command's long output goes to `command-output/` in its task's own folder (`JobRowStore.outputDir`, which `PlacedTasks` answers).

@@ -348,7 +348,7 @@ export type SetupExtras = {
   oldestRunningJob?: (
     taskId: string,
   ) => { jobId: string; command: string; startedAt: number } | undefined;
-  killJobs?: (taskId: string) => void;
+  killJobs?: (taskId: string, also?: { inLimit: true }) => void;
   /** The purge's holds on folders kept across a quit, over the harness's own database. */
   purgedFolders?: (
     db: ReturnType<typeof openInMemoryDatabase>,

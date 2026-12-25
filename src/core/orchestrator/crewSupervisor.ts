@@ -1567,7 +1567,9 @@ export class CrewSupervisor {
     const records = this.options.tasks.list();
     const closing = new Map<string, Promise<void>>();
     for (const record of records) {
-      this.options.killJobs?.(record.id);
+      // The abort below does not reach a command still inside its limit:
+      // the shell takes no signal from its session.
+      this.options.killJobs?.(record.id, { inLimit: true });
       const runtime = this.tasks.get(record.id);
       if (!runtime) continue;
       runtime.turn.request("cancel");
