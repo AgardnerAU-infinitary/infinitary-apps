@@ -986,6 +986,14 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     "Whether the pointer is over the overlay's card, so clicks elsewhere reach the app behind it",
   ],
+  "inf:call:share": [
+    "window",
+    "The page holding a call telling this program's other pages how it stands, so each draws it",
+  ],
+  "inf:call:ask": [
+    "window",
+    "A page asking the page that holds the call to mute, end it or know the card it shows, and the holder passing a voice move or browser hand-off to the page whose card is in front",
+  ],
   "inf:overlay:shape": [
     "window",
     "On Windows, the boxes the overlay's page draws, so clicks beside them reach the app behind it",

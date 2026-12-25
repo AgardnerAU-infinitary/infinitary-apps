@@ -40,6 +40,8 @@ export function inspectScreen(root: Element, authored: ReadonlySet<string> = new
       "textarea",
       "[data-thread-message]:not([data-thread-message=host]) > div:nth-child(2) > span:first-child",
       "[data-revision-link]",
+      // A key chord reads the same in every language.
+      "[data-keyboard-call-mute-key]",
     ].join(","),
   )) {
     const walker = doc.createTreeWalker(node, NodeFilter.SHOW_TEXT);

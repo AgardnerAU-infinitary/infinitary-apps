@@ -227,7 +227,7 @@ After the mute one second of silence follows (`MUTE_TAIL_MS`), then nothing: the
 
 ### A call that ends by itself
 
-One line under the message box says why, with Dismiss and one button (`CallNotice`, `src/renderer/src/app/CallNotice.tsx`):
+One line under the message box says why, with Dismiss and one button (`CallNotice`, `src/renderer/src/app/CallNotice.tsx`; the card overlay adds two, `docs/live-voice/in-the-card-overlay.md`):
 
 | What happened | The line | The button |
 | --- | --- | --- |
@@ -260,7 +260,12 @@ GPT-Live's marks carry no words or flag, so for it the app sends the words said 
 
 ### Moving through the cards
 
-`press` moves through the cards of the window holding the call at once, with no first mate turn.
+`press` moves through the cards whose front the voice was told at once,
+with no first mate turn:
+the cards of the window holding the call,
+or,
+while the card overlay names its card to that call,
+the overlay's own (`docs/live-voice/in-the-card-overlay.md`).
 It names one move by its keyboard command's id, from `VOICE_MOVES` (`src/shared/voiceMoves.ts`), which the tool lists with the English words `VOICE_MOVE_WORDS` gives each:
 
 - The next, previous or next new card, and Go to a card, with the title words the person said in `card`.
@@ -319,7 +324,13 @@ Each refusal is served to the voice in English (`CARD_ACT_REFUSALS`, `liveVoiceC
 ### Buttons held for the click
 
 A press of a button held for the click runs nothing at first: `voiceCardAct` answers that it is armed, and `Calls` keeps the card, its version, the button and where on the call's own order of events the press came (`Calls.arm`).
-The window holding the call lights that button with an accent ring and says it waits for the person's yes (`armed` on `inf:call:live`, `useCallStore.armed`, `StackedCard`), and the voice hears to read the button back in one sentence and ask whether they are sure.
+Every page of the program that draws that card,
+the card overlay's panel included,
+lights that button with an accent ring and says it waits for the person's yes (`armed` on `inf:call:live` to the page holding the call,
+which shares it with the others;
+`useArmedAction`,
+`StackedCard`),
+and the voice hears to read the button back in one sentence and ask whether they are sure.
 `PRESS_INSTRUCTIONS` and the press tool's words for `card.confirm` tell the voice to press a held button with `card.press` before it says anything about it, since a yes presses only a button that press got ready: a voice that reads the button back first, as Grok Voice did when told only that the first press presses nothing, has its confirm on the person's yes refused and asks again.
 The press runs when the voice then calls `card.confirm` with the same button and version, and only when, since the arm, the voice said its read-back and the provider then heard the person speak; it goes through `CardActions.act` with source `voice`, as the person's choice through voice.
 Words of a turn the provider took at or before the read-back never count, even written out later (`taken`, the realtime protocol's commit of a turn, which the quiet-call wrapper passes on with each heard turn's id).
@@ -329,7 +340,11 @@ A window whose connection does not list `call-voice-held-presses` cannot light t
 
 Some buttons stay the person's own click even after a spoken yes, and the voice's press is refused at once (`clickOnlyForVoice`, `src/core/orchestrator/voiceClickOnly.ts`): Always allow, on an integration's ask or a Secrets use, Yes, make it standing, and a press with a reader row's From now on ticked, which grant beyond this card; a merge past the branch rules; a Run in Terminal step; Keep and Bring into Secrets, which take typed values; and any open other than a task's browser, since no window would receive it.
 `CardActions.act` refuses the same list for source `voice`, whatever path the press took.
-A browser hand-off the voice pressed opens in the window holding the call (`browser` on `inf:call:live`); a phone hears none, since its voice leaves the hand-off to the computer.
+A browser hand-off the voice pressed opens in the window holding the call,
+or in the card overlay's panel while that names its card (`browser` on `inf:call:live`;
+`docs/live-voice/one-call-in-every-page.md`);
+a phone hears none,
+since its voice leaves the hand-off to the computer.
 A Secrets Allow still asks for the computer's own confirmation (Touch ID or the password) after the spoken yes, as after a click.
 
 ### The card in front
