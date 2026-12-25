@@ -427,7 +427,7 @@ Tab chega a cada botão, e Espaço liga ou desliga.
 Quando uma conversa fica longa, seu imediato e sua tripulação a resumem e continuam a partir do resumo, para que cada mensagem custe menos e ainda caiba no modelo.
 Em **Inteligência**, **Resumir conversas longas em** define onde isso acontece.
 
-- **Automático** resume em 300.000 tokens, ou antes quando um modelo cobra mais a partir de um ponto mais baixo.
+- **Automático** resume a conversa de um tripulante em 300.000 tokens, e a do seu imediato mais tarde quando a tripulação é grande, até 500.000. As duas são resumidas antes quando um modelo cobra mais a partir de um ponto mais baixo.
 - **150.000 tokens**, **200.000 tokens**, **300.000 tokens** ou **500.000 tokens** resume nesse número, ou no limite do próprio modelo quando ele é menor.
 - **O limite de cada modelo** só resume perto do limite de cada modelo, que pode chegar a um milhão de tokens.
 

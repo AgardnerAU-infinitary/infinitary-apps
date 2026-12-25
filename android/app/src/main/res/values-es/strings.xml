@@ -9588,7 +9588,7 @@
     <string name="settingsSubscriptionsUseOnLegend">Usar %1$s en</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Solo se usa en %1$s</string>
     <string name="settingsSummaryPointAutomatic">Automático</string>
-    <string name="settingsSummaryPointDescriptionAutomatic">Tu primer oficial y la tripulación resumen una conversación a los %1$s tokens, o antes si un modelo cobra más a partir de un punto más bajo.</string>
+    <string name="settingsSummaryPointDescriptionAutomatic">La tripulación resume una conversación a los %1$s tokens, y tu primer oficial más tarde cuando su tripulación es grande. Ambos lo hacen antes si un modelo cobra más a partir de un punto más bajo.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Tu primer oficial y la tripulación resumen una conversación solo cerca del límite propio de cada modelo, que puede ser un millón de tokens.</string>
     <string name="settingsSummaryPointDescriptionTokens">Tu primer oficial y la tripulación resumen una conversación a los %1$s tokens, o en el límite propio del modelo si es menor.</string>
     <string name="settingsSummaryPointDescriptionUnread">Tu primer oficial y la tripulación resumen las conversaciones largas para que cuesten menos y quepan en el modelo.</string>

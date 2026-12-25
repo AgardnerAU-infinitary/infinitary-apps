@@ -8998,7 +8998,7 @@
     <string name="settingsSubscriptionsUseOnLegend">%1$s 用於</string>
     <string name="settingsSubscriptionsUseOnTagTitle">僅用於 %1$s</string>
     <string name="settingsSummaryPointAutomatic">自動</string>
-    <string name="settingsSummaryPointDescriptionAutomatic">你的大副和船員會在對話達到 %1$s 個 token 時摘要；若模型在更低的位置開始加價，就提早摘要。</string>
+    <string name="settingsSummaryPointDescriptionAutomatic">船員會在對話達到 %1$s 個 token 時摘要；船員多時，你的大副會晚一點才摘要。若模型在更低的位置開始加價，兩者都會提早摘要。</string>
     <string name="settingsSummaryPointDescriptionModelLimit">你的大副和船員只在接近各模型本身的上限時才摘要對話，可能多達一百萬個 token。</string>
     <string name="settingsSummaryPointDescriptionTokens">你的大副和船員會在對話達到 %1$s 個 token 時摘要；若模型本身的上限更小，就在其上限處摘要。</string>
     <string name="settingsSummaryPointDescriptionUnread">你的大副和船員會摘要長對話，讓花費更少、也放得進模型。</string>

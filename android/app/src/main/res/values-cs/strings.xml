@@ -9883,7 +9883,7 @@
     <string name="settingsSubscriptionsUseOnLegend">Použít účet %1$s pro</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Používá se jen pro: %1$s</string>
     <string name="settingsSummaryPointAutomatic">Automaticky</string>
-    <string name="settingsSummaryPointDescriptionAutomatic">Váš první důstojník a posádka shrnují konverzaci po dosažení %1$s tokenů, nebo dřív tam, kde model účtuje víc už od nižší hranice.</string>
+    <string name="settingsSummaryPointDescriptionAutomatic">Posádka shrnuje konverzaci po dosažení %1$s tokenů a váš první důstojník později, když je posádka velká. Obojí nastane dřív tam, kde model účtuje víc už od nižší hranice.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Váš první důstojník a posádka shrnují konverzaci až blízko vlastního limitu každého modelu, který může být až milion tokenů.</string>
     <string name="settingsSummaryPointDescriptionTokens">Váš první důstojník a posádka shrnují konverzaci po dosažení %1$s tokenů, nebo u vlastního limitu modelu, pokud je menší.</string>
     <string name="settingsSummaryPointDescriptionUnread">Váš první důstojník a posádka shrnují dlouhé konverzace, aby stály méně a vešly se do modelu.</string>

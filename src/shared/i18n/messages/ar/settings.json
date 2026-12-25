@@ -3080,7 +3080,7 @@
   "settingsSubscriptionsUseOnLegend": "استخدام {account} في",
   "settingsSubscriptionsUseOnTagTitle": "يُستخدم فقط في {projects}",
   "settingsSummaryPointAutomatic": "تلقائي",
-  "settingsSummaryPointDescriptionAutomatic": "يلخّص نائب القبطان والطاقم المحادثة عند {tokens} من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.",
+  "settingsSummaryPointDescriptionAutomatic": "يلخّص الطاقم المحادثة عند {tokens} من الرموز، ويلخّصها نائب القبطان بعد ذلك حين يكون طاقمه كبيرًا. ويلخّص كلاهما قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.",
   "settingsSummaryPointDescriptionModelLimit": "يلخّص نائب القبطان والطاقم المحادثة فقط قرب حدّ كل نموذج، وقد يبلغ مليون رمز.",
   "settingsSummaryPointDescriptionTokens": "يلخّص نائب القبطان والطاقم المحادثة عند {tokens} من الرموز، أو عند حدّ النموذج نفسه إن كان أصغر.",
   "settingsSummaryPointDescriptionUnread": "يلخّص نائب القبطان والطاقم المحادثات الطويلة لتقلّ كلفتها وتتسع في النموذج.",

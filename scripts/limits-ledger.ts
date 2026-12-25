@@ -243,6 +243,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "refused before anything is sent, naming 50 MB, OpenAI's bound on one request's input; the crewmate names fewer or smaller pictures",
     ),
   },
+  // The captain's pick on INF-17701's plan card: 250,000 tokens of room, "never under 300,000 or over 500,000".
+  "src/core/session/compaction.ts": {
+    FIRSTMATE_SUMMARY_CEILING_TOKENS: {
+      rests: "consent",
+      way: "past it the first mate summarizes and carries on from the summary; the person picks another point, or each model's own limit, in Settings",
+    },
+  },
   // The captain's bound for a report's asks, "like 4000 chars", on INF-8592's audit card.
   "src/core/tasks/reportEntry.ts": {
     DELIVERED_ASK_LIMIT: {

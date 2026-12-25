@@ -8110,7 +8110,7 @@
 "settingsSubscriptionsUseOnLegend" = "Použít účet %1$@ pro";
 "settingsSubscriptionsUseOnTagTitle" = "Používá se jen pro: %1$@";
 "settingsSummaryPointAutomatic" = "Automaticky";
-"settingsSummaryPointDescriptionAutomatic" = "Váš první důstojník a posádka shrnují konverzaci po dosažení %1$@ tokenů, nebo dřív tam, kde model účtuje víc už od nižší hranice.";
+"settingsSummaryPointDescriptionAutomatic" = "Posádka shrnuje konverzaci po dosažení %1$@ tokenů a váš první důstojník později, když je posádka velká. Obojí nastane dřív tam, kde model účtuje víc už od nižší hranice.";
 "settingsSummaryPointDescriptionModelLimit" = "Váš první důstojník a posádka shrnují konverzaci až blízko vlastního limitu každého modelu, který může být až milion tokenů.";
 "settingsSummaryPointDescriptionTokens" = "Váš první důstojník a posádka shrnují konverzaci po dosažení %1$@ tokenů, nebo u vlastního limitu modelu, pokud je menší.";
 "settingsSummaryPointDescriptionUnread" = "Váš první důstojník a posádka shrnují dlouhé konverzace, aby stály méně a vešly se do modelu.";

@@ -9883,7 +9883,7 @@
     <string name="settingsSubscriptionsUseOnLegend">Gdzie używać konta %1$s</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Używane tylko w: %1$s</string>
     <string name="settingsSummaryPointAutomatic">Automatycznie</string>
-    <string name="settingsSummaryPointDescriptionAutomatic">Twój pierwszy oficer i załoga streszczają rozmowę przy %1$s tokenów albo wcześniej, jeśli model powyżej niższego progu liczy drożej.</string>
+    <string name="settingsSummaryPointDescriptionAutomatic">Załoga streszcza rozmowę przy %1$s tokenów, a Twój pierwszy oficer później, gdy załoga jest duża. Jedno i drugie następuje wcześniej, jeśli model powyżej niższego progu liczy drożej.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Twój pierwszy oficer i załoga streszczają rozmowę dopiero blisko własnego limitu każdego modelu, który może wynosić milion tokenów.</string>
     <string name="settingsSummaryPointDescriptionTokens">Twój pierwszy oficer i załoga streszczają rozmowę przy %1$s tokenów albo przy własnym limicie modelu, jeśli jest on mniejszy.</string>
     <string name="settingsSummaryPointDescriptionUnread">Twój pierwszy oficer i załoga streszczają długie rozmowy, żeby kosztowały mniej i mieściły się w modelu.</string>

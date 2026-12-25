@@ -590,7 +590,11 @@ export function settleNeedle(haystack: string, marker: string): string {
 }
 
 export async function startMockProvider(
-  options: { scenarios?: readonly Scenario[] } = {},
+  options: {
+    scenarios?: readonly Scenario[];
+    /** What the service counts a request's input as, for a conversation too long to send; undefined counts as usual. */
+    inputTokens?: (body: string) => number | undefined;
+  } = {},
 ): Promise<MockProviderServer> {
   const scenarios = (options.scenarios ?? []).map((start) => start());
   const replyCheckScenarios = (options.scenarios ?? []).flatMap((start, index) => {
@@ -682,7 +686,12 @@ export async function startMockProvider(
           body.lastIndexOf('"role": "user"'),
         );
         const latestUserTail = lastUserIndex >= 0 ? body.slice(lastUserIndex) : body;
-        const usage = MOCK_USAGE;
+        const counted = options.inputTokens?.(rawBody) ?? MOCK_USAGE.prompt_tokens;
+        const usage = {
+          ...MOCK_USAGE,
+          prompt_tokens: counted,
+          total_tokens: counted + MOCK_USAGE.completion_tokens,
+        };
         const hasToolResults =
           latestUserTail.includes('"tool_call_id"') ||
           latestUserTail.includes('"tool_use_id"') ||

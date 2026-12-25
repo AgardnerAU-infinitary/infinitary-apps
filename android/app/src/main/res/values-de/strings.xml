@@ -9293,7 +9293,7 @@
     <string name="settingsSubscriptionsUseOnLegend">%1$s verwenden für</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Nur für %1$s verwendet</string>
     <string name="settingsSummaryPointAutomatic">Automatisch</string>
-    <string name="settingsSummaryPointDescriptionAutomatic">Dein erster Offizier und die Crew fassen eine Unterhaltung bei %1$s Tokens zusammen, oder früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.</string>
+    <string name="settingsSummaryPointDescriptionAutomatic">Deine Crew fasst eine Unterhaltung bei %1$s Tokens zusammen, dein erster Offizier bei einer großen Crew später. Beide tun es früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Dein erster Offizier und die Crew fassen eine Unterhaltung erst nahe der eigenen Grenze des jeweiligen Modells zusammen, die bei einer Million Tokens liegen kann.</string>
     <string name="settingsSummaryPointDescriptionTokens">Dein erster Offizier und die Crew fassen eine Unterhaltung bei %1$s Tokens zusammen, oder an der eigenen Grenze des Modells, wenn sie kleiner ist.</string>
     <string name="settingsSummaryPointDescriptionUnread">Dein erster Offizier und die Crew fassen lange Unterhaltungen zusammen, damit sie weniger kosten und ins Modell passen.</string>

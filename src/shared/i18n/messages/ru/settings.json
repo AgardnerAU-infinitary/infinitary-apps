@@ -2958,7 +2958,7 @@
   "settingsSubscriptionsUseOnLegend": "Где использовать аккаунт {account}",
   "settingsSubscriptionsUseOnTagTitle": "Используется только в проектах: {projects}",
   "settingsSummaryPointAutomatic": "Автоматически",
-  "settingsSummaryPointDescriptionAutomatic": "Ваш старпом и экипаж делают сводку разговора, когда в нём набирается {tokens} токенов, или раньше — у моделей, которые после меньшего порога берут дороже.",
+  "settingsSummaryPointDescriptionAutomatic": "Экипаж делает сводку разговора, когда в нём набирается {tokens} токенов, а ваш старпом — позже, если экипаж большой. У моделей, которые после меньшего порога берут дороже, сводка в обоих случаях делается раньше.",
   "settingsSummaryPointDescriptionModelLimit": "Ваш старпом и экипаж делают сводку разговора, только когда он подходит к пределу самой модели, а это может быть миллион токенов.",
   "settingsSummaryPointDescriptionTokens": "Ваш старпом и экипаж делают сводку разговора, когда в нём набирается {tokens} токенов, или на пределе модели, если он меньше.",
   "settingsSummaryPointDescriptionUnread": "Ваш старпом и экипаж делают сводку длинных разговоров, чтобы они стоили меньше и помещались в модель.",

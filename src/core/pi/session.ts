@@ -38,7 +38,7 @@ import type { Reasoning } from "@shared/reasoning";
 import type { BashOutcome } from "../jobs/jobManager";
 import type { ServedInstructions, ServedMessage, ServedState } from "../orchestrator/seat";
 import { modelTurnsErrorMessage, requestTimeoutErrorMessage } from "../session/bounds";
-import { compactionNow } from "../session/compaction";
+import { compactionNow, compactionTrigger } from "../session/compaction";
 import { personalPluginSource, personalResources } from "../session/personalResources";
 import { projectSkillFolders } from "../session/projectResources";
 import {
@@ -493,6 +493,7 @@ class PiRollingSession implements ModelSession {
       local: boolean;
       perTurn: boolean;
       compaction: SessionSpec["compaction"];
+      onRequestTokens?: SessionSpec["onRequestTokens"];
       summaryBudget: { maxTokens: number | undefined };
       /** Drop a failed turn's thinking from the live state (the runaway hardening). */
       stripFailed: boolean;
@@ -1074,6 +1075,11 @@ class PiRollingSession implements ModelSession {
         if (this.executing.delete(message.toolCallId)) this.checkStop();
       }
     }
+    if (type === "turn_end") {
+      const { usage } = (event as { message?: Partial<AssistantMessage> }).message ?? {};
+      const held = usage ? usage.input + usage.cacheRead + usage.cacheWrite : 0;
+      if (held > 0) this.options.onRequestTokens?.(held);
+    }
     if (type === "turn_end" && this.inToolBatch) {
       this.inToolBatch = false;
       this.checkStop();
@@ -1421,20 +1427,14 @@ function compactionCeiling(
   compaction: SessionCompaction | undefined,
   reserve: number,
 ): number | undefined {
-  let steps: number[] = [];
-  const tiers = model.cost.tiers ?? [];
-  if (compaction?.belowPriceStep && model.provider !== COPILOT_PROVIDER_ID && tiers.length > 0) {
-    const kept =
-      piPrefixTokens(session) + session.settingsManager.getCompactionKeepRecentTokens(model);
-    steps = tiers
-      .map((tier) => tier.inputTokensAbove)
-      .filter((step) => step - reserve > kept + reserve);
-  }
-  const limits = [
-    ...(compaction?.maxContextTokens === undefined ? [] : [compaction.maxContextTokens]),
-    ...(steps.length > 0 ? [Math.min(...steps) - reserve] : []),
-  ];
-  return limits.length > 0 ? Math.min(...limits) : undefined;
+  const tiers = model.provider === COPILOT_PROVIDER_ID ? [] : (model.cost.tiers ?? []);
+  if (tiers.length === 0) return compactionTrigger(compaction, [], 0, reserve);
+  return compactionTrigger(
+    compaction,
+    tiers.map((tier) => tier.inputTokensAbove),
+    piPrefixTokens(session) + session.settingsManager.getCompactionKeepRecentTokens(model),
+    reserve,
+  );
 }
 
 /** Instructions and tool schemas, counted the way Pi's compactor counts them. */
@@ -1516,6 +1516,7 @@ async function openRolling(
     local,
     perTurn: spec.thinking.perTurn === true,
     compaction: spec.compaction,
+    ...(spec.onRequestTokens ? { onRequestTokens: spec.onRequestTokens } : {}),
     summaryBudget,
     stripFailed: spec.bounds?.watched !== undefined,
     stamp: record.stamp,

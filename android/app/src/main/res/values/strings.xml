@@ -9293,7 +9293,7 @@
     <string name="settingsSubscriptionsUseOnLegend">Use %1$s on</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Used only on %1$s</string>
     <string name="settingsSummaryPointAutomatic">Automatic</string>
-    <string name="settingsSummaryPointDescriptionAutomatic">Your first mate and crew summarize a conversation at %1$s tokens, or sooner where a model charges more past a lower point.</string>
+    <string name="settingsSummaryPointDescriptionAutomatic">Your crew summarize a conversation at %1$s tokens, and your first mate later when its crew is large. Both do so sooner where a model charges more past a lower point.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Your first mate and crew summarize a conversation only near each model\'s own limit, which can be a million tokens.</string>
     <string name="settingsSummaryPointDescriptionTokens">Your first mate and crew summarize a conversation at %1$s tokens, or at a model\'s own limit when it is smaller.</string>
     <string name="settingsSummaryPointDescriptionUnread">Your first mate and crew summarize long conversations so they cost less and fit the model.</string>

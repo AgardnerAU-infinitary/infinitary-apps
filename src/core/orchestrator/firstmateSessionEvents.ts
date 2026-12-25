@@ -69,7 +69,8 @@ export class FirstmateSessionEvents {
       return;
     }
     if (event.type === "input_read") {
-      this.host.context.delivery.read(event.textSha256);
+      if (this.host.context.delivery.read(event.textSha256))
+        this.host.seat.summaryPoint.wholeContextRead();
       const index = this.host.turn.pendingReads.findIndex(
         (input) => input.sha === event.textSha256,
       );
@@ -231,6 +232,7 @@ export class FirstmateSessionEvents {
    */
   private afterFold(turn: "goes-on" | "unknown" | undefined): void {
     this.host.context.noteFold();
+    this.host.seat.summaryPoint.folded();
     const session = this.host.seat.session;
     if (!this.host.running() || !session) return;
     // A fold after the turn's last request, with its input read, is the

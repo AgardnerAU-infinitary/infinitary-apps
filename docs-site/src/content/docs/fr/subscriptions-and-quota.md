@@ -427,7 +427,7 @@ Tab atteint chaque interrupteur, et Espace l’active ou le désactive.
 Quand une conversation s’allonge, votre second et votre équipage la résument et continuent à partir du résumé, pour que chaque message coûte moins et tienne encore dans le modèle.
 Sous **Intelligence**, **Résumer les longues conversations à** fixe le moment où cela se produit.
 
-- **Automatique** résume à 300 000 jetons, ou plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.
+- **Automatique** résume la conversation d’un équipier à 300 000 jetons, et celle de votre second plus tard quand son équipage est nombreux, jusqu’à 500 000. Les deux sont résumées plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.
 - **150 000 jetons**, **200 000 jetons**, **300 000 jetons** ou **500 000 jetons** résume à ce nombre, ou à la limite propre du modèle si elle est plus petite.
 - **La limite de chaque modèle** ne résume que près de la limite propre de chaque modèle, qui peut atteindre un million de jetons.
 

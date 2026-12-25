@@ -427,7 +427,7 @@ Tab tới từng công tắc, và Space bật hoặc tắt nó.
 Khi một cuộc trò chuyện trở nên dài, thuyền phó và thủy thủ đoàn tóm tắt nó và tiếp tục từ bản tóm tắt, để mỗi tin nhắn tốn ít chi phí hơn mà vẫn vừa với mô hình.
 Dưới **Trí tuệ**, **Tóm tắt cuộc trò chuyện dài ở mốc** đặt nơi việc này diễn ra.
 
-- **Tự động** tóm tắt ở mốc 300.000 token, hoặc sớm hơn khi một mô hình tính phí cao hơn sau một ngưỡng thấp hơn.
+- **Tự động** tóm tắt cuộc trò chuyện của thủy thủ ở mốc 300.000 token, còn của thuyền phó thì muộn hơn khi thủy thủ đoàn đông, tối đa 500.000. Cả hai tóm tắt sớm hơn khi một mô hình tính phí cao hơn sau một ngưỡng thấp hơn.
 - **150.000 token**, **200.000 token**, **300.000 token** hoặc **500.000 token** tóm tắt ở con số đó, hoặc ở giới hạn riêng của mô hình khi giới hạn đó nhỏ hơn.
 - **Giới hạn của từng mô hình** chỉ tóm tắt khi gần chạm giới hạn riêng của từng mô hình, có thể lên tới một triệu token.
 

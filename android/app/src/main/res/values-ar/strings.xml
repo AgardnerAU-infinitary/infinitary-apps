@@ -10473,7 +10473,7 @@
     <string name="settingsSubscriptionsUseOnLegend">استخدام %1$s في</string>
     <string name="settingsSubscriptionsUseOnTagTitle">يُستخدم فقط في %1$s</string>
     <string name="settingsSummaryPointAutomatic">تلقائي</string>
-    <string name="settingsSummaryPointDescriptionAutomatic">يلخّص نائب القبطان والطاقم المحادثة عند %1$s من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.</string>
+    <string name="settingsSummaryPointDescriptionAutomatic">يلخّص الطاقم المحادثة عند %1$s من الرموز، ويلخّصها نائب القبطان بعد ذلك حين يكون طاقمه كبيرًا. ويلخّص كلاهما قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">يلخّص نائب القبطان والطاقم المحادثة فقط قرب حدّ كل نموذج، وقد يبلغ مليون رمز.</string>
     <string name="settingsSummaryPointDescriptionTokens">يلخّص نائب القبطان والطاقم المحادثة عند %1$s من الرموز، أو عند حدّ النموذج نفسه إن كان أصغر.</string>
     <string name="settingsSummaryPointDescriptionUnread">يلخّص نائب القبطان والطاقم المحادثات الطويلة لتقلّ كلفتها وتتسع في النموذج.</string>

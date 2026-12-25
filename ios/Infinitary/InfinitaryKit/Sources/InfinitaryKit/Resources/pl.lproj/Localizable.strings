@@ -8110,7 +8110,7 @@
 "settingsSubscriptionsUseOnLegend" = "Gdzie używać konta %1$@";
 "settingsSubscriptionsUseOnTagTitle" = "Używane tylko w: %1$@";
 "settingsSummaryPointAutomatic" = "Automatycznie";
-"settingsSummaryPointDescriptionAutomatic" = "Twój pierwszy oficer i załoga streszczają rozmowę przy %1$@ tokenów albo wcześniej, jeśli model powyżej niższego progu liczy drożej.";
+"settingsSummaryPointDescriptionAutomatic" = "Załoga streszcza rozmowę przy %1$@ tokenów, a Twój pierwszy oficer później, gdy załoga jest duża. Jedno i drugie następuje wcześniej, jeśli model powyżej niższego progu liczy drożej.";
 "settingsSummaryPointDescriptionModelLimit" = "Twój pierwszy oficer i załoga streszczają rozmowę dopiero blisko własnego limitu każdego modelu, który może wynosić milion tokenów.";
 "settingsSummaryPointDescriptionTokens" = "Twój pierwszy oficer i załoga streszczają rozmowę przy %1$@ tokenów albo przy własnym limicie modelu, jeśli jest on mniejszy.";
 "settingsSummaryPointDescriptionUnread" = "Twój pierwszy oficer i załoga streszczają długie rozmowy, żeby kosztowały mniej i mieściły się w modelu.";

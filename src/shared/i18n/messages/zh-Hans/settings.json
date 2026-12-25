@@ -2775,7 +2775,7 @@
   "settingsSubscriptionsUseOnLegend": "{account} 用于",
   "settingsSubscriptionsUseOnTagTitle": "仅用于 {projects}",
   "settingsSummaryPointAutomatic": "自动",
-  "settingsSummaryPointDescriptionAutomatic": "你的大副和船员在对话达到 {tokens} 个 token 时总结；若模型在更低的位置开始加价，则提前总结。",
+  "settingsSummaryPointDescriptionAutomatic": "船员在对话达到 {tokens} 个 token 时总结；船员多时，你的大副会晚一些再总结。若模型在更低的位置开始加价，两者都会提前总结。",
   "settingsSummaryPointDescriptionModelLimit": "你的大副和船员只在接近各模型自身的上限时才总结对话，这可能多达一百万个 token。",
   "settingsSummaryPointDescriptionTokens": "你的大副和船员在对话达到 {tokens} 个 token 时总结；若模型自身的上限更小，则在其上限处总结。",
   "settingsSummaryPointDescriptionUnread": "你的大副和船员会总结长对话，让花费更少、并能放进模型。",

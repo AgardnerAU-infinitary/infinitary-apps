@@ -276048,37 +276048,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const tokens = input2.tokens;
     switch (currentLanguage()) {
       case "ar":
-        return `يلخّص نائب القبطان والطاقم المحادثة عند ${tokens} من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.`;
+        return `يلخّص الطاقم المحادثة عند ${tokens} من الرموز، ويلخّصها نائب القبطان بعد ذلك حين يكون طاقمه كبيرًا. ويلخّص كلاهما قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.`;
       case "cs":
-        return `Váš první důstojník a posádka shrnují konverzaci po dosažení ${tokens} tokenů, nebo dřív tam, kde model účtuje víc už od nižší hranice.`;
+        return `Posádka shrnuje konverzaci po dosažení ${tokens} tokenů a váš první důstojník později, když je posádka velká. Obojí nastane dřív tam, kde model účtuje víc už od nižší hranice.`;
       case "de":
-        return `Dein erster Offizier und die Crew fassen eine Unterhaltung bei ${tokens} Tokens zusammen, oder früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.`;
+        return `Deine Crew fasst eine Unterhaltung bei ${tokens} Tokens zusammen, dein erster Offizier bei einer großen Crew später. Beide tun es früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.`;
       case "es":
-        return `Tu primer oficial y la tripulación resumen una conversación a los ${tokens} tokens, o antes si un modelo cobra más a partir de un punto más bajo.`;
+        return `La tripulación resume una conversación a los ${tokens} tokens, y tu primer oficial más tarde cuando su tripulación es grande. Ambos lo hacen antes si un modelo cobra más a partir de un punto más bajo.`;
       case "fr":
-        return `Votre second et l’équipage résument une conversation à ${tokens} jetons, ou plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.`;
+        return `L’équipage résume une conversation à ${tokens} jetons, et votre second plus tard quand son équipage est nombreux. Les deux le font plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.`;
       case "ja":
-        return `一等航海士と乗組員は会話が ${tokens} トークンに達すると要約します。それより手前で料金が上がるモデルでは、その前に要約します。`;
+        return `乗組員は会話が ${tokens} トークンに達すると要約し、一等航海士は乗組員が多いときはそれより後に要約します。それより手前で料金が上がるモデルでは、どちらもその前に要約します。`;
       case "ko":
-        return `일등항해사와 선원들은 대화가 ${tokens}토큰에 이르면 요약해요. 더 낮은 지점부터 요금이 오르는 모델에서는 그 전에 요약해요.`;
+        return `선원들은 대화가 ${tokens}토큰에 이르면 요약하고, 일등항해사는 선원이 많으면 더 나중에 요약해요. 더 낮은 지점부터 요금이 오르는 모델에서는 둘 다 그 전에 요약해요.`;
       case "pl":
-        return `Twój pierwszy oficer i załoga streszczają rozmowę przy ${tokens} tokenów albo wcześniej, jeśli model powyżej niższego progu liczy drożej.`;
+        return `Załoga streszcza rozmowę przy ${tokens} tokenów, a Twój pierwszy oficer później, gdy załoga jest duża. Jedno i drugie następuje wcześniej, jeśli model powyżej niższego progu liczy drożej.`;
       case "pt-BR":
-        return `Seu imediato e a tripulação resumem uma conversa em ${tokens} tokens, ou antes quando um modelo cobra mais a partir de um ponto mais baixo.`;
+        return `A tripulação resume uma conversa em ${tokens} tokens, e seu imediato mais tarde quando a tripulação é grande. Os dois resumem antes quando um modelo cobra mais a partir de um ponto mais baixo.`;
       case "ru":
-        return `Ваш старпом и экипаж делают сводку разговора, когда в нём набирается ${tokens} токенов, или раньше — у моделей, которые после меньшего порога берут дороже.`;
+        return `Экипаж делает сводку разговора, когда в нём набирается ${tokens} токенов, а ваш старпом — позже, если экипаж большой. У моделей, которые после меньшего порога берут дороже, сводка в обоих случаях делается раньше.`;
       case "vi":
-        return `Thuyền phó và thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc ${tokens} token, hoặc sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.`;
+        return `Thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc ${tokens} token, còn thuyền phó tóm tắt muộn hơn khi thủy thủ đoàn đông. Cả hai tóm tắt sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.`;
       case "zh-Hans":
-        return `你的大副和船员在对话达到 ${tokens} 个 token 时总结；若模型在更低的位置开始加价，则提前总结。`;
+        return `船员在对话达到 ${tokens} 个 token 时总结；船员多时，你的大副会晚一些再总结。若模型在更低的位置开始加价，两者都会提前总结。`;
       case "zh-Hant":
-        return `你的大副和船員會在對話達到 ${tokens} 個 token 時摘要；若模型在更低的位置開始加價，就提早摘要。`;
+        return `船員會在對話達到 ${tokens} 個 token 時摘要；船員多時，你的大副會晚一點才摘要。若模型在更低的位置開始加價，兩者都會提早摘要。`;
       case "en-XA":
-        return `[Ýöûŕ ƒîŕšţ ɱáţé áñð çŕéŵ šûɱɱáŕîžé á çöñṽéŕšáţîöñ áţ ${tokens} ţöķéñš, öŕ šööñéŕ ŵĥéŕé á ɱöðéļ çĥáŕĝéš ɱöŕé þášţ á ļöŵéŕ þöîñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ çŕéŵ šûɱɱáŕîžé á çöñṽéŕšáţîöñ áţ ${tokens} ţöķéñš, áñð ýöûŕ ƒîŕšţ ɱáţé ļáţéŕ ŵĥéñ îţš çŕéŵ îš ļáŕĝé. Ɓöţĥ ðö šö šööñéŕ ŵĥéŕé á ɱöðéļ çĥáŕĝéš ɱöŕé þášţ á ļöŵéŕ þöîñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Your first mate and crew summarize a conversation at ‬${tokens}‮ tokens, or sooner where a model charges more past a lower point.‬`;
+        return `‮Your crew summarize a conversation at ‬${tokens}‮ tokens, and your first mate later when its crew is large. Both do so sooner where a model charges more past a lower point.‬`;
     }
-    return `Your first mate and crew summarize a conversation at ${tokens} tokens, or sooner where a model charges more past a lower point.`;
+    return `Your crew summarize a conversation at ${tokens} tokens, and your first mate later when its crew is large. Both do so sooner where a model charges more past a lower point.`;
   }
   function settingsSummaryPointDescriptionModelLimit() {
     switch (currentLanguage()) {

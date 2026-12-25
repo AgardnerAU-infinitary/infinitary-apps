@@ -381,6 +381,13 @@ export type SessionSpec = {
    */
   summaryInstructions?: string;
   /**
+   * Told what each request of the conversation itself held, in tokens as the
+   * provider counted them: its whole input, cached or not. A client's own
+   * summary requests and a subagent's are left out, and a request with no
+   * count is not told.
+   */
+  onRequestTokens?: (tokens: number) => void;
+  /**
    * How much a crewmate does without a person's yes, read at each client
    * start (docs/managed-policy.md, "Approval modes"): the person's Crew
    * actions pick within the task's policy, and the administrator's review

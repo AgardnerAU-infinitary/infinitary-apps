@@ -37,7 +37,7 @@ import {
   readClaudeWorkSettings,
 } from "./claudeAccess";
 import { claudeActionGate } from "./claudeActionGate";
-import { ClaudeCallUsage } from "./claudeCallUsage";
+import { ClaudeCallUsage, requestTokens } from "./claudeCallUsage";
 import { resolveClaudeExecutable } from "./claudeCli";
 import { ClaudeClientExit } from "./claudeClientProcess";
 import type { ClaudeCostSubscription } from "./claudeCostReports";
@@ -1091,9 +1091,13 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       uuid?: unknown;
       parent_tool_use_id?: unknown;
       message?: { model?: unknown };
-      event?: { type?: unknown; message?: { model?: unknown } };
+      event?: { type?: unknown; message?: { model?: unknown; usage?: unknown } };
     };
     if (record.parent_tool_use_id == null) {
+      if (record.type === "stream_event" && record.event?.type === "message_start") {
+        const held = requestTokens(record.event.message?.usage);
+        if (held > 0) this.spec.onRequestTokens?.(held);
+      }
       const model =
         record.type === "assistant"
           ? record.message?.model

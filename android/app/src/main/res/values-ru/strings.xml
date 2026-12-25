@@ -9883,7 +9883,7 @@
     <string name="settingsSubscriptionsUseOnLegend">Где использовать аккаунт %1$s</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Используется только в проектах: %1$s</string>
     <string name="settingsSummaryPointAutomatic">Автоматически</string>
-    <string name="settingsSummaryPointDescriptionAutomatic">Ваш старпом и экипаж делают сводку разговора, когда в нём набирается %1$s токенов, или раньше — у моделей, которые после меньшего порога берут дороже.</string>
+    <string name="settingsSummaryPointDescriptionAutomatic">Экипаж делает сводку разговора, когда в нём набирается %1$s токенов, а ваш старпом — позже, если экипаж большой. У моделей, которые после меньшего порога берут дороже, сводка в обоих случаях делается раньше.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Ваш старпом и экипаж делают сводку разговора, только когда он подходит к пределу самой модели, а это может быть миллион токенов.</string>
     <string name="settingsSummaryPointDescriptionTokens">Ваш старпом и экипаж делают сводку разговора, когда в нём набирается %1$s токенов, или на пределе модели, если он меньше.</string>
     <string name="settingsSummaryPointDescriptionUnread">Ваш старпом и экипаж делают сводку длинных разговоров, чтобы они стоили меньше и помещались в модель.</string>

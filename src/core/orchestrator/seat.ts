@@ -3,7 +3,6 @@ import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { englishOf, type Said, said } from "@shared/i18n/said";
 import { FIRSTMATE_SESSION_ID } from "@shared/observe";
-import type { SummaryPoint } from "@shared/summaryPoint";
 import { appToolTextTokens } from "../axi/appToolSwitch";
 import { seatCommandsNote } from "../axi/seatCommands";
 import type { AppPaths } from "../paths";
@@ -17,11 +16,12 @@ import {
 import { FIRSTMATE_SUMMARY_INSTRUCTIONS } from "../prompts/firstmateSummary";
 import { estimateTokens } from "../routing/capability";
 import { requestTimeoutErrorMessage, turnTimeoutErrorMessage } from "../session/bounds";
-import { automaticCompaction, summaryCompaction } from "../session/compaction";
+import { automaticCompaction } from "../session/compaction";
 import {
   type ContractStamp,
   LOCAL_MACHINE_ID,
   type SessionBinding,
+  type SessionCompaction,
   type SessionResume,
   type SessionSpec,
   type ThinkingLevel,
@@ -336,8 +336,13 @@ export type SeatSessionInput = {
   /** The captain-owned instructions served after the prompt (docs/sequences.md); absent serves none. */
   instructions?: ServedInstructions;
   resume?: SessionResume;
-  /** The person's summary point, read live (Settings → Intelligence); absent is Automatic. */
-  summaryPoint?: () => SummaryPoint;
+  /**
+   * The summary rule, read live, given Automatic's for what this seat is
+   * served (`SeatSummaryPoint`); absent is that Automatic rule alone.
+   */
+  summaryRule?: (automatic: SessionCompaction) => SessionCompaction;
+  /** What each request of the conversation held (`SessionSpec.onRequestTokens`). */
+  onRequestTokens?: SessionSpec["onRequestTokens"];
   /** A summary rule in place of the point's, for a harness that sets its own. */
   compaction?: SessionSpec["compaction"];
 };
@@ -377,7 +382,7 @@ export function seatUnservedToolTokens(
  * queued, so it needs a backend that steers natively.
  */
 export function seatSessionSpec(input: SeatSessionInput): SessionSpec {
-  const { paths, binding, tools, commands, typed, summaryPoint } = input;
+  const { paths, binding, tools, commands, typed, summaryRule } = input;
   // Automatic's point for what this seat is served: one served commands
   // summarizes after the same work as one served tools.
   const automatic = automaticCompaction(
@@ -415,10 +420,9 @@ export function seatSessionSpec(input: SeatSessionInput): SessionSpec {
         retries: FIRSTMATE_RETRIES,
       },
     },
-    compaction:
-      input.compaction ??
-      (summaryPoint ? () => summaryCompaction(summaryPoint(), automatic) : automatic),
+    compaction: input.compaction ?? (summaryRule ? () => summaryRule(automatic) : automatic),
     summaryInstructions: FIRSTMATE_SUMMARY_INSTRUCTIONS,
+    ...(input.onRequestTokens ? { onRequestTokens: input.onRequestTokens } : {}),
     needs: { steer: "native" },
   };
 }

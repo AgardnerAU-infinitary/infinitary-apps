@@ -2897,7 +2897,7 @@
   "settingsSubscriptionsUseOnLegend": "Usar {account} em",
   "settingsSubscriptionsUseOnTagTitle": "Usada só em {projects}",
   "settingsSummaryPointAutomatic": "Automático",
-  "settingsSummaryPointDescriptionAutomatic": "Seu imediato e a tripulação resumem uma conversa em {tokens} tokens, ou antes quando um modelo cobra mais a partir de um ponto mais baixo.",
+  "settingsSummaryPointDescriptionAutomatic": "A tripulação resume uma conversa em {tokens} tokens, e seu imediato mais tarde quando a tripulação é grande. Os dois resumem antes quando um modelo cobra mais a partir de um ponto mais baixo.",
   "settingsSummaryPointDescriptionModelLimit": "Seu imediato e a tripulação só resumem uma conversa perto do limite de cada modelo, que pode chegar a um milhão de tokens.",
   "settingsSummaryPointDescriptionTokens": "Seu imediato e a tripulação resumem uma conversa em {tokens} tokens, ou no limite do próprio modelo quando ele é menor.",
   "settingsSummaryPointDescriptionUnread": "Seu imediato e a tripulação resumem conversas longas para que custem menos e caibam no modelo.",

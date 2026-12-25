@@ -137,6 +137,22 @@ export type SavedTagCheck = z.infer<typeof savedTagCheckSchema>;
 
 export type FirstmateMovedFrom = z.infer<typeof firstmateMovedFromSchema>;
 
+const reloadTokensSchema = z.number().int().positive();
+
+/**
+ * The size the first mate's conversation starts each stretch at
+ * (`SeatSummaryPoint`, its one writer): `tokens` sets its summary point,
+ * `lower` is a newer, smaller reload the point has not taken yet, and
+ * `measuring` waits for the next whole context.
+ */
+const firstmateReloadSchema = z.object({
+  conversation: z.string().min(1),
+  tokens: reloadTokensSchema.optional(),
+  lower: reloadTokensSchema.optional(),
+  measuring: z.boolean().optional(),
+});
+export type FirstmateReload = z.infer<typeof firstmateReloadSchema>;
+
 const firstmatePausedSchema = z.object({
   accountId: z.string(),
   class: z.enum(["signed_out", "no_headroom", "refused", "client", "unavailable"]),
@@ -1567,6 +1583,16 @@ export class SettingsStore {
 
   setFirstmateSeatDigest(entries: readonly SeatDigestEntry[]): void {
     this.set("firstmate-seat-digest", entries);
+  }
+
+  /** The first mate's measured reload; an unreadable record is none. */
+  getFirstmateReload(): FirstmateReload | null {
+    const parsed = firstmateReloadSchema.safeParse(this.get("firstmate-reload"));
+    return parsed.success ? parsed.data : null;
+  }
+
+  setFirstmateReload(reload: FirstmateReload | null): void {
+    this.set("firstmate-reload", reload);
   }
 
   /** The supervision session's rolling session file (design B). */

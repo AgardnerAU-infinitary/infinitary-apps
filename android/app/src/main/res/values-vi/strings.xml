@@ -8998,7 +8998,7 @@
     <string name="settingsSubscriptionsUseOnLegend">Dùng %1$s cho</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Chỉ dùng cho %1$s</string>
     <string name="settingsSummaryPointAutomatic">Tự động</string>
-    <string name="settingsSummaryPointDescriptionAutomatic">Thuyền phó và thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc %1$s token, hoặc sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.</string>
+    <string name="settingsSummaryPointDescriptionAutomatic">Thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc %1$s token, còn thuyền phó tóm tắt muộn hơn khi thủy thủ đoàn đông. Cả hai tóm tắt sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Thuyền phó và thủy thủ đoàn chỉ tóm tắt cuộc trò chuyện khi gần chạm giới hạn của từng mô hình, có thể lên tới một triệu token.</string>
     <string name="settingsSummaryPointDescriptionTokens">Thuyền phó và thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc %1$s token, hoặc ở giới hạn của mô hình nếu nhỏ hơn.</string>
     <string name="settingsSummaryPointDescriptionUnread">Thuyền phó và thủy thủ đoàn tóm tắt các cuộc trò chuyện dài để tốn ít chi phí hơn và vừa với mô hình.</string>

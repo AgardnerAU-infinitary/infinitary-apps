@@ -2897,7 +2897,7 @@
   "settingsSubscriptionsUseOnLegend": "Usar {account} en",
   "settingsSubscriptionsUseOnTagTitle": "Solo se usa en {projects}",
   "settingsSummaryPointAutomatic": "Automático",
-  "settingsSummaryPointDescriptionAutomatic": "Tu primer oficial y la tripulación resumen una conversación a los {tokens} tokens, o antes si un modelo cobra más a partir de un punto más bajo.",
+  "settingsSummaryPointDescriptionAutomatic": "La tripulación resume una conversación a los {tokens} tokens, y tu primer oficial más tarde cuando su tripulación es grande. Ambos lo hacen antes si un modelo cobra más a partir de un punto más bajo.",
   "settingsSummaryPointDescriptionModelLimit": "Tu primer oficial y la tripulación resumen una conversación solo cerca del límite propio de cada modelo, que puede ser un millón de tokens.",
   "settingsSummaryPointDescriptionTokens": "Tu primer oficial y la tripulación resumen una conversación a los {tokens} tokens, o en el límite propio del modelo si es menor.",
   "settingsSummaryPointDescriptionUnread": "Tu primer oficial y la tripulación resumen las conversaciones largas para que cuesten menos y quepan en el modelo.",
