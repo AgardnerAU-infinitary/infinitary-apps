@@ -1231,9 +1231,25 @@ Each remote's `pushurl` lines cross as the folder's own config keeps them, as `p
 A bundle does not carry objects reachable only through a reflog, such as older stash entries.
 A repository with no refs crosses with its object format instead of a bundle (`home-move-empty-format`); older peers use the receiving Git's default when there is a remote and otherwise leave a plain folder.
 A bundle failure stops the move before the stop, so no project is ever cloned without its commits.
-The record crosses into `home-arriving/<move>/` in the destination's work folder, which stays that computer's own (`RECORD_ROOTS`, `src/core/homeMove/record.ts`): the database, knowledge, the crew's folders, the personal workspace and the files its panels kept, the kept copies of the person's turned-on hooks ([hooks](hooks.md)), the first mate's own folders, the device list with this home's key, and the first mate's Claude conversations, which land in Claude's own folder there.
+The record crosses into `home-arriving/<move>/` in the destination's work folder,
+which stays that computer's own (`RECORD_ROOTS`,
+`src/core/homeMove/record.ts`):
+the database,
+knowledge,
+the crew's folders,
+the personal workspace and the files its panels kept,
+the kept copies of the person's turned-on hooks ([hooks](hooks.md)),
+the first mate's own folders,
+the record of kept jobs,
+the device list with this home's key,
+and the first mate's Claude conversations,
+which land in Claude's own folder there.
 The files command refuses the entire arriving copy (`docs/files.md`, "What is refused").
-A task's temporary folder, the database's side files and anything a computer keeps for itself stay behind.
+A task's temporary folder,
+the database's side files and anything a computer keeps for itself stay behind,
+and so do each task's stops and keeps and every kept job's kept folder,
+which belong to the computer that registered them ([leftover programs](leftover-programs.md),
+"A first mate's move").
 It crosses with `inf:home:pack` under the contract change `home-move-packs` (`src/shared/contract-changes/home-move-packs.md`), so a home moves only to a computer whose hello lists it.
 Small files cross many to an order, up to `PLACED_COPY_CHUNK_BYTES` of bytes or `STANDBY_FILES_PER_ORDER` files, each with its size and SHA-256; the destination checks every file of the order before it writes any, and refuses the whole order when one did not arrive whole.
 A larger file crosses in pieces of `PLACED_COPY_CHUNK_BYTES`, its SHA-256 on the piece that ends it.
@@ -1386,6 +1402,7 @@ It runs inside the arrive, after the record is placed and before the first mate 
    The walk never follows a link (`src/core/files/noFollow.ts`):
    a link moves as a link,
    so a staged skill's link into a working copy or a person's own skill folder never brings that folder's files along.
+   The stops and keeps the service holds for the task come after the first mate's own for it, so its close here runs or decides them.
    The events its conversation made that the old home never kept for good, such as those after the old home stopped, are kept beside the task's placed ledger in `crewmates/<task>/placed/handed-over-outbox.jsonl` (`carryOutbox`), since no home asks for them again; the conversation that made them holds them too.
 4. Each working copy is re-linked from the service's clone in `work/repos/` to the project folder at the same path the first mate's other tasks use (`src/core/homeMove/handOverCopies.ts`): its branch, every object its index and history log name and the branch's settings are brought into the project, the worktree's own folder is copied there, and the copy must then read the same commit, branch, index tree and working tree.
    An index names more than its tree: it keeps each file's earlier versions from a conflict since resolved, and git's cleanup in the project stops at one that is not there, starting over at the next commit or fetch and leaving a partial pack each time, so `carryNamed` (`src/core/homeMove/handOverObjects.ts`) asks git for them as its cleanup lists them.
@@ -1393,8 +1410,18 @@ It runs inside the arrive, after the record is placed and before the first mate 
    A copy that cannot be re-linked, such as one with submodules or in the middle of a merge, is packed and unpacked anew as a task move does, with the same check; one neither way carries stays a worktree of the service's clone, which stays with it, so nothing it holds is lost.
 5. Each started task's conversation reopens on the first mate from its own file, before any turn on its lane (`computer_move` with `joined` and `preparing`, `ComputerMoves.reopenMovedTask`), and its crewmate is told once that its task folders moved (the `work-handed-over` notice), which starts a turn only when one was under way as the work was handed over.
    A conversation that cannot reopen here opens anew on the next look instead, told the same (`restartFrom`).
-6. Runs on choices naming the device name this computer, and its entry, name, switches, reach records and copy go from the record.
-7. The rest of the work folder goes aside in `moved-away/<move>/work/`, deleting nothing, keeping the app copy the first mate starts from, the working copies, what the running service still uses until it ends, its display's key on Linux among them, which the files command refuses in both places (`docs/files.md`, "What is refused"), and a takeover's ask, answer and copy.
+6. Runs on choices and kept jobs naming the device name this computer, and its entry, name, switches, reach records and copy go from the record.
+7. The rest of the work folder goes aside in `moved-away/<move>/work/`,
+   deleting nothing,
+   keeping the app copy the first mate starts from,
+   the working copies,
+   the kept jobs' folders,
+   what the running service still uses until it ends,
+   its display's key on Linux among them,
+   which the files command refuses in both places (`docs/files.md`,
+   "What is refused"),
+   and a takeover's ask,
+   answer and copy.
 
 Step 7 sets aside any part file a start of the work display left beside its key.
 The files command refuses the whole set-aside folder, including a part that holds the live key.
@@ -1440,6 +1467,15 @@ A computer an earlier version moved the first mate away from is taken the same w
 No sign-in's contents are read: only the account list's rows, which hold none, and the work log names only counts.
 Every change on disk is noted first in the work folder's `taking-sign-ins.json` (`HandOverJournal`): a failure takes all of it back at once, and a run that ended part way takes it back at its next start before it tries again, so the work half starts with all of them or with its own.
 What that next start finds made again where it puts a sign-in back goes to the work folder's `sign-ins-made-since/`, and the files command refuses it, as it refuses the work half's signed-in sites (`docs/files.md`, "What is refused").
+
+After a move,
+it also keeps the jobs the first mate ran itself there running,
+each in its kept folder,
+and each task's stops and keeps:
+the first mate names those jobs under the entry it made for this computer,
+and the stops go to each task's folder in the work,
+whose close order from the new home runs them here ([leftover programs](leftover-programs.md),
+"A first mate's move").
 
 ### Work a move left beside the first mate
 
