@@ -823,6 +823,24 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
       words:
         "[fm-op] task INF-204 \"Restructure the wakes file\" did not move from Kun's Mac mini to this computer: this computer has no signed-in account that serves Claude Opus 5.5. It stays on Kun's Mac mini with its work and conversation, and nothing of it moved. The captain asked for it from the task's record: tell the captain in your conversation. Say that it did not move and why, in plain words. Ask again with move_task only on the captain's word and only once what stopped it has changed; until then it fails the same way, so tell them what still stops it.",
     },
+    // INF-16603's plan, part 3: the app asks this move itself, so nobody asked and nobody is owed an answer.
+    {
+      name: "a move the app asked because the task's heavy run waited in line",
+      wake: {
+        facts: {
+          kind: "computer-move-unfinished",
+          task: { ...TASK, key: "INF-204" },
+          from: "Kun's Mac mini",
+          to: "Kun's MacBook Pro",
+          reason: "the MacBook Pro's disk is full",
+          by: "firstmate",
+          waited: true,
+          at: 1797224457494,
+        },
+      },
+      words:
+        "[fm-op] task INF-204 \"Restructure the wakes file\" did not move from Kun's Mac mini to Kun's MacBook Pro: the MacBook Pro's disk is full. It stays on Kun's Mac mini with its work and conversation, and nothing of it moved. The app asked for it itself, because its heavy run waits in the line on Kun's Mac mini; the run keeps its place there, and the app may ask again after a quarter hour while it still waits, so nothing is owed to the captain unless they ask about it.",
+    },
   ],
   // A read of the captain's panel failing for an hour (INF-6767's plan: "a card only when there is something to decide").
   "panel-reads-failing": [

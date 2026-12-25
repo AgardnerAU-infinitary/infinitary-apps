@@ -2393,7 +2393,7 @@
   "settingsRunbooksYours": "あなたのランブック",
   "settingsRunbooksYoursEmpty": "追加したランブックや、一等航海士と作ったランブックがここに表示されます。",
   "settingsRunsOnAnotherUser": "別のユーザーとして",
-  "settingsRunsOnAutomaticDescription": "新しいタスクごとに、互換性があり余裕のあるコンピューターを選びます。開始したタスクはそこにとどまります。",
+  "settingsRunsOnAutomaticDescription": "新しいタスクごとに、互換性があり余裕のあるコンピューターを選びます。開始したタスクは、そのコンピューターの時間帯が終わるか、重い実行が順番待ちで長く待ちすぎない限り、そこにとどまります。",
   "settingsRunsOnAutomatically": "自動",
   "settingsRunsOnDescription": "タスクを実行する場所です。そのコンピューターと連絡がつかない間、タスクは待機し、代わりにこのコンピューターで実行されることはありません。",
   "settingsRunsOnLabel": "実行先",

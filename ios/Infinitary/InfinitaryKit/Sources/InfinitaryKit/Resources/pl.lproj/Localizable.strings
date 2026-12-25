@@ -1728,7 +1728,9 @@
 "crewmateMoveRefusedBranchTaken" = "Gałąź %1$@ jest zajęta w tym projekcie na komputerze %2$@, więc przeniesienie zostawiło ją bez zmian. Zadanie przeniesie się tam, gdy tej gałęzi nie będzie lub będzie należeć do tego zadania.";
 "crewmateMoveRefusedClosed" = "Wcześniejsza rozmowa tego zadania tam, dokąd się przenosi, została zamknięta i nie jest jeszcze usunięta, więc nie przyjmuje przeniesionej pracy. Zadanie przeniesie się tam, gdy ta rozmowa zostanie usunięta.";
 "crewmateMoveRefusedFolder" = "Folder, do którego trafia kopia robocza tego zadania, zawiera inną pracę, więc przeniesienie zostawiło go bez zmian. Zadanie przeniesie się tam, gdy tego folderu nie będzie.";
+"crewmateMoveRefusedKept" = "Zadanie zostało zatrzymane na %1$@, zanim się przeniosło.";
 "crewmateMoveRefusedNoAccount" = "Komputer %1$@ nie ma zalogowanego konta, które udostępnia model %2$@ z pozostałym limitem. Zadanie przeniesie się tam, gdy jakieś konto to zapewni.";
+"crewmateMoveRefusedNoLonger" = "Pod koniec tury %1$@ nie mógł już go przyjąć: był poza swoimi godzinami, zajęty albo bez wolnego miejsca.";
 "crewmateMoveRefusedNoRepository" = "Komputer %1$@ nie ma repozytorium dla pracy tego zadania, więc nie mogło się przenieść.";
 "crewmateMoveRefusedOtherOrigin" = "Komputer, na który się przenosi, ma klon projektu z innego adresu. Zadanie przeniesie się tam, gdy ten klon zostanie usunięty.";
 "crewmateMoveRefusedSpace" = "Komputer, na który się przenosi, ma %1$@ wolnego miejsca tam, gdzie trafia kopia robocza zadania, a praca zadania potrzebuje około %2$@. Zadanie przeniesie się tam, gdy tyle miejsca będzie wolne.";
@@ -2370,6 +2372,7 @@
 "feedGuidanceKeepsPlace" = "Twoje scalenie zadania „%1$@” pozostaje w mocy, a jego zmiana zachowuje swoje miejsce. Zostanie scalona, gdy członek załogi potwierdzi, że twoje nowsze słowa nie zmieniają zatwierdzonej przez ciebie pracy.";
 "feedHandedToFirstmate" = "Przekazano twojemu pierwszemu oficerowi, który zrobi to własnymi narzędziami";
 "feedLineKeptByDirection" = "Zostaje tutaj w kolejce ciężkich uruchomień, zgodnie z twoją wytyczną: %1$@";
+"feedLineKeptByReport" = "Zostaje tutaj w kolejce ciężkich uruchomień: następne kroki potrzebują komputera, na którym działa";
 "feedLineKeptOnCard" = "Zostaje tutaj w kolejce ciężkich uruchomień zgodnie z twoim wyborem, więc przeniesienie nie będzie już proponowane";
 "feedLoadLineStoppedDiskFull" = "Ciężkie uruchomienia na %1$@ zatrzymane: dysk jest pełny. Ruszą ponownie, gdy zwolni się miejsce.";
 "feedLoadLineStoppedNotWritable" = "Ciężkie uruchomienia na %1$@ zatrzymane: Infinitary nie może zapisywać w swoim folderze danych. Ruszą ponownie, gdy to będzie możliwe.";
@@ -4494,6 +4497,8 @@
 "placeUncomparedWait" = "Oczekiwanie na zgodny komputer z miejscem, na którym zadanie może się uruchomić. Rozpoczęta praca zostaje tam, gdzie się zaczęła.";
 "placeUseOnNoneHere" = "Żadne konto na tym komputerze nie może wykonywać pracy tego projektu. Dodaj projekt do listy „Używaj w” wybranego konta w sekcji Ustawienia → Inteligencja.";
 "placeUseOnWait" = "Oczekiwanie: żadne dostępne konto nie może wykonywać pracy projektu %1$@. Dodaj projekt %1$@ do listy „Używaj w” wybranego konta w sekcji Ustawienia → Inteligencja.";
+"placeWaitMoveAsked" = "Na koniec swojej tury przeniesie się z %1$@ na %3$@: jego ciężkie uruchomienie czeka już %2$@ min w kolejce na %1$@.";
+"placeWaitMoved" = "Przeniesiono z %1$@ na %3$@: jego ciężkie uruchomienie czekało %2$@ min w kolejce na %1$@.";
 "placeWorkHoursMoveAsked" = "Na koniec swojej tury przeniesie się z %1$@ na %2$@: skończyły się godziny, w których %1$@ przyjmuje pracę, którą aplikacja mu wysyła.";
 "placeWorkHoursMoved" = "Przeniesiono z %1$@ na %2$@: skończyły się godziny, w których %1$@ przyjmuje pracę, którą aplikacja mu wysyła.";
 "placeWorkHoursPaused" = "Wstrzymano na %1$@, aż zaczną się godziny, w których jakiś komputer przyjmuje pracę, którą aplikacja mu wysyła. Wiadomości do niej czekają.";
@@ -7993,7 +7998,7 @@
 "settingsRunbooksYours" = "Twoje";
 "settingsRunbooksYoursEmpty" = "Tu pojawią się procedury, które dodasz lub utworzysz z pierwszym oficerem.";
 "settingsRunsOnAnotherUser" = "Jako inny użytkownik";
-"settingsRunsOnAutomaticDescription" = "Dla każdego nowego zadania wybieraj zgodny komputer, na którym jest miejsce. Uruchomione zadanie tam zostaje.";
+"settingsRunsOnAutomaticDescription" = "Dla każdego nowego zadania wybieraj zgodny komputer, na którym jest miejsce. Uruchomione zadanie tam zostaje, chyba że skończą się godziny tego komputera albo jego ciężkie uruchomienie zbyt długo czeka w kolejce.";
 "settingsRunsOnAutomatically" = "automatycznie";
 "settingsRunsOnDescription" = "Gdzie działają jego zadania. Gdy ten komputer jest poza zasięgiem, zadania czekają i nigdy nie są zamiast tego uruchamiane na tym komputerze.";
 "settingsRunsOnLabel" = "Działa na";

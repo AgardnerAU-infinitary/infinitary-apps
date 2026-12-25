@@ -68,6 +68,7 @@ import { startHomeSeat } from "./orchestrator/homeSeat";
 import { openHomeTicker } from "./orchestrator/homeTicker";
 import { OfferAnswers } from "./orchestrator/offerAnswers";
 import { printSlowPass } from "./orchestrator/ticker";
+import { waitingMovesOf } from "./orchestrator/waitingMovesHost";
 import type { TypedWake } from "./orchestrator/wakes";
 import { initOverflowDir } from "./overflow";
 import { appPathsFor } from "./paths";
@@ -1302,6 +1303,7 @@ async function buildServices(
     workPosture: (record) => supervisor.postures.workPosture(record),
     onHomeMac: (id) => homeDevices.pairing.onThisMac(id),
     broadcast: broadcastEvent,
+    waitingMoves: waitingMovesOf({ tasks, crew: supervisor, automatic: automaticPlacement }),
   });
   // The freeze recorder, in alpha builds only (docs/freeze-recorder.md).
   const freezeRecorder = startHomeFreezeRecorder({

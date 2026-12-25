@@ -22,6 +22,7 @@ import {
 import { errorText } from "../personal/errorText";
 import { type ComputerSaid, hoursMoveLine } from "../placed/hoursEnd";
 import { MovedPlaces } from "../placed/movedPlaces";
+import { waitMoveLine } from "../placed/waitingMoves";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
@@ -77,6 +78,8 @@ export class ComputerMoves {
   private readonly computerMoveOperations = new Set<Promise<void>>();
   private readonly moveFact = Symbol("computer move facts");
   readonly eligibility: ComputerMoveEligibility;
+  /** Set once the resource readings it needs are attached (`waitingMovesOf`); until then a move for a wait waits. */
+  appMoveCheck: AppMoveCheck | undefined;
   /** Where heavy runs that left a line for a move go when it ends, and the crewmate's word of it. */
   private readonly movedPlaces: MovedPlaces;
 
@@ -228,10 +231,11 @@ export class ComputerMoves {
     /** The card whose captain choice asked it (`ComputerMove.card`). */
     card?: string,
     /**
-     * The app asks it because the standing directions stopped allowing the
-     * computer it runs on (`ComputerMove.hours`), quoting the direction.
+     * Why the app asks it itself: the hours ended for the computer it runs on
+     * (`ComputerMove.hours`), quoting a direction that decided, or its heavy
+     * run waited in that computer's line (`ComputerMove.waited`), in minutes.
      */
-    hours?: { direction?: string; workHours?: true },
+    own?: AppMoveCause,
   ): Promise<{ ok: boolean; text: string }> {
     const record = this.options.tasks.get(taskId) ?? this.options.tasks.resolve(taskId);
     if (!record) return { ok: false, text: `Unknown task "${taskId}".` };
@@ -320,12 +324,12 @@ export class ComputerMoves {
           : {}),
         ...(away && SourceConfirmations.mayList(now, from) ? { listed: true as const } : {}),
         ...(card ? { card } : {}),
-        ...(hours ? { hours } : {}),
+        ...(own ? ("waited" in own ? own : { hours: own }) : {}),
       },
-      hours
+      own
         ? {
-            ...hoursMoveLine(
-              hours,
+            ...appMoveLine(
+              "waited" in own ? own : { hours: own },
               computerSaid(from, fromName),
               computerSaid(to, toName),
               "asked",
@@ -612,23 +616,21 @@ export class ComputerMoves {
     this.computerMoving.add(taskId);
     // Its rehearsal, before anything is let go: a refusal ends the move with nothing changed.
     let refusal: LandingRefusal | undefined;
+    let stands: LandingRefusal | "unread" | undefined;
     try {
       refusal = await this.eligibility.landingRefusal(record, move.to, move.from, away);
+      // Read last: hours may have closed, or a keep been recorded, since it was asked.
+      if (!refusal) stands = await this.appMoveStands(taskId, move);
     } catch (caught) {
-      this.computerMoving.delete(taskId);
-      this.giveBackTaken(taskId);
-      const problem = englishOf(
-        said("crewmateMoveNoAnswerWaiting", {
-          computer: this.computerName(move.to),
-          error: errorText(caught),
-        }),
-      );
-      const now = this.options.tasks.get(taskId)?.shape?.computer_move;
-      if (now && this.sameMove(taskId, move) && now.problem !== problem)
-        this.options.tasks.placement.setComputerMove(taskId, { ...now, problem });
-      this.host.broadcastCrewCounts();
+      this.waitsForAnswer(taskId, move, errorText(caught));
       return false;
     }
+    if (stands === "unread") {
+      // i18n-exempt: the technical reason inside a translated line, as an error's own words are
+      this.waitsForAnswer(taskId, move, "no current reading of its line and room");
+      return false;
+    }
+    refusal ??= stands;
     if (refusal) {
       this.computerMoving.delete(taskId);
       this.refuseMove(taskId, move, refusal);
@@ -775,11 +777,11 @@ export class ComputerMoves {
           restartFrom: basename(record.sessionFile ?? "").replace(/\.jsonl$/, ""),
           preparing: true,
         },
-        ...(move.hours && !away
+        ...((move.hours || move.waited !== undefined) && !away
           ? {
               actor: "host" as const,
-              ...hoursMoveLine(
-                move.hours,
+              ...appMoveLine(
+                move,
                 computerSaid(move.from, fromName),
                 computerSaid(move.to, toName),
                 "moved",
@@ -944,6 +946,39 @@ export class ComputerMoves {
     await this.retireMovedSource(taskId);
   }
 
+  /** Whether a move the app asked itself may still land, by the rule it was asked by; the captain's always may. */
+  private async appMoveStands(
+    taskId: string,
+    move: ComputerMove,
+  ): Promise<LandingRefusal | "unread" | undefined> {
+    if (!move.hours && move.waited === undefined) return undefined;
+    const record = this.options.tasks.get(taskId);
+    if (!record || (!this.appMoveCheck && move.waited !== undefined)) return "unread";
+    const stopped = await this.appMoveCheck?.(record, move);
+    if (stopped === undefined || stopped === "unread") return stopped;
+    return {
+      kind: "placement",
+      text: englishOf(
+        stopped === "kept"
+          ? said("crewmateMoveRefusedKept", { computer: this.computerName(move.from) })
+          : said("crewmateMoveRefusedNoLonger", { computer: this.computerName(move.to) }),
+      ),
+    };
+  }
+
+  /** A move whose destination did not answer at the safe pause waits, and says so where its task shows it. */
+  private waitsForAnswer(taskId: string, move: ComputerMove, error: string): void {
+    this.computerMoving.delete(taskId);
+    this.giveBackTaken(taskId);
+    const problem = englishOf(
+      said("crewmateMoveNoAnswerWaiting", { computer: this.computerName(move.to), error }),
+    );
+    const now = this.options.tasks.get(taskId)?.shape?.computer_move;
+    if (now && this.sameMove(taskId, move) && now.problem !== problem)
+      this.options.tasks.placement.setComputerMove(taskId, { ...now, problem });
+    this.host.broadcastCrewCounts();
+  }
+
   /**
    * A move its rehearsal refused at the safe pause (docs/helper.md, "A
    * move's rehearsal"): nothing was let go, so the task stays where it is
@@ -1001,6 +1036,7 @@ export class ComputerMoves {
           reason: ending.reason,
           by: ending.by,
           ...(ending.hours ? { hours: true as const } : {}),
+          ...(ending.waited ? { waited: true as const } : {}),
           ...(ending.card ? { card: ending.card } : {}),
           at: ending.move,
         },
@@ -1160,6 +1196,7 @@ function endingOf(move: ComputerMove, outcome: MoveEnding["outcome"], reason?: s
     by: move.by,
     ...(reason !== undefined ? { reason } : {}),
     ...(move.hours ? { hours: true as const } : {}),
+    ...(move.waited !== undefined ? { waited: true as const } : {}),
     ...(move.card ? { card: move.card } : {}),
   };
 }
@@ -1167,6 +1204,31 @@ function endingOf(move: ComputerMove, outcome: MoveEnding["outcome"], reason?: s
 /** This computer fills a saved fact's blank as its catalog part, so every language words it. */
 function computerSaid(id: string, name: string): ComputerSaid {
   return id === RUNS_ON_THIS_MAC ? PLACE_SAID.this : name;
+}
+
+/** Why the app asks a move itself: the hours ended there, or a heavy run waited there, in minutes. */
+export type AppMoveCause = { direction?: string; workHours?: true } | { waited: number };
+
+/**
+ * Whether a move the app asked itself may still land: `kept` once its computer
+ * was named or kept meanwhile, `destination` once the computer it goes to may
+ * not take it, `unread` when that computer gave no current reading.
+ */
+export type AppMoveCheck = (
+  record: TaskRecord,
+  move: ComputerMove,
+) => Promise<"kept" | "destination" | "unread" | undefined>;
+
+/** A move the app asked itself, as Activity and the feed say it. */
+function appMoveLine(
+  move: Pick<ComputerMove, "hours" | "waited">,
+  from: ComputerSaid,
+  to: ComputerSaid,
+  when: "asked" | "moved",
+) {
+  return move.waited !== undefined
+    ? waitMoveLine(move.waited, from, to, when)
+    : hoursMoveLine(move.hours ?? {}, from, to, when);
 }
 
 /** A move refused when asked, in the words its asker reads. */

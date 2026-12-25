@@ -189,7 +189,7 @@ The app checks them itself, so they hold whichever decision model answers and wh
   and so does the captain's Start now,
   which starts at once on a computer inside its hours when one can take it,
   else on one outside them,
-  and keeps it there until it closes (its hours watch's `startNow`).
+  and keeps it there until it closes or the app moves it for a wait in line (its hours watch's `startNow`).
   Placement refuses a computer outside its hours before the computer question (`outside-hours`),
   so the decision model is never offered it;
   when hours alone keep a task off every computer that could otherwise take it,

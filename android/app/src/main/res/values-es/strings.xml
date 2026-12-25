@@ -2166,7 +2166,9 @@
     <string name="crewmateMoveRefusedBranchTaken">La rama %1$s está ocupada en este proyecto en %2$s, así que la mudanza la dejó como estaba. La tarea se muda allí cuando esa rama ya no exista o sea de esta tarea.</string>
     <string name="crewmateMoveRefusedClosed">La conversación anterior de esta tarea donde se muda se cerró y aún no se ha eliminado, así que no recibe trabajo mudado. La tarea se muda allí cuando esa conversación se elimine.</string>
     <string name="crewmateMoveRefusedFolder">La carpeta donde va la copia de trabajo de esta tarea tiene otro trabajo, así que la mudanza la dejó como estaba. La tarea se muda allí cuando esa carpeta ya no exista.</string>
+    <string name="crewmateMoveRefusedKept">La tarea se dejó en %1$s antes de pasar.</string>
     <string name="crewmateMoveRefusedNoAccount">%1$s no tiene ninguna cuenta con sesión iniciada que ofrezca %2$s con asignación disponible. La tarea se muda allí cuando alguna la tenga.</string>
+    <string name="crewmateMoveRefusedNoLonger">Al final de su turno, %1$s ya no podía recibirla: estaba fuera de su horario, ocupada o sin espacio.</string>
     <string name="crewmateMoveRefusedNoRepository">%1$s no tiene ningún repositorio para el trabajo de esta tarea, así que no pudo mudarse.</string>
     <string name="crewmateMoveRefusedOtherOrigin">El ordenador al que se muda tiene un clon del proyecto desde otra dirección. La tarea se muda allí cuando ese clon se elimine.</string>
     <string name="crewmateMoveRefusedSpace">El ordenador al que se muda tiene %1$s libres donde va la copia de trabajo de la tarea, y el trabajo de la tarea necesita unos %2$s. La tarea se muda allí cuando haya ese espacio libre.</string>
@@ -2863,6 +2865,7 @@
     <string name="feedGuidanceKeepsPlace">Tu fusión de «%1$s» queda pendiente, y su cambio conserva su lugar. Se fusiona en cuanto su tripulante diga que tus palabras más recientes dejan el trabajo que aprobaste como estaba.</string>
     <string name="feedHandedToFirstmate">Entregada a tu primer oficial, que la hace con sus propias herramientas</string>
     <string name="feedLineKeptByDirection">Sigue aquí en la cola de ejecuciones pesadas, como dice tu directriz: %1$s</string>
+    <string name="feedLineKeptByReport">Sigue aquí en la cola de ejecuciones pesadas: sus próximos pasos necesitan la computadora donde se ejecuta</string>
     <string name="feedLineKeptOnCard">Sigue aquí en la cola de ejecuciones pesadas: lo mantuviste, así que ya no se ofrece moverlo</string>
     <string name="feedLoadLineStoppedDiskFull">Ejecuciones pesadas detenidas en %1$s: su disco está lleno. Vuelven a empezar en cuanto haya espacio.</string>
     <string name="feedLoadLineStoppedNotWritable">Ejecuciones pesadas detenidas en %1$s: Infinitary no puede escribir en su carpeta de datos. Vuelven a empezar en cuanto pueda.</string>
@@ -5347,6 +5350,8 @@
     <string name="placeUncomparedWait">Esperando una computadora compatible con espacio para empezar. El trabajo existente se queda donde empezó.</string>
     <string name="placeUseOnNoneHere">Ninguna cuenta de este ordenador tiene permitido ejecutar el trabajo de este proyecto. Añade el proyecto al «Usar en» de una cuenta en Configuración → Inteligencia.</string>
     <string name="placeUseOnWait">Esperando: ninguna cuenta que pueda usar tiene permitido ejecutar %1$s. Añade %1$s al «Usar en» de una cuenta en Configuración → Inteligencia.</string>
+    <string name="placeWaitMoveAsked">Pasa de %1$s a %3$s al final de su turno: su ejecución pesada lleva %2$s min en la cola de %1$s.</string>
+    <string name="placeWaitMoved">Pasó de %1$s a %3$s: su ejecución pesada llevaba %2$s min en la cola de %1$s.</string>
     <string name="placeWorkHoursMoveAsked">Pasa de %1$s a %2$s al final de su turno: terminó el horario en que %1$s acepta el trabajo que la app le envía.</string>
     <string name="placeWorkHoursMoved">Pasó de %1$s a %2$s: había terminado el horario en que %1$s acepta el trabajo que la app le envía.</string>
     <string name="placeWorkHoursPaused">En pausa en %1$s hasta que se abra el horario de una computadora para el trabajo que la app le envía. Los mensajes para ella esperan.</string>
@@ -9476,7 +9481,7 @@
     <string name="settingsRunbooksYours">Tuyos</string>
     <string name="settingsRunbooksYoursEmpty">Aquí aparecen los manuales que agregues o crees con el primer oficial.</string>
     <string name="settingsRunsOnAnotherUser">Como otro usuario</string>
-    <string name="settingsRunsOnAutomaticDescription">Elige una computadora compatible con espacio para cada tarea nueva. Una tarea ya iniciada se queda allí.</string>
+    <string name="settingsRunsOnAutomaticDescription">Elige una computadora compatible con espacio para cada tarea nueva. Una tarea ya iniciada se queda allí, salvo que termine el horario de esa computadora o su ejecución pesada espere demasiado en la cola.</string>
     <string name="settingsRunsOnAutomatically">automáticamente</string>
     <string name="settingsRunsOnDescription">Dónde se ejecutan sus tareas. Mientras esa computadora está fuera de alcance, esperan, y nunca se ejecutan en esta computadora en su lugar.</string>
     <string name="settingsRunsOnLabel">Se ejecuta en</string>

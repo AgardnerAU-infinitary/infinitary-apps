@@ -2427,7 +2427,9 @@
     <string name="crewmateMoveRefusedBranchTaken">الفرع %1$s مستخدم في هذا المشروع على %2$s، لذلك تركه النقل كما كان. تنتقل المهمة إلى هناك حين يزول هذا الفرع أو يصبح لهذه المهمة.</string>
     <string name="crewmateMoveRefusedClosed">أُغلقت المحادثة السابقة لهذه المهمة حيث تنتقل ولم تُحذف بعد، لذلك لا تستلم عملًا منقولًا. تنتقل المهمة إلى هناك حين تُحذف تلك المحادثة.</string>
     <string name="crewmateMoveRefusedFolder">المجلد الذي تذهب إليه نسخة عمل هذه المهمة يحوي عملًا آخر، لذلك تركه النقل كما كان. تنتقل المهمة إلى هناك حين يزول هذا المجلد.</string>
+    <string name="crewmateMoveRefusedKept">أُبقيت المهمة على %1$s قبل أن تنتقل.</string>
     <string name="crewmateMoveRefusedNoAccount">لا يوجد على %1$s حساب مسجّل الدخول يقدّم %2$s وبقيت له حصة. تنتقل المهمة إلى هناك حين يتوفر حساب كهذا.</string>
+    <string name="crewmateMoveRefusedNoLonger">عند نهاية دورها لم يعد بإمكان %1$s أخذها: كان خارج ساعاته أو مشغولًا أو لا متسع فيه.</string>
     <string name="crewmateMoveRefusedNoRepository">لا يوجد على %1$s مستودع لعمل هذه المهمة، لذلك تعذّر نقلها.</string>
     <string name="crewmateMoveRefusedOtherOrigin">يحتفظ الحاسوب الذي تنتقل إليه باستنساخ للمشروع من عنوان آخر. تنتقل المهمة إلى هناك حين يُحذف هذا الاستنساخ.</string>
     <string name="crewmateMoveRefusedSpace">لدى الحاسوب الذي تنتقل إليه %1$s فارغة حيث تذهب نسخة عمل المهمة، ويحتاج عمل المهمة إلى نحو %2$s. تنتقل المهمة إلى هناك حين تتوفر هذه المساحة.</string>
@@ -3157,6 +3159,7 @@
     <string name="feedGuidanceKeepsPlace">دمجك لـ\"%1$s\" محفوظ، ويبقى تغييره في مكانه. يُدمج حالما يقول فرد الطاقم إن كلماتك الأحدث تُبقي العمل الذي وافقت عليه كما هو.</string>
     <string name="feedHandedToFirstmate">سُلّمت إلى نائب القبطان، الذي ينفّذها بأدواته الخاصة</string>
     <string name="feedLineKeptByDirection">يبقى هنا في طابور التشغيلات الثقيلة، كما يقول توجيهك: %1$s</string>
+    <string name="feedLineKeptByReport">يبقى هنا في طابور التشغيلات الثقيلة: خطواته التالية تحتاج إلى الحاسوب الذي يعمل عليه</string>
     <string name="feedLineKeptOnCard">يبقى هنا في طابور التشغيلات الثقيلة: أبقيته، لذا لن يُعرض نقله مرة أخرى</string>
     <string name="feedLoadLineStoppedDiskFull">توقفت التشغيلات الثقيلة على %1$s: القرص ممتلئ. ستبدأ من جديد عند توفر مساحة.</string>
     <string name="feedLoadLineStoppedNotWritable">توقفت التشغيلات الثقيلة على %1$s: لا يستطيع Infinitary الكتابة في مجلد بياناته. ستبدأ من جديد عندما يستطيع.</string>
@@ -5857,6 +5860,8 @@
     <string name="placeUncomparedWait">في انتظار حاسوب متوافق فيه سعة للبدء. يبقى العمل الحالي حيث بدأ.</string>
     <string name="placeUseOnNoneHere">لا يوجد حساب على هذا الكمبيوتر مسموح له بتشغيل عمل هذا المشروع. أضف المشروع إلى «الاستخدام في» لحساب من الإعدادات ← الذكاء.</string>
     <string name="placeUseOnWait">في الانتظار: لا يوجد حساب يمكن استخدامه مسموح له بتشغيل %1$s. أضف %1$s إلى «الاستخدام في» لحساب من الإعدادات ← الذكاء.</string>
+    <string name="placeWaitMoveAsked">ستنتقل من %1$s إلى %3$s عند نهاية دورها: ينتظر تشغيلها الثقيل منذ %2$s د في الطابور على %1$s.</string>
+    <string name="placeWaitMoved">انتقلت من %1$s إلى %3$s: كان تشغيلها الثقيل قد انتظر %2$s د في الطابور على %1$s.</string>
     <string name="placeWorkHoursMoveAsked">ستنتقل من %1$s إلى %2$s عند نهاية دورها: انتهت الساعات التي يأخذ فيها %1$s العمل الذي يرسله التطبيق إليه.</string>
     <string name="placeWorkHoursMoved">انتقلت من %1$s إلى %2$s: كانت الساعات التي يأخذ فيها %1$s العمل الذي يرسله التطبيق إليه قد انتهت.</string>
     <string name="placeWorkHoursPaused">متوقفة مؤقتًا على %1$s حتى تبدأ ساعات حاسوب للعمل الذي يرسله التطبيق إليه. تنتظر الرسائل إليها.</string>
@@ -10364,7 +10369,7 @@
     <string name="settingsRunbooksYours">أدلتك</string>
     <string name="settingsRunbooksYoursEmpty">تظهر هنا أدلة التشغيل التي تضيفها أو تصنعها مع نائب القبطان.</string>
     <string name="settingsRunsOnAnotherUser">باسم مستخدم آخر</string>
-    <string name="settingsRunsOnAutomaticDescription">اختيار حاسوب متوافق فيه متسع لكل مهمة جديدة. المهمة التي بدأت تبقى هناك.</string>
+    <string name="settingsRunsOnAutomaticDescription">اختيار حاسوب متوافق فيه متسع لكل مهمة جديدة. المهمة التي بدأت تبقى هناك ما لم تنتهِ ساعات ذلك الحاسوب أو يطل انتظار تشغيلها الثقيل في الطابور.</string>
     <string name="settingsRunsOnAutomatically">تلقائيًا</string>
     <string name="settingsRunsOnDescription">حيث تعمل مهامه. ما دام ذلك الحاسوب خارج المتناول تنتظر، ولا تعمل على هذا الحاسوب بدلًا منه أبدًا.</string>
     <string name="settingsRunsOnLabel">تعمل على</string>

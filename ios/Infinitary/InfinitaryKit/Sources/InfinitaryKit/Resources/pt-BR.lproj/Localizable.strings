@@ -1728,7 +1728,9 @@
 "crewmateMoveRefusedBranchTaken" = "O branch %1$@ está em uso neste projeto em %2$@, então a mudança o deixou como estava. A tarefa vai para lá quando esse branch sumir ou for desta tarefa.";
 "crewmateMoveRefusedClosed" = "A conversa anterior desta tarefa no destino foi encerrada e ainda não foi removida, então não recebe trabalho movido. A tarefa vai para lá quando essa conversa for removida.";
 "crewmateMoveRefusedFolder" = "A pasta onde fica a cópia de trabalho desta tarefa tem outro trabalho, então a mudança a deixou como estava. A tarefa vai para lá quando essa pasta sumir.";
+"crewmateMoveRefusedKept" = "A tarefa foi mantida em %1$@ antes de passar.";
 "crewmateMoveRefusedNoAccount" = "%1$@ não tem nenhuma conta conectada que ofereça %2$@ com franquia restante. A tarefa vai para lá quando alguma tiver.";
+"crewmateMoveRefusedNoLonger" = "No fim do turno, %1$@ já não podia recebê-la: estava fora do horário, ocupado ou sem espaço.";
 "crewmateMoveRefusedNoRepository" = "%1$@ não tem repositório para o trabalho desta tarefa, então ela não pôde mudar.";
 "crewmateMoveRefusedOtherOrigin" = "O computador de destino tem um clone do projeto vindo de outro endereço. A tarefa vai para lá quando esse clone for removido.";
 "crewmateMoveRefusedSpace" = "O computador de destino tem %1$@ livres onde fica a cópia de trabalho da tarefa, e o trabalho da tarefa precisa de cerca de %2$@. A tarefa vai para lá quando houver esse espaço livre.";
@@ -2370,6 +2372,7 @@
 "feedGuidanceKeepsPlace" = "Sua mesclagem de \"%1$@\" continua mantida, e a alteração mantém seu lugar. Ela é mesclada assim que o tripulante disser que suas palavras mais recentes deixam o trabalho aprovado como estava.";
 "feedHandedToFirstmate" = "Entregue ao seu imediato, que a faz com as próprias ferramentas";
 "feedLineKeptByDirection" = "Continua aqui na fila de execuções pesadas, como diz sua diretriz: %1$@";
+"feedLineKeptByReport" = "Continua aqui na fila de execuções pesadas: os próximos passos precisam do computador em que está rodando";
 "feedLineKeptOnCard" = "Continua aqui na fila de execuções pesadas: você o manteve, então mover não é mais oferecido";
 "feedLoadLineStoppedDiskFull" = "Execuções pesadas paradas em %1$@: o disco está cheio. Elas voltam a começar assim que houver espaço.";
 "feedLoadLineStoppedNotWritable" = "Execuções pesadas paradas em %1$@: o Infinitary não consegue gravar na pasta de dados. Elas voltam a começar assim que ele conseguir.";
@@ -4494,6 +4497,8 @@
 "placeUncomparedWait" = "Aguardando um computador compatível com espaço para começar. O trabalho existente fica onde começou.";
 "placeUseOnNoneHere" = "Nenhuma conta deste computador pode rodar o trabalho deste projeto. Adicione o projeto ao “Usar em” de uma conta em Ajustes → Inteligência.";
 "placeUseOnWait" = "Aguardando: nenhuma conta que ela poderia usar pode rodar %1$@. Adicione %1$@ ao “Usar em” de uma conta em Ajustes → Inteligência.";
+"placeWaitMoveAsked" = "Passa de %1$@ para %3$@ no fim do turno: sua execução pesada espera há %2$@ min na fila em %1$@.";
+"placeWaitMoved" = "Passou de %1$@ para %3$@: sua execução pesada esperava há %2$@ min na fila em %1$@.";
 "placeWorkHoursMoveAsked" = "Passa de %1$@ para %2$@ no fim do turno: o horário em que %1$@ aceita o trabalho que o app envia para ele acabou.";
 "placeWorkHoursMoved" = "Passou de %1$@ para %2$@: o horário em que %1$@ aceita o trabalho que o app envia para ele tinha acabado.";
 "placeWorkHoursPaused" = "Pausada em %1$@ até abrir o horário de um computador para o trabalho que o app envia para ele. As mensagens para ela aguardam.";
@@ -7993,7 +7998,7 @@
 "settingsRunbooksYours" = "Seus";
 "settingsRunbooksYoursEmpty" = "Os manuais que você adicionar ou criar com o imediato aparecem aqui.";
 "settingsRunsOnAnotherUser" = "Como outro usuário";
-"settingsRunsOnAutomaticDescription" = "Escolhe um computador compatível com espaço para cada nova tarefa. Uma tarefa iniciada continua lá.";
+"settingsRunsOnAutomaticDescription" = "Escolhe um computador compatível com espaço para cada nova tarefa. Uma tarefa iniciada continua lá, a menos que o horário desse computador termine ou sua execução pesada espere demais na fila.";
 "settingsRunsOnAutomatically" = "automaticamente";
 "settingsRunsOnDescription" = "Onde as tarefas dele rodam. Enquanto aquele computador está fora de alcance, elas esperam, e nunca rodam neste computador no lugar dele.";
 "settingsRunsOnLabel" = "Roda em";

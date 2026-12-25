@@ -70965,6 +70965,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The folder where this task's working copy goes holds other work, so the move left it as it was. The task moves there once that folder is gone.`;
   }
+  function crewmateMoveRefusedKept(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُبقيت المهمة على ${computer} قبل أن تنتقل.`;
+      case "cs":
+        return `Úkol byl před přesunem ponechán na počítači ${computer}.`;
+      case "de":
+        return `Die Aufgabe wurde vor dem Umzug auf ${computer} behalten.`;
+      case "es":
+        return `La tarea se dejó en ${computer} antes de pasar.`;
+      case "fr":
+        return `La tâche a été gardée sur ${computer} avant de se déplacer.`;
+      case "ja":
+        return `移動する前に、タスクは ${computer} にとどめられました。`;
+      case "ko":
+        return `옮기기 전에 작업을 ${computer}에 두기로 했어요.`;
+      case "pl":
+        return `Zadanie zostało zatrzymane na ${computer}, zanim się przeniosło.`;
+      case "pt-BR":
+        return `A tarefa foi mantida em ${computer} antes de passar.`;
+      case "ru":
+        return `Задачу оставили на ${computer} до переноса.`;
+      case "vi":
+        return `Tác vụ đã được giữ lại trên ${computer} trước khi chuyển.`;
+      case "zh-Hans":
+        return `任务在移动前已被留在 ${computer}。`;
+      case "zh-Hant":
+        return `任務在移動前已被留在 ${computer}。`;
+      case "en-XA":
+        return `[Ţĥé ţášķ ŵáš ķéþţ öñ ${computer} ƀéƒöŕé îţ ɱöṽéð. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The task was kept on ‬${computer}‮ before it moved.‬`;
+    }
+    return `The task was kept on ${computer} before it moved.`;
+  }
   function crewmateMoveRefusedNoAccount(input2) {
     const computer = input2.computer;
     const model = input2.model;
@@ -71001,6 +71037,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${computer}‮ has no signed-in account that serves ‬${model}‮ with allowance left. The task moves there once one does.‬`;
     }
     return `${computer} has no signed-in account that serves ${model} with allowance left. The task moves there once one does.`;
+  }
+  function crewmateMoveRefusedNoLonger(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `عند نهاية دورها لم يعد بإمكان ${computer} أخذها: كان خارج ساعاته أو مشغولًا أو لا متسع فيه.`;
+      case "cs":
+        return `Na konci jeho kola ho už ${computer} nemohl převzít: byl mimo své hodiny, zaneprázdněný nebo bez volné kapacity.`;
+      case "de":
+        return `Am Ende ihres Zugs konnte ${computer} sie nicht mehr übernehmen: Der Computer war außerhalb seiner Zeiten, schon beschäftigt oder ohne genug Platz.`;
+      case "es":
+        return `Al final de su turno, ${computer} ya no podía recibirla: estaba fuera de su horario, ocupada o sin espacio.`;
+      case "fr":
+        return `À la fin de son tour, ${computer} ne pouvait plus la prendre : il était hors de ses heures, déjà occupé ou sans assez de place.`;
+      case "ja":
+        return `ターンの終わりには、${computer} はもう引き受けられませんでした。時間帯の外か、使用中か、余裕がありませんでした。`;
+      case "ko":
+        return `턴이 끝났을 때 ${computer}은(는) 더 이상 맡을 수 없었어요. 정해진 시간이 아니거나, 이미 바쁘거나, 여유가 없었어요.`;
+      case "pl":
+        return `Pod koniec tury ${computer} nie mógł już go przyjąć: był poza swoimi godzinami, zajęty albo bez wolnego miejsca.`;
+      case "pt-BR":
+        return `No fim do turno, ${computer} já não podia recebê-la: estava fora do horário, ocupado ou sem espaço.`;
+      case "ru":
+        return `К концу её хода ${computer} уже не мог её взять: он был вне своих часов, занят или без свободных ресурсов.`;
+      case "vi":
+        return `Khi hết lượt, ${computer} không còn nhận được tác vụ: máy ở ngoài giờ, đang bận hoặc hết chỗ.`;
+      case "zh-Hans":
+        return `本轮结束时，${computer} 已无法接手：它不在时段内、正忙或余量不足。`;
+      case "zh-Hant":
+        return `本輪結束時，${computer} 已無法接手：它不在時段內、正忙或餘裕不足。`;
+      case "en-XA":
+        return `[Ɓý ţĥé éñð öƒ îţš ţûŕñ, ${computer} çöûļð ñö ļöñĝéŕ ţáķé îţ: îţ ŵáš öûţšîðé îţš ĥöûŕš, áļŕéáðý ƀûšý öŕ šĥöŕţ öƒ ŕööɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮By the end of its turn, ‬${computer}‮ could no longer take it: it was outside its hours, already busy or short of room.‬`;
+    }
+    return `By the end of its turn, ${computer} could no longer take it: it was outside its hours, already busy or short of room.`;
   }
   function crewmateMoveRefusedNoRepository(input2) {
     const computer = input2.computer;
@@ -95406,6 +95478,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Stays in the heavy-run line here, as your direction says: ‬${direction}`;
     }
     return `Stays in the heavy-run line here, as your direction says: ${direction}`;
+  }
+  function feedLineKeptByReport() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبقى هنا في طابور التشغيلات الثقيلة: خطواته التالية تحتاج إلى الحاسوب الذي يعمل عليه`;
+      case "cs":
+        return `Zůstává tady ve frontě náročných běhů: další kroky potřebují počítač, na kterém běží`;
+      case "de":
+        return `Bleibt hier in der Warteschlange für aufwendige Läufe: Die nächsten Schritte brauchen den Computer, auf dem sie läuft`;
+      case "es":
+        return `Sigue aquí en la cola de ejecuciones pesadas: sus próximos pasos necesitan la computadora donde se ejecuta`;
+      case "fr":
+        return `Reste ici dans la file des exécutions lourdes : ses prochaines étapes ont besoin de l’ordinateur où elle s’exécute`;
+      case "ja":
+        return `ここで重い実行の順番待ちを続けます。次の手順に、実行中のコンピューターが必要です`;
+      case "ko":
+        return `여기 무거운 실행 대기열에 남습니다. 다음 단계에 지금 실행 중인 컴퓨터가 필요합니다`;
+      case "pl":
+        return `Zostaje tutaj w kolejce ciężkich uruchomień: następne kroki potrzebują komputera, na którym działa`;
+      case "pt-BR":
+        return `Continua aqui na fila de execuções pesadas: os próximos passos precisam do computador em que está rodando`;
+      case "ru":
+        return `Остаётся здесь в очереди тяжёлых запусков: следующим шагам нужен компьютер, на котором она выполняется`;
+      case "vi":
+        return `Vẫn ở hàng chờ tác vụ nặng tại đây: các bước tiếp theo cần máy tính nó đang chạy trên đó`;
+      case "zh-Hans":
+        return `留在这里繁重运行的排队中：接下来的步骤需要它所在的电脑`;
+      case "zh-Hant":
+        return `留在這裡繁重執行的排隊中：接下來的步驟需要它所在的電腦`;
+      case "en-XA":
+        return `[Šţáýš îñ ţĥé ĥéáṽý-ŕûñ ļîñé ĥéŕé: îţš ñéẋţ šţéþš ñééð ţĥé çöɱþûţéŕ îţ ŕûñš öñ ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stays in the heavy-run line here: its next steps need the computer it runs on‬`;
+    }
+    return `Stays in the heavy-run line here: its next steps need the computer it runs on`;
   }
   function feedLineKeptOnCard() {
     switch (currentLanguage()) {
@@ -130903,6 +131010,82 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Waiting: no account it could use may run ‬${project}‮. Add ‬${project}‮ to an account's Use on in Settings → Intelligence.‬`;
     }
     return `Waiting: no account it could use may run ${project}. Add ${project} to an account's Use on in Settings → Intelligence.`;
+  }
+  function placeWaitMoveAsked(input2) {
+    const from = input2.from;
+    const minutes = input2.minutes;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ستنتقل من ${from} إلى ${to} عند نهاية دورها: ينتظر تشغيلها الثقيل منذ ${minutes} د في الطابور على ${from}.`;
+      case "cs":
+        return `Na konci svého kola se přesune z počítače ${from} na počítač ${to}: jeho náročný běh čeká už ${minutes} min ve frontě na počítači ${from}.`;
+      case "de":
+        return `Zieht am Ende ihres Zugs von ${from} auf ${to} um: Ihr aufwendiger Lauf wartet seit ${minutes} Min. in der Warteschlange auf ${from}.`;
+      case "es":
+        return `Pasa de ${from} a ${to} al final de su turno: su ejecución pesada lleva ${minutes} min en la cola de ${from}.`;
+      case "fr":
+        return `Passe de ${from} à ${to} à la fin de son tour : son exécution lourde attend depuis ${minutes} min dans la file sur ${from}.`;
+      case "ja":
+        return `重い実行が ${from} の順番待ちで ${minutes} 分待っているため、ターンの終わりに ${from} から ${to} へ移ります。`;
+      case "ko":
+        return `무거운 실행이 ${from}의 대기열에서 ${minutes}분째 기다리고 있어서 턴이 끝나면 ${from}에서 ${to}(으)로 옮겨요.`;
+      case "pl":
+        return `Na koniec swojej tury przeniesie się z ${from} na ${to}: jego ciężkie uruchomienie czeka już ${minutes} min w kolejce na ${from}.`;
+      case "pt-BR":
+        return `Passa de ${from} para ${to} no fim do turno: sua execução pesada espera há ${minutes} min na fila em ${from}.`;
+      case "ru":
+        return `В конце своего хода перейдёт с ${from} на ${to}: её тяжёлый запуск ждёт в очереди на ${from} уже ${minutes} мин.`;
+      case "vi":
+        return `Chuyển từ ${from} sang ${to} khi hết lượt: tác vụ nặng của nó đã chờ ${minutes} phút trong hàng chờ trên ${from}.`;
+      case "zh-Hans":
+        return `繁重运行已在 ${from} 排队等待 ${minutes} 分钟，将在本轮结束时从 ${from} 移到 ${to}。`;
+      case "zh-Hant":
+        return `繁重執行已在 ${from} 排隊等待 ${minutes} 分鐘，將在本輪結束時從 ${from} 移到 ${to}。`;
+      case "en-XA":
+        return `[Ṁöṽéš ƒŕöɱ ${from} ţö ${to} áţ îţš ţûŕñ'š éñð: îţš ĥéáṽý ŕûñ ĥáš ŵáîţéð ${minutes} ɱîñûţéš îñ ļîñé öñ ${from}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Moves from ‬${from}‮ to ‬${to}‮ at its turn's end: its heavy run has waited ‬${minutes}‮ minutes in line on ‬${from}‮.‬`;
+    }
+    return `Moves from ${from} to ${to} at its turn's end: its heavy run has waited ${minutes} minutes in line on ${from}.`;
+  }
+  function placeWaitMoved(input2) {
+    const from = input2.from;
+    const minutes = input2.minutes;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتقلت من ${from} إلى ${to}: كان تشغيلها الثقيل قد انتظر ${minutes} د في الطابور على ${from}.`;
+      case "cs":
+        return `Přesunut z počítače ${from} na počítač ${to}: jeho náročný běh čekal ${minutes} min ve frontě na počítači ${from}.`;
+      case "de":
+        return `Von ${from} auf ${to} umgezogen: Ihr aufwendiger Lauf hatte ${minutes} Min. in der Warteschlange auf ${from} gewartet.`;
+      case "es":
+        return `Pasó de ${from} a ${to}: su ejecución pesada llevaba ${minutes} min en la cola de ${from}.`;
+      case "fr":
+        return `Passée de ${from} à ${to} : son exécution lourde attendait depuis ${minutes} min dans la file sur ${from}.`;
+      case "ja":
+        return `重い実行が ${from} の順番待ちで ${minutes} 分待っていたため、${from} から ${to} へ移りました。`;
+      case "ko":
+        return `무거운 실행이 ${from}의 대기열에서 ${minutes}분 동안 기다려서 ${from}에서 ${to}(으)로 옮겼어요.`;
+      case "pl":
+        return `Przeniesiono z ${from} na ${to}: jego ciężkie uruchomienie czekało ${minutes} min w kolejce na ${from}.`;
+      case "pt-BR":
+        return `Passou de ${from} para ${to}: sua execução pesada esperava há ${minutes} min na fila em ${from}.`;
+      case "ru":
+        return `Перешла с ${from} на ${to}: её тяжёлый запуск прождал в очереди на ${from} ${minutes} мин.`;
+      case "vi":
+        return `Đã chuyển từ ${from} sang ${to}: tác vụ nặng của nó đã chờ ${minutes} phút trong hàng chờ trên ${from}.`;
+      case "zh-Hans":
+        return `繁重运行已在 ${from} 排队等待 ${minutes} 分钟，已从 ${from} 移到 ${to}。`;
+      case "zh-Hant":
+        return `繁重執行已在 ${from} 排隊等待 ${minutes} 分鐘，已從 ${from} 移到 ${to}。`;
+      case "en-XA":
+        return `[Ṁöṽéð ƒŕöɱ ${from} ţö ${to}: îţš ĥéáṽý ŕûñ ĥáð ŵáîţéð ${minutes} ɱîñûţéš îñ ļîñé öñ ${from}. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Moved from ‬${from}‮ to ‬${to}‮: its heavy run had waited ‬${minutes}‮ minutes in line on ‬${from}‮.‬`;
+    }
+    return `Moved from ${from} to ${to}: its heavy run had waited ${minutes} minutes in line on ${from}.`;
   }
   function placeWorkHoursMoveAsked(input2) {
     const from = input2.from;
@@ -271823,37 +272006,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsRunsOnAutomaticDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `اختيار حاسوب متوافق فيه متسع لكل مهمة جديدة. المهمة التي بدأت تبقى هناك.`;
+        return `اختيار حاسوب متوافق فيه متسع لكل مهمة جديدة. المهمة التي بدأت تبقى هناك ما لم تنتهِ ساعات ذلك الحاسوب أو يطل انتظار تشغيلها الثقيل في الطابور.`;
       case "cs":
-        return `Pro každý nový úkol vybere kompatibilní počítač s volnou kapacitou. Spuštěný úkol tam už zůstane.`;
+        return `Pro každý nový úkol vybere kompatibilní počítač s volnou kapacitou. Spuštěný úkol tam zůstane, pokud neskončí hodiny toho počítače nebo jeho náročný běh nečeká ve frontě příliš dlouho.`;
       case "de":
-        return `Wähl für jede neue Aufgabe einen passenden Computer mit freiem Platz. Eine gestartete Aufgabe bleibt dort.`;
+        return `Wähl für jede neue Aufgabe einen passenden Computer mit freiem Platz. Eine gestartete Aufgabe bleibt dort, außer die Zeiten dieses Computers enden oder ihr aufwendiger Lauf wartet zu lange in der Warteschlange.`;
       case "es":
-        return `Elige una computadora compatible con espacio para cada tarea nueva. Una tarea ya iniciada se queda allí.`;
+        return `Elige una computadora compatible con espacio para cada tarea nueva. Una tarea ya iniciada se queda allí, salvo que termine el horario de esa computadora o su ejecución pesada espere demasiado en la cola.`;
       case "fr":
-        return `Choisit un ordinateur compatible qui a de la place pour chaque nouvelle tâche. Une tâche démarrée y reste.`;
+        return `Choisit un ordinateur compatible qui a de la place pour chaque nouvelle tâche. Une tâche démarrée y reste, sauf si les heures de cet ordinateur se terminent ou si son exécution lourde attend trop longtemps dans la file.`;
       case "ja":
-        return `新しいタスクごとに、互換性があり余裕のあるコンピューターを選びます。開始したタスクはそこにとどまります。`;
+        return `新しいタスクごとに、互換性があり余裕のあるコンピューターを選びます。開始したタスクは、そのコンピューターの時間帯が終わるか、重い実行が順番待ちで長く待ちすぎない限り、そこにとどまります。`;
       case "ko":
-        return `새 작업마다 여유가 있는 호환 컴퓨터를 골라요. 시작된 작업은 그 컴퓨터에 남아요.`;
+        return `새 작업마다 여유가 있는 호환 컴퓨터를 골라요. 시작된 작업은 그 컴퓨터의 시간이 끝나거나 무거운 실행이 대기열에서 너무 오래 기다리지 않는 한 그 컴퓨터에 남아요.`;
       case "pl":
-        return `Dla każdego nowego zadania wybieraj zgodny komputer, na którym jest miejsce. Uruchomione zadanie tam zostaje.`;
+        return `Dla każdego nowego zadania wybieraj zgodny komputer, na którym jest miejsce. Uruchomione zadanie tam zostaje, chyba że skończą się godziny tego komputera albo jego ciężkie uruchomienie zbyt długo czeka w kolejce.`;
       case "pt-BR":
-        return `Escolhe um computador compatível com espaço para cada nova tarefa. Uma tarefa iniciada continua lá.`;
+        return `Escolhe um computador compatível com espaço para cada nova tarefa. Uma tarefa iniciada continua lá, a menos que o horário desse computador termine ou sua execução pesada espere demais na fila.`;
       case "ru":
-        return `Выбирать для каждой новой задачи подходящий компьютер со свободными ресурсами. Запущенная задача остаётся там.`;
+        return `Выбирать для каждой новой задачи подходящий компьютер со свободными ресурсами. Запущенная задача остаётся там, пока не закончатся часы этого компьютера или её тяжёлый запуск не прождёт в очереди слишком долго.`;
       case "vi":
-        return `Chọn một máy tính tương thích còn chỗ cho mỗi tác vụ mới. Tác vụ đã khởi chạy sẽ ở lại máy đó.`;
+        return `Chọn một máy tính tương thích còn chỗ cho mỗi tác vụ mới. Tác vụ đã khởi chạy sẽ ở lại máy đó, trừ khi hết giờ của máy đó hoặc tác vụ nặng của nó chờ quá lâu trong hàng chờ.`;
       case "zh-Hans":
-        return `为每个新任务选择一台兼容且有余量的电脑。已开始的任务会留在那里。`;
+        return `为每个新任务选择一台兼容且有余量的电脑。已开始的任务会留在那里，除非那台电脑的时段结束，或任务的繁重运行排队等得太久。`;
       case "zh-Hant":
-        return `為每項新任務選一台相容且有餘裕的電腦。已開始的任務會留在那裡。`;
+        return `為每項新任務選一台相容且有餘裕的電腦。已開始的任務會留在那裡，除非那台電腦的時段結束，或任務的繁重執行排隊等得太久。`;
       case "en-XA":
-        return `[Çĥööšé á çöɱþáţîƀļé çöɱþûţéŕ ŵîţĥ ŕööɱ ƒöŕ éáçĥ ñéŵ ţášķ. Å šţáŕţéð ţášķ šţáýš ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Çĥööšé á çöɱþáţîƀļé çöɱþûţéŕ ŵîţĥ ŕööɱ ƒöŕ éáçĥ ñéŵ ţášķ. Å šţáŕţéð ţášķ šţáýš ţĥéŕé ûñļéšš ţĥáţ çöɱþûţéŕ'š ĥöûŕš éñð öŕ îţš ĥéáṽý ŕûñ ŵáîţš ţöö ļöñĝ îñ ļîñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Choose a compatible computer with room for each new task. A started task stays there.‬`;
+        return `‮Choose a compatible computer with room for each new task. A started task stays there unless that computer's hours end or its heavy run waits too long in line.‬`;
     }
-    return `Choose a compatible computer with room for each new task. A started task stays there.`;
+    return `Choose a compatible computer with room for each new task. A started task stays there unless that computer's hours end or its heavy run waits too long in line.`;
   }
   function settingsRunsOnAutomatically() {
     switch (currentLanguage()) {
@@ -343423,7 +343606,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmateMoveRefusedBranchTaken,
     crewmateMoveRefusedClosed,
     crewmateMoveRefusedFolder,
+    crewmateMoveRefusedKept,
     crewmateMoveRefusedNoAccount,
+    crewmateMoveRefusedNoLonger,
     crewmateMoveRefusedNoRepository,
     crewmateMoveRefusedOtherOrigin,
     crewmateMoveRefusedSpace,
@@ -344076,6 +344261,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedGuidanceKeepsPlace,
     feedHandedToFirstmate,
     feedLineKeptByDirection,
+    feedLineKeptByReport,
     feedLineKeptOnCard,
     feedLoadLineStoppedDiskFull,
     feedLoadLineStoppedNotWritable,
@@ -345040,6 +345226,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     placeUncomparedWait,
     placeUseOnNoneHere,
     placeUseOnWait,
+    placeWaitMoveAsked,
+    placeWaitMoved,
     placeWorkHoursMoveAsked,
     placeWorkHoursMoved,
     placeWorkHoursPaused,
@@ -352115,7 +352303,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmateMoveRefusedBranchTaken": ["branch", "computer"],
     "crewmateMoveRefusedClosed": [],
     "crewmateMoveRefusedFolder": [],
+    "crewmateMoveRefusedKept": ["computer"],
     "crewmateMoveRefusedNoAccount": ["computer", "model"],
+    "crewmateMoveRefusedNoLonger": ["computer"],
     "crewmateMoveRefusedNoRepository": ["computer"],
     "crewmateMoveRefusedOtherOrigin": [],
     "crewmateMoveRefusedSpace": ["free", "need"],
@@ -352768,6 +352958,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedGuidanceKeepsPlace": ["task"],
     "feedHandedToFirstmate": [],
     "feedLineKeptByDirection": ["direction"],
+    "feedLineKeptByReport": [],
     "feedLineKeptOnCard": [],
     "feedLoadLineStoppedDiskFull": ["computer"],
     "feedLoadLineStoppedNotWritable": ["computer"],
@@ -353732,6 +353923,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "placeUncomparedWait": [],
     "placeUseOnNoneHere": [],
     "placeUseOnWait": ["project"],
+    "placeWaitMoveAsked": ["from", "minutes", "to"],
+    "placeWaitMoved": ["from", "minutes", "to"],
     "placeWorkHoursMoveAsked": ["from", "to"],
     "placeWorkHoursMoved": ["from", "to"],
     "placeWorkHoursPaused": ["computer"],
@@ -374765,11 +374958,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     hours: object({
       direction: directionChangeTextSchema.optional(),
       workHours: literal(true).optional()
-    }).optional()
+    }).optional(),
+    waited: number().int().nonnegative().optional()
   });
   const hoursWatchSchema = object({
     watched: literal(true).optional(),
-    /** The captain's Start now placed it: no computer's own hours keep it off its computer until it closes. */
+    /** The captain's Start now placed it: its computer's own hours never keep it off until it closes or the app moves it. */
     startNow: literal(true).optional(),
     moved: number().optional(),
     paused: object({
@@ -374783,6 +374977,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     on: string().min(1).nullable(),
     from: string().min(1),
     at: number()
+  });
+  const waitMoveSchema = object({
+    asked: number().optional(),
+    demand: loadDemandSchema.optional(),
+    landed: number().optional(),
+    stays: string().min(1).nullable().optional()
   });
   const moveCancelSchema = object({
     from: string().min(1),
@@ -377736,6 +377936,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     line_kept: lineKeepSchema.optional(),
     /** The end of a direction's hours watched for a started Automatic task, written only by the host (`hoursWatchSchema`). */
     hours_watch: hoursWatchSchema.optional(),
+    /** What the app's own moves of its waiting heavy runs read, written only by the host (`waitMoveSchema`). */
+    wait_move: waitMoveSchema.optional(),
     /** A switch to another model waiting for its crewmate's turn to end, written only by the host (`modelSwitchSchema`). */
     model_switch: modelSwitchSchema.optional(),
     /** A change of effort waiting for its crewmate's turn to end, written only by the host (`effortSwitchSchema`). */

@@ -243,6 +243,8 @@ export type NoticeFacts =
       by: "captain" | "firstmate";
       /** The app asked it because the standing directions stopped allowing `from` (`ComputerMove.hours`). */
       hours?: true;
+      /** The app asked it because the task's heavy run waited in `from`'s line (`ComputerMove.waited`). */
+      waited?: true;
       /** The card whose captain choice asked the move (`ComputerMove.card`). */
       card?: string;
       /** When the move was asked: one move's wake from the next. */
@@ -814,6 +816,9 @@ function renderMoveUnfinished(
   // i18n-exempt: a wake served to the first mate, never shown to a person
   if (facts.hours)
     return `${what} The app asked for it itself, because the standing directions no longer allow the task on ${facts.from}; at the next quarter hour it asks again, moving or pausing the task, so nothing is owed to the captain unless they ask about it.`;
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  if (facts.waited)
+    return `${what} The app asked for it itself, because its heavy run waits in the line on ${facts.from}; the run keeps its place there, and the app may ask again after a quarter hour while it still waits, so nothing is owed to the captain unless they ask about it.`;
   // i18n-exempt: a wake served to the first mate, never shown to a person
   const where = facts.card
     ? `The captain asked for it on card ${facts.card}: answer once in that card's thread, with ${seatTool("emit_card")} id ${facts.card} and reply.`

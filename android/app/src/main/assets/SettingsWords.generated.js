@@ -29811,11 +29811,12 @@ ${events}` : prompt;
     hours: object({
       direction: directionChangeTextSchema.optional(),
       workHours: literal(true).optional()
-    }).optional()
+    }).optional(),
+    waited: number().int().nonnegative().optional()
   });
   object({
     watched: literal(true).optional(),
-    /** The captain's Start now placed it: no computer's own hours keep it off its computer until it closes. */
+    /** The captain's Start now placed it: its computer's own hours never keep it off until it closes or the app moves it. */
     startNow: literal(true).optional(),
     moved: number().optional(),
     paused: object({
@@ -29829,6 +29830,12 @@ ${events}` : prompt;
     on: string().min(1).nullable(),
     from: string().min(1),
     at: number()
+  });
+  object({
+    asked: number().optional(),
+    demand: loadDemandSchema.optional(),
+    landed: number().optional(),
+    stays: string().min(1).nullable().optional()
   });
   object({
     from: string().min(1),

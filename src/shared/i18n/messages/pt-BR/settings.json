@@ -2505,7 +2505,7 @@
   "settingsRunbooksYours": "Seus",
   "settingsRunbooksYoursEmpty": "Os manuais que você adicionar ou criar com o imediato aparecem aqui.",
   "settingsRunsOnAnotherUser": "Como outro usuário",
-  "settingsRunsOnAutomaticDescription": "Escolhe um computador compatível com espaço para cada nova tarefa. Uma tarefa iniciada continua lá.",
+  "settingsRunsOnAutomaticDescription": "Escolhe um computador compatível com espaço para cada nova tarefa. Uma tarefa iniciada continua lá, a menos que o horário desse computador termine ou sua execução pesada espere demais na fila.",
   "settingsRunsOnAutomatically": "automaticamente",
   "settingsRunsOnDescription": "Onde as tarefas dele rodam. Enquanto aquele computador está fora de alcance, elas esperam, e nunca rodam neste computador no lugar dele.",
   "settingsRunsOnLabel": "Roda em",

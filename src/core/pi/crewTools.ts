@@ -1139,7 +1139,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       stay_from: Type.Optional(
         Type.String({
           description:
-            "Instead of a move, alone: the captain keeps this task where its run waits, by the card or d: id its wake names; a move the captain asks for still goes. Never keep for a computer's hours: the move card already skips it.",
+            "Instead of a move, alone: keeps this task on its computer, off the moves the app makes itself for Automatic work waiting in line: the card or d: id its wake names, or report once its crewmate's report says its next steps need that computer; a move the captain asks for still goes. Never keep for a computer's hours: the move card already skips it.",
         }),
       ),
     }),

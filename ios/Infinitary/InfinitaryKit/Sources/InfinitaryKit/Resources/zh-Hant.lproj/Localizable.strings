@@ -1728,7 +1728,9 @@
 "crewmateMoveRefusedBranchTaken" = "分支 %1$@ 在 %2$@ 上的這個專案裡已被占用，所以移動保持原樣。等這個分支不在了或屬於這個任務後，任務就會移過去。";
 "crewmateMoveRefusedClosed" = "這個任務在要移到的地方的上一個對話已關閉但尚未移除，所以不接收移來的工作。等那個對話移除後，任務就會移過去。";
 "crewmateMoveRefusedFolder" = "這個任務的工作副本要放的資料夾裡有其他工作，所以移動保持原樣。等這個資料夾不在了，任務就會移過去。";
+"crewmateMoveRefusedKept" = "任務在移動前已被留在 %1$@。";
 "crewmateMoveRefusedNoAccount" = "%1$@ 上沒有已登入、提供 %2$@ 且還有額度的帳號。等有這樣的帳號後，任務就會移過去。";
+"crewmateMoveRefusedNoLonger" = "本輪結束時，%1$@ 已無法接手：它不在時段內、正忙或餘裕不足。";
 "crewmateMoveRefusedNoRepository" = "%1$@ 上沒有這個任務工作所用的存放庫，所以無法移動。";
 "crewmateMoveRefusedOtherOrigin" = "要移到的電腦保存著一個來自其他位址的專案複製。等那個複製移除後，任務就會移過去。";
 "crewmateMoveRefusedSpace" = "要移到的電腦在放任務工作副本的地方還有 %1$@ 可用空間，而任務的工作大約需要 %2$@。等空出這麼多空間後，任務就會移過去。";
@@ -2370,6 +2372,7 @@
 "feedGuidanceKeepsPlace" = "你對「%1$@」的合併仍然保留，它的變更也留在原位。等船員說你的新話不改變你核准的工作後，它就會合併。";
 "feedHandedToFirstmate" = "已交給大副，由大副用自己的工具完成";
 "feedLineKeptByDirection" = "按你的指引，留在這裡繁重執行的排隊中：%1$@";
+"feedLineKeptByReport" = "留在這裡繁重執行的排隊中：接下來的步驟需要它所在的電腦";
 "feedLineKeptOnCard" = "留在這裡繁重執行的排隊中：你選擇了保留，所以不再提議移走";
 "feedLoadLineStoppedDiskFull" = "%1$@ 上的繁重執行已停止：磁碟已滿。有空間後會重新開始。";
 "feedLoadLineStoppedNotWritable" = "%1$@ 上的繁重執行已停止：Infinitary 無法寫入其資料檔案夾。可以寫入後會重新開始。";
@@ -4494,6 +4497,8 @@
 "placeUncomparedWait" = "等待一台有空間可以開始的相容電腦。現有的工作留在開始的地方。";
 "placeUseOnNoneHere" = "這台電腦上沒有帳號可以執行這個專案的工作。在 設定 → 智慧等級 中把這個專案加入某個帳號的「用於」。";
 "placeUseOnWait" = "等待中：可用的帳號都不能執行 %1$@。在 設定 → 智慧等級 中把 %1$@ 加入某個帳號的「用於」。";
+"placeWaitMoveAsked" = "繁重執行已在 %1$@ 排隊等待 %2$@ 分鐘，將在本輪結束時從 %1$@ 移到 %3$@。";
+"placeWaitMoved" = "繁重執行已在 %1$@ 排隊等待 %2$@ 分鐘，已從 %1$@ 移到 %3$@。";
 "placeWorkHoursMoveAsked" = "%1$@ 接應用程式傳給它的工作的時段已結束，將在本輪結束時從 %1$@ 移到 %2$@。";
 "placeWorkHoursMoved" = "%1$@ 接應用程式傳給它的工作的時段已結束，已從 %1$@ 移到 %2$@。";
 "placeWorkHoursPaused" = "已在 %1$@ 上暫停，直到某台電腦接應用程式傳給它的工作的時段開始。傳給它的訊息會等待。";
@@ -7993,7 +7998,7 @@
 "settingsRunbooksYours" = "你的";
 "settingsRunbooksYoursEmpty" = "你加入的或和大副一起製作的作業手冊會顯示在這裡。";
 "settingsRunsOnAnotherUser" = "以另一位使用者身分";
-"settingsRunsOnAutomaticDescription" = "為每項新任務選一台相容且有餘裕的電腦。已開始的任務會留在那裡。";
+"settingsRunsOnAutomaticDescription" = "為每項新任務選一台相容且有餘裕的電腦。已開始的任務會留在那裡，除非那台電腦的時段結束，或任務的繁重執行排隊等得太久。";
 "settingsRunsOnAutomatically" = "自動";
 "settingsRunsOnDescription" = "它的任務執行的地方。那台電腦連絡不上時，任務會等待，絕不會改在這台電腦上執行。";
 "settingsRunsOnLabel" = "執行於";

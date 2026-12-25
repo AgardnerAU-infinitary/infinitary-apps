@@ -1728,7 +1728,9 @@
 "crewmateMoveRefusedBranchTaken" = "The branch %1$@ is taken in this project on %2$@, so the move left it as it was. The task moves there once that branch is gone or is this task's.";
 "crewmateMoveRefusedClosed" = "This task's earlier conversation where it moves was closed and is not removed yet, so it takes no moved work. The task moves there once that conversation is removed.";
 "crewmateMoveRefusedFolder" = "The folder where this task's working copy goes holds other work, so the move left it as it was. The task moves there once that folder is gone.";
+"crewmateMoveRefusedKept" = "The task was kept on %1$@ before it moved.";
 "crewmateMoveRefusedNoAccount" = "%1$@ has no signed-in account that serves %2$@ with allowance left. The task moves there once one does.";
+"crewmateMoveRefusedNoLonger" = "By the end of its turn, %1$@ could no longer take it: it was outside its hours, already busy or short of room.";
 "crewmateMoveRefusedNoRepository" = "%1$@ has no repository for this task's work, so it could not move.";
 "crewmateMoveRefusedOtherOrigin" = "The computer it moves to keeps a clone of the project from another address. The task moves there once that clone is removed.";
 "crewmateMoveRefusedSpace" = "The computer it moves to has %1$@ free where the task's working copy goes, and the task's work needs about %2$@. The task moves there once that much is free.";
@@ -2370,6 +2372,7 @@
 "feedGuidanceKeepsPlace" = "Your merge of \"%1$@\" is kept, and its change keeps its place. It merges once its crewmate says your newer words leave the work you approved as it was.";
 "feedHandedToFirstmate" = "Handed to your first mate, which does it with its own tools";
 "feedLineKeptByDirection" = "Stays in the heavy-run line here, as your direction says: %1$@";
+"feedLineKeptByReport" = "Stays in the heavy-run line here: its next steps need the computer it runs on";
 "feedLineKeptOnCard" = "Stays in the heavy-run line here: you kept it, so moving it is not offered again";
 "feedLoadLineStoppedDiskFull" = "Heavy runs stopped on %1$@: its disk is full. They start again once there is space.";
 "feedLoadLineStoppedNotWritable" = "Heavy runs stopped on %1$@: Infinitary cannot write its data folder. They start again once it can.";
@@ -4494,6 +4497,8 @@
 "placeUncomparedWait" = "Waiting for a compatible computer with room to start. Existing work stays where it started.";
 "placeUseOnNoneHere" = "No account on this computer may run this project's work. Add the project to an account's Use on in Settings → Intelligence.";
 "placeUseOnWait" = "Waiting: no account it could use may run %1$@. Add %1$@ to an account's Use on in Settings → Intelligence.";
+"placeWaitMoveAsked" = "Moves from %1$@ to %3$@ at its turn's end: its heavy run has waited %2$@ minutes in line on %1$@.";
+"placeWaitMoved" = "Moved from %1$@ to %3$@: its heavy run had waited %2$@ minutes in line on %1$@.";
 "placeWorkHoursMoveAsked" = "Moves from %1$@ to %2$@ at its turn's end: the hours %1$@ takes work the app sends it have ended.";
 "placeWorkHoursMoved" = "Moved from %1$@ to %2$@: the hours %1$@ takes work the app sends it had ended.";
 "placeWorkHoursPaused" = "Paused on %1$@ until a computer's hours for work the app sends it open. Messages to it wait.";
@@ -7993,7 +7998,7 @@
 "settingsRunbooksYours" = "Yours";
 "settingsRunbooksYoursEmpty" = "Runbooks you add or make with the first mate appear here.";
 "settingsRunsOnAnotherUser" = "As another user";
-"settingsRunsOnAutomaticDescription" = "Choose a compatible computer with room for each new task. A started task stays there.";
+"settingsRunsOnAutomaticDescription" = "Choose a compatible computer with room for each new task. A started task stays there unless that computer's hours end or its heavy run waits too long in line.";
 "settingsRunsOnAutomatically" = "automatically";
 "settingsRunsOnDescription" = "Where its tasks run. While that computer is out of reach they wait, and never run on this computer instead.";
 "settingsRunsOnLabel" = "Runs on";

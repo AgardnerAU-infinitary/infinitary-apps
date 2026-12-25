@@ -2166,7 +2166,9 @@
     <string name="crewmateMoveRefusedBranchTaken">O branch %1$s está em uso neste projeto em %2$s, então a mudança o deixou como estava. A tarefa vai para lá quando esse branch sumir ou for desta tarefa.</string>
     <string name="crewmateMoveRefusedClosed">A conversa anterior desta tarefa no destino foi encerrada e ainda não foi removida, então não recebe trabalho movido. A tarefa vai para lá quando essa conversa for removida.</string>
     <string name="crewmateMoveRefusedFolder">A pasta onde fica a cópia de trabalho desta tarefa tem outro trabalho, então a mudança a deixou como estava. A tarefa vai para lá quando essa pasta sumir.</string>
+    <string name="crewmateMoveRefusedKept">A tarefa foi mantida em %1$s antes de passar.</string>
     <string name="crewmateMoveRefusedNoAccount">%1$s não tem nenhuma conta conectada que ofereça %2$s com franquia restante. A tarefa vai para lá quando alguma tiver.</string>
+    <string name="crewmateMoveRefusedNoLonger">No fim do turno, %1$s já não podia recebê-la: estava fora do horário, ocupado ou sem espaço.</string>
     <string name="crewmateMoveRefusedNoRepository">%1$s não tem repositório para o trabalho desta tarefa, então ela não pôde mudar.</string>
     <string name="crewmateMoveRefusedOtherOrigin">O computador de destino tem um clone do projeto vindo de outro endereço. A tarefa vai para lá quando esse clone for removido.</string>
     <string name="crewmateMoveRefusedSpace">O computador de destino tem %1$s livres onde fica a cópia de trabalho da tarefa, e o trabalho da tarefa precisa de cerca de %2$s. A tarefa vai para lá quando houver esse espaço livre.</string>
@@ -2863,6 +2865,7 @@
     <string name="feedGuidanceKeepsPlace">Sua mesclagem de \"%1$s\" continua mantida, e a alteração mantém seu lugar. Ela é mesclada assim que o tripulante disser que suas palavras mais recentes deixam o trabalho aprovado como estava.</string>
     <string name="feedHandedToFirstmate">Entregue ao seu imediato, que a faz com as próprias ferramentas</string>
     <string name="feedLineKeptByDirection">Continua aqui na fila de execuções pesadas, como diz sua diretriz: %1$s</string>
+    <string name="feedLineKeptByReport">Continua aqui na fila de execuções pesadas: os próximos passos precisam do computador em que está rodando</string>
     <string name="feedLineKeptOnCard">Continua aqui na fila de execuções pesadas: você o manteve, então mover não é mais oferecido</string>
     <string name="feedLoadLineStoppedDiskFull">Execuções pesadas paradas em %1$s: o disco está cheio. Elas voltam a começar assim que houver espaço.</string>
     <string name="feedLoadLineStoppedNotWritable">Execuções pesadas paradas em %1$s: o Infinitary não consegue gravar na pasta de dados. Elas voltam a começar assim que ele conseguir.</string>
@@ -5347,6 +5350,8 @@
     <string name="placeUncomparedWait">Aguardando um computador compatível com espaço para começar. O trabalho existente fica onde começou.</string>
     <string name="placeUseOnNoneHere">Nenhuma conta deste computador pode rodar o trabalho deste projeto. Adicione o projeto ao “Usar em” de uma conta em Ajustes → Inteligência.</string>
     <string name="placeUseOnWait">Aguardando: nenhuma conta que ela poderia usar pode rodar %1$s. Adicione %1$s ao “Usar em” de uma conta em Ajustes → Inteligência.</string>
+    <string name="placeWaitMoveAsked">Passa de %1$s para %3$s no fim do turno: sua execução pesada espera há %2$s min na fila em %1$s.</string>
+    <string name="placeWaitMoved">Passou de %1$s para %3$s: sua execução pesada esperava há %2$s min na fila em %1$s.</string>
     <string name="placeWorkHoursMoveAsked">Passa de %1$s para %2$s no fim do turno: o horário em que %1$s aceita o trabalho que o app envia para ele acabou.</string>
     <string name="placeWorkHoursMoved">Passou de %1$s para %2$s: o horário em que %1$s aceita o trabalho que o app envia para ele tinha acabado.</string>
     <string name="placeWorkHoursPaused">Pausada em %1$s até abrir o horário de um computador para o trabalho que o app envia para ele. As mensagens para ela aguardam.</string>
@@ -9476,7 +9481,7 @@
     <string name="settingsRunbooksYours">Seus</string>
     <string name="settingsRunbooksYoursEmpty">Os manuais que você adicionar ou criar com o imediato aparecem aqui.</string>
     <string name="settingsRunsOnAnotherUser">Como outro usuário</string>
-    <string name="settingsRunsOnAutomaticDescription">Escolhe um computador compatível com espaço para cada nova tarefa. Uma tarefa iniciada continua lá.</string>
+    <string name="settingsRunsOnAutomaticDescription">Escolhe um computador compatível com espaço para cada nova tarefa. Uma tarefa iniciada continua lá, a menos que o horário desse computador termine ou sua execução pesada espere demais na fila.</string>
     <string name="settingsRunsOnAutomatically">automaticamente</string>
     <string name="settingsRunsOnDescription">Onde as tarefas dele rodam. Enquanto aquele computador está fora de alcance, elas esperam, e nunca rodam neste computador no lugar dele.</string>
     <string name="settingsRunsOnLabel">Roda em</string>

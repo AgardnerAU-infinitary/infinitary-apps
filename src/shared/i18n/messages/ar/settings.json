@@ -2673,7 +2673,7 @@
   "settingsRunbooksYours": "أدلتك",
   "settingsRunbooksYoursEmpty": "تظهر هنا أدلة التشغيل التي تضيفها أو تصنعها مع نائب القبطان.",
   "settingsRunsOnAnotherUser": "باسم مستخدم آخر",
-  "settingsRunsOnAutomaticDescription": "اختيار حاسوب متوافق فيه متسع لكل مهمة جديدة. المهمة التي بدأت تبقى هناك.",
+  "settingsRunsOnAutomaticDescription": "اختيار حاسوب متوافق فيه متسع لكل مهمة جديدة. المهمة التي بدأت تبقى هناك ما لم تنتهِ ساعات ذلك الحاسوب أو يطل انتظار تشغيلها الثقيل في الطابور.",
   "settingsRunsOnAutomatically": "تلقائيًا",
   "settingsRunsOnDescription": "حيث تعمل مهامه. ما دام ذلك الحاسوب خارج المتناول تنتظر، ولا تعمل على هذا الحاسوب بدلًا منه أبدًا.",
   "settingsRunsOnLabel": "تعمل على",

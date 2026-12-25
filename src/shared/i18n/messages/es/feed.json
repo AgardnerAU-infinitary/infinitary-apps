@@ -176,6 +176,7 @@
   "feedGuidanceKeepsPlace": "Tu fusión de «{task}» queda pendiente, y su cambio conserva su lugar. Se fusiona en cuanto su tripulante diga que tus palabras más recientes dejan el trabajo que aprobaste como estaba.",
   "feedHandedToFirstmate": "Entregada a tu primer oficial, que la hace con sus propias herramientas",
   "feedLineKeptByDirection": "Sigue aquí en la cola de ejecuciones pesadas, como dice tu directriz: {direction}",
+  "feedLineKeptByReport": "Sigue aquí en la cola de ejecuciones pesadas: sus próximos pasos necesitan la computadora donde se ejecuta",
   "feedLineKeptOnCard": "Sigue aquí en la cola de ejecuciones pesadas: lo mantuviste, así que ya no se ofrece moverlo",
   "feedLoadLineStoppedDiskFull": "Ejecuciones pesadas detenidas en {computer}: su disco está lleno. Vuelven a empezar en cuanto haya espacio.",
   "feedLoadLineStoppedNotWritable": "Ejecuciones pesadas detenidas en {computer}: Infinitary no puede escribir en su carpeta de datos. Vuelven a empezar en cuanto pueda.",

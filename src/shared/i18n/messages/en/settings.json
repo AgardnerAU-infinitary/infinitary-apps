@@ -2449,7 +2449,7 @@
   "settingsRunbooksYours": "Yours",
   "settingsRunbooksYoursEmpty": "Runbooks you add or make with the first mate appear here.",
   "settingsRunsOnAnotherUser": "As another user",
-  "settingsRunsOnAutomaticDescription": "Choose a compatible computer with room for each new task. A started task stays there.",
+  "settingsRunsOnAutomaticDescription": "Choose a compatible computer with room for each new task. A started task stays there unless that computer's hours end or its heavy run waits too long in line.",
   "settingsRunsOnAutomatically": "automatically",
   "settingsRunsOnDescription": "Where its tasks run. While that computer is out of reach they wait, and never run on this computer instead.",
   "settingsRunsOnLabel": "Runs on",

@@ -176,6 +176,7 @@
   "feedGuidanceKeepsPlace": "Ta fusion de « {task} » est conservée, et sa modification garde sa place. Elle sera fusionnée dès que son équipier dira que tes nouveaux mots laissent le travail approuvé tel quel.",
   "feedHandedToFirstmate": "Remise à votre second, qui la fait avec ses propres outils",
   "feedLineKeptByDirection": "Reste ici dans la file des exécutions lourdes, comme le dit votre consigne : {direction}",
+  "feedLineKeptByReport": "Reste ici dans la file des exécutions lourdes : ses prochaines étapes ont besoin de l’ordinateur où elle s’exécute",
   "feedLineKeptOnCard": "Reste ici dans la file des exécutions lourdes : vous l’avez gardé, donc son déplacement n’est plus proposé",
   "feedLoadLineStoppedDiskFull": "Exécutions lourdes arrêtées sur {computer} : son disque est plein. Elles reprennent dès qu’il y a de la place.",
   "feedLoadLineStoppedNotWritable": "Exécutions lourdes arrêtées sur {computer} : Infinitary ne peut pas écrire dans son dossier de données. Elles reprennent dès qu’il le peut.",

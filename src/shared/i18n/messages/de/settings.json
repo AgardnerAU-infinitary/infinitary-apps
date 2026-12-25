@@ -2449,7 +2449,7 @@
   "settingsRunbooksYours": "Deine",
   "settingsRunbooksYoursEmpty": "Leitfäden, die du hinzufügst oder mit deinem ersten Offizier erstellst, erscheinen hier.",
   "settingsRunsOnAnotherUser": "Als anderer Benutzer",
-  "settingsRunsOnAutomaticDescription": "Wähl für jede neue Aufgabe einen passenden Computer mit freiem Platz. Eine gestartete Aufgabe bleibt dort.",
+  "settingsRunsOnAutomaticDescription": "Wähl für jede neue Aufgabe einen passenden Computer mit freiem Platz. Eine gestartete Aufgabe bleibt dort, außer die Zeiten dieses Computers enden oder ihr aufwendiger Lauf wartet zu lange in der Warteschlange.",
   "settingsRunsOnAutomatically": "automatisch",
   "settingsRunsOnDescription": "Wo seine Aufgaben laufen. Solange dieser Computer außer Reichweite ist, warten sie und laufen nie stattdessen auf diesem Computer.",
   "settingsRunsOnLabel": "Läuft auf",

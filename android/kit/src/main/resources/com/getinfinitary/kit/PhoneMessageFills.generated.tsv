@@ -1814,7 +1814,9 @@ crewmateMoveRefusedBranchOtherTask	branch
 crewmateMoveRefusedBranchTaken	branch,computer	
 crewmateMoveRefusedClosed		
 crewmateMoveRefusedFolder		
+crewmateMoveRefusedKept	computer	
 crewmateMoveRefusedNoAccount	computer,model	
+crewmateMoveRefusedNoLonger	computer	
 crewmateMoveRefusedNoRepository	computer	
 crewmateMoveRefusedOtherOrigin		
 crewmateMoveRefusedSpace	free,need	
@@ -2467,6 +2469,7 @@ feedFirstmateWaitedOnCommand	command
 feedGuidanceKeepsPlace	task	
 feedHandedToFirstmate		
 feedLineKeptByDirection	direction	
+feedLineKeptByReport		
 feedLineKeptOnCard		
 feedLoadLineStoppedDiskFull	computer	
 feedLoadLineStoppedNotWritable	computer	
@@ -4663,6 +4666,8 @@ placeThisComputer
 placeUncomparedWait		
 placeUseOnNoneHere		
 placeUseOnWait	project	
+placeWaitMoveAsked	from,minutes,to	
+placeWaitMoved	from,minutes,to	
 placeWorkHoursMoveAsked	from,to	
 placeWorkHoursMoved	from,to	
 placeWorkHoursPaused	computer	

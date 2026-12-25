@@ -2393,7 +2393,7 @@
   "settingsRunbooksYours": "Của bạn",
   "settingsRunbooksYoursEmpty": "Các quy trình bạn thêm hoặc tạo cùng thuyền phó sẽ xuất hiện ở đây.",
   "settingsRunsOnAnotherUser": "Dưới tên người dùng khác",
-  "settingsRunsOnAutomaticDescription": "Chọn một máy tính tương thích còn chỗ cho mỗi tác vụ mới. Tác vụ đã khởi chạy sẽ ở lại máy đó.",
+  "settingsRunsOnAutomaticDescription": "Chọn một máy tính tương thích còn chỗ cho mỗi tác vụ mới. Tác vụ đã khởi chạy sẽ ở lại máy đó, trừ khi hết giờ của máy đó hoặc tác vụ nặng của nó chờ quá lâu trong hàng chờ.",
   "settingsRunsOnAutomatically": "tự động",
   "settingsRunsOnDescription": "Nơi chạy các tác vụ của dự án. Khi máy tính đó ngoài tầm với, tác vụ sẽ chờ chứ không chạy trên máy tính này thay thế.",
   "settingsRunsOnLabel": "Chạy trên",

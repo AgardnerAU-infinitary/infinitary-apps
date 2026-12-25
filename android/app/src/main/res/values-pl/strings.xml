@@ -2253,7 +2253,9 @@
     <string name="crewmateMoveRefusedBranchTaken">Gałąź %1$s jest zajęta w tym projekcie na komputerze %2$s, więc przeniesienie zostawiło ją bez zmian. Zadanie przeniesie się tam, gdy tej gałęzi nie będzie lub będzie należeć do tego zadania.</string>
     <string name="crewmateMoveRefusedClosed">Wcześniejsza rozmowa tego zadania tam, dokąd się przenosi, została zamknięta i nie jest jeszcze usunięta, więc nie przyjmuje przeniesionej pracy. Zadanie przeniesie się tam, gdy ta rozmowa zostanie usunięta.</string>
     <string name="crewmateMoveRefusedFolder">Folder, do którego trafia kopia robocza tego zadania, zawiera inną pracę, więc przeniesienie zostawiło go bez zmian. Zadanie przeniesie się tam, gdy tego folderu nie będzie.</string>
+    <string name="crewmateMoveRefusedKept">Zadanie zostało zatrzymane na %1$s, zanim się przeniosło.</string>
     <string name="crewmateMoveRefusedNoAccount">Komputer %1$s nie ma zalogowanego konta, które udostępnia model %2$s z pozostałym limitem. Zadanie przeniesie się tam, gdy jakieś konto to zapewni.</string>
+    <string name="crewmateMoveRefusedNoLonger">Pod koniec tury %1$s nie mógł już go przyjąć: był poza swoimi godzinami, zajęty albo bez wolnego miejsca.</string>
     <string name="crewmateMoveRefusedNoRepository">Komputer %1$s nie ma repozytorium dla pracy tego zadania, więc nie mogło się przenieść.</string>
     <string name="crewmateMoveRefusedOtherOrigin">Komputer, na który się przenosi, ma klon projektu z innego adresu. Zadanie przeniesie się tam, gdy ten klon zostanie usunięty.</string>
     <string name="crewmateMoveRefusedSpace">Komputer, na który się przenosi, ma %1$s wolnego miejsca tam, gdzie trafia kopia robocza zadania, a praca zadania potrzebuje około %2$s. Zadanie przeniesie się tam, gdy tyle miejsca będzie wolne.</string>
@@ -2961,6 +2963,7 @@
     <string name="feedGuidanceKeepsPlace">Twoje scalenie zadania „%1$s” pozostaje w mocy, a jego zmiana zachowuje swoje miejsce. Zostanie scalona, gdy członek załogi potwierdzi, że twoje nowsze słowa nie zmieniają zatwierdzonej przez ciebie pracy.</string>
     <string name="feedHandedToFirstmate">Przekazano twojemu pierwszemu oficerowi, który zrobi to własnymi narzędziami</string>
     <string name="feedLineKeptByDirection">Zostaje tutaj w kolejce ciężkich uruchomień, zgodnie z twoją wytyczną: %1$s</string>
+    <string name="feedLineKeptByReport">Zostaje tutaj w kolejce ciężkich uruchomień: następne kroki potrzebują komputera, na którym działa</string>
     <string name="feedLineKeptOnCard">Zostaje tutaj w kolejce ciężkich uruchomień zgodnie z twoim wyborem, więc przeniesienie nie będzie już proponowane</string>
     <string name="feedLoadLineStoppedDiskFull">Ciężkie uruchomienia na %1$s zatrzymane: dysk jest pełny. Ruszą ponownie, gdy zwolni się miejsce.</string>
     <string name="feedLoadLineStoppedNotWritable">Ciężkie uruchomienia na %1$s zatrzymane: Infinitary nie może zapisywać w swoim folderze danych. Ruszą ponownie, gdy to będzie możliwe.</string>
@@ -5517,6 +5520,8 @@
     <string name="placeUncomparedWait">Oczekiwanie na zgodny komputer z miejscem, na którym zadanie może się uruchomić. Rozpoczęta praca zostaje tam, gdzie się zaczęła.</string>
     <string name="placeUseOnNoneHere">Żadne konto na tym komputerze nie może wykonywać pracy tego projektu. Dodaj projekt do listy „Używaj w” wybranego konta w sekcji Ustawienia → Inteligencja.</string>
     <string name="placeUseOnWait">Oczekiwanie: żadne dostępne konto nie może wykonywać pracy projektu %1$s. Dodaj projekt %1$s do listy „Używaj w” wybranego konta w sekcji Ustawienia → Inteligencja.</string>
+    <string name="placeWaitMoveAsked">Na koniec swojej tury przeniesie się z %1$s na %3$s: jego ciężkie uruchomienie czeka już %2$s min w kolejce na %1$s.</string>
+    <string name="placeWaitMoved">Przeniesiono z %1$s na %3$s: jego ciężkie uruchomienie czekało %2$s min w kolejce na %1$s.</string>
     <string name="placeWorkHoursMoveAsked">Na koniec swojej tury przeniesie się z %1$s na %2$s: skończyły się godziny, w których %1$s przyjmuje pracę, którą aplikacja mu wysyła.</string>
     <string name="placeWorkHoursMoved">Przeniesiono z %1$s na %2$s: skończyły się godziny, w których %1$s przyjmuje pracę, którą aplikacja mu wysyła.</string>
     <string name="placeWorkHoursPaused">Wstrzymano na %1$s, aż zaczną się godziny, w których jakiś komputer przyjmuje pracę, którą aplikacja mu wysyła. Wiadomości do niej czekają.</string>
@@ -9772,7 +9777,7 @@
     <string name="settingsRunbooksYours">Twoje</string>
     <string name="settingsRunbooksYoursEmpty">Tu pojawią się procedury, które dodasz lub utworzysz z pierwszym oficerem.</string>
     <string name="settingsRunsOnAnotherUser">Jako inny użytkownik</string>
-    <string name="settingsRunsOnAutomaticDescription">Dla każdego nowego zadania wybieraj zgodny komputer, na którym jest miejsce. Uruchomione zadanie tam zostaje.</string>
+    <string name="settingsRunsOnAutomaticDescription">Dla każdego nowego zadania wybieraj zgodny komputer, na którym jest miejsce. Uruchomione zadanie tam zostaje, chyba że skończą się godziny tego komputera albo jego ciężkie uruchomienie zbyt długo czeka w kolejce.</string>
     <string name="settingsRunsOnAutomatically">automatycznie</string>
     <string name="settingsRunsOnDescription">Gdzie działają jego zadania. Gdy ten komputer jest poza zasięgiem, zadania czekają i nigdy nie są zamiast tego uruchamiane na tym komputerze.</string>
     <string name="settingsRunsOnLabel">Działa na</string>

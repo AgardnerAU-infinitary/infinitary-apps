@@ -1432,7 +1432,7 @@ The ordinary source-card and hand-over destinations are unchanged.
 ## Runs on
 
 A project's Runs on says where its next task starts: Automatic, this computer, or a computer that runs work (design skill `components/devices/RunsOn`).
-An explicit computer stays the captain's choice; Automatic chooses separately for each new task and never moves started work.
+An explicit computer stays the captain's choice; Automatic chooses separately for each new task, and moves started work only as "Moving a started task" says.
 
 - **The setting.**
   `repos.runs_on` (migration 64) holds the computer's device id, or null for this Mac, written only by `RepoRegistry.setRunsOn`, and `RepoView.runsOn` carries it.
@@ -1736,7 +1736,7 @@ The first mate sets it only from the captain's words, never by judging, and only
   The task then starts where it now runs, routed among that place's own subscriptions, and is never routed or held for the computer it left.
   Whatever Automatic chose, a computer or this Mac, still counts as Automatic, so its own choice never starts it over.
   From that check to the claim nothing waits, and once claimed the task has started, so a move is refused.
-  A started task stays where it started unless the captain moves it (below, "Moving a started task"), or the hours a standing direction gives its computer end (below, "When the hours in a direction end").
+  A started task stays where it started unless the captain or the app moves it (below, "Moving a started task").
   Start again and a stronger-model retry carry the ask to the new task, as they carry `autonomy_ask` (`workShape`).
 - **Refusals, in plain words.**
   `TaskPlacement.runsOnRefusal` refuses a started task, one with a conversation, a branch or a crewmate ("has started, so it finishes where it started, on Mac mini."), a task whose Automatic choice stands because its start is under way or its preparation began ("keeps the computer its last start chose, so it starts on Mac mini."), the personal workspace, a review, and a device id that is not a computer that runs work on the list; `update_task` then changes nothing, and `spawn_crewmate` starts nothing ("Nothing was spawned.").
@@ -1759,7 +1759,7 @@ The first mate sets it only from the captain's words, never by judging, and only
 
 The captain can move a started task to another computer that runs work, or to this computer, and it keeps its key, branch, files and record (INF-1713's plan, which the captain narrowed to moving only).
 It moves when the captain asks: the record's Move to a computer, the `task.move-computer` command that presses it, or the first mate's `move_task` on the captain's words.
-The app asks a move itself only when the hours a standing direction gives a computer end (below, "When the hours in a direction end"); nothing moves work on its own to balance load or to fail over.
+The app asks one itself only when a computer's hours end ("When the hours in a direction end") or a heavy run waits too long ([Declared heavy runs](heavy-runs.md), "Waiting work that moves").
 
 - **What may move.**
   Started work with a working copy of its own moves; the personal workspace, work in a project's own folder and an independent review do not (`ComputerMoveEligibility.moveBlocker`).
@@ -1913,7 +1913,8 @@ The typecheck fails on a record field about a stay that no row names, and on a f
 | Copies kept on a computer the task left while out of reach | **Stays behind**: each stays listed until the task moves back to that computer or closes | **Stays behind**: each stays listed until the task moves back to that computer or closes | **Crosses**: the commit adds the copy it leaves there |
 | A switch to another model waiting for the turn's end | **Waits**: its switch to another model ends | **Waits**: its switch to another model ends | **Crosses**: nothing on a computer out of reach can be waited for; the switch waits on the task's record and goes on where the task lands |
 | A change of reasoning effort waiting for the turn's end | **Crosses**: the task's own effort took the change at once; the first open where the task lands opens at it and spends the waiting change | **Crosses**: the task's own effort took the change at once; the first open where the task lands opens at it and spends the waiting change | **Crosses**: the task's own effort took the change at once; the first open where the task lands opens at it and spends the waiting change |
-| The captain's keep in line, and the hours a direction gives the computer | **Stays behind**: each names the computer it was given for, so it no longer applies where the task lands; a move asked for the hours keeps its watch | **Stays behind**: each names the computer it was given for, so it no longer applies where the task lands; a move asked for the hours keeps its watch | **Stays behind**: each names the computer it was given for, so it no longer applies where the task lands; a move asked for the hours keeps its watch |
+| The captain's keep in line, and the hours a direction gives the computer | **Stays behind**: each names the computer it was given for, so it no longer applies where the task lands; a move the app asked keeps its hours watch but not Start now's hold | **Stays behind**: each names the computer it was given for, so it no longer applies where the task lands; a move the app asked keeps its hours watch but not Start now's hold | **Stays behind**: each names the computer it was given for, so it no longer applies where the task lands; a move the app asked keeps its hours watch but not Start now's hold |
+| What the app's moves for a wait in line remember | **Crosses**: when the app last asked, the room that run declares and when it landed are read where the task lands; a stay the captain chose names one computer | **Crosses**: when the app last asked, the room that run declares and when it landed are read where the task lands; a stay the captain chose names one computer | **Crosses**: when the app last asked, the room that run declares and when it landed are read where the task lands; a stay the captain chose names one computer |
 <!-- move-crossing:end -->
 
 ### When the hours in a direction end
@@ -1935,7 +1936,7 @@ A paused task comes back at the first answer that lets it stay, once a direction
 A task whose computer the captain named, on the task, its parent or its project, one the captain kept there (`WorkShape.line_kept`), one the captain moved, or one whose move for the hours was cancelled (Cancel move, or `move_task` with `cancel`), is never asked about, moved or paused again, and one paused comes back.
 Activity says each step, quoting the direction that decided, in every catalog language, and the phone apps word the same saved fact: the move asked, the move done, the pause and the return; the return once the use is off writes no line.
 A move asked this way that does not finish wakes the first mate with `computer-move-unfinished`, which says the app asks again at the next quarter hour.
-A move ignores the destination's room, as a captain's move does.
+A move for the hours ignores the destination's room, as a captain's move does; a move for a wait reads it, and either is read against its rule again before it lands (`AppMoveCheck`).
 
 ### Moving a task off a computer that is out of reach
 

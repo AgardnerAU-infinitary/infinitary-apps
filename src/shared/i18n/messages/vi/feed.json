@@ -168,6 +168,7 @@
   "feedGuidanceKeepsPlace": "Lệnh gộp \"{task}\" của bạn vẫn được giữ, và thay đổi của nó giữ nguyên chỗ. Nó được gộp khi thủy thủ nói rằng lời mới của bạn để nguyên công việc bạn đã duyệt.",
   "feedHandedToFirstmate": "Đã giao cho thuyền phó của bạn để tự thực hiện bằng các công cụ của mình",
   "feedLineKeptByDirection": "Vẫn ở hàng chờ tác vụ nặng tại đây, theo chỉ dẫn của bạn: {direction}",
+  "feedLineKeptByReport": "Vẫn ở hàng chờ tác vụ nặng tại đây: các bước tiếp theo cần máy tính nó đang chạy trên đó",
   "feedLineKeptOnCard": "Vẫn ở hàng chờ tác vụ nặng tại đây: bạn đã giữ nó, nên việc chuyển đi không được đề xuất nữa",
   "feedLoadLineStoppedDiskFull": "Đã dừng lượt chạy nặng trên {computer}: ổ đĩa đã đầy. Chúng sẽ chạy lại khi có chỗ trống.",
   "feedLoadLineStoppedNotWritable": "Đã dừng lượt chạy nặng trên {computer}: Infinitary không ghi được vào thư mục dữ liệu. Chúng sẽ chạy lại khi ghi được.",

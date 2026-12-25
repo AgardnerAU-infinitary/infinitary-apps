@@ -1728,7 +1728,9 @@
 "crewmateMoveRefusedBranchTaken" = "Větev %1$@ je v tomto projektu na počítači %2$@ už obsazená, a přesun ji proto nechal beze změny. Úkol se tam přesune, jakmile ta větev zmizí nebo bude patřit tomuto úkolu.";
 "crewmateMoveRefusedClosed" = "Dřívější konverzace tohoto úkolu tam, kam se přesouvá, byla uzavřena a ještě nebyla odstraněna, takže nepřijímá žádnou přesunutou práci. Úkol se tam přesune, jakmile bude ta konverzace odstraněna.";
 "crewmateMoveRefusedFolder" = "Složka, do které má jít pracovní kopie tohoto úkolu, obsahuje jinou práci, a přesun ji proto nechal beze změny. Úkol se tam přesune, jakmile ta složka zmizí.";
+"crewmateMoveRefusedKept" = "Úkol byl před přesunem ponechán na počítači %1$@.";
 "crewmateMoveRefusedNoAccount" = "Počítač %1$@ nemá žádný přihlášený účet, který by poskytoval model %2$@ se zbývajícím limitem. Úkol se tam přesune, jakmile takový účet bude mít.";
+"crewmateMoveRefusedNoLonger" = "Na konci jeho kola ho už %1$@ nemohl převzít: byl mimo své hodiny, zaneprázdněný nebo bez volné kapacity.";
 "crewmateMoveRefusedNoRepository" = "Počítač %1$@ nemá žádný repozitář pro práci tohoto úkolu, takže se úkol nemohl přesunout.";
 "crewmateMoveRefusedOtherOrigin" = "Počítač, na který se úkol přesouvá, má klon projektu z jiné adresy. Úkol se tam přesune, jakmile bude tento klon odstraněn.";
 "crewmateMoveRefusedSpace" = "Na počítači, na který se úkol přesouvá, je tam, kam má jít pracovní kopie úkolu, volných %1$@, ale práce úkolu potřebuje asi %2$@. Úkol se tam přesune, jakmile se tolik místa uvolní.";
@@ -2370,6 +2372,7 @@
 "feedGuidanceKeepsPlace" = "Vaše sloučení úkolu „%1$@“ zůstává naplánované a jeho změna si drží své místo. Sloučí se, jakmile člen posádky uvede, že vaše novější zprávy schválenou práci nemění.";
 "feedHandedToFirstmate" = "Předáno vašemu prvnímu důstojníkovi, který to udělá vlastními nástroji";
 "feedLineKeptByDirection" = "Zůstává tady ve frontě náročných běhů, jak říká vaše zásada: %1$@";
+"feedLineKeptByReport" = "Zůstává tady ve frontě náročných běhů: další kroky potřebují počítač, na kterém běží";
 "feedLineKeptOnCard" = "Zůstává tady ve frontě náročných běhů: ponechán vaší volbou, takže se přesun už znovu nenabízí";
 "feedLoadLineStoppedDiskFull" = "Náročné běhy na %1$@ zastaveny: disk je plný. Znovu začnou, jakmile bude místo.";
 "feedLoadLineStoppedNotWritable" = "Náročné běhy na %1$@ zastaveny: Infinitary nemůže zapisovat do své datové složky. Znovu začnou, jakmile bude moct.";
@@ -4494,6 +4497,8 @@
 "placeUncomparedWait" = "Ke spuštění čeká na kompatibilní počítač s volnou kapacitou. Rozpracovaná práce zůstává tam, kde začala.";
 "placeUseOnNoneHere" = "Žádný účet na tomto počítači nesmí spouštět práci tohoto projektu. Přidejte projekt do volby „Použít pro“ u některého účtu v Nastavení → Inteligence.";
 "placeUseOnWait" = "Čeká: žádný účet, který by mohl použít, nesmí spouštět projekt %1$@. Přidejte projekt %1$@ do volby „Použít pro“ u některého účtu v Nastavení → Inteligence.";
+"placeWaitMoveAsked" = "Na konci svého kola se přesune z počítače %1$@ na počítač %3$@: jeho náročný běh čeká už %2$@ min ve frontě na počítači %1$@.";
+"placeWaitMoved" = "Přesunut z počítače %1$@ na počítač %3$@: jeho náročný běh čekal %2$@ min ve frontě na počítači %1$@.";
 "placeWorkHoursMoveAsked" = "Na konci svého kola opustí %1$@ a přesune se na %2$@: doba, kdy %1$@ přijímá práci, kterou mu aplikace posílá, skončila.";
 "placeWorkHoursMoved" = "Opustil %1$@ a přesunul se na %2$@: doba, kdy %1$@ přijímá práci, kterou mu aplikace posílá, skončila.";
 "placeWorkHoursPaused" = "Pozastaven – drží ho %1$@, dokud některému počítači nezačne doba, kdy přijímá práci, kterou mu aplikace posílá. Zprávy pro něj čekají.";
@@ -7993,7 +7998,7 @@
 "settingsRunbooksYours" = "Vaše";
 "settingsRunbooksYoursEmpty" = "Tady se zobrazí postupy, které přidáte nebo vytvoříte s prvním důstojníkem.";
 "settingsRunsOnAnotherUser" = "Jako jiný uživatel";
-"settingsRunsOnAutomaticDescription" = "Pro každý nový úkol vybere kompatibilní počítač s volnou kapacitou. Spuštěný úkol tam už zůstane.";
+"settingsRunsOnAutomaticDescription" = "Pro každý nový úkol vybere kompatibilní počítač s volnou kapacitou. Spuštěný úkol tam zůstane, pokud neskončí hodiny toho počítače nebo jeho náročný běh nečeká ve frontě příliš dlouho.";
 "settingsRunsOnAutomatically" = "automaticky";
 "settingsRunsOnDescription" = "Kde běží jeho úkoly. Když je ten počítač mimo dosah, úkoly čekají a nikdy se místo toho nespustí na tomto počítači.";
 "settingsRunsOnLabel" = "Běží na";

@@ -172,6 +172,7 @@
   "feedGuidanceKeepsPlace": "Dein Zusammenführen von „{task}“ bleibt bestehen, und seine Änderung behält ihren Platz. Sie wird zusammengeführt, sobald sein Crewmitglied sagt, dass deine neueren Worte die genehmigte Arbeit unverändert lassen.",
   "feedHandedToFirstmate": "An deinen ersten Offizier übergeben, der sie mit seinen eigenen Werkzeugen erledigt",
   "feedLineKeptByDirection": "Bleibt hier in der Warteschlange für aufwendige Läufe, wie deine Vorgabe sagt: {direction}",
+  "feedLineKeptByReport": "Bleibt hier in der Warteschlange für aufwendige Läufe: Die nächsten Schritte brauchen den Computer, auf dem sie läuft",
   "feedLineKeptOnCard": "Bleibt hier in der Warteschlange für aufwendige Läufe: Du hast es behalten, daher wird kein Umzug mehr angeboten",
   "feedLoadLineStoppedDiskFull": "Aufwendige Läufe auf {computer} angehalten: Der Datenträger ist voll. Sie starten wieder, sobald Platz frei ist.",
   "feedLoadLineStoppedNotWritable": "Aufwendige Läufe auf {computer} angehalten: Infinitary kann seinen Datenordner nicht beschreiben. Sie starten wieder, sobald es das kann.",

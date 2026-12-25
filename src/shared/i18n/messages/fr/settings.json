@@ -2505,7 +2505,7 @@
   "settingsRunbooksYours": "Les vôtres",
   "settingsRunbooksYoursEmpty": "Les procédures que vous ajoutez ou créez avec le second apparaissent ici.",
   "settingsRunsOnAnotherUser": "Sous un autre utilisateur",
-  "settingsRunsOnAutomaticDescription": "Choisit un ordinateur compatible qui a de la place pour chaque nouvelle tâche. Une tâche démarrée y reste.",
+  "settingsRunsOnAutomaticDescription": "Choisit un ordinateur compatible qui a de la place pour chaque nouvelle tâche. Une tâche démarrée y reste, sauf si les heures de cet ordinateur se terminent ou si son exécution lourde attend trop longtemps dans la file.",
   "settingsRunsOnAutomatically": "automatiquement",
   "settingsRunsOnDescription": "Où ses tâches s’exécutent. Tant que cet ordinateur est hors de portée, elles attendent, et ne s’exécutent jamais sur cet ordinateur-ci à la place.",
   "settingsRunsOnLabel": "S’exécute sur",

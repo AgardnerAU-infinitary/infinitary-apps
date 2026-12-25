@@ -180,6 +180,7 @@
   "feedGuidanceKeepsPlace": "Twoje scalenie zadania „{task}” pozostaje w mocy, a jego zmiana zachowuje swoje miejsce. Zostanie scalona, gdy członek załogi potwierdzi, że twoje nowsze słowa nie zmieniają zatwierdzonej przez ciebie pracy.",
   "feedHandedToFirstmate": "Przekazano twojemu pierwszemu oficerowi, który zrobi to własnymi narzędziami",
   "feedLineKeptByDirection": "Zostaje tutaj w kolejce ciężkich uruchomień, zgodnie z twoją wytyczną: {direction}",
+  "feedLineKeptByReport": "Zostaje tutaj w kolejce ciężkich uruchomień: następne kroki potrzebują komputera, na którym działa",
   "feedLineKeptOnCard": "Zostaje tutaj w kolejce ciężkich uruchomień zgodnie z twoim wyborem, więc przeniesienie nie będzie już proponowane",
   "feedLoadLineStoppedDiskFull": "Ciężkie uruchomienia na {computer} zatrzymane: dysk jest pełny. Ruszą ponownie, gdy zwolni się miejsce.",
   "feedLoadLineStoppedNotWritable": "Ciężkie uruchomienia na {computer} zatrzymane: Infinitary nie może zapisywać w swoim folderze danych. Ruszą ponownie, gdy to będzie możliwe.",

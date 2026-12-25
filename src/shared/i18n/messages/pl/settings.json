@@ -2561,7 +2561,7 @@
   "settingsRunbooksYours": "Twoje",
   "settingsRunbooksYoursEmpty": "Tu pojawią się procedury, które dodasz lub utworzysz z pierwszym oficerem.",
   "settingsRunsOnAnotherUser": "Jako inny użytkownik",
-  "settingsRunsOnAutomaticDescription": "Dla każdego nowego zadania wybieraj zgodny komputer, na którym jest miejsce. Uruchomione zadanie tam zostaje.",
+  "settingsRunsOnAutomaticDescription": "Dla każdego nowego zadania wybieraj zgodny komputer, na którym jest miejsce. Uruchomione zadanie tam zostaje, chyba że skończą się godziny tego komputera albo jego ciężkie uruchomienie zbyt długo czeka w kolejce.",
   "settingsRunsOnAutomatically": "automatycznie",
   "settingsRunsOnDescription": "Gdzie działają jego zadania. Gdy ten komputer jest poza zasięgiem, zadania czekają i nigdy nie są zamiast tego uruchamiane na tym komputerze.",
   "settingsRunsOnLabel": "Działa na",

@@ -172,6 +172,7 @@
   "feedGuidanceKeepsPlace": "Your merge of \"{task}\" is kept, and its change keeps its place. It merges once its crewmate says your newer words leave the work you approved as it was.",
   "feedHandedToFirstmate": "Handed to your first mate, which does it with its own tools",
   "feedLineKeptByDirection": "Stays in the heavy-run line here, as your direction says: {direction}",
+  "feedLineKeptByReport": "Stays in the heavy-run line here: its next steps need the computer it runs on",
   "feedLineKeptOnCard": "Stays in the heavy-run line here: you kept it, so moving it is not offered again",
   "feedLoadLineStoppedDiskFull": "Heavy runs stopped on {computer}: its disk is full. They start again once there is space.",
   "feedLoadLineStoppedNotWritable": "Heavy runs stopped on {computer}: Infinitary cannot write its data folder. They start again once it can.",

@@ -168,6 +168,7 @@
   "feedGuidanceKeepsPlace": "你对“{task}”的合并仍然保留，它的改动也保留原位。等船员说你的新话不改变你批准的工作后，它就会合并。",
   "feedHandedToFirstmate": "已交给大副，由大副用自己的工具完成",
   "feedLineKeptByDirection": "按你的指引，留在这里繁重运行的排队中：{direction}",
+  "feedLineKeptByReport": "留在这里繁重运行的排队中：接下来的步骤需要它所在的电脑",
   "feedLineKeptOnCard": "留在这里繁重运行的排队中：你选择了保留，所以不再提议移走",
   "feedLoadLineStoppedDiskFull": "{computer} 上的繁重运行已停止：磁盘已满。有空间后会重新开始。",
   "feedLoadLineStoppedNotWritable": "{computer} 上的繁重运行已停止：Infinitary 无法写入其数据文件夹。可以写入后会重新开始。",

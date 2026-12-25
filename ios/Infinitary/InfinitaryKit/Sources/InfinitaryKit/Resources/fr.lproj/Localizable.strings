@@ -1728,7 +1728,9 @@
 "crewmateMoveRefusedBranchTaken" = "La branche %1$@ est prise dans ce projet sur %2$@, donc le déplacement l’a laissée telle quelle. La tâche s’y déplace dès que cette branche a disparu ou appartient à cette tâche.";
 "crewmateMoveRefusedClosed" = "L’ancienne conversation de cette tâche là où elle se déplace a été fermée et n’est pas encore supprimée, donc elle ne prend aucun travail déplacé. La tâche s’y déplace dès que cette conversation est supprimée.";
 "crewmateMoveRefusedFolder" = "Le dossier où va la copie de travail de cette tâche contient un autre travail, donc le déplacement l’a laissé tel quel. La tâche s’y déplace dès que ce dossier a disparu.";
+"crewmateMoveRefusedKept" = "La tâche a été gardée sur %1$@ avant de se déplacer.";
 "crewmateMoveRefusedNoAccount" = "%1$@ n’a aucun compte connecté qui fournit %2$@ avec de l’allocation restante. La tâche s’y déplace dès qu’un compte le fait.";
+"crewmateMoveRefusedNoLonger" = "À la fin de son tour, %1$@ ne pouvait plus la prendre : il était hors de ses heures, déjà occupé ou sans assez de place.";
 "crewmateMoveRefusedNoRepository" = "%1$@ n’a aucun dépôt pour le travail de cette tâche, donc elle n’a pas pu se déplacer.";
 "crewmateMoveRefusedOtherOrigin" = "L’ordinateur vers lequel elle se déplace garde un clone du projet venant d’une autre adresse. La tâche s’y déplace dès que ce clone est supprimé.";
 "crewmateMoveRefusedSpace" = "L’ordinateur vers lequel elle se déplace a %1$@ libres là où va la copie de travail de la tâche, et le travail de la tâche demande environ %2$@. La tâche s’y déplace dès que cet espace est libre.";
@@ -2370,6 +2372,7 @@
 "feedGuidanceKeepsPlace" = "Ta fusion de « %1$@ » est conservée, et sa modification garde sa place. Elle sera fusionnée dès que son équipier dira que tes nouveaux mots laissent le travail approuvé tel quel.";
 "feedHandedToFirstmate" = "Remise à votre second, qui la fait avec ses propres outils";
 "feedLineKeptByDirection" = "Reste ici dans la file des exécutions lourdes, comme le dit votre consigne : %1$@";
+"feedLineKeptByReport" = "Reste ici dans la file des exécutions lourdes : ses prochaines étapes ont besoin de l’ordinateur où elle s’exécute";
 "feedLineKeptOnCard" = "Reste ici dans la file des exécutions lourdes : vous l’avez gardé, donc son déplacement n’est plus proposé";
 "feedLoadLineStoppedDiskFull" = "Exécutions lourdes arrêtées sur %1$@ : son disque est plein. Elles reprennent dès qu’il y a de la place.";
 "feedLoadLineStoppedNotWritable" = "Exécutions lourdes arrêtées sur %1$@ : Infinitary ne peut pas écrire dans son dossier de données. Elles reprennent dès qu’il le peut.";
@@ -4494,6 +4497,8 @@
 "placeUncomparedWait" = "En attente d’un ordinateur compatible avec de la place pour démarrer. Le travail existant reste là où il a commencé.";
 "placeUseOnNoneHere" = "Aucun compte de cet ordinateur ne peut faire tourner le travail de ce projet. Ajoutez le projet au réglage « Utiliser pour » d’un compte dans Réglages → Intelligence.";
 "placeUseOnWait" = "En attente : aucun compte utilisable ne peut faire tourner %1$@. Ajoutez %1$@ au réglage « Utiliser pour » d’un compte dans Réglages → Intelligence.";
+"placeWaitMoveAsked" = "Passe de %1$@ à %3$@ à la fin de son tour : son exécution lourde attend depuis %2$@ min dans la file sur %1$@.";
+"placeWaitMoved" = "Passée de %1$@ à %3$@ : son exécution lourde attendait depuis %2$@ min dans la file sur %1$@.";
 "placeWorkHoursMoveAsked" = "Passe de %1$@ à %2$@ à la fin de son tour : les horaires où %1$@ prend le travail que l’app lui envoie sont terminés.";
 "placeWorkHoursMoved" = "Passée de %1$@ à %2$@ : les horaires où %1$@ prend le travail que l’app lui envoie étaient terminés.";
 "placeWorkHoursPaused" = "En pause sur %1$@ jusqu’à ce que s’ouvrent les horaires d’un ordinateur pour le travail que l’app lui envoie. Les messages qui lui sont destinés attendent.";
@@ -7993,7 +7998,7 @@
 "settingsRunbooksYours" = "Les vôtres";
 "settingsRunbooksYoursEmpty" = "Les procédures que vous ajoutez ou créez avec le second apparaissent ici.";
 "settingsRunsOnAnotherUser" = "Sous un autre utilisateur";
-"settingsRunsOnAutomaticDescription" = "Choisit un ordinateur compatible qui a de la place pour chaque nouvelle tâche. Une tâche démarrée y reste.";
+"settingsRunsOnAutomaticDescription" = "Choisit un ordinateur compatible qui a de la place pour chaque nouvelle tâche. Une tâche démarrée y reste, sauf si les heures de cet ordinateur se terminent ou si son exécution lourde attend trop longtemps dans la file.";
 "settingsRunsOnAutomatically" = "automatiquement";
 "settingsRunsOnDescription" = "Où ses tâches s’exécutent. Tant que cet ordinateur est hors de portée, elles attendent, et ne s’exécutent jamais sur cet ordinateur-ci à la place.";
 "settingsRunsOnLabel" = "S’exécute sur";

@@ -2505,7 +2505,7 @@
   "settingsRunbooksYours": "Tuyos",
   "settingsRunbooksYoursEmpty": "Aquí aparecen los manuales que agregues o crees con el primer oficial.",
   "settingsRunsOnAnotherUser": "Como otro usuario",
-  "settingsRunsOnAutomaticDescription": "Elige una computadora compatible con espacio para cada tarea nueva. Una tarea ya iniciada se queda allí.",
+  "settingsRunsOnAutomaticDescription": "Elige una computadora compatible con espacio para cada tarea nueva. Una tarea ya iniciada se queda allí, salvo que termine el horario de esa computadora o su ejecución pesada espere demasiado en la cola.",
   "settingsRunsOnAutomatically": "automáticamente",
   "settingsRunsOnDescription": "Dónde se ejecutan sus tareas. Mientras esa computadora está fuera de alcance, esperan, y nunca se ejecutan en esta computadora en su lugar.",
   "settingsRunsOnLabel": "Se ejecuta en",

@@ -2387,7 +2387,7 @@
   "settingsRunbooksYours": "내 런북",
   "settingsRunbooksYoursEmpty": "직접 추가하거나 일등항해사와 함께 만든 런북이 여기에 나타나요.",
   "settingsRunsOnAnotherUser": "다른 사용자로 실행",
-  "settingsRunsOnAutomaticDescription": "새 작업마다 여유가 있는 호환 컴퓨터를 골라요. 시작된 작업은 그 컴퓨터에 남아요.",
+  "settingsRunsOnAutomaticDescription": "새 작업마다 여유가 있는 호환 컴퓨터를 골라요. 시작된 작업은 그 컴퓨터의 시간이 끝나거나 무거운 실행이 대기열에서 너무 오래 기다리지 않는 한 그 컴퓨터에 남아요.",
   "settingsRunsOnAutomatically": "자동",
   "settingsRunsOnDescription": "이 프로젝트의 작업이 실행되는 곳이에요. 그 컴퓨터에 연락이 닿지 않는 동안 작업은 기다리며, 대신 이 컴퓨터에서 실행되지 않아요.",
   "settingsRunsOnLabel": "실행 위치",

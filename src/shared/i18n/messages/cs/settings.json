@@ -2561,7 +2561,7 @@
   "settingsRunbooksYours": "Vaše",
   "settingsRunbooksYoursEmpty": "Tady se zobrazí postupy, které přidáte nebo vytvoříte s prvním důstojníkem.",
   "settingsRunsOnAnotherUser": "Jako jiný uživatel",
-  "settingsRunsOnAutomaticDescription": "Pro každý nový úkol vybere kompatibilní počítač s volnou kapacitou. Spuštěný úkol tam už zůstane.",
+  "settingsRunsOnAutomaticDescription": "Pro každý nový úkol vybere kompatibilní počítač s volnou kapacitou. Spuštěný úkol tam zůstane, pokud neskončí hodiny toho počítače nebo jeho náročný běh nečeká ve frontě příliš dlouho.",
   "settingsRunsOnAutomatically": "automaticky",
   "settingsRunsOnDescription": "Kde běží jeho úkoly. Když je ten počítač mimo dosah, úkoly čekají a nikdy se místo toho nespustí na tomto počítači.",
   "settingsRunsOnLabel": "Běží na",

@@ -1992,7 +1992,9 @@
     <string name="crewmateMoveRefusedBranchTaken">Nhánh %1$s đã được dùng trong dự án này trên %2$s, nên việc chuyển để nguyên nhánh đó. Tác vụ chuyển đến đó khi nhánh đó không còn hoặc thuộc về tác vụ này.</string>
     <string name="crewmateMoveRefusedClosed">Cuộc trò chuyện trước đây của tác vụ ở nơi nó chuyển đến đã đóng và chưa được xóa, nên không nhận công việc chuyển đến. Tác vụ chuyển đến đó khi cuộc trò chuyện đó được xóa.</string>
     <string name="crewmateMoveRefusedFolder">Thư mục chứa bản sao làm việc của tác vụ này có công việc khác, nên việc chuyển để nguyên thư mục đó. Tác vụ chuyển đến đó khi thư mục đó không còn.</string>
+    <string name="crewmateMoveRefusedKept">Tác vụ đã được giữ lại trên %1$s trước khi chuyển.</string>
     <string name="crewmateMoveRefusedNoAccount">%1$s không có tài khoản đã đăng nhập nào cung cấp %2$s mà còn hạn mức. Tác vụ chuyển đến đó khi có một tài khoản như vậy.</string>
+    <string name="crewmateMoveRefusedNoLonger">Khi hết lượt, %1$s không còn nhận được tác vụ: máy ở ngoài giờ, đang bận hoặc hết chỗ.</string>
     <string name="crewmateMoveRefusedNoRepository">%1$s không có kho lưu trữ cho công việc của tác vụ này, nên không thể chuyển.</string>
     <string name="crewmateMoveRefusedOtherOrigin">Máy tính mà tác vụ chuyển đến giữ một bản clone của dự án từ địa chỉ khác. Tác vụ chuyển đến đó khi bản clone đó được xóa.</string>
     <string name="crewmateMoveRefusedSpace">Máy tính mà tác vụ chuyển đến còn trống %1$s ở nơi đặt bản sao làm việc, và công việc của tác vụ cần khoảng %2$s. Tác vụ chuyển đến đó khi trống được chừng ấy.</string>
@@ -2667,6 +2669,7 @@
     <string name="feedGuidanceKeepsPlace">Lệnh gộp \"%1$s\" của bạn vẫn được giữ, và thay đổi của nó giữ nguyên chỗ. Nó được gộp khi thủy thủ nói rằng lời mới của bạn để nguyên công việc bạn đã duyệt.</string>
     <string name="feedHandedToFirstmate">Đã giao cho thuyền phó của bạn để tự thực hiện bằng các công cụ của mình</string>
     <string name="feedLineKeptByDirection">Vẫn ở hàng chờ tác vụ nặng tại đây, theo chỉ dẫn của bạn: %1$s</string>
+    <string name="feedLineKeptByReport">Vẫn ở hàng chờ tác vụ nặng tại đây: các bước tiếp theo cần máy tính nó đang chạy trên đó</string>
     <string name="feedLineKeptOnCard">Vẫn ở hàng chờ tác vụ nặng tại đây: bạn đã giữ nó, nên việc chuyển đi không được đề xuất nữa</string>
     <string name="feedLoadLineStoppedDiskFull">Đã dừng lượt chạy nặng trên %1$s: ổ đĩa đã đầy. Chúng sẽ chạy lại khi có chỗ trống.</string>
     <string name="feedLoadLineStoppedNotWritable">Đã dừng lượt chạy nặng trên %1$s: Infinitary không ghi được vào thư mục dữ liệu. Chúng sẽ chạy lại khi ghi được.</string>
@@ -5007,6 +5010,8 @@
     <string name="placeUncomparedWait">Đang chờ một máy tính tương thích còn chỗ để bắt đầu. Công việc hiện có vẫn giữ nguyên ở nơi đã bắt đầu.</string>
     <string name="placeUseOnNoneHere">Không có tài khoản nào trên máy tính này được phép chạy công việc của dự án này. Hãy thêm dự án vào mục Dùng cho của một tài khoản trong Cài đặt → Trí tuệ.</string>
     <string name="placeUseOnWait">Đang chờ: không có tài khoản phù hợp nào được phép chạy %1$s. Hãy thêm %1$s vào mục Dùng cho của một tài khoản trong Cài đặt → Trí tuệ.</string>
+    <string name="placeWaitMoveAsked">Chuyển từ %1$s sang %3$s khi hết lượt: tác vụ nặng của nó đã chờ %2$s phút trong hàng chờ trên %1$s.</string>
+    <string name="placeWaitMoved">Đã chuyển từ %1$s sang %3$s: tác vụ nặng của nó đã chờ %2$s phút trong hàng chờ trên %1$s.</string>
     <string name="placeWorkHoursMoveAsked">Chuyển từ %1$s sang %2$s khi hết lượt: khung giờ %1$s nhận công việc ứng dụng gửi cho nó đã kết thúc.</string>
     <string name="placeWorkHoursMoved">Đã chuyển từ %1$s sang %2$s: khung giờ %1$s nhận công việc ứng dụng gửi cho nó đã kết thúc.</string>
     <string name="placeWorkHoursPaused">Tạm dừng trên %1$s đến khi một máy tính tới khung giờ nhận công việc ứng dụng gửi cho nó. Tin nhắn gửi đến nó sẽ chờ.</string>
@@ -8884,7 +8889,7 @@
     <string name="settingsRunbooksYours">Của bạn</string>
     <string name="settingsRunbooksYoursEmpty">Các quy trình bạn thêm hoặc tạo cùng thuyền phó sẽ xuất hiện ở đây.</string>
     <string name="settingsRunsOnAnotherUser">Dưới tên người dùng khác</string>
-    <string name="settingsRunsOnAutomaticDescription">Chọn một máy tính tương thích còn chỗ cho mỗi tác vụ mới. Tác vụ đã khởi chạy sẽ ở lại máy đó.</string>
+    <string name="settingsRunsOnAutomaticDescription">Chọn một máy tính tương thích còn chỗ cho mỗi tác vụ mới. Tác vụ đã khởi chạy sẽ ở lại máy đó, trừ khi hết giờ của máy đó hoặc tác vụ nặng của nó chờ quá lâu trong hàng chờ.</string>
     <string name="settingsRunsOnAutomatically">tự động</string>
     <string name="settingsRunsOnDescription">Nơi chạy các tác vụ của dự án. Khi máy tính đó ngoài tầm với, tác vụ sẽ chờ chứ không chạy trên máy tính này thay thế.</string>
     <string name="settingsRunsOnLabel">Chạy trên</string>

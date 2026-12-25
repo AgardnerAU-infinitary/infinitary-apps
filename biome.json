@@ -549,6 +549,7 @@
         "!src/core/orchestrator/taskMoves.computerRecovery.test.ts",
         "!src/core/orchestrator/taskMoves.computerUnavailable.test.ts",
         "!src/core/orchestrator/taskMoves.hours.test.ts",
+        "!src/core/orchestrator/taskMoves.waiting.test.ts",
         "!src/core/orchestrator/taskMoves.quiet.test.ts",
         "!src/core/orchestrator/taskMoves.unfinished.test.ts",
         "!src/core/orchestrator/taskMoves.rehearsal.test.ts",

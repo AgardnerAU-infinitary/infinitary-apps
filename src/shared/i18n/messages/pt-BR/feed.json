@@ -176,6 +176,7 @@
   "feedGuidanceKeepsPlace": "Sua mesclagem de \"{task}\" continua mantida, e a alteração mantém seu lugar. Ela é mesclada assim que o tripulante disser que suas palavras mais recentes deixam o trabalho aprovado como estava.",
   "feedHandedToFirstmate": "Entregue ao seu imediato, que a faz com as próprias ferramentas",
   "feedLineKeptByDirection": "Continua aqui na fila de execuções pesadas, como diz sua diretriz: {direction}",
+  "feedLineKeptByReport": "Continua aqui na fila de execuções pesadas: os próximos passos precisam do computador em que está rodando",
   "feedLineKeptOnCard": "Continua aqui na fila de execuções pesadas: você o manteve, então mover não é mais oferecido",
   "feedLoadLineStoppedDiskFull": "Execuções pesadas paradas em {computer}: o disco está cheio. Elas voltam a começar assim que houver espaço.",
   "feedLoadLineStoppedNotWritable": "Execuções pesadas paradas em {computer}: o Infinitary não consegue gravar na pasta de dados. Elas voltam a começar assim que ele conseguir.",

@@ -2393,7 +2393,7 @@
   "settingsRunbooksYours": "你的",
   "settingsRunbooksYoursEmpty": "你添加的或与大副一起制作的操作手册会显示在这里。",
   "settingsRunsOnAnotherUser": "以另一个用户身份",
-  "settingsRunsOnAutomaticDescription": "为每个新任务选择一台兼容且有余量的电脑。已开始的任务会留在那里。",
+  "settingsRunsOnAutomaticDescription": "为每个新任务选择一台兼容且有余量的电脑。已开始的任务会留在那里，除非那台电脑的时段结束，或任务的繁重运行排队等得太久。",
   "settingsRunsOnAutomatically": "自动",
   "settingsRunsOnDescription": "它的任务运行的地方。那台电脑无法联系时，任务会等待，绝不会改在这台电脑上运行。",
   "settingsRunsOnLabel": "运行于",

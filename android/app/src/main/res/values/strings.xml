@@ -2079,7 +2079,9 @@
     <string name="crewmateMoveRefusedBranchTaken">The branch %1$s is taken in this project on %2$s, so the move left it as it was. The task moves there once that branch is gone or is this task\'s.</string>
     <string name="crewmateMoveRefusedClosed">This task\'s earlier conversation where it moves was closed and is not removed yet, so it takes no moved work. The task moves there once that conversation is removed.</string>
     <string name="crewmateMoveRefusedFolder">The folder where this task\'s working copy goes holds other work, so the move left it as it was. The task moves there once that folder is gone.</string>
+    <string name="crewmateMoveRefusedKept">The task was kept on %1$s before it moved.</string>
     <string name="crewmateMoveRefusedNoAccount">%1$s has no signed-in account that serves %2$s with allowance left. The task moves there once one does.</string>
+    <string name="crewmateMoveRefusedNoLonger">By the end of its turn, %1$s could no longer take it: it was outside its hours, already busy or short of room.</string>
     <string name="crewmateMoveRefusedNoRepository">%1$s has no repository for this task\'s work, so it could not move.</string>
     <string name="crewmateMoveRefusedOtherOrigin">The computer it moves to keeps a clone of the project from another address. The task moves there once that clone is removed.</string>
     <string name="crewmateMoveRefusedSpace">The computer it moves to has %1$s free where the task\'s working copy goes, and the task\'s work needs about %2$s. The task moves there once that much is free.</string>
@@ -2765,6 +2767,7 @@
     <string name="feedGuidanceKeepsPlace">Your merge of \"%1$s\" is kept, and its change keeps its place. It merges once its crewmate says your newer words leave the work you approved as it was.</string>
     <string name="feedHandedToFirstmate">Handed to your first mate, which does it with its own tools</string>
     <string name="feedLineKeptByDirection">Stays in the heavy-run line here, as your direction says: %1$s</string>
+    <string name="feedLineKeptByReport">Stays in the heavy-run line here: its next steps need the computer it runs on</string>
     <string name="feedLineKeptOnCard">Stays in the heavy-run line here: you kept it, so moving it is not offered again</string>
     <string name="feedLoadLineStoppedDiskFull">Heavy runs stopped on %1$s: its disk is full. They start again once there is space.</string>
     <string name="feedLoadLineStoppedNotWritable">Heavy runs stopped on %1$s: Infinitary cannot write its data folder. They start again once it can.</string>
@@ -5177,6 +5180,8 @@
     <string name="placeUncomparedWait">Waiting for a compatible computer with room to start. Existing work stays where it started.</string>
     <string name="placeUseOnNoneHere">No account on this computer may run this project\'s work. Add the project to an account\'s Use on in Settings → Intelligence.</string>
     <string name="placeUseOnWait">Waiting: no account it could use may run %1$s. Add %1$s to an account\'s Use on in Settings → Intelligence.</string>
+    <string name="placeWaitMoveAsked">Moves from %1$s to %3$s at its turn\'s end: its heavy run has waited %2$s minutes in line on %1$s.</string>
+    <string name="placeWaitMoved">Moved from %1$s to %3$s: its heavy run had waited %2$s minutes in line on %1$s.</string>
     <string name="placeWorkHoursMoveAsked">Moves from %1$s to %2$s at its turn\'s end: the hours %1$s takes work the app sends it have ended.</string>
     <string name="placeWorkHoursMoved">Moved from %1$s to %2$s: the hours %1$s takes work the app sends it had ended.</string>
     <string name="placeWorkHoursPaused">Paused on %1$s until a computer\'s hours for work the app sends it open. Messages to it wait.</string>
@@ -9180,7 +9185,7 @@
     <string name="settingsRunbooksYours">Yours</string>
     <string name="settingsRunbooksYoursEmpty">Runbooks you add or make with the first mate appear here.</string>
     <string name="settingsRunsOnAnotherUser">As another user</string>
-    <string name="settingsRunsOnAutomaticDescription">Choose a compatible computer with room for each new task. A started task stays there.</string>
+    <string name="settingsRunsOnAutomaticDescription">Choose a compatible computer with room for each new task. A started task stays there unless that computer\'s hours end or its heavy run waits too long in line.</string>
     <string name="settingsRunsOnAutomatically">automatically</string>
     <string name="settingsRunsOnDescription">Where its tasks run. While that computer is out of reach they wait, and never run on this computer instead.</string>
     <string name="settingsRunsOnLabel">Runs on</string>

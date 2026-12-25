@@ -1728,7 +1728,9 @@
 "crewmateMoveRefusedBranchTaken" = "Der Branch %1$@ ist in diesem Projekt auf %2$@ vergeben, deshalb hat der Umzug ihn so gelassen, wie er war. Die Aufgabe zieht dorthin um, sobald dieser Branch weg ist oder dieser Aufgabe gehört.";
 "crewmateMoveRefusedClosed" = "Die frühere Unterhaltung dieser Aufgabe dort, wohin sie umzieht, wurde geschlossen und ist noch nicht entfernt, deshalb nimmt sie keine umgezogene Arbeit an. Die Aufgabe zieht dorthin um, sobald diese Unterhaltung entfernt ist.";
 "crewmateMoveRefusedFolder" = "Der Ordner, in den die Arbeitskopie dieser Aufgabe kommt, enthält andere Arbeit, deshalb hat der Umzug ihn so gelassen, wie er war. Die Aufgabe zieht dorthin um, sobald dieser Ordner weg ist.";
+"crewmateMoveRefusedKept" = "Die Aufgabe wurde vor dem Umzug auf %1$@ behalten.";
 "crewmateMoveRefusedNoAccount" = "%1$@ hat kein angemeldetes Konto, das %2$@ mit verbleibendem Kontingent bereitstellt. Die Aufgabe zieht dorthin um, sobald eines das tut.";
+"crewmateMoveRefusedNoLonger" = "Am Ende ihres Zugs konnte %1$@ sie nicht mehr übernehmen: Der Computer war außerhalb seiner Zeiten, schon beschäftigt oder ohne genug Platz.";
 "crewmateMoveRefusedNoRepository" = "%1$@ hat kein Repository für die Arbeit dieser Aufgabe, deshalb konnte sie nicht umziehen.";
 "crewmateMoveRefusedOtherOrigin" = "Der Computer, auf den sie umzieht, hat einen Klon des Projekts von einer anderen Adresse. Die Aufgabe zieht dorthin um, sobald dieser Klon entfernt ist.";
 "crewmateMoveRefusedSpace" = "Der Computer, auf den sie umzieht, hat %1$@ frei, wo die Arbeitskopie der Aufgabe hinkommt, und die Arbeit der Aufgabe braucht etwa %2$@. Die Aufgabe zieht dorthin um, sobald so viel frei ist.";
@@ -2370,6 +2372,7 @@
 "feedGuidanceKeepsPlace" = "Dein Zusammenführen von „%1$@“ bleibt bestehen, und seine Änderung behält ihren Platz. Sie wird zusammengeführt, sobald sein Crewmitglied sagt, dass deine neueren Worte die genehmigte Arbeit unverändert lassen.";
 "feedHandedToFirstmate" = "An deinen ersten Offizier übergeben, der sie mit seinen eigenen Werkzeugen erledigt";
 "feedLineKeptByDirection" = "Bleibt hier in der Warteschlange für aufwendige Läufe, wie deine Vorgabe sagt: %1$@";
+"feedLineKeptByReport" = "Bleibt hier in der Warteschlange für aufwendige Läufe: Die nächsten Schritte brauchen den Computer, auf dem sie läuft";
 "feedLineKeptOnCard" = "Bleibt hier in der Warteschlange für aufwendige Läufe: Du hast es behalten, daher wird kein Umzug mehr angeboten";
 "feedLoadLineStoppedDiskFull" = "Aufwendige Läufe auf %1$@ angehalten: Der Datenträger ist voll. Sie starten wieder, sobald Platz frei ist.";
 "feedLoadLineStoppedNotWritable" = "Aufwendige Läufe auf %1$@ angehalten: Infinitary kann seinen Datenordner nicht beschreiben. Sie starten wieder, sobald es das kann.";
@@ -4494,6 +4497,8 @@
 "placeUncomparedWait" = "Wartet auf einen passenden Computer mit Platz zum Starten. Bestehende Arbeit bleibt, wo sie begonnen hat.";
 "placeUseOnNoneHere" = "Kein Konto auf diesem Computer darf die Arbeit dieses Projekts ausführen. Füge das Projekt unter Einstellungen → Intelligenz zu „Verwenden für“ eines Kontos hinzu.";
 "placeUseOnWait" = "Wartet: Kein Konto, das sie nutzen könnte, darf %1$@ ausführen. Füge %1$@ unter Einstellungen → Intelligenz zu „Verwenden für“ eines Kontos hinzu.";
+"placeWaitMoveAsked" = "Zieht am Ende ihres Zugs von %1$@ auf %3$@ um: Ihr aufwendiger Lauf wartet seit %2$@ Min. in der Warteschlange auf %1$@.";
+"placeWaitMoved" = "Von %1$@ auf %3$@ umgezogen: Ihr aufwendiger Lauf hatte %2$@ Min. in der Warteschlange auf %1$@ gewartet.";
 "placeWorkHoursMoveAsked" = "Zieht am Ende ihres Zugs von %1$@ auf %2$@ um: die Zeiten, zu denen die App %1$@ Arbeit schickt, sind vorbei.";
 "placeWorkHoursMoved" = "Von %1$@ auf %2$@ umgezogen: die Zeiten, zu denen die App %1$@ Arbeit schickt, waren vorbei.";
 "placeWorkHoursPaused" = "Auf %1$@ pausiert, bis die Zeiten beginnen, zu denen die App einem Computer Arbeit schickt. Nachrichten an sie warten.";
@@ -7993,7 +7998,7 @@
 "settingsRunbooksYours" = "Deine";
 "settingsRunbooksYoursEmpty" = "Leitfäden, die du hinzufügst oder mit deinem ersten Offizier erstellst, erscheinen hier.";
 "settingsRunsOnAnotherUser" = "Als anderer Benutzer";
-"settingsRunsOnAutomaticDescription" = "Wähl für jede neue Aufgabe einen passenden Computer mit freiem Platz. Eine gestartete Aufgabe bleibt dort.";
+"settingsRunsOnAutomaticDescription" = "Wähl für jede neue Aufgabe einen passenden Computer mit freiem Platz. Eine gestartete Aufgabe bleibt dort, außer die Zeiten dieses Computers enden oder ihr aufwendiger Lauf wartet zu lange in der Warteschlange.";
 "settingsRunsOnAutomatically" = "automatisch";
 "settingsRunsOnDescription" = "Wo seine Aufgaben laufen. Solange dieser Computer außer Reichweite ist, warten sie und laufen nie stattdessen auf diesem Computer.";
 "settingsRunsOnLabel" = "Läuft auf";

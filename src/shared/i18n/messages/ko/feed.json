@@ -168,6 +168,7 @@
   "feedGuidanceKeepsPlace": "\"{task}\" 병합은 유지되고, 그 변경은 자리를 지켜요. 선원이 선장님의 새 말이 승인한 작업을 바꾸지 않는다고 답하면 병합돼요.",
   "feedHandedToFirstmate": "일등항해사에게 넘김. 일등항해사가 자기 도구로 해요",
   "feedLineKeptByDirection": "지침에 따라 여기 무거운 실행 대기열에 남습니다: {direction}",
+  "feedLineKeptByReport": "여기 무거운 실행 대기열에 남습니다. 다음 단계에 지금 실행 중인 컴퓨터가 필요합니다",
   "feedLineKeptOnCard": "여기 무거운 실행 대기열에 남습니다. 선장님이 남겨 두셨으니 옮기기를 다시 제안하지 않습니다",
   "feedLoadLineStoppedDiskFull": "{computer}에서 무거운 실행이 멈췄습니다: 디스크가 가득 찼습니다. 공간이 생기면 다시 시작합니다.",
   "feedLoadLineStoppedNotWritable": "{computer}에서 무거운 실행이 멈췄습니다: Infinitary가 데이터 폴더에 쓸 수 없습니다. 쓸 수 있게 되면 다시 시작합니다.",
