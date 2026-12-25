@@ -50,24 +50,32 @@ describe("appToolCommandsOn", () => {
   // everything in alpha, but off in release builds"; INF-14533's answer `claude-release` then
   // turned Claude crewmates on in release builds, INF-15568's answer "Start the release change"
   // Antigravity crewmates and INF-15109's answer `release` Pi crewmates; INF-15553's answer
-  // `switch-now`, "Switch Claude now; Pi after its title fix passes a rerun", a Claude first mate:
-  // every crewmate, and a first mate on Claude alone.
-  it("serves commands on every runtime in an alpha build, and in a release build to every crewmate and a Claude first mate", () => {
+  // `switch-now`, "Switch Claude now; Pi after its title fix passes a rerun", a Claude first mate,
+  // and a Pi one once INF-16711's rerun passed. Antigravity seats no first mate.
+  it("serves commands on every runtime in an alpha build, and in a release build to every crewmate and a Claude or Pi first mate", () => {
     for (const seat of ["crewmate", "firstmate"] as const)
       for (const runtime of ["claude", "pi", "antigravity"]) {
         const at = `${seat} ${runtime}`;
         expect(appToolCommandsOn(seat, runtime, { version: ALPHA, env: NO_ENV }), at).toBe(true);
         expect(appToolCommandsOn(seat, runtime, { version: RELEASE, env: NO_ENV }), at).toBe(
-          seat === "crewmate" || runtime === "claude",
+          seat === "crewmate" || runtime !== "antigravity",
         );
       }
   });
 
   it("turns on the runtimes the environment setting names, whatever the build", () => {
-    const env = { INFINITARY_APP_TOOL_COMMANDS: "Claude, antigravity" };
-    expect(appToolCommandsOn("firstmate", "claude", { version: RELEASE, env })).toBe(true);
-    expect(appToolCommandsOn("firstmate", "antigravity", { version: RELEASE, env })).toBe(true);
-    expect(appToolCommandsOn("firstmate", "pi", { version: RELEASE, env })).toBe(false);
+    const off = {
+      claude: { alpha: false, release: false },
+      pi: { alpha: false, release: false },
+      antigravity: { alpha: false, release: false },
+    };
+    const build = {
+      version: RELEASE,
+      env: { INFINITARY_APP_TOOL_COMMANDS: "Claude, antigravity" },
+    };
+    expect(appToolCommandsOn("firstmate", "claude", build, off)).toBe(true);
+    expect(appToolCommandsOn("firstmate", "antigravity", build, off)).toBe(true);
+    expect(appToolCommandsOn("firstmate", "pi", build, off)).toBe(false);
     const all = { INFINITARY_APP_TOOL_COMMANDS: "all" };
     for (const runtime of ["claude", "pi", "antigravity"])
       expect(appToolCommandsOn("firstmate", runtime, { version: RELEASE, env: all })).toBe(true);
@@ -94,8 +102,8 @@ describe("appToolCommandsOn", () => {
   // INF-14533's answer `claude-release`: Claude crewmates get commands in release builds;
   // INF-15568's answer: Antigravity crewmates too; INF-15109's answer `release`: Pi crewmates
   // too; INF-15553's answer `switch-now`: "Switch Claude now; Pi after its title fix passes a
-  // rerun", so a release build serves the first mate commands on Claude alone. A bounded check of
-  // the shipped table over every seat, runtime, build kind and environment setting below
+  // rerun", and INF-16711's rerun passed, so a release build serves the first mate commands on
+  // Claude and on Pi. A bounded check of the shipped table over every seat, runtime, build kind and environment setting below
   // (2 x 3 x 3 x 7 = 126 cases).
   it("serves commands by the shipped table over every seat, runtime, build and setting", () => {
     const builds = [
@@ -120,7 +128,7 @@ describe("appToolCommandsOn", () => {
                 named.includes(runtime) ||
                 alpha ||
                 seat === "crewmate" ||
-                runtime === "claude";
+                runtime !== "antigravity";
             const at = `${seat} ${runtime} ${version} ${JSON.stringify(setting)}`;
             expect(appToolCommandsOn(seat, runtime, { version, env }), at).toBe(expected);
             cases++;
