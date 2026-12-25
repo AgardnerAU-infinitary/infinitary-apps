@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ActivityStore } from "@core/storage/activityStore";
-import { openInMemoryDatabase } from "@core/storage/db";
+import { DATABASE_VERSION, openInMemoryDatabase } from "@core/storage/db";
 import { seedTask } from "@core/tasks/seedTask";
 import { recentFeed } from "@core/tasks/taskFeed";
 import { TaskService } from "@core/tasks/taskService";
@@ -134,5 +134,35 @@ it("migrates while loading and hands the image to the run's next file on that fi
   } finally {
     reader.close();
     original.close();
+  }
+});
+
+// INF-18106: tests/tool-arm-eval.test.ts mocks openInMemoryDatabase with freshDatabase, and failed to load
+// as a run's first file: the build at load called the mock, which had no loaded helper to call yet.
+it("migrates while loading for a test that mocks openInMemoryDatabase with it", async () => {
+  const file = join(scratchDir("migrated-image-"), "image.db");
+  vi.stubEnv(MIGRATED_DATABASE_FILE, file);
+  vi.resetModules();
+  const helper: { loaded?: typeof import("./database") } = {};
+  vi.doMock("@core/storage/db", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("@core/storage/db")>();
+    return {
+      ...actual,
+      openInMemoryDatabase: () => helper.loaded!.freshDatabase(actual.openInMemoryDatabase),
+    };
+  });
+  const opened: Database.Database[] = [];
+  const version = (db: Database.Database) => {
+    opened.push(db);
+    return db.prepare("SELECT MAX(version) FROM schema_migrations").pluck().get();
+  };
+  try {
+    helper.loaded = await import("./database");
+    expect(version(new Database(readFileSync(file)))).toBe(DATABASE_VERSION);
+    const mocked = await import("@core/storage/db");
+    expect(version(mocked.openInMemoryDatabase())).toBe(DATABASE_VERSION);
+  } finally {
+    for (const db of opened) db.close();
+    vi.doUnmock("@core/storage/db");
   }
 });

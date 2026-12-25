@@ -9,7 +9,15 @@ let migrated: Buffer | undefined;
 
 // Built while this module loads, so the first file of a run pays for the
 // migrations outside every case's time limit, as later files read the image.
-if (process.env[MIGRATED_DATABASE_FILE]) runImage(openInMemoryDatabase);
+// The real openInMemoryDatabase builds it: a test's mock of that calls
+// freshDatabase, which the test cannot reach until this module has loaded.
+const runFile = process.env[MIGRATED_DATABASE_FILE];
+if (runFile && !existsSync(runFile)) {
+  // Loaded only here, since journeys and scripts load this module outside Vitest.
+  const { vi } = await import("vitest");
+  const real = await vi.importActual<typeof import("@core/storage/db")>("@core/storage/db");
+  runImage(real.openInMemoryDatabase);
+}
 
 /** The run's migrated image, built and left for the run's other files when none has yet. */
 function runImage(open: typeof openInMemoryDatabase): Buffer {
