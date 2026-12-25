@@ -283,8 +283,27 @@ A card speaks only for its own task: the close line or merge line is written onl
 
 Open-thread reads list every followed, unended message in one query (`TaskService.capture.openThreadAsks`), each message decoded once.
 Each call reads current storage, and only the turn's end keeps threads between two readings ("Answer delivery" above).
-The first mate's turn facts list the open messages (`open_asks`), one per row: each one's id, when it was sent, how it stands and the work that still runs for it, newest first and bounded like the task list, with a notice still up counted as unanswered; a later turn carries only the rows that changed and the ids that left, the note beside them (`open_asks_note`) says how they read, and `open_asks_unlisted` says how many older ones are not listed, so a count that moves sends that line alone; `open_work` lists every one, one per row, with its words.
-They never repeat the captain's words, which are in its conversation.
+The first mate's turn facts list the open messages (`open_asks`),
+one per row:
+each one's id,
+when it was sent,
+how it stands and the work that still runs for it,
+newest first and at most `OPEN_ASKS_LISTED` of them,
+with a notice still up counted as unanswered;
+a later turn carries only the rows that changed and the ids that left,
+the note beside them (`open_asks_note`) says how they read,
+and `open_asks_unlisted` says how many older ones are not listed,
+so a count that moves sends that line alone;
+`open_work` lists every one,
+one per row,
+with its words.
+These rows never repeat the captain's words, which are in its conversation.
+After a fold the facts list every open message until the next whole context,
+since the fold's summary may have lost the older ones' words:
+`open_ask_lines` gives each one's id,
+how its words begin and how it stands,
+and a message that changes comes as its row (`docs/orchestrator-contract.md`,
+"A fold serves a compact context").
 
 ## Taking back a message
 
