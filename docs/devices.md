@@ -1206,6 +1206,17 @@ Before it changes anything of the destination's own it writes `arriving.json` in
 What was made again at a path set aside goes aside in turn, in `moved-away/<move>/made-since/`, so the undo deletes nothing.
 When that computer already runs work for the same person, the arrive takes that work over after the record is placed and before the first mate starts (below, "The work already there"), and the undo takes that back too.
 An arrive a restart cut short is undone the same way when the old home asks again, unless it had begun to start the first mate: a first mate already answering there is left as it is, one not answering is started again, and a first mate running there is the move arrived.
+Git goes on copying a project after the app that started it stopped,
+so the arrive notes each such git in `arriving.json` as it starts (`copying`,
+its process number and the time),
+and an undo first ends that git and every program it started,
+then removes the project's folder (`endCopyingGit`,
+`src/core/homeMove/copyingGit.ts`).
+A program born at another time than the note,
+which the system gave the number to since,
+is left alone;
+while one of git's programs cannot be ended the undo takes nothing back and the next ask tries again,
+and where the system's programs cannot be listed the undo goes on without that step.
 An arrive asked again once it arrived answers the same arrival, and first starts the first mate there when none answers, as after a restart of that computer with Start at login off, since the old home takes an arrival only while its first mate runs.
 An abandon asked again while one runs answers with it, and an arrive asked meanwhile waits for it, so the arrive is settled once.
 A move that fails before the stop leaves the first mate as it was, and what arrived for the next move (above, "What an earlier move left").
@@ -2558,6 +2569,13 @@ A link that expires with nothing paired stops the listener.
   and a cancel before it,
   while a task crosses and part-way through a project,
   which sends none of that project's later pieces.
+- `src/core/homeMove/copyingGit.test.ts`:
+  a real destination app killed while git clones or fetches a project,
+  in a move and in a takeover,
+  whose next start ends that git,
+  removes the folder and gives the cut-short reason;
+  and a program that has the git's number since,
+  left alone.
 - `src/core/homeMove/packs.test.ts`: the record crossing in packs over real files and git: many small files to an order, each landing whole, with eight orders at most on their way and progress said once per order; a pack whose bytes did not arrive whole keeping nothing, and the arrive refusing a file it never kept whole; a manifest's lines read back whole when a character of several bytes falls across a megabyte read, leaving no file open; the packs on their way ending before the destination's folder goes when the move is cancelled during the record copy; and, over 150 seeded packs, exactly the bytes each file names kept and nothing of a pack with any byte changed.
 - `src/core/homeMove/homeMove.test.ts`, "keeps each remote's push address in a moved project folder": over a whole move, a project whose `origin` the app set to push to the person's fork, and a second remote with its own push address, push to the same places there, and releasing the contribution push there puts back what it replaced.
 - `src/core/homeMove/arrivedRefs.test.ts`: over a whole move, one ref of each name the home keeps under `refs/infinitary/` and `refs/fm3000/`, each naming a commit no branch holds, arriving at the same commit in a project and in the repository of tasks with no project.
