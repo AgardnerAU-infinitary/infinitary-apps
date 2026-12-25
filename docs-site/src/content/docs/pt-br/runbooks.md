@@ -7,8 +7,8 @@ Um manual é uma orientação escrita que seu imediato e sua tripulação seguem
 Ele contém palavras, exemplos e imagens, e não executa nada no seu computador.
 O Infinitary vem com manuais próprios, e você pode criar ou adicionar outros.
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Ajustes, seção Manuais: a lista Incluídos com Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs e Casual projects, cada um com uma descrição curta, um botão Ver e um interruptor ligado." width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Ajustes, seção Manuais: a lista Incluídos com Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs e Casual projects, cada um com uma descrição curta, um botão Ver e um interruptor ligado." width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Ajustes, seção Manuais: a lista Incluídos com Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Clean UI e Programs, cada um com uma descrição curta, um botão Ver e um interruptor ligado." width="1264" height="642" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Ajustes, seção Manuais: a lista Incluídos com Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Clean UI e Programs, cada um com uma descrição curta, um botão Ver e um interruptor ligado." width="1264" height="642" />
 
 ## Onde ficam os manuais {#where-runbooks-live}
 
@@ -47,6 +47,9 @@ Sete começam desativados até você ativá-los: **Batched pull requests**, **Pu
   Veja [Cuidado](/pt-br/tasks-and-crewmates/#rigor).
 - **Commit and PR naming**: como commits, solicitações de pull e branches de trabalho são nomeados.
   A tripulação segue primeiro as instruções do projeto e as orientações permanentes aplicáveis. O manual oferece padrões de nomenclatura, mas as expressões de manuais antigos não rejeitam nomes.
+- **Interface limpa**: o que mantém uma tela limpa, como dizer cada informação uma só vez e dar a cada tela um único botão principal.
+  Um tripulante o lê quando o trabalho muda o que as pessoas veem, e a revisão de uma mudança assim procura as mesmas falhas e devolve as pequenas para correção.
+  Ele só alcança projetos com arquivos de que as telas são feitas e projetos novos com dez arquivos ou menos, então os outros projetos não pagam nada por ele.
 - **Programs**: em trabalhos que um script consegue dividir, um tripulante escreve um script curto que registra cada parte como uma tarefa própria.
 - **Casual projects**: como seu imediato monta projetos pequenos por diversão ou para uso pessoal.
   Veja [O que você pode pedir](/pt-br/what-you-can-ask-for/#a-small-project-for-fun).
@@ -110,6 +113,8 @@ Uma mudança em um manual ali chega ao seu imediato e à sua tripulação do mes
 Um manual seu pode trazer automações, como “Crie um manual que revise a minha semana toda segunda de manhã.”
 Enquanto ele está ativado, cada uma aparece em Ajustes → **Automação** como vinda com o manual, e você pode pausá-la ali.
 Desativar o manual as remove, e ativá-lo de novo as traz de volta com o histórico delas.
+
+Um manual sobre um tipo de arquivo pode se limitar aos projetos que o têm, como "Crie um manual com nossas regras de banco de dados, só para projetos com arquivos SQL, e faça as revisões conferi-las quando uma mudança tocar em um deles."
 
 Um manual também pode adicionar sua própria seção aos cartões de merge.
 Ele guarda na própria pasta um esquema do que o tripulante informa e um modelo para o cartão e outro para o pull request.

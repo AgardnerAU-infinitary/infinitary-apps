@@ -258,6 +258,9 @@ export class WorkspaceService {
     this.dispatchBase(repoDir, "origin", { fetch, hostDefault: true }),
   );
 
+  /** Each project's tracked file names at the commit last read (`projectFileNames`). */
+  private readonly fileNames = new Map<string, { sha: string; names: Promise<string[]> }>();
+
   constructor(
     private readonly paths: WorkspacePaths,
     private readonly options: WorkspaceServiceOptions = {},
@@ -953,6 +956,31 @@ export class WorkspaceService {
    */
   projectFilesHead(repoDir: string, fetch: boolean): Promise<string> {
     return this.projectHeads.head(repoDir, fetch);
+  }
+
+  /**
+   * The names of the files a project tracks where its work starts, from its
+   * own copy with nothing fetched, none for a repository with no commit yet.
+   * The same array answers until that commit moves.
+   */
+  async projectFileNames(repoDir: string): Promise<readonly string[]> {
+    let sha: string;
+    try {
+      sha = this.options.workingBranch?.(repoDir)?.trim()
+        ? (await this.dispatchBase(repoDir, "origin", { fetch: false })).sha
+        : await this.projectFilesHead(repoDir, false);
+    } catch (caught) {
+      if ((await git(repoDir, ["rev-list", "--all", "--max-count=1"])) === "") return [];
+      throw caught;
+    }
+    const kept = this.fileNames.get(repoDir);
+    if (kept?.sha === sha) return kept.names;
+    const names = git(repoDir, ["ls-tree", "-r", "-z", "--name-only", sha], { trim: false }).then(
+      (listing) => listing.split("\0").filter(Boolean),
+    );
+    this.fileNames.set(repoDir, { sha, names });
+    names.catch(() => this.fileNames.delete(repoDir));
+    return names;
   }
 
   /**

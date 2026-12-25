@@ -258550,6 +258550,76 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Casual projects`;
   }
+  function settingsRunbookCleanUiDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما يبقي الشاشة نظيفة، لأفراد الطاقم والمراجعين الذين يغيّر عملهم ما يراه الناس. لا يُقدَّم شيء للمشاريع التي لا شاشات فيها.`;
+      case "cs":
+        return `Co udržuje obrazovku přehlednou, pro členy posádky a posuzovatele, jejichž práce mění to, co člověk vidí. Projekty bez obrazovek nedostanou nic.`;
+      case "de":
+        return `Was eine Ansicht aufgeräumt hält, für Crewmitglieder und Reviewer, deren Arbeit ändert, was man sieht. Projekte ohne Oberfläche bekommen nichts davon.`;
+      case "es":
+        return `Lo que mantiene limpia una pantalla, para los tripulantes y revisores cuyo trabajo cambia lo que ve una persona. Los proyectos sin pantallas no reciben nada.`;
+      case "fr":
+        return `Ce qui garde un écran épuré, pour les équipiers et les relecteurs dont le travail change ce que l’on voit. Les projets sans écran ne reçoivent rien.`;
+      case "ja":
+        return `画面をすっきり保つための指針。人の目に触れるものを変える乗組員とレビュー担当のためのものです。画面のないプロジェクトには何も渡しません。`;
+      case "ko":
+        return `화면을 깔끔하게 유지하는 지침이에요. 사람이 보는 것을 바꾸는 선원과 검토자를 위한 것이에요. 화면이 없는 프로젝트에는 아무것도 제공하지 않아요.`;
+      case "pl":
+        return `Co utrzymuje przejrzystość ekranu, dla członków załogi i recenzentów, których praca zmienia to, co widzi człowiek. Projekty bez ekranów nie dostają nic.`;
+      case "pt-BR":
+        return `O que mantém uma tela limpa, para tripulantes e revisores cujo trabalho muda o que as pessoas veem. Projetos sem telas não recebem nada.`;
+      case "ru":
+        return `Что делает экран чистым, для членов экипажа и ревьюеров, чья работа меняет то, что видит человек. Проекты без экранов ничего не получают.`;
+      case "vi":
+        return `Những điều giữ cho màn hình gọn gàng, dành cho thủy thủ và người rà soát có công việc thay đổi những gì người dùng nhìn thấy. Dự án không có màn hình thì không nhận gì.`;
+      case "zh-Hans":
+        return `让界面保持简洁的做法，供工作会改变用户所见内容的船员和审查者使用。没有界面的项目不会收到任何内容。`;
+      case "zh-Hant":
+        return `讓畫面保持簡潔的做法，供工作會改變使用者所見內容的船員和審查者使用。沒有畫面的專案不會收到任何內容。`;
+      case "en-XA":
+        return `[Ŵĥáţ ķééþš á šçŕééñ çļéáñ, ƒöŕ çŕéŵɱáţéš áñð ŕéṽîéŵéŕš ŵĥöšé ŵöŕķ çĥáñĝéš ŵĥáţ á þéŕšöñ šééš. Þŕöĵéçţš ŵîţĥöûţ šçŕééñš áŕé šéŕṽéð ñöţĥîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮What keeps a screen clean, for crewmates and reviewers whose work changes what a person sees. Projects without screens are served nothing.‬`;
+    }
+    return `What keeps a screen clean, for crewmates and reviewers whose work changes what a person sees. Projects without screens are served nothing.`;
+  }
+  function settingsRunbookCleanUiName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `واجهة نظيفة`;
+      case "cs":
+        return `Čisté rozhraní`;
+      case "de":
+        return `Aufgeräumte Oberfläche`;
+      case "es":
+        return `Interfaz limpia`;
+      case "fr":
+        return `Interface épurée`;
+      case "ja":
+        return `すっきりした UI`;
+      case "ko":
+        return `깔끔한 UI`;
+      case "pl":
+        return `Przejrzysty interfejs`;
+      case "pt-BR":
+        return `Interface limpa`;
+      case "ru":
+        return `Чистый интерфейс`;
+      case "vi":
+        return `Giao diện gọn gàng`;
+      case "zh-Hans":
+        return `简洁界面`;
+      case "zh-Hant":
+        return `簡潔介面`;
+      case "en-XA":
+        return `[Çļéáñ ÛÎ ~~~]`;
+      case "ar-XB":
+        return `‮Clean UI‬`;
+    }
+    return `Clean UI`;
+  }
   function settingsRunbookComputerCleanupDescription() {
     switch (currentLanguage()) {
       case "ar":
@@ -333944,6 +334014,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsRunbookCareName,
     settingsRunbookCasualProjectsDescription,
     settingsRunbookCasualProjectsName,
+    settingsRunbookCleanUiDescription,
+    settingsRunbookCleanUiName,
     settingsRunbookComputerCleanupDescription,
     settingsRunbookComputerCleanupName,
     settingsRunbookDeliveryDescription,
@@ -342285,6 +342357,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsRunbookCareName": [],
     "settingsRunbookCasualProjectsDescription": [],
     "settingsRunbookCasualProjectsName": [],
+    "settingsRunbookCleanUiDescription": [],
+    "settingsRunbookCleanUiName": [],
     "settingsRunbookComputerCleanupDescription": [],
     "settingsRunbookComputerCleanupName": [],
     "settingsRunbookDeliveryDescription": [],
@@ -364442,6 +364516,11 @@ ${startersHtml()}`;
       rest: string().max(2e3).optional()
     }).optional()
   });
+  const fileNamePatternSchema = string().min(1).max(200).refine(
+    (pattern) => !pattern.includes("\\") && pattern.split("/").every((part) => part !== "" && part !== "." && part !== ".."),
+    // i18n-exempt: a runbook author's reason, which the listing check prints
+    "Name files by patterns such as *.css or res/**/*.xml, with no leading or doubled slash."
+  );
   const HEARTBEAT_WAKE = "heartbeat";
   const PULL_REQUEST_COMMENTS_WAKE = "pull-request-comments";
   const RUNBOOK_WAKES = [PULL_REQUEST_COMMENTS_WAKE, HEARTBEAT_WAKE];
@@ -364491,7 +364570,12 @@ ${startersHtml()}`;
     /** Whether the task is a side-effect task (`shape.side_effect`, docs/task-graph.md). */
     sideEffect: array(boolean()).optional(),
     /** Whether the task is an unsafe data reader (`shape.unsafe_data_reader`, docs/agents-reach.md). */
-    reader: array(boolean()).optional()
+    reader: array(boolean()).optional(),
+    /**
+     * Patterns of file names: the section reaches only a review, and only while
+     * the change it reads touches a match (docs/runbooks.md, "Reach by file names").
+     */
+    changes: array(fileNamePatternSchema).max(100).optional()
   });
   const runbookSectionSchema = strictObject({
     file: string(),
@@ -364526,6 +364610,12 @@ ${startersHtml()}`;
     skills: string().optional(),
     parts: string().optional(),
     projects: array(string()).optional(),
+    /**
+     * Patterns of file names: the crew sections and skills reach only a task
+     * whose project tracks a match, or is new (`projectHoldsFile`,
+     * docs/runbooks.md, "Reach by file names").
+     */
+    files: array(fileNamePatternSchema).max(100).optional(),
     replaces: string().optional(),
     /** Kept when reading or copying older manifests, never interpreted by the host. */
     naming: object({

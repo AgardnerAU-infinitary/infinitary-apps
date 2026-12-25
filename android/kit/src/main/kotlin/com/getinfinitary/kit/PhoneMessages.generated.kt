@@ -7927,6 +7927,8 @@ object PhoneMessages {
     fun `settingsRunbookCareName`(): String = PhoneWords.format("settingsRunbookCareName", listOf())
     fun `settingsRunbookCasualProjectsDescription`(): String = PhoneWords.format("settingsRunbookCasualProjectsDescription", listOf())
     fun `settingsRunbookCasualProjectsName`(): String = PhoneWords.format("settingsRunbookCasualProjectsName", listOf())
+    fun `settingsRunbookCleanUiDescription`(): String = PhoneWords.format("settingsRunbookCleanUiDescription", listOf())
+    fun `settingsRunbookCleanUiName`(): String = PhoneWords.format("settingsRunbookCleanUiName", listOf())
     fun `settingsRunbookComputerCleanupDescription`(): String = PhoneWords.format("settingsRunbookComputerCleanupDescription", listOf())
     fun `settingsRunbookComputerCleanupName`(): String = PhoneWords.format("settingsRunbookComputerCleanupName", listOf())
     fun `settingsRunbookDeliveryDescription`(): String = PhoneWords.format("settingsRunbookDeliveryDescription", listOf())

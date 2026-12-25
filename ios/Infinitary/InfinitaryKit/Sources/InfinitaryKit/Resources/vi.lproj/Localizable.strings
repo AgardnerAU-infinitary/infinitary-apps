@@ -7633,6 +7633,8 @@
 "settingsRunbookCareName" = "Các mức độ kỹ lưỡng";
 "settingsRunbookCasualProjectsDescription" = "Cách thuyền phó thiết lập các dự án nhỏ để giải trí hoặc dùng cá nhân.";
 "settingsRunbookCasualProjectsName" = "Dự án cá nhân nhỏ";
+"settingsRunbookCleanUiDescription" = "Những điều giữ cho màn hình gọn gàng, dành cho thủy thủ và người rà soát có công việc thay đổi những gì người dùng nhìn thấy. Dự án không có màn hình thì không nhận gì.";
+"settingsRunbookCleanUiName" = "Giao diện gọn gàng";
 "settingsRunbookComputerCleanupDescription" = "Kiểm tra chỉ đọc sau khi được phép, một thẻ để chọn phần dư thừa cần dừng hoặc xóa, và theo dõi dịch vụ thay đổi tệp trên từng máy Mac.";
 "settingsRunbookComputerCleanupName" = "Dọn dẹp máy tính";
 "settingsRunbookDeliveryDescription" = "Cách thủy thủ đoàn đánh giá các kiểm tra, việc sửa chữa và mức độ sẵn sàng để gộp.";

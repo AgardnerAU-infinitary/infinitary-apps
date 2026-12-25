@@ -8503,6 +8503,8 @@
     <string name="settingsRunbookCareName">慎重さのレベル</string>
     <string name="settingsRunbookCasualProjectsDescription">一等航海士が趣味や個人用の小さなプロジェクトをどう用意するか。</string>
     <string name="settingsRunbookCasualProjectsName">気軽なプロジェクト</string>
+    <string name="settingsRunbookCleanUiDescription">画面をすっきり保つための指針。人の目に触れるものを変える乗組員とレビュー担当のためのものです。画面のないプロジェクトには何も渡しません。</string>
+    <string name="settingsRunbookCleanUiName">すっきりした UI</string>
     <string name="settingsRunbookComputerCleanupDescription">許可を得てから読み取りだけで確認し、止めるか削除する残りものをカードで選び、各 Mac のファイル変更サービスを見守ります。</string>
     <string name="settingsRunbookComputerCleanupName">コンピューターの片付け</string>
     <string name="settingsRunbookDeliveryDescription">乗組員がチェック、修復、マージの準備ができたかをどう判断するか。</string>

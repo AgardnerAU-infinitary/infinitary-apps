@@ -8503,6 +8503,8 @@
     <string name="settingsRunbookCareName">Các mức độ kỹ lưỡng</string>
     <string name="settingsRunbookCasualProjectsDescription">Cách thuyền phó thiết lập các dự án nhỏ để giải trí hoặc dùng cá nhân.</string>
     <string name="settingsRunbookCasualProjectsName">Dự án cá nhân nhỏ</string>
+    <string name="settingsRunbookCleanUiDescription">Những điều giữ cho màn hình gọn gàng, dành cho thủy thủ và người rà soát có công việc thay đổi những gì người dùng nhìn thấy. Dự án không có màn hình thì không nhận gì.</string>
+    <string name="settingsRunbookCleanUiName">Giao diện gọn gàng</string>
     <string name="settingsRunbookComputerCleanupDescription">Kiểm tra chỉ đọc sau khi được phép, một thẻ để chọn phần dư thừa cần dừng hoặc xóa, và theo dõi dịch vụ thay đổi tệp trên từng máy Mac.</string>
     <string name="settingsRunbookComputerCleanupName">Dọn dẹp máy tính</string>
     <string name="settingsRunbookDeliveryDescription">Cách thủy thủ đoàn đánh giá các kiểm tra, việc sửa chữa và mức độ sẵn sàng để gộp.</string>

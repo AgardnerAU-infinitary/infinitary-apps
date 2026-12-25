@@ -9370,6 +9370,8 @@
     <string name="settingsRunbookCareName">Úrovně důkladnosti</string>
     <string name="settingsRunbookCasualProjectsDescription">Jak první důstojník zakládá malé projekty pro zábavu nebo osobní potřebu.</string>
     <string name="settingsRunbookCasualProjectsName">Nenáročné projekty</string>
+    <string name="settingsRunbookCleanUiDescription">Co udržuje obrazovku přehlednou, pro členy posádky a posuzovatele, jejichž práce mění to, co člověk vidí. Projekty bez obrazovek nedostanou nic.</string>
+    <string name="settingsRunbookCleanUiName">Čisté rozhraní</string>
     <string name="settingsRunbookComputerCleanupDescription">Prohlídka jen pro čtení po vašem svolení, karta k výběru zbytků, které se mají zastavit nebo smazat, a dohled nad službou sledování změn souborů na každém Macu.</string>
     <string name="settingsRunbookComputerCleanupName">Úklid počítače</string>
     <string name="settingsRunbookDeliveryDescription">Jak členové posádky posuzují kontroly, opravy a připravenost ke sloučení.</string>

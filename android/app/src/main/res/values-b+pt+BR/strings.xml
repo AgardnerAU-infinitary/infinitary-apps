@@ -9081,6 +9081,8 @@
     <string name="settingsRunbookCareName">Níveis de cuidado</string>
     <string name="settingsRunbookCasualProjectsDescription">Como o imediato monta projetos pequenos por diversão ou para uso pessoal.</string>
     <string name="settingsRunbookCasualProjectsName">Projetos casuais</string>
+    <string name="settingsRunbookCleanUiDescription">O que mantém uma tela limpa, para tripulantes e revisores cujo trabalho muda o que as pessoas veem. Projetos sem telas não recebem nada.</string>
+    <string name="settingsRunbookCleanUiName">Interface limpa</string>
     <string name="settingsRunbookComputerCleanupDescription">Uma olhada somente leitura depois da permissão, um cartão para escolher quais sobras parar ou excluir, e a vigilância do serviço de alterações de arquivos em cada Mac.</string>
     <string name="settingsRunbookComputerCleanupName">Limpeza do computador</string>
     <string name="settingsRunbookDeliveryDescription">Como os tripulantes julgam verificações, reparos e se algo está pronto para o merge.</string>

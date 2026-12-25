@@ -2276,6 +2276,8 @@
   "settingsRunbookCareName": "주의 수준",
   "settingsRunbookCasualProjectsDescription": "일등항해사가 재미나 개인 용도의 작은 프로젝트를 어떻게 준비하는지.",
   "settingsRunbookCasualProjectsName": "가벼운 프로젝트",
+  "settingsRunbookCleanUiDescription": "화면을 깔끔하게 유지하는 지침이에요. 사람이 보는 것을 바꾸는 선원과 검토자를 위한 것이에요. 화면이 없는 프로젝트에는 아무것도 제공하지 않아요.",
+  "settingsRunbookCleanUiName": "깔끔한 UI",
   "settingsRunbookComputerCleanupDescription": "허락을 받은 뒤 읽기만 하며 살펴보고, 멈추거나 삭제할 남은 것들을 카드로 고르고, 각 Mac의 파일 변경 서비스를 지켜봐요.",
   "settingsRunbookComputerCleanupName": "컴퓨터 정리",
   "settingsRunbookDeliveryDescription": "선원이 검사, 수리, 병합 준비 여부를 어떻게 판단하는지.",

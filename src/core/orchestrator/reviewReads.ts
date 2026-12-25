@@ -263,7 +263,7 @@ export class ReviewReads {
       });
       return text === undefined
         ? undefined
-        : { text, read: reviewRead(built, this.scoped(review, facts)) };
+        : { text, read: reviewRead(built, this.scoped(review, facts), read) };
     }
     // The whole assignment, on every turn of a conversation that holds none of it: the turn
     // leaves it out only when its conversation already read this very one (`CrewTurns.runTurn`,

@@ -9370,6 +9370,8 @@
     <string name="settingsRunbookCareName">Уровни тщательности</string>
     <string name="settingsRunbookCasualProjectsDescription">Как старпом настраивает небольшие проекты для развлечения или личного использования.</string>
     <string name="settingsRunbookCasualProjectsName">Проекты для себя</string>
+    <string name="settingsRunbookCleanUiDescription">Что делает экран чистым, для членов экипажа и ревьюеров, чья работа меняет то, что видит человек. Проекты без экранов ничего не получают.</string>
+    <string name="settingsRunbookCleanUiName">Чистый интерфейс</string>
     <string name="settingsRunbookComputerCleanupDescription">После вашего разрешения — осмотр, который только читает данные, карточка, где вы выбираете, какие остатки остановить или удалить, и наблюдение за службой изменений файлов на каждом Mac.</string>
     <string name="settingsRunbookComputerCleanupName">Очистка компьютера</string>
     <string name="settingsRunbookDeliveryDescription">Как члены экипажа оценивают проверки, исправления и готовность к слиянию.</string>

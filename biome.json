@@ -809,6 +809,8 @@
         "!src/core/computers/copies.bounded.test.ts",
         "!src/core/orchestrator/reviewCopy.bounded.test.ts",
         "!src/core/orchestrator/reviewCopy.close.git.test.ts",
+        "!src/core/orchestrator/runbookFilesReach.git.test.ts",
+        "!src/core/workspace/projectFileNames.git.test.ts",
         "!src/core/computers/computerPort.contract.test.ts",
         "!src/core/files/folderBundle.test.ts",
         "!src/core/files/folderBundle.bounded.test.ts",

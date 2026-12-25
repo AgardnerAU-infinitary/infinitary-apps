@@ -7633,6 +7633,8 @@
 "settingsRunbookCareName" = "Sorgfaltsstufen";
 "settingsRunbookCasualProjectsDescription" = "Wie der erste Offizier kleine Projekte zum Spaß oder für den eigenen Gebrauch anlegt.";
 "settingsRunbookCasualProjectsName" = "Kleine Projekte";
+"settingsRunbookCleanUiDescription" = "Was eine Ansicht aufgeräumt hält, für Crewmitglieder und Reviewer, deren Arbeit ändert, was man sieht. Projekte ohne Oberfläche bekommen nichts davon.";
+"settingsRunbookCleanUiName" = "Aufgeräumte Oberfläche";
 "settingsRunbookComputerCleanupDescription" = "Ein reiner Lese-Blick nach deiner Erlaubnis, eine Karte, um zu wählen, welche Reste gestoppt oder gelöscht werden, und die Beobachtung des Dateiänderungsdienstes auf jedem Mac.";
 "settingsRunbookComputerCleanupName" = "Computer aufräumen";
 "settingsRunbookDeliveryDescription" = "Wie Crewmitglieder Prüfungen, Reparaturen und die Bereitschaft zum Mergen beurteilen.";

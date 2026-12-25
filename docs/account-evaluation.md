@@ -829,6 +829,11 @@ Without `--live` the command writes a free run sheet: each case, the hash of its
 `scripts/evals/taskRestart.ts` runs a whole builder task again, from its real brief to its first accepted story, so a candidate wording is measured where a builder meets it: before the first edit, not at the merge card.
 Select it with `--module scripts/evals/taskRestart.ts`.
 `TASK_RESTART_CASES` names the case list, which names real tasks, so it stays in the task's evidence, never in the repository: each entry gives the task's local project copy and base commit, the project's own install command, its delivery, its intent, the captain's pictures and handed-over files, the brief's sections after its policies line, and for a seen case the views a person sees change.
+An entry with `project` true files its task in a disposable project with no commits,
+so it is served the runbooks and skills a new project's tasks are,
+those with `files` among them (`docs/runbooks.md`,
+"Reach by file names");
+without it the task belongs to no project.
 `TASK_RESTART_ROOT` names the folder each case's working copy, scratch home and task folders live in, at a fixed path per case so the sheet's hash holds; `TASK_RESTART_PLAN` names `arm:seen|unseen|all` pairs and `TASK_RESTART_RUNS` the runs of each case (default 3, at most 5).
 The brief is rendered as the app mints one: `renderIntentBrief`, the pictures and attached files, the rigor line and the policies line.
 A case serves the production builder preset with the Claude client's coding tools at Default rigor, in a working copy fetched from the project's local copy at its base alone, with no remote, no tags and no later commit.

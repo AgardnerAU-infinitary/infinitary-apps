@@ -9081,6 +9081,8 @@
     <string name="settingsRunbookCareName">Niveaux de soin</string>
     <string name="settingsRunbookCasualProjectsDescription">Comment le second met en place de petits projets pour le plaisir ou un usage personnel.</string>
     <string name="settingsRunbookCasualProjectsName">Projets de loisir</string>
+    <string name="settingsRunbookCleanUiDescription">Ce qui garde un écran épuré, pour les équipiers et les relecteurs dont le travail change ce que l’on voit. Les projets sans écran ne reçoivent rien.</string>
+    <string name="settingsRunbookCleanUiName">Interface épurée</string>
     <string name="settingsRunbookComputerCleanupDescription">Un examen en lecture seule après autorisation, une carte pour choisir les restes à arrêter ou supprimer, et la surveillance du service de suivi des fichiers sur chaque Mac.</string>
     <string name="settingsRunbookComputerCleanupName">Nettoyage de l’ordinateur</string>
     <string name="settingsRunbookDeliveryDescription">Comment les équipiers jugent les vérifications, les réparations et si un changement est prêt à fusionner.</string>

@@ -124,6 +124,8 @@ export type ReviewsHost = {
   reviewBuilderOf(record: TaskRecord | undefined): TaskRecord | undefined;
   /** The captain's model for a computer and level a spent allowance stopped, while it holds (`SpentStarts.held`). */
   heldModel(deviceId: string, bucket: Slot): string | undefined;
+  /** The runbook sections for the files the builder's change touches (`CrewBrief.reviewSections`). */
+  reviewSections(builderId: string, changes: readonly string[]): Promise<string[]>;
   /** Whether the decision model's merge question is on now (`changedWorkDecider`); absent, off. */
   mergeQuestionOn?(): boolean;
 };
@@ -310,6 +312,7 @@ export class Reviews {
     );
     const validation = builder.delivery?.liveValidation;
     const repair = await this.repairForReview(builder, headSha);
+    const changeSections = await this.host.reviewSections(builder.id, changedFiles ?? []);
     return {
       ...(repair ? { repair } : {}),
       builderTitle: builder.title,
@@ -324,6 +327,7 @@ export class Reviews {
       builderReport: builder.outcome ?? "The builder has not reported yet.",
       evidenceDir,
       changedFiles,
+      ...(changeSections.length > 0 ? { changeSections } : {}),
       ...(sinceRead ? { sinceRead } : {}),
       ...(changeReading ? { changeReading } : {}),
       ...(lines ? { changeLines: roundLinesOf(lines) } : {}),

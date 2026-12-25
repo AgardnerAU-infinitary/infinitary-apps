@@ -8503,6 +8503,8 @@
     <string name="settingsRunbookCareName">把关级别</string>
     <string name="settingsRunbookCasualProjectsDescription">大副如何搭建用于娱乐或个人用途的小项目。</string>
     <string name="settingsRunbookCasualProjectsName">休闲项目</string>
+    <string name="settingsRunbookCleanUiDescription">让界面保持简洁的做法，供工作会改变用户所见内容的船员和审查者使用。没有界面的项目不会收到任何内容。</string>
+    <string name="settingsRunbookCleanUiName">简洁界面</string>
     <string name="settingsRunbookComputerCleanupDescription">获得许可后进行只读查看，用一张卡片选择要停止或删除哪些残留，并留意每台 Mac 的文件变更服务。</string>
     <string name="settingsRunbookComputerCleanupName">电脑清理</string>
     <string name="settingsRunbookDeliveryDescription">船员如何判断检查、修复以及是否可以合并。</string>

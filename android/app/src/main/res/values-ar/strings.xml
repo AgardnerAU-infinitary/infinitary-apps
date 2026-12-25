@@ -9948,6 +9948,8 @@
     <string name="settingsRunbookCareName">مستويات العناية</string>
     <string name="settingsRunbookCasualProjectsDescription">كيف يجهّز نائب القبطان مشاريع صغيرة للمتعة أو للاستخدام الشخصي.</string>
     <string name="settingsRunbookCasualProjectsName">المشاريع الخفيفة</string>
+    <string name="settingsRunbookCleanUiDescription">ما يبقي الشاشة نظيفة، لأفراد الطاقم والمراجعين الذين يغيّر عملهم ما يراه الناس. لا يُقدَّم شيء للمشاريع التي لا شاشات فيها.</string>
+    <string name="settingsRunbookCleanUiName">واجهة نظيفة</string>
     <string name="settingsRunbookComputerCleanupDescription">نظرة للقراءة فقط بعد الإذن، وبطاقة لاختيار ما يُوقف أو يُحذف من البقايا، ومراقبة خدمة تغييرات الملفات على كل Mac.</string>
     <string name="settingsRunbookComputerCleanupName">تنظيف الحاسوب</string>
     <string name="settingsRunbookDeliveryDescription">كيف يحكم أفراد الطاقم على الفحوص والإصلاحات والجاهزية للدمج.</string>

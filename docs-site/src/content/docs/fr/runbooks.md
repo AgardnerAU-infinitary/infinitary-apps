@@ -7,8 +7,8 @@ Une procédure est une consigne écrite que suivent votre second et votre équip
 Elle contient des mots, des exemples et des images, et n’exécute rien sur votre ordinateur.
 Infinitary est fourni avec ses propres procédures, et vous pouvez en créer ou en ajouter d’autres.
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Réglages, section Procédures : la liste Intégrées avec Flux de travail courants, Jugement de livraison, Règles de test, Niveaux de soin, Nommage des commits et des demandes de tirage, Programmes et Projets de loisir, chacune avec une courte description, un bouton Voir et un interrupteur activé." width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Réglages, section Procédures : la liste Intégrées avec Flux de travail courants, Jugement de livraison, Règles de test, Niveaux de soin, Nommage des commits et des demandes de tirage, Programmes et Projets de loisir, chacune avec une courte description, un bouton Voir et un interrupteur activé." width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Réglages, section Procédures : la liste Intégrées avec Flux de travail courants, Jugement de livraison, Règles de test, Niveaux de soin, Nommage des commits et des demandes de tirage, Interface épurée et Programmes, chacune avec une courte description, un bouton Voir et un interrupteur activé." width="1264" height="642" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Réglages, section Procédures : la liste Intégrées avec Flux de travail courants, Jugement de livraison, Règles de test, Niveaux de soin, Nommage des commits et des demandes de tirage, Interface épurée et Programmes, chacune avec une courte description, un bouton Voir et un interrupteur activé." width="1264" height="642" />
 
 ## Où se trouvent les procédures {#where-runbooks-live}
 
@@ -47,6 +47,9 @@ Sept restent désactivées jusqu’à ce que vous les activiez : **Demandes de 
   Voir [Soin](/fr/tasks-and-crewmates/#rigor).
 - **Nommage des commits et des demandes de tirage** : la façon de nommer les commits, les demandes de tirage et les branches de travail.
   L’équipage suit en priorité les instructions du projet et les consignes permanentes applicables. La procédure fournit des valeurs par défaut ; les motifs des anciennes procédures ne bloquent aucun nom.
+- **Interface épurée** : ce qui garde un écran épuré, comme dire chaque information une seule fois et donner à chaque vue un seul bouton principal.
+  Un équipier la lit quand son travail change ce que l’on voit, et la revue d’une telle modification cherche les mêmes défauts et renvoie les petits pour correction.
+  Elle n’atteint que les projets qui contiennent des fichiers dont sont faits les écrans, et les nouveaux projets de dix fichiers ou moins : les autres projets ne paient rien pour elle.
 - **Programmes** : pour un travail qu’un script peut découper, un équipier écrit un court script qui crée chaque partie comme une tâche à part entière.
 - **Projets de loisir** : la façon dont votre second configure de petits projets pour le plaisir ou un usage personnel.
   Voir [Ce que vous pouvez demander](/fr/what-you-can-ask-for/#a-small-project-for-fun).
@@ -110,6 +113,8 @@ Une modification d’une procédure dans ce dossier atteint votre second et votr
 Une procédure à vous peut apporter des automatisations, comme « Crée une procédure qui passe en revue ma semaine chaque lundi matin. »
 Tant qu’elle est activée, chacune figure dans Réglages → **Automatisation** comme fournie par la procédure, et vous pouvez l’y mettre en pause.
 Désactiver la procédure les retire, et la réactiver les rend avec leur historique.
+
+Une procédure sur un type de fichier peut se limiter aux projets qui en ont, par exemple « Crée une procédure avec nos règles de base de données, seulement pour les projets qui ont des fichiers SQL, et fais-les vérifier par les revues quand une modification en touche un. »
 
 Une procédure peut aussi ajouter sa propre section aux cartes de fusion.
 Elle garde dans son propre dossier un schéma de ce que donne le membre d’équipage, et un modèle pour la carte et un autre pour la pull request.

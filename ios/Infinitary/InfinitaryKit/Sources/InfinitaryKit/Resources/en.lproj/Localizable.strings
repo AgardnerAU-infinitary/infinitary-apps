@@ -7633,6 +7633,8 @@
 "settingsRunbookCareName" = "Rigor levels";
 "settingsRunbookCasualProjectsDescription" = "How the first mate sets up small projects for fun or personal use.";
 "settingsRunbookCasualProjectsName" = "Casual projects";
+"settingsRunbookCleanUiDescription" = "What keeps a screen clean, for crewmates and reviewers whose work changes what a person sees. Projects without screens are served nothing.";
+"settingsRunbookCleanUiName" = "Clean UI";
 "settingsRunbookComputerCleanupDescription" = "A read-only look after permission, a card to choose which leftovers to stop or delete, and the watch on each Mac's file change service.";
 "settingsRunbookComputerCleanupName" = "Computer cleanup";
 "settingsRunbookDeliveryDescription" = "How crewmates judge checks, repairs and readiness to merge.";

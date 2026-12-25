@@ -2392,6 +2392,8 @@
   "settingsRunbookCareName": "Niveles de cuidado",
   "settingsRunbookCasualProjectsDescription": "Cómo prepara el primer oficial proyectos pequeños por diversión o para uso personal.",
   "settingsRunbookCasualProjectsName": "Proyectos informales",
+  "settingsRunbookCleanUiDescription": "Lo que mantiene limpia una pantalla, para los tripulantes y revisores cuyo trabajo cambia lo que ve una persona. Los proyectos sin pantallas no reciben nada.",
+  "settingsRunbookCleanUiName": "Interfaz limpia",
   "settingsRunbookComputerCleanupDescription": "Una revisión de solo lectura tras tu permiso, una tarjeta para elegir qué restos detener o eliminar, y la vigilancia del servicio de cambios de archivos en cada Mac.",
   "settingsRunbookComputerCleanupName": "Limpieza de la computadora",
   "settingsRunbookDeliveryDescription": "Cómo juzgan los tripulantes las comprobaciones, las reparaciones y si algo está listo para fusionarse.",

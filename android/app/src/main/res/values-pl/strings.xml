@@ -9370,6 +9370,8 @@
     <string name="settingsRunbookCareName">Poziomy staranności</string>
     <string name="settingsRunbookCasualProjectsDescription">Jak pierwszy oficer przygotowuje małe projekty dla zabawy lub do użytku osobistego.</string>
     <string name="settingsRunbookCasualProjectsName">Projekty hobbystyczne</string>
+    <string name="settingsRunbookCleanUiDescription">Co utrzymuje przejrzystość ekranu, dla członków załogi i recenzentów, których praca zmienia to, co widzi człowiek. Projekty bez ekranów nie dostają nic.</string>
+    <string name="settingsRunbookCleanUiName">Przejrzysty interfejs</string>
     <string name="settingsRunbookComputerCleanupDescription">Przegląd bez wprowadzania zmian, po uzyskaniu zgody, karta do wyboru, które pozostałości zatrzymać lub usunąć, oraz obserwacja usługi zmian plików na każdym Macu.</string>
     <string name="settingsRunbookComputerCleanupName">Porządkowanie komputera</string>
     <string name="settingsRunbookDeliveryDescription">Jak członkowie załogi oceniają kontrole, naprawy i gotowość do scalenia.</string>
