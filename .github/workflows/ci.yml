@@ -31,11 +31,11 @@ name: ci
 # named inf/* by the naming runbook's words or fm/task-* from before, starts
 # these jobs, measured from the commit the branch left main at. A branch built
 # on a batch's version, as a held batch's repair is, runs only the code
-# checks' install and pnpm check after finding that version, measured from
-# it, and skips every other step: the batch's own run checks it with every
-# change beside it once it joins, the release notes included (docs/testing.md,
-# "A pushed branch"). A pull request runs the same
-# jobs on its merge commit: another person's, or a task's own from before it.
+# checks' release notes check, install and pnpm check after finding that
+# version, measured from it, and skips every other step: the batch's own run
+# checks it with every change beside it once it joins (docs/testing.md, "A
+# pushed branch"). A pull request runs the same jobs on its merge commit:
+# another person's, or a task's own from before it.
 # A batch pull request skips them, since batch-pull-request.yml runs the swept
 # batch on that version.
 # A push to main starts none of these jobs (INF-2340): main.yml's full check
@@ -112,10 +112,10 @@ concurrency:
 # The branch check's four jobs run on every pushed task branch and pull
 # request, including release notes, and on a branch built on a batch's or a
 # practice version each stops after its base step, except that the code
-# checks still install and run pnpm check. A request runs the code
-# checks and the build; one that names branch_check runs the branch check as a
-# push of its branch does, and is what a diagnostic branch asks for when it
-# needs it.
+# checks still read its release note, install and run pnpm check. A request
+# runs the code checks and the build; one that names branch_check runs the
+# branch check as a push of its branch does, and is what a diagnostic branch
+# asks for when it needs it.
 # Full sweeps run only on a request: a push and a pull request name no
 # sweep, so those jobs skip at the job boundary.
 # Each test step has a time limit (INF-1083, the captain's choice for unit
@@ -207,10 +207,11 @@ jobs:
       # including an earlier version the batch's runs name after the batch
       # moved on, or a practice version the batch line told it to rebuild on
       # (INF-8389), and names it as the step's `batch` output. Every later
-      # step but the code checks' setup, install and pnpm check skips on it:
-      # the batch's own run checks the branch with every change beside it once it joins,
-      # its release notes and phone contract flag included (batch-checks.yml's
-      # notes job; docs/testing.md, "A pushed branch"). A branch that also
+      # step but the code checks' setup, release notes check, install and pnpm
+      # check skips on it: the batch's own run checks the branch with every
+      # change beside it once it joins, its phone contract flag included
+      # (batch-checks.yml's notes job; docs/testing.md, "A pushed branch"). A
+      # branch that also
       # carries another branch's pushed commits over that version, a new
       # change started on another change's approved version, names no `batch`
       # and runs every step, measured from the version, except the size
@@ -225,11 +226,12 @@ jobs:
         with:
           from: ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'origin/main' }}
           size-headroom: true
-      # On a branch built on a batch's version the setup, the install and
-      # pnpm check still run, measured from that version, and every other
-      # step after the base step skips: a held batch's fix that broke the
-      # raw-words ledger passed this check and held the rebuilt batch again,
-      # 15.8 minutes later (INF-16542's fix 5).
+      # On a branch built on a batch's version the setup, the release notes
+      # check, the install and pnpm check still run, measured from that
+      # version, and every other step after the base step skips: a held
+      # batch's fix that broke the raw-words ledger passed this check and held
+      # the rebuilt batch again, 15.8 minutes later (INF-16542's fix 5), and
+      # so did one whose release note was over its limit (INF-17641).
       - uses: ./.github/actions/pnpm
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -240,13 +242,15 @@ jobs:
       # current rules on the branch merged onto main, so a rule main gained
       # after the branch left it fails here rather than in the batch
       # (INF-7820's weekly audit, the captain's pick "Run the release notes
-      # check with main's current rules"). Plain Node, no install, about two
-      # seconds, so a miss fails here instead of at the alpha.
+      # check with main's current rules"). Measured from CHANGE_BASE, so a
+      # branch built on a batch's version answers for its own note, never its
+      # batch-mates'. Plain Node, no install, about two seconds, so a miss
+      # fails here instead of in the batch or at the alpha.
       - name: Release notes
-        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.branch_check) && steps.base.outputs.batch == '' }}
+        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.branch_check) }}
         env:
           MAIN: ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'origin/main' }}
-        run: bash scripts/release-notes-change.sh "$MAIN"
+        run: bash scripts/release-notes-change.sh "$MAIN" "$CHANGE_BASE"
       # A change may not grow a code file past the size check's warning line,
       # or further past it, so two changes cannot together pass the ceiling
       # in a merge batch (docs/testing.md, "The size check's headroom").

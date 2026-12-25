@@ -877,7 +877,11 @@ That job runs every step of `pnpm check:changed` that can fail: the release note
 Why: a local `pnpm check:changed` waits in the heavy-run line ("A local heavy run's place"); on the Mac mini, runs of its size waited a median 21 minutes for about 2 minutes of work, 86 crew-hours over nine hours of one day, while the code checks start within seconds on GitHub's hosted Linux and take a median 4.6 minutes.
 The trade: a lint, type or release notes error shows in the code checks about 5 minutes after the push instead of before it, and takes one more push.
 The adherence lint is the one step of `pnpm check:changed` that a push's code checks do not run; its rules only warn, so it never fails a check, and the swept batch and main's full check run it on every renderer file.
-A branch built on a batch's or a practice version, whose branch check runs `pnpm check` but skips the rest of its code checks, the typecheck included ("A pushed branch"), gets them when it needs them from a plain `ci.yml` request on the branch, made once its branch check has ended ("A conflict repair's gate").
+A branch built on a batch's or a practice version,
+whose branch check runs the release notes check and `pnpm check` but skips the rest of its code checks,
+the typecheck included ("A pushed branch"),
+gets them when it needs them from a plain `ci.yml` request on the branch,
+made once its branch check has ended ("A conflict repair's gate").
 A push owes the rest of its proof as before:
 three local rounds of each edited file hosted Linux cannot prove ("This project's rulings on tests"),
 and the journeys and phone parts its change requests ("What a task branch requests");
@@ -892,7 +896,7 @@ Biome is handed every changed file and its own configuration picks which of them
 Refresh generated files with their own scripts rather than hand-editing them, including `*.generated.ts`, phone message files, `docs/contract.json` and `CHANGELOG.md`.
 A checkout with no main branch to compare with, such as main's own check of a push, counts as having nothing committed since main, so its release-notes check waits.
 Every step measures from the base the branch check's `Find the change's base` step would find ("A pushed branch"; `changeBase`): where the branch left `main`, or, for a branch rebuilt on a batch's version or a practice version, that version, so its changed files, release-notes check, size headroom, phone contract flag and raw-words count read only the branch's own commits (INF-9183).
-The branch check skips its steps on such a branch, while this command still runs them from that version.
+The branch check skips all but its release notes check and `pnpm check` on such a branch, while this command still runs every step from that version.
 It takes the newest version that the branch holds and that holds the commit it left `main` at, among the batch branches this copy holds and the batch branches and practice versions `origin` lists (`git ls-remote`), with the phone chooser's `batchBase`; it asks `origin` because the fetch the batch line names for a practice version keeps no ref of it, and it asks nothing for a branch with no commit of its own.
 A listing that fails or takes over 10 seconds prints why and leaves the batch branches this copy holds.
 It does not read GitHub's record of earlier batch versions, which needs a run's token, so a branch built on a version its batch has since moved past, with no ref of this copy still naming it, is measured from where it left `main`.
@@ -924,7 +928,10 @@ A check requested on GitHub keeps its earlier proof, or is requested again, as "
 Repo rule: this is how this repository's crewmates work, and no app behavior reads it.
 Why: the change already passed its code checks before it was approved, and a local heavy run waits in the heavy-run line behind other tasks' runs; in one day four rebuilds waited 30 to 40 minutes there and the batch formed without them.
 Why the gate names the runs it stands in for: crewmates who had read this section still queued the three rounds and a Mac run on top of its focused tests, since the rules that ask for those named no exception.
-Why the base decides: on `main` the branch check runs the typecheck and the tests the change reaches, while on a batch or practice version it runs only its install and `pnpm check` and skips every other step ("A pushed branch").
+Why the base decides:
+on `main` the branch check runs the typecheck and the tests the change reaches,
+while on a batch or practice version it runs only its install,
+the release notes check and `pnpm check` and skips every other step ("A pushed branch").
 The focused tests are only the tests of the clashing files,
 never every test either change edited:
 a test file that clashed,
@@ -1194,7 +1201,15 @@ The sweep's Mac unit lane runs the live pi.dev catalog probe (`src/core/pi/piCat
 The alpha keeps it as a gate: an alpha that reuses a batch's or main's checks runs the probe alone in its `live-catalog` job (`live_catalog: only`), whose pass its zip job waits for, and with it the update check, the upload and publication; an alpha that runs every lane gates on it in its own Mac unit lane, as main's full check does.
 Beside it, the `critical-path` job runs the critical path on the same version on GitHub's hosted Linux ("The critical path"), so the batch's check runs it whatever part of the full check the sweep runs (the captain, on INF-2508: "the e2e journey + browser tests should all run during the sweep batch").
 The `startup` job runs the Linux automatic startup fixtures, `linux-startup.yml`, on the same version on GitHub's hosted Ubuntu, so they run before a merge (the captain's pick on INF-3052, "In the batch check, beside the critical-path journey").
-The `notes` job runs the release notes check, `node scripts/release-notes.ts batch`, and the phone contract flag on the same version on GitHub's hosted Ubuntu, measured from the main version the batch left: each change's commit must add its note or exclusion as the alpha counts it (`docs/release-notes.md`, "The release check"), so a held batch's fix, whose own check skipped both ("A pushed branch"), has its note read before it merges.
+The `notes` job runs the release notes check,
+`node scripts/release-notes.ts batch`,
+and the phone contract flag on the same version on GitHub's hosted Ubuntu,
+measured from the main version the batch left:
+each change's commit must add its note or exclusion as the alpha counts it (`docs/release-notes.md`,
+"The release check"),
+so a held batch's fix has the note its own check read ("A pushed branch") read again beside the changes it joins,
+and the flag,
+which that check skips.
 The `windows` job builds the Windows installer and checks it on a fresh Windows 11 virtual machine, `windows.yml`, when `scripts/windows-paths.ts` finds the batch touches Windows-relevant files (the captain's pick on the Windows plan; `docs/windows.md`, "The checks").
 The `android-paths` job reads whether the batch changes `android/`, a phone generator or the Android check's own files (`node scripts/affected-android.ts --batch`), and when it does the `android` job runs `android.yml`'s build, JVM tests and pictures on the batch's version on hosted Ubuntu, with no emulator journey ("The Android check on request").
 For a change that edits only `android/`, the batch runs that Android job; for one that edits only `ios/`, it skips it unless regeneration or another change in the batch selects it.
@@ -1292,7 +1307,12 @@ The batch's run holds what the repair reads: its failed jobs, the test files the
 A file the repair's computer cannot run, such as a journey where journeys run only through CI, is judged from its log and the changes' diffs, or run through `journeys.yml` with `files` on a branch the repair pushes at the batch's version.
 The repair requests no full run of its own: no `verify.yml` with `full_system`, `linux_only` or `mac_only`, and no `source-journeys.yml` with `suite: full`, since the batch's rebuild with the fix runs that full set anyway; a failed file it needs to run again goes through `journeys.yml` with `files` alone.
 The batch's version is its branch's, `infinitary-batch/<id>`, which any clone fetches: one commit per change on the `main` version its last job names.
-A fix built on that version runs its branch's own check, which finds that version, runs `pnpm check` from it and skips every other step ("A pushed branch"), and the fix requests no journeys of its own: once it joins, the batch's rebuild runs every check and every journey on it with the held changes beside it, its release notes included ("The swept batch").
+A fix built on that version runs its branch's own check,
+which finds that version,
+runs the release notes check and `pnpm check` from it and skips every other step ("A pushed branch"),
+and the fix requests no journeys of its own:
+once it joins,
+the batch's rebuild runs every check and every journey on it with the held changes beside it ("The swept batch").
 The rebuild carries only the held changes, less any sent back, and the approved fix; changes approved during the hold go up in the next batch (`docs/forge.md`, "A held batch").
 The batch can recover an unplaced hosted Mac lane in the same attempt.
 The post-run fallback for allocation-only failures still applies to runs that did not recover ("A job GitHub never placed").
@@ -1690,7 +1710,7 @@ the typecheck,
 `pnpm check`,
 each edited test file three rounds and the unedited ones that read a changed file once ("Notes"),
 except a held batch's fix or a told rebuild pushed on a batch's or a practice version,
-which runs only `pnpm check` and leaves the rest to the batch's own run ("A pushed branch").
+which runs only the release notes check and `pnpm check` and leaves the rest to the batch's own run ("A pushed branch").
 Code checks sets up Go and runs the Tailscale helper tests and license check only when the diff from the selected change base touches `tailscale-helper/` (including its `THIRD_PARTY_LICENSES.txt`), `scripts/generate-tailscale-licenses.ts` or the Android notice that script also writes (`android/app/src/main/assets/licenses/tailscale-NOTICE.txt`).
 A plain manual request compares the selected commit with its first parent.
 The `verify.yml` Linux checks lane still sets up Go and runs the helper tests and license check on every swept batch.
@@ -1718,9 +1738,24 @@ so a language `main` gained after the branch left it refuses the branch's missin
 the captain's pick "check language words and pages against main's current version").
 A version that already holds `main`, as a pull request's merge commit does, runs nothing more there, and a branch that does not merge without conflicts is left to `pnpm check`, with a notice; both steps share the merge, `scripts/merged-onto-main.sh`.
 A branch built on a batch's version, as a held batch's repair is ("A held batch's repair"), starts instead at the newest version of a batch branch, `infinitary-batch/<id>`, that the branch holds and that holds the commit it left `main` at (INF-5379's plan, piece 2).
-The step then names that version as its `batch` output and in a notice, `Checked in the batch`, and every later step skips except the code checks' setup, install and `pnpm check`, which run measured from that version, so its ledger checks, such as the raw-words count, read only the branch's own commits.
+The step then names that version as its `batch` output and in a notice,
+`Checked in the batch`,
+and every later step skips except the code checks' setup,
+release notes check (`docs/testing/release-notes-on-a-batch.md`),
+install and `pnpm check`,
+which run measured from that version,
+so its ledger checks,
+such as the raw-words count,
+read only the branch's own commits.
 Repo rule: a held batch's first fix once broke the raw-words ledger on a batch's version, passed this check when it skipped `pnpm check` too, and held the rebuilt batch again for 15.8 minutes (INF-16542's fix 5, the captain's pick "a held batch's fix branch check runs pnpm check").
-Each check it skips runs in the batch's own run once the branch joins, with every change beside it ("The swept batch"): the typecheck, the Go Tailscale helper tests and license check, and the build in the sweep's `Code checks and build (Linux)` (`linux-checks`) job, the tests that read a changed file and the browser tests in its Linux test groups, the critical path in the `critical-path` job, and the release notes check and the phone contract flag in the `notes` job.
+Each check it skips runs in the batch's own run once the branch joins,
+with every change beside it ("The swept batch"):
+the typecheck,
+the Go Tailscale helper tests and license check,
+and the build in the sweep's `Code checks and build (Linux)` (`linux-checks`) job,
+the tests that read a changed file and the browser tests in its Linux test groups,
+the critical path in the `critical-path` job,
+and the phone contract flag in the `notes` job.
 A branch built on an earlier version of a batch, one the app has since combined again, regenerated or merged with new hashes, starts at that version too and skips the same way, so it is never measured with its batch-mates' changes (INF-7820's audit, addition 5).
 GitHub's record names those versions: every version pushed to a batch branch starts a `batch-pull-request.yml` run on it, and the step reads that workflow's pull request runs since the day before the branch left `main` (`earlier-versions.py` beside the action).
 It counts only a commit on the branch's own first-parent line, never one merged in from the side, named by a run from a branch of this repository whose name starts with `infinitary-batch/`, never a fork's, whose `Merge batch · Batch checks` job started the called batch workflow, so its jobs are listed under that job's name; a run whose job skipped because its pull request targets another branch, or that was cancelled before those jobs were listed, is no batch version.
