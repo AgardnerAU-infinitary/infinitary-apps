@@ -84,6 +84,7 @@ export function inspectScreen(root: Element, authored: ReadonlySet<string> = new
       if (depth) raw = text;
       if (!/\p{L}/u.test(raw)) return;
       // A new scratch directory and a different wall clock are not new findings.
+      // A run that crosses midnight draws an earlier time with its month and day.
       const valueKey =
         key === "data-projects-folder-path"
           ? "<project path>"
@@ -91,7 +92,7 @@ export function inspectScreen(root: Element, authored: ReadonlySet<string> = new
               .trim()
               .replace(/(wait recorded )\d+:\d+ [AP]M [\w+:-]+$/, "$1<local time>")
               .replace(
-                /^(?:· )?(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:, [A-Z][a-z]+ \d+,)? \d+:\d+ [AP]M(?: [A-Z]{2,5})?$|^(?:· )?\d+:\d+ [AP]M$/,
+                /^(?:· )?(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:, [A-Z][a-z]+ \d+,)? \d+:\d+ [AP]M(?: [A-Z]{2,5})?$|^(?:· )?(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d+, )?\d+:\d+ [AP]M$/,
                 "<local time>",
               );
       failures.push(`${key} ${kind}: ${valueKey}`);
