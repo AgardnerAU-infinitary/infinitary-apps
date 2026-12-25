@@ -686,6 +686,7 @@ The host reads that from typed facts - the captain returned control, the browser
   Dates and short numbers read; on such a page a longer number standing alone, such as an order's, or a lone name with a digit in it, may read hidden too.
   A dialog's message and the page's title are read alone, so a code there reads hidden only when their own words name it.
   Recovery codes that nothing on the page names in English still read, so this is a floor too.
+- A page the captain ticked to hide at Return control reads as nothing at all until the crewmate reloads it ("Hiding the page").
 - A picture is taken only for a reason the crewmate gives: `infinitary-browser-axi screenshot` without `--reason` is refused in words, and with one the task's timeline gets one line naming the site and the reason.
   A page that holds hidden typed text is not photographed at all,
   since the picture would show it:
@@ -933,6 +934,38 @@ While the captain holds it:
 - the captain may type or paste an address in the address field and open it ("Typing an address" below).
 - a page's `alert`, `confirm` or `prompt` waits for the captain's OK or Cancel over the page's picture ("A page's dialog" below).
 
+### Hiding the page
+
+The hiding in "A signed-in page" is a floor: a key in a format it does not know, or a recovery code the page does not name in English, still reads.
+So the row under the address carries a tick,
+`Hide this page from the crewmate · for a page that shows a new key or code`,
+under the sharing notice and any sign-in rule (INF-4121's plan,
+the captain's pick "Both").
+It starts unticked at each take, Tab reaches it, and it clears when the captain moves to another page, or an address that differs before its `#`.
+Return control then sends `hidePage` (`inf:browser:return`), and a later return without it shows the page again.
+
+`BrowserControl.returnControl` marks every page the browser holds then (`PageEntry.hidden`), and until it reloads such a page the crewmate reads only its address and `HIDDEN_PAGE_WORDS`:
+
+- no outline, ref, title, search hit or full passage, and a wait for words answers at once rather than say they are not there;
+- no picture, and no action on the page, since the crewmate cannot see what it would press;
+- a dialog's kind without its words, and page errors only counted;
+- no names for a mark the captain makes on it with Point at.
+
+Open, back, forward, reload, `selectpage`, `closepage`, stop and the console and network lists work as before.
+Any other page reads as pages of a handed-back browser do.
+The hidden one stays hidden, by its address up to any `#` (`Browser.hiddenAddresses`, kept through a move to another profile), until the crewmate's own `reload` of it, which asks the site again.
+Coming back to it does not end it:
+back can show the browser's saved copy,
+key included,
+without asking the site,
+and Chrome can bring the very page back whole (the captain's pick "Keep it hidden until the crewmate reloads the page").
+A move within the same document, such as to a fragment or by the site's own history, hides its new address too, since the key may still be on it (`sameDocument` on `HostPageEvents.onNavigated`).
+A page that answers a sent form is never reloaded, so it stays hidden.
+
+With the tick on, the view's foot line leaves out `returning control shares this page`, and after the return the row reads `did not read the page` until the crewmate does something else.
+
+A view offers the tick only while the fact says `canHide`, which the core of the computer the browser runs on sets while the captain holds it, so a computer without the change is offered none.
+
 ### Typing an address
 
 The address field (`TaskBrowserAddress`, `src/renderer/src/cards/`) is read-only while the captain watches, marked off with its reason as Back is, and a click selects the whole address for copying.
@@ -1009,7 +1042,7 @@ While the captain holds a browser in the kept profile, the caption reads `what y
 The crewmate is woken once through its task's durable lane: `CardActions.browserReturned` steers the typed `browser-returned` wake (`docs/inbox.md`), named by the run, the browser and its count of returns, so the inbox queues each return once.
 The wake names the site, says the old refs are gone and to take a fresh look with `infinitary-browser-axi`, the command's home view, repeats what the crewmate said it would do next, says returning gives the task the signed-in site, never permission to buy, pay or submit anything that matters, and says a browser outside the kept profile keeps nothing past its stop, so the crewmate tells the captain a sign-in stays only when its browser said it opened the site in the kept profile.
 It carries none of the page itself, so nothing the captain signed in to is written to the inbox or the timeline; the crewmate reads the page in its own turn.
-Until its first command after the return, and through its first read, the view's row reads `fresh look at the page`.
+Until its first command after the return, and through its first read, the view's row reads `fresh look at the page`, or `did not read the page` on a page the captain hid.
 
 A browser in the captain's hands - paused for the captain's help, being taken, or the captain's - is the captain's turn: the idle ladder reads it as a witness (`browserWithCaptain`, `docs/report-sort.md`), so the crewmate is never nudged while the captain signs in, and its work posture reads as waiting for the captain.
 
@@ -1273,6 +1306,10 @@ The captain reads and drives it from the home as the captain does one here (`Pla
   The captain signs in to its page through the view, its Return control carries the rule (`rule` on `inf:task-browser:return`), and a request card's offer is read off its fact.
   The click on that offer, the crewmate's mark that it failed, the Settings list, the rule, Remove and Remove all are orders to that computer (`inf:task-browser:use-sign-in`, `inf:task-browser:sign-in-failed`, `inf:task-browser:sign-ins`, `inf:task-browser:sign-in-rule`, `inf:task-browser:sign-in-remove`, `inf:task-browser:sign-in-remove-all`), answered there by the same rules.
   A computer without the change keeps no sign-in for later tasks, and its browsers start signed out; one with it refuses the retired copy orders in words.
+- Return control's tick to hide the page goes with that order as `hidePage` (`return-hides-page`),
+  offered only when that computer's fact says `canHide`;
+  a home asked to send it anywhere else refuses in words,
+  and control stays with the captain.
 - Point at's outline read is an order to that computer (`inf:task-browser:places`), asked only of one that lists the `card-note-places` change; without it the home answers that the outline could not be read, and a mark still carries its place and its picture with no name under it and no stepping by keys.
   Only the read gives the page's address and title as the crewmate's own reads do, so a note made without it names the page's site alone.
 - A key its page shows moves into the home's Secrets on the captain's press, read there and sent once (`secret-bring-pages`, [`secrets.md`](secrets.md), "Bringing a key a website shows").
@@ -1618,6 +1655,13 @@ A journey in `tests/e2e/task-browser-view.spec.ts` has the captain point at a ru
 Its second journey has a crewmate emit a decision whose door reads `Try it`: the card names the task's browser, the click shows the page with the card unanswered behind it (the same offer, no thread line, the task as it was) and its checklist docked beside the page with no choices, Back to the card shows the card with its buttons, a reply from the column's field (reached with ⇧⌘L) is answered in the card's thread, the card the crewmate then puts up arrives in the column while the view stays, Back to the card from command search shows it with its choices, and once the browser is stopped and opened again both the card and the view it opens say the card's browser has stopped; once that browser is stopped and its build stops too, Try it pressed by keys opens the page again, the view says nothing answers there, and the crewmate is asked once.
 Its restart journey has a crewmate leave its task's browser open at a local page, the app quit and start again on the same data, the browser read stopped at that page because of the quit with the card's browser line still naming it, and Try it pressed by keys open that page again.
 `cardTool.test.ts` holds that only a crewmate with a browser is offered `browser_button`, `cardActions.browser.test.ts` the attachment it writes and its refusals, `cardStore.test.ts` and `cardColumnMigrations.test.ts` the column, and `CardAttachment.test.tsx` and `stackActions.test.ts` the door's line and the view's return to its card; `browserRequest.test.ts` holds which card docks beside the page, and `stackActions.test.ts` a card arriving in the column and none while a request stands.
+`taskBrowsers.hidePage.test.ts` holds a page hidden at Return control:
+a bounded check runs every sequence of up to three crewmate commands and page events on the real core,
+leaving the hidden page and coming back to it included, and no answer holds a word of it until the crewmate reloads it.
+It also holds that a reload ends the hiding on that page alone, that a return without the tick hides nothing, and that open, back, reload and the second page still work,
+and that the captain's row never says the crewmate read the hidden page.
+`chromeEngine.integration.test.ts` holds a hidden page through a move within it, going back to it and a reload in real Chrome.
+`tests/browser/task-browser-hide-page.test.tsx` holds the tick in the row: absent without `canHide`, unticked at first, ticked and sent by keys, and cleared by another page and by a new take.
 `taskBrowsers.handoff.test.ts` holds taking and returning control against the stand-in page: a take while a command runs lets it finish and refuses the one queued behind it, the captain's input reaches the page and nothing records it, what the page said in the captain's time never reaches the crewmate, a return during a reload waits for it and refuses every older ref, each return is one named wake, a stale handle is refused, a crash or a quit in the captain's hands wakes not the browser's own crewmate, and a request pauses the browser only on the site it names.
 `taskBrowsers.dialogs.test.ts` holds a page's dialog against the stand-in page: the captain's OK and a prompt's answer reaching the page, a press refused while one waits and an answer to one gone, Cancel for a window that does not draw it and while the crewmate drives, which the crewmate is told, and a paired view of the home with and without the change; its bounded check runs every sequence of up to four takes, returns, dialogs, answers, closes and presses on the real core and checks each dialog's answer and the fact against the rule.
 `browsers.dialogs.test.ts` (`src/core/helper/`) holds the same across computers: the captain's OK at the home reaching the page on a computer that runs work, a paired view with and without the change, and a computer without it answering Cancel while the home refuses the answer in words.
@@ -1635,6 +1679,9 @@ A journey beside it has a club page that keeps its sign-in in local storage kept
 `tests/e2e/task-browser-sign-ins.spec.ts` has the rule changed in Settings → Secrets by keys outlive a restart, sign a later task's own open in, change back to `Ask me each time` from the view's Manage without signing out the open browser, and Remove sign it out.
 The third journey in `tests/e2e/task-browser-view.spec.ts` has a crewmate meet a site whose certificate no one trusts and read the refusal, then click Pay on a local shop whose bank's check opens as the browser's second page: the view names each page Browser and its title on the card's tabs, which watching cannot use, and draws the check's own pixels; once approved the check closes itself, the crewmate is back on the shop, which says it was paid, the second page's tab goes, and Stop browser closes it all.
 The second journey in `tests/e2e/task-browser-handoff.spec.ts` has the captain take a browser from the view while its crewmate's wait on the page runs: that wait answers in full and the crewmate's next command refuses, the captain maximizes the view and signs in on the page at its new size with an invented account that no file and no model call holds, Hide resumes nothing, and Return control wakes the crewmate once.
+The same journey then has the captain take the page again,
+tick `Hide this page from the crewmate` by keys and return it,
+and the crewmate reads that the page was kept from it and nothing the page says.
 The third journey in `tests/e2e/task-browser-handoff.spec.ts` has the captain sign in on a page whose sign-in returns to a program on the same computer the crewmate never opened: the program is reached once, with the code, and loads its own part, the sign-in page's hidden request to it never arrives, nothing is marked blocked, and Return control's first look reads the signed-in program.
 `tests/e2e/task-browser-return-kept.spec.ts` has a crewmate's snapshot reach its browser while Take control reopens a slow sign-in page in the kept profile, so the shell's window ends first and the channel keeps its refusal; after Return control the crewmate's bare command, as the wake asks, reads the page with its fresh look and no refusal (`docs/axi-commands.md`, "A shell's limit").
 `destinations.test.ts` holds the rule: a top-level move to a server on this Mac goes through and names its origin, that page's own requests to the origin go through, and any other page's request to it, or the page's to another server, is refused.

@@ -729,10 +729,12 @@
 "cardBrowserGoogleRefused" = "O Google recusa o login em navegadores embutidos em apps. Com o Google Chrome no computador do navegador, os navegadores de tarefa usam ele.";
 "cardBrowserGoogleRefusedHeld" = "O Google recusa o login em navegadores embutidos em apps. Instale o Google Chrome no computador do navegador e devolva o controle.";
 "cardBrowserHandFailed" = "%1$@ não conseguiu passar o navegador agora.";
+"cardBrowserHidePage" = "Ocultar esta página do tripulante · para uma página que mostra uma chave ou um código novo";
 "cardBrowserHttpUpdate" = "O Infinitary no computador em que este navegador roda precisa de uma atualização antes de poder abrir um site por http.";
 "cardBrowserManage" = "Gerenciar";
 "cardBrowserMore" = "Mais";
 "cardBrowserNone" = "Esta tarefa não tem navegador em %1$@.";
+"cardBrowserNotRead" = "não leu a página";
 "cardBrowserNotSecure" = "Não seguro";
 "cardBrowserNumber1" = "um";
 "cardBrowserNumber10" = "dez";

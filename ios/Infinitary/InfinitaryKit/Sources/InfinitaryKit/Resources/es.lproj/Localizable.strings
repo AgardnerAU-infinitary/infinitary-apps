@@ -729,10 +729,12 @@
 "cardBrowserGoogleRefused" = "Google rechaza el inicio de sesión en navegadores integrados en apps. Con Google Chrome en la computadora del navegador, los navegadores de tareas lo usan.";
 "cardBrowserGoogleRefusedHeld" = "Google rechaza el inicio de sesión en navegadores integrados en apps. Instala Google Chrome en la computadora del navegador y devuelve el control.";
 "cardBrowserHandFailed" = "%1$@ no pudo ceder el navegador en este momento.";
+"cardBrowserHidePage" = "Ocultar esta página al tripulante · para una página que muestra una clave o un código nuevos";
 "cardBrowserHttpUpdate" = "Infinitary en la computadora donde se ejecuta este navegador necesita una actualización antes de poder abrir un sitio por http.";
 "cardBrowserManage" = "Administrar";
 "cardBrowserMore" = "Más";
 "cardBrowserNone" = "Esta tarea no tiene navegador en %1$@.";
+"cardBrowserNotRead" = "no leyó la página";
 "cardBrowserNotSecure" = "No seguro";
 "cardBrowserNumber1" = "uno";
 "cardBrowserNumber10" = "diez";

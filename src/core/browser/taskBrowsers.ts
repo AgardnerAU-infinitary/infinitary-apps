@@ -450,6 +450,7 @@ export class TaskBrowsers {
       ...(browser.request ? { request: browser.request } : {}),
       ...(browser.returns > 0 ? { returned: true as const } : {}),
       ...(browser.captains ? { own: true as const } : {}),
+      ...(browser.control === "captain" && !browser.captains ? { canHide: true as const } : {}),
       ...(browser.saved.size > 0
         ? { saved: [...browser.saved.keys()].slice(-SAVED_SIGN_INS_PER_TASK) }
         : {}),
@@ -751,7 +752,8 @@ export class TaskBrowsers {
    */
   async places(taskId: string): Promise<TaskBrowserPlaces> {
     const browser = this.browsers.get(taskId);
-    if (!browser) return { ok: false };
+    // A mark on a page the captain hid leaves with no name from it, as the crewmate reads none.
+    if (!browser || browser.current.hidden) return { ok: false };
     try {
       const nodes = await browser.current.page.nodes();
       const size = { width: browser.size.width, height: browser.size.height };
@@ -1115,6 +1117,7 @@ export class TaskBrowsers {
       generation: (this.generations.get(taskId) ?? 0) + 1,
       booksFrom: (this.books.get(taskId) ?? 0) + 1,
       origins: new Set(),
+      hiddenAddresses: new Set(),
       reached: new Set(),
       insecure: new Set(),
       heldPrivate: new Set(),

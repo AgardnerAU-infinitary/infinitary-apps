@@ -98,6 +98,30 @@ describe("signed-in sites a computer that runs work keeps", () => {
     ]);
   });
 
+  // INF-4121's approved plan, piece 2: a browser on another computer is offered
+  // the tick only when that computer has it, so a tick is never dropped on the way.
+  it("sends the captain's choice to hide the page to a computer that can, and keeps control where one cannot", async () => {
+    const { browsers, asked } = setup(async () => ({ ok: true }), { keeps: false });
+    expect(await browsers.returnControl("task", handle, { hidePage: true })).toEqual({
+      ok: false,
+      text: "Work computer could not hand the browser over right now.",
+    });
+    expect(asked).toEqual([]);
+    browsers.heardFact("work-computer", "task", {
+      state: "open",
+      site,
+      url: `https://${site}/`,
+      title: "Club",
+      control: "captain",
+      canHide: true,
+      ...handle,
+    });
+    expect(await browsers.returnControl("task", handle, { hidePage: true })).toEqual({ ok: true });
+    expect(asked).toEqual([
+      ["work-computer", "inf:task-browser:return", [{ task: "task", handle, hidePage: true }]],
+    ]);
+  });
+
   it("asks that computer to use its own sign-in on the captain's click, and refuses one not yet updated", async () => {
     const { browsers, asked } = setup(async () => ({ ok: true }));
     offers(browsers, site);

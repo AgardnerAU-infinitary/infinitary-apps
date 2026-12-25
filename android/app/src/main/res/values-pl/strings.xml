@@ -972,10 +972,12 @@
     <string name="cardBrowserGoogleRefused">Google odmawia logowania w przeglądarkach wbudowanych w aplikacje. Gdy na komputerze przeglądarki jest Google Chrome, przeglądarki zadań go używają.</string>
     <string name="cardBrowserGoogleRefusedHeld">Google odmawia logowania w przeglądarkach wbudowanych w aplikacje. Zainstaluj Google Chrome na komputerze przeglądarki, a potem oddaj sterowanie.</string>
     <string name="cardBrowserHandFailed">%1$s nie może teraz przekazać przeglądarki.</string>
+    <string name="cardBrowserHidePage">Ukryj tę stronę przed członkiem załogi · dla strony, która pokazuje nowy klucz lub kod</string>
     <string name="cardBrowserHttpUpdate">Infinitary na komputerze, na którym działa ta przeglądarka, wymaga aktualizacji, zanim będzie mogło otworzyć stronę przez http.</string>
     <string name="cardBrowserManage">Zarządzaj</string>
     <string name="cardBrowserMore">Więcej</string>
     <string name="cardBrowserNone">To zadanie nie ma przeglądarki w tym miejscu: %1$s.</string>
+    <string name="cardBrowserNotRead">strona nie została odczytana</string>
     <string name="cardBrowserNotSecure">Niezabezpieczona</string>
     <string name="cardBrowserNumber1">Jedna</string>
     <string name="cardBrowserNumber10">Dziesięć</string>

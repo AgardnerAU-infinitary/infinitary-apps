@@ -892,10 +892,12 @@
     <string name="cardBrowserGoogleRefused">Google refuses sign-in in browsers built into apps. Once Google Chrome is on the browser\'s computer, task browsers use it.</string>
     <string name="cardBrowserGoogleRefusedHeld">Google refuses sign-in in browsers built into apps. Install Google Chrome on the browser\'s computer, then return control.</string>
     <string name="cardBrowserHandFailed">%1$s could not hand the browser over right now.</string>
+    <string name="cardBrowserHidePage">Hide this page from the crewmate · for a page that shows a new key or code</string>
     <string name="cardBrowserHttpUpdate">Infinitary on the computer this browser runs on needs an update before it can open a site over http.</string>
     <string name="cardBrowserManage">Manage</string>
     <string name="cardBrowserMore">More</string>
     <string name="cardBrowserNone">This task has no browser on %1$s.</string>
+    <string name="cardBrowserNotRead">did not read the page</string>
     <string name="cardBrowserNotSecure">Not secure</string>
     <string name="cardBrowserNumber1">One</string>
     <string name="cardBrowserNumber10">Ten</string>

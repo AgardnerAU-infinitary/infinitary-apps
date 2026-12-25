@@ -932,10 +932,12 @@
     <string name="cardBrowserGoogleRefused">O Google recusa o login em navegadores embutidos em apps. Com o Google Chrome no computador do navegador, os navegadores de tarefa usam ele.</string>
     <string name="cardBrowserGoogleRefusedHeld">O Google recusa o login em navegadores embutidos em apps. Instale o Google Chrome no computador do navegador e devolva o controle.</string>
     <string name="cardBrowserHandFailed">%1$s não conseguiu passar o navegador agora.</string>
+    <string name="cardBrowserHidePage">Ocultar esta página do tripulante · para uma página que mostra uma chave ou um código novo</string>
     <string name="cardBrowserHttpUpdate">O Infinitary no computador em que este navegador roda precisa de uma atualização antes de poder abrir um site por http.</string>
     <string name="cardBrowserManage">Gerenciar</string>
     <string name="cardBrowserMore">Mais</string>
     <string name="cardBrowserNone">Esta tarefa não tem navegador em %1$s.</string>
+    <string name="cardBrowserNotRead">não leu a página</string>
     <string name="cardBrowserNotSecure">Não seguro</string>
     <string name="cardBrowserNumber1">um</string>
     <string name="cardBrowserNumber10">dez</string>

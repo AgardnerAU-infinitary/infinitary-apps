@@ -932,10 +932,12 @@
     <string name="cardBrowserGoogleRefused">Google refuse la connexion dans les navigateurs intégrés aux apps. Avec Google Chrome sur l’ordinateur du navigateur, les navigateurs de tâche l’utilisent.</string>
     <string name="cardBrowserGoogleRefusedHeld">Google refuse la connexion dans les navigateurs intégrés aux apps. Installez Google Chrome sur l’ordinateur du navigateur, puis rendez le contrôle.</string>
     <string name="cardBrowserHandFailed">%1$s n’a pas pu céder le navigateur pour l’instant.</string>
+    <string name="cardBrowserHidePage">Masquer cette page à l’équipier · pour une page qui affiche une nouvelle clé ou un nouveau code</string>
     <string name="cardBrowserHttpUpdate">Infinitary sur l’ordinateur où tourne ce navigateur doit être mis à jour avant de pouvoir ouvrir un site en http.</string>
     <string name="cardBrowserManage">Gérer</string>
     <string name="cardBrowserMore">Plus</string>
     <string name="cardBrowserNone">Cette tâche n’a pas de navigateur sur %1$s.</string>
+    <string name="cardBrowserNotRead">n’a pas lu la page</string>
     <string name="cardBrowserNotSecure">Non sécurisé</string>
     <string name="cardBrowserNumber1">Un</string>
     <string name="cardBrowserNumber10">Dix</string>

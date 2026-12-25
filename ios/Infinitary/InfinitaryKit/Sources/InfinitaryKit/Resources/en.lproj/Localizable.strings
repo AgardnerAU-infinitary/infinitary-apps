@@ -729,10 +729,12 @@
 "cardBrowserGoogleRefused" = "Google refuses sign-in in browsers built into apps. Once Google Chrome is on the browser's computer, task browsers use it.";
 "cardBrowserGoogleRefusedHeld" = "Google refuses sign-in in browsers built into apps. Install Google Chrome on the browser's computer, then return control.";
 "cardBrowserHandFailed" = "%1$@ could not hand the browser over right now.";
+"cardBrowserHidePage" = "Hide this page from the crewmate · for a page that shows a new key or code";
 "cardBrowserHttpUpdate" = "Infinitary on the computer this browser runs on needs an update before it can open a site over http.";
 "cardBrowserManage" = "Manage";
 "cardBrowserMore" = "More";
 "cardBrowserNone" = "This task has no browser on %1$@.";
+"cardBrowserNotRead" = "did not read the page";
 "cardBrowserNotSecure" = "Not secure";
 "cardBrowserNumber1" = "One";
 "cardBrowserNumber10" = "Ten";

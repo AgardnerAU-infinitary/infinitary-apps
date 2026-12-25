@@ -729,10 +729,12 @@
 "cardBrowserGoogleRefused" = "Google từ chối đăng nhập trong trình duyệt tích hợp vào ứng dụng. Khi máy tính chạy trình duyệt có Google Chrome, trình duyệt tác vụ sẽ dùng Chrome.";
 "cardBrowserGoogleRefusedHeld" = "Google từ chối đăng nhập trong trình duyệt tích hợp vào ứng dụng. Hãy cài Google Chrome trên máy tính chạy trình duyệt, rồi trả lại quyền điều khiển.";
 "cardBrowserHandFailed" = "%1$@ không thể bàn giao trình duyệt ngay lúc này.";
+"cardBrowserHidePage" = "Ẩn trang này với thủy thủ · dành cho trang hiển thị khóa hoặc mã mới";
 "cardBrowserHttpUpdate" = "Infinitary trên máy tính chạy trình duyệt này cần được cập nhật trước khi có thể mở trang qua http.";
 "cardBrowserManage" = "Quản lý";
 "cardBrowserMore" = "Thêm";
 "cardBrowserNone" = "Tác vụ này không có trình duyệt trên %1$@.";
+"cardBrowserNotRead" = "không đọc trang";
 "cardBrowserNotSecure" = "Không bảo mật";
 "cardBrowserNumber1" = "một";
 "cardBrowserNumber10" = "mười";

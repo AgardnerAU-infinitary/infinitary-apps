@@ -972,10 +972,12 @@
     <string name="cardBrowserGoogleRefused">Google nepovoluje přihlášení v prohlížečích zabudovaných do aplikací. Jakmile bude na počítači s prohlížečem Google Chrome, prohlížeče úkolů ho budou používat.</string>
     <string name="cardBrowserGoogleRefusedHeld">Google nepovoluje přihlášení v prohlížečích zabudovaných do aplikací. Nainstalujte Google Chrome na počítač s prohlížečem a pak vraťte ovládání.</string>
     <string name="cardBrowserHandFailed">%1$s teď nemohl předat prohlížeč.</string>
+    <string name="cardBrowserHidePage">Skrýt tuto stránku před členem posádky · pro stránku, která ukazuje nový klíč nebo kód</string>
     <string name="cardBrowserHttpUpdate">Aplikaci Infinitary na počítači, na kterém tento prohlížeč běží, je potřeba aktualizovat, než bude moct otevřít web přes http.</string>
     <string name="cardBrowserManage">Spravovat</string>
     <string name="cardBrowserMore">Další</string>
     <string name="cardBrowserNone">Pro tento úkol nemá %1$s žádný prohlížeč.</string>
+    <string name="cardBrowserNotRead">stránka nebyla přečtena</string>
     <string name="cardBrowserNotSecure">Nezabezpečeno</string>
     <string name="cardBrowserNumber1">Jeden</string>
     <string name="cardBrowserNumber10">Deset</string>

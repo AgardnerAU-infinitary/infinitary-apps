@@ -1,5 +1,6 @@
 import { mkdir } from "node:fs/promises";
 import { HERE } from "@shared/deviceNames";
+import * as m from "@shared/i18n/messages.generated";
 import { said } from "@shared/i18n/said";
 import { FRESH_LOOK_WORDS } from "@shared/taskBrowser";
 import { FORM_RESEND, type HostLoadOutcome } from "../host";
@@ -84,6 +85,14 @@ const UNREAD_FIELD_WORDS =
  * when the task needs it.
  */
 export const KEYS_HIDDEN_WORDS = `What reads ${KEY_HIDDEN} is a key the page shows, or words shaped like one, such as a long code or id, which may be one the captain just made: on a page that may show their account it is never read out. If the task needs it, keep it in Secrets without reading it: run ${BRING_PAGE_KEY}, and the captain's press moves it. A page that gives its key only through its own Copy button cannot be moved this way: ask the captain on a card.`;
+
+/**
+ * What the crewmate reads in place of a page the captain hid at Return
+ * control (docs/task-browser.md, "Hiding the page").
+ */
+// i18n-exempt: a command answer served to the crewmate, not shown to a person
+export const HIDDEN_PAGE_WORDS =
+  "The captain kept this page from you when returning control. Open the page you need, go back, or reload it.";
 
 /**
  * The facts a page answer opens with (docs/task-browser.md, "What a
@@ -339,10 +348,14 @@ export async function answer(
 ): Promise<BrowserAnswer> {
   const notice = browser.notices.take().trim();
   const entry = browser.current;
-  const outline = outlinePage(await entry.page.nodes(), entry.refs, outlineOptions(browser));
+  const nodes = entry.hidden ? [] : await entry.page.nodes();
   await browser.notices.settled();
   // A load's words are read once the page is, so a download it became has started by then.
   const lead = typeof leadWords === "function" ? leadWords() : leadWords;
+  // Read after the page: Chrome says a load stopped before it says that load
+  // brought the hidden page back.
+  if (entry.hidden) return hiddenAnswer(browser, notice, lead);
+  const outline = outlinePage(nodes, entry.refs, outlineOptions(browser));
   const window = windowOf(outline.lines, ask);
   const samePage = action?.entry === entry && action.refs === entry.refs;
   const head = pageHead(browser);
@@ -389,6 +402,28 @@ export async function answer(
     page: factsOf(browser, did, errors, controls),
     body: [...(head.also ? [head.also] : []), ...rest, ...withheld].join("\n").trim(),
     next: view.next,
+  };
+}
+
+/** `answer` on a page the captain hid: where it is and what the browser itself has to say, and nothing the page shows. */
+function hiddenAnswer(browser: Browser, notice: string, lead: string): BrowserAnswer {
+  const entry = browser.current;
+  const head = pageHead(browser);
+  // i18n-exempt: a command answer served to the crewmate, not shown to a person
+  const did = lead || "Did not read the page.";
+  entry.moved = undefined;
+  const errors = browser.notices.errors.length;
+  const rest = [
+    ...(notice ? [notice] : []),
+    ...browser.notices.pageNotes.splice(0),
+    ...browser.notices.drain(true),
+    HIDDEN_PAGE_WORDS,
+  ];
+  return {
+    text: [...head.lines, `refs: ${refsOf(entry.refs)}`, `did: ${did}`, ...rest].join("\n"),
+    page: factsOf(browser, did, errors),
+    body: [...(head.also ? [head.also] : []), ...rest].join("\n"),
+    next: [],
   };
 }
 
@@ -484,10 +519,13 @@ export class CrewmateCommands {
       const entry = browser.current;
       browser.did = go === "reload" ? "reloaded the page" : `went ${go}`;
       return this.guarded(taskId, browser, "move the page", async () => {
+        entry.reloading = go === "reload" || undefined;
         const outcome = await loadOwn(
           entry,
           go === "reload" ? entry.page.reload() : entry.page.history(go),
-        );
+        ).finally(() => {
+          entry.reloading = undefined;
+        });
         if (!outcome.ok && outcome.code === FORM_RESEND) browser.did = "did not resend a form";
         const done = go === "reload" ? "Reloaded the page." : `Went ${go}.`;
         return answer(browser, () =>
@@ -612,17 +650,19 @@ export class CrewmateCommands {
       );
     }
     // Its first read after the captain handed the page back is its fresh look.
-    browser.did = browser.freshLook
-      ? FRESH_LOOK_WORDS
-      : waitFor
-        ? `waited for ${quoted(clip(waitFor, DID_NAME_MAX))}`
-        : ref
-          ? "read a passage"
-          : find
-            ? `looked for ${quoted(clip(find, DID_NAME_MAX))}`
-            : from
-              ? `read from line ${from}`
-              : "read the page";
+    browser.did = browser.current.hidden
+      ? m.cardBrowserNotRead()
+      : browser.freshLook
+        ? FRESH_LOOK_WORDS
+        : waitFor
+          ? `waited for ${quoted(clip(waitFor, DID_NAME_MAX))}`
+          : ref
+            ? "read a passage"
+            : find
+              ? `looked for ${quoted(clip(find, DID_NAME_MAX))}`
+              : from
+                ? `read from line ${from}`
+                : "read the page";
     const full = input.full === true ? { full: true as const } : {};
     const asked: WindowAsk = find
       ? { kind: "find", words: find, ...(from ? { from } : {}) }
@@ -636,6 +676,8 @@ export class CrewmateCommands {
         let found = false;
         for (let poll = 0; poll <= polls; poll += 1) {
           const entry = browser.current;
+          // Saying the words did not appear would be untrue: a hidden page is not looked at.
+          if (entry.hidden) return answer(browser, "", asked);
           const outline = outlinePage(
             await entry.page.nodes(),
             entry.refs,
@@ -671,6 +713,7 @@ export class CrewmateCommands {
   async capture(taskId: string, input: BrowserCaptureInput): Promise<BrowserAnswer> {
     const browser = this.core.browsers.get(taskId);
     if (!browser) return this.noBrowser(taskId);
+    if (browser.current.hidden) return refused(HIDDEN_PAGE_WORDS);
     let entry: RefEntry | undefined;
     if (input.ref) {
       if (input.fullPage) return invalid("Give an element's ref or the whole page, not both.");

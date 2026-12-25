@@ -852,10 +852,12 @@
     <string name="cardBrowserGoogleRefused">Google은 앱에 내장된 브라우저에서의 로그인을 거부해요. 브라우저 컴퓨터에 Google Chrome이 있으면 작업 브라우저가 Chrome을 써요.</string>
     <string name="cardBrowserGoogleRefusedHeld">Google은 앱에 내장된 브라우저에서의 로그인을 거부해요. 브라우저 컴퓨터에 Google Chrome을 설치한 뒤 제어를 돌려주세요.</string>
     <string name="cardBrowserHandFailed">%1$s에서 지금 브라우저를 넘겨줄 수 없었어요.</string>
+    <string name="cardBrowserHidePage">선원에게 이 페이지 숨기기 · 새 키나 코드가 표시된 페이지용</string>
     <string name="cardBrowserHttpUpdate">http로 사이트를 열려면 이 브라우저가 실행 중인 컴퓨터의 Infinitary를 업데이트해야 해요.</string>
     <string name="cardBrowserManage">관리</string>
     <string name="cardBrowserMore">더 보기</string>
     <string name="cardBrowserNone">이 작업은 %1$s에 브라우저가 없어요.</string>
+    <string name="cardBrowserNotRead">페이지를 읽지 않음</string>
     <string name="cardBrowserNotSecure">안전하지 않음</string>
     <string name="cardBrowserNumber1">1</string>
     <string name="cardBrowserNumber10">10</string>

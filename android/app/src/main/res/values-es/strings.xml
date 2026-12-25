@@ -932,10 +932,12 @@
     <string name="cardBrowserGoogleRefused">Google rechaza el inicio de sesión en navegadores integrados en apps. Con Google Chrome en la computadora del navegador, los navegadores de tareas lo usan.</string>
     <string name="cardBrowserGoogleRefusedHeld">Google rechaza el inicio de sesión en navegadores integrados en apps. Instala Google Chrome en la computadora del navegador y devuelve el control.</string>
     <string name="cardBrowserHandFailed">%1$s no pudo ceder el navegador en este momento.</string>
+    <string name="cardBrowserHidePage">Ocultar esta página al tripulante · para una página que muestra una clave o un código nuevos</string>
     <string name="cardBrowserHttpUpdate">Infinitary en la computadora donde se ejecuta este navegador necesita una actualización antes de poder abrir un sitio por http.</string>
     <string name="cardBrowserManage">Administrar</string>
     <string name="cardBrowserMore">Más</string>
     <string name="cardBrowserNone">Esta tarea no tiene navegador en %1$s.</string>
+    <string name="cardBrowserNotRead">no leyó la página</string>
     <string name="cardBrowserNotSecure">No seguro</string>
     <string name="cardBrowserNumber1">uno</string>
     <string name="cardBrowserNumber10">diez</string>

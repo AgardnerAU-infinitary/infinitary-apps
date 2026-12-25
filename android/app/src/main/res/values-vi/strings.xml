@@ -852,10 +852,12 @@
     <string name="cardBrowserGoogleRefused">Google từ chối đăng nhập trong trình duyệt tích hợp vào ứng dụng. Khi máy tính chạy trình duyệt có Google Chrome, trình duyệt tác vụ sẽ dùng Chrome.</string>
     <string name="cardBrowserGoogleRefusedHeld">Google từ chối đăng nhập trong trình duyệt tích hợp vào ứng dụng. Hãy cài Google Chrome trên máy tính chạy trình duyệt, rồi trả lại quyền điều khiển.</string>
     <string name="cardBrowserHandFailed">%1$s không thể bàn giao trình duyệt ngay lúc này.</string>
+    <string name="cardBrowserHidePage">Ẩn trang này với thủy thủ · dành cho trang hiển thị khóa hoặc mã mới</string>
     <string name="cardBrowserHttpUpdate">Infinitary trên máy tính chạy trình duyệt này cần được cập nhật trước khi có thể mở trang qua http.</string>
     <string name="cardBrowserManage">Quản lý</string>
     <string name="cardBrowserMore">Thêm</string>
     <string name="cardBrowserNone">Tác vụ này không có trình duyệt trên %1$s.</string>
+    <string name="cardBrowserNotRead">không đọc trang</string>
     <string name="cardBrowserNotSecure">Không bảo mật</string>
     <string name="cardBrowserNumber1">một</string>
     <string name="cardBrowserNumber10">mười</string>

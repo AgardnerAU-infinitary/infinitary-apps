@@ -729,10 +729,12 @@
 "cardBrowserGoogleRefused" = "Google은 앱에 내장된 브라우저에서의 로그인을 거부해요. 브라우저 컴퓨터에 Google Chrome이 있으면 작업 브라우저가 Chrome을 써요.";
 "cardBrowserGoogleRefusedHeld" = "Google은 앱에 내장된 브라우저에서의 로그인을 거부해요. 브라우저 컴퓨터에 Google Chrome을 설치한 뒤 제어를 돌려주세요.";
 "cardBrowserHandFailed" = "%1$@에서 지금 브라우저를 넘겨줄 수 없었어요.";
+"cardBrowserHidePage" = "선원에게 이 페이지 숨기기 · 새 키나 코드가 표시된 페이지용";
 "cardBrowserHttpUpdate" = "http로 사이트를 열려면 이 브라우저가 실행 중인 컴퓨터의 Infinitary를 업데이트해야 해요.";
 "cardBrowserManage" = "관리";
 "cardBrowserMore" = "더 보기";
 "cardBrowserNone" = "이 작업은 %1$@에 브라우저가 없어요.";
+"cardBrowserNotRead" = "페이지를 읽지 않음";
 "cardBrowserNotSecure" = "안전하지 않음";
 "cardBrowserNumber1" = "1";
 "cardBrowserNumber10" = "10";

@@ -898,7 +898,18 @@ export class PlacedBrowsers implements PlacedBrowserSink {
       options.site ?? (shown?.state === "open" && shown.kept ? signInSite(shown.site) : undefined);
     const rule =
       site && this.keeps(taskId) ? { rule: { site, automatic: options.automatic === true } } : {};
-    const answer = await this.order(taskId, "inf:task-browser:return", { handle, ...rule }, true);
+    const hide = options.hidePage ? { hidePage: true as const } : {};
+    // A computer that cannot hide it would drop the ask and hand the page over open.
+    if (options.hidePage && !(shown?.state === "open" && shown.canHide)) {
+      const place = this.options.nameOf(this.options.deviceOf(taskId) ?? "");
+      return { ok: false, text: m.cardBrowserHandFailed({ place }) };
+    }
+    const answer = await this.order(
+      taskId,
+      "inf:task-browser:return",
+      { handle, ...rule, ...hide },
+      true,
+    );
     if (!answer.ok) return answer;
     return { ok: true, ...(answer.warning ? { warning: answer.warning } : {}) };
   }

@@ -768,10 +768,12 @@ cardBrowserFullPress	count,number	count
 cardBrowserGoogleRefused		
 cardBrowserGoogleRefusedHeld		
 cardBrowserHandFailed	place	
+cardBrowserHidePage		
 cardBrowserHttpUpdate		
 cardBrowserManage		
 cardBrowserMore		
 cardBrowserNone	place	
+cardBrowserNotRead		
 cardBrowserNotSecure		
 cardBrowserNumber1		
 cardBrowserNumber10		

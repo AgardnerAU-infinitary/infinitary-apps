@@ -972,10 +972,12 @@
     <string name="cardBrowserGoogleRefused">Google отклоняет вход в браузерах, встроенных в приложения. Если на компьютере браузера есть Google Chrome, браузеры задач используют его.</string>
     <string name="cardBrowserGoogleRefusedHeld">Google отклоняет вход в браузерах, встроенных в приложения. Установите Google Chrome на компьютер браузера и верните управление.</string>
     <string name="cardBrowserHandFailed">%1$s сейчас не может передать браузер.</string>
+    <string name="cardBrowserHidePage">Скрыть эту страницу от члена экипажа · для страницы, где показан новый ключ или код</string>
     <string name="cardBrowserHttpUpdate">Чтобы открывать сайты по http, нужно обновить Infinitary на компьютере, где работает этот браузер.</string>
     <string name="cardBrowserManage">Управлять</string>
     <string name="cardBrowserMore">Ещё</string>
     <string name="cardBrowserNone">У этой задачи нет браузера на %1$s.</string>
+    <string name="cardBrowserNotRead">страница не прочитана</string>
     <string name="cardBrowserNotSecure">Не защищено</string>
     <string name="cardBrowserNumber1">Один</string>
     <string name="cardBrowserNumber10">Десять</string>

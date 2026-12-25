@@ -97,6 +97,10 @@ Nachdem du die Steuerung zurückgegeben hast, sieht sich das Crewmitglied die Se
 Was du in die Felder der Seite getippt hast, liest es nicht: Sie erscheinen als ausgefüllt, ihre Worte bleiben verborgen.
 Ein Bild der Seite macht es nur mit einem Grund, den es angibt und der in der Aktivität der Aufgabe steht, und nie von einer Seite, die enthält, was du getippt hast.
 
+Zeigt die Seite einen neuen Schlüssel oder Code, setz in der Zeile unter der Adresse das Häkchen bei **Diese Seite vor dem Crewmitglied verbergen**, bevor du **Steuerung zurückgeben** drückst.
+Das Crewmitglied liest dann nichts von dieser Seite, bis es sie neu lädt, auch wenn es eine andere Seite öffnet und zurückkommt.
+Jedes Mal, wenn du die Steuerung übernimmst, ist das Häkchen zuerst nicht gesetzt.
+
 ## Auf eine Stelle der Seite zeigen {#point-at-a-place-on-the-page}
 
 Um dem Crewmitglied etwas zu einer Stelle der Seite zu sagen, zeig darauf.

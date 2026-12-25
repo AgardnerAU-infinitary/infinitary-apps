@@ -729,10 +729,12 @@
 "cardBrowserGoogleRefused" = "Google 拒绝在内置于应用的浏览器中登录。浏览器所在电脑装有 Google Chrome 时，任务浏览器会使用它。";
 "cardBrowserGoogleRefusedHeld" = "Google 拒绝在内置于应用的浏览器中登录。请在浏览器所在电脑上安装 Google Chrome，然后交还控制。";
 "cardBrowserHandFailed" = "%1$@ 暂时无法交出浏览器。";
+"cardBrowserHidePage" = "对船员隐藏此网页 · 适用于显示新密钥或新代码的网页";
 "cardBrowserHttpUpdate" = "运行这个浏览器的电脑上的 Infinitary 需要更新，才能通过 http 打开网站。";
 "cardBrowserManage" = "管理";
 "cardBrowserMore" = "更多";
 "cardBrowserNone" = "此任务在 %1$@ 上没有浏览器。";
+"cardBrowserNotRead" = "没有读取网页";
 "cardBrowserNotSecure" = "不安全";
 "cardBrowserNumber1" = "1";
 "cardBrowserNumber10" = "10";

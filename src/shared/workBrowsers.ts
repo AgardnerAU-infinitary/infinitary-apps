@@ -118,13 +118,15 @@ export const browserOrders = {
    * His Return control. With `rule` (`kept-sign-ins`), his rule for the
    * site he signed in to in that computer's kept profile, which it keeps
    * there. `remember` was the retired copies' tick: a computer with
-   * `kept-sign-ins` takes none.
+   * `kept-sign-ins` takes none. With `hidePage` (`return-hides-page`), the
+   * page is kept from the crewmate until it reloads it.
    */
   "inf:task-browser:return": {
     effect: "change",
     request: aboutBrowser({
       handle: taskBrowserHandleSchema,
       rule: z.object({ site: z.string(), automatic: z.boolean() }).optional(),
+      hidePage: z.literal(true).optional(),
       remember: z
         .object({
           id: z.string().min(1).max(128),
