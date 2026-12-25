@@ -858,7 +858,22 @@ The brief is rendered as the app mints one: `renderIntentBrief`, the pictures an
 A case serves the production builder preset with the Claude client's coding tools at Default rigor, in a working copy fetched from the project's local copy at its base alone, with no remote, no tags and no later commit.
 Its commands run through the client's shell prefix with a scratch home and no sign-in where the project lives: the app's own programs are off the path, `git push` and `gh` are refused before they run, and so are `open_change`, `check_change` and `github_write`.
 The production `prepare_change` and `show_merge_card` stage the story on a delegate that records each call, whether it was accepted, and the working copy's commit.
-A case ends at its first accepted story, or is cut at 50 requests or once its client's reported input, counted fresh plus cache read and write, would pass 6 million tokens (`WorkspaceLimits` in `scripts/evals/runner.ts`); a cut ends only that case, and every case may use its whole allowance, so the sheet's ceilings are each case's limits times its cases.
+A case ends at its first accepted story,
+or is cut at 50 requests,
+once its client's reported input,
+counted fresh plus cache read and write,
+would pass 6 million tokens,
+or at 90 minutes (`WorkspaceLimits` in `scripts/evals/runner.ts`);
+a cut ends only that case,
+and every case may use its whole allowance,
+so the sheet's ceilings are each case's limits times its cases.
+As in the paired comparison,
+a case goes on past a turn while work its builder started in the background still runs,
+and through the turn the client takes when that work ends (`scripts/evals/backgroundWork.ts`);
+it also ends at a turn that leaves no background work.
+Its 90 minutes count from its prompt and span those waits,
+its record names the work of each wait (`backgroundWaits`),
+and a limit reached during a wait stops the client so it takes no more paid turns.
 A malformed app tool call is answered with its schema errors, as the client would, instead of cutting the case.
 At each case's end the runner removes the client's own transcript of the working copy and the module keeps the accepted story's media, the shell log and the change's diff in the case's output folder, then stops what is left running there and deletes the working copy.
 Arm `a0` serves today's words; `a1` adds a no-picture rule to the story tool's rules, `a2` adds taking a missed Before from the base commit to the Default rigor guide, and `a3` adds a line to the brief's rigor line asking for the brief, naming each view a person will see change, before the first edit.
