@@ -1006,6 +1006,19 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   so the main process then finds those pages in the system's file cache,
   which holds none of them after the computer itself restarts (`docs/delivery-rigor.md`,
   "A kept merge approval").
+  It is handed one read at a time,
+  crewmates' starts waiting together counting as one,
+  and each has `RECORD_READER_TIMEOUTS.answerMs` (10 seconds) from when the process starts on it:
+  SQLite runs a read to its end,
+  so a read past its limit is stopped by ending the process,
+  that read alone is refused,
+  and the reads still waiting go to a new process (INF-17287).
+  Starts and other reads take turns, so a crewmate's start waits for at most one other read and a search for at most one round of starts beyond the read already running.
+  A list or a review window finds its tasks in the `tasks_selection` index,
+  never in the tasks' own rows,
+  whose scattered pages took 3 to 8 seconds to read from a long record not yet in the system's cache;
+  a text search still reads the titles and goals of the rows it compares,
+  and a list of one project without a window still reads that project's rows.
   By-key reads,
   saved-id pages and project lists retain their existing owners and do not scan the task record;
   a by-key read's slow parts are read ahead in this process ("What a by-key read reads ahead").
