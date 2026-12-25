@@ -1920,7 +1920,7 @@ So a journey the change only reaches some other way, by a word, a helper most jo
 | The installed browser policy check | its change edits `src/main/host/chrome/` or the check's own workflow ("The installed browser policy check on request") | `installed-browser-policy.yml` on the task's branch |
 | The Claude managed tier check | its change edits `src/core/claude/claudeOrganizationHooks.ts`, the managed tier's reading in `src/core/claude/claudePermissionMode.ts`, the Claude SDK's version or the check's own workflow ("The Claude managed tier check on request") | `claude-managed-tier.yml` on the task's branch |
 | The replay gate | its change touches a replay trigger (`docs/replay-harness.md`, "The gate") | `replay.yml` |
-| The Linux package check | its change edits how the Linux packages are made (`docs/linux-packages.md`, "The checks", lists the files) | `linux-packages.yml`, which no pull request starts (INF-2834) |
+| The Linux package check | its change edits how the Linux packages are made or checked (`docs/testing/linux-package-status.md`) | `linux-packages.yml`, which no pull request starts (INF-2834) |
 | The AppImage restart check | its change edits the AppImage restart (`src/main/appImageRestart.ts` or `.github/workflows/appimage-relaunch.yml`) | `appimage-relaunch.yml` on the task's branch, which no pull request starts; it needs FUSE, so it stays on GitHub's hosted Ubuntu |
 | Full verification | never, outside a named exception ("When to request full verification") | `verify.yml` with `full_system`, or `mac_only` for its Mac jobs alone, task and reason |
 

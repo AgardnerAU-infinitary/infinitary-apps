@@ -239,6 +239,8 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     // waiting for the rest of code-checks.
     const journeyStatus = gate.find((step) => step.name === "Journeys the change requests");
     expect(ci.jobs["journeys-list"]?.steps).toContain(journeyStatus);
+    const packageStatus = gate.find((step) => step.name === "Linux packages the change requests");
+    expect(ci.jobs["journeys-list"]?.steps).toContain(packageStatus);
     // INF-16338: each reading part hides origin/main, as the swept batch's checkout holds none.
     const hides = gate.filter((step) => step.name === "Hide main's ref from the tests");
     expect(hides.map((step) => step.run)).toEqual(
@@ -347,12 +349,16 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     // Each job sets up and installs on its own; the code checks job alone
     // runs the typecheck, the lint, and the Go Tailscale helper tests.
     // The browser gate also sets up the hosted cache after it selects an install.
-    expect(setup).toHaveLength(5 * (BRANCH_CHECK.length + 3) + 5);
+    // The last one is journeys-list's Node for the Linux package status on a
+    // batch's version, where the install's own setup skips.
+    expect(setup).toHaveLength(5 * (BRANCH_CHECK.length + 3) + 6);
     gated.push(...setup);
     for (const [id, job] of Object.entries(ci.jobs)) {
       // Neither hold-for-journeys nor cancel-journeys runs a gate step: both
-      // are covered in "the journeys the change requests" below.
-      if (id === "hold-for-journeys" || id === "cancel-journeys") continue;
+      // are covered in "the journeys the change requests" below, and
+      // hold-for-packages in linux-package-status.test.ts.
+      if (id === "hold-for-journeys" || id === "cancel-journeys" || id === "hold-for-packages")
+        continue;
       // INF-17739: these run only on a request for one pushed version's edited
       // tests, which starts none of the gate (tests/unit-repeats-workflow.test.ts).
       if (id.startsWith("edited-rounds")) continue;
@@ -470,8 +476,10 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
           ? [
               count?.run,
               `bash scripts/languages-on-main.sh ${from}`,
-              // A pushed task branch posts the status its journeys pass and lists its Windows-only tests; a pull request has neither.
-              ...(eventName === "push" ? [journeyStatus?.run, windowsTests?.run] : []),
+              // A pushed task branch posts the statuses its journeys and Linux packages hold and lists its Windows-only tests; a pull request has none.
+              ...(eventName === "push"
+                ? [journeyStatus?.run, packageStatus?.run, windowsTests?.run]
+                : []),
               // Each part that starts at once counts the parts, and a change
               // of one part runs nothing more there.
               ...AT_ONCE.map((part) => partCount?.run?.replace('"$PART"', String(part))),
@@ -674,7 +682,14 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
       expect(
         ran.map((step) => step.name ?? step.run ?? step.uses?.replace(/.*\/|@.*/g, "")),
         id,
-      ).toEqual(id === "code-checks" ? [...base, ...setup, ...checked] : base);
+      ).toEqual(
+        id === "code-checks"
+          ? [...base, ...setup, ...checked]
+          : // A batch's run builds no Linux package, so a held batch's fix still asks.
+            id === "journeys-list"
+            ? [...base, "setup-node", "Linux packages the change requests"]
+            : base,
+      );
     }
     // The base step is the shared action, so no job runs a script of its own,
     // and no machine counts parts there, so however wide the change, no
@@ -701,7 +716,9 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
                 'bash scripts/release-notes-change.sh origin/main "$CHANGE_BASE"',
                 ...checked,
               ]
-            : [fetched],
+            : id === "journeys-list"
+              ? [fetched, 'node scripts/linux-package-status.ts --base "$CHANGE_BASE"']
+              : [fetched],
         ]),
     );
     // The batch's own run reads every change's note, and the phone contract
@@ -1562,6 +1579,7 @@ describe("the journeys the change requests (ci.yml, journeys.yml)", () => {
       "edited-rounds-list",
       "edited-rounds-mark",
       "hold-for-journeys",
+      "hold-for-packages",
       "journeys",
       "journeys-list",
     ]);
