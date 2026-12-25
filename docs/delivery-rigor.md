@@ -721,6 +721,12 @@ A failed batch still needs a repair.
   while that note waits off the stack for its merge (INF-17450, INF-17474;
   `docs/card-authoring.md`,
   "Work that closed without the captain's click").
+  It asks the captain nothing until Merge returns (`mergeHeldOn`):
+  its task leaves Waiting on you in Tasks,
+  the project's waiting count and both phone apps,
+  put aside or not,
+  and its work is not idle on the captain (`mergeHeldOnly`,
+  `deriveWorkPosture`).
   A first mate merge card is held and its author woken, never redrawn.
   A local conflict is different: the press already resolved the card, and the app withdraws its automatic merge note.
   The hold lives on the task (`TaskDelivery.localConflict`), not on an open decision.
