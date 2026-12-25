@@ -1468,24 +1468,25 @@ describe("the Crewmate tab's transcript", () => {
     expect(transcripts.captainSent(task(), [typed], false)).toEqual([TYPED]);
     expect(read).not.toHaveBeenCalled();
 
-    // The transcript the one read since the last look built: its captain's lines and whether each is queued.
-    const reread = () => {
-      expect(read).toHaveBeenCalledTimes(1);
-      const built = read.mock.results[0]?.value.lines ?? [];
+    // INF-17326: no read since the last look read the conversation whole. The transcript itself,
+    // read after it: its captain's lines and whether each is queued.
+    const reread = (events: TaskEvent[]) => {
+      expect(read).not.toHaveBeenCalled();
+      const { lines } = transcripts.of(task(), events, false);
       read.mockClear();
-      return ofKind(built, "sent").map(({ text, queued }) => ({ text, queued }));
+      return ofKind(lines, "sent").map(({ text, queued }) => ({ text, queued }));
     };
     // A new line the captain sent reads queued from the record alone, then sent once the session holds it.
     const menu = "Put the toggle in the menu bar as well";
     const later = steer(2, 30, typedLine(menu), "crewmate-tab");
     expect(transcripts.captainSent(task(), [typed, later], false)).toEqual([TYPED, menu]);
-    expect(reread()).toEqual([
+    expect(reread([typed, later])).toEqual([
       { text: TYPED, queued: false },
       { text: menu, queued: true },
     ]);
     appendFileSync(file, jsonl([claude.prompt(31, later.text)]));
     expect(transcripts.captainSent(task(), [typed, later], false)).toEqual([TYPED, menu]);
-    expect(reread()).toEqual([
+    expect(reread([typed, later])).toEqual([
       { text: TYPED, queued: false },
       { text: menu, queued: false },
     ]);

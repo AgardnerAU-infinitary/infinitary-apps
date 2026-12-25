@@ -217,7 +217,7 @@ describe("the captain's words the merge question keeps", () => {
     },
   );
 
-  it("reads no session on the first read after a start while none moved, and reads again once one did", async () => {
+  it("reads no session on the first read after a start while none moved, and reads the new line once one did", async () => {
     const state = crewTask("start");
     MOVES.steer(state);
     MOVES.deliver(state);
@@ -233,7 +233,8 @@ describe("the captain's words the merge question keeps", () => {
 
     MOVES.steer(state);
     expect(asked(started, state.id)).toEqual([WORDS[0], WORDS[1]]);
-    expect(read).toHaveBeenCalledTimes(1);
+    // INF-17326: nor is the conversation read whole then.
+    expect(read).not.toHaveBeenCalled();
     await started.kept();
   });
 

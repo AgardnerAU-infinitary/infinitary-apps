@@ -43,6 +43,7 @@ import {
 } from "../storage/sessionReader";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
+import { CaptainPrompts, entryTimeOf } from "./captainPrompts";
 import { actionText } from "./crewActions";
 import { TranscriptTails } from "./crewTranscriptTails";
 
@@ -77,6 +78,8 @@ export type CrewTranscriptsOptions = {
    * memory only.
    */
   keptWordsOf?: (taskId: string) => string;
+  /** The most lines one transcript carries; `CREW_TRANSCRIPT_LINES_MAX` when absent. */
+  linesMax?: number;
 };
 
 /**
@@ -124,9 +127,14 @@ export class CrewTranscripts {
   private readonly built = new Map<string, CrewTranscript>();
   private readonly captain = new Map<string, { revision: string; sent: readonly string[] }>();
   private readonly tails = new TranscriptTails();
+  private readonly prompts = new CaptainPrompts();
   private keeping: Promise<void> = Promise.resolve();
 
-  constructor(private readonly options: CrewTranscriptsOptions) {}
+  private readonly linesMax: number;
+
+  constructor(private readonly options: CrewTranscriptsOptions) {
+    this.linesMax = options.linesMax ?? CREW_TRANSCRIPT_LINES_MAX;
+  }
 
   /** Resolves once every captain's words this reader read so far are kept (`keptWordsOf`). */
   kept(): Promise<void> {
@@ -154,23 +162,14 @@ export class CrewTranscripts {
     ].join("|");
     const held = this.built.get(task.id);
     if (held?.revision === revision) return held;
-    const ordered = [...sessions].sort(
-      (a, b) =>
-        (startOf(a.entries) ?? Number.POSITIVE_INFINITY) -
-          (startOf(b.entries) ?? Number.POSITIVE_INFINITY) || a.path.localeCompare(b.path),
-    );
-    const lines = transcriptLines(
-      ordered.map((session) => ({ file: basename(session.path), entries: session.entries })),
-      task.worktreeDir,
-      steers,
-      stops,
+    const lines = this.linesOf(
+      sessions.map((session) => ({ ...session, start: startOf(session.entries) })),
+      task,
+      events,
       closed,
-      briefOf(
-        events.find((event) => event.kind === "briefed"),
-        servedBrief,
-      ),
+      servedBrief,
     );
-    const earlier = Math.max(0, lines.length - CREW_TRANSCRIPT_LINES_MAX);
+    const earlier = Math.max(0, lines.length - this.linesMax);
     const transcript: CrewTranscript = {
       taskId: task.id,
       earlier,
@@ -193,7 +192,8 @@ export class CrewTranscripts {
   /**
    * The words of each line the captain sent in the transcript `of` reads, oldest first, kept per
    * task against each session file as it stands on disk and the record's own marks, never against
-   * a follower, in memory and in the task's kept words file (`keptWordsOf`). A reader that needs
+   * a follower, in memory and in the task's kept words file (`keptWordsOf`). Once one moved, only
+   * its new lines are read, for its prompts alone (`captainLines`). A reader that needs
    * only these - the merge question's current answer, read for every approved change on each pass
    * over a project's batch - then reads and redacts no session while none moved, however many
    * other tasks' transcripts pushed this one out of the followers and transcripts this reader
@@ -223,7 +223,9 @@ export class CrewTranscripts {
           ? undefined
           : keptWordsAt(keptAt, revision);
     if (!sent) {
-      const read = captainSentWords(this.of(task, events, closed).lines);
+      const read = captainSentWords(
+        this.captainLines(task, events, closed) ?? this.of(task, events, closed).lines,
+      );
       sent = read;
       // Off the main thread, one at a time, so a later write never lands under an earlier one
       // and no two share the temporary file.
@@ -252,6 +254,54 @@ export class CrewTranscripts {
       ...names.filter((name) => name.endsWith(".jsonl")).map((name) => stat(join(dir, name))),
       ...(keptAt === undefined ? [] : [readFile(keptAt)]),
     ]);
+  }
+
+  /**
+   * Lines with the captain's the same as the transcript `of` reads, from its sessions' prompts;
+   * null when only the whole transcript says: a session's prompts alone do not say enough, or the
+   * transcript may pass the bound past which it leaves out its earliest lines.
+   */
+  private captainLines(
+    task: TaskRecord,
+    events: readonly TaskEvent[],
+    closed: boolean,
+  ): readonly CrewLine[] | null {
+    const sessions: OrderedSession[] = [];
+    let others = 0;
+    for (const path of this.files(task)) {
+      const prompts = this.prompts.read(path);
+      if (!prompts) return null;
+      others += prompts.otherLines;
+      sessions.push({ path, entries: prompts.entries, start: prompts.start });
+    }
+    const lines = this.linesOf(sessions, task, events, closed);
+    return lines.length + others > this.linesMax ? null : lines;
+  }
+
+  private linesOf(
+    sessions: readonly OrderedSession[],
+    task: TaskRecord,
+    events: readonly TaskEvent[],
+    closed: boolean,
+    servedBrief: (receipt: TaskEvent) => string = (receipt) => receipt.text,
+  ): CrewLine[] {
+    const { steers, stops } = recordParts(events);
+    const ordered = [...sessions].sort(
+      (a, b) =>
+        (a.start ?? Number.POSITIVE_INFINITY) - (b.start ?? Number.POSITIVE_INFINITY) ||
+        a.path.localeCompare(b.path),
+    );
+    return transcriptLines(
+      ordered.map(({ path, entries }) => ({ file: basename(path), entries })),
+      task.worktreeDir,
+      steers,
+      stops,
+      closed,
+      briefOf(
+        events.find((event) => event.kind === "briefed"),
+        servedBrief,
+      ),
+    );
   }
 
   /**
@@ -473,6 +523,9 @@ export class CrewLiveText {
 
 type SessionEntries = { file: string; entries: readonly JsonRecord[] };
 
+/** A session file's entries, with the first time it gives, which orders it among its task's. */
+type OrderedSession = { path: string; start: number | null; entries: readonly JsonRecord[] };
+
 /**
  * The brief a first prompt served, whole, and for each prompt that served it, by `promptDigest`,
  * how long the context it added after the lane's messages was and which lane rows it carried
@@ -519,7 +572,7 @@ export function transcriptLines(
     // An entry id Pi or Antigravity gives is unique only within its session, which its read names.
     const session = entries.find((entry) => entry.type === "session")?.id;
     entries.forEach((entry, index) => {
-      const at = timeOf(entry) ?? clock;
+      const at = entryTimeOf(entry) ?? clock;
       clock = Math.max(clock, at);
       const id = `${file}#${entryIdOf(entry, index)}`;
       if (entry.type === "compaction") {
@@ -1149,7 +1202,7 @@ function hunkOf(before: string, after: string): CrewDiffLine[] {
 
 function startOf(entries: readonly JsonRecord[]): number | null {
   for (const entry of entries) {
-    const at = timeOf(entry);
+    const at = entryTimeOf(entry);
     if (at !== null) return at;
   }
   return null;
@@ -1170,16 +1223,6 @@ function textOf(content: unknown): string {
     )
     .filter(Boolean)
     .join("\n");
-}
-
-function timeOf(entry: JsonRecord): number | null {
-  const value = entry.timestamp ?? (entry.message as JsonRecord | undefined)?.timestamp;
-  if (typeof value === "number" && Number.isFinite(value)) return value;
-  if (typeof value === "string") {
-    const parsed = Date.parse(value);
-    return Number.isFinite(parsed) ? parsed : null;
-  }
-  return null;
 }
 
 function stringOf(value: unknown): string {
