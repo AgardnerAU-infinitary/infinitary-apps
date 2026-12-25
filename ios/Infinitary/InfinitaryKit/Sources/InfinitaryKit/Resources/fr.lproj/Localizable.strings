@@ -2284,6 +2284,8 @@
 "feedLoadLineStoppedUnreadable" = "Exécutions lourdes arrêtées sur %1$@ : la file des exécutions lourdes enregistrée est illisible.";
 "feedMerged" = "Fusionnée";
 "feedMergesOnItsOwn" = "fusionne seul";
+"feedMicrophoneStopped" = "Infinitary a arrêté %1$@ : tentative d’utilisation du micro";
+"feedMicrophoneStoppedAny" = "Infinitary a arrêté un programme : tentative d’utilisation du micro";
 "feedModelCreditsRanOut" = "ce modèle a besoin d’utilisation supplémentaire, et elle est épuisée - le travail reprend dès que l’utilisation supplémentaire a de nouveau de la marge ou que le forfait se réinitialise";
 "feedMoved" = "Passée à un modèle plus puissant : se poursuit en %1$@";
 "feedMovedOnTier" = "Passée à un modèle plus puissant : %2$@ ; se poursuit en %1$@";

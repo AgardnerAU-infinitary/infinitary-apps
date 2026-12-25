@@ -2578,6 +2578,8 @@
     <string name="feedLoadLineStoppedUnreadable">%1$s で重い実行を停止しました：保存された重い実行の順番待ちを読み取れません。</string>
     <string name="feedMerged">マージ済み</string>
     <string name="feedMergesOnItsOwn">自動でマージ</string>
+    <string name="feedMicrophoneStopped">Infinitary が %1$s を停止：マイクを使おうとしたため</string>
+    <string name="feedMicrophoneStoppedAny">Infinitary がプログラムを停止：マイクを使おうとしたため</string>
     <string name="feedModelCreditsRanOut">このモデルには追加使用量が必要ですが、使い切っています - 追加使用量に余裕が戻るか、プランがリセットされると再開します</string>
     <string name="feedMoved">より強力なモデルに移行：%1$s として続行</string>
     <string name="feedMovedOnTier">より強力なモデルに移行：%2$s。%1$s として続行</string>

@@ -2284,6 +2284,8 @@
 "feedLoadLineStoppedUnreadable" = "%1$@ で重い実行を停止しました：保存された重い実行の順番待ちを読み取れません。";
 "feedMerged" = "マージ済み";
 "feedMergesOnItsOwn" = "自動でマージ";
+"feedMicrophoneStopped" = "Infinitary が %1$@ を停止：マイクを使おうとしたため";
+"feedMicrophoneStoppedAny" = "Infinitary がプログラムを停止：マイクを使おうとしたため";
 "feedModelCreditsRanOut" = "このモデルには追加使用量が必要ですが、使い切っています - 追加使用量に余裕が戻るか、プランがリセットされると再開します";
 "feedMoved" = "より強力なモデルに移行：%1$@ として続行";
 "feedMovedOnTier" = "より強力なモデルに移行：%2$@。%1$@ として続行";

@@ -154,6 +154,8 @@
   "feedLoadLineStoppedUnreadable": "Ciężkie uruchomienia na {computer} zatrzymane: zapisanej kolejki ciężkich uruchomień nie da się odczytać.",
   "feedMerged": "Scalone",
   "feedMergesOnItsOwn": "scala samodzielnie",
+  "feedMicrophoneStopped": "Infinitary zatrzymał {program}: program próbował użyć mikrofonu",
+  "feedMicrophoneStoppedAny": "Infinitary zatrzymał program: próbował użyć mikrofonu",
   "feedModelCreditsRanOut": "ten model wymaga dodatkowego użycia, a ono jest wyczerpane – praca ruszy dalej, gdy dodatkowe użycie znów będzie dostępne albo plan się zresetuje",
   "feedMoved": "Przeniesiono na mocniejszy model: dalej jako {key}",
   "feedMovedOnTier": "Przeniesiono na mocniejszy model: {tier}; dalej jako {key}",

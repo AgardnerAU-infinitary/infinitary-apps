@@ -2578,6 +2578,8 @@
     <string name="feedLoadLineStoppedUnreadable">%1$s 上的繁重執行已停止：無法讀取已儲存的繁重執行排隊。</string>
     <string name="feedMerged">已合併</string>
     <string name="feedMergesOnItsOwn">自行合併</string>
+    <string name="feedMicrophoneStopped">Infinitary 已停止 %1$s：它試圖使用麥克風</string>
+    <string name="feedMicrophoneStoppedAny">Infinitary 已停止一個程式：它試圖使用麥克風</string>
     <string name="feedModelCreditsRanOut">這個模型需要額外用量，而它已用完 - 額外用量重新有餘裕或方案重置後會繼續</string>
     <string name="feedMoved">已改用更強的模型：由 %1$s 接續</string>
     <string name="feedMovedOnTier">已改用更強的模型：%2$s；由 %1$s 接續</string>

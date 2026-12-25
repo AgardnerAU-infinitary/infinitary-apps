@@ -2386,6 +2386,8 @@ public enum PhoneMessages {
     public static func `feedLoadLineStoppedUnreadable`(`computer`: String) -> String { PhoneWords.format("feedLoadLineStoppedUnreadable", [`computer`]) }
     public static func `feedMerged`() -> String { PhoneWords.format("feedMerged", []) }
     public static func `feedMergesOnItsOwn`() -> String { PhoneWords.format("feedMergesOnItsOwn", []) }
+    public static func `feedMicrophoneStopped`(`program`: String) -> String { PhoneWords.format("feedMicrophoneStopped", [`program`]) }
+    public static func `feedMicrophoneStoppedAny`() -> String { PhoneWords.format("feedMicrophoneStoppedAny", []) }
     public static func `feedModelCreditsRanOut`() -> String { PhoneWords.format("feedModelCreditsRanOut", []) }
     public static func `feedMoved`(`key`: String) -> String { PhoneWords.format("feedMoved", [`key`]) }
     public static func `feedMovedOnTier`(`key`: String, `tier`: String) -> String { PhoneWords.format("feedMovedOnTier", [`key`, `tier`]) }
@@ -12065,6 +12067,8 @@ extension PhoneWords {
         "feedLoadLineStoppedUnreadable": ["computer"],
         "feedMerged": [],
         "feedMergesOnItsOwn": [],
+        "feedMicrophoneStopped": ["program"],
+        "feedMicrophoneStoppedAny": [],
         "feedModelCreditsRanOut": [],
         "feedMoved": ["key"],
         "feedMovedOnTier": ["key", "tier"],

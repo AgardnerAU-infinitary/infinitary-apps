@@ -2284,6 +2284,8 @@
 "feedLoadLineStoppedUnreadable" = "Đã dừng lượt chạy nặng trên %1$@: không đọc được hàng chờ tác vụ nặng đã lưu.";
 "feedMerged" = "Đã gộp";
 "feedMergesOnItsOwn" = "tự động gộp";
+"feedMicrophoneStopped" = "Infinitary đã dừng %1$@: chương trình đã cố dùng micro";
+"feedMicrophoneStoppedAny" = "Infinitary đã dừng một chương trình: chương trình đã cố dùng micro";
 "feedModelCreditsRanOut" = "mô hình này cần mức dùng thêm nhưng đã dùng hết – tác vụ sẽ tiếp tục khi mức dùng thêm còn chỗ hoặc gói đặt lại";
 "feedMoved" = "Đã chuyển sang mô hình mạnh hơn: tiếp tục dưới tên %1$@";
 "feedMovedOnTier" = "Đã chuyển sang mô hình mạnh hơn: %2$@; tiếp tục dưới tên %1$@";

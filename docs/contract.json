@@ -17233,6 +17233,44 @@
                         "events"
                       ]
                     },
+                    "captureStops": {
+                      "maxItems": 50,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "taskId": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "device": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                          },
+                          "program": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "agoMs": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "device",
+                          "program",
+                          "agoMs"
+                        ]
+                      }
+                    },
                     "scheduler": {
                       "type": "string",
                       "const": "off"
@@ -202975,6 +203013,44 @@
                         "events"
                       ]
                     },
+                    "captureStops": {
+                      "maxItems": 50,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "taskId": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "device": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                          },
+                          "program": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "agoMs": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "device",
+                          "program",
+                          "agoMs"
+                        ]
+                      }
+                    },
                     "scheduler": {
                       "type": "string",
                       "const": "off"
@@ -226236,6 +226312,44 @@
                 "ceilingBytes",
                 "events"
               ]
+            },
+            "captureStops": {
+              "maxItems": 50,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "taskId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "device": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "program": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "agoMs": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "id",
+                  "device",
+                  "program",
+                  "agoMs"
+                ]
+              }
             },
             "scheduler": {
               "type": "string",

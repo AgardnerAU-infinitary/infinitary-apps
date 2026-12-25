@@ -1264,6 +1264,35 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         "Your program `powershell.exe -NoProfile -File hog.ps1` asked for more memory on Windows PC than the system allows your task's programs: together they use 9.57 GB, at the 9.60 GB memory ceiling that every task's programs share there. The system refused the request instead of letting it starve the app, so a program may now fail or end with an out-of-memory error. Your other programs and the app keep running. If a program is running away, end it; if the work needs this much memory, run less at once or wait for other programs to end, and say what you did in your next report. The app stopped nothing.",
     },
   ],
+  // INF-17679: the app names a program it stopped for opening the microphone.
+  "capture-stopped": [
+    {
+      name: "the app stops a program that opened the microphone",
+      wake: {
+        facts: {
+          kind: "capture-stopped",
+          label: "Studio Mac",
+          device: "microphone",
+          program: "recorder",
+        },
+      },
+      words:
+        "The app stopped your program `recorder` on Studio Mac because it opened the microphone or asked macOS for it. A person allowed the app itself to use the microphone, never a task's program, and macOS cannot tell the two apart. Whatever started it sees it killed by a signal (status 137 in a shell). Do not run it again as it is: the app stops it each time. Use a recorded file instead, or in Chromium its made-up microphone (`--use-fake-device-for-media-stream`), which the app lets go on, and if the work truly needs the microphone, say so in your report. Say what was stopped in your next report.",
+    },
+    {
+      name: "macOS named no program",
+      wake: {
+        facts: {
+          kind: "capture-stopped",
+          label: "Studio Mac",
+          device: "microphone",
+          program: "",
+        },
+      },
+      words:
+        "The app stopped one of your programs on Studio Mac because it opened the microphone or asked macOS for it. A person allowed the app itself to use the microphone, never a task's program, and macOS cannot tell the two apart. Whatever started it sees it killed by a signal (status 137 in a shell). Do not run it again as it is: the app stops it each time. Use a recorded file instead, or in Chromium its made-up microphone (`--use-fake-device-for-media-stream`), which the app lets go on, and if the work truly needs the microphone, say so in your report. Say what was stopped in your next report.",
+    },
+  ],
   "turn-resumed": [
     {
       name: "after an update on a named computer",

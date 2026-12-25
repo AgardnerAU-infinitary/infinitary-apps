@@ -2675,6 +2675,8 @@
     <string name="feedLoadLineStoppedUnreadable">Heavy runs stopped on %1$s: the saved heavy-run line cannot be read.</string>
     <string name="feedMerged">Merged</string>
     <string name="feedMergesOnItsOwn">merges on its own</string>
+    <string name="feedMicrophoneStopped">Infinitary stopped %1$s: it tried to use the microphone</string>
+    <string name="feedMicrophoneStoppedAny">Infinitary stopped a program: it tried to use the microphone</string>
     <string name="feedModelCreditsRanOut">this model needs extra usage, and it is used up - it goes on once extra usage has room again or the plan resets</string>
     <string name="feedMoved">Moved to a stronger model: continues as %1$s</string>
     <string name="feedMovedOnTier">Moved to a stronger model: %2$s; continues as %1$s</string>

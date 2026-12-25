@@ -15,6 +15,7 @@ import type {
   HostPageEvents,
   InstalledBrowser,
 } from "@core/host";
+import { processRoots } from "@core/placed/processRoots";
 import { AskGrants, cookieUrl, type PageClipboard } from "../pageProtocol";
 import { CdpPipe } from "./cdpPipe";
 import { type ChromePage, driveChromePage } from "./chromePage";
@@ -560,6 +561,8 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
       throw new ChromeUnavailable("would-not-start", String(error));
     }
     spawned.child = child;
+    // A site the person let use the microphone here is no crewmate's program (docs/macos-privacy.md).
+    if (child.pid) child.once("exit", processRoots.addOwnBrowser(child.pid));
     let stderr = "";
     child.stderr?.on("data", (chunk: Buffer) => {
       stderr = `${stderr}${chunk.toString("utf8")}`.slice(-2_000);

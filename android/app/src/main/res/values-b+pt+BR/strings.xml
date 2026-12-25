@@ -2772,6 +2772,8 @@
     <string name="feedLoadLineStoppedUnreadable">Execuções pesadas paradas em %1$s: a fila de execuções pesadas salva não pode ser lida.</string>
     <string name="feedMerged">Mesclada</string>
     <string name="feedMergesOnItsOwn">mescla por conta própria</string>
+    <string name="feedMicrophoneStopped">O Infinitary parou %1$s: tentou usar o microfone</string>
+    <string name="feedMicrophoneStoppedAny">O Infinitary parou um programa: ele tentou usar o microfone</string>
     <string name="feedModelCreditsRanOut">este modelo precisa de uso extra, e ele acabou - continua assim que o uso extra tiver espaço de novo ou o plano for renovado</string>
     <string name="feedMoved">Passou para um modelo mais forte: continua como %1$s</string>
     <string name="feedMovedOnTier">Passou para um modelo mais forte: %2$s; continua como %1$s</string>

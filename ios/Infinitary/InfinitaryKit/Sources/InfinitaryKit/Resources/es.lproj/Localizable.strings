@@ -2284,6 +2284,8 @@
 "feedLoadLineStoppedUnreadable" = "Ejecuciones pesadas detenidas en %1$@: no se puede leer la cola de ejecuciones pesadas guardada.";
 "feedMerged" = "Fusionada";
 "feedMergesOnItsOwn" = "fusiona por su cuenta";
+"feedMicrophoneStopped" = "Infinitary detuvo %1$@: intentó usar el micrófono";
+"feedMicrophoneStoppedAny" = "Infinitary detuvo un programa: intentó usar el micrófono";
 "feedModelCreditsRanOut" = "este modelo necesita uso adicional, y está agotado - sigue en cuanto el uso adicional vuelva a tener margen o el plan se restablezca";
 "feedMoved" = "Pasó a un modelo más potente: continúa como %1$@";
 "feedMovedOnTier" = "Pasó a un modelo más potente: %2$@; continúa como %1$@";

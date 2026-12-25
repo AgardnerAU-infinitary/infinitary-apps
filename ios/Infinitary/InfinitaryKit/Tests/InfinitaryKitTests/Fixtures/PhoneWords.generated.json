@@ -2430,6 +2430,8 @@
   {"said":{"m":"feedLoadLineStoppedUnreadable","a":{"computer":"‹computer›"}},"words":"Heavy runs stopped on ‹computer›: the saved heavy-run line cannot be read."},
   {"said":{"m":"feedMerged"},"words":"Merged"},
   {"said":{"m":"feedMergesOnItsOwn"},"words":"merges on its own"},
+  {"said":{"m":"feedMicrophoneStopped","a":{"program":"‹program›"}},"words":"Infinitary stopped ‹program›: it tried to use the microphone"},
+  {"said":{"m":"feedMicrophoneStoppedAny"},"words":"Infinitary stopped a program: it tried to use the microphone"},
   {"said":{"m":"feedModelCreditsRanOut"},"words":"this model needs extra usage, and it is used up - it goes on once extra usage has room again or the plan resets"},
   {"said":{"m":"feedMoved","a":{"key":"‹key›"}},"words":"Moved to a stronger model: continues as ‹key›"},
   {"said":{"m":"feedMovedOnTier","a":{"key":"‹key›","tier":"‹tier›"}},"words":"Moved to a stronger model: ‹tier›; continues as ‹key›"},

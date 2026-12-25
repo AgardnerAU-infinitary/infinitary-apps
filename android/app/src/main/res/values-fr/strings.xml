@@ -2772,6 +2772,8 @@
     <string name="feedLoadLineStoppedUnreadable">Exécutions lourdes arrêtées sur %1$s : la file des exécutions lourdes enregistrée est illisible.</string>
     <string name="feedMerged">Fusionnée</string>
     <string name="feedMergesOnItsOwn">fusionne seul</string>
+    <string name="feedMicrophoneStopped">Infinitary a arrêté %1$s : tentative d’utilisation du micro</string>
+    <string name="feedMicrophoneStoppedAny">Infinitary a arrêté un programme : tentative d’utilisation du micro</string>
     <string name="feedModelCreditsRanOut">ce modèle a besoin d’utilisation supplémentaire, et elle est épuisée - le travail reprend dès que l’utilisation supplémentaire a de nouveau de la marge ou que le forfait se réinitialise</string>
     <string name="feedMoved">Passée à un modèle plus puissant : se poursuit en %1$s</string>
     <string name="feedMovedOnTier">Passée à un modèle plus puissant : %2$s ; se poursuit en %1$s</string>

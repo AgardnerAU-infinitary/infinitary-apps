@@ -3063,6 +3063,8 @@
     <string name="feedLoadLineStoppedUnreadable">توقفت التشغيلات الثقيلة على %1$s: تعذّرت قراءة طابور التشغيلات الثقيلة المحفوظ.</string>
     <string name="feedMerged">دُمجت</string>
     <string name="feedMergesOnItsOwn">يدمج تلقائيًا</string>
+    <string name="feedMicrophoneStopped">أوقف Infinitary %1$s: حاول استخدام الميكروفون</string>
+    <string name="feedMicrophoneStoppedAny">أوقف Infinitary برنامجًا: حاول استخدام الميكروفون</string>
     <string name="feedModelCreditsRanOut">يحتاج هذا النموذج إلى استخدام إضافي، وقد نفد - يستمر العمل عندما يتوفر الاستخدام الإضافي من جديد أو تتجدد الباقة</string>
     <string name="feedMoved">نُقلت إلى نموذج أقوى: تستمر باسم %1$s</string>
     <string name="feedMovedOnTier">نُقلت إلى نموذج أقوى: %2$s؛ تستمر باسم %1$s</string>

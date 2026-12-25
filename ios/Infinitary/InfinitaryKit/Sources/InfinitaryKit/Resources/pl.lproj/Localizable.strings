@@ -2284,6 +2284,8 @@
 "feedLoadLineStoppedUnreadable" = "Ciężkie uruchomienia na %1$@ zatrzymane: zapisanej kolejki ciężkich uruchomień nie da się odczytać.";
 "feedMerged" = "Scalone";
 "feedMergesOnItsOwn" = "scala samodzielnie";
+"feedMicrophoneStopped" = "Infinitary zatrzymał %1$@: program próbował użyć mikrofonu";
+"feedMicrophoneStoppedAny" = "Infinitary zatrzymał program: próbował użyć mikrofonu";
 "feedModelCreditsRanOut" = "ten model wymaga dodatkowego użycia, a ono jest wyczerpane – praca ruszy dalej, gdy dodatkowe użycie znów będzie dostępne albo plan się zresetuje";
 "feedMoved" = "Przeniesiono na mocniejszy model: dalej jako %1$@";
 "feedMovedOnTier" = "Przeniesiono na mocniejszy model: %2$@; dalej jako %1$@";

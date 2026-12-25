@@ -2386,6 +2386,8 @@ object PhoneMessages {
     fun `feedLoadLineStoppedUnreadable`(`computer`: String): String = PhoneWords.format("feedLoadLineStoppedUnreadable", listOf(`computer`))
     fun `feedMerged`(): String = PhoneWords.format("feedMerged", listOf())
     fun `feedMergesOnItsOwn`(): String = PhoneWords.format("feedMergesOnItsOwn", listOf())
+    fun `feedMicrophoneStopped`(`program`: String): String = PhoneWords.format("feedMicrophoneStopped", listOf(`program`))
+    fun `feedMicrophoneStoppedAny`(): String = PhoneWords.format("feedMicrophoneStoppedAny", listOf())
     fun `feedModelCreditsRanOut`(): String = PhoneWords.format("feedModelCreditsRanOut", listOf())
     fun `feedMoved`(`key`: String): String = PhoneWords.format("feedMoved", listOf(`key`))
     fun `feedMovedOnTier`(`key`: String, `tier`: String): String = PhoneWords.format("feedMovedOnTier", listOf(`key`, `tier`))

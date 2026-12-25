@@ -2284,6 +2284,8 @@
 "feedLoadLineStoppedUnreadable" = "Execuções pesadas paradas em %1$@: a fila de execuções pesadas salva não pode ser lida.";
 "feedMerged" = "Mesclada";
 "feedMergesOnItsOwn" = "mescla por conta própria";
+"feedMicrophoneStopped" = "O Infinitary parou %1$@: tentou usar o microfone";
+"feedMicrophoneStoppedAny" = "O Infinitary parou um programa: ele tentou usar o microfone";
 "feedModelCreditsRanOut" = "este modelo precisa de uso extra, e ele acabou - continua assim que o uso extra tiver espaço de novo ou o plano for renovado";
 "feedMoved" = "Passou para um modelo mais forte: continua como %1$@";
 "feedMovedOnTier" = "Passou para um modelo mais forte: %2$@; continua como %1$@";

@@ -2869,6 +2869,8 @@
     <string name="feedLoadLineStoppedUnreadable">Náročné běhy na %1$s zastaveny: uloženou frontu náročných běhů nelze přečíst.</string>
     <string name="feedMerged">Sloučeno</string>
     <string name="feedMergesOnItsOwn">slučuje sám</string>
+    <string name="feedMicrophoneStopped">Infinitary zastavil program %1$s: pokusil se použít mikrofon</string>
+    <string name="feedMicrophoneStoppedAny">Infinitary zastavil program: pokusil se použít mikrofon</string>
     <string name="feedModelCreditsRanOut">tento model potřebuje využití navíc a to je vyčerpané – pokračuje, jakmile bude využití navíc znovu k dispozici nebo se tarif obnoví</string>
     <string name="feedMoved">Přesunuto na silnější model: pokračuje jako %1$s</string>
     <string name="feedMovedOnTier">Přesunuto na silnější model: %2$s; pokračuje jako %1$s</string>

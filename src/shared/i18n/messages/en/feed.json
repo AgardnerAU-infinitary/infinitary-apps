@@ -146,6 +146,8 @@
   "feedLoadLineStoppedUnreadable": "Heavy runs stopped on {computer}: the saved heavy-run line cannot be read.",
   "feedMerged": "Merged",
   "feedMergesOnItsOwn": "merges on its own",
+  "feedMicrophoneStopped": "Infinitary stopped {program}: it tried to use the microphone",
+  "feedMicrophoneStoppedAny": "Infinitary stopped a program: it tried to use the microphone",
   "feedModelCreditsRanOut": "this model needs extra usage, and it is used up - it goes on once extra usage has room again or the plan resets",
   "feedMoved": "Moved to a stronger model: continues as {key}",
   "feedMovedOnTier": "Moved to a stronger model: {tier}; continues as {key}",

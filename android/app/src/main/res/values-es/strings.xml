@@ -2772,6 +2772,8 @@
     <string name="feedLoadLineStoppedUnreadable">Ejecuciones pesadas detenidas en %1$s: no se puede leer la cola de ejecuciones pesadas guardada.</string>
     <string name="feedMerged">Fusionada</string>
     <string name="feedMergesOnItsOwn">fusiona por su cuenta</string>
+    <string name="feedMicrophoneStopped">Infinitary detuvo %1$s: intentó usar el micrófono</string>
+    <string name="feedMicrophoneStoppedAny">Infinitary detuvo un programa: intentó usar el micrófono</string>
     <string name="feedModelCreditsRanOut">este modelo necesita uso adicional, y está agotado - sigue en cuanto el uso adicional vuelva a tener margen o el plan se restablezca</string>
     <string name="feedMoved">Pasó a un modelo más potente: continúa como %1$s</string>
     <string name="feedMovedOnTier">Pasó a un modelo más potente: %2$s; continúa como %1$s</string>

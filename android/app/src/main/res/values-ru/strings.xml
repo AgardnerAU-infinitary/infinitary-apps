@@ -2869,6 +2869,8 @@
     <string name="feedLoadLineStoppedUnreadable">Тяжёлые запуски на %1$s остановлены: сохранённую очередь тяжёлых запусков не удаётся прочитать.</string>
     <string name="feedMerged">Слита</string>
     <string name="feedMergesOnItsOwn">сливает сам</string>
+    <string name="feedMicrophoneStopped">Infinitary остановил %1$s: программа пыталась использовать микрофон</string>
+    <string name="feedMicrophoneStoppedAny">Infinitary остановил программу: она пыталась использовать микрофон</string>
     <string name="feedModelCreditsRanOut">этой модели нужно дополнительное использование, а оно исчерпано — работа продолжится, когда дополнительное использование снова станет доступно или лимит тарифа обновится</string>
     <string name="feedMoved">Передана более сильной модели: продолжается как %1$s</string>
     <string name="feedMovedOnTier">Передана более сильной модели: %2$s; продолжается как %1$s</string>

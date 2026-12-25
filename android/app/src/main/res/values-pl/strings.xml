@@ -2869,6 +2869,8 @@
     <string name="feedLoadLineStoppedUnreadable">Ciężkie uruchomienia na %1$s zatrzymane: zapisanej kolejki ciężkich uruchomień nie da się odczytać.</string>
     <string name="feedMerged">Scalone</string>
     <string name="feedMergesOnItsOwn">scala samodzielnie</string>
+    <string name="feedMicrophoneStopped">Infinitary zatrzymał %1$s: program próbował użyć mikrofonu</string>
+    <string name="feedMicrophoneStoppedAny">Infinitary zatrzymał program: próbował użyć mikrofonu</string>
     <string name="feedModelCreditsRanOut">ten model wymaga dodatkowego użycia, a ono jest wyczerpane – praca ruszy dalej, gdy dodatkowe użycie znów będzie dostępne albo plan się zresetuje</string>
     <string name="feedMoved">Przeniesiono na mocniejszy model: dalej jako %1$s</string>
     <string name="feedMovedOnTier">Przeniesiono na mocniejszy model: %2$s; dalej jako %1$s</string>

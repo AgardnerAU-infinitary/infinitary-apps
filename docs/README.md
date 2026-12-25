@@ -83,7 +83,7 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 - `leftover-programs.md`: programs a task leaves running, registered stops and ending them at a task's close.
 - `fseventsd.md`: Mac file change service readings, consent to restart, the opt-in automatic restart and session recovery.
 - `heavy-runs.md`: declared heavy runs and the load line on the computer that runs them.
-- `macos-privacy.md`: macOS's question about other apps' data and the privacy watch.
+- `macos-privacy.md`: macOS's question about other apps' data, the privacy watch, and stopping a crewmate's program that opens the microphone.
 
 ## Tasks and cards
 

@@ -868,6 +868,19 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     PLUGIN_FILE_CAP: physical("install refused in words naming both caps; ship a smaller panel"),
     PLUGIN_BYTES_CAP: physical("install refused in words naming both caps; ship a smaller panel"),
   },
+  // A stop crosses in the load reading (`captureStopSchema`), and a held
+  // program is frozen while its task is looked for (docs/macos-privacy.md).
+  "src/core/privacy/captureWatch.ts": {
+    CAPTURE_STOPS_MAX: physical(
+      "one reading carries the newest 50 stops; an older one the home has not read yet goes untold, its program ended all the same",
+    ),
+    NAMING_LIMIT_MS: physical(
+      "a program held paused for three seconds with no task found is stopped all the same, and its line goes to the general Activity",
+    ),
+    PROGRAM_NAME_MAX: physical(
+      "a program's file name past 200 characters is cut on the task's line; the program is stopped the same way",
+    ),
+  },
   "src/core/program/programRunner.ts": {
     PROGRAM_PARTS_CAP: physical("a call past it waits until one of the program's open parts closes"),
   },

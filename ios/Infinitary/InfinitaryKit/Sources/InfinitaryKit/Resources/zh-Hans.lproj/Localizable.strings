@@ -2284,6 +2284,8 @@
 "feedLoadLineStoppedUnreadable" = "%1$@ 上的繁重运行已停止：无法读取已保存的繁重运行排队。";
 "feedMerged" = "已合并";
 "feedMergesOnItsOwn" = "自动合并";
+"feedMicrophoneStopped" = "Infinitary 已停止 %1$@：它试图使用麦克风";
+"feedMicrophoneStoppedAny" = "Infinitary 已停止一个程序：它试图使用麦克风";
 "feedModelCreditsRanOut" = "这个模型需要额外用量，而它已用完 - 额外用量重新有余量或套餐重置后会继续";
 "feedMoved" = "已换用更强的模型：由 %1$@ 继续";
 "feedMovedOnTier" = "已换用更强的模型：%2$@；由 %1$@ 继续";

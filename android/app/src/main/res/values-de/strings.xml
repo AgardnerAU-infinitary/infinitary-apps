@@ -2675,6 +2675,8 @@
     <string name="feedLoadLineStoppedUnreadable">Aufwendige Läufe auf %1$s angehalten: Die gespeicherte Warteschlange für aufwendige Läufe lässt sich nicht lesen.</string>
     <string name="feedMerged">Zusammengeführt</string>
     <string name="feedMergesOnItsOwn">führt selbst zusammen</string>
+    <string name="feedMicrophoneStopped">Infinitary hat %1$s beendet: Zugriff auf das Mikrofon versucht</string>
+    <string name="feedMicrophoneStoppedAny">Infinitary hat ein Programm beendet: Zugriff auf das Mikrofon versucht</string>
     <string name="feedModelCreditsRanOut">dieses Modell braucht zusätzliche Nutzung, und die ist aufgebraucht - es geht weiter, sobald die zusätzliche Nutzung wieder Raum hat oder der Tarif zurückgesetzt wird</string>
     <string name="feedMoved">Zu einem stärkeren Modell gewechselt: geht weiter als %1$s</string>
     <string name="feedMovedOnTier">Zu einem stärkeren Modell gewechselt: %2$s; geht weiter als %1$s</string>

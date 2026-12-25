@@ -255,11 +255,13 @@ export class CrewSteer {
   }
 
   /**
-   * The kernel held a task's programs at the crew's memory ceiling, or stopped
-   * one (docs/helper.md, "Task programs in groups of their own"): its crewmate
-   * hears once per event, which `CrewMemoryNotices` records before it steers.
+   * The kernel held a task's programs at the crew's memory ceiling or stopped
+   * one (docs/helper.md, "Task programs in groups of their own"), or the app
+   * stopped one for opening the microphone (docs/macos-privacy.md): its crewmate
+   * hears once per event, which `CrewMemoryNotices` and `CaptureStopNotices`
+   * record before they steer.
    */
-  crewMemory(taskId: string, wake: TypedWake): void {
+  programEvent(taskId: string, wake: TypedWake): void {
     this.core.options.tasks.turns.endIdle(taskId);
     void this.steerInternal(taskId, wake, {
       actor: "supervisor",
@@ -267,7 +269,7 @@ export class CrewSteer {
       decision: null,
       cardId: null,
     }).catch(() => {
-      console.warn("[crew] A program memory steer not delivered.");
+      console.warn("[crew] A program event's steer not delivered.");
     });
   }
 

@@ -2284,6 +2284,8 @@
 "feedLoadLineStoppedUnreadable" = "Náročné běhy na %1$@ zastaveny: uloženou frontu náročných běhů nelze přečíst.";
 "feedMerged" = "Sloučeno";
 "feedMergesOnItsOwn" = "slučuje sám";
+"feedMicrophoneStopped" = "Infinitary zastavil program %1$@: pokusil se použít mikrofon";
+"feedMicrophoneStoppedAny" = "Infinitary zastavil program: pokusil se použít mikrofon";
 "feedModelCreditsRanOut" = "tento model potřebuje využití navíc a to je vyčerpané – pokračuje, jakmile bude využití navíc znovu k dispozici nebo se tarif obnoví";
 "feedMoved" = "Přesunuto na silnější model: pokračuje jako %1$@";
 "feedMovedOnTier" = "Přesunuto na silnější model: %2$@; pokračuje jako %1$@";

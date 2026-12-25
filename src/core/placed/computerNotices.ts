@@ -14,6 +14,7 @@ import type { InboxStore } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { LeftBehindHere } from "../tasks/leftBehind";
 import type { TaskService } from "../tasks/taskService";
+import { CaptureStopNotices } from "./captureStopNotices";
 import type { ComputerResources } from "./computerResources";
 import { type CrewMemoryFacts, CrewMemoryNotices } from "./crewMemoryNotices";
 import { type DiskComputerSample, DiskWarning } from "./diskWarning";
@@ -53,8 +54,8 @@ export function attachComputerNotices(
     notify: (wake: TypedWake) => unknown;
     /** Sends a task's crewmate a wake through the task's own lane. */
     steer: (taskId: string, wake: TypedWake) => unknown;
-    /** Tells a task's crewmate the kernel held or stopped its programs (`CrewMemoryNotices`). */
-    steerMemory?: (taskId: string, wake: TypedWake) => unknown;
+    /** Tells a task's crewmate its program was held or stopped (`CrewMemoryNotices`, `CaptureStopNotices`). */
+    steerProgram?: (taskId: string, wake: TypedWake) => unknown;
     inbox: Pick<InboxStore, "wokenNames" | "recordOnce" | "woken">;
     broadcast: (event: FmEvent) => void;
     observeDaemon?: (view: ComputerResourcesView) => void;
@@ -189,8 +190,8 @@ export function attachComputerNotices(
     woken: (taskId, once) => inbox.woken(taskId, once),
     steer: options.steer,
   });
-  const steerMemory = options.steerMemory;
-  const crewMemory = steerMemory
+  const steerProgram = options.steerProgram;
+  const crewMemory = steerProgram
     ? new CrewMemoryNotices({
         open: (id) => {
           const status = tasks.get(id)?.status;
@@ -198,9 +199,20 @@ export function attachComputerNotices(
         },
         recordOnce: (taskId, once) => inbox.recordOnce(taskId, once),
         activity: (taskId, facts) => crewMemoryActivity(tasks, taskId, facts),
-        steer: steerMemory,
+        steer: steerProgram,
       })
     : undefined;
+  const captureStops = new CaptureStopNotices({
+    open: (id) => {
+      const status = tasks.get(id)?.status;
+      return status === "open" || status === "active";
+    },
+    recordOnce: (taskId, once) => inbox.recordOnce(taskId, once),
+    activity: (taskId, line) =>
+      tasks.note(taskId, line.text, { news: true, feed: true, data: { ...line, feedLine: true } }),
+    general: (line) => options.broadcast({ type: "firstmate_note", ...line, tone: "warn" }),
+    steer: steerProgram,
+  });
   const observe = (view: ComputerResourcesView): void => {
     const home = view.computers.find(({ computerId }) => computerId === null);
     const homeHasDaemon = home?.reading.status === "fresh" && home.reading.observation.fseventsd;
@@ -239,6 +251,7 @@ export function attachComputerNotices(
     lineWait.observe(view);
     quietRun.observe(view);
     crewMemory?.observe(view);
+    captureStops.observe(view);
     diskWarning.observe(view);
     lineStopped.observe(view);
     for (const { computerId, label, reading } of view.computers)

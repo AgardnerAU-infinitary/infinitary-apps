@@ -8,10 +8,12 @@ import { liveGates } from "../tasks/taskHolds";
  * kind's words, are in `wakes.ts`.
  */
 
+import { CAPTURE_DEVICES } from "@shared/captureDevices";
 import { LOAD_COMMAND, type LoadRun } from "@shared/load";
 import { formatDurationShort } from "@shared/quotaSignals";
 import { JOB_ID } from "../jobs/jobManager";
 import { capWithOverflow } from "../overflow";
+import type { CaptureStopFacts } from "../placed/captureStopNotices";
 import type { CrewMemoryFacts } from "../placed/crewMemoryNotices";
 import type { QuietRunFacts } from "../placed/quietRun";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
@@ -28,6 +30,7 @@ export type JobFacts =
    * stopped one of them, on a Linux computer (#480); the app stopped nothing.
    */
   | CrewMemoryFacts
+  | CaptureStopFacts
   | {
       /** A background job ran past its bound and no longer counts as the task moving. */
       kind: "job-bound";
@@ -411,6 +414,7 @@ export const JOB_WORDS: KindWords<JobFacts> = {
   "job-exit": (facts) => renderJobExit(facts),
   "heavy-run-quiet": (facts) => renderQuietRun(facts),
   "crew-memory": (facts) => renderCrewMemory(facts),
+  "capture-stopped": (facts) => renderCaptureStop(facts),
 };
 
 /** A check-back's steer under a captain gate: what still waits on them, and that this time asks them nothing. */
@@ -447,6 +451,15 @@ function renderCrewMemory(facts: CrewMemoryFacts): string {
     facts.program === undefined ? "one of your programs" : `your program \`${facts.program}\``;
   // i18n-exempt: a wake served to the crewmate, never shown to a person
   return `The system stopped ${which} on ${facts.label} when memory ran out: it last used ${gigabytes(facts.memoryBytes)}, under the ${ceiling}. Your other programs and the app keep running, and whatever started it sees it killed by a signal (status 137 in a shell). Decide whether to run it again with less running beside it or with a smaller job, and say what you did in your next report. The app stopped nothing itself.`;
+}
+
+/** A program the app stopped for opening a device or asking macOS for it, as its crewmate hears it. */
+function renderCaptureStop(facts: CaptureStopFacts): string {
+  const { words } = CAPTURE_DEVICES[facts.device];
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
+  const which = facts.program ? `your program \`${facts.program}\`` : "one of your programs";
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
+  return `The app stopped ${which} on ${facts.label} because it opened the ${words} or asked macOS for it. A person allowed the app itself to use the ${words}, never a task's program, and macOS cannot tell the two apart. Whatever started it sees it killed by a signal (status 137 in a shell). Do not run it again as it is: the app stops it each time. Use a recorded file instead, or in Chromium its made-up ${words} (\`--use-fake-device-for-media-stream\`), which the app lets go on, and if the work truly needs the ${words}, say so in your report. Say what was stopped in your next report.`;
 }
 
 /** A quiet heavy run as its crewmate hears it: what it holds, how long, and how many wait. */

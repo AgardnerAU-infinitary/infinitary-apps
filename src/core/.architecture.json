@@ -315,7 +315,7 @@
     {
       "name": "privacy",
       "path": "src/core/privacy",
-      "about": "Watches macOS's questions about other apps' data",
+      "about": "Watches macOS's questions about other apps' data and stops a crewmate's program that opens the microphone",
       "group": "The app's upkeep"
     },
     {
@@ -711,7 +711,7 @@
     {
       "from": "devices",
       "to": "privacy",
-      "why": "starts the privacy watch"
+      "why": "starts the privacy watch and the microphone watch"
     },
     {
       "from": "devices",
@@ -2280,8 +2280,13 @@
     },
     {
       "from": "privacy",
+      "to": "placed",
+      "why": "reads the process table and which task started a program"
+    },
+    {
+      "from": "privacy",
       "to": "the system",
-      "why": "reads the Mac privacy log and stops a verified waiting process on request"
+      "why": "reads the Mac privacy log, stops a verified waiting process on request and stops a crewmate's program that opens the microphone"
     },
     {
       "from": "homeMove",
@@ -3064,6 +3069,11 @@
       "why": "opens a named terminal step on a work computer"
     },
     {
+      "from": "helper",
+      "to": "privacy",
+      "why": "starts the microphone watch on a Mac that runs work"
+    },
+    {
       "from": "accounts",
       "to": "codex",
       "why": "checks the Codex CLI before and after setup"
@@ -3101,7 +3111,7 @@
     {
       "from": "privacy",
       "to": "shared",
-      "why": "reads the words for a stopped command"
+      "why": "reads the words for a stopped command and the list of watched devices"
     }
   ],
   "machines": [

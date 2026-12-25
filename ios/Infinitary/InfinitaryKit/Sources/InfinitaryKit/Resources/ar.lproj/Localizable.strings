@@ -2284,6 +2284,8 @@
 "feedLoadLineStoppedUnreadable" = "توقفت التشغيلات الثقيلة على %1$@: تعذّرت قراءة طابور التشغيلات الثقيلة المحفوظ.";
 "feedMerged" = "دُمجت";
 "feedMergesOnItsOwn" = "يدمج تلقائيًا";
+"feedMicrophoneStopped" = "أوقف Infinitary %1$@: حاول استخدام الميكروفون";
+"feedMicrophoneStoppedAny" = "أوقف Infinitary برنامجًا: حاول استخدام الميكروفون";
 "feedModelCreditsRanOut" = "يحتاج هذا النموذج إلى استخدام إضافي، وقد نفد - يستمر العمل عندما يتوفر الاستخدام الإضافي من جديد أو تتجدد الباقة";
 "feedMoved" = "نُقلت إلى نموذج أقوى: تستمر باسم %1$@";
 "feedMovedOnTier" = "نُقلت إلى نموذج أقوى: %2$@؛ تستمر باسم %1$@";

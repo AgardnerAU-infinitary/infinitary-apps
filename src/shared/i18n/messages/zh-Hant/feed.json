@@ -142,6 +142,8 @@
   "feedLoadLineStoppedUnreadable": "{computer} 上的繁重執行已停止：無法讀取已儲存的繁重執行排隊。",
   "feedMerged": "已合併",
   "feedMergesOnItsOwn": "自行合併",
+  "feedMicrophoneStopped": "Infinitary 已停止 {program}：它試圖使用麥克風",
+  "feedMicrophoneStoppedAny": "Infinitary 已停止一個程式：它試圖使用麥克風",
   "feedModelCreditsRanOut": "這個模型需要額外用量，而它已用完 - 額外用量重新有餘裕或方案重置後會繼續",
   "feedMoved": "已改用更強的模型：由 {key} 接續",
   "feedMovedOnTier": "已改用更強的模型：{tier}；由 {key} 接續",

@@ -96,6 +96,23 @@ export const crewMemoryEventSchema = z.object({
 });
 export type CrewMemoryEvent = z.infer<typeof crewMemoryEventSchema>;
 /**
+ * A Mac's app stopped a program it had started for opening a device the person allowed
+ * for Infinitary alone (`docs/macos-privacy.md`, `load-capture-stops.md`).
+ */
+export const captureStopSchema = z.object({
+  /** Unique to this stop on the computer that made it, across its restarts. */
+  id: z.string().min(1).max(64),
+  /** Absent when that computer could not tell whose program it was. */
+  taskId: z.string().min(1).optional(),
+  /** A name in `CAPTURE_DEVICES`; any word is read, since a newer computer may know another device. */
+  device: z.string().min(1).max(40),
+  /** The program's file name, without its folder. */
+  program: z.string().max(200),
+  /** Milliseconds since that computer stopped it, on its own clock. */
+  agoMs: crewBytesSchema,
+});
+export type CaptureStop = z.infer<typeof captureStopSchema>;
+/**
  * Why a line could not keep its saved holds: its disk is full, its folder
  * cannot be written, the saved file cannot be read, or another save failure.
  */
@@ -112,6 +129,8 @@ export const loadSnapshotSchema = z.object({
   crew: z
     .object({ ceilingBytes: crewBytesSchema, events: z.array(crewMemoryEventSchema).max(200) })
     .optional(),
+  /** The programs this Mac's app stopped for opening a device in the last ten minutes; absent when none, and from an older computer. */
+  captureStops: z.array(captureStopSchema).max(50).optional(),
   /**
    * The computer's System resource scheduler is off, so its line admits every
    * run at its claim (`load-scheduler.md`). Absent while it is on, and from an

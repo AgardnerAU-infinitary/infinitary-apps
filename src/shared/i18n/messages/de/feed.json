@@ -146,6 +146,8 @@
   "feedLoadLineStoppedUnreadable": "Aufwendige Läufe auf {computer} angehalten: Die gespeicherte Warteschlange für aufwendige Läufe lässt sich nicht lesen.",
   "feedMerged": "Zusammengeführt",
   "feedMergesOnItsOwn": "führt selbst zusammen",
+  "feedMicrophoneStopped": "Infinitary hat {program} beendet: Zugriff auf das Mikrofon versucht",
+  "feedMicrophoneStoppedAny": "Infinitary hat ein Programm beendet: Zugriff auf das Mikrofon versucht",
   "feedModelCreditsRanOut": "dieses Modell braucht zusätzliche Nutzung, und die ist aufgebraucht - es geht weiter, sobald die zusätzliche Nutzung wieder Raum hat oder der Tarif zurückgesetzt wird",
   "feedMoved": "Zu einem stärkeren Modell gewechselt: geht weiter als {key}",
   "feedMovedOnTier": "Zu einem stärkeren Modell gewechselt: {tier}; geht weiter als {key}",

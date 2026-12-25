@@ -451,6 +451,8 @@ export class LoadLine {
        * answers carry (`CrewMemory.reading`, `WindowsCrew.reading`).
        */
       crew?: () => LoadSnapshot["crew"];
+      /** The programs a Mac's app stopped for opening a device (`CaptureWatch.reading`), which its answers carry. */
+      captureStops?: () => LoadSnapshot["captureStops"];
     },
   ) {
     const folder = dirname(options.stateFile);
@@ -887,9 +889,10 @@ export class LoadLine {
     };
   }
 
-  private crewReading(): Pick<LoadSnapshot, "crew"> {
+  private crewReading(): Pick<LoadSnapshot, "crew" | "captureStops"> {
     const crew = this.options.crew?.();
-    return crew ? { crew } : {};
+    const captureStops = this.options.captureStops?.();
+    return { ...(crew ? { crew } : {}), ...(captureStops?.length ? { captureStops } : {}) };
   }
 
   /** Stop observing only. Existing groups and their saved holds are untouched. */
