@@ -10051,6 +10051,7 @@
     <string name="shellTopBarSettings">Settings</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>
     <string name="shellTranscribeFailed">Could not transcribe that. You can still type.</string>
+    <string name="shellTranscribeGraphicsMemory">Dictation needs about 2.5 GB of graphics card memory, more than this computer has free. You can still type.</string>
     <string name="shellUpdateAlpha">Alpha updates</string>
     <string name="shellUpdateAvailable">Update available: %1$s</string>
     <string name="shellUpdateInstall">Install</string>

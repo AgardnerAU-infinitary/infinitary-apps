@@ -302911,6 +302911,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Could not transcribe that. You can still type.`;
   }
+  function shellTranscribeGraphicsMemory() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتاج الإملاء إلى نحو 2.5 غ.ب من ذاكرة بطاقة الرسومات، وهذا أكثر مما يتوفر على هذا الحاسوب. لا يزال بإمكانك الكتابة.`;
+      case "cs":
+        return `Diktování potřebuje asi 2,5 GB paměti grafické karty, víc, než má tento počítač volné. Psát můžete i tak.`;
+      case "de":
+        return `Das Diktat braucht etwa 2,5 GB Grafikkartenspeicher, mehr als dieser Computer frei hat. Du kannst trotzdem tippen.`;
+      case "es":
+        return `El dictado necesita unos 2,5 GB de memoria de la tarjeta gráfica, más de lo que esta computadora tiene libre. Puedes seguir escribiendo.`;
+      case "fr":
+        return `La dictée a besoin d’environ 2,5 Go de mémoire de carte graphique, plus que cet ordinateur n’en a de libre. Vous pouvez toujours taper.`;
+      case "ja":
+        return `音声入力にはグラフィックカードのメモリが約 2.5 GB 必要ですが、このコンピューターの空きでは足りません。入力はできます。`;
+      case "ko":
+        return `받아쓰기에는 그래픽 카드 메모리가 약 2.5 GB 필요한데, 이 컴퓨터의 남은 메모리로는 부족해요. 그래도 입력할 수 있어요.`;
+      case "pl":
+        return `Dyktowanie potrzebuje około 2,5 GB pamięci karty graficznej, więcej, niż ten komputer ma wolnej. Nadal możesz pisać.`;
+      case "pt-BR":
+        return `O ditado precisa de cerca de 2,5 GB de memória da placa de vídeo, mais do que este computador tem livre. Você ainda pode digitar.`;
+      case "ru":
+        return `Для диктовки нужно около 2,5 ГБ памяти видеокарты, больше, чем свободно на этом компьютере. Вы по-прежнему можете печатать.`;
+      case "vi":
+        return `Tính năng đọc chính tả cần khoảng 2,5 GB bộ nhớ card đồ họa, nhiều hơn mức còn trống trên máy tính này. Bạn vẫn có thể gõ.`;
+      case "zh-Hans":
+        return `听写需要约 2.5 GB 显卡内存，超过了这台电脑的可用内存。你仍然可以打字。`;
+      case "zh-Hant":
+        return `聽寫需要約 2.5 GB 顯示卡記憶體，超過這台電腦的可用記憶體。你仍然可以用打字的。`;
+      case "en-XA":
+        return `[Ðîçţáţîöñ ñééðš áƀöûţ 2.5 ĜƁ öƒ ĝŕáþĥîçš çáŕð ɱéɱöŕý, ɱöŕé ţĥáñ ţĥîš çöɱþûţéŕ ĥáš ƒŕéé. Ýöû çáñ šţîļļ ţýþé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Dictation needs about 2.5 GB of graphics card memory, more than this computer has free. You can still type.‬`;
+    }
+    return `Dictation needs about 2.5 GB of graphics card memory, more than this computer has free. You can still type.`;
+  }
   function shellUpdateAlpha() {
     switch (currentLanguage()) {
       case "ar":
@@ -335618,6 +335653,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellTopBarSettings,
     shellTopBarWrapped,
     shellTranscribeFailed,
+    shellTranscribeGraphicsMemory,
     shellUpdateAlpha,
     shellUpdateAvailable,
     shellUpdateInstall,
@@ -343965,6 +344001,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellTopBarSettings": [],
     "shellTopBarWrapped": ["year"],
     "shellTranscribeFailed": [],
+    "shellTranscribeGraphicsMemory": [],
     "shellUpdateAlpha": [],
     "shellUpdateAvailable": ["version"],
     "shellUpdateInstall": [],

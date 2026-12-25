@@ -10361,6 +10361,7 @@
     <string name="shellTopBarSettings">Réglages</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>
     <string name="shellTranscribeFailed">Transcription impossible. Vous pouvez toujours taper.</string>
+    <string name="shellTranscribeGraphicsMemory">La dictée a besoin d’environ 2,5 Go de mémoire de carte graphique, plus que cet ordinateur n’en a de libre. Vous pouvez toujours taper.</string>
     <string name="shellUpdateAlpha">Mises à jour alpha</string>
     <string name="shellUpdateAvailable">Mise à jour disponible : %1$s</string>
     <string name="shellUpdateInstall">Installer</string>

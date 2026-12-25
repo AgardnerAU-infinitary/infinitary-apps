@@ -253,7 +253,13 @@ import type {
   UsageConnectionSaved,
   UsageConnectionView,
 } from "./usageConnection";
-import type { MicAccess, RecognizerPlace, VoiceDownloadProgress, VoiceStatus } from "./voice";
+import type {
+  MicAccess,
+  RecognizerFailure,
+  RecognizerPlace,
+  VoiceDownloadProgress,
+  VoiceStatus,
+} from "./voice";
 import type { SearchService, WebSearchAdded, WebSearchRow, WebSearchView } from "./webSearch";
 import type { WorkHours } from "./workHours";
 
@@ -1368,7 +1374,7 @@ export type FirstmateApi = {
     openMicSettings: () => Promise<{ ok: true }>;
     recognizer: () => Promise<{ where: RecognizerPlace }>;
     warmUp: () => Promise<{ ok: true }>;
-    transcribe: (audio: Float32Array) => Promise<{ text: string }>;
+    transcribe: (audio: Float32Array) => Promise<{ text: string } | { failure: RecognizerFailure }>;
     onProgress: (listener: (progress: VoiceDownloadProgress) => void) => () => void;
     /** Whether calls are offered here (docs/live-voice.md, "Where calls are offered"). */
     callShown: () => Promise<{ shown: boolean }>;

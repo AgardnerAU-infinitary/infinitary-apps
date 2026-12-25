@@ -9741,6 +9741,7 @@
     <string name="shellTopBarSettings">設定</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>
     <string name="shellTranscribeFailed">無法轉成文字。你仍然可以用打字的。</string>
+    <string name="shellTranscribeGraphicsMemory">聽寫需要約 2.5 GB 顯示卡記憶體，超過這台電腦的可用記憶體。你仍然可以用打字的。</string>
     <string name="shellUpdateAlpha">Alpha 版更新</string>
     <string name="shellUpdateAvailable">有可用的更新：%1$s</string>
     <string name="shellUpdateInstall">安裝</string>

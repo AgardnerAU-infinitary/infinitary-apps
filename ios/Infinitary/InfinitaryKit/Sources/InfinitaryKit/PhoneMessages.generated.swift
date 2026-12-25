@@ -9123,6 +9123,7 @@ public enum PhoneMessages {
     public static func `shellTopBarSettings`() -> String { PhoneWords.format("shellTopBarSettings", []) }
     public static func `shellTopBarWrapped`(`year`: String) -> String { PhoneWords.format("shellTopBarWrapped", [`year`]) }
     public static func `shellTranscribeFailed`() -> String { PhoneWords.format("shellTranscribeFailed", []) }
+    public static func `shellTranscribeGraphicsMemory`() -> String { PhoneWords.format("shellTranscribeGraphicsMemory", []) }
     public static func `shellUpdateAlpha`() -> String { PhoneWords.format("shellUpdateAlpha", []) }
     public static func `shellUpdateAvailable`(`version`: String) -> String { PhoneWords.format("shellUpdateAvailable", [`version`]) }
     public static func `shellUpdateInstall`() -> String { PhoneWords.format("shellUpdateInstall", []) }
@@ -18873,6 +18874,7 @@ extension PhoneWords {
         "shellTopBarSettings": [],
         "shellTopBarWrapped": ["year"],
         "shellTranscribeFailed": [],
+        "shellTranscribeGraphicsMemory": [],
         "shellUpdateAlpha": [],
         "shellUpdateAvailable": ["version"],
         "shellUpdateInstall": [],

@@ -9741,6 +9741,7 @@
     <string name="shellTopBarSettings">設定</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>
     <string name="shellTranscribeFailed">文字に起こせませんでした。入力はできます。</string>
+    <string name="shellTranscribeGraphicsMemory">音声入力にはグラフィックカードのメモリが約 2.5 GB 必要ですが、このコンピューターの空きでは足りません。入力はできます。</string>
     <string name="shellUpdateAlpha">アルファ版のアップデート</string>
     <string name="shellUpdateAvailable">アップデートがあります：%1$s</string>
     <string name="shellUpdateInstall">インストール</string>

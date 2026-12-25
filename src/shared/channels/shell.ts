@@ -18,6 +18,7 @@ import { resetAnswerSchema } from "../reset";
 import { browserMenuPickSchema } from "../taskBrowser";
 import {
   micAccessSchema,
+  recognizerFailureSchema,
   recognizerPlaceSchema,
   voiceClipSchema,
   voiceStatusSchema,
@@ -506,11 +507,15 @@ export const shellChannels = {
     request: z.tuple([]),
     response: okSchema,
   },
-  // One recording as 16 kHz mono PCM, held in memory only (D-13), and its words.
+  // One recording as 16 kHz mono PCM, held in memory only (D-13), and its
+  // words, or the typed reason it has none that the window words itself.
   "inf:voice:transcribe": {
     effect: "change",
     surface: "host",
     request: z.tuple([voiceClipSchema]),
-    response: z.object({ text: z.string() }),
+    response: z.union([
+      z.object({ text: z.string() }),
+      z.object({ failure: recognizerFailureSchema }),
+    ]),
   },
 } as const satisfies Record<string, ChannelDeclaration>;

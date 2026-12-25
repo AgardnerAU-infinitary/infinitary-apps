@@ -11291,6 +11291,7 @@
     <string name="shellTopBarSettings">الإعدادات</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>
     <string name="shellTranscribeFailed">تعذّر تحويل ذلك إلى نص. لا يزال بإمكانك الكتابة.</string>
+    <string name="shellTranscribeGraphicsMemory">يحتاج الإملاء إلى نحو 2.5 غ.ب من ذاكرة بطاقة الرسومات، وهذا أكثر مما يتوفر على هذا الحاسوب. لا يزال بإمكانك الكتابة.</string>
     <string name="shellUpdateAlpha">تحديثات ألفا</string>
     <string name="shellUpdateAvailable">يتوفر تحديث: %1$s</string>
     <string name="shellUpdateInstall">تثبيت</string>

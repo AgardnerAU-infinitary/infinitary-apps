@@ -10361,6 +10361,7 @@
     <string name="shellTopBarSettings">Ajustes</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>
     <string name="shellTranscribeFailed">Não foi possível transcrever isso. Você ainda pode digitar.</string>
+    <string name="shellTranscribeGraphicsMemory">O ditado precisa de cerca de 2,5 GB de memória da placa de vídeo, mais do que este computador tem livre. Você ainda pode digitar.</string>
     <string name="shellUpdateAlpha">Atualizações alfa</string>
     <string name="shellUpdateAvailable">Atualização disponível: %1$s</string>
     <string name="shellUpdateInstall">Instalar</string>

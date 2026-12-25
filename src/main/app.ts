@@ -153,6 +153,7 @@ import {
   readPackageJsonAt,
   windowStaysHidden,
 } from "./userDataDir";
+import { otherCardEnv } from "./voice/graphicsCard";
 import { createVoiceHelper, speechPlace } from "./voice/voiceHelper";
 import { VoiceModelService } from "./voice/voiceModelService";
 import { handleVoiceModelProtocol } from "./voice/voiceProtocol";
@@ -978,6 +979,7 @@ export async function startApp(
           (isDev && settingFrom(process.env, "VOICE_HELPER_ENTRY")) ||
           join(mainDir, "voiceHelper.js"),
         modelsDir: join(dataDir, "models"),
+        otherCard: () => otherCardEnv(),
       };
       const voiceHelper = createVoiceHelper(voiceHelperOptions);
       app.once("will-quit", () => voiceHelper.release());

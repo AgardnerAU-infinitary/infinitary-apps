@@ -9123,6 +9123,7 @@ object PhoneMessages {
     fun `shellTopBarSettings`(): String = PhoneWords.format("shellTopBarSettings", listOf())
     fun `shellTopBarWrapped`(`year`: String): String = PhoneWords.format("shellTopBarWrapped", listOf(`year`))
     fun `shellTranscribeFailed`(): String = PhoneWords.format("shellTranscribeFailed", listOf())
+    fun `shellTranscribeGraphicsMemory`(): String = PhoneWords.format("shellTranscribeGraphicsMemory", listOf())
     fun `shellUpdateAlpha`(): String = PhoneWords.format("shellUpdateAlpha", listOf())
     fun `shellUpdateAvailable`(`version`: String): String = PhoneWords.format("shellUpdateAvailable", listOf(`version`))
     fun `shellUpdateInstall`(): String = PhoneWords.format("shellUpdateInstall", listOf())

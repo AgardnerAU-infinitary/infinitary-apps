@@ -9741,6 +9741,7 @@
     <string name="shellTopBarSettings">设置</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>
     <string name="shellTranscribeFailed">无法转写这段话。你仍然可以打字。</string>
+    <string name="shellTranscribeGraphicsMemory">听写需要约 2.5 GB 显卡内存，超过了这台电脑的可用内存。你仍然可以打字。</string>
     <string name="shellUpdateAlpha">Alpha 版更新</string>
     <string name="shellUpdateAvailable">有可用更新：%1$s</string>
     <string name="shellUpdateInstall">安装</string>

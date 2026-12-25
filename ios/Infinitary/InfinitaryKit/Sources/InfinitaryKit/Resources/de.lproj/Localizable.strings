@@ -8808,6 +8808,7 @@
 "shellTopBarSettings" = "Einstellungen";
 "shellTopBarWrapped" = "Wrapped %1$@";
 "shellTranscribeFailed" = "Das konnte nicht umgewandelt werden. Du kannst trotzdem tippen.";
+"shellTranscribeGraphicsMemory" = "Das Diktat braucht etwa 2,5 GB Grafikkartenspeicher, mehr als dieser Computer frei hat. Du kannst trotzdem tippen.";
 "shellUpdateAlpha" = "Alpha-Updates";
 "shellUpdateAvailable" = "Update verfügbar: %1$@";
 "shellUpdateInstall" = "Installieren";

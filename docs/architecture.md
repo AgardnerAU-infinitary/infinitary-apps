@@ -472,6 +472,26 @@ Persistence:
   Today that is the helper on Apple silicon and Linux x64, and the window on an Intel Mac, where the library ships no build, and on Linux arm64, whose build carries no graphics provider.
   Windows' build also carries DirectML (`dml`), which a Windows plan may add to `SPEECH_GPU_PROVIDERS`, with its own graphics-card check beside Linux's.
   A development run stands in the graphics card with `INFINITARY_GRAPHICS_CARD` (`present` or `absent`), as it does macOS's microphone answer, and the hermetic launcher says `present`.
+- **A graphics card too small for the model** (#1503): the default model asks for about 2.45 GiB of device memory, and nothing checks that against the card before loading.
+  ONNX Runtime asks Dawn for a high-performance adapter, which takes a discrete card before an integrated one whatever either's memory, and `onnxruntime-node` takes no adapter choice.
+  A card that cannot hold the model refuses the allocations,
+  and the first command touching a refused buffer fails with WebGPU's invalid-buffer error;
+  `recognizerFailureIn` (`src/shared/voiceRecognizer.ts`) reads that as `graphics-memory`,
+  and a failed warm-up of that kind answers an error instead of ready,
+  so the move below starts while the person talks.
+  On Linux with an NVIDIA card beside an Intel or AMD one,
+  or an AMD card beside Intel graphics,
+  the main process then starts the helper again with the discrete card's Vulkan driver hidden from the loader (`VK_LOADER_DRIVERS_DISABLE`,
+  `otherCardEnv` in `src/main/voice/graphicsCard.ts`),
+  runs the request there,
+  and keeps that card for the run (`VoiceHelper`,
+  `src/main/voice/voiceHelper.ts`);
+  it moves once.
+  A Mac has one graphics device and Windows' Dawn runs on Direct3D, so neither moves.
+  With no other card,
+  or on the other card too,
+  the window says the graphics card lacks the memory (`shellTranscribeGraphicsMemory`) instead of that the recording could not be transcribed;
+  `inf:voice:transcribe` answers that reason as `{ failure: "graphics-memory" }`.
 - **Capture**: `getUserMedia` with browser DSP on (AEC/NS/AGC) → AudioWorklet, 1024-sample mono Float32 chunks transferred zero-copy → 300 ms pre-roll ring buffer → pieces of at most 120 s, each cut at a pause past 100 s and transcribed while capture goes on, under a 20-minute recording guard (`docs/composer.md`, "Talking for a long time") → AnalyserNode waveform → linear resample to 16 kHz and silence check in a separate PCM worker.
   One no-output AudioContext and its worklet module live for the window session; each recording still releases its microphone tracks and graph on stop.
   The PCM worker starts during microphone setup and terminates after transferring the recording's last piece, or on abandon before preparation.

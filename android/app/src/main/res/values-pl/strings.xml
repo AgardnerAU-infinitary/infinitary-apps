@@ -10671,6 +10671,7 @@
     <string name="shellTopBarSettings">Ustawienia</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>
     <string name="shellTranscribeFailed">Nie udało się tego transkrybować. Nadal możesz pisać.</string>
+    <string name="shellTranscribeGraphicsMemory">Dyktowanie potrzebuje około 2,5 GB pamięci karty graficznej, więcej, niż ten komputer ma wolnej. Nadal możesz pisać.</string>
     <string name="shellUpdateAlpha">Aktualizacje alfa</string>
     <string name="shellUpdateAvailable">Dostępna aktualizacja: %1$s</string>
     <string name="shellUpdateInstall">Zainstaluj</string>

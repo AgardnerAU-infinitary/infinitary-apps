@@ -8808,6 +8808,7 @@
 "shellTopBarSettings" = "Ajustes";
 "shellTopBarWrapped" = "Wrapped %1$@";
 "shellTranscribeFailed" = "Não foi possível transcrever isso. Você ainda pode digitar.";
+"shellTranscribeGraphicsMemory" = "O ditado precisa de cerca de 2,5 GB de memória da placa de vídeo, mais do que este computador tem livre. Você ainda pode digitar.";
 "shellUpdateAlpha" = "Atualizações alfa";
 "shellUpdateAvailable" = "Atualização disponível: %1$@";
 "shellUpdateInstall" = "Instalar";

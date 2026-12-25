@@ -29,7 +29,7 @@ import { isMoveCommand } from "@shared/keyboard";
 import { STAR_PAGE_URL } from "@shared/releaseTracking";
 import type { ResetAnswer } from "@shared/reset";
 import { screenSharingHost } from "@shared/thisMac";
-import type { RecognizerClient, RecognizerPlace } from "@shared/voiceRecognizer";
+import { RecognizerError, type RecognizerPlace } from "@shared/voiceRecognizer";
 import {
   app,
   BrowserWindow,
@@ -63,6 +63,7 @@ import type { Shell } from "../shell";
 import { runLogTail, startDetails } from "../startDetails";
 import { readAdminStep, runAdminStep } from "../view/adminSteps";
 import { micAccess, micSettingsUrl } from "../voice/micAccess";
+import type { VoiceHelper } from "../voice/voiceHelper";
 import { controlWindow, windowState } from "../windowControls";
 import { pushWindows } from "../windows";
 import { markDownload } from "./downloadMark";
@@ -111,7 +112,10 @@ export type IpcOptions = {
   /** The file viewer's open views (`../frames/fileViews`). */
   fileViews: FileViews;
   /** Where this computer transcribes, asked once per run, and the voice helper that does it there. */
-  voice: { place: () => Promise<RecognizerPlace>; helper: RecognizerClient };
+  voice: {
+    place: () => Promise<RecognizerPlace>;
+    helper: Pick<VoiceHelper, "warmUp" | "transcribe">;
+  };
   /** Reset Infinitary, once the person confirmed it in Settings (./reset/running.ts). */
   reset: (ask?: ResetAsk) => Promise<ResetAnswer>;
   /** The yes of the work this computer runs for another first mate (docs/managed-policy.md, "A yes on this computer"). */
@@ -762,7 +766,14 @@ export function registerIpc(options: IpcOptions): void {
     await voice.helper.warmUp();
     return { ok: true as const };
   });
-  handleInvoke("inf:voice:transcribe", rendererSource, async (_event, audio) => ({
-    text: await voice.helper.transcribe(audio),
-  }));
+  handleInvoke("inf:voice:transcribe", rendererSource, async (_event, audio) => {
+    try {
+      return { text: await voice.helper.transcribe(audio) };
+    } catch (error) {
+      // A reason the window words itself crosses as a typed answer, since an
+      // invoke's rejection reaches the window as words alone.
+      if (error instanceof RecognizerError && error.failure) return { failure: error.failure };
+      throw error;
+    }
+  });
 }

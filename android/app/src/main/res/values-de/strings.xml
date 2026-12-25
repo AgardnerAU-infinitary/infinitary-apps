@@ -10051,6 +10051,7 @@
     <string name="shellTopBarSettings">Einstellungen</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>
     <string name="shellTranscribeFailed">Das konnte nicht umgewandelt werden. Du kannst trotzdem tippen.</string>
+    <string name="shellTranscribeGraphicsMemory">Das Diktat braucht etwa 2,5 GB Grafikkartenspeicher, mehr als dieser Computer frei hat. Du kannst trotzdem tippen.</string>
     <string name="shellUpdateAlpha">Alpha-Updates</string>
     <string name="shellUpdateAvailable">Update verfügbar: %1$s</string>
     <string name="shellUpdateInstall">Installieren</string>

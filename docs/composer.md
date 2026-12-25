@@ -401,6 +401,11 @@ Off discards capture and pending transcription, hides voice notices, and denies 
 While a call is on, the dictation key dictates nothing: it mutes and unmutes the call (`docs/live-voice.md`, "Mute").
 The downloaded model stays; an already-running download finishes quietly. macOS retains any permission previously given.
 A computer with no graphics card its speech library can run on has no dictation: the hint reads "message your first mate" and the key does nothing, as on a Mac without WebGPU (`docs/architecture.md` section 8, "Where speech runs").
+A recording the graphics card has no memory for says so under the input,
+that dictation needs about 2.5 GB of graphics card memory and you can still type,
+after the voice helper has tried another card where the computer has one (`docs/architecture.md` section 8,
+"A graphics card too small for the model");
+any other failed recording says it could not be transcribed.
 
 Microphone access is a line under the input, never a card (design skill `components/voice/VoiceInput.prompt.md`, "Under the pill").
 Each hold reads macOS's answer without asking (`inf:voice:mic-access`, `systemPreferences.getMediaAccessStatus`) before the microphone opens.

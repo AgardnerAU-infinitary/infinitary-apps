@@ -10671,6 +10671,7 @@
     <string name="shellTopBarSettings">Настройки</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>
     <string name="shellTranscribeFailed">Не удалось распознать речь. Вы по-прежнему можете печатать.</string>
+    <string name="shellTranscribeGraphicsMemory">Для диктовки нужно около 2,5 ГБ памяти видеокарты, больше, чем свободно на этом компьютере. Вы по-прежнему можете печатать.</string>
     <string name="shellUpdateAlpha">Альфа-обновления</string>
     <string name="shellUpdateAvailable">Доступно обновление: %1$s</string>
     <string name="shellUpdateInstall">Установить</string>

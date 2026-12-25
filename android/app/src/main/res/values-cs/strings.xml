@@ -10671,6 +10671,7 @@
     <string name="shellTopBarSettings">Nastavení</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>
     <string name="shellTranscribeFailed">Přepis se nepodařil. Psát můžete i tak.</string>
+    <string name="shellTranscribeGraphicsMemory">Diktování potřebuje asi 2,5 GB paměti grafické karty, víc, než má tento počítač volné. Psát můžete i tak.</string>
     <string name="shellUpdateAlpha">Alfa aktualizace</string>
     <string name="shellUpdateAvailable">Je k dispozici aktualizace: %1$s</string>
     <string name="shellUpdateInstall">Nainstalovat</string>
