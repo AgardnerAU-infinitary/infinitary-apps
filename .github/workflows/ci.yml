@@ -144,6 +144,8 @@ jobs:
       # The parts of the tests a change reaches past REACH_PARTS_AT_ONCE,
       # which reached-tests-wide-parts runs; empty when they take no more.
       reach-parts: ${{ steps.reach-parts.outputs.later }}
+      # 'true' when the version changes what the job order stand-ins run or check.
+      job-order: ${{ steps.job-order.outputs.run }}
     steps:
       # A pull request's merge commit and its base parent, for the notes
       # step, and a request's version and its parent.
@@ -226,6 +228,18 @@ jobs:
         with:
           from: ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'origin/main' }}
           size-headroom: true
+      # A stand-in differs from the base's exactly when a job, need, condition
+      # or output of its source workflow changed (docs/testing/job-order.md); `pnpm check` below refuses one not regenerated.
+      - name: Find job order changes
+        id: job-order
+        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.branch_check) && steps.base.outputs.batch == '' }}
+        run: |
+          changed=$(git diff --name-only --no-renames "$CHANGE_BASE" HEAD -- \
+            '.github/workflows/*job-order*' .github/workflows/ci.yml \
+            scripts/generate-job-order.ts scripts/check-job-order.ts)
+          if [ -n "$changed" ]; then
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          fi
       # On a branch built on a batch's version the setup, the release notes
       # check, the install and pnpm check still run, measured from that
       # version, and every other step after the base step skips: a held
@@ -610,6 +624,174 @@ jobs:
           PART: ${{ matrix.part }}/${{ matrix.parts }}
         run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part "$PART" --end-history --run
         timeout-minutes: 60
+
+  # The job order stand-ins (docs/testing/job-order.md):
+  # GitHub decides which jobs of release.yml and batch-checks.yml start, from
+  # their real needs and conditions, with every job's work left out. Alphas
+  # 249 to 252 published nothing because a new stable-only job made GitHub
+  # skip every job behind it on an alpha. Each call gives the outputs a run of
+  # its kind reads, and job-order compares which jobs ran with that kind's
+  # list. A job added to either workflow joins the list of each kind that
+  # must run it.
+  job-order-alpha:
+    needs: code-checks
+    if: ${{ !cancelled() && needs.code-checks.outputs.job-order == 'true' }}
+    name: ${{ format('{0} · Job order, rolling alpha', github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request') }}
+    uses: ./.github/workflows/release-job-order.generated.yml
+    permissions:
+      contents: read
+    with:
+      trigger: ${{ github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request' }}
+      stand_in_ref: refs/heads/main
+      main_run: '1'
+      channel: alpha
+      dry_run: false
+      stand_in_outputs: |
+        {
+          "resolve": {
+            "skip": "false",
+            "channel": "alpha",
+            "dry_run": "false",
+            "verify_required": "true",
+            "main_run": "https://example.invalid/runs/1",
+            "installer_source": "0123456789012345678901234567890123456789"
+          }
+        }
+
+  job-order-stable:
+    needs: code-checks
+    if: ${{ !cancelled() && needs.code-checks.outputs.job-order == 'true' }}
+    name: ${{ format('{0} · Job order, stable', github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request') }}
+    uses: ./.github/workflows/release-job-order.generated.yml
+    permissions:
+      contents: read
+    with:
+      trigger: ${{ github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request' }}
+      stand_in_ref: refs/heads/main
+      channel: stable
+      dry_run: false
+      stand_in_outputs: |
+        {
+          "resolve": {
+            "skip": "false",
+            "channel": "stable",
+            "dry_run": "false",
+            "verify_required": "false"
+          }
+        }
+
+  # A called workflow that fails stops the release: nothing publishes, and
+  # the last job stays out of a run that is already red. The job told to fail
+  # skips, and the conditions behind it read `failure`, which keeps this run
+  # green.
+  job-order-stopped:
+    needs: code-checks
+    if: ${{ !cancelled() && needs.code-checks.outputs.job-order == 'true' }}
+    name: ${{ format('{0} · Job order, stopped alpha', github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request') }}
+    uses: ./.github/workflows/release-job-order.generated.yml
+    permissions:
+      contents: read
+    with:
+      trigger: ${{ github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request' }}
+      stand_in_ref: refs/heads/main
+      main_run: '1'
+      channel: alpha
+      dry_run: false
+      stand_in_fail: '["linux"]'
+      stand_in_outputs: |
+        {
+          "resolve": {
+            "skip": "false",
+            "channel": "alpha",
+            "dry_run": "false",
+            "verify_required": "true",
+            "main_run": "https://example.invalid/runs/1",
+            "installer_source": "0123456789012345678901234567890123456789"
+          }
+        }
+
+  # A batch whose hosted Mac lane GitHub never placed: the desktop checks
+  # fail, the retry runs those lanes, and the batch passes (INF-8314).
+  job-order-retry:
+    needs: code-checks
+    if: ${{ !cancelled() && needs.code-checks.outputs.job-order == 'true' }}
+    name: ${{ format('{0} · Job order, batch Mac retry', github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request') }}
+    uses: ./.github/workflows/batch-job-order.generated.yml
+    permissions:
+      contents: read
+    with:
+      trigger: ${{ github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request' }}
+      stand_in_ref: refs/pull/1/merge
+      stand_in_fail: '["sweep"]'
+      stand_in_outputs: |
+        {
+          "regenerate": {
+            "changed": "false"
+          },
+          "android-paths": {
+            "android": "false",
+            "desktop-skip": "false"
+          },
+          "windows-paths": {
+            "windows": "true"
+          },
+          "read-mac-retry": {
+            "lanes": "[\"mac-unit\"]",
+            "replaced": "[]"
+          },
+          "failures": {
+            "left": "nothing",
+            "grouped": "passed"
+          }
+        }
+
+  job-order:
+    needs: [code-checks, job-order-alpha, job-order-stable, job-order-stopped, job-order-retry]
+    if: ${{ !cancelled() && needs.code-checks.outputs.job-order == 'true' }}
+    name: ${{ format('{0} · Job order (Linux)', github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request') }}
+    # An outside contributor's pull request takes hosted Ubuntu before any variable.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Rolling alpha
+        if: ${{ !cancelled() }}
+        run: node scripts/check-job-order.ts
+        env:
+          KIND: Rolling alpha
+          RESULTS: ${{ needs.job-order-alpha.outputs.results }}
+          MUST_RUN: >-
+            resolve notes verify live-catalog linux share-page windows phone release zip update signed-installer watch upload publish
+      - name: Stable
+        if: ${{ !cancelled() }}
+        run: node scripts/check-job-order.ts
+        env:
+          KIND: Stable
+          RESULTS: ${{ needs.job-order-stable.outputs.results }}
+          MUST_RUN: >-
+            resolve notes play linux share-page windows phone release watch upload publish
+      - name: Stopped alpha
+        if: ${{ !cancelled() }}
+        run: node scripts/check-job-order.ts
+        env:
+          KIND: Stopped alpha
+          RESULTS: ${{ needs.job-order-stopped.outputs.results }}
+          MUST_RUN: >-
+            resolve notes verify live-catalog share-page windows phone release signed-installer watch
+      - name: Batch Mac retry
+        if: ${{ !cancelled() }}
+        run: node scripts/check-job-order.ts
+        env:
+          KIND: Batch Mac retry
+          RESULTS: ${{ needs.job-order-retry.outputs.results }}
+          MUST_RUN: >-
+            regenerate batch android-paths read-mac-retry mac-retry critical-path startup notes windows-paths windows watch failures passed mac-retry-proof
 
   # A request's `edited_rounds`: the three rounds of the test files one pushed
   # version edits, and one of the probes it reaches, for a branch whose own

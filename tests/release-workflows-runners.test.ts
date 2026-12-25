@@ -888,6 +888,19 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
       "ci.yml:edited-rounds",
       // The batch's regeneration of the phone's generated files, which installs as the code checks do.
       "batch-checks.yml:regenerate",
+      // INF-17868: the job order stand-ins and their comparison run where the
+      // branch check's jobs do. Their jobs are their source workflows', so
+      // they are read from the generated files.
+      "ci.yml:job-order",
+      ...["release-job-order", "batch-job-order", "job-order-called"].flatMap((name) => {
+        const file = `${name}.generated.yml`;
+        const { jobs } = loadYamlFile(`.github/workflows/${file}`) as {
+          jobs: Record<string, { "runs-on"?: string }>;
+        };
+        return Object.keys(jobs)
+          .filter((id) => jobs[id]?.["runs-on"])
+          .map((id) => `${file}:${id}`);
+      }),
     ],
   };
   const queued = new Set<string>();

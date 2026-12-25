@@ -319,6 +319,10 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     const tailscalePaths = gate.find((step) => step.id === "tailscale-paths");
     expect(tailscalePaths?.run).toBeDefined();
     gated.push(tailscalePaths);
+    // INF-17868: the code checks say whether the job order stand-ins run.
+    const jobOrder = gate.find((step) => step.id === "job-order");
+    expect(jobOrder?.run).toBeDefined();
+    gated.push(jobOrder);
     // INF-14129's velocity review: journeys-list chooses and places the journeys it listed.
     const place = ci.jobs["journeys-list"]?.steps.find((step) => step.id === "place");
     expect(place?.uses).toBe("./.github/actions/choose-journeys");
@@ -362,6 +366,9 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
       // INF-17739: these run only on a request for one pushed version's edited
       // tests, which starts none of the gate (tests/unit-repeats-workflow.test.ts).
       if (id.startsWith("edited-rounds")) continue;
+      // INF-17868: the stand-ins run only for a change to a job order, and are
+      // no gate step of this one (tests/job-order.test.ts).
+      if (id.startsWith("job-order")) continue;
       // INF-5493, INF-8593: the parts past the ones that start at once alone
       // wait, for the code checks' count of them, which says whether they
       // start: the wide machines below.
@@ -424,7 +431,11 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     // ci.yml calls only journeys.yml, for the journeys the change's chooser
     // lists, and windows.yml, for the Windows-only tests it reaches
     // (INF-16142's fix 3), beside the branch check.
-    expect(Object.keys(ci.calls)).toEqual(["journeys", "windows-tests"]);
+    // INF-17868's stand-ins call workflows that do no work (tests/job-order.test.ts).
+    expect(Object.keys(ci.calls).filter((id) => !id.startsWith("job-order"))).toEqual([
+      "journeys",
+      "windows-tests",
+    ]);
     // Every machine installs from the lockfile before it runs anything but a
     // change's base, notes, size headroom and paths steps, git and plain Node that need no
     // install and read the commits its checkout fetched: a pull request's
@@ -454,6 +465,8 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
           : id === "code-checks"
             ? [
                 ...fetched,
+                // Git alone, so it needs no install.
+                jobOrder?.run?.trim(),
                 `bash scripts/release-notes-change.sh ${from} "$CHANGE_BASE"`,
                 headroom[0]?.run,
                 phoneFlag?.run,
