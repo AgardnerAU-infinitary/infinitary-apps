@@ -254,6 +254,7 @@ The product feeling: **calm, peaceful, confident, futuristic, a bit of space-tra
   Popovers - the update panel, the Reduced motion panel and every row menu - grow from their button's centre, from `--scale-pop` (94%) over `--dur-quick`, and fade out over `--dur-popover-out` (120ms), inert while they fade.
   A hover summary slides `--move-summary` (8px) out from what it describes over `--dur-quick` while its hairline draws; resting on another row, key or crewmate while one shows, or within 300ms after it went, moves it there at once; letting go fades it over `--dur-summary-out` (100ms).
   An icon button's label is drawn by the app, never the native title, for the pointer's rest and the keyboard's focus alike: the first waits `--delay-label` (500ms) and fades in, the next moves over from its neighbour at once, and leaving or a press takes it away at once.
+  While it shows, it stays beside its button when the button moves under it, as when a value beside it refreshes and the row wraps, with no motion of its own.
   Animate opacity and transform; the sole geometry exception is replacement-only card-shell height over `--dur-med`, after initialized destination-width drawing, without scaling content or tweening width.
   Never animate same-entry growth, new blur or perpetual UI motion, and never bounce; state commits immediately and never waits for motion.
   The text cursor blinks for 10 s after the last key, press or move of focus, then holds steady until the next one (the captain's pick on INF-10265; `app/caretBlink.ts`).
