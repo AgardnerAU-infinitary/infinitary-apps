@@ -6788,6 +6788,7 @@
     <string name="secretsApprovalNotKeptUnavailable">Tento běh byl povolen, ale jeho tajné údaje nedostaly nastavení „Vždy povoleno“, protože se Tajné údaje nedostaly ke svému chráněnému úložišti.</string>
     <string name="secretsApprovalNotKeptUnconfirmed">Tento běh byl povolen, ale Tajné údaje nedokázaly ověřit, zda jeho tajné údaje dostaly nastavení „Vždy povoleno“. Restartujte aplikaci Infinitary; pak půjde Tajné údaje znovu používat a uvidíte, zda ho dostaly.</string>
     <string name="secretsApprovalOnce">Tento běh</string>
+    <string name="secretsApprovalPromptOpen">Systémové okno žádá váš otisk prstu nebo heslo. Odpovězte na něj nebo ho zavřete a pokračujte.</string>
     <plurals name="secretsApprovalRead">
         <item quantity="one">Na vašem počítači se opakuje jen přesně toto čtení, nejvýše pro %1$s použití. Můžete to zastavit v Nastavení → Tajné údaje.</item>
         <item quantity="few">Na vašem počítači se opakuje jen přesně toto čtení, nejvýše pro %1$s použití. Můžete to zastavit v Nastavení → Tajné údaje.</item>

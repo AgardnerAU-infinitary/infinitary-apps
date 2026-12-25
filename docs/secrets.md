@@ -568,11 +568,17 @@ With no enrolled device, a fresh use raises no card at all ("On a computer that 
 `LocalApprovals.confirmEach` itself never asks the system to confirm while it answers that it cannot.
 Always allow asks the system once for two proofs (`LocalApprovals.confirmEach`): one for the shown use and one for the next authority revision, which sets every secret the use names to Always allowed ("Always allowed") and saves no rule for the exact run.
 The use starts first, because the setting meets this run and a saved decision that meets a waiting use ends it; the revision is saved as soon as the program has started (`approve` with `until: "launched"`), while the confirmation is fresh, so a run of any length keeps it.
+The yes is for that run:
+a use that ended before this press could start it,
+such as one cancelled or asked again while its prompt was open,
+saves nothing,
+and the card says the request is no longer waiting,
+or that something it would use changed.
 The setting outranks Ask, so every Ask rule on one of those secrets is dropped; a saved Never stays and still refuses.
 While the administrator's policy turns Always allowed off, the card offers no Always allow.
 The run stands whatever the save answers, and Settings says why its secrets were not set (`saveDecision` in `answersForUse.ts`): the decisions changed in between, the system's store answered locked or could not be reached, or the confirmation ran out before the run started.
 A save whose write throws has an unknown outcome, so Settings says the run was allowed and that Secrets could not confirm the save, never that no access was granted; the owner retires as after any rejected native write ("Protected rules"), and the next start keeps the rule only if the store took it.
-A card listing several uses saves nothing while a ticked row still waits, and comes back with that row.
+A card listing several uses saves nothing while a ticked row still waits, and comes back with that row; nor does it save once a ticked row ended before the press could start it.
 The rule's note holds the run in words (`runWords`), and the page and its cards say a decision in one sentence (`decisionWords`), such as "Always give Website deployment to /bin/sh deploy.sh --staging."
 Not now denies the use without a confirmation and raises no other card; it saves nothing, so the next run asks again, under a new `--id`, since the refused one answers its refusal again ("The crew's pre-check").
 Removing a decision from Settings asks on its row, naming it in the same sentence, and saves the remaining rules under fresh confirmation; a question asked against an older revision saves nothing.
@@ -672,7 +678,9 @@ Only this time, Allow for each task and Always allow check every ticked row firs
 The rows then start oldest first, each awaited only until its program begins, so a long first run never holds a later row's proof past its window; every row the press read unticked ends `denied`, which its crewmate hears.
 A press that ticks no row is refused (`nothing-ticked`) and the card stays; a box read as anything but ticked or unticked runs nothing.
 A row a window sends no reading of, as from a window that draws no box, counts as ticked, as on an integration card.
-Allow for each task grants each ticked row its own task's allowance ("Allow for this task"); Always allow sets every secret a ticked row names to Always allowed in one authority revision under the same confirmation, once every ticked row has started.
+Allow for each task grants each ticked row its own task's allowance ("Allow for this task");
+Always allow sets every secret a ticked row names to Always allowed in one authority revision under the same confirmation,
+once this press has started every ticked row.
 Allow for each task and Always allow show only when every row offers them; phones keep the computer-only link for Always allow.
 Not now refuses every row it listed without asking the system.
 A row that ends, by a cancel, its task closing or a fact it binds changing, leaves the card, which is drawn again with the rest or taken down with the last.
@@ -1005,7 +1013,27 @@ From then on, where Hello cannot be asked, the PC counts as unable to confirm (`
 Until that entry, after the person cancels or types something instead, and for a domain or Microsoft Entra account, whose password this PC does not keep, the PC counts as able to confirm and asks again.
 The password stays in a buffer filled with zeros once Windows checked it, and the dialog's own answer is filled with zeros before Windows frees it.
 A confirmation becomes an in-process proof bound to one use's digest and expiry, spent once and never saved, so no approval survives a restart.
-A confirmation's window is 300 seconds from when it is asked; a task's ask itself waits for the captain ("A waiting ask"), and any other use ends after 300 seconds.
+A confirmation's window is 300 seconds from when its press's turn starts; a task's ask itself waits for the captain ("A waiting ask"), and any other use ends after 300 seconds.
+
+The allows on a use card that ask this computer's own confirmation take turns, one press at a time (`inPressTurn` in `pressTurns.ts`).
+Each reads when its turn starts,
+never when it was pressed,
+whether its use still waits,
+the window its confirmation gets and the decision Always allow would save,
+so a press waiting behind another's prompt keeps its whole window and builds on what the earlier press saved.
+From the press until it is answered,
+the card offers only Not now and says a system prompt is asking for the person's fingerprint or password (`secretsApprovalPromptOpen`),
+and the status line in Settings → Secrets says the same.
+A confirmation nobody answers ends with the first window among what it confirms,
+or as soon as what it would approve no longer waits,
+such as when Not now or a device refuses the use,
+the crew cancels or asks again,
+or its task closes (`LocalApprovals.confirmEach`,
+which checks every half second):
+it approves nothing,
+and a use still waiting gets its card back with every answer.
+On Windows that also takes Windows Hello's prompt down (`IAsyncInfo.Cancel`), and a confirmation that ended while it waited behind another prompt is never shown.
+Windows' password dialog, Touch ID and polkit give the app no way to take theirs down, so theirs stays until the person answers it, and that late answer approves nothing.
 A computer that cannot confirm the person, such as a headless start, refuses local approval and waits; it still serves saved rules and remote decisions.
 
 ## Remote decisions
@@ -1186,7 +1214,10 @@ These remain unproven in the app:
 - Saved decisions, saved task allowances, phone approvals, history export and storage use, and End access against native custody, beyond the journeys' disposable custody.
 - An Allow from a real iPhone or iPad, whose Secure Enclave key and Face ID, Touch ID or passcode only a device has.
 - An Allow from a second Mac's real Touch ID and Keychain, and a program run on a real computer that runs work over its work route.
-- An Allow on a real Windows PC through Windows Hello or the Windows password, which only a person at the PC can answer.
+- An Allow on a real Windows PC through Windows Hello or the Windows password,
+  which only a person at the PC can answer,
+  and Windows Hello's prompt coming down when its confirmation ends unanswered:
+  the checks drive `IAsyncInfo.Cancel`'s caller through a stand-in.
 - An Allow or signed removal from a Windows PC set up to approve, through a real Windows Hello press: the checks reach `KeyCredentialManager` on the Windows check's machine, which has no Windows Hello, and drive the signer through a stand-in holding a real RSA-2048 key; whether Windows Hello's dialog stands in front of the app's window, which no interop for `KeyCredentialManager` can name, is unproven too.
 - Copy value's writers on a real Windows PC and a real Linux desktop: their checks drive the writing and clearing rules through stand-ins of user32's calls and of Electron's clipboard, not Windows' clipboard history and cloud clipboard or a desktop's clipboard.
 - Each consumer migration in the register below.

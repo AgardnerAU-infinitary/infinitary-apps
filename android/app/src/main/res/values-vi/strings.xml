@@ -6113,6 +6113,7 @@
     <string name="secretsApprovalNotKeptUnavailable">Lần chạy này đã được cho phép, nhưng các bí mật của nó chưa được đặt thành “Luôn cho phép” vì mục Bí mật không truy cập được kho lưu trữ được bảo vệ của nó.</string>
     <string name="secretsApprovalNotKeptUnconfirmed">Lần chạy này đã được cho phép, nhưng mục Bí mật không xác nhận được các bí mật của nó đã được đặt thành “Luôn cho phép” hay chưa. Hãy khởi động lại Infinitary để dùng lại mục Bí mật và xem chúng đã được đặt chưa.</string>
     <string name="secretsApprovalOnce">Lần chạy này</string>
+    <string name="secretsApprovalPromptOpen">Một hộp thoại hệ thống đang yêu cầu dấu vân tay hoặc mật khẩu của bạn. Hãy trả lời hoặc đóng nó để tiếp tục.</string>
     <plurals name="secretsApprovalRead">
         <item quantity="other">Trên máy tính của bạn, chỉ lặp lại đúng lần đọc này, tối đa %1$s lần. Bạn có thể dừng trong Cài đặt → Bí mật.</item>
     </plurals>

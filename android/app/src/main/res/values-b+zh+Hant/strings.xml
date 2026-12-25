@@ -6113,6 +6113,7 @@
     <string name="secretsApprovalNotKeptUnavailable">這次執行已允許，但因為機密無法存取其受保護的儲存空間，其機密沒有設為「一律允許」。</string>
     <string name="secretsApprovalNotKeptUnconfirmed">這次執行已允許，但機密無法確認其機密是否已設為「一律允許」。重新啟動 Infinitary 即可再次使用機密，並查看是否已設好。</string>
     <string name="secretsApprovalOnce">本次執行</string>
+    <string name="secretsApprovalPromptOpen">系統視窗正在要求你的指紋或密碼。回應或關閉它即可繼續。</string>
     <plurals name="secretsApprovalRead">
         <item quantity="other">在你的電腦上，只重複這次完全相同的讀取，最多 %1$s 次。你可以在設定 → 機密中停止。</item>
     </plurals>

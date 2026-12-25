@@ -5659,6 +5659,7 @@ secretsApprovalNotKeptLocked
 secretsApprovalNotKeptUnavailable		
 secretsApprovalNotKeptUnconfirmed		
 secretsApprovalOnce		
+secretsApprovalPromptOpen		
 secretsApprovalRead	uses	uses
 secretsApprovalReason		
 secretsApprovalReasonCrewmate		

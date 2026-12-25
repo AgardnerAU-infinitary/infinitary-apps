@@ -6563,6 +6563,7 @@
     <string name="secretsApprovalNotKeptUnavailable">Cette exécution a été autorisée, mais ses secrets n’ont pas été réglés sur « Toujours autorisée », car Secrets n’a pas pu atteindre son stockage protégé.</string>
     <string name="secretsApprovalNotKeptUnconfirmed">Cette exécution a été autorisée, mais Secrets n’a pas pu confirmer si ses secrets ont été réglés sur « Toujours autorisée ». Redémarrez Infinitary pour utiliser de nouveau Secrets et voir s’ils l’ont été.</string>
     <string name="secretsApprovalOnce">Cette exécution</string>
+    <string name="secretsApprovalPromptOpen">Une fenêtre du système demande votre empreinte digitale ou votre mot de passe. Répondez-y ou fermez-la pour continuer.</string>
     <plurals name="secretsApprovalRead">
         <item quantity="one">Sur votre ordinateur, ne répète que cette lecture exacte, jusqu’à %1$s fois. Vous pouvez l’arrêter dans Réglages → Secrets.</item>
         <item quantity="many">Sur votre ordinateur, ne répète que cette lecture exacte, jusqu’à %1$s fois. Vous pouvez l’arrêter dans Réglages → Secrets.</item>

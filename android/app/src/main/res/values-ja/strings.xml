@@ -6113,6 +6113,7 @@
     <string name="secretsApprovalNotKeptUnavailable">この実行は許可されましたが、シークレットが保護されたストレージにアクセスできなかったため、シークレットは「常に許可」になりませんでした。</string>
     <string name="secretsApprovalNotKeptUnconfirmed">この実行は許可されましたが、シークレットが「常に許可」になったかどうかを確認できませんでした。Infinitary を再起動すると、シークレットをもう一度使えるようになり、なったかどうかも確認できます。</string>
     <string name="secretsApprovalOnce">今回の実行</string>
+    <string name="secretsApprovalPromptOpen">システムの確認画面が指紋かパスワードを求めています。続けるには、応答するか閉じてください。</string>
     <plurals name="secretsApprovalRead">
         <item quantity="other">このコンピューターで、この読み取りだけを最大 %1$s 回まで繰り返します。設定 → シークレットで止められます。</item>
     </plurals>

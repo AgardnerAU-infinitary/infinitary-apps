@@ -1033,7 +1033,7 @@ export class ProtectedSecrets implements SecretsBackend {
     request: string,
     digest: string,
     expires: number,
-    reason: string,
+    reason: string | { reason: string; asked: () => boolean },
   ): Promise<LocalProof | undefined> {
     return this.confirmations.confirmTaskUse(request, digest, expires, reason);
   }
@@ -1047,7 +1047,7 @@ export class ProtectedSecrets implements SecretsBackend {
     request: string,
     digest: string,
     expires: number,
-    reason: string,
+    reason: string | { reason: string; asked: () => boolean },
   ): Promise<LocalProof | undefined> {
     return this.confirmations.confirmShortRead(request, digest, expires, reason);
   }
@@ -1112,7 +1112,7 @@ export class ProtectedSecrets implements SecretsBackend {
     request: string,
     digest: string,
     expires: number,
-    reason: string,
+    reason: string | { reason: string; asked: () => boolean },
   ): Promise<LocalProof | undefined> {
     return this.confirmations.confirmUse(request, digest, expires, reason);
   }
@@ -1120,7 +1120,7 @@ export class ProtectedSecrets implements SecretsBackend {
   confirmUseAndAuthority(
     use: { request: string; digest: string; expires: number },
     authority: { digest: string; expires: number },
-    reason: string,
+    reason: string | { reason: string; asked: () => boolean },
   ): Promise<{ use: LocalProof; authority: LocalProof } | undefined> {
     return this.confirmations.confirmUseAndAuthority(use, authority, reason);
   }
@@ -1128,7 +1128,7 @@ export class ProtectedSecrets implements SecretsBackend {
   confirmUses(
     uses: readonly { request: string; digest: string; expires: number }[],
     kind: "once" | "task",
-    reason: string,
+    reason: string | { reason: string; asked: () => boolean },
     authority?: { digest: string; expires: number },
   ): Promise<{ uses: LocalProof[]; authority?: LocalProof } | undefined> {
     return this.confirmations.confirmUses(uses, kind, reason, authority);

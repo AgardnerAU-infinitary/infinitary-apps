@@ -5435,6 +5435,7 @@
 "secretsApprovalNotKeptUnavailable" = "Na to uruchomienie zezwolono, ale jego sekretów nie ustawiono na „Zawsze dozwolone”, ponieważ Sekrety nie mogły dotrzeć do swojego chronionego magazynu.";
 "secretsApprovalNotKeptUnconfirmed" = "Na to uruchomienie zezwolono, ale Sekrety nie mogły potwierdzić, czy jego sekrety ustawiono na „Zawsze dozwolone”. Uruchom ponownie Infinitary, aby znów korzystać z Sekretów i sprawdzić, czy je ustawiono.";
 "secretsApprovalOnce" = "To uruchomienie";
+"secretsApprovalPromptOpen" = "Okno systemowe prosi o twój odcisk palca lub hasło. Odpowiedz na nie albo je zamknij, aby kontynuować.";
 "secretsApprovalReason" = "Powód";
 "secretsApprovalReasonCrewmate" = "Powód członka załogi";
 "secretsApprovalRequest" = "Prośba";

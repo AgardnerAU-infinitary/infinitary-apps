@@ -7238,6 +7238,7 @@
     <string name="secretsApprovalNotKeptUnavailable">سُمح بهذا التشغيل، لكن أسراره لم تُضبط على «مسموح دائمًا» لأن الأسرار لم تتمكن من الوصول إلى تخزينها المحمي.</string>
     <string name="secretsApprovalNotKeptUnconfirmed">سُمح بهذا التشغيل، لكن الأسرار لم تتمكن من التأكد مما إذا كانت أسراره قد ضُبطت على «مسموح دائمًا». أعد تشغيل Infinitary لتستخدم الأسرار من جديد وترى هل ضُبطت.</string>
     <string name="secretsApprovalOnce">هذا التشغيل</string>
+    <string name="secretsApprovalPromptOpen">تطلب نافذة النظام بصمتك أو كلمة السر. أجب عنها أو أغلقها للمتابعة.</string>
     <plurals name="secretsApprovalRead">
         <item quantity="zero">على حاسوبك، يكرر هذه القراءة نفسها فقط، حتى %1$s مرة. يمكنك إيقافها في الإعدادات ← الأسرار.</item>
         <item quantity="one">على حاسوبك، يكرر هذه القراءة نفسها فقط، حتى مرة واحدة. يمكنك إيقافها في الإعدادات ← الأسرار.</item>

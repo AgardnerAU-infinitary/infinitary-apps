@@ -172154,6 +172154,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This run`;
   }
+  function secretsApprovalPromptOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تطلب نافذة النظام بصمتك أو كلمة السر. أجب عنها أو أغلقها للمتابعة.`;
+      case "cs":
+        return `Systémové okno žádá váš otisk prstu nebo heslo. Odpovězte na něj nebo ho zavřete a pokračujte.`;
+      case "de":
+        return `Ein Systemfenster fragt nach deinem Fingerabdruck oder Passwort. Beantworte oder schließe es, um weiterzumachen.`;
+      case "es":
+        return `Una ventana del sistema pide tu huella digital o tu contraseña. Respóndela o ciérrala para continuar.`;
+      case "fr":
+        return `Une fenêtre du système demande votre empreinte digitale ou votre mot de passe. Répondez-y ou fermez-la pour continuer.`;
+      case "ja":
+        return `システムの確認画面が指紋かパスワードを求めています。続けるには、応答するか閉じてください。`;
+      case "ko":
+        return `시스템 확인 창이 지문이나 암호를 요청하고 있어요. 계속하려면 응답하거나 닫아 주세요.`;
+      case "pl":
+        return `Okno systemowe prosi o twój odcisk palca lub hasło. Odpowiedz na nie albo je zamknij, aby kontynuować.`;
+      case "pt-BR":
+        return `Uma janela do sistema está pedindo sua impressão digital ou senha. Responda ou feche-a para continuar.`;
+      case "ru":
+        return `Системное окно запрашивает отпечаток пальца или пароль. Ответьте на него или закройте, чтобы продолжить.`;
+      case "vi":
+        return `Một hộp thoại hệ thống đang yêu cầu dấu vân tay hoặc mật khẩu của bạn. Hãy trả lời hoặc đóng nó để tiếp tục.`;
+      case "zh-Hans":
+        return `系统窗口正在要求你的指纹或密码。回应或关闭它即可继续。`;
+      case "zh-Hant":
+        return `系統視窗正在要求你的指紋或密碼。回應或關閉它即可繼續。`;
+      case "en-XA":
+        return `[Å šýšţéɱ þŕöɱþţ îš ášķîñĝ ƒöŕ ýöûŕ ƒîñĝéŕþŕîñţ öŕ þáššŵöŕð. Åñšŵéŕ öŕ ðîšɱîšš îţ ţö ĝö öñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A system prompt is asking for your fingerprint or password. Answer or dismiss it to go on.‬`;
+    }
+    return `A system prompt is asking for your fingerprint or password. Answer or dismiss it to go on.`;
+  }
   function secretsApprovalRead(input2) {
     const uses = formatNumber(input2.uses);
     switch (currentLanguage()) {
@@ -332279,6 +332314,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsApprovalNotKeptUnavailable,
     secretsApprovalNotKeptUnconfirmed,
     secretsApprovalOnce,
+    secretsApprovalPromptOpen,
     secretsApprovalRead,
     secretsApprovalReason,
     secretsApprovalReasonCrewmate,
@@ -340637,6 +340673,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsApprovalNotKeptUnavailable": [],
     "secretsApprovalNotKeptUnconfirmed": [],
     "secretsApprovalOnce": [],
+    "secretsApprovalPromptOpen": [],
     "secretsApprovalRead": ["uses"],
     "secretsApprovalReason": [],
     "secretsApprovalReasonCrewmate": [],

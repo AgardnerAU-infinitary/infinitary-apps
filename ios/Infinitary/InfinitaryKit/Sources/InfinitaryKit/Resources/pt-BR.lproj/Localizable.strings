@@ -5435,6 +5435,7 @@
 "secretsApprovalNotKeptUnavailable" = "Esta execução foi permitida, mas os segredos dela não foram colocados em “Sempre permitida” porque Segredos não conseguiu acessar seu armazenamento protegido.";
 "secretsApprovalNotKeptUnconfirmed" = "Esta execução foi permitida, mas Segredos não conseguiu confirmar se os segredos dela foram colocados em “Sempre permitida”. Reinicie o Infinitary para usar Segredos de novo e ver se foram.";
 "secretsApprovalOnce" = "Esta execução";
+"secretsApprovalPromptOpen" = "Uma janela do sistema está pedindo sua impressão digital ou senha. Responda ou feche-a para continuar.";
 "secretsApprovalReason" = "O motivo";
 "secretsApprovalReasonCrewmate" = "Motivo do tripulante";
 "secretsApprovalRequest" = "Requisição";

@@ -5435,6 +5435,7 @@
 "secretsApprovalNotKeptUnavailable" = "這次執行已允許，但因為機密無法存取其受保護的儲存空間，其機密沒有設為「一律允許」。";
 "secretsApprovalNotKeptUnconfirmed" = "這次執行已允許，但機密無法確認其機密是否已設為「一律允許」。重新啟動 Infinitary 即可再次使用機密，並查看是否已設好。";
 "secretsApprovalOnce" = "本次執行";
+"secretsApprovalPromptOpen" = "系統視窗正在要求你的指紋或密碼。回應或關閉它即可繼續。";
 "secretsApprovalReason" = "理由";
 "secretsApprovalReasonCrewmate" = "船員的理由";
 "secretsApprovalRequest" = "請求";

@@ -5665,6 +5665,7 @@ object PhoneMessages {
     fun `secretsApprovalNotKeptUnavailable`(): String = PhoneWords.format("secretsApprovalNotKeptUnavailable", listOf())
     fun `secretsApprovalNotKeptUnconfirmed`(): String = PhoneWords.format("secretsApprovalNotKeptUnconfirmed", listOf())
     fun `secretsApprovalOnce`(): String = PhoneWords.format("secretsApprovalOnce", listOf())
+    fun `secretsApprovalPromptOpen`(): String = PhoneWords.format("secretsApprovalPromptOpen", listOf())
     fun `secretsApprovalRead`(`uses`: Int): String = PhoneWords.format("secretsApprovalRead", listOf(`uses`), count = `uses`)
     fun `secretsApprovalReason`(): String = PhoneWords.format("secretsApprovalReason", listOf())
     fun `secretsApprovalReasonCrewmate`(): String = PhoneWords.format("secretsApprovalReasonCrewmate", listOf())

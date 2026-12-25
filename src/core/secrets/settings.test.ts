@@ -917,7 +917,8 @@ describe("trusted Secrets settings", () => {
     try {
       expect(f.confirms()).toBe(1);
       const count = f.cards.length;
-      expect((await review()).offeredCard).toBeNull();
+      // While a press is answered its card stays up with only Not now, so Review brings it forward.
+      expect((await review()).offeredCard).toBe(first.id);
       expect(f.cards).toHaveLength(count);
     } finally {
       confirmation.resolve(false);

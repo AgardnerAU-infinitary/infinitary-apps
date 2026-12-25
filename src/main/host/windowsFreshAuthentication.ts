@@ -35,8 +35,15 @@ export type WindowHandle = Buffer;
 export type WindowsAuthenticationApi = {
   /** Hello's availability, or undefined where Windows could not answer. */
   helloAvailability(): Promise<number | undefined>;
-  /** Hello's answer, or "unstarted" where Windows could not show it at all. */
-  helloVerify(reason: string, window: WindowHandle | undefined): Promise<number | "unstarted">;
+  /**
+   * Hello's answer, or "unstarted" where Windows could not show it at all.
+   * `ended` aborting cancels the prompt, which then answers as not verified.
+   */
+  helloVerify(
+    reason: string,
+    window: WindowHandle | undefined,
+    ended?: AbortSignal,
+  ): Promise<number | "unstarted">;
   /**
    * Whether the person typed this Windows user's own password, or "empty"
    * where they typed none and Windows answered that this user has none.
@@ -92,10 +99,11 @@ export function createWindowsFreshAuthentication(
     const set = await passwordSet();
     return set !== undefined && Math.abs(set - found) <= SAME_PASSWORD_MS;
   };
-  const confirmOnce = async (reason: string): Promise<boolean> => {
+  const confirmOnce = async (reason: string, ended?: AbortSignal): Promise<boolean> => {
     const availability = await api.helloAvailability();
+    if (ended?.aborted) return false;
     if (availability === HELLO_AVAILABILITY.available) {
-      const answer = await api.helloVerify(reason, window());
+      const answer = await api.helloVerify(reason, window(), ended);
       if (answer !== "unstarted") return answer === HELLO_VERIFIED;
     } else if (availability !== undefined && !PASSWORD_INSTEAD.has(availability)) {
       // Busy: someone is using the sensor; this confirmation fails rather than switch to the password.
@@ -103,6 +111,8 @@ export function createWindowsFreshAuthentication(
     }
     // Read before the dialog, so a password set while it was up is never taken for the empty one.
     const set = await passwordSet();
+    // Windows offers no way to take the password dialog down, so only one not yet shown is skipped.
+    if (ended?.aborted) return false;
     const answer = await api.passwordConfirm(reason, window());
     if (answer === "empty" && set !== undefined) foundEmpty.set(api, set);
     return answer === true;
@@ -112,8 +122,11 @@ export function createWindowsFreshAuthentication(
     // The password is there to ask until an empty entry shows there is none.
     available: async () => !(await lacksPassword()),
     lacksPassword,
-    confirm: (reason) => {
-      const turn = queue.then(() => confirmOnce(outsideWords(reason))).catch(() => false);
+    // One dialog at a time; one whose `ended` aborted while it waited its turn is never shown.
+    confirm: (reason, ended) => {
+      const turn = queue
+        .then(() => (ended?.aborted ? false : confirmOnce(outsideWords(reason), ended)))
+        .catch(() => false);
       queue = turn;
       return turn;
     },
@@ -212,6 +225,8 @@ function bindHello(): Pick<WindowsAuthenticationApi, "helloAvailability" | "hell
     "int32 InfinitaryHelloGetResults(void *self, _Out_ int32 *results)",
   );
   const Close = koffi.proto("int32 InfinitaryHelloClose(void *self)");
+  // i18n-exempt: a native function's signature, never shown to a person
+  const Cancel = koffi.proto("int32 InfinitaryHelloCancel(void *self)");
 
   /** The function in an object's table at this slot (IUnknown's three, IInspectable's six, then its own). */
   const method = (object: unknown, slot: number) =>
@@ -241,8 +256,12 @@ function bindHello(): Pick<WindowsAuthenticationApi, "helloAvailability" | "hell
     }
   };
 
-  /** Wait for an operation to end, then read its Int32 answer; undefined where it did not complete. */
-  const settle = (operation: unknown) =>
+  /**
+   * Wait for an operation to end, then read its Int32 answer; undefined where
+   * it did not complete. `ended` aborting cancels it (IAsyncInfo.Cancel), and
+   * the wait goes on until Windows reports it canceled.
+   */
+  const settle = (operation: unknown, ended?: AbortSignal) =>
     new Promise<number | undefined>((resolve) => {
       const info: [unknown] = [null];
       if (
@@ -253,7 +272,14 @@ function bindHello(): Pick<WindowsAuthenticationApi, "helloAvailability" | "hell
         release(operation);
         return resolve(undefined);
       }
+      let canceled = false;
+      const cancel = () => {
+        if (canceled) return;
+        canceled = true;
+        koffi.call(method(info[0], 9), Cancel, info[0]);
+      };
       const finish = (answer: number | undefined) => {
+        ended?.removeEventListener("abort", cancel);
         koffi.call(method(info[0], 10), Close, info[0]);
         release(info[0]);
         release(operation);
@@ -269,6 +295,8 @@ function bindHello(): Pick<WindowsAuthenticationApi, "helloAvailability" | "hell
         const hr = koffi.call(method(operation, 8), GetResults, operation, results) as number;
         finish(failed(hr) ? undefined : results[0]);
       };
+      if (ended?.aborted) cancel();
+      else ended?.addEventListener("abort", cancel, { once: true });
       read();
     });
 
@@ -293,7 +321,7 @@ function bindHello(): Pick<WindowsAuthenticationApi, "helloAvailability" | "hell
         return undefined;
       }
     },
-    helloVerify: async (reason, window) => {
+    helloVerify: async (reason, window, ended) => {
       let started: unknown;
       try {
         const message = hstring(reason);
@@ -338,7 +366,7 @@ function bindHello(): Pick<WindowsAuthenticationApi, "helloAvailability" | "hell
         return "unstarted";
       }
       if (started == null) return "unstarted";
-      return (await settle(started)) ?? -1;
+      return (await settle(started, ended)) ?? -1;
     },
   };
 }

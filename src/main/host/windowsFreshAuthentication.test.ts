@@ -122,6 +122,40 @@ describe("Windows fresh authentication", () => {
   });
 });
 
+describe("an unanswered Windows Hello prompt", () => {
+  // Intent: #1591 (INF-13822's reproduction): an unanswered Hello prompt held every later
+  // confirmation with no limit, and a prompt still asked for a PIN after its ask ended.
+  it("comes down when its confirmation ends, and one that ended while waiting is never shown", async () => {
+    const shown: string[] = [];
+    const api: WindowsAuthenticationApi = {
+      helloAvailability: async () => HELLO_AVAILABILITY.available,
+      // As Windows does after IAsyncInfo.Cancel: the prompt answers as not verified.
+      helloVerify: (reason, _window, ended) => {
+        shown.push(reason);
+        if (reason !== "stuck") return Promise.resolve(VERIFIED);
+        return new Promise((resolve) =>
+          ended?.addEventListener("abort", () => resolve(CANCELED), { once: true }),
+        );
+      },
+      passwordConfirm: async () => true,
+      passwordSet: async () => undefined,
+    };
+    const confirm = createWindowsFreshAuthentication({}, api);
+    const stuckEnds = new AbortController();
+    const queuedEnds = new AbortController();
+    const stuck = confirm?.confirm("stuck", stuckEnds.signal);
+    const queued = confirm?.confirm("queued", queuedEnds.signal);
+    const next = confirm?.confirm("next", new AbortController().signal);
+    while (shown.length === 0) await new Promise((resolve) => setImmediate(resolve));
+    queuedEnds.abort();
+    stuckEnds.abort();
+    expect(await stuck).toBe(false);
+    expect(await queued).toBe(false);
+    expect(await next).toBe(true);
+    expect(shown).toEqual(["stuck", "next"]);
+  });
+});
+
 describe("the Windows Runtime ids", () => {
   it("derives a parameterized interface's id as Windows does", () => {
     // IAsyncOperation<bool>, as windows.foundation.h publishes it.
