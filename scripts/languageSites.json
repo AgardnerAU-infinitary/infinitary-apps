@@ -315,7 +315,9 @@
           "pl home/view-card-no-healthcheck",
           "pl home/waiting-pastes",
           "pl home/waiting-pictures",
-          "pl home/work-notice-folds"
+          "pl home/work-notice-folds",
+          "ar-XB home/call-turns-beside-cards",
+          "pl home/call-turns-beside-cards"
         ],
         "issues": [
           "data-card-envelope horizontal overflow",
@@ -340,6 +342,7 @@
           "ar-XB home/card-overlay-call-moves",
           "ar-XB home/card-overlay-call-refusals",
           "ar-XB home/card-overlay-call-shared",
+          "ar-XB home/card-overlay-call-turn-kept",
           "ar-XB home/card-overlay-message",
           "ar-XB home/card-overlay-message-hint",
           "ar-XB home/card-overlay-no-view-switch",
@@ -369,6 +372,7 @@
           "pl home/card-overlay-call-moves",
           "pl home/card-overlay-call-refusals",
           "pl home/card-overlay-call-shared",
+          "pl home/card-overlay-call-turn-kept",
           "pl home/card-overlay-message",
           "pl home/card-overlay-message-hint",
           "pl home/card-overlay-no-view-switch",
@@ -960,6 +964,7 @@
       },
       {
         "on": [
+          "en-XA home/call-turns-beside-cards",
           "en-XA home/card-action-feedback-pending",
           "en-XA home/card-action-refusal-in-view",
           "en-XA home/card-annotation-inline",
@@ -1170,6 +1175,7 @@
           "en-XA home/card-overlay-call-moves",
           "en-XA home/card-overlay-call-refusals",
           "en-XA home/card-overlay-call-shared",
+          "en-XA home/card-overlay-call-turn-kept",
           "en-XA home/card-overlay-message",
           "en-XA home/card-overlay-message-hint",
           "en-XA home/card-overlay-no-view-switch",

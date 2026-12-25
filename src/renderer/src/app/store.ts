@@ -43,7 +43,7 @@ import { mirrorCardAnswers } from "./savedCardAnswers";
 import { shownEntry, withoutKey } from "./stack";
 import { openNotifiedCard, type StackSlice, stackSlice } from "./stackActions";
 import { followStageBoard } from "./stageBoard";
-import { STRIP_ROUNDS } from "./strip";
+import { STRIP_READ } from "./strip";
 import { type VoiceSlice, voiceSlice } from "./voice";
 
 /**
@@ -679,7 +679,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     const focus = conversationFocus();
     try {
       const page = await window.infinitary.conversation.thread({
-        limit: STRIP_ROUNDS,
+        limit: STRIP_READ,
         ...(focus ? { projectId: focus } : {}),
       });
       // A page read across a message sent meanwhile cannot say which
@@ -790,6 +790,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
           reply: null,
           ...(event.through ? { through: event.through } : {}),
           ...(event.spoken ? { spoken: true as const } : {}),
+          ...(event.callTurn ? { callTurn: event.callTurn } : {}),
           ...(event.askId !== undefined ? { askId: event.askId } : {}),
           ...(event.sentAt !== undefined ? { sentAt: event.sentAt } : {}),
           ...(event.files && event.words !== undefined

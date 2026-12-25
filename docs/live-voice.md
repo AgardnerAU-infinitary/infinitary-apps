@@ -178,10 +178,8 @@ How it is drawn is the design skill's `components/voice/VoiceInput.prompt.md`, "
 
 ### The words
 
-What the person was heard to say and what the first mate says back show in the two lines above the message box as they come (`src/renderer/src/call/callCaption.ts`), with the mark that says they were spoken.
-They are the window's alone and last one exchange.
-Once a spoken request is a message on the record, that round takes their place and carries the mark there and in the conversation (`spoken`, `src/shared/conversation.ts`).
-The provider may write the person's words out after the request they became, so words heard between a spoken round and the first mate's next words are that round's own and show nowhere else.
+The two lines above the message box draw each turn of a call ("Turns" below) as one round, from its first sound to its answer and after the call, with the mark that says the words were spoken.
+What each line shows is on its own page, [`live-voice/the-words.md`](live-voice/the-words.md).
 
 ### Turns
 
@@ -210,8 +208,14 @@ It reads typed facts alone, never what the words mean:
   Words that come after a reply's audio played out wait until audio or `REPLY_GAP_MS` (0.5 seconds) decides: audio inside that spare continues the reply and they join it; otherwise, or at a cut, they start the next reply, since GPT-Realtime sends a response's first words before its audio.
   The voice's next reply after an answer it was handed to say, or after a press or move it made and was told the result of, stands in that turn, even once it closed, unless the person speaks in another turn first, before or after the answer came, when it stands in theirs.
 
-`Calls` sends each turn that changed, whole, as the push `turn`, and names the reply of each audio push, only to a window or phone whose connection lists `call-turns`; any other keeps hearing exactly today's pushes, `words` included, so an older phone keeps its captions.
-No window or phone draws turns yet: each keeps its caption until its own part lands.
+`Calls` sends each turn that changed,
+whole,
+as the push `turn`,
+and names the reply of each audio push,
+only to a window or phone whose connection lists `call-turns`;
+any other keeps hearing exactly today's pushes,
+`words` included.
+Every window draws the turns ("The words" above); the phones draw captions from the `words` pushes.
 A spoken request's message keeps its turn's key (`callTurn` on `captain_asks.call_turn`, the `user_turn` event, the last round and the conversation round), so the record can show one turn's spoken messages together; a message saved before reads with none.
 The turns stay in the first mate's computer's memory for the call and go with it.
 
@@ -538,7 +542,10 @@ Picks and words the voice made show through the card's draft, as another screen'
 ## The record and usage
 
 The person's spoken words reach the record as the messages the first mate answers, marked spoken; the first mate's replies are its own replies.
-The provider's transcript of the call stays in the window's memory for captions, and in the first mate's computer's memory for the call's turns, and goes with the call.
+The provider's transcript of the call stays in memory for the call's turns,
+the first mate's computer's and the window's,
+and goes with the call;
+the window's last turns go once they dissolve ("The words").
 A call's tokens land in usage with the task id `live-voice-call`, and a test call's with `live-voice-check`, on the account the call used or as Google's model, so both count as other work (`docs/usage.md`).
 Usage holds only what the provider reports: a call's minutes are not recorded, and a provider that reports no tokens, as Grok Voice does, leaves nothing in usage.
 
