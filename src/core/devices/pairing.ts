@@ -541,6 +541,9 @@ export class DevicePairing implements PairedDevices {
   /**
    * Takes a device off the list. Listeners hear of it before this returns,
    * so the connection has cut the device by then (docs/devices.md, "Remove").
+   * With `farewell`, its key's pin is kept until it heard it was removed,
+   * on its connection now (`heardRemoval`) or when it next dials, and the
+   * connection listens for it meanwhile.
    * With `cleanUpThere`, a computer this Mac reaches over its own SSH
    * connection leaves a cleanup-only record (`sshCleanups`), so what
    * Firstmate set up there is removed over SSH once it can be.
@@ -553,8 +556,8 @@ export class DevicePairing implements PairedDevices {
     const gone = this.entries.find((entry) => entry.id === deviceId);
     if (!gone) throw new Error("No device with that id is on the list.");
     this.save(this.entries.filter((entry) => entry !== gone));
-    // Out of reach, it hears it was removed the next time it dials.
-    if (options.farewell) this.farewells.keep(gone.keyPin);
+    // It hears it was removed the next time it dials, unless its connection tells it first.
+    if (options.farewell) this.farewells.keep(gone.keyPin, gone.id);
     const view = this.viewOf(gone);
     this.updatePeers.delete(deviceId);
     if (this.seenAt.delete(deviceId)) this.saveSeen();
@@ -1131,6 +1134,10 @@ export class DevicePairing implements PairedDevices {
     const now = this.now();
     for (const link of this.links.values()) if (!link.spent && link.expiresAt > now) return true;
     return false;
+  }
+
+  heardRemoval(deviceId: string): void {
+    if (this.farewells.heardOn(deviceId)) this.changed();
   }
 
   /** A phone may use a direct computer link; no code or identity leaves this owner. */

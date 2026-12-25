@@ -268,6 +268,10 @@ The device closes the connection itself on reading it; the home closes it as `un
 A phone's socket loses a close that arrives while one of its own sends is still going, such as a read answering the frame before the removal, and reads that as a lost connection; a frame ahead of the close it always reads.
 A computer's link to its home (`src/core/devices/homeLink.ts`) lists every change its build knows, this one too, so it reads the frame as it reads the `unpaired` close: it closes the connection, and that close, however it ends, reads as `unpaired`, a removal or a Leave the home heard.
 Waiting for the home's close instead would read the removal a second late, or as a lost home when the home cuts the connection as it stops listening.
+A removed computer's work has heard it once it answered for the frame, closed with no code after it, or echoed the `unpaired` close.
+Its link closes with no code on reading the frame, often before it answers for it; its other closes name a code.
+The home then tells pairing (`heardRemoval`), which forgets the farewell it kept and lets the home stop listening.
+A connection lost first leaves the farewell for its next dial (`docs/devices.md`, "Remove").
 
 Stopping a listening run stops accepting connections and forwarding pushes at once, then waits for every device socket to close before resolving.
 The close handshakes run concurrently, with one two-second grace for the whole run; any sockets still open at its end are terminated.

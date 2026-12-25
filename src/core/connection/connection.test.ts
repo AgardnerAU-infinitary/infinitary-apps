@@ -21,7 +21,7 @@ import {
 } from "../../../tests/helpers/connectionHome";
 import { pausedDevice } from "../../../tests/helpers/pausedDevice";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { claimLink, HomeKeyMismatchError, type PairRefusedError } from "../devices/dial";
+import { claimLink, dialHome, HomeKeyMismatchError, type PairRefusedError } from "../devices/dial";
 import { createKeyIdentity } from "../devices/identity";
 import { DevicePairing, type DevicePairingOptions } from "../devices/pairing";
 import type { CoreDispatch } from "../dispatcher";
@@ -418,6 +418,51 @@ describe("the home's connection", () => {
     at.pairing.remove(gone.deviceId);
     await phone.unpaired;
     expect(await phone.closed).toBe(CONNECTION_CLOSE.unpaired);
+  });
+
+  // docs/devices.md, "Remove": a computer removed in reach keeps a farewell until it heard.
+  it("stops listening once the last removed computer's work read its removal frame", async () => {
+    const at = await home({ removalGraceMs: 60_000 });
+    const gone = await at.join("work", "Mac mini");
+    const work = await connectClient(gone, { changes: [REMOVAL_NOTICE] });
+
+    at.pairing.remove(gone.deviceId, { farewell: true });
+    await work.unpaired;
+    await expect.poll(() => at.connection.listening()).toEqual([]);
+    expect(at.pairing.any()).toBe(false);
+  });
+
+  it("stops listening once the last removed computer's work echoed its unpaired close", async () => {
+    const at = await home();
+    const gone = await at.join("work", "Mac mini");
+    const work = await connectClient(gone);
+
+    at.pairing.remove(gone.deviceId, { farewell: true });
+    expect(await work.closed).toBe(CONNECTION_CLOSE.unpaired);
+    await expect.poll(() => at.connection.listening()).toEqual([]);
+    expect(at.pairing.any()).toBe(false);
+  });
+
+  it("keeps listening for the last removed computer whose connection was lost as it was removed", async () => {
+    const at = await home();
+    const gone = await at.join("work", "Mac mini");
+    let socket: Awaited<ReturnType<typeof dialHome>> | undefined;
+    const work = await connectClient(gone, {
+      open: async () => {
+        socket = await dialHome(gone);
+        return socket;
+      },
+    });
+
+    // Reading nothing more, it never answers the close; then its connection is lost.
+    socket?.pause();
+    at.pairing.remove(gone.deviceId, { farewell: true });
+    socket?.terminate();
+    expect(await work.closed).toBe(1006);
+    await at.connection.settled();
+    expect(at.connection.listening()).toEqual([at.at]);
+    // Dialing again, it is refused, which it reads as removed.
+    await expect(connectClient(gone)).rejects.toThrow("refused: 401");
   });
 
   it("refuses a device removed while its connection was being admitted", async () => {

@@ -886,8 +886,14 @@ export class Computers {
       this.changed();
       // Off the list: cut off at once, it removes what Firstmate set up
       // there; one this Mac reaches over its own SSH is also cleaned up over
-      // it, in case it never heard.
-      const gone = this.options.pairing.remove(device.id, { cleanUpThere: true });
+      // it, in case it never heard. Its farewell keeps the home listening
+      // until it heard, since a connection lost as it was removed tells it
+      // nothing, and the last device gone would otherwise close the port it
+      // dials again.
+      const gone = this.options.pairing.remove(device.id, {
+        farewell: true,
+        cleanUpThere: true,
+      });
       return { ...gone, runs };
     } catch (caught) {
       const why = caught instanceof Error ? caught.message : String(caught);

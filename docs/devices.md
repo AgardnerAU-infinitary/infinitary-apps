@@ -2291,6 +2291,8 @@ A computer that runs work never loses work that never merged to a removal (`Comp
 
 - **In reach**: each project whose Runs on names it runs on this Mac from then on, so a task that has not started follows its project here, and a task's own Runs on that names it is forgotten, so that task follows its parent's or its project's (`TaskService.placement.forgetRunsOn`); each task started there stops, as the captain's Stop stops one (`CrewSessions.stopTasksOn`); every task's conversation there is closed and its working copy retired once its kept work is here (`PlacedSessions.bringHome`), which refuses when a working copy there still holds work this Mac lacks; and only then is it taken off the list.
   Cut off, it removes what Infinitary set up there (`docs/helper.md`, "Removed").
+  Its key's pin is kept in `removed.json`, as for one removed out of reach (below), until its work hears it on its connection (`PairedDevices.heardRemoval`).
+  A connection lost as it was removed tells it nothing, so it hears it when it dials again, though it was the last device.
   Devices reads "Bringing website's unmerged work to this computer…", then "Removing what Infinitary set up on Mac mini…" (`removal` on its row), and the feed "Removed Mac mini. website runs on this computer now.".
   When its work cannot all come here, it stays on the list and the tab says why.
 - **Out of reach**, `inf:devices:remove` refuses unless the captain chose: `when-back` keeps it on the list, saved, and removes it as above the next time it is in reach; Keep it (`inf:devices:keep`) takes that back; `now` stops its tasks here, marks their working copies as left there, runs its projects here, and takes it off the list at once.

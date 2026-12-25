@@ -1485,6 +1485,12 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     if (code === CONNECTION_CLOSE.behind)
       onProblem(`cut ${whoIs(client)} as behind: ${behindWords(client)}`);
     client.closing = true;
+    // The work run is what removes what Infinitary set up on a computer, so
+    // only its hearing ends the wait for its next dial.
+    const heard =
+      code === CONNECTION_CLOSE.unpaired && client.role === "work"
+        ? () => devices.heardRemoval?.(client.device.id)
+        : undefined;
     const notice = controlOff.noticeFor(code, listsChange(client.changes, REMOVAL_NOTICE_CHANGE));
     if (notice && client.welcomed && client.ws.readyState === WebSocket.OPEN) {
       // A phone's socket loses a close that arrives while its own send is
@@ -1492,14 +1498,24 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       // a lost connection; a frame ahead of the close it always reads. So it
       // is told first, and the close waits for it to close itself.
       client.out.last(JSON.stringify({ t: notice }));
+      // A computer's link closes with no code on reading the frame, often
+      // before it answers for it; its other closes name a code.
+      if (heard)
+        client.ws.once(
+          "close",
+          (closed: number) => (closed === 1005 || closed === code) && heard(),
+        );
       client.out.whenAnswered((answered) => {
         if (!answered) return;
+        heard?.();
         const late = setTimeout(() => client.ws.close(code, reason), removalGraceMs);
         late.unref();
         client.ws.once("close", () => clearTimeout(late));
       });
       return;
     }
+    // A close frame echoed back is heard; a lost one closes as 1006.
+    if (heard) client.ws.once("close", (echoed: number) => echoed === code && heard());
     client.ws.close(code, reason);
   }
 
