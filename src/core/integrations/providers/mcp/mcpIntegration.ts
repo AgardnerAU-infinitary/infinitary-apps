@@ -1,12 +1,10 @@
-import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 import {
   type AuthProvider,
   type CallToolResult,
-  Client,
+  type Client,
   extractWWWAuthenticateParams,
   type McpSubscription,
-  ProtocolError,
   SdkError,
   SdkErrorCode,
   SdkHttpError,
@@ -16,7 +14,6 @@ import {
   UnauthorizedError,
 } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
-import { AjvJsonSchemaValidator } from "@modelcontextprotocol/client/validators/ajv";
 import * as m from "@shared/i18n/messages.generated";
 import {
   INTEGRATION_KIND_NAMES,
@@ -40,7 +37,6 @@ import { seatTool } from "../../../axi/appToolWords";
 import { type HttpCredential, httpSecretBroker } from "../../../secrets/httpBroker";
 import { type ProgramStarted, programSecretBroker } from "../../../secrets/programBroker";
 import type { UseState } from "../../../secrets/requests";
-import { actionSignature } from "../../../yeses/integrationYeses";
 import { ANSWER_CHANGED, lookAtAction } from "../../answerWatch";
 import {
   type IntegrationBinding,
@@ -71,7 +67,6 @@ import {
   MCP_RESOURCE_EVENT,
   offeredTools,
   resourceAnswer,
-  savedLists,
   titleOf,
   toolAnswer,
 } from "./mcpActions";
@@ -99,6 +94,14 @@ import {
 } from "./signIn";
 import { rateWaits, SLACK_ABOUT } from "./slack";
 import { type McpSavedServer, type McpSavedSignIn, McpServerStore, McpSignInStore } from "./store";
+import {
+  callListedTool,
+  declaresSame,
+  HeadersRefusedError,
+  newMcpClient,
+  notingCallStatus,
+  takeLists,
+} from "./toolCall";
 import { X_ABOUT } from "./x";
 import { X_KEPT, xAccountOf, xCredits } from "./xRow";
 
@@ -167,16 +170,6 @@ const RENEW_EARLY_MS = 30_000;
  * server whose probe answer carries another id spends in full (#1379).
  */
 const PROBE_WAIT_MS = 10_000;
-/** The 2026 protocol's `HeaderMismatch`, which the library does not export. */
-const HEADER_MISMATCH = -32020;
-/**
- * The HTTP status of a 2026-protocol tool call's own request. The library
- * throws the same `ProtocolError` for a header refusal, which that protocol
- * sends as HTTP 400 before a tool runs, and for an error a tool that ran
- * answered with. It also answers a server's ping by a request of its own while
- * it reads the call's stream, so only the header it puts on a call tells them apart.
- */
-const callStatus = new AsyncLocalStorage<{ http?: number }>();
 /**
  * The label an address server's answers and event summaries reach agents
  * under: words anyone who can write to that service wrote
@@ -417,14 +410,7 @@ export function mcpIntegration(
         server.network ?? "public",
         restrict(),
       );
-      const guardedFetch = guardedMcpFetch(destination, options.resolve);
-      const reached: McpFetch = async (url, init) => {
-        const response = await guardedFetch(url, init);
-        const status = callStatus.getStore();
-        if (status && new Headers(init?.headers).get("mcp-method") === "tools/call")
-          status.http = response.status;
-        return response;
-      };
+      const reached = notingCallStatus(guardedMcpFetch(destination, options.resolve));
       if (isSlackAddress(runs.url)) link.slack = true;
       if (isXAddress(runs.url)) link.x = true;
       const watched = link.slack
@@ -462,18 +448,7 @@ export function mcpIntegration(
   };
 
   const newLink = (): Link => {
-    const client = new Client(
-      { name: "infinitary", version: options.version },
-      {
-        versionNegotiation: { mode: "auto" },
-        // The library's own validator keeps the first schema it built for an
-        // `$id`, so a tool that changed its output schema and kept the `$id`
-        // would still be held to the old one.
-        jsonSchemaValidator: {
-          getValidator: (schema) => new AjvJsonSchemaValidator().getValidator(schema),
-        },
-      },
-    );
+    const client = newMcpClient(options.version);
     const link: Link = {
       client,
       tools: new Map(),
@@ -1119,15 +1094,6 @@ export function mcpIntegration(
     return link;
   };
 
-  const listsOf = (
-    link: Link,
-    lists: Awaited<ReturnType<typeof listed>>,
-    before?: McpSavedServer,
-  ) => {
-    link.tools = new Map(lists.tools.map((tool) => [tool.name, tool]));
-    return savedLists(lists, before);
-  };
-
   const linkOf = async (id: string): Promise<() => Link> => {
     const server = serverOf(id);
     // Held by the policy: refused with its words, and the row's health stays
@@ -1154,7 +1120,7 @@ export function mcpIntegration(
           currentLink(id, starting, link);
           const lists = await listed(link.client);
           currentLink(id, starting, link);
-          update(id, { ...listsOf(link, lists, serverOf(id)), health: "ok" });
+          update(id, { ...takeLists(link, lists, serverOf(id)), health: "ok" });
           return link;
         } catch (error) {
           if (links.get(id) === starting) {
@@ -1207,7 +1173,7 @@ export function mcpIntegration(
     if ((await active) !== link || links.get(id) !== active) return;
     const lists = await listed(link.client);
     if (links.get(id) === active)
-      update(id, { ...listsOf(link, lists, serverOf(id)), health: "ok" });
+      update(id, { ...takeLists(link, lists, serverOf(id)), health: "ok" });
   };
 
   /** Ask the server to tell about every resource it listed, once for each start. */
@@ -1383,7 +1349,7 @@ export function mcpIntegration(
           }
         }
         try {
-          const lists = listsOf(link, discovered);
+          const lists = takeLists(link, discovered);
           if (address && pendingSignIns.has(id)) await noteWho(id, address, link);
           // A sign-in its wait ended (cancelled, replaced or past its time
           // limit) while the server answered is never saved.
@@ -1461,7 +1427,7 @@ export function mcpIntegration(
         const current = serverOf(id);
         if (current.runs !== before.runs || editing.get(id) !== candidateId)
           throw new McpConnectError(m.integrationsMcpEditChanged());
-        const lists = listsOf(link, discovered, current);
+        const lists = takeLists(link, discovered, current);
         commit(() =>
           save(
             servers.map((entry) =>
@@ -1608,39 +1574,24 @@ export function mcpIntegration(
       // The service checked this tool's current declaration and either a
       // persistent grant or the captain's once-only choice before reaching it.
       const linked = await linkOf(id);
-      let refusedUnrun = false;
-      const send = async () => {
-        const link = linked();
-        const definition = link.tools.get(tool.tool);
-        if (!definition || declaredAs(serverOf(id), tool.tool) !== declaredAs(server, tool.tool))
+      const ready = () => {
+        const { client, tools } = linked();
+        const definition = tools.get(tool.tool);
+        if (!definition || !declaresSame(server, serverOf(id), tool.tool))
           throw new McpConnectError(
             // i18n-exempt: words served to the crew, which stay English
             `its ${action} changed as it was called, so nothing ran. Call it again with a reason.`,
           );
-        const status: { http?: number } = {};
-        try {
-          return (await callStatus.run(status, () =>
-            link.client.callTool(
-              { name: tool.tool, arguments: input as Record<string, unknown> },
-              { toolDefinition: definition },
-            ),
-          )) as CallToolResult;
-        } catch (error) {
-          refusedUnrun =
-            status.http === 400 && error instanceof ProtocolError && error.code === HEADER_MISMATCH;
-          throw error;
-        }
+        return { client, definition };
       };
       let result: CallToolResult;
       try {
-        // The library reads the list again and resends only for a call made
-        // without `toolDefinition`, and would resend whatever the list now says.
-        result = await send().catch(async (error) => {
-          if (!refusedUnrun) throw error;
-          await refresh(id, linked());
-          return send();
-        });
-      } catch (error) {
+        result = await callListedTool(input as Record<string, unknown>, ready, async () =>
+          refresh(id, linked()),
+        );
+      } catch (thrown) {
+        const refusedUnrun = thrown instanceof HeadersRefusedError;
+        const error = refusedUnrun ? thrown.cause : thrown;
         // A key the server refused, or one that could not be renewed, never reached the tool.
         const out = signedOutBy(id, error);
         if (out) throw out;
@@ -1723,11 +1674,6 @@ export function mcpIntegration(
     },
   };
   return binding;
-}
-
-function declaredAs(server: McpSavedServer, tool: string): string | undefined {
-  const spec = actionsOf(server, serviceOf(server)).find((entry) => entry.mcpTool === tool);
-  return spec && actionSignature(spec);
 }
 
 /** Where a saved line runs, for its row's line; a line that cannot be read names nowhere. */
