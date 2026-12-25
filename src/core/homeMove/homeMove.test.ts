@@ -689,10 +689,11 @@ describe("moving the first mate to a computer that runs work", () => {
     const later = join(realpathSync(old.project), ".git");
     await vi.waitFor(() => {
       const cleanups = cleanupsIn(trace);
-      expect(cleanups.map(({ folder }) => folder)).toContain(later);
+      // A cleanup runs two passes, one outside the worktree queue and one inside it (`gitCleanup.ts`).
+      expect(cleanups.filter(({ folder }) => folder === later)).toHaveLength(2);
       expect(cleanups.every(({ ended }) => ended)).toBe(true);
     });
-    expect(cleanupsIn(trace).map(({ folder }) => folder)).toEqual([later]);
+    expect(cleanupsIn(trace).map(({ folder }) => folder)).toEqual([later, later]);
   });
 
   it("keeps a move a restart cut short while the first mate started, since it may run on the placed record, and refuses its abandon", async () => {
