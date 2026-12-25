@@ -11,9 +11,11 @@ let migrated: Buffer | undefined;
 // migrations outside every case's time limit, as later files read the image.
 // The real openInMemoryDatabase builds it: a test's mock of that calls
 // freshDatabase, which the test cannot reach until this module has loaded.
+// Only Vitest has the mocker importActual reads. A journey or script loads this
+// module outside it, with the run's file name too when a test starts it, and
+// its first freshDatabase builds the image instead.
 const runFile = process.env[MIGRATED_DATABASE_FILE];
-if (runFile && !existsSync(runFile)) {
-  // Loaded only here, since journeys and scripts load this module outside Vitest.
+if (runFile && !existsSync(runFile) && "__vitest_mocker__" in globalThis) {
   const { vi } = await import("vitest");
   const real = await vi.importActual<typeof import("@core/storage/db")>("@core/storage/db");
   runImage(real.openInMemoryDatabase);
