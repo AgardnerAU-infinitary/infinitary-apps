@@ -207,6 +207,7 @@
   "devicesMoveLookOff": "لا يستطيع نائب القبطان البحث عن مساحة ما دام دليل التشغيل Computer cleanup متوقفًا. شغّله أولًا من الإعدادات، أدلة التشغيل.",
   "devicesMoveLookRoom": "في {computer} الآن مساحة تكفي للنقل.",
   "devicesMoveLookStarted": "يبدأ نائب القبطان فحصًا على {computer}. ستعرض بطاقته ما يمكن حذفه.",
+  "devicesMoveNoSelfUpdate": "على {computer}، سيعمل نائب القبطان من نسخة خارج مجلد التطبيقات لا يمكنها تحديث نفسها: لا يستطيع Infinitary الكتابة في مجلد التطبيقات لهذا الحساب هناك.",
   "devicesMoveOverSsh": "لا يصل {device} إلى نائب القبطان إلا عبر اتصال SSH من هذا الحاسوب، لذا يصبح خارج الوصول بمجرد أن يعمل نائب القبطان على {computer}. أضف {device} مرة أخرى من هناك بعد النقل.",
   "devicesMovePanelBarLabel": "مدى تقدّم النقل إلى {computer}",
   "devicesMovePanelBarText": "{percent}%، {step}",

@@ -2033,6 +2033,7 @@ public enum PhoneMessages {
     public static func `devicesMoveLookOff`() -> String { PhoneWords.format("devicesMoveLookOff", []) }
     public static func `devicesMoveLookRoom`(`computer`: String) -> String { PhoneWords.format("devicesMoveLookRoom", [`computer`]) }
     public static func `devicesMoveLookStarted`(`computer`: String) -> String { PhoneWords.format("devicesMoveLookStarted", [`computer`]) }
+    public static func `devicesMoveNoSelfUpdate`(`computer`: String) -> String { PhoneWords.format("devicesMoveNoSelfUpdate", [`computer`]) }
     public static func `devicesMoveOverSsh`(`computer`: String, `device`: String) -> String { PhoneWords.format("devicesMoveOverSsh", [`computer`, `device`]) }
     public static func `devicesMovePanelBarLabel`(`computer`: String) -> String { PhoneWords.format("devicesMovePanelBarLabel", [`computer`]) }
     public static func `devicesMovePanelBarText`(`percent`: String, `step`: String) -> String { PhoneWords.format("devicesMovePanelBarText", [`percent`, `step`]) }
@@ -11793,6 +11794,7 @@ extension PhoneWords {
         "devicesMoveLookOff": [],
         "devicesMoveLookRoom": ["computer"],
         "devicesMoveLookStarted": ["computer"],
+        "devicesMoveNoSelfUpdate": ["computer"],
         "devicesMoveOverSsh": ["computer", "device"],
         "devicesMovePanelBarLabel": ["computer"],
         "devicesMovePanelBarText": ["percent", "step"],

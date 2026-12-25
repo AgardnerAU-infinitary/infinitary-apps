@@ -635,6 +635,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         signal,
       ),
     background: Boolean(options.startHome),
+    ...(options.homeSelfUpdate ? { selfUpdate: options.homeSelfUpdate } : {}),
     ...(options.homeAtLogin ? { homeAtLogin: options.homeAtLogin } : {}),
     ...(options.homeMoveFree ? { free: options.homeMoveFree } : {}),
     ...(options.standbyLock ? { lock: options.standbyLock.custody } : {}),

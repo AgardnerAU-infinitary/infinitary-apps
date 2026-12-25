@@ -78549,6 +78549,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your first mate is starting a look on ${computer}. Its card will list what can go.`;
   }
+  function devicesMoveNoSelfUpdate(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `على ${computer}، سيعمل نائب القبطان من نسخة خارج مجلد التطبيقات لا يمكنها تحديث نفسها: لا يستطيع Infinitary الكتابة في مجلد التطبيقات لهذا الحساب هناك.`;
+      case "cs":
+        return `Na počítači ${computer} by váš první důstojník běžel z kopie mimo složku Aplikace, která se nedokáže sama aktualizovat: Infinitary tam nemůže zapisovat do složky Aplikace tohoto účtu.`;
+      case "de":
+        return `Auf ${computer} würde dein erster Offizier aus einer Kopie außerhalb von „Programme“ laufen, die sich nicht selbst aktualisieren kann: Infinitary kann dort nicht in den Ordner „Programme“ dieses Benutzers schreiben.`;
+      case "es":
+        return `En ${computer}, tu primer oficial se ejecutaría desde una copia fuera de Aplicaciones, que no puede actualizarse sola: Infinitary no puede escribir en la carpeta Aplicaciones de esa cuenta allí.`;
+      case "fr":
+        return `Sur ${computer}, votre second fonctionnerait à partir d'une copie hors du dossier Applications, qui ne peut pas se mettre à jour : Infinitary ne peut pas écrire dans le dossier Applications de ce compte là-bas.`;
+      case "ja":
+        return `${computer} では、一等航海士は「アプリケーション」の外にあるコピーから動くことになり、自分で更新できません。Infinitary はそこでこのアカウントの「アプリケーション」フォルダに書き込めません。`;
+      case "ko":
+        return `${computer}에서 일등항해사는 응용 프로그램 폴더 밖의 사본으로 실행되어 스스로 업데이트할 수 없습니다. Infinitary가 그곳에서 이 계정의 응용 프로그램 폴더에 쓸 수 없습니다.`;
+      case "pl":
+        return `Na komputerze ${computer} twój pierwszy oficer działałby z kopii poza folderem Aplikacje, która nie może się sama zaktualizować: Infinitary nie może tam zapisywać w folderze Aplikacje tego konta.`;
+      case "pt-BR":
+        return `Em ${computer}, seu imediato rodaria a partir de uma cópia fora de Aplicativos, que não consegue se atualizar: o Infinitary não consegue gravar na pasta Aplicativos dessa conta lá.`;
+      case "ru":
+        return `На компьютере ${computer} ваш старпом работал бы из копии вне папки «Программы», которая не может обновляться сама: Infinitary не может записывать в папку «Программы» этой учётной записи там.`;
+      case "vi":
+        return `Trên ${computer}, thuyền phó của bạn sẽ chạy từ một bản sao nằm ngoài Ứng dụng, bản này không thể tự cập nhật: Infinitary không thể ghi vào thư mục Ứng dụng của tài khoản đó ở đấy.`;
+      case "zh-Hans":
+        return `在 ${computer} 上，你的大副会从“应用程序”之外的副本运行，无法自行更新：Infinitary 无法写入那里该账户的“应用程序”文件夹。`;
+      case "zh-Hant":
+        return `在 ${computer} 上，你的大副會從「應用程式」以外的副本執行，無法自行更新：Infinitary 無法寫入那裡該帳號的「應用程式」檔案夾。`;
+      case "en-XA":
+        return `[Öñ ${computer}, ýöûŕ ƒîŕšţ ɱáţé ŵöûļð ŕûñ ƒŕöɱ á çöþý öûţšîðé Åþþļîçáţîöñš, ŵĥîçĥ çáññöţ ûþðáţé îţšéļƒ: Îñƒîñîţáŕý çáññöţ ŵŕîţé ţö ţĥáţ áççöûñţ'š Åþþļîçáţîöñš ƒöļðéŕ ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On ‬${computer}‮, your first mate would run from a copy outside Applications, which cannot update itself: Infinitary cannot write to that account's Applications folder there.‬`;
+    }
+    return `On ${computer}, your first mate would run from a copy outside Applications, which cannot update itself: Infinitary cannot write to that account's Applications folder there.`;
+  }
   function devicesMoveOverSsh(input2) {
     const computer = input2.computer;
     const device = input2.device;
@@ -329831,6 +329867,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesMoveLookOff,
     devicesMoveLookRoom,
     devicesMoveLookStarted,
+    devicesMoveNoSelfUpdate,
     devicesMoveOverSsh,
     devicesMovePanelBarLabel,
     devicesMovePanelBarText,
@@ -338188,6 +338225,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesMoveLookOff": [],
     "devicesMoveLookRoom": ["computer"],
     "devicesMoveLookStarted": ["computer"],
+    "devicesMoveNoSelfUpdate": ["computer"],
     "devicesMoveOverSsh": ["computer", "device"],
     "devicesMovePanelBarLabel": ["computer"],
     "devicesMovePanelBarText": ["percent", "step"],

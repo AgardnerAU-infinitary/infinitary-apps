@@ -2391,6 +2391,7 @@
     <string name="devicesMoveLookOff">Seu imediato não pode procurar espaço enquanto o manual Computer cleanup estiver desligado. Ligue-o primeiro em Ajustes, Manuais.</string>
     <string name="devicesMoveLookRoom">%1$s agora tem espaço para a mudança.</string>
     <string name="devicesMoveLookStarted">Seu imediato está começando uma verificação em %1$s. O cartão dele vai listar o que pode sair.</string>
+    <string name="devicesMoveNoSelfUpdate">Em %1$s, seu imediato rodaria a partir de uma cópia fora de Aplicativos, que não consegue se atualizar: o Infinitary não consegue gravar na pasta Aplicativos dessa conta lá.</string>
     <string name="devicesMoveOverSsh">%2$s só alcança seu imediato pela conexão SSH deste computador, então fica fora de alcance assim que seu imediato rodar em %1$s. Adicione %2$s de novo a partir de lá depois da mudança.</string>
     <string name="devicesMovePanelBarLabel">Quanto a mudança para %1$s já avançou</string>
     <string name="devicesMovePanelBarText">%1$s%%, %2$s</string>

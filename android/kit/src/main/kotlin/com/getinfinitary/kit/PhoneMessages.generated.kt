@@ -2033,6 +2033,7 @@ object PhoneMessages {
     fun `devicesMoveLookOff`(): String = PhoneWords.format("devicesMoveLookOff", listOf())
     fun `devicesMoveLookRoom`(`computer`: String): String = PhoneWords.format("devicesMoveLookRoom", listOf(`computer`))
     fun `devicesMoveLookStarted`(`computer`: String): String = PhoneWords.format("devicesMoveLookStarted", listOf(`computer`))
+    fun `devicesMoveNoSelfUpdate`(`computer`: String): String = PhoneWords.format("devicesMoveNoSelfUpdate", listOf(`computer`))
     fun `devicesMoveOverSsh`(`computer`: String, `device`: String): String = PhoneWords.format("devicesMoveOverSsh", listOf(`computer`, `device`))
     fun `devicesMovePanelBarLabel`(`computer`: String): String = PhoneWords.format("devicesMovePanelBarLabel", listOf(`computer`))
     fun `devicesMovePanelBarText`(`percent`: String, `step`: String): String = PhoneWords.format("devicesMovePanelBarText", listOf(`percent`, `step`))

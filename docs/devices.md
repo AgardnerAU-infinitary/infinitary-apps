@@ -1166,6 +1166,17 @@ or a project has uncommitted changes.
 Dictation follows the computer, not the first mate, so the move leaves it working in the same window.
 When the destination holds none of the subscriptions the first mate runs on - its chosen model's provider, or any subscription when it has not chosen one - the sign-in note shows in `--warn` and adds that the first mate cannot answer there until one is signed in there (`devicesMoveFirstMateStops`, `firstMateStops`, `src/core/homeMove/signInsLine.ts`); a destination that has not said what it holds gets no such warning.
 Where the destination said what it holds, the list carries what it lacks (`missing`, contract change `home-move-sign-ins-there`), and under the note one button per sign-in opens Settings on that computer's own sign-ins with that sign-in started there, as the Ready to take over list's does (`SignInsThere`); it does not block the move.
+When that computer says the first mate started there could not update itself (`selfUpdate`,
+contract change `home-move-self-update`),
+a note shown in `--warn` says it would run from a copy outside Applications and why (`devicesMoveNoSelfUpdate`);
+it does not block the move.
+A Mac whose work keeps a copy in its data folder says so only when it cannot write to that account's `~/Applications` (`homeSelfUpdate`,
+`src/core/helper/homeCopy.ts`,
+and below,
+"The first mate's copy on a Mac");
+a computer that keeps no copy,
+or one without the change,
+says nothing.
 A move keeps each local server's command as written, so the old home asks that computer, by the order `inf:home:programs` (contract change `home-move-programs`), whether it has each program those commands start, found as the first mate there would start it: a path read from its home folder when relative, or a name on the search path the command sets or its own (`findProgram`, `src/core/integrations/providers/mcp/program.ts`).
 A note shown in `--warn` names each server whose program it does not have, with the program in full, and says to install it there or change the server's command in Settings, Integrations, after the move (`devicesMoveProgramMissing`); it does not block the move, and a computer without the change is not asked.
 The room counts what the move writes (`spaceShort`, `src/core/homeMove/space.ts`), the record's sizes summed with no list kept and no file opened, by a walk that gives the turn back after every 8 ms of work (`walkRecordInTurns`, `WALK_SLICE_MS`), so the sheet never holds up the core or the pings that keep a computer that runs work connected.
@@ -1332,6 +1343,32 @@ The old home sets its own record aside in `moved-away/<move>/`, deleting nothing
 Its work keeps the sign-ins the first mate had there (below, "The computer it leaves").
 Run by a command with no window, the old home's run ends for good and forgets its background (`docs/run.md`).
 On the destination, its window starts again as the home itself, never as a window of the first mate it now keeps (`windowFromWork`, `src/core/helper/fromWindow.ts`).
+
+### The first mate's copy on a Mac
+
+The work keeps the copy of Infinitary it was sent in its data folder's `app/` (`keepApp`,
+`src/core/helper/join.ts`;
+docs/helper.md),
+which macOS reads as outside Applications and which carries no installation receipt,
+so a first mate run from it could never update itself (#1605).
+So on a Mac,
+the arrive starts the first mate from a copy in that account's own `~/Applications`,
+as the welcome screen's Another computer keeps one,
+which needs no administrator (`placeHomeCopy`,
+`src/core/helper/homeCopy.ts`).
+It copies the kept copy there with `ditto`,
+writes a disk image's receipt on it (docs/mac-installation.md,
+"Per-copy update ownership"),
+since Infinitary itself installs and updates that copy,
+and only then puts it in place of any copy there.
+A copy already there that is newer than the kept one,
+which the first mate updated itself,
+or one of the same version with a confirmed installation,
+is started as it is,
+never replaced by an older one.
+Start at login and every later start name that copy, and the first mate updates it in place as any copy in Applications.
+Where the copy cannot be placed, the arrive logs why in `work.log` and starts the first mate from the kept copy, as the Ready list warned.
+A first mate already running from a kept copy, moved by a version before this one, stays there until it is installed into Applications and started from there.
 
 ### The work already there
 

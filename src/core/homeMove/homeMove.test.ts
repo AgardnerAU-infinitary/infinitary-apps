@@ -387,6 +387,26 @@ describe("moving the first mate to a computer that runs work", () => {
     );
   });
 
+  it("warns, without blocking, that the first mate could not update itself on a destination that says so (#1605)", async () => {
+    const old = oldHome();
+    const to = destination();
+    to.incoming = to.incomingAt(undefined, undefined, async () => false);
+    const { outgoing } = move(old, to);
+    const ready = await outgoing.ready("mini");
+    expect(ready.gaps.find((gap) => gap.id === "self-update")).toEqual({
+      id: "self-update",
+      level: "notes",
+      tone: "warn",
+      text: HOME_MOVE_WORDS.noSelfUpdate("Mac mini"),
+    });
+    expect(ready.gaps.filter((gap) => gap.level === "blocks")).toEqual([]);
+    const said = destination();
+    said.incoming = said.incomingAt(undefined, undefined, async () => true);
+    expect((await move(old, said).outgoing.ready("mini")).gaps.map((gap) => gap.id)).not.toContain(
+      "self-update",
+    );
+  });
+
   it("names each gap on the destination before the click, and refuses to start while one blocks", async () => {
     const old = oldHome();
     const to = destination();

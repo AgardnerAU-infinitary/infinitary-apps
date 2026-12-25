@@ -484,6 +484,13 @@ export class OutgoingHomeMove {
       gaps.push({ id: "tasks", level: "notes", text: words.tasksMoveFirst(moving.length, name) });
     if (facts.ownRecord)
       gaps.push({ id: "own-record", level: "notes", text: words.ownRecord(name) });
+    if (facts.selfUpdate === false)
+      gaps.push({
+        id: "self-update",
+        level: "notes",
+        tone: "warn",
+        text: words.noSelfUpdate(name),
+      });
     const signIns = await signInsLine(this.host, deviceId, name);
     gaps.push(...signIns.gaps);
     for (const computer of overSsh)

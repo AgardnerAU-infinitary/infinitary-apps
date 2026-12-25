@@ -578,7 +578,15 @@ The home answers `inf:home-update:status`, `inf:home-update:install` and `inf:ho
 The channel request does not pass it: a view that may only read shows the home's channel and changes nothing.
 An app's report of catching up passes it as well (`inf:devices:app-follow`), so an older app that cannot update itself still says so across the split, in its own row and in the home's Devices row.
 A view knows the home answers them when its welcome lists `home-update` or speaks a later major (`homeAnswersUpdate`, `thisMac.homeUpdates`, and `thisMac.homeUpdateChecks` for `home-update-check`); an older home shows no update control.
-The home offers only what its own Version row offers: a copy updated through Homebrew, one whose installation was not confirmed, or one whose installer asks for a password says why in the row and offers nothing from afar (`createHomeUpdates`, `src/core/update/homeUpdate.ts`).
+The home offers only what its own Version row offers:
+a copy updated through Homebrew,
+one whose installation was not confirmed,
+or one whose installer asks for a password says why in the row and offers nothing from afar (`createHomeUpdates`,
+`src/core/update/homeUpdate.ts`);
+an unconfirmed copy reads no version at all,
+and its row still says its own words,
+never that it is up to date (`homeUpdateOf`,
+`src/shared/homeUpdate.ts`).
 Update runs the home's own update unchanged, so the crew's work is saved first, Update later lets it go, and each stopped turn carries on after the restart (`docs/alpha.md`, "Saving work before an update").
 A first mate a command started has no window of its own, so it opens the window beside it and asks it to install (`inf:own-window:ask`'s `update` kind); a window that does not open in time says so, and nothing starts.
 That window installs from its own reading of the releases and the channel, so while it is open a check and a channel change go to it too; with a window from before them, the first mate checks by itself and changes no channel from afar.
@@ -605,7 +613,12 @@ A home without `jobsBy` names no jobs, only their count, and while the work is s
 While the work is saved the row says when the save's limit stops what still runs; an update an older home let go at its limit reads as an ordinary offer, with Update.
 While it moves the row reads again every few seconds; a computer that does not answer once it began restarting reads "Restarting", and one still silent after a few minutes says someone needs to check it at the computer.
 The command `updates.home` (`docs/keyboard.md`) opens the row on Update, or on Check for updates while nothing is offered; the phone's own controls are in `docs/ios.md`, "Updating the computer".
-A development or end-to-end run stands in a direct Mac copy's update with `INFINITARY_MAC_UPDATE_STAND_IN`, the version its feed offers (`src/main/host/macUpdateStandIn.ts`): the real update controller and the crew's save run, nothing is downloaded or replaced, and a packaged build always uses the real installer (`tests/e2e/home-update.spec.ts`).
+A development or end-to-end run stands in a direct Mac copy's update with `INFINITARY_MAC_UPDATE_STAND_IN`,
+the version its feed offers,
+and an unconfirmed copy with `INFINITARY_MAC_UPDATE_STAND_IN_RECEIPT` set to a receipt no installation has (`src/main/host/macUpdateStandIn.ts`):
+the real update controller and the crew's save run,
+nothing is downloaded or replaced,
+and a packaged build always uses the real installer (`tests/e2e/home-update.spec.ts`).
 It stands in the window's opening beside a command's first mate with `INFINITARY_OPEN_WINDOW_STAND_IN`, a file where each ask is noted instead of asking macOS to open the app, so the journey opens the window as macOS would (`src/main/host/openWindowStandIn.ts`); a packaged build always asks macOS.
 
 ## Following the home's version

@@ -1938,6 +1938,7 @@
 "devicesMoveLookOff" = "Your first mate cannot look for space while the Computer cleanup runbook is off. Turn it on in Settings, Runbooks, first.";
 "devicesMoveLookRoom" = "%1$@ has room for the move now.";
 "devicesMoveLookStarted" = "Your first mate is starting a look on %1$@. Its card will list what can go.";
+"devicesMoveNoSelfUpdate" = "On %1$@, your first mate would run from a copy outside Applications, which cannot update itself: Infinitary cannot write to that account's Applications folder there.";
 "devicesMoveOverSsh" = "%2$@ reaches your first mate only through this computer's SSH connection, so it is out of reach once your first mate runs on %1$@. Add it again from there after the move.";
 "devicesMovePanelBarLabel" = "How far the move to %1$@ has gone";
 "devicesMovePanelBarText" = "%1$@%%, %2$@";

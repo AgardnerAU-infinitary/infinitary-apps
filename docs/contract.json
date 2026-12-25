@@ -228419,6 +228419,9 @@
             "canStartAtLogin": {
               "type": "boolean",
               "const": true
+            },
+            "selfUpdate": {
+              "type": "boolean"
             }
           },
           "required": [

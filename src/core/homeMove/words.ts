@@ -155,6 +155,8 @@ export const HOME_MOVE_WORDS = {
     `${refusal} Let it finish or stop it before moving your first mate.`,
   tasksMoveFirst: (count: number, name: string) =>
     `${count === 1 ? "One started task moves" : `${count} started tasks move`} to ${name} first, keeping ${count === 1 ? "its" : "their"} key, branch, files and record.`,
+  /** The first mate there would run from a copy outside Applications, which cannot update itself. */
+  noSelfUpdate: (name: string) => m.devicesMoveNoSelfUpdate({ computer: name }),
   ownRecord: (name: string) =>
     `${name} keeps a first mate's record of its own. The move sets it aside there and deletes nothing.`,
   signInAgain: (name: string, signIns: readonly string[]) =>
