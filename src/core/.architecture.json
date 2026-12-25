@@ -701,7 +701,7 @@
     {
       "from": "devices",
       "to": "orchestrator",
-      "why": "keeps the host's clock and tells the first mate how its card's add ended"
+      "why": "keeps the host's clock, checks a time zone for work hours and tells the first mate how its card's add ended"
     },
     {
       "from": "devices",
@@ -1046,7 +1046,7 @@
     {
       "from": "orchestrator",
       "to": "placed",
-      "why": "places work on other computers, moves or pauses it when a direction's hours end, and reads declared runs for supervision"
+      "why": "places work on other computers, moves or pauses it when its computer's work hours or a direction's hours end, and reads declared runs for supervision"
     },
     {
       "from": "orchestrator",
@@ -1236,7 +1236,7 @@
     {
       "from": "placed",
       "to": "orchestrator",
-      "why": "wakes the first mate about resource warnings and disk pauses, and resumes crewmates"
+      "why": "wakes the first mate about resource warnings and disk pauses, resumes crewmates and works out on its calendar when work hours open"
     },
     {
       "from": "placed",
@@ -2861,7 +2861,7 @@
     {
       "from": "dispatcher",
       "to": "devices",
-      "why": "changes a computer's switches and reads where input comes from"
+      "why": "changes a computer's switches and work hours and reads where input comes from"
     },
     {
       "from": "dispatcher",

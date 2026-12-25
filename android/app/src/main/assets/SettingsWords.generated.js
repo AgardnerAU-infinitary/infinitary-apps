@@ -26820,6 +26820,18 @@ ${events}` : prompt;
     startAtLogin: boolean(),
     showInDock: boolean()
   });
+  const minuteOfDaySchema = number().int().min(0).max(1439);
+  const workHoursWindowSchema = strictObject({
+    /** The weekdays it starts on, 0 for Sunday through 6 for Saturday, each once. */
+    days: array(number().int().min(0).max(6)).min(1).max(7).refine((days) => new Set(days).size === days.length, "Each weekday once."),
+    from: minuteOfDaySchema,
+    to: minuteOfDaySchema
+  });
+  const workHoursSchema = strictObject({
+    /** An IANA time zone, the person's own when the hours were set; the core checks it is one. */
+    zone: string().min(1).max(64),
+    windows: array(workHoursWindowSchema).min(1).max(14)
+  });
   const workSetupReasonSchema = _enum([
     "other-home",
     "other-entry",
@@ -27381,6 +27393,12 @@ ${events}` : prompt;
      */
     abilities: deviceAbilitiesSchema.optional(),
     /**
+     * The hours it takes work the app places on its own (docs/devices.md,
+     * "Work hours"); absent is any time. A view that does not list
+     * `computer-work-hours` is sent the row without it.
+     */
+    workHours: workHoursSchema.optional(),
+    /**
      * The macOS user a computer that runs work runs as, as it said when it
      * joined; absent for a view.
      */
@@ -27694,7 +27712,9 @@ ${events}` : prompt;
     /** Whether this computer stays awake while its crew works (`computer-awake.md`). */
     awake: awakeLineSchema.optional(),
     /** Whether the first mate's computer's System resource scheduler is on (`load-scheduler.md`). */
-    scheduler: boolean().optional()
+    scheduler: boolean().optional(),
+    /** The hours this computer takes work the app places on its own (`computer-work-hours.md`); absent is any time. */
+    workHours: workHoursSchema.optional()
   });
   const directionChangeTextSchema = string().min(1).max(4e3);
   const loadDemandSchema = object({
@@ -29461,6 +29481,7 @@ ${events}` : prompt;
     "out-of-reach",
     "older-firstmate",
     "work-disabled",
+    "outside-hours",
     "bound-elsewhere",
     "platform-unknown",
     "system-incompatible",
@@ -29565,7 +29586,13 @@ ${events}` : prompt;
         computerId: string().nullable(),
         name: string().max(256),
         physicalComputerId: string().regex(/^[a-f0-9]{64}$/).nullable(),
+        /**
+         * Never `outside-hours`, which an older app's strict reason list
+         * cannot read: that refusal is `outsideHours` beside it.
+         */
         rejections: array(placementRejectionSchema).max(32),
+        /** It was outside the hours it takes work the app places (docs/devices.md, "Work hours"); absent otherwise. */
+        outsideHours: literal(true).optional(),
         /** The core's one reach reading when it was compared; absent for this Mac and on a historical row. Out of reach reads connecting while it was connecting. */
         reach: computerReachSchema.optional(),
         /** It was being updated when it was compared (`DeviceView.updating`); absent otherwise. */
@@ -29623,14 +29650,20 @@ ${events}` : prompt;
     listed: literal(true).optional(),
     card: string().min(1).optional(),
     joined: literal(true).optional(),
-    hours: object({ direction: directionChangeTextSchema.optional() }).optional()
+    hours: object({
+      direction: directionChangeTextSchema.optional(),
+      workHours: literal(true).optional()
+    }).optional()
   });
   object({
     watched: literal(true).optional(),
+    /** The captain's Start now placed it: no computer's own hours keep it off its computer until it closes. */
+    startNow: literal(true).optional(),
     moved: number().optional(),
     paused: object({
       on: string().min(1).nullable(),
       direction: directionChangeTextSchema.optional(),
+      workHours: literal(true).optional(),
       at: number()
     }).optional()
   });

@@ -152,6 +152,17 @@ En cualquier ventana que controle a tu primer oficial, una computadora que hace 
 Ningún interruptor espera a otro.
 En la computadora que ejecuta a tu primer oficial, desactivar **Ejecuta a tu primer oficial**, **Puede ejecutar a tu primer oficial** o **Puede controlar a tu primer oficial** pregunta primero a qué computadora se muda tu primer oficial.
 
+### El horario en que una computadora acepta trabajo {#the-hours-a-computer-takes-work}
+
+En **Puede aceptar trabajo**, cada computadora que hace trabajo, incluida la computadora donde vive tu primer oficial, dice cuándo acepta el trabajo que la app le envía por su cuenta: en cualquier momento, o solo en el horario que le diste.
+**Cambiar horario** lo abre ahí mismo: elige los días, una hora en **Desde** y otra en **Hasta** para cada horario, y presiona **Guardar horario**; un final antes del inicio pasa de la medianoche.
+**En cualquier momento** lo borra.
+También puedes decirle a tu primer oficial, con tus propias palabras, cuándo debe aceptar trabajo una computadora, y fija el mismo horario a partir de tus palabras.
+
+Fuera de su horario, la app no le envía ninguna tarea nueva a esa computadora: elige otra computadora, o la tarea espera y dice cuándo empieza el horario de la primera computadora.
+El trabajo que ya está allí cuando termina su horario se muda a otra computadora al final de su turno, o se pausa hasta que el horario vuelva a empezar.
+Una tarea que envías a una computadora por su nombre, o que empiezas con **Empezar ahora**, sigue saliendo en cualquier momento y se sigue ejecutando allí hasta que termina.
+
 ### Agrega una computadora que solo acepte trabajo {#add-a-computer-that-only-takes-work}
 
 **+ Una computadora** muestra los mismos dos interruptores en **Qué puede hacer**, ambos activados, encima de la dirección, el enlace y el comando.

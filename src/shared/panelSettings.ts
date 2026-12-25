@@ -85,6 +85,7 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   "private-site-allow": { unreadable: "names" },
   "device-remove": { unreadable: "names" },
   "device-rename": { unreadable: "names" },
+  "device-hours": { unreadable: "names" },
   "device-ability": { unreadable: "names" },
   "device-scheduler": { unreadable: "names" },
   "device-update": { unreadable: "names" },

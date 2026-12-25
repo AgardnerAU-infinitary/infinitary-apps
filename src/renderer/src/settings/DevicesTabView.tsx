@@ -47,6 +47,7 @@ import { ThisComputerAlone } from "./LocalTailscaleRow";
 import { StandbyQuestion, useStandbyViews } from "./Standby";
 import { KeepHomeQuestion } from "./TakeOverSection";
 import { TakeoverAddresses } from "./TakeoverAddresses";
+import { WorkHoursLine } from "./WorkHoursLine";
 import "./devices.css";
 import { AddedAddresses } from "./AddedAddresses";
 import type { DevicesTabViewProps } from "./devicesState";
@@ -216,10 +217,12 @@ export function DevicesTabView(
       onReady: () => ask(setStandbyAsking)(device.id),
     };
   };
+  // Its own name, never "This computer": each language's sentences take a name in place.
+  const ownLabel = ownNames ? (ownNames.chosen ?? ownNames.name) : home;
   const ownWhile = (
     <WhileItWorks
       computerId={null}
-      label={ownNames ? (ownNames.chosen ?? ownNames.name) : home}
+      label={ownLabel}
       awake={ownNames?.awake}
       scheduler={ownNames?.scheduler}
       onChanged={readOwnNames}
@@ -392,6 +395,14 @@ export function DevicesTabView(
                   abilities={HOME_ABILITIES}
                   firstMate={homeFirstMate}
                   homeLabel={home}
+                />
+              )}
+              {renaming !== THIS_ROW && (
+                <WorkHoursLine
+                  computerId={null}
+                  device={ownLabel}
+                  hours={ownNames?.workHours}
+                  onSaved={readOwnNames}
                 />
               )}
               {renaming !== THIS_ROW && ownWhile}

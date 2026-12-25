@@ -5,6 +5,7 @@ import type { LoadStopCause } from "@shared/load";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { type ComputerResourcesView, FSEVENTSD_NOTICE_BYTES } from "@shared/resources";
 import type { WorkPosture } from "@shared/workPosture";
+import type { PairingHours } from "../devices/pairingHours";
 import type { CardService } from "../orchestrator/cardService";
 import type { ComputerMoveEligibility } from "../orchestrator/computerMoveEligibility";
 import { keptOn } from "../orchestrator/lineKeep";
@@ -25,6 +26,7 @@ import { recordedPressureLeftovers, resolveClearedLeftovers } from "./pressureLe
 import { QuietRun } from "./quietRun";
 import { ResourcePressure } from "./resourcePressure";
 import type { WorkDevices } from "./workDevices";
+import { hoursOpen } from "./workHours";
 
 /**
  * Resource notices share the home's feed, independently of work admission.
@@ -37,6 +39,8 @@ export function attachComputerNotices(
     ) => void;
     computerResourceFeed: { snapshot: () => ComputerResourcesView };
     computerResources: Pick<ComputerResources, "acknowledgeDisk">;
+    /** Each computer's own work hours; a feed without them reads as any time. */
+    pairing?: { hours: Pick<PairingHours, "of"> };
   },
   options: {
     tasks: Pick<
@@ -163,6 +167,7 @@ export function attachComputerNotices(
       : {}),
     snapshot: () => feed.computerResourceFeed.snapshot(),
     takesWork: (id) => options.work.inReach(id) && options.work.takesCurrentWork(id),
+    inHours: (id) => hoursOpen(feed.pairing?.hours.of(id), Date.now()),
     moveDestinations: async (taskId, computers) => {
       const idOf = (computerId: string | null) => computerId ?? RUNS_ON_THIS_MAC;
       const move = await options.moves.readMoveOptions(

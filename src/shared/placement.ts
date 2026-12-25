@@ -76,6 +76,7 @@ export const placementRejectionSchema = z.enum([
   "out-of-reach",
   "older-firstmate",
   "work-disabled",
+  "outside-hours",
   "bound-elsewhere",
   "platform-unknown",
   "system-incompatible",
@@ -248,7 +249,13 @@ export const placementSnapshotSchema = z.object({
           .string()
           .regex(/^[a-f0-9]{64}$/)
           .nullable(),
+        /**
+         * Never `outside-hours`, which an older app's strict reason list
+         * cannot read: that refusal is `outsideHours` beside it.
+         */
         rejections: z.array(placementRejectionSchema).max(32),
+        /** It was outside the hours it takes work the app places (docs/devices.md, "Work hours"); absent otherwise. */
+        outsideHours: z.literal(true).optional(),
         /** The core's one reach reading when it was compared; absent for this Mac and on a historical row. Out of reach reads connecting while it was connecting. */
         reach: computerReachSchema.optional(),
         /** It was being updated when it was compared (`DeviceView.updating`); absent otherwise. */
@@ -433,6 +440,48 @@ export function placementDirectedHoldWait(
     : waitSaid("other", saidPart("placeHoldWait", { computer }));
 }
 
+const WEEKDAY_WAITS = [
+  "placeHoursWaitSunday",
+  "placeHoursWaitMonday",
+  "placeHoursWaitTuesday",
+  "placeHoursWaitWednesday",
+  "placeHoursWaitThursday",
+  "placeHoursWaitFriday",
+  "placeHoursWaitSaturday",
+] as const;
+const WEEKDAY_WAITS_HERE = [
+  "placeHoursWaitSundayHere",
+  "placeHoursWaitMondayHere",
+  "placeHoursWaitTuesdayHere",
+  "placeHoursWaitWednesdayHere",
+  "placeHoursWaitThursdayHere",
+  "placeHoursWaitFridayHere",
+  "placeHoursWaitSaturdayHere",
+] as const;
+
+/**
+ * The wait of an Automatic task every computer that could run it keeps off
+ * for now by its hours (docs/devices.md, "Work hours"): it waits for
+ * `computer`, null for this one, whose hours open first, at `at`. An opening on another
+ * date names its weekday, which a time alone would read as today; the
+ * weekday is the placing process's own, as its hours' days are read in it.
+ */
+export function placementHoursWait(
+  computer: string | null,
+  at: number,
+  now: number = Date.now(),
+): PlacementWait {
+  const time = { time: at };
+  const opens = new Date(at);
+  const day = opens.toDateString() === new Date(now).toDateString() ? -1 : opens.getDay();
+  return waitSaid(
+    "other",
+    computer === null
+      ? saidPart(WEEKDAY_WAITS_HERE[day] ?? "placeHoursWaitHere", { time })
+      : saidPart(WEEKDAY_WAITS[day] ?? "placeHoursWait", { computer, time }),
+  );
+}
+
 /**
  * What a wait waits for, as Activity tells waits apart: a model, room on a
  * computer, or each computer's other reasons. Room covers spare processing
@@ -499,6 +548,8 @@ function onlyFor(
 export type PlacementWaitRow = {
   /** The computer's name, as Task Details writes it. */
   name: string;
+  /** This computer: a wait for it says so in the reader's words, never by `name`. */
+  here?: true | undefined;
   rejections: readonly PlacementRejection[];
   /** The core's one reach reading; absent for this Mac. Out of reach reads connecting while it is connecting. */
   reach?: ComputerReach | undefined;
@@ -508,6 +559,8 @@ export type PlacementWaitRow = {
   restarting?: true | undefined;
   /** Its own room before pending starts are taken off; null when unknown. */
   capacity: PlacementDemand | null;
+  /** When the hours it takes work the app places next open, for a row refused as `outside-hours`. */
+  opensAt?: number | undefined;
 };
 
 /** The room checks a room wait names. */
@@ -564,6 +617,21 @@ export function placementWait(
     if (short.size === 0) return HELD_ROOM_WAIT;
     return spareWait(short.has("cpu-busy"), short.has("memory-busy"), held);
   }
+  // No computer inside its hours could take it but for room or its model,
+  // and one could once its hours open: it waits for the first to open.
+  const opening = rows
+    .filter((_row, index) => {
+      const reasons = rejections[index] ?? [];
+      return (
+        reasons.includes("outside-hours") &&
+        reasons.every((reason) => reason === "outside-hours" || ROOM_REJECTIONS.includes(reason))
+      );
+    })
+    .flatMap((row) =>
+      row.opensAt === undefined ? [] : [{ name: row.here ? null : row.name, at: row.opensAt }],
+    )
+    .sort((a, b) => a.at - b.at)[0];
+  if (opening) return placementHoursWait(opening.name, opening.at);
   const why = rows
     .filter((row) => row.rejections.length > 0)
     .map((row) => `${row.name}: ${rejectionWords(row.rejections, row)}.`);
@@ -597,6 +665,8 @@ const REJECTION_WORDS: Record<PlacementRejection, string> = {
   "out-of-reach": "out of reach",
   "older-firstmate": "has an older Infinitary",
   "work-disabled": "not taking work",
+  // i18n-exempt: an English reason the record's candidate lines and the crew read, as this table's others are
+  "outside-hours": "outside the hours it takes work the app sends it",
   "bound-elsewhere": "the task can start only on another computer",
   "platform-unknown": "system or architecture unknown",
   "system-incompatible": "different required system",
@@ -682,7 +752,13 @@ export function placementCandidateLines(snapshot: PlacementSnapshot): string[] {
       const verdict =
         candidate.computerId === snapshot.computerId
           ? "chosen"
-          : rejectionWords(candidate.rejections, candidate, inheritedWords(snapshot, candidate)) ||
+          : rejectionWords(
+              candidate.outsideHours
+                ? ["outside-hours", ...candidate.rejections]
+                : candidate.rejections,
+              candidate,
+              inheritedWords(snapshot, candidate),
+            ) ||
             (snapshot.basis
               ? "compatible; the basis computer was preferred"
               : "compatible, with less room to start");
@@ -740,7 +816,9 @@ export function placementCandidateLines(snapshot: PlacementSnapshot): string[] {
  * `hours`: the app asked it itself, because the standing directions stopped
  * allowing `from` (docs/helper.md, "When the hours in a direction end"),
  * with the direction that decided on one line (`directionQuote`); `by` is
- * then `firstmate`, which an older app reads without this field.
+ * then `firstmate`, which an older app reads without this field. Its
+ * `workHours` says the hours `from` takes work the app places ended
+ * (docs/devices.md, "Work hours") rather than a direction's.
  */
 export const computerMoveSchema = z.object({
   from: z.string().min(1),
@@ -758,7 +836,12 @@ export const computerMoveSchema = z.object({
   listed: z.literal(true).optional(),
   card: z.string().min(1).optional(),
   joined: z.literal(true).optional(),
-  hours: z.object({ direction: directionChangeTextSchema.optional() }).optional(),
+  hours: z
+    .object({
+      direction: directionChangeTextSchema.optional(),
+      workHours: z.literal(true).optional(),
+    })
+    .optional(),
 });
 export type ComputerMove = z.infer<typeof computerMoveSchema>;
 
@@ -771,16 +854,20 @@ export type ComputerMove = z.infer<typeof computerMoveSchema>;
  * local quarter hour (`quarterHourOf`) its last move for the hours was
  * asked in, so it moves at most once a quarter hour. `paused`: it holds
  * no turn on `on` (a device id, null for the first mate's own computer)
- * until the directions let a computer take it, quoting `direction`.
+ * until the directions let a computer take it, quoting `direction`, or,
+ * with `workHours`, until its computer's own work hours open again.
  * Written only by the host; a move the captain asks drops it.
  */
 export const hoursWatchSchema = z.object({
   watched: z.literal(true).optional(),
+  /** The captain's Start now placed it: no computer's own hours keep it off its computer until it closes. */
+  startNow: z.literal(true).optional(),
   moved: z.number().optional(),
   paused: z
     .object({
       on: z.string().min(1).nullable(),
       direction: directionChangeTextSchema.optional(),
+      workHours: z.literal(true).optional(),
       at: z.number(),
     })
     .optional(),

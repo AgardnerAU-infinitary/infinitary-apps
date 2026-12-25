@@ -152,6 +152,17 @@ In jedem Fenster, das deinen ersten Offizier steuert, hat ein Computer, der Arbe
 Kein Schalter wartet auf einen anderen.
 Auf dem Computer, der deinen ersten Offizier ausführt, fragt das Ausschalten von **Führt deinen ersten Offizier aus**, **Kann deinen ersten Offizier ausführen** oder **Kann deinen ersten Offizier steuern** zuerst, auf welchen Computer dein erster Offizier umzieht.
 
+### Die Zeiten, zu denen ein Computer Arbeit übernimmt {#the-hours-a-computer-takes-work}
+
+Unter **Kann Arbeit übernehmen** sagt jeder Computer, der Arbeit ausführt, auch der, auf dem dein erster Offizier lebt, wann er Arbeit übernimmt, die die App ihm von sich aus schickt: jederzeit oder nur zu den Zeiten, die du ihm gegeben hast.
+**Zeiten ändern** öffnet sie an Ort und Stelle: Wähl die Tage, für jeden Zeitraum eine Uhrzeit bei **Von** und bei **Bis**, und drück **Zeiten speichern**; ein Ende vor dem Beginn reicht über Mitternacht hinaus.
+**Jederzeit** löscht sie.
+Du kannst deinem ersten Offizier auch in deinen eigenen Worten sagen, wann ein Computer Arbeit übernehmen soll, und er legt dieselben Zeiten nach deinen Worten fest.
+
+Außerhalb seiner Zeiten schickt die App diesem Computer keine neue Aufgabe: Sie wählt einen anderen Computer, oder die Aufgabe wartet und sagt, wann die Zeiten des ersten Computers beginnen.
+Arbeit, die schon dort ist, wenn seine Zeiten enden, zieht am Ende ihres Durchgangs auf einen anderen Computer um oder pausiert, bis die Zeiten wieder beginnen.
+Eine Aufgabe, die du einem Computer namentlich schickst oder mit **Jetzt starten** startest, läuft weiterhin jederzeit los und läuft dort weiter, bis sie fertig ist.
+
 ### Einen Computer hinzufügen, der nur Arbeit übernimmt {#add-a-computer-that-only-takes-work}
 
 **+ Einen Computer** zeigt dieselben zwei Schalter unter **Was er kann**, beide an, über der Adresse, dem Link und dem Befehl.

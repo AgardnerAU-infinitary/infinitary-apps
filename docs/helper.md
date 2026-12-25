@@ -1662,7 +1662,10 @@ The line that quotes the direction is a saved fact, worded in the reader's langu
 A quote holds a long direction's opening, up to 160 characters (`directionQuote`).
 Settings -> Devices quotes it on each computer's row, from the newest answer that named a direction: that the direction sends work there, keeps work off it, or keeps new work off it for now (`inf:computers:directions`); the line goes once that direction is revised or retired, or, for an answer read from the clock or from someone's use, once its quarter hour ends.
 A native decision model keeps the two questions, which read no time and no presence, so with it, or with the use off, the hours in a direction reach only the first mate.
-`readsHours` is that fact: the start wakes tell the first mate to leave a direction about where or when to Automatic only while it holds (`startWakes.ts`), and while it does not, a line under the directions in its context says to apply one itself (`AUTOMATIC_READS_NO_HOURS` in `firstmateContext.ts`).
+`readsHours` is that fact:
+the start wakes tell the first mate to leave a direction about where or when to Automatic only while it holds (`startWakes.ts`),
+and while it does not,
+a line under the directions in its context says to apply one about where itself (`AUTOMATIC_READS_NO_HOURS` in `firstmateContext.ts`).
 
 Ordinary capacity waits are Activity lines, not cards or captain gates.
 A wait names the check that refused it (`placementWait`).
@@ -1900,7 +1903,9 @@ The typecheck fails on a record field about a stay that no row names, and on a f
 ### When the hours in a direction end
 
 Work already on a computer follows the standing directions after it starts, as the captain chose on INF-14670's plan: "Move at its turn's end; pause if no computer may take it" (`src/core/placed/hoursEnd.ts`).
-Only a task whose start answer depended on the time or on someone using a computer is watched: Automatic keeps that on the record when it starts the task (`WorkShape.hours_watch`), and Start now keeps nothing.
+Only a task whose start answer depended on the time or on someone using a computer is watched:
+Automatic keeps that on the record when it starts the task (`WorkShape.hours_watch`),
+and Start now adds only that the captain pressed it (`startNow`).
 While `readsHours` holds, each computer running watched work is asked about once per local quarter hour, all its watched tasks in one call (`hoursEndAsk`), the first time right after Infinitary starts, so a night it was closed across is caught up at once; a computer out of reach is asked once it is back.
 The call reads the same facts as the start question: the directions that apply to any of those tasks' projects, each task's title, goal, project, what it delivers and the names of the directions that apply to its own project, the local time and weekday, and on each computer's line whether someone is using it now.
 For each task it asks whether the directions named for it let it stay on the computer it runs on now, what they say about each other computer now, what work already running there does once kept off (move, pause, finish there, or nothing said), and which direction decided.
