@@ -53,6 +53,11 @@ struct MessageComposer: View {
         session.offersCall && !session.call.on && !loading && photos.isEmpty && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
+    /// At rest beside the pill with nothing to send, Send would only take the short placeholder's room.
+    private var restsEmpty: Bool {
+        besideRest && !loading && photos.isEmpty && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     private func dial() { session.call.dial(card: messageContext.cardInFront) }
 
     private struct TurnReading: Equatable {
@@ -83,12 +88,18 @@ struct MessageComposer: View {
     typealias Photo = PhonePhoto
     private var photoSizes: [Int] { photos.map(\.data.count) }
 
+    /// The captain's full-screen cards: beside the pager's pill and not focused, the box is the narrow field of the bottom
+    /// row, with the short placeholder, no photo glyph and no last turn; a tap focuses it where it stands, and focused it
+    /// takes the whole row, the glyph and the last turn back.
+    private var besideRest: Bool { messageContext.besideRow && !focused }
+
     var body: some View {
         VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             // INF-589 item 17: on its side an iPhone gives the card this height; the last turn returns upright.
+            // Beside a card's pager the last turn waits for focus, but a live call's words stay, as the call holds the row.
             if !compact, !messageContext.replyTucked {
                 if let caption = session.call.caption { onCall(caption) }
-                else if !session.stripRounds.isEmpty { lastTurn(session.stripRounds) }
+                else if !besideRest, !session.stripRounds.isEmpty { lastTurn(session.stripRounds) }
             }
             // The Mac's mark on a recalled draft: an Edit put the newest message's words back, and the next send replaces
             // it; the cross drops the mark and keeps the words, so the next send goes as a new message.
@@ -117,21 +128,26 @@ struct MessageComposer: View {
                 // A call grows the box by one row under the words; on its side, where height is short, the row stands beside them.
                 (compact ? AnyLayout(HStackLayout(alignment: .bottom, spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))) {
                 HStack(alignment: .bottom, spacing: 0) {
-                    Button { libraryOpen = true } label: {
-                        // The glyph is about 22 points wide, centered in its 44: 5 + 11 puts it 16 in. The inset stays
-                        // inside the button, so its frame starts where the box does, on the reading column.
-                        Label(PhoneMessages.phoneComposerPhotos(), systemImage: "photo").labelStyle(.iconOnly).frame(width: 44, height: 48)
-                            .padding(.leading, 5).contentShape(Rectangle())
-                    }.disabled(loading || !PhonePictureBudget.hasRoom(held: photoSizes, sets: session.homeTakesPictureSets) || session.messagesWhileReading)
-                        // The box's text color overrides the system's disabled look, so between versions the
-                        // photo glyph dims itself: only words can go until Infinitary is updated.
-                        .opacity(session.messagesWhileReading ? 0.35 : 1)
-                        .accessibilityIdentifier("add-photos")
-                    TextField(session.call.on ? PhoneMessages.phoneCallPlaceholder() : PhoneMessages.phoneComposerPlaceholder(), text: $text, axis: .vertical)
+                    if !besideRest {
+                        Button { libraryOpen = true } label: {
+                            // The glyph is about 22 points wide, centered in its 44: 5 + 11 puts it 16 in. The inset stays
+                            // inside the button, so its frame starts where the box does, on the reading column.
+                            Label(PhoneMessages.phoneComposerPhotos(), systemImage: "photo").labelStyle(.iconOnly).frame(width: 44, height: 48)
+                                .padding(.leading, 5).contentShape(Rectangle())
+                        }.disabled(loading || !PhonePictureBudget.hasRoom(held: photoSizes, sets: session.homeTakesPictureSets) || session.messagesWhileReading)
+                            // The box's text color overrides the system's disabled look, so between versions the
+                            // photo glyph dims itself: only words can go until Infinitary is updated.
+                            .opacity(session.messagesWhileReading ? 0.35 : 1)
+                            .accessibilityIdentifier("add-photos")
+                    }
+                    TextField(session.call.on ? PhoneMessages.phoneCallPlaceholder()
+                              : besideRest ? PhoneMessages.phoneComposerAskPlaceholder() : PhoneMessages.phoneComposerPlaceholder(),
+                              text: $text, axis: .vertical)
                         // With a Pencil in hand the box reserves four lines, as Apple's own handwriting fields do.
-                        .lineLimit(messageContext.pencilRoom ? 4...4 : 1...(compact ? 2 : 4)).focused($focused)
+                        .lineLimit(messageContext.pencilRoom ? 4...4 : besideRest ? 1...1 : 1...(compact ? 2 : 4)).focused($focused)
                         .padding(.vertical, PhoneTheme.space3).frame(minHeight: 48)
-                        .padding(.leading, 3)
+                        // Without the photo glyph the words start 16 points in, where the glyph would.
+                        .padding(.leading, besideRest ? PhoneTheme.space4 : 3)
                         .accessibilityIdentifier("message-box")
                         .simultaneousGesture(TapGesture().onEnded { messageContext.replyTucked = false })
                         // A copied picture goes in as the Photos button's do, and not while only words can go.
@@ -139,7 +155,7 @@ struct MessageComposer: View {
                         .tabReachesPhotos(photos, $look) { focused = false }
                     if callInSendsPlace {
                         PhoneCallButton(press: dial).hidesKeyboardBefore(focused && messageContext.keyboardUp, diameter: 32, height: 48)
-                    } else {
+                    } else if !restsEmpty {
                     Button { send() } label: {
                         Image(systemName: "arrow.up").font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(PhoneTheme.onAccent)
@@ -164,6 +180,9 @@ struct MessageComposer: View {
                     .opacity(session.canMessage ? 1 : 0.5)
                     .phoneInput(floating: true, lit: session.call.on)
             }
+            .alignmentGuide(.capsuleFoot) { $0[.bottom] }
+            .frame(maxWidth: besideRest ? PhoneColumn.inside : .infinity).frame(maxWidth: .infinity)
+            .padding(.leading, besideRest ? messageContext.pillInset : 0)
             if let problem = session.call.problem {
                 PhoneCallNotice(problem: problem, computer: session.mac.name, again: dial) { session.call.dismissProblem() }
             }
@@ -180,9 +199,10 @@ struct MessageComposer: View {
             if let problem = problem ?? (compact ? session.takenBack[PhoneIntent.messagePlace] : nil) {
                 Text(problem).foregroundStyle(PhoneTheme.warning).accessibilityIdentifier("message-problem")
             }
-        }.font(PhoneFont.callout).padding(.top, compact ? PhoneTheme.space2 : PhoneTheme.space3)
+        }.font(PhoneFont.callout).padding(.top, compact || messageContext.besideRow ? PhoneTheme.space2 : PhoneTheme.space3)
             // INF-589 item 15: the message box lines up with the card above it, inside the gutters the footer keeps.
-            .frame(maxWidth: PhoneColumn.inside).frame(maxWidth: .infinity)
+            // Beside the pager's pill the lines over and under the box take the whole row, as the pill and the box do.
+            .frame(maxWidth: besideRest ? .infinity : PhoneColumn.inside).frame(maxWidth: .infinity)
             .photoLibrary(isPresented: $libraryOpen,
                           maxSelectionCount: PhonePictureBudget.selectionLimit(held: photoSizes, sets: session.homeTakesPictureSets)) {
                 selection = $0
@@ -477,7 +497,9 @@ struct MessageComposer: View {
         if let replaces { payload["replaces"] = replaces }
         let args: [Any] = plain ? [words] : [payload]
         replacing = nil
-        focused = false
+        // Beside a card's pager the box keeps the keyboard after a send, so the message stands as the last turn above it
+        // (the last turn shows only while the box is focused there) and the field stays for the next line.
+        if !messageContext.besideRow { focused = false }
         problem = nil
         session.call.dismissProblem()
         text = ""; photos = []

@@ -145,7 +145,9 @@ The `sample` part (`SampleJourney`) drives it from the first screen, by keys, th
 
 ### Home
 
-Home is the row of cards: one card shown with its neighbours' edges beside it and a pager under it.
+Home is the row of cards:
+one card shown with its neighbours' edges beside it and a pager under it,
+which on a compact phone stands as a pill beside the message box (`docs/android/reading-nearly-full-screen.md`).
 A computer whose first mate has not had its first turn shows the stage greeting on the empty Home stage, read from `inf:app:first-run` (`PhoneFirstRun`, `StageGreeting.kt`), as the iPhone does (`docs/first-launch.md`, "The stage greeting"): a starter's press, or Enter once Tab reaches it, puts its words in front of anything typed in the message box and focuses it, sending nothing.
 Each card's body runs the generated card runtime in its own Android System WebView page, served from the app's assets with no network; the card shown keeps its page, and its neighbours keep theirs only on a phone whose memory class is 192 MB or more.
 Those pages stay loaded while another tab shows on a compact window, as the iPhone keeps its card bodies, so each card comes back with what it drew (`CardBodyKeeper`); a page whose card leaves the stage or the row's window closes.
@@ -357,7 +359,14 @@ The app fills the display edge to edge, sets no fixed orientation or aspect rati
 
 ### The message box and the Conversation
 
-The message box floats over Home with the last two rounds above it, the older one dimmed and fading once the newest round is complete: a completed reply, or any card round; while a card is on the stage only the newest round shows, as on the iPhone.
+The message box floats over Home with the last two rounds above it,
+the older one dimmed and fading once the newest round is complete:
+a completed reply,
+or any card round;
+while a card is on the stage only the newest round shows,
+and only while the box is focused,
+as on the iPhone;
+a live call's words stay above the box at rest.
 As on the iPhone (`docs/ios.md`, "Talk and tasks"), a round is a message, the captain's press of a card's own button or a line typed under a card: the session reads the newest two from the computer's paged conversation (`inf:conversation:thread`, limit 2) on reach, when the cards, a card's thread or the last turn change, and when the project focus moves, and takes each message's reply line from the last turn (`PhoneSession.stripRounds`, `PhoneConversation.strip`); a computer that refuses the read gets the last turn's two messages.
 A round's bubble reads as the iPhone's and the Mac's (`docs/composer.md`, "The last turn"): a message that sent only pictures reads "A picture", and one that sent only files names its first file.
 A card round is one row, clear of the first mate's 24 dp mark column: the card mark and title, 8 dp, then Chose “…” or the typed words in the bubble, which keeps up to 55% of the row; while the first mate works on a newest card round that was no message, its ember mark stands in that column with no words.
@@ -774,9 +783,18 @@ The crew stage seats each crewmate as the desktop's rule does (`PhoneCrewGroups`
 
 ### Floating surfaces
 
-The iPhone draws Liquid Glass on four surfaces: the top strip, the floating message box, the notices (a change taken back and a new card) and sheets.
-On Android those four are frosted, blurred and tinted, on Android 12 and later while the scene holds Full or Light; everywhere else, and whenever Android turns window blur off, they draw the solid panel the iPhone draws before iOS 26 (the captain's glass answer on INF-10335).
-The strip, the message box and the notices blur the screen under them with Haze; a sheet blurs what lies behind its window with Android's window blur.
+The iPhone draws Liquid Glass on five surfaces:
+the top strip,
+the floating message box,
+the card pager's pill beside it while a card is up,
+the notices (a change taken back and a new card) and sheets.
+On Android those five are frosted,
+blurred and tinted,
+on Android 12 and later while the scene holds Full or Light;
+everywhere else,
+and whenever Android turns window blur off,
+they draw the solid panel the iPhone draws before iOS 26 (the captain's glass answer on INF-10335).
+The strip, the message box, the pager's pill and the notices blur the screen under them with Haze; a sheet blurs what lies behind its window with Android's window blur.
 A view cannot blur a `SurfaceView`'s pixels, so over the crew scene the scene's own pen blurs and tints the region under each floating surface, which then draws only its border.
 The frost draws the screen under it in an offscreen layer, where Android's GL renderer ends the app when it draws a WebView there itself through a scratch surface it cannot get: none when the WebView's part inside that layer is empty or taller than the GPU's largest texture.
 So every WebView reaches the frost from a layer of its own, which the frost copies: a card body from its card's rounded corners, a panel's page from the hardware layer `PanelPage` gives it.

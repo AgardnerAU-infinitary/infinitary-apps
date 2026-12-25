@@ -325,7 +325,10 @@ On an iPhone on its side the keyboard and WebKit's form bar above it leave about
 A panel's own card fits the room the keyboard leaves, its title below the bar, and its page scrolls past that room (`PhonePanelCardPane`); a text box in that page stays in view as one in a card's body does, its web view and the card's scroller sharing that reveal (`PhoneTypingWebView`, INF-6926).
 On an iPhone on its side that room is less than the panel card's title row, so there the title row scrolls with the page, as a computer card's bar does, and the card is cut at the room it stands in; while a text box in its page holds the keyboard the card reaches the keyboard as a card body's box does, and the box fills that room with its middle, the line its words type on whole in it (INF-6926).
 When iOS's typing guide shows on a keyboard its keys stand shorter, and its Continue grows them back and lifts WebKit's form bar with no keyboard notice, so while a box types the reveal also stops at the bar's drawn top and runs again whenever the bar's view or a view holding it moves or resizes (INF-14160).
-While the message box holds the keyboard nothing steps aside, except that on an iPhone on its side the pager does, since the keyboard leaves about two lines of room.
+While the message box holds the keyboard nothing steps aside,
+except that on an iPhone on its side the pager does,
+since the keyboard leaves about two lines of room,
+and that on Home's bottom row the focused box takes the pager's pill's place and the card's pinned foot tucks away ("Reading a card nearly full screen").
 A reply typing in a card whose whole frame scrolls comes to rest with the card's choices under it where the field, the choices and the card's foot fit in the room the scroller shows, and otherwise with 16 points between it and the card's foot (`PhoneTyping.margin`); a pinned card's rise keeps the same margin where its choices do not show.
 While a card's box types in a card that runs past its scroller, the card's content runs 16 points further, while a card that shows whole keeps still with its head in view, so a box at the card's foot or the body's foot can still rest with that margin under it; the room it counts leaves out the part of the scroller under the top bar.
 A person starting to scroll a card or its thread closes the keyboard; the scroller following the caret does not.
@@ -588,8 +591,14 @@ Where the bar has room, the strip is as wide as makes the lit tab a 40-point cir
 Settings and Filter are the system's 44-point circles for a one-icon button, with no wider frame of the app's.
 Command-1 to Command-4 switch tabs in the strip's order, Command-Comma opens Settings, Command-I opens it at Your computer and Shift-Command-P opens the Filter.
 `PhoneWorkspace` holds the tabs in the system tab controller with its own bar hidden, so each tab keeps its draft, scroll position and search while another is shown, and a tab that is away leaves the view hierarchy: nothing in it is drawn, pressable or read, and a keyboard typing into the message box closes with the tab it leaves.
-Home is one column: the stage, then the last turn and the message box under it, in the layout rather than floating over it; Tasks, Activity and Panels run to the foot with nothing over them, so the last row is whole and pressable after scrolling to the end.
-No bar height is measured or guessed, and nothing recedes on scroll.
+Home is one column:
+the stage,
+then the last turn and the message box under it,
+in the layout rather than floating over it;
+with a card up the pager's pill and the message box share that bottom row instead,
+and the last turn shows once the box is focused ("Reading a card nearly full screen").
+Tasks, Activity and Panels run to the foot with nothing over them, so the last row is whole and pressable after scrolling to the end.
+No bar height is guessed; outside Home's reading (below) and Panels' column nothing recedes on scroll.
 No panel sits behind the message box: the last turn is its rounds of lines over the capsule, which is native glass on iOS 26 and the field's fill and hairline on iOS 18.
 The capsule is 48 points tall, with the photo glyph 16 points in, the words 52 points in and send a 32-point filled circle 8 points from its end, each control in a 44-point touch area (INF-1517, following ChatGPT's input).
 With an Apple Pencil in hand the message box and its last turn stand at the top of Home's column, under the bar and the reach line, so the writing hand rests on the card below; the stage takes the room under it and the pager stays at the foot (`PhoneLayout.composerOnTop`, `PhonePagesLayout`).
@@ -768,6 +777,89 @@ The first mate still sits in the middle of the stage, so it moves up with the ke
 A pinch zooms at the fingers between stage fit and full size, and a drag pans without scroll bars.
 On Home the reach line has no band of its own, the message box's glass blurs the crew that pass behind it, and the captain's bubble in the last turn is solid in the colour it always showed, so the crew behind it are hidden.
 With a card up the stage leaves Home, and nothing is drawn.
+### Reading a card nearly full screen
+
+On an iPhone,
+upright or on its side,
+or a compact-width iPad window,
+showing a card on Home's one column,
+the bottom row is the pager's glass pill at its left,
+chevrons and count with "N new",
+with the message box after it (`PhoneMessageContext.besideRow`);
+only the box and its photos start 8 points after the pill (`PhoneMessageContext.pillInset`),
+while a line over or under them,
+such as a call that could not open,
+takes the whole row and the pill stays level with the box;
+a wide iPad window,
+an open Duo,
+a window with a fold,
+the Pencil's box at the top and a maximized card keep the layout above,
+and so does a pill that would leave the box's capsule under 104 points,
+or 200 during a call,
+as at a large text size on a narrow phone,
+where the pager stays under the card above a whole-width box (`PhoneLayout.besideRowFits`).
+At rest that box shows no photo glyph,
+no last turn and one line,
+its placeholder the short "Ask first mate",
+and with nothing to send it draws no Send,
+which would only take the placeholder's room;
+a tap focuses it in place,
+the pill fades,
+the box takes the whole row,
+and the glyph,
+the full placeholder and the last turn come back while the card's pinned foot tucks away,
+the draft kept.
+A send keeps the box focused there, so the message stands as the last turn above it; during a live call the call's words stay above the box at rest too.
+Reading steps the chrome aside (`PhoneChrome`,
+one pure rule the Android app keeps too):
+40 points of unbroken downward scroll in the shown card hides the top bar with the focus row and the sample's line,
+the bottom row and the card's pinned foot,
+and the card runs from the status bar to 8 points above the screen's edge.
+24 points of upward scroll,
+a flick upward of 600 points a second or more (the move between two readings over the time between them),
+reaching the card's top or its end,
+a tap on the card's head,
+a card change,
+the message box or a control taking focus,
+keyboard focus moving to any control (`UIFocusSystem`'s update),
+a window size change and the app coming forward each bring everything back.
+Near the end of the words the card's content runs on by the pinned foot's height and the row's,
+and the foot and the row ride back in with the scroll,
+the card's bottom edge rising with them,
+so the foot's top meets the last line at the end.
+As the chrome returns there,
+that room stays until the return's own move ends (`PhoneMessageContext.chromeEndRoom`),
+so a reader at the end keeps the last line in place and the choices in view.
+Hiding takes `--dur-med` on `--ease-out` and showing `--dur-quick` (`PhoneTheme.surfaceSeconds`, `PhoneTheme.quickSeconds`); with Reduce Motion each move is a fade.
+Nothing hides for a card overflowing its room by less than 120 points,
+or while VoiceOver or Switch Control is on,
+a live call is on (its row and chip say so,
+`docs/live-voice.md`),
+Undo or its not-sent words show,
+the swipe's reason pill shows or its menu is open;
+while the reach line shows,
+the top bar stays and only the bottom row steps aside.
+VoiceOver and Switch Control still get the rest row, the pill beside the short box.
+While the pill is away the card's head shows the pager's count whole;
+the computer's name gives it the room, and so does a task's key that would not fit whole beside it.
+The words being read keep their place on screen while the edges move:
+as the top bar leaves or returns,
+Home's top inset moves (`PhoneMessageContext.topShift`) and the side of the card that shows scrolls by as far as its scroller's top moves on screen,
+frame by frame,
+under a finger,
+in a coast or at rest (`PhoneWordsHold`),
+so a finger keeps the line it touched,
+a rebase making that move no travel (`PhoneChrome.rebase`);
+only a finger's drag and its coast count as travel (`PhoneMessageContext.readerScrolls`);
+a thread resting at its foot keeps the foot,
+and a turn of the phone or a new window size moves no words.
+Near the top, hiding waits until that move still leaves the words past the top's 8 points (`PhoneChrome.Reading.lift`).
+The card's back feeds the same rule, its foot, the reply field, staying in place with no end zone.
+Panels' column steps the top bar aside by the same rule as it is read,
+and a panel that fills its rail keeps its height meanwhile,
+as the column's top margin stays while the bar moves (`PhonePanelsTop`);
+Tasks and Activity keep their bar.
+
 ### Grouping the crew
 
 The phone's Settings → Appearance holds Group crew animation, this device's own choice of By computer, By project or No grouping (`docs/crew-orbits.md`, "Grouping the crew"; INF-14053's plan), saved beside its Theme (`PhoneCrewGrouping`, owned by `PhoneAppearance`) and never sent to the computer, so the computer and every other device keep their own.
@@ -934,7 +1026,16 @@ The copy waits, is shown, shared and removed exactly as a card's file's is: in i
 
 ## Talk and tasks
 
-The message box keeps the conversation's last two rounds above its native multiline field, by the Mac's rules and in its Chat layout (`docs/composer.md`, "The last turn" and "The conversation"; INF-1517, INF-1771, INF-6337): the captain's words in a grey bubble on the right, each reply beside the first mate's mark on the left, the older round at half strength and only the newest while a card is up or the box stands at the top for Apple Pencil.
+The message box keeps the conversation's last two rounds above its native multiline field,
+by the Mac's rules and in its Chat layout (`docs/composer.md`,
+"The last turn" and "The conversation";
+INF-1517,
+INF-1771,
+INF-6337):
+the captain's words in a grey bubble on the right,
+each reply beside the first mate's mark on the left,
+the older round at half strength and only the newest while a card is up or the box stands at the top for Apple Pencil;
+on Home's bottom row the box shows its rounds only while focused.
 A round is a message to the first mate, the captain's press of a card's own button, or a line typed under a card; the strip reads the newest two from the computer's paged conversation (`inf:conversation:thread`, limit 2) on reach, after each message or reply, when the cards or a card's thread change, and when the phone's project focus moves, and takes each message's reply line from the last turn, which a live reply reaches first (`PhoneConversation.strip` in the kit, its test `PhoneConversationTests`).
 A computer from before the conversation refuses that read, and the strip then shows the last turn's two messages as before.
 A card round is one row drawn as the Mac's (INF-8555's plan): at the row's trailing edge the Mac's card mark with two lines, 14 points at the default text size and growing with the text, in the title's secondary colour and silent to VoiceOver, 6 points, the card's title, 8 points, then Chose “…” for a pressed button or the typed words, both in the filled bubble (INF-9586's plan) (`CardRoundRow`, `CardMark`).
@@ -1370,6 +1471,11 @@ A phone or iPad gives the app's main thread 1,008 KB of stack, and a simulator g
 SwiftUI writes a view's whole content into its type, `some View` properties included, and Swift builds that type by recursion on the main thread as the view first draws.
 0.33.0 closed at launch this way: the card pane's face, back and foot had folded into one type about 50 levels deep, and drawing Home's first card took 1,088 KB (INF-17193).
 So each section of the pane is a view with a name of its own (`PhoneCardSections.swift`), which ends the recursion at that name; a new section of a large view gets a named `View` struct too, never one more `some View` property or a generic wrapper around it.
+A chain of modifiers costs stack as well:
+each one adds a layer to the value a body builds,
+and `PhoneWorkspace.body` stands under everything Home first draws,
+so a group of signals it needs goes into one named `ViewModifier`,
+as `PhoneChromeSignals` and `PhoneCallInWorkspace` do.
 `SimulatorTests.xcconfig` links the app every phone journey tests with a phone's stack (`PHONE_TEST_STACK`), so a view that outgrows it ends the app in the first journey that draws it, with Swift's type decoding at the top of the crash log and the view's own name under it.
 The journeys' Debug build needs about 80 KB more for Home's first card than the Release build people run, so they reach the limit first; `PhoneMainStackTests` holds the app under test to a phone's size.
 
