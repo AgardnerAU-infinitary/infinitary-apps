@@ -23,6 +23,7 @@ object PhoneContract {
     const val cardAnsweredByCrewmate = "card-answered-by-crewmate"
     const val settingsCurrent = "settings-current"
     const val cardDrafts = "card-drafts"
+    const val feedPushStamp = "feed-push-stamp"
     const val choiceAttachments = "choice-attachments"
     const val catchUpShown = "catch-up-shown"
     const val removalNotice = "removal-notice"
@@ -31,29 +32,54 @@ object PhoneContract {
     const val phonePushWithdraw = "phone-push-withdraw"
     const val phonePushFcm = "phone-push-fcm"
     const val phoneTailscale = "phone-tailscale"
+    const val homeMoveReachPhone = "home-move-reach-phone"
+    const val homeAddedAddresses = "home-added-addresses"
     const val pushRelay = "https://push.getinfinitary.com/v1/push"
     const val privacyPolicyPage = "https://getinfinitary.com/privacy/"
     const val downloadsPage = "https://getinfinitary.com/downloads/"
     const val appStorePage = "https://apps.apple.com/app/infinitary/id6838484382"
     const val messagesWhileReading = "messages-while-reading"
     const val homeUpdate = "home-update"
+    const val homeUpdateChecks = "home-update-check"
+    val googlePlayPage: String? = null
     const val homeUpdateFolded = 17
+    const val homeUpdateSaveMinutes = 2
+    const val connectionPort = 47623
+    const val callsOffered = "calls-offered"
+    const val liveVoiceSources = "live-voice-sources"
+    const val callVoiceMoves = "call-voice-moves"
+    const val callVoiceHeldPresses = "call-voice-held-presses"
+    const val callOutput = "call-output"
+    const val callLive = "inf:call:live"
+    const val callAudioInRate = 16000
+    const val callAudioOutRate = 24000
     const val takeBackMessage = "take-back-message"
     const val ownThemesWorked = "own-themes-worked"
     const val crewGrouping = "crew-grouping"
+    const val crewGroupingNone = "crew-grouping-none"
     const val automationSeveralTimes = "automation-several-times"
     const val automationPreviewRule = "automation-preview-rule"
     const val projectFileRules = "project-file-rules"
+    const val integrationUseOn = "integration-use-on"
     const val sentPictures = "sent-pictures"
     const val sentFiles = "sent-files"
     const val pictureSets = "message-picture-sets"
     const val crewmateTabFiles = "crewmate-tab-files"
     const val crewmateTranscriptHeld = "crewmate-transcript-held"
     const val crewmateTranscriptTails = "crewmate-transcript-tails"
+    const val cardLabelFacts = "card-label-facts"
     const val pastCardFiles = "past-card-files"
     const val planStepsInBody = "plan-steps-in-body"
     const val androidSystem = "android-system"
     const val phoneSceneLevel = "phone-scene-level"
+    const val outputReport = "output-report"
+    const val cardLinks = "card-links"
+    const val cardLinkInput = "card-link-input"
+    const val shareLinks = 10
+    const val shareDays = 30
+    const val shareHiddenWords = 50
+    const val shareHiddenWord = 200
+    const val shareName = 60
     const val takeBackWindowMs: Double = 60000.0
     const val cards = "inf:cards:list"
     const val feed = "inf:feed:recent"
@@ -64,34 +90,8 @@ object PhoneContract {
     const val welcomeTitle = "How we work"
     const val cardWordsMark = "data-inf-card-words"
     const val saidList = "[list]"
+    const val saidTally = "[tally]"
     const val placeOn = "placeOn"
-}
-
-enum class FeedChange(val raw: String) {
-    `task_event`("task_event"),
-    `firstmate_note`("firstmate_note"),
-    `memory_noted`("memory_noted"),
-    `personalized`("personalized"),
-    `user_turn`("user_turn"),
-    `repo_setup`("repo_setup"),
-    `repo_configured`("repo_configured"),
-    `repo_runs_on`("repo_runs_on"),
-    `repo_unregistered`("repo_unregistered"),
-    `device_joined`("device_joined"),
-    `device_setup`("device_setup"),
-    `device_update`("device_update"),
-    `device_connection`("device_connection"),
-    `device_left`("device_left"),
-    `device_ability`("device_ability"),
-    `device_reset_removal`("device_reset_removal"),
-    `device_signed_in`("device_signed_in"),
-    `device_signed_out`("device_signed_out"),
-    `turn_failed`("turn_failed"),
-    ;
-
-    companion object {
-        fun of(raw: String): FeedChange? = entries.firstOrNull { it.raw == raw }
-    }
 }
 
 enum class PhoneCardRequest(val raw: String) {
@@ -112,11 +112,12 @@ enum class PhoneCardRequest(val raw: String) {
     `drafts`("inf:cards:drafts"),
     `draft`("inf:cards:draft"),
     `file`("inf:cards:file"),
+    `show`("inf:cards:show"),
     ;
 
     val changes: Boolean
         get() = when (this) {
-            `act`, `close`, `seen`, `seenUpdate`, `reply`, `minimize`, `noteDone`, `draft` -> true
+            `act`, `close`, `seen`, `seenUpdate`, `reply`, `minimize`, `noteDone`, `draft`, `show` -> true
             else -> false
         }
 
@@ -154,6 +155,7 @@ enum class PhoneRequest(val raw: String) {
     `integrationRemove`("inf:integrations:remove"),
     `keepClient`("inf:integrations:client"),
     `integrationCheck`("inf:integrations:check"),
+    `otherAccount`("inf:integrations:other-account"),
     `accounts`("inf:accounts:list"),
     `quota`("inf:quota:snapshot"),
     `providers`("inf:auth:providers"),
@@ -174,30 +176,70 @@ enum class PhoneRequest(val raw: String) {
     `projectConfigure`("inf:repos:configure"),
     `runbooks`("inf:settings:runbooks:get"),
     `runbookSet`("inf:settings:runbooks:set"),
+    `runbookApply`("inf:settings:runbooks:apply"),
     `homeUpdate`("inf:home-update:status"),
     `homeUpdateInstall`("inf:home-update:install"),
     `homeUpdateLater`("inf:home-update:later"),
+    `homeUpdateCheck`("inf:home-update:check"),
     `devicesPush`("inf:devices:push"),
     `devicesPhoneTailscale`("inf:devices:phone-tailscale"),
     `takeBack`("inf:conversation:take-back"),
+    `liveVoice`("inf:settings:live-voice"),
+    `callShown`("inf:call:shown"),
+    `callStart`("inf:call:start"),
+    `callAudio`("inf:call:audio"),
+    `callCard`("inf:call:card"),
+    `callEnd`("inf:call:end"),
+    `callMoved`("inf:call:moved"),
+    `callOutput`("inf:call:output"),
     `crewGrouping`("inf:settings:crew-grouping:get"),
-    `crewGroupingSet`("inf:settings:crew-grouping:set"),
     `ownThemes`("inf:settings:own-themes:get"),
     `sentPicture`("inf:pictures:sent"),
     `firstRun`("inf:app:first-run"),
     `viewAnswer`("inf:view:answer"),
     `devicesAddedAddressAdd`("inf:devices:added-address:add"),
+    `reportPreview`("inf:settings:sharing:report-preview"),
+    `report`("inf:settings:sharing:report"),
+    `cardLinks`("inf:card-links:get"),
+    `cardLinkCard`("inf:card-links:card"),
+    `cardLinkPreview`("inf:card-links:preview"),
+    `cardLinkCreate`("inf:card-links:create"),
+    `cardLinkUpdate`("inf:card-links:update"),
+    `cardLinkEnd`("inf:card-links:end"),
+    `cardLinkDecision`("inf:card-links:show-decision"),
+    `cardLinkCounts`("inf:card-link-input:counts"),
+    `cardLinkInput`("inf:card-link-input:card"),
+    `cardLinkRemove`("inf:card-link-input:remove"),
     ;
 
     val changes: Boolean
         get() = when (this) {
-            `converse`, `run`, `pin`, `steer`, `interrupt`, `secretEnroll`, `secretDecide`, `secretKeep`, `secretBring`, `signIn`, `signInReturn`, `signInCancel`, `integrationRemove`, `keepClient`, `integrationCheck`, `automationApply`, `automationState`, `automationPauseAll`, `automationSave`, `projectConfigure`, `runbookSet`, `homeUpdateInstall`, `homeUpdateLater`, `devicesPush`, `takeBack`, `crewGroupingSet`, `viewAnswer`, `devicesAddedAddressAdd` -> true
+            `converse`, `run`, `pin`, `steer`, `interrupt`, `secretEnroll`, `secretDecide`, `secretKeep`, `secretBring`, `signIn`, `signInReturn`, `signInCancel`, `integrationRemove`, `keepClient`, `integrationCheck`, `otherAccount`, `automationApply`, `automationState`, `automationPauseAll`, `automationSave`, `projectConfigure`, `runbookSet`, `runbookApply`, `homeUpdateInstall`, `homeUpdateLater`, `homeUpdateCheck`, `devicesPush`, `takeBack`, `callStart`, `callAudio`, `callCard`, `callEnd`, `callMoved`, `callOutput`, `viewAnswer`, `devicesAddedAddressAdd`, `report`, `cardLinkCreate`, `cardLinkUpdate`, `cardLinkEnd`, `cardLinkDecision`, `cardLinkRemove` -> true
             else -> false
         }
 
     companion object {
         fun of(raw: String): PhoneRequest? = entries.firstOrNull { it.raw == raw }
     }
+}
+
+/** What the phone answers a call's voice when a move moves nothing, served to the voice and so in English (src/shared/voiceMoves.ts). */
+object PhoneVoiceMoveRefusal {
+    const val scrollsNoFurther = "The card scrolls no further that way"
+    const val nothingPutAside = "No card is put aside"
+    const val sayWhichCard = "Say which card to show"
+    fun noTitleMatches(words: String): String = "No card's title matches \"${words}\""
+    fun waitsOnItsAuthor(words: String): String = "\"${words}\" is off the stack, waiting on its author; it comes back once its author answers"
+    fun waitsForItsMerge(words: String): String = "\"${words}\" is off the stack, waiting for its change to merge; it comes back once the change merges"
+    fun notBroughtForward(words: String): String = "\"${words}\" could not be brought forward"
+    const val noCard = "No card is in front"
+    const val noOtherCard = "No other card is on the stack"
+    const val noNewCard = "No card is new"
+    const val fullSize = "This screen shows the card at its full size already"
+    const val noThread = "The card in front has no thread to turn to"
+    const val noTask = "The card in front belongs to no task, so it has no tabs"
+    const val noTab = "The card's task has no such tab on the phone"
+    const val noBrowserTab = "The phone has no Browser tab; the task's browser shows on the computer"
 }
 
 object PhoneLimits {
@@ -501,12 +543,14 @@ object PhoneRecordWords {
 }
 
 object PhonePastEnding {
-    /** A past card's ending in words: how it ended, who ended it and the label of the choice, as the Mac's pastEndingWords says it. */
-    fun words(ended: String?, endedBy: String?, label: String?): String {
+    /** A past card's ending in words: how it ended, who ended it and the action and label of the choice, as the Mac's pastEndingWords says it; the app's own button saved in English is worded in the phone's language. */
+    fun words(ended: String?, endedBy: String?, label: String?, actionId: String?): String {
         val shown = label ?: PhoneMessages.`pastEndingAnOption`()
         val how = ended ?: "unknown"
         val by = endedBy ?: "captain"
         return when {
+            how == "chose" && actionId == "settled-by-reply" -> PhoneMessages.`pastEndingSettledByReply`()
+            how == "chose" && actionId == "put-off-by-reply" -> PhoneMessages.`pastEndingPutOffByReply`()
             how == "chose" && (by == "firstmate") -> PhoneMessages.`pastEndingFirstmateChose`(`label` = shown)
             how == "chose" && (by == "crewmate") -> PhoneMessages.`pastEndingCrewmateChose`(`label` = shown)
             how == "chose" && (by == "host") -> PhoneMessages.`pastEndingChosenAutomatically`(`label` = shown)
@@ -603,6 +647,9 @@ object PhoneDecision {
 
 object PhoneGoogleWords {
     const val signInReturn = "sign-in-return"
+    const val accounts = "google-accounts"
+    /** The first Google account's row id, the one row an older computer has. */
+    const val firstId = "google"
     const val setupPage = "https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=desktop&isAgent=true"
     const val clientFileBytes = 16384
     /** Seconds between the computer's follow-up checks after a check that finds Google refusing (`GOOGLE_FOLLOW_UP_WAITS_MS`). */
@@ -662,6 +709,7 @@ enum class PhonePanelRequest(val raw: String) {
     `knowledgeGraph`("inf:knowledge:graph"),
     `knowledgeRefs`("inf:knowledge:refs"),
     `knowledgeUses`("inf:knowledge:uses"),
+    `pluginsAllow`("inf:plugins:allow"),
     `pluginsAppPanelFiles`("inf:plugins:app-panel-files"),
     `pluginsAppPanels`("inf:plugins:app-panels"),
     `pluginsAskAgain`("inf:plugins:ask-again"),
@@ -674,6 +722,7 @@ enum class PhonePanelRequest(val raw: String) {
     `pluginsKeptFile`("inf:plugins:kept-file"),
     `pluginsLibrary`("inf:plugins:library"),
     `pluginsPersonalList`("inf:plugins:personal:list"),
+    `pluginsPressed`("inf:plugins:pressed"),
     `pluginsRetry`("inf:plugins:retry"),
     `pluginsSettingsChange`("inf:plugins:settings:change"),
     `pluginsUpdate`("inf:plugins:update"),
@@ -700,13 +749,16 @@ enum class PhonePanelRequest(val raw: String) {
 
     val changes: Boolean
         get() = when (this) {
-            `pluginsAskAgain`, `pluginsAskFirstmate`, `pluginsDb`, `pluginsFetch`, `pluginsIntegrations`, `pluginsInvoke`, `pluginsRetry`, `pluginsSettingsChange`, `pluginsUpdate`, `taskPin`, `taskRun` -> true
+            `pluginsAllow`, `pluginsAskAgain`, `pluginsAskFirstmate`, `pluginsDb`, `pluginsFetch`, `pluginsIntegrations`, `pluginsInvoke`, `pluginsPressed`, `pluginsRetry`, `pluginsSettingsChange`, `pluginsUpdate`, `taskPin`, `taskRun` -> true
             else -> false
         }
 
     companion object {
-        /** The pushes a panel's page hears: what its reads re-read on, and its store's and the panel list's own. */
+        /** The pushes the phone hears for its panels: what a page hears, and the panel list's own. */
         val pushes: Set<String> = setOf("inf:cards", "inf:computers:resources", "inf:event", "inf:forges", "inf:plugins:app-panels", "inf:plugins:db", "inf:plugins:personal", "inf:quota", "inf:shell:preferences", "inf:tasks", "inf:tasks:delta")
+
+        /** The pushes a panel's or card's page hears: what the reads it may declare re-read on, and its store's, cards' and feed's. */
+        val pagePushes: Set<String> = setOf("inf:cards", "inf:computers:resources", "inf:event", "inf:forges", "inf:plugins:db", "inf:quota", "inf:shell:preferences", "inf:tasks", "inf:tasks:delta")
 
         /** The asks a crewmate card's page may make for its live reads: only reads, never a panel's store, files or work. */
         val cardReads: Set<PhonePanelRequest> by lazy { setOf(`automationKept`, `automationList`, `batchesList`, `cardsList`, `computersResources`, `feedRecent`, `forgesChanges`, `knowledgeCollections`, `knowledgeConcepts`, `knowledgeDirection`, `knowledgeDirections`, `knowledgeEntry`, `knowledgeFindings`, `knowledgeGraph`, `quotaSnapshot`, `settingsCurrent`, `sqlQuery`, `tasksBoard`, `tasksDetail`, `tasksSearch`) }
@@ -714,8 +766,9 @@ enum class PhonePanelRequest(val raw: String) {
         const val change = "panels-on-the-phone"
         const val appPanelsChange = "app-panels-on-the-phone"
         const val settingsChange = "panel-settings-from-a-view"
+        const val pressedChange = "panel-pressed-once"
         /** The settings a panel may be granted that a phone may change: those that live with the first mate. */
-        val sharedChanges: Set<String> = setOf("account-pause", "account-prefer", "account-rename", "account-use-on", "automation-edit", "automation-pause-all", "automation-state", "copy-stop", "cost-limit", "crew-reasoning", "crew-slots", "crew-slots-reset", "crew-speed", "custom-connection-file", "decision-model", "decision-use-off", "device-fix-work", "device-keep", "device-rename", "device-try-again", "firstmate-account", "firstmate-model", "home-move-cancel", "inbox-link", "integration-check", "integration-settings", "kept-job-check", "model-pins", "models-check", "notifications", "personal-resources", "private-site-remove", "project-batch-answer", "project-batch-control", "project-move", "project-name", "project-runs-on", "project-settings", "projects-folder", "refresh-usage", "runbook", "runbook-copy", "summary-point")
+        val sharedChanges: Set<String> = setOf("account-pause", "account-prefer", "account-rename", "account-use-on", "automation-edit", "automation-pause-all", "automation-state", "copy-stop", "cost-limit", "crew-reasoning", "crew-slots", "crew-slots-reset", "crew-speed", "custom-connection-file", "decision-model", "decision-use-off", "device-fix-work", "device-hours", "device-keep", "device-rename", "device-try-again", "firstmate-account", "firstmate-model", "home-move-cancel", "inbox-link", "integration-check", "integration-settings", "kept-job-check", "model-pins", "models-check", "notifications", "personal-resources", "private-site-remove", "project-batch-answer", "project-batch-control", "project-move", "project-name", "project-runs-on", "project-settings", "projects-folder", "refresh-usage", "runbook", "runbook-copy", "summary-point")
 
         fun of(raw: String): PhonePanelRequest? = entries.firstOrNull { it.raw == raw }
     }
@@ -727,6 +780,15 @@ object PhonePanelWords {
     val unresponsive: String
         get() = PhoneMessages.`panelUnresponsiveLine`()
     fun couldNotOpen(failure: String): String = PhoneMessages.`panelCouldNotOpen`(`failure` = failure)
+    /** One of the app's own panels' titles in the app's language, by the panel's id; null for any other id. */
+    fun appTitle(id: String): String? = when (id) {
+        "activity" -> PhoneMessages.`panelTitleActivity`()
+        "automation" -> PhoneMessages.`panelTitleAutomation`()
+        "knowledge" -> PhoneMessages.`panelTitleKnowledge`()
+        "now" -> PhoneMessages.`panelTitleTasks`()
+        "batches-panel" -> PhoneMessages.`panelTitleBatches`()
+        else -> null
+    }
     const val openCardsMax = 50
     const val defaultCardWidth = "wide"
     const val defaultCardHeight = "content"

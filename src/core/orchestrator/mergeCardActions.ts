@@ -1,25 +1,53 @@
-import { type Card, mergeEffectOf } from "@shared/cards";
+import { createHash } from "node:crypto";
+import { type Card, MERGE_ANYWAY_ACTION, mergeEffectOf } from "@shared/cards";
 import { readyPresentation } from "@shared/changePresentation";
-import { currentCheckStatus, failedBatch } from "@shared/checkSnapshot";
+import { everyFailureDiagnosed } from "@shared/checkRepair";
+import { currentCheckStatus, everyFailureOnMain, failedBatch } from "@shared/checkSnapshot";
 import { hasChangeRequests, sameRequestLink } from "@shared/forge";
 import { changePageUrl } from "@shared/forgeKinds";
-import { choiceWords, type HoldOverride, overridePasses, overrideWords } from "@shared/holds";
+import {
+  type BranchCheckTarget,
+  choiceWords,
+  type HoldOverride,
+  overridePasses,
+  overrideWords,
+} from "@shared/holds";
+import { said } from "@shared/i18n/said";
 import { storyAtOrigin } from "@shared/presentationDestination";
 import { offersReviewDraft } from "@shared/pullReview";
 import { opensPullRequest } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
 import { MERGE_WORDS, mergeWordsFor, REVIEW_CAREFULLY_WORDS } from "@shared/vocabulary";
 import { currentChange } from "../storage/changeProjection";
+import type { TaskRecord } from "../storage/taskRecords";
 import { TaskGraphRefusal } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
+import type { LocalConflict } from "../workspace/localLand";
+import { branchCheckTarget, currentChecksPassed } from "./branchCheckException";
 import type { CardActionUndone } from "./captainWakes";
+import { FIRSTMATE_CARD_PREFIX } from "./cardIds";
+import { namedFailedChecks } from "./checkVerdicts";
 import type { CrewCore } from "./crewCore";
+import { SUPERVISOR_STEER } from "./crewRuntime";
+import { mergeCardBehindWake } from "./deliveryWakes";
+import { offeredHandoff } from "./draftHandoff";
 import { approvableOffer, matchesOfferDestination, taskPull } from "./mergeAuthorization";
 import { publicationRepo } from "./publicationRepo";
 import { offeredDraftReview, offeredPullReview } from "./pullReviews";
 import { readerWroteCard } from "./readerData";
 import type { MergeBehind } from "./settleCardFacts";
+import type { MergeActor } from "./settleRefusals";
 import { mergesInOwnBatch } from "./workShape";
+
+type CheckExceptionTarget =
+  | { head: string; prNumber: number; prUrl: string }
+  | { branchChecks: BranchCheckTarget };
+
+/** A refresh can change the failures at the same commit while a phone still shows the earlier button. */
+function exceptionAction(target: CheckExceptionTarget): string {
+  if (!("branchChecks" in target)) return MERGE_ANYWAY_ACTION;
+  return `${MERGE_ANYWAY_ACTION}-${createHash("sha256").update(JSON.stringify(target.branchChecks)).digest("base64url")}`;
+}
 
 /**
  * The merge card's part of the captain's card actions (`CardActions`, which
@@ -40,6 +68,71 @@ export class MergeCardActions {
     return opensPullRequest(this.core.facts.taskDelivery(taskId)) ? "merge-pr" : "land";
   }
 
+  localRepair(taskId: string, clash: LocalConflict, actor: MergeActor): void {
+    const record = this.core.options.tasks.get(taskId);
+    if (!record || TaskService.isClosed(record)) return;
+    const delivery = record.delivery;
+    const offers =
+      delivery?.completionOffers?.filter(
+        (o) => !o.retired && o.headSha === clash.head && o.prNumber === undefined,
+      ) ?? [];
+    // A press already resolved its card. An automatic merge replaced its
+    // offer with a buttonless note, so match that note by card id.
+    const clicked = actor === "captain" ? delivery?.mergeClick?.cardId : undefined;
+    const cardId =
+      clicked ?? offers.at(-1)?.cardId ?? this.core.cards.openMergeAction(taskId)?.cardId ?? taskId;
+    this.core.options.tasks.delivery.recordChangeEvidence(taskId, { localConflict: clash });
+    for (const card of this.core.cards.values()) {
+      if (card.taskId !== taskId) continue;
+      const offer = delivery?.completionOffers?.find(
+        (o) => o.cardId === card.id && o.offerId === card.offerId,
+      );
+      if (offer && offer.headSha !== clash.head) continue;
+      if (card.id === cardId || offers.some((o) => o.cardId === card.id))
+        this.core.cards.takeDown(card.id, "local-conflict");
+    }
+    this.mergeFellBehind(cardId, { why: "conflict", shown: clash.head, conflict: clash }, record);
+  }
+
+  /**
+   * A merge card behind its change (INF-4031): a crewmate's card is redrawn
+   * at its newest story once that story is ready at the current version;
+   * otherwise its author hears it once per card and version, and
+   * show_merge_card revises the card. A first mate card is never redrawn,
+   * since its words are its own. A newer story at the same version is only
+   * redrawn: the click it keeps needs no one woken.
+   */
+  mergeFellBehind(cardId: string, behind: MergeBehind, resolved?: TaskRecord): void {
+    const card = this.core.cards.get(cardId);
+    const record =
+      resolved ?? (card?.taskId ? this.core.options.tasks.get(card.taskId) : undefined);
+    if (!record || TaskService.isClosed(record)) return;
+    const crewmate = !cardId.startsWith(FIRSTMATE_CARD_PREFIX);
+    const tell = () => {
+      if (behind.why === "story") return;
+      const wake = mergeCardBehindWake(
+        { id: cardId },
+        record,
+        behind,
+        crewmate ? "crewmate" : "firstmate",
+      );
+      // A task that merged or closed meanwhile takes no wake: its card goes with it.
+      if (crewmate)
+        void this.core.steer
+          .steerInternal(record.id, wake, SUPERVISOR_STEER)
+          .catch(() => undefined);
+      else this.core.hooks().notifyOp(wake, "agent", record.id);
+    };
+    const runtime = crewmate ? this.core.tasks.get(record.id) : undefined;
+    if (
+      !card ||
+      behind.conflict ||
+      !runtime ||
+      !this.core.crewmateCards.redrawBehind(runtime, card, behind, tell)
+    )
+      tell();
+  }
+
   /**
    * Why an open merge card no longer shows its task's current change
    * (INF-4031), the one fact its click and its drawing both read. A card
@@ -47,8 +140,9 @@ export class MergeCardActions {
    * unless its click is kept to the pull request it showed (INF-2746).
    * Approval follows the code, never the story's words (INF-3623): a card
    * with a story is behind after another commit - the newest story's
-   * version, or the pull request's own newer one; a newer story at the
-   * version it showed only asks for a redraw.
+   * version, the pull request's own newer one, or a local-only change's
+   * newer committed tip (#483); a newer story at the version it showed
+   * only asks for a redraw.
    */
   mergeBehind(
     card: Card,
@@ -59,6 +153,9 @@ export class MergeCardActions {
     const offered = delivery?.completionOffers?.find(
       (offer) => offer.cardId === card.id && offer.offerId === card.offerId,
     );
+    const clash = delivery?.localConflict;
+    if (clash && this.mergeModeFor(associated.id) === "land" && offered?.headSha === clash.head)
+      return { why: "conflict", shown: clash.head, conflict: clash };
     // A card with no offer of its own shows no version to fall behind.
     if (!offered) return undefined;
     if (offered.retired) return { why: "other", shown: offered.headSha };
@@ -140,9 +237,24 @@ export class MergeCardActions {
           published: `${ledger?.published?.revision ?? "-"}:${ledger?.publication?.state ?? "-"}`,
         }
       : {};
+    // A local-only change is never pushed: its version is the working copy's
+    // committed tip, read after each crewmate turn (#483). A reading taken
+    // before the card offered its version says nothing about that card.
+    const local =
+      !elsewhere &&
+      current.number === undefined &&
+      this.core.facts.taskDelivery(associated.id) === "local-only";
+    const tip = local ? delivery?.localTip : undefined;
+    if (tip && tip.at >= offered.at && tip.head !== offered.headSha)
+      return { why: "committed", ...shown, current: tip.head, ...revision };
     if (story && (!offered?.presentationRevision || pushed || offered.headSha !== newest?.head)) {
       const now = pushed ? read : newest?.head;
-      return { why: "pushed", ...shown, ...(now ? { current: now } : {}), ...revision };
+      return {
+        why: local ? "committed" : "pushed",
+        ...shown,
+        ...(now ? { current: now } : {}),
+        ...revision,
+      };
     }
     if (newest && offered?.presentationRevision && newest.revision > offered.presentationRevision)
       return { why: "story", ...shown, current: newest.head, ...revision };
@@ -166,6 +278,13 @@ export class MergeCardActions {
         current.number,
       ) !== undefined
     );
+  }
+
+  sendOnlyRound(card: Card): string | null | undefined {
+    const record = card.taskId ? this.core.options.tasks.get(card.taskId) : undefined;
+    if (!record || card.author !== "crewmate") return undefined;
+    const h = offeredHandoff(record, card.id, card.offerId);
+    return h ? (this.mergeBehind(card, record) ? null : h.round) : h;
   }
 
   /**
@@ -227,43 +346,34 @@ export class MergeCardActions {
       return offeredDraftReview(record.delivery)?.signInMaySkip
         ? MERGE_WORDS["merge-pr"]
         : MERGE_WORDS.sendForReview;
-    if (
-      record.delivery?.headSha === head &&
-      overridePasses(
-        record.delivery,
-        "checks",
-        head,
-        record.delivery?.prNumber === undefined ? undefined : (record.delivery.prUrl ?? null),
-      )
-    )
-      return passed;
+    if (record.delivery?.headSha === head && currentChecksPassed(record, repo)) return passed;
     const ci = currentCheckStatus(record.delivery);
     if (ci === "red") return MERGE_WORDS.afterFixing;
     return ci === "pending" ? MERGE_WORDS.whenChecksPass : passed;
   }
 
   /**
-   * Whether a completion card offers Merge anyway beside its merge
-   * (INF-1137 friction 6): on an offer a click would approve, while the
-   * pull request is still at the card's version and its checks failed,
-   * and the captain's override does not already pass them.
-   * It goes when the checks no longer fail or a new version comes. Never
-   * beside a failed batch check of a change that merges in a batch: no
-   * checks override passes a batch, so it could do nothing a fix does not
-   * (INF-3208).
+   * The exception action for the offered pull request or batch branch, absent when its
+   * failures no longer need consent. A batch's own checks never belong to this offer.
    */
-  mergeAnyway(card: Card): boolean {
-    return this.checkExceptionTarget(card) !== undefined;
+  mergeAnyway(card: Card): string | undefined {
+    const target = this.checkExceptionTarget(card);
+    return target && exceptionAction(target);
   }
 
-  checkExceptionTarget(card: Card): { head: string; prNumber: number; prUrl: string } | undefined {
+  exceptionFromClick(card: Card, actionId: string): CheckExceptionTarget | undefined {
+    const target = this.checkExceptionTarget(card);
+    return target && exceptionAction(target) === actionId ? target : undefined;
+  }
+
+  private checkExceptionTarget(card: Card): CheckExceptionTarget | undefined {
     const record = card.taskId ? this.core.options.tasks.get(card.taskId) : undefined;
     if (!record?.delivery) return undefined;
     const offered = record.delivery.completionOffers?.find(
       (item) => item.cardId === card.id && item.offerId === card.offerId,
     );
     const destination = offered?.destination;
-    if (!offered || !destination || offered.prNumber === undefined) return undefined;
+    if (!offered || !destination) return undefined;
     const repo = this.core.options.repos.get(destination.repoId);
     const changes = this.core.options.tasks.changesFor(record.id);
     const pull = taskPull(record, changes, offered.prNumber, destination);
@@ -281,6 +391,16 @@ export class MergeCardActions {
     const { headSha: head } = offer.baseline;
     const { host, owner, name } = offer;
     const prNumber = offered.prNumber;
+    if (prNumber === undefined) {
+      const branchChecks = branchCheckTarget(record, repo, head, destination.branch);
+      if (!branchChecks) return undefined;
+      const named = new Set(namedFailedChecks(record.delivery));
+      return branchChecks.failed.every((check) => named.has(check)) &&
+        (everyFailureDiagnosed(record.delivery) || everyFailureOnMain(record.delivery)) &&
+        !overridePasses(record.delivery, "checks", head, branchChecks)
+        ? { branchChecks }
+        : undefined;
+    }
     const prUrl = changePageUrl(repo.host.kind, host, `${owner}/${name}`, prNumber);
     const saved = changes.find(
       (item) =>
@@ -353,14 +473,18 @@ export class MergeCardActions {
       // when they differ (INF-3141).
       const offered = builder.delivery?.headSha;
       const at = assigned.head.slice(0, 7);
+      const key = review?.key || reviewId;
+      const newer = offered && offered !== assigned.head ? offered.slice(0, 7) : undefined;
       if (this.core.options.tasks.get(taskId))
         this.core.options.tasks.note(
           taskId,
-          `the app started review ${review?.key || reviewId} of version ${at}${
-            offered && offered !== assigned.head
-              ? `, newer than ${offered.slice(0, 7)} on the merge card`
-              : ""
-          }${assigned.uncommitted ? "; edits not yet committed are not in it" : ""}`,
+          newer !== undefined
+            ? assigned.uncommitted
+              ? said("recordNoteMergeReviewStartedNewerUncommitted", { key, at, newer })
+              : said("recordNoteMergeReviewStartedNewer", { key, at, newer })
+            : assigned.uncommitted
+              ? said("recordNoteMergeReviewStartedUncommitted", { key, at })
+              : said("recordNoteMergeReviewStarted", { key, at }),
           { news: true, data: { reviewTaskId: reviewId } },
         );
       this.toldBuilder(
@@ -454,7 +578,7 @@ export class MergeCardActions {
    */
   passChecksFromCard(
     card: Card,
-    target: { head: string; prNumber: number; prUrl: string },
+    target: CheckExceptionTarget,
     label: string,
     written?: string,
   ): void {

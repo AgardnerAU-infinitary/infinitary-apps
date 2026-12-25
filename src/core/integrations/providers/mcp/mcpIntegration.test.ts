@@ -83,6 +83,12 @@ describe.each([
     const row = view.integrations.find((entry) => entry.id === id);
     expect(id).toBe("mcp-notes");
     expect(row).toMatchObject({ kind: "mcp", name: "Notes", runs: served.runs, health: "ok" });
+    // Settings says where it runs from this typed fact, never by reading the command.
+    expect(row?.runsAt).toEqual(
+      transport === "stdio"
+        ? { kind: "program" }
+        : { kind: "address", host: new URL(served.runs).host },
+    );
     expect(row?.actions.map(({ name, effect, rule }) => ({ name, effect, rule }))).toEqual([
       { name: "list_notes", effect: "reads", rule: "ask" },
       { name: "get_note", effect: "reads", rule: "ask" },
@@ -91,6 +97,8 @@ describe.each([
     ]);
     expect(row?.events).toEqual([
       { name: "resource_changed", label: "A resource changed", every: 1 },
+      // Outside request #422: a read-only tool's answer is watched at the server's own cadence.
+      expect.objectContaining({ name: "answer_changed", label: "Its answer changes", every: 1 }),
     ]);
     // The first mate and the crew never read what it runs.
     expect(JSON.stringify(service.roster())).not.toContain(served.runs);

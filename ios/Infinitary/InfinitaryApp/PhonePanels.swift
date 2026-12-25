@@ -88,15 +88,17 @@ import SwiftUI
               layout: prefs.map(PhonePanelLayout.of(preferences:)) ?? layout)
     }
 
-    /// One live push, or a replay's pushes in order, which each page hears in one call.
+    /// One live push, or a replay's pushes in order, which each page hears in one call: those its reads, store or cards
+    /// hear (`PhonePanelRequest.pagePushes`), never the panel list's own, which only this model reads.
     private func heard(_ pushes: [PhonePanelPush]) {
         for push in pushes { heardList(push.channel, push.payload) }
-        if pushes.count == 1, let push = pushes.first {
+        let paged = pushes.filter { PhonePanelRequest.pagePushes.contains($0.channel) }
+        if paged.count == 1, let push = paged.first {
             for host in pages { host.push(push.channel, push.payload) }
             return
         }
         // Read into the page's form once for every page, rather than once a page.
-        let list = pushes.compactMap { push in (try? push.payload.foundation).map { ["channel": push.channel, "payload": $0] as [String: Any] } }
+        let list = paged.compactMap { push in (try? push.payload.foundation).map { ["channel": push.channel, "payload": $0] as [String: Any] } }
         guard !list.isEmpty else { return }
         for host in pages { host.pushes(list) }
     }
@@ -327,6 +329,8 @@ import SwiftUI
             switch press {
             case .retry: _ = try? await session.panelAsk(.pluginsRetry, [.string(panel.id)])
             case .update: _ = try? await session.panelAsk(.pluginsUpdate, [.string(panel.id)])
+            // A project panel's newer version asks for more: the computer puts up its add card.
+            case .allow: _ = try? await session.panelAsk(.pluginsAllow, [.string(panel.id)])
             case .askFirstmate: _ = try? await session.panelAsk(.pluginsAskFirstmate, [.string(panel.id)])
             case .askAgain(let integration, let action):
                 _ = try? await session.panelAsk(.pluginsAskAgain, [.string(panel.id), .string(integration), .string(action)])
@@ -382,7 +386,7 @@ private struct PhonePanelSection: View {
             HStack(alignment: .center, spacing: 0) {
                 // The mark sits on the title's line, between the title and the fold's room, in both header states.
                 Button(action: fold) {
-                    Text(panel.title.uppercased()).font(PhoneFont.micro).tracking(PhoneFont.labelTracking).foregroundStyle(PhoneTheme.secondary).lineLimit(1)
+                    Text(panel.shownTitle.uppercased()).font(PhoneFont.micro).tracking(PhoneFont.labelTracking).foregroundStyle(PhoneTheme.secondary).lineLimit(1)
                         .frame(minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -439,7 +443,7 @@ private struct PhonePanelSection: View {
                 }
             }
             // A file the panel showed keeps its progress and Cancel in reach while the panel is folded.
-            PhonePanelFileStrip(opening: host.files)
+            PhonePanelFileStrip(opening: host.files, computer: host.computer)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("panel-\(panel.id)")

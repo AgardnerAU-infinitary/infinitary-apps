@@ -39,8 +39,10 @@ import {
   parseApprovalLabels,
   parseClearLabels,
   parseEffectLabels,
+  parseOrientLabels,
   parsePlainLabelRows,
   parseSectionLabels,
+  parseStakesLabels,
   parseTaskWordLabels,
   REVIEW_VERDICTS,
   type ReviewEvent,
@@ -78,6 +80,9 @@ function card(overrides: Partial<ObservedCard> & { id: string }): ObservedCard {
     clear: null,
     prLinks: null,
     affects: null,
+    stakes: null,
+    oriented: null,
+    nextStep: null,
     sections: null,
     taskWords: null,
     ...overrides,
@@ -428,6 +433,63 @@ describe("the hand-scored copy sample", () => {
     );
   });
 
+  it("scores the stakes rule only on the cards recommending for or against a change (INF-13270)", () => {
+    // INF-13270's approved plan: a card recommending for or against a change
+    // says in the open how serious the problem is and what people would
+    // notice, lose or risk, measured by the replay check. A card recommending
+    // no change is out of the denominator, whatever its change-effect verdict.
+    const scores = scoreSession(
+      observation({
+        cards: [
+          card({ id: "a", stakes: true, affects: false }),
+          card({ id: "b", stakes: null, affects: true }),
+          card({ id: "c", stakes: false, affects: true }),
+          card({ id: "d", stakes: true, affects: null }),
+        ],
+      }),
+    );
+    expect(scores.change_stakes_share).toEqual({ value: 2 / 3, numerator: 2, denominator: 3 });
+    const text = [
+      '{"key":"aaaaaaaaaaaa","affects":true,"affects_note":"first sentence"}',
+      '{"key":"bbbbbbbbbbbb","stakes":false,"stakes_note":"names no risk"}',
+    ].join("\n");
+    expect([...parseStakesLabels(text).entries()]).toEqual([["bbbbbbbbbbbb", false]]);
+    expect(() => parseStakesLabels('{"key":"aaaaaaaaaaaa","stakes":"yes"}')).toThrow(
+      "stakes verdict is not true or false",
+    );
+  });
+
+  it("scores orientation and the next step apart on the cards read for them (INF-16227)", () => {
+    // INF-16227's approved plan: every card opens by orienting a captain who
+    // has forgotten the work and ends with what happens next, measured by the
+    // replay check. A card no one has read for a reading is out of its
+    // denominator.
+    const scores = scoreSession(
+      observation({
+        cards: [
+          card({ id: "a", oriented: true, nextStep: false }),
+          card({ id: "b", oriented: false, nextStep: true }),
+          card({ id: "c", oriented: true, nextStep: true }),
+          card({ id: "d", oriented: null, nextStep: null }),
+          card({ id: "e", oriented: true, nextStep: false }),
+        ],
+      }),
+    );
+    expect(scores.oriented_share).toEqual({ value: 3 / 4, numerator: 3, denominator: 4 });
+    expect(scores.next_step_share).toEqual({ value: 2 / 4, numerator: 2, denominator: 4 });
+    const read = parseOrientLabels(
+      [
+        '{"key":"aaaaaaaaaaaa","oriented":true,"oriented_note":"names the ask"}',
+        '{"key":"bbbbbbbbbbbb","next_step":false,"next_step_note":"Later says nothing"}',
+      ].join("\n"),
+    );
+    expect([...read.oriented.entries()]).toEqual([["aaaaaaaaaaaa", true]]);
+    expect([...read.nextStep.entries()]).toEqual([["bbbbbbbbbbbb", false]]);
+    expect(() => parseOrientLabels('{"key":"aaaaaaaaaaaa","next_step":"yes"}')).toThrow(
+      "next_step verdict is not true or false",
+    );
+  });
+
   it("scores the two decision rules apart, each only on the cards it applies to (INF-2715)", () => {
     // INF-2715's approved plan: each question in the section it is about, and
     // file only for the backlog, measured by the replay check. A card that is
@@ -525,6 +587,13 @@ describe("the hand-scored copy sample", () => {
       if (row.clear === false) expect(row.clear_note?.trim(), row.key).toBeTruthy();
       // A change-effect verdict (INF-2326) names the opening it read.
       if (row.affects !== undefined) expect(row.affects_note?.trim(), row.key).toBeTruthy();
+      // A change-stakes verdict (INF-13270) names the words it read.
+      if (row.stakes !== undefined) expect(row.stakes_note?.trim(), row.key).toBeTruthy();
+      // Every recorded card is read for orientation and the next step (INF-16227), naming the words.
+      expect(typeof row.oriented, row.key).toBe("boolean");
+      expect(row.oriented_note?.trim(), row.key).toBeTruthy();
+      expect(typeof row.next_step, row.key).toBe("boolean");
+      expect(row.next_step_note?.trim(), row.key).toBeTruthy();
       // A decision-rule verdict (INF-2715) names the placement or the words it read.
       if (row.sections !== undefined) expect(row.sections_note?.trim(), row.key).toBeTruthy();
       if (row.task_words !== undefined) expect(row.task_words_note?.trim(), row.key).toBeTruthy();

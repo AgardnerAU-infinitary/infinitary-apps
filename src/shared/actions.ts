@@ -10,6 +10,7 @@ import { automationLines } from "./automationActions";
 import { batchLines } from "./batchActions";
 import { budgetLines } from "./budgetActions";
 import { shortCommit } from "./buildIdentity";
+import { cardMoveLines } from "./cardMoveActions";
 import { type AppCostLimitView, costLimitSchema, formatUsd } from "./costLimit";
 import { crewActionsLines } from "./crewActionsActions";
 import { crewSpeedSchema, SPEED_NAMES } from "./crewSpeed";
@@ -61,7 +62,7 @@ import type { Appearance, Layout } from "./preferences";
 import { normalizePrivateSite, type PrivateSitesView } from "./privateSites";
 import { projectSettingsRead } from "./projectSettingsRead";
 import { projectSetupProposalSchema } from "./projectSetup";
-import { catalogEntry } from "./providers";
+import { catalogEntry, speedOffersLine } from "./providers";
 import { type RoutingSettings, restoredPins } from "./quota";
 import { reasoningWordInEnglish } from "./reasoning";
 import type { ReleaseNotesView } from "./releaseTracking";
@@ -74,6 +75,7 @@ import {
   runsHereOnly,
   runsOnSaid,
 } from "./repos";
+import { type RunbookView, runbooksForFirstmate } from "./runbooks";
 import { savedResetLines } from "./savedResetActions";
 import { settingsActs } from "./settingsActs";
 import { costLimitValue, enabledValue, fontsValue, panelsSwitchValue } from "./settingValues";
@@ -86,6 +88,7 @@ import { tagLines } from "./tagActions";
 import type { ProjectView } from "./tasks";
 import { themeLines } from "./themeActions";
 import { withOptional } from "./withOptional";
+import { commitSchema } from "./workIdentity";
 import { signInsUnansweredInEnglish, workSetupWordsInEnglish } from "./workSetupWords";
 
 export type { ActionLine, ActionTier, HandoverOffer };
@@ -101,7 +104,8 @@ export function integrationSignInValue(
   channel: CoreInvokeChannel,
   args: readonly unknown[],
 ): { kind?: IntegrationKind; host?: string } {
-  if (channel === "inf:integrations:sign-in") return { kind: args[0] as IntegrationKind };
+  if (channel === "inf:integrations:sign-in" || channel === "inf:integrations:other-account")
+    return { kind: args[0] as IntegrationKind };
   if (channel === "inf:forges:sign-in") {
     const host = String(args[0]);
     if (host === INTEGRATIONS_SIGN_IN_HOST) return { kind: "github" };
@@ -227,14 +231,20 @@ const actionLines = {
     change: "inf:repos:setup",
     current: "inf:repos:list",
     value: projectSetupProposalSchema,
-    line: "Propose a project at any time - on the captain's message, a crewmate's report, or your own judgment: app_change checks it, changes nothing, and puts up the captain's setup card, where only their Start or Add project click adds it. clone needs origin (remote URL), init needs name (new local project), adopt needs path (an existing folder, read from the home folder unless absolute; a plain one gets git). clone and init go in the projects folder; adopt links in place, and the card also offers a fresh clone when the folder has a remote. Pass key (2-4 letters or digits, INF for INF-1) only when the captain chose the task key; otherwise the app derives one from the name, and it refuses a key another project has. To add a repository to an existing project instead, pass project (that project's task key) and no key; its tasks then take that key, and Scratch and the personal workspace take none. Suggest delivery, autonomy, rigor and runsOn (work computer name/id, or null) only when you know them; the card otherwise shows today's defaults. Pass work whenever the captain's ask names work: a few words for what you start once they add it, which the setup card leads with. To propose 2 to 24 projects on one card, pass kind batch with projects (each a single proposal plus an optional one-line note shown beside its row) and one shared work: every row arrives ticked and opens to its five settings, and Add projects sets up each ticked row independently. You hear once how they answered. A project already on the list gets no card and is named instead; project-move puts it in another project. Settings adds its own projects at once.",
+    line: "Propose a project at any time - on the captain's message, a crewmate's report, or your own judgment: app_change checks it, changes nothing, and puts up the captain's setup card, where only their Start or Add project click adds it. clone needs origin (remote URL), init needs name (new local project), adopt needs path (an existing folder, read from the home folder unless absolute; a plain one gets git). For a folder on a computer that runs work, also pass computer (its name or id), with path as that computer reads it: the home copies the folder into the projects folder with every branch, tag and uncommitted change, never its ignored files, and the folder there stays as it is. clone and init go in the projects folder; adopt on the home links in place, and the card also offers a fresh clone when the folder has a remote. Pass key (2-4 letters or digits, INF for INF-1) only when the captain chose the task key; otherwise the app derives one from the name, and it refuses a key another project has. To add a repository to an existing project instead, pass project (that project's task key) and no key; its tasks then take that key, and Scratch and the personal workspace take none. Suggest delivery, autonomy, rigor and runsOn (work computer name/id, or null) only when you know them; the card otherwise shows today's defaults. Pass work whenever the captain's ask names work: a few words for what you start once they add it, which the setup card leads with. To propose 2 to 24 projects on one card, pass kind batch with projects (each a single proposal plus an optional one-line note shown beside its row) and one shared work: every row arrives ticked and opens to its five settings, and Add projects sets up each ticked row independently. You hear once how they answered. A project already on the list gets no card and is named instead; project-move puts it in another project. Settings adds its own projects at once.",
     toRequest: (v, _c, expandHome) => {
       if (v.kind === "batch") {
         throw new Error("Batch project-setup runs only through the captain's setup card.");
       }
       const { delivery, autonomy, rigor, runsOn, work, ...spec } = v;
       return [
-        { ...spec, ...(spec.kind === "adopt" ? { path: expandHome(spec.path as string) } : {}) },
+        {
+          ...spec,
+          // A path on another computer is read from that computer's home folder, there.
+          ...(spec.kind === "adopt" && spec.computer === undefined
+            ? { path: expandHome(spec.path as string) }
+            : {}),
+        },
       ];
     },
     readValue: (c) => ({ projects: c as RepoView[] }),
@@ -274,7 +284,7 @@ const actionLines = {
     current: "inf:repos:list",
     value: z.strictObject({
       repoId: z.string().min(1),
-      commit: z.string().regex(/^[0-9a-f]{40}$/),
+      commit: commitSchema,
     }),
     // i18n-exempt: served to the first mate, a model, never shown
     line: "A change to a repository's .infinitary/settings.json that the captain did not merge applies only after their Apply in Settings.",
@@ -357,7 +367,7 @@ const actionLines = {
       repoId: z.string().min(1),
       deviceId: z.string().min(1).max(64).nullable(),
     }),
-    line: `Choose where a project's tasks run when asked, such as "run website on the mini": a work computer’s name or deviceId (duplicates need IDs), null for ${HERE.this}, or automatic to choose once for each new task from fresh compatible computers with room. Its next task starts there; one already running finishes where it started. While that computer is out of reach its tasks wait and never run here instead. A project kept on ${HERE.this} only, and the personal workspace, run here.`,
+    line: `Choose where a project's tasks run when asked, such as "run website on the mini": a work computer’s name or deviceId (duplicates need IDs), null for ${HERE.this}, or automatic to choose once for each new task from fresh compatible computers with room. Its next task starts there; one already running finishes where it started. While that computer is out of reach its tasks wait and never run here instead. The personal workspace runs here.`,
     toRequest: (v) => [v.repoId, v.deviceId],
     readValue: (c) => ({
       projects: (c as RepoView[]).map((repo) => ({
@@ -582,7 +592,7 @@ const actionLines = {
         throw new Error(
           [m.devicesSourceNotMac({ device: label }), m.devicesSourceKeepsVersion()].join(" "),
         );
-      if (installedThere(device)) throw new Error(installItThereWords(label));
+      if (installedThere(device, device.otherVersion)) throw new Error(installItThereWords(label));
       const cardId = `app-device-update-${cardSlug(device.id)}`;
       const title = `Update Infinitary on ${label}`;
       const stops = "Its running work stops for a moment and goes on after.";
@@ -840,26 +850,34 @@ const actionLines = {
   },
   ...panelLines,
   "voice-model": {
-    ...owned(
-      "inf:voice:ensure-model",
-      "inf:voice:status",
-      "Download the local voice model when asked; audio stays on this machine.",
-      "voice model ready",
-    ),
+    area: "general",
+    change: "inf:voice:ensure-model",
+    current: "inf:voice:status",
+    line: "Download the speech model on the named computer when asked. A window acknowledges the request; read app_state to check readiness. Audio stays on the speaking computer.",
     tier: "asked",
     alwaysTrail: false,
     value: z.strictObject({}),
     toRequest: () => [],
-    readValue: (c) => ({ ready: (c as { modelReady: boolean }).modelReady }),
+    // A named window acknowledges the request, not completion. Only status
+    // says when the last file is in place.
+    readValue: (c) =>
+      (c as { ok?: boolean }).ok
+        ? { requested: true }
+        : { ready: (c as { modelReady: boolean }).modelReady },
+    done: (value) =>
+      value.requested ? englishOf(said("shellVoiceDownloading")) : "voice model ready",
   },
-  "account-sign-in": guidance(
-    "intelligence",
-    "hands",
-    "Add or sign in again to an account in Settings → Intelligence.",
-    ["inf:accounts:add", "inf:accounts:sign-in"],
-    "subscriptions",
-    "account sign-in requested",
-  ),
+  "account-sign-in": {
+    ...guidance(
+      "intelligence",
+      "hands",
+      "Add or sign in again to an account in Settings → Intelligence.",
+      ["inf:accounts:add", "inf:accounts:sign-in"],
+      "subscriptions",
+      "account sign-in requested",
+    ),
+    waitsOnPerson: true,
+  },
   "custom-connection": guidance(
     "intelligence",
     "hands",
@@ -905,18 +923,6 @@ const actionLines = {
     "yours",
     "An ask-first project's merge stays yours on its merge card.",
   ),
-  "show-card": {
-    area: "general",
-    tier: "asked",
-    change: "inf:cards:show",
-    current: "inf:app:healthcheck",
-    value: z.strictObject({ cardId: z.string().trim().min(1).max(128) }),
-    line: "Bring a card forward when the captain asks to show or revisit it. A minimized open card returns to the stack; a closed card is read-only. Read cardId from open cards or resolution.card.id in tasks by key. It makes no new card and runs nothing. Never minimize a card yourself.",
-    alwaysTrail: true,
-    toRequest: (v) => [v.cardId],
-    readValue: () => ({}),
-    done: (v) => `showed the earlier card "${v.title}"`,
-  },
   "show-whats-new": {
     area: "general",
     tier: "asked",
@@ -938,7 +944,7 @@ const actionLines = {
     change: "inf:knowledge:direction:set",
     current: "inf:knowledge:directions",
     value: directionValueSchema,
-    line: "Add, revise or retire one of the captain's standing directions on your own judgment of what they want, whatever began the turn: their words, their choice on any card, a click. evidence is the reason its history keeps. add takes text and scope: everywhere (Everywhere: you and every crewmate read it, in every project or none, for how work is done), captain (First mate only: no crewmate reads it, for how you run the work, such as routing, merges and starts) or a project id (you and that project's crewmates). A heard direction is a yes wherever a crewmate reads it. revise takes id and text, and scope to move it, keeping its id and history; widening to everywhere needs from, the captain's own words or click; retire takes id; expectedRevision is optional. from cites where the captain's own words for this change were heard: turn for words they typed this turn, a card's id for their reply or click there, or crewmate-tab or standing with task naming the task; the host checks them and marks the revision heard there, and refuses a citation it cannot find, saving nothing. Leave from out to save on your judgment alone: the revision is not heard, even when an earlier one was, guides work as an instruction, and is no yes. until {task: a key} on add or revise keeps a rule the captain wants now only until that open task is done: a change task when its change ships, a side-effect task or one assigned to you by closing done after its own waits (a tag holding a build, an outside event). The app retires it then and tells you if the task closes any other way; a revise without until keeps the current one, and until null clears it.",
+    line: "Add, revise or retire one of the captain's standing directions on your own judgment of what they want, whatever began the turn: their words, their choice on any card, a click. evidence is the reason its history keeps. add takes text and scope: everywhere (Everywhere: you and every crewmate read it, in every project or none, for how work is done), captain (First mate only: no crewmate reads it, for how you run the work, such as routing, merges and starts) or a project id (you and that project's crewmates). A heard direction is a yes wherever a crewmate reads it. revise takes id and text, and scope to move it, keeping its id and history; widening to everywhere needs from, the captain's own words or click; retire takes id; expectedRevision is optional. from cites where the captain's own words for this change were heard: turn for words they typed this turn, a card's id for their reply or click there, or crewmate-tab or standing with task naming the task; the host checks them and marks the revision heard there, and refuses a citation it cannot find, saving nothing. Leave from out to save on your judgment alone: the revision is not heard, even when an earlier one was, guides work as an instruction, and is no yes. until {task: a key} on add or revise keeps a rule the captain wants now only until that open task is done: a change task when its change ships, a side-effect task or one assigned to you by closing done after its own waits (a tag holding a build, an outside event). The app retires it then and tells you if the task closes any other way; a revise without until keeps the current one, and until null clears it. While their decision uses are on, the app itself follows directions for which computer a task on automatic starts on and when (by hour, day or whether someone is using a computer), which model reviews a change, whether it merges, and whether a computer stays awake while it works; you apply the rest with your tools, and when neither can do what one asks, tell the captain that nothing follows it.",
     toRequest: (v, _current, _expandHome, evidence) => {
       const { from: _from, task: _task, ...change } = v as Record<string, unknown>;
       return [{ ...change, reason: evidence }];
@@ -995,7 +1001,10 @@ const actionLines = {
       return base;
     },
   },
-  "start-at-login": presence("startAtLogin", "start at login"),
+  "start-at-login": {
+    ...presence("startAtLogin", "start at login"),
+    channels: ["inf:home-login:set"],
+  },
   "show-in-dock": presence("showInDock", "show in dock"),
   "release-page": {
     ...owned(
@@ -1013,7 +1022,7 @@ const actionLines = {
     "integrations",
     "hands",
     "The captain enters or removes an integration's key in Settings → Integrations, never in a message, a card or a task; integrations shows only whether each is kept.",
-    ["inf:integrations:secret", "inf:integrations:client"],
+    ["inf:integrations:secret", "inf:integrations:client", "inf:integrations:discord"],
     "settings",
     "integration key changed",
   ),
@@ -1026,7 +1035,16 @@ const actionLines = {
     line: "Check an integration's connection now when asked; its row and integrations read the same answer.",
     toRequest: (v) => [v.id],
     readValue: (c) => ({ integrations: integrationsBrief(c as IntegrationsView) }),
-    done: (v) => `Checked integration ${v.id}`,
+    // A check whose answer changed the checked row names it; one that found it as it was is no line.
+    trailOf: ([id], result, before) => {
+      const rowOf = (view: unknown) =>
+        integrationsBrief(view as IntegrationsView).find((row) => row.id === id);
+      const now = rowOf(result);
+      return now && JSON.stringify(now) !== JSON.stringify(rowOf(before))
+        ? { name: now.name }
+        : null;
+    },
+    done: (v) => `Checked integration ${v.name}`,
   },
   "forge-sign-out": {
     area: "projects",
@@ -1113,6 +1131,7 @@ const actionLines = {
   },
   dictation: {
     fields: ["enabled", "key"],
+    sets: (value) => Object.keys(value),
     area: "general",
     tier: "own-words",
     change: "inf:settings:dictation:set",
@@ -1181,7 +1200,7 @@ const actionLines = {
     change: "inf:models:speed:set",
     current: "inf:models:slots",
     value: z.strictObject({ key: z.string().regex(/^[^/]+\/.+$/), speed: crewSpeedSchema }),
-    line: "Set one Codex model’s crew speed across supporting accounts. Ultrafast uses 8× plan allowance or 6× purchased credits; Standard is the default. The first mate and Decisions stay Standard.",
+    line: `Set one model’s crew speed across supporting accounts, for a provider that offers one. ${speedOffersLine()} Standard is the default. The first mate and Decisions stay Standard.`,
     toRequest: (v) => [v.key, v.speed],
     readValue: (c) => ({ slots: c }),
     done: (v) => `${v.key}: ${SPEED_NAMES[crewSpeedSchema.parse(v.speed)]}`,
@@ -1443,7 +1462,7 @@ const actionLines = {
     value: z.strictObject({ id: z.string(), enabled: z.boolean() }),
     line: "Turn a named runbook on or off when asked. Read the available names and ids first.",
     toRequest: (v) => [v.id, v.enabled],
-    readValue: (current) => ({ runbooks: current }),
+    readValue: (current) => ({ runbooks: runbooksForFirstmate(current as RunbookView[]) }),
     done: (v) =>
       `${v.name} ${v.enabled ? "on" : "off"}${v.replacement ? `; ${v.replacement} off` : ""}`,
   },
@@ -1455,7 +1474,7 @@ const actionLines = {
     value: z.strictObject({ id: z.string(), copyId: z.string(), name: z.string().min(1) }),
     line: "Copy a built-in runbook into the personal workspace when asked. Choose an unused copyId and a name. The copy starts off and its path is returned in the runbooks list. Edit its files there; turning it on with runbook turns the named built-in off. To restore ours, turn the copy off and ours on.",
     toRequest: (v) => [v.id, v.copyId, v.name],
-    readValue: (current) => ({ runbooks: current }),
+    readValue: (current) => ({ runbooks: runbooksForFirstmate(current as RunbookView[]) }),
     done: (v) =>
       `copied ${v.source} as ${v.name} in your personal workspace; off until you turn it on`,
   },
@@ -1522,6 +1541,7 @@ const actionLines = {
   ...ambientLines,
   ...handoverLines,
   ...showLines,
+  ...cardMoveLines,
   ...summaryPointLines,
   ...crewActionsLines,
   ...keptFilesLines,
@@ -1542,12 +1562,20 @@ export type ActionActor =
        * the change on that press (docs/ui-plugins.md, "Changing settings").
        */
       panel?: string;
+      /** That panel's title as a saved fact, for one of the app's own panels (`appPanelTitleSaid`). */
+      panelSaid?: SaidPart;
       /** The paired view (a phone, or a Mac that controls this one) that asked, by its device id. */
       view?: string;
       /** The contract version that paired view's hello spoke, as its connection heard it. */
       viewVersion?: string;
       /** The contract changes that paired view's hello listed, as its connection heard them. */
       viewChanges?: readonly string[];
+      /**
+       * Throws when the facts the captain's card said no longer hold. The
+       * dispatcher calls it in the same step as the handler, after any wait in
+       * line (`SettingPressCards`); no request from outside the home carries it.
+       */
+      stillStands?: () => void;
       /**
        * A window's own setting a panel changed on the captain's press in
        * another computer's window (docs/ui-plugins.md, "Changing settings"):
@@ -1613,7 +1641,7 @@ export function actionRefusal(line: ActionLine, actor: ActionActor): string | nu
 
 /**
  * Static capability flags; a wake's permission is separately exposed as
- * allowedNow. A line that proposes is the Firstmate's to propose at any wake.
+ * allowedNow. A line that proposes is the Firstmate's to propose.
  */
 export function actionActors(line: ActionLine): {
   captainAllowed: true;
@@ -1625,7 +1653,7 @@ export function actionActors(line: ActionLine): {
       line.tier === "asked" ||
       line.tier === "own-words" ||
       line.tier === "judgment" ||
-      line.proposes === true,
+      line.proposes !== undefined,
   };
 }
 

@@ -1,5 +1,6 @@
 import type { ActionActor } from "@shared/actions";
 import { APP_FOLLOW_ONLY, APP_UPDATE_LIVE, type AppFollowReport } from "@shared/appFollow";
+import type { AwakeLine } from "@shared/awake";
 import { sourceCommitOf } from "@shared/buildIdentity";
 import { HERE, PLACE_SAID } from "@shared/deviceNames";
 import type { DeviceRestartResult } from "@shared/deviceRestart";
@@ -51,6 +52,7 @@ import type {
   WorkDeviceContact,
   WorkDeviceVersion,
 } from "../connection/connection";
+import { unstepped } from "../freeze/passSteps";
 import { TaskService } from "../tasks/taskService";
 import { COUNT_EVERY_MS, ComputerConnectionUpdates } from "./computerConnectionUpdates";
 import { ComputerRestarts } from "./computerRestart";
@@ -83,6 +85,9 @@ import {
  * holds its dial on the local network, the projects
  * whose Runs on names it, how many tasks run there, and where its removal
  * stands. It is pushed whole (`inf:devices`) whenever any of that changes.
+ * Task writes are frequent and few of them move it, so a turn's writes are
+ * checked once, against the tasks each computer runs alone (`TaskFacts`);
+ * everything else on it is told by its own owner.
  *
  * Removing a computer that runs work never loses work that never merged:
  * in reach, its projects run on this Mac from then on, each task started
@@ -103,6 +108,38 @@ import {
 export type { ComputersOptions, DeviceUpdateEvent } from "./computersOptions";
 
 type Removing = { stage: DeviceRemovalStage; runs: string[] };
+
+/** All the list reads from tasks, by the id of the computer they run on. */
+type TaskFacts = {
+  running: ReadonlyMap<string, number>;
+  /**
+   * The reviews among them, which follow their builder and never move on
+   * their own: a carry leaves them, and Remove now stops them.
+   */
+  reviews: ReadonlyMap<string, number>;
+  /** The titles of the tasks an update stopped that have not started again. */
+  resuming: ReadonlyMap<string, readonly string[]>;
+};
+
+const NO_TASKS: TaskFacts = { running: new Map(), reviews: new Map(), resuming: new Map() };
+
+/** `facts` as the list shows them: only for the computers on it that run work. */
+function taskFactsKey(devices: readonly DeviceView[], facts: TaskFacts): string {
+  return JSON.stringify(
+    devices
+      .filter((device) => deviceRunsWork(device.kind))
+      .map(({ id }) => [
+        id,
+        facts.running.get(id) ?? 0,
+        facts.reviews.get(id) ?? 0,
+        facts.resuming.get(id) ?? [],
+      ]),
+  );
+}
+
+function awakeOf(line: AwakeLine | undefined): { awake?: AwakeLine } {
+  return line ? { awake: line } : {};
+}
 
 /** Runs `run` once after `ms`, never holding the process open. */
 function schedule(ms: number, run: () => void): () => void {
@@ -167,6 +204,10 @@ export class Computers {
     | { version: number; map: ReadonlyMap<string, readonly string[]> }
     | undefined;
   private said = "";
+  /** The task facts the last push was judged on (`taskFactsKey`), never those another reader's `list()` read. */
+  private judged = "";
+  private check: ReturnType<typeof setImmediate> | undefined;
+  private readonly stopHearingTasks: () => void;
 
   constructor(private readonly options: ComputersOptions) {
     this.workSaves = new ComputerWorkSaves({
@@ -224,31 +265,39 @@ export class Computers {
     // changed since a computer last reached it may read differently now.
     options.work.onListening(() => this.changed());
     options.repos.onRunsOn(() => this.changed());
-    options.tasks.onChange(() => {
+    options.repos.onNames(() => this.changed());
+    this.stopHearingTasks = options.tasks.onChange(() => {
       // Only re-read resuming tasks on a task write when tasks are actively resuming
       // (their title or placement may have changed); an empty resuming map changes only on inbox writes.
       if (this.cachedResuming && this.cachedResuming.map.size > 0) this.cachedResuming = undefined;
       this.settleCarries();
-      this.changed();
+      this.tasksWritten();
     });
   }
 
   /** Every device on the list, oldest first, with what the home reads of each right now. */
   list(): DeviceView[] {
-    const { pairing, work, tasks, repos } = this.options;
-    const devices = pairing.list();
+    const devices = this.options.pairing.list();
+    return this.compose(devices, this.taskFacts(devices));
+  }
+
+  /** Read only when a computer runs work, and never by composing a task's record (INF-2240). */
+  private taskFacts(devices: readonly DeviceView[]): TaskFacts {
+    if (!devices.some((device) => deviceRunsWork(device.kind))) return NO_TASKS;
+    const { tasks } = this.options;
+    return {
+      running: tasks.activeCountsByDevice(),
+      reviews: tasks.activeReviewCountsByDevice(),
+      resuming: this.readResumingTasks(),
+    };
+  }
+
+  private compose(devices: DeviceView[], { running, reviews, resuming }: TaskFacts): DeviceView[] {
     if (devices.length === 0) return devices;
-    // Tasks and projects are read only when a computer runs work. Every task
-    // write reads this list again, so it counts running tasks by where they
-    // run and never composes their records (INF-2240).
-    const working = devices.some((device) => deviceRunsWork(device.kind));
-    const running = working ? tasks.activeCountsByDevice() : new Map<string, number>();
-    // Reviews follow their builder and never move on their own: a carry
-    // leaves them, and Remove now stops them.
-    const reviews = working ? tasks.activeReviewCountsByDevice() : new Map<string, number>();
-    const projects = working ? repos.list() : [];
-    const resuming = working ? this.readResumingTasks() : new Map<string, string[]>();
+    const { pairing, work, repos } = this.options;
+    const projects = devices.some((device) => deviceRunsWork(device.kind)) ? repos.list() : [];
     const booted = this.options.bootedAt();
+    const joinFailedId = this.options.joinFailedId?.() ?? null;
     const listening = work.listening();
     // What each app open now said of its version, read once for the whole list.
     const apps = appVersions(devices, this.options, this.appFollows);
@@ -306,7 +355,7 @@ export class Computers {
       return {
         ...device,
         inReach,
-        ...(device.id === this.options.homeWorkId ? { homeWork: true as const } : {}),
+        ...(joinFailedId && device.id === joinFailedId ? { joinFailed: true as const } : {}),
         ...(otherVersion ? { otherVersion } : {}),
         // On this computer's version, its work's version is said as it is.
         ...(version?.app && !otherVersion ? { workVersion: version.app } : {}),
@@ -345,6 +394,10 @@ export class Computers {
           deviceControls(device.kind) && !inReach && !version,
           !stranded,
         ),
+        ...awakeOf(this.options.awake?.(device.id)),
+        ...(this.options.scheduler && deviceRunsWork(device.kind)
+          ? { scheduler: this.options.scheduler(device.id) }
+          : {}),
       };
     });
   }
@@ -404,8 +457,16 @@ export class Computers {
     if (!deviceRunsWork(device.kind))
       throw new Error(`${device.name} controls your first mate, and runs no work to update.`);
     if (this.removing.has(deviceId)) throw new Error(`${deviceLabel(device)} is being removed.`);
-    // No home sends a Windows PC a build: a newer Infinitary is installed there.
-    if (installedThere(device)) throw new Error(installItThereWords(deviceLabel(device)));
+    // A Windows PC whose work keeps no copy of its own is updated by a newer
+    // Infinitary installed there.
+    const running = this.options.work.version(deviceId);
+    if (
+      installedThere(
+        device,
+        running ? compareOtherVersion(device, running, this.options) : undefined,
+      )
+    )
+      throw new Error(installItThereWords(deviceLabel(device)));
     const homeApp = this.options.home?.app;
     if (homeApp && !isStableVersion(homeApp) && this.options.keepsStable?.(deviceId))
       throw new Error(remoteLoginWords.policyStable(deviceLabel(device), homeApp).join(" "));
@@ -825,8 +886,14 @@ export class Computers {
       this.changed();
       // Off the list: cut off at once, it removes what Firstmate set up
       // there; one this Mac reaches over its own SSH is also cleaned up over
-      // it, in case it never heard.
-      const gone = this.options.pairing.remove(device.id, { cleanUpThere: true });
+      // it, in case it never heard. Its farewell keeps the home listening
+      // until it heard, since a connection lost as it was removed tells it
+      // nothing, and the last device gone would otherwise close the port it
+      // dials again.
+      const gone = this.options.pairing.remove(device.id, {
+        farewell: true,
+        cleanUpThere: true,
+      });
       return { ...gone, runs };
     } catch (caught) {
       const why = caught instanceof Error ? caught.message : String(caught);
@@ -843,24 +910,19 @@ export class Computers {
    * up there once it is back and learns it was removed.
    */
   private async removeNow(device: DeviceView): Promise<DeviceView> {
-    const { label } = devicePlace([device], device.id);
     const runs = this.moveProjectsHome(device.id);
     // Held while it runs, so a contact meanwhile starts no second removal.
     this.removing.set(device.id, { stage: "cleaning-up", runs });
     this.changed();
     try {
-      return await this.removeNowHeld(device, label, runs);
+      return await this.removeNowHeld(device, runs);
     } finally {
       this.removing.delete(device.id);
       this.changed();
     }
   }
 
-  private async removeNowHeld(
-    device: DeviceView,
-    label: string,
-    runs: string[],
-  ): Promise<DeviceView> {
+  private async removeNowHeld(device: DeviceView, runs: string[]): Promise<DeviceView> {
     await this.options.stopTasks(device.id);
     for (const record of this.options.tasks.list()) {
       if (record.deviceId !== device.id || record.workspaceState !== "present") continue;
@@ -868,7 +930,7 @@ export class Computers {
       this.options.tasks.placement.markWorkspaceRemoved(record.id);
       this.options.tasks.note(
         record.id,
-        `working copy left on ${label} - it was removed while out of reach, so any unmerged work stays there`,
+        said("recordNoteHostCopyLeftOn", { computer: deviceLabelSaid(device) }),
         { news: true, data: { device: device.id } },
       );
     }
@@ -1041,7 +1103,10 @@ export class Computers {
    * What a Mac's row says of its work half while its window is connected and
    * its work is not in reach: what the window found, and once a run it found
    * or asked for has had its moment, the home's own reading of why that run has not
-   * reached it, from the work's own contact.
+   * reached it, from the work's own contact. While this computer updates or
+   * restarts that work (`updatingOf`), the work is out of reach on purpose and
+   * the row says updating, so the home reads nothing of its reach, and the
+   * window that reads this row shows no notice.
    */
   private workSetupOf(
     deviceId: string,
@@ -1053,6 +1118,7 @@ export class Computers {
     const { report, at } = heard;
     if (report.state === "blocked")
       return { workSetup: { state: "blocked", reason: report.reason ?? "not-reached" } };
+    if (this.updatingOf(deviceId)) return {};
     if (this.options.now() - at < WORK_REACH_GRACE_MS) return { workSetup: { state: "starting" } };
     const held = mayBeHeld && this.options.pairing.heldOnLocalNetwork(deviceId);
     return { workSetup: { state: "blocked", reason: held ? "local-network" : "not-reached" } };
@@ -1209,11 +1275,45 @@ export class Computers {
     this.changed();
   }
 
+  /**
+   * Checks once after the current turn's writes are in, not once per write,
+   * and builds the list, which reads every project, only when they moved
+   * something it shows.
+   */
+  private tasksWritten(): void {
+    if (this.check) return;
+    this.check = setImmediate(() =>
+      (this.options.step ?? unstepped)(
+        "devices-list",
+        () => {
+          this.check = undefined;
+          const devices = this.options.pairing.list();
+          const facts = this.taskFacts(devices);
+          if (taskFactsKey(devices, facts) !== this.judged) this.push(devices, facts);
+        },
+        { tally: true },
+      ),
+    );
+  }
+
   private changed(): void {
-    const devices = this.list();
-    const said = JSON.stringify(devices);
+    const devices = this.options.pairing.list();
+    this.push(devices, this.taskFacts(devices));
+  }
+
+  private push(devices: DeviceView[], facts: TaskFacts): void {
+    const list = this.compose(devices, facts);
+    this.judged = taskFactsKey(devices, facts);
+    const said = JSON.stringify(list);
     if (said === this.said) return;
     this.said = said;
-    this.options.emit(devices);
+    this.options.emit(list);
+  }
+
+  /** The app quits: no check of a task write is left to read a closed database. */
+  dispose(): void {
+    this.stopHearingTasks();
+    if (this.check) clearImmediate(this.check);
+    this.check = undefined;
   }
 }

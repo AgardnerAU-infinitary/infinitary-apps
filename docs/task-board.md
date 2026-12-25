@@ -125,6 +125,7 @@ A confirmed failure returns it to Backlog with Could not start, first in Backlog
 Every start that began no crewmate ends in one place (`TaskStarts.returnStart`), whoever started it: the captain's Start, the ready sweep, or the first mate.
 It leaves the task open and never started, so its record always offers Drop task: Could not start in Backlog, which Start tries again, or, when a sign-in refused it, queued behind that sign-in until it is back.
 The record says Could not start and its reason in its bar, between Drop task and Try again, never in its title row.
+Its row says the reason under its title in Backlog too, as its wait line, and whether it starts again by itself once a subscription where it runs has room (`docs/task-graph.md`, "A start that found no room").
 A start the first mate asked for - a spawn, a review or its `start_now` - keeps any working copy the start made for the retry, and the first mate hears that the task is still open (`queued-start-failed` with `open`).
 A start a spent allowance stopped is the exception: its group's one `spent-start` wake tells the first mate instead, or nothing once that wake went, and after the captain chose Wait each later one is told on its own with `spent-start` and `left` (docs/routing.md, "A start a spent allowance stops").
 A start behind the first mate's answer queues a backlog task while it starts (`TaskStarts.queueForStart`), so a quit that stops it tells nobody it failed and the next launch's ready sweep starts it, and a wait it ends in starts it when that wait ends; a failure puts it back in Backlog, and once it starts it is back on request (`TaskStarts.keepOnRequest`), as a started backlog task always was.
@@ -170,18 +171,25 @@ A kept merge approval stays (INF-2114, the captain's choice): a merge needs no t
 While it waits there, the host's own rows - a job's end, a check's result, a timed wait's end, a closed dependency - wait on its lane, and the first of them in each stay wakes the first mate once (`backlog-news`, `CrewSteer.tellBacklogNews`) to start it or leave it; no rung of the idle ladder nudges, wakes or raises a card for it, a report wakes the first mate only to act on it, to close it or to triage what it filed, and a reopen does not carry its turn on.
 Words the captain or the first mate send still reach it, with a line that it waits in the backlog and stays there; that turn carries whatever waited on its lane with it, except a review handoff to a change its crew stopped (below).
 `Reviews.returnToReview` returns none of its versions to its reviewer while it waits, and the builder's report wake says so (`backlog`).
-Unless the captain moved it there, the first mate recorded that the captain asked for the wait, or the captain put off a card of it until a moment, it is begun work with no next move: the next-move check tells the first mate once and, if it still stands after that turn, shows the captain one card (`docs/report-sort.md`, "The next-move check").
+Unless the captain moved it there, the first mate recorded that the captain asked for the wait, or the captain put off a card of it until a moment, it is begun work with no next move: the next-move check wakes the first mate, again each time a wake goes unanswered, and shows the captain one card only after two unanswered wakes on a wait nobody else owns (`docs/report-sort.md`, "The next-move check" and "Who owns a wait").
 Start, from the board, the record or `start_now`, takes it out (`TaskService.starts.leaveBacklog`) and delivers what waited, with one line that it left the backlog, in the same conversation; a task whose turn is crash-held delivers nothing, and its Start says the turn stays held (`docs/inbox.md`, "A turn the app stops under twice").
 The board lists it under Backlog, its status "Started", with how long it has waited; `crew_status` lists it with status `backlog`.
 
 ### A stop the crew declared
 
 A crewmate whose project's instructions, a check that asks for a person or the captain's words say to pause or ask before a review handoff or repair goes on reports with `stop`, why and until (#357; INF-10347's plan, part crew-stop).
+The stop names its owner, who ends the wait (INF-15889's plan, part wait-owner): `task`, `firstmate`, `outside` (someone outside the captain and crew) or `captain`; until stays as words for the record.
+A `task` owner names the work in the same report's `waits_on`, the one way a task wait is named, and `ReportIntake` records it as `blocks` links, so a stop owned by `task` without `waits_on` is refused; `waits_on` beside another owner is kept too, for a wait on a task's close that ends in someone else's move.
+A reviewer's stop links that work onto the change it reads.
+A crewmate on a computer that runs work sends the owner with its report (`src/shared/contract-changes/crew-stop-owner.md`).
+The first mate's refused start of a crew stop names the captain's card only when the captain owns the wait or no owner is saved; when the first mate owns it, it says to do what the stop waits until and start with that reason; otherwise it says to leave the task waiting or link it.
+While the linked work is open, the next-move check reads the link as the wait's owner and asks nobody (`docs/report-sort.md`, "The next-move check").
+A stop saved before owners were typed has none and reads as before, and its wake lists every move.
 `ReportIntake` applies it when the report is made, through `HostOps.crewStop`: the task goes to the backlog as the crew's own move, its line by its crewmate with the stop's why and until (`crewStop` on the event's data).
 A reviewer's stop moves the change it reads instead, names the review, and stops that change's running turn as any move to the backlog does; a crewmate's own stop leaves its turn to end with its report.
 While it waits, `Reviews.returnToReview` returns none of its versions to its reviewer, and every handoff the host sends it waits on its lane, a busy turn's included (`CrewSteer`).
 The stop clears what earlier sends let through, and no delivery takes a review handoff to it until a recorded start, not even a turn on the captain's or the first mate's words (`CrewFacts.deliverableRows`); the captain's choice on its reviewer's card is a review handoff too, and waits there, recorded as held, with whatever pictures or files it carries.
-A stop beside a validation record applies as on any report, and the `backlog-news` wake names the stop and the starts it takes.
+A stop beside a validation record applies as on any report, and the `backlog-news` wake names the stop, the starts it takes and the link to the work whose close it waits on.
 The host never infers a stop from a wait on the captain, and counts no rounds.
 The tile's status reads "Stopped by its crewmate" or "Stopped by its review" with the why, from `TaskView.backlogStop` (`TaskStarts.crewStopOf`); the record's Activity carries the stop's line, `crew_status` names who, why and until, and the next-move wake and card name the stop.
 The captain's Start takes it out at once.

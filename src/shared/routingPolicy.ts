@@ -1,23 +1,31 @@
 import { z } from "zod";
 import { crewSpeedSchema } from "./crewSpeed";
-import { folderNoticedSchema, folderRefreshCauseSchema } from "./folderRefresh";
+import {
+  fetchFailureSchema,
+  folderNoticedSchema,
+  folderRefreshCauseSchema,
+  statusFailureSchema,
+} from "./folderRefresh";
 import {
   type IntelligenceBucket,
   intelligenceBucketSchema,
   reasoningChoiceSchema,
 } from "./modelSlots";
-import { modelSwitchSchema } from "./modelSwitch";
+import { effortSwitchSchema, modelSwitchSchema } from "./modelSwitch";
 import {
   awayCopySchema,
   computerMoveSchema,
   homeCopySchema,
+  hoursWatchSchema,
+  lineKeepSchema,
+  linePlaceSchema,
   moveCancelSchema,
   placementRequirementsSchema,
   placementWaitSchema,
 } from "./placement";
 import { repoDeliverySchema } from "./repos";
 import { rigorSchema } from "./rigor";
-import { taskPolicyStateSchema } from "./taskPolicies";
+import { startDirectionSchema, taskPolicyStateSchema } from "./taskPolicies";
 
 /**
  * The work shape and the tier policy over it (captain-approved design
@@ -195,6 +203,18 @@ export const workShapeSchema = z.object({
    * capped to what the serving model offers; absent inherits them.
    */
   override_reasoning: reasoningChoiceSchema.optional(),
+  /**
+   * The captain named OpenAI's Persistent level for this task: only beside
+   * `override_reasoning` max, so a version that knows no Persistent runs Max
+   * (docs/task-record.md, "Requested reasoning").
+   */
+  override_persistent: z.literal(true).optional(),
+  /**
+   * When the task's first Persistent request went (epoch ms): its time budget
+   * runs from here (docs/model-lists.md, "Persistent"). Naming Persistent
+   * again clears it, so a new budget starts.
+   */
+  persistent_since: z.number().int().nonnegative().optional(),
   /** The task the captain rejected; the Firstmate's escalation ask (S4). */
   escalate_from: z.string().optional(),
   /** The host's stamp for that ask (S4). */
@@ -226,6 +246,12 @@ export const workShapeSchema = z.object({
    */
   autonomy_ask: z.boolean().optional(),
   /**
+   * The captain's heard standing direction, with its item, that the first
+   * mate cited for `autonomy_ask` true at the start (`startDirectionSchema`);
+   * the host sets it only after checking the direction, never from the ask.
+   */
+  autonomy_direction: startDirectionSchema.optional(),
+  /**
    * The captain said in words where this task runs (docs/helper.md, "A
    * task's own Runs on"): a computer that runs work by its device id, or
    * `this-mac` (`RUNS_ON_THIS_MAC`). The Firstmate passes it only then, at
@@ -253,12 +279,20 @@ export const workShapeSchema = z.object({
     .optional(),
   /** A started task's move to another computer, written only by the host (`computerMoveSchema`). */
   computer_move: computerMoveSchema.optional(),
+  /** The captain's keep of the task in its computer's heavy-run line, written only by the host (`lineKeepSchema`). */
+  line_kept: lineKeepSchema.optional(),
+  /** The end of a direction's hours watched for a started Automatic task, written only by the host (`hoursWatchSchema`). */
+  hours_watch: hoursWatchSchema.optional(),
   /** A switch to another model waiting for its crewmate's turn to end, written only by the host (`modelSwitchSchema`). */
   model_switch: modelSwitchSchema.optional(),
+  /** A change of effort waiting for its crewmate's turn to end, written only by the host (`effortSwitchSchema`). */
+  effort_switch: effortSwitchSchema.optional(),
   /** A cancelled move the computer it waited on has not confirmed yet, written only by the host (`moveCancelSchema`). */
   move_cancel: moveCancelSchema.optional(),
   /** The commit this Mac last brought home of its branch on a computer that runs work, written only by the host (`homeCopySchema`). */
   home_copy: homeCopySchema.optional(),
+  /** Places of its heavy runs that left a line for its move, written only by the host (`linePlaceSchema`). */
+  line_places: z.array(linePlaceSchema).max(64).optional(),
   /** What it left on computers it moved off while they were out of reach, written only by the host (`awayCopySchema`). */
   away_copies: z.array(awayCopySchema).max(16).optional(),
   /**
@@ -365,11 +399,8 @@ export const workShapeSchema = z.object({
    */
   built_on: z.object({ task: z.string(), branch: z.string(), head: z.string() }).optional(),
   /**
-   * The name the first mate wrote for this task's branch from the naming
-   * runbook's words, before its code (docs/architecture.md, "A task's
-   * branch"). The host checks git would take it when it is written, and
-   * appends a short code from the task's id when the working copy is
-   * first made; with none, the branch is named from the title.
+   * The final name chosen before the working copy exists. Only an unnamed
+   * task gets a title slug with a code (docs/architecture.md, "A task's branch").
    */
   branch: z.string().optional(),
   /**
@@ -480,6 +511,10 @@ export const workShapeSchema = z.object({
         reach: z.string().optional(),
         remote: z.string().optional(),
         cause: folderRefreshCauseSchema,
+        /** How the fetch failed, on `fetch-failed` (INF-14571); absent on a repair filed before it. */
+        fetch: fetchFailureSchema.optional(),
+        /** How git status failed, on `unreadable` (INF-14995); absent on a repair filed before it. */
+        status: statusFailureSchema.optional(),
         /** The merged task whose refresh was refused, by key, or the task that found the folder. */
         after: z.string().optional(),
         /** What found the folder so (INF-572); absent on a repair a merge filed before it. */
@@ -548,10 +583,12 @@ export const CAPTAIN_OWNED_SHAPE_FIELDS = [
   "level_ask",
   "override_speed",
   "override_reasoning",
+  "override_persistent",
   "escalate_from",
   "rigor_ask",
   "delivery_ask",
   "autonomy_ask",
+  "autonomy_direction",
   "runs_on_ask",
   "placement_requirements",
   "internal_step",
@@ -592,7 +629,12 @@ export const HOST_KEPT_SHAPE_FIELDS = [
   "placement_wait",
   "start_wait_since",
   "computer_move",
+  "line_kept",
+  "hours_watch",
+  "line_places",
   "model_switch",
+  "effort_switch",
+  "persistent_since",
   "move_cancel",
   "home_copy",
   "away_copies",
@@ -642,10 +684,12 @@ export const workShapeAskSchema = workShapeSchema
     override_model_id: true,
     override_speed: true,
     override_reasoning: true,
+    override_persistent: true,
     escalate_from: true,
     rigor_ask: true,
     delivery_ask: true,
     autonomy_ask: true,
+    autonomy_direction: true,
     runs_on_ask: true,
     placement_requirements: true,
     internal_step: true,

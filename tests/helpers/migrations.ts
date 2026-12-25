@@ -24,6 +24,10 @@ export const REVERSE_MIGRATION_102 =
   "DROP INDEX IF EXISTS captain_asks_typed; ALTER TABLE captain_asks DROP COLUMN typed_line; ALTER TABLE captain_asks DROP COLUMN typed_card_id; " +
   // INF-3898 piece 2's command mark is newer than every captain_asks shape these tests compare.
   "ALTER TABLE captain_asks DROP COLUMN through; " +
+  // A call's spoken mark (docs/live-voice.md) is newer than every captain_asks shape these tests compare.
+  "ALTER TABLE captain_asks DROP COLUMN spoken; " +
+  // A spoken message's call turn (docs/live-voice.md, "Turns") is newer than every captain_asks shape these tests compare.
+  "ALTER TABLE captain_asks DROP COLUMN call_turn; " +
   // The approved correction source migration is newer than both historical schemas.
   // Undo its private ask column first, preserving the original full-shape assertions.
   "ALTER TABLE captain_asks DROP COLUMN captain_text; DROP INDEX IF EXISTS captain_asks_continues; DROP INDEX IF EXISTS captain_asks_unanswered; ALTER TABLE captain_asks DROP COLUMN followed; ALTER TABLE captain_asks DROP COLUMN continues; ALTER TABLE captain_asks DROP COLUMN answer_card_id; ALTER TABLE captain_asks DROP COLUMN accepted_at; ALTER TABLE captain_asks DROP COLUMN answered_at; ALTER TABLE captain_asks DROP COLUMN crewmate_asked_at;\n";
@@ -95,8 +99,11 @@ const REVERSE_PANEL_STOPS = "DROP TABLE IF EXISTS panel_stops;\n";
 /** INF-3131's cost limits and the holds they place, undone: its two tables. */
 export const REVERSE_COST_LIMITS =
   "DROP TABLE IF EXISTS cost_holds; DROP TABLE IF EXISTS cost_limits;\n";
+/** The task markers table, undone: its one table, which names `tasks`. */
+const REVERSE_TASK_MARKERS = "DROP TABLE IF EXISTS task_markers;\n";
 /** INF-1296 pieces 3 and 4's records, undone, newest first, after the later tables over them. */
 export const REVERSE_RUNNING_WORK =
+  REVERSE_TASK_MARKERS +
   REVERSE_COST_LIMITS +
   REVERSE_PANEL_STOPS +
   REVERSE_CHANGES +
@@ -127,8 +134,13 @@ export const MIGRATION_71_TABLE =
 export const TASK_REFERENCES_TABLE =
   "CREATE TABLE task_references (task_id TEXT NOT NULL, kind TEXT NOT NULL, ref TEXT NOT NULL, target_id TEXT, actor TEXT, recorded_at INTEGER, PRIMARY KEY (task_id, kind));";
 /** A rule's notes (docs/automation.md, "A rule's notes"), undone: its one table. */
-/** A finished task's time, kept (docs/saved-data-compatibility.md, "A finished task's time, kept"; the newest table), undone: its one table, with its index. */
-const REVERSE_TASK_TIME_TOTALS = "DROP TABLE IF EXISTS task_time_totals;\n";
+/** What came in from shared cards' links (docs/saved-data-compatibility.md, "Card links"; the newest tables), undone: its three tables, with their indexes. */
+const REVERSE_CARD_LINK_INPUT =
+  "DROP TABLE IF EXISTS card_link_notes;\nDROP TABLE IF EXISTS card_link_votes;\nDROP TABLE IF EXISTS card_link_shared;\n";
+/** Cards shared as links (docs/saved-data-compatibility.md, "Card links"), undone with the newer tables: both tables, with the index. */
+const REVERSE_CARD_LINKS = `${REVERSE_CARD_LINK_INPUT}DROP TABLE IF EXISTS card_link_fingerprint;\nDROP TABLE IF EXISTS card_links;\n`;
+/** A finished task's time, kept (docs/saved-data-compatibility.md, "A finished task's time, kept"), undone with the newer tables: its one table, with its index. */
+const REVERSE_TASK_TIME_TOTALS = `${REVERSE_CARD_LINKS}DROP TABLE IF EXISTS task_time_totals;\n`;
 /** Lines carried to a rule's next notes (docs/saved-data-compatibility.md, "Lines carried to a rule's next notes"), undone with the newer table: its one table. */
 const REVERSE_NOTES_CARRIED = `${REVERSE_TASK_TIME_TOTALS}DROP TABLE IF EXISTS schedule_notes_carried;\n`;
 /** Plan chains carried into the careful review ticks (docs/saved-data-compatibility.md, "Plan chains saved before the careful review ticks"), undone with the newer table: its backfill. */
@@ -147,8 +159,15 @@ export const REVERSE_CARD_DRAFTS =
 export const REVERSE_SCHEDULE_NOTES = `${REVERSE_CARD_DRAFTS}DROP TABLE IF EXISTS schedule_notes;\n`;
 /** INF-3108's record of the close controls it gave back, undone: its one table. */
 export const REVERSE_CLOSE_CONTROL_RESTORE = "DROP TABLE IF EXISTS card_close_control_restore;\n";
-/** A crewmate card's declared live reads (the newest card column), undone. */
-export const REVERSE_CARD_LIVE_READS = "ALTER TABLE cards DROP COLUMN live_reads_json;\n";
+/** How a card's row ended (docs/saved-data/card-row-endings.md), the newest card columns, undone first. */
+export const REVERSE_CARD_ROW_ENDINGS =
+  "ALTER TABLE cards DROP COLUMN resolved_by;\nALTER TABLE cards DROP COLUMN resolved_how;\n";
+/** Undo the revision fields before any earlier migration drops the revision table, after the newer card columns. */
+export const REVERSE_CARD_WRITER = `${REVERSE_CARD_ROW_ENDINGS}ALTER TABLE card_revisions DROP COLUMN model_effort;
+ALTER TABLE card_revisions DROP COLUMN model;
+ALTER TABLE cards DROP COLUMN model_effort;
+`;
+export const REVERSE_CARD_LIVE_READS = `${REVERSE_CARD_WRITER}ALTER TABLE cards DROP COLUMN live_reads_json;\n`;
 /** INF-3898 piece 2's command mark on a card's resolution, with the later card column undone. */
 export const REVERSE_RESOLVED_THROUGH = `${REVERSE_CARD_LIVE_READS}ALTER TABLE cards DROP COLUMN resolved_through;\n`;
 /** INF-3846's put-off kept on a closed card, with the later card column undone. */
@@ -175,8 +194,12 @@ export const REVERSE_MIGRATION_70 = `${REVERSE_MIGRATION_77}ALTER TABLE cards DR
 export const REVERSE_MIGRATION_69 = "ALTER TABLE cards DROP COLUMN risk_json;\n";
 /** Migration 67's card place, undone: the `cards` column. */
 export const REVERSE_MIGRATION_67 = "ALTER TABLE cards DROP COLUMN place;\n";
-/** What the quiet look reads (docs/saved-data-compatibility.md, "A request's cache lifetime and start"), undone first. */
-export const REVERSE_QUIET_LOOK_FACTS = `
+/** Each request's reasoning level (docs/saved-data/usage-effort.md), undone first. */
+export const REVERSE_USAGE_EFFORT = "ALTER TABLE usage_events DROP COLUMN effort;\n";
+/** The decision question a ledger row answered (docs/saved-data-compatibility.md, "A decision question's ledger rows"), undone after the later reasoning level. */
+export const REVERSE_LEDGER_QUESTION = `${REVERSE_USAGE_EFFORT}ALTER TABLE usage_events DROP COLUMN question;\n`;
+/** What the quiet look reads (docs/saved-data-compatibility.md, "A request's cache lifetime and start"), undone after the ledger's question. */
+export const REVERSE_QUIET_LOOK_FACTS = `${REVERSE_LEDGER_QUESTION}
   ALTER TABLE usage_events DROP COLUMN quiet_look;
   ALTER TABLE usage_events DROP COLUMN request_started_at;
   ALTER TABLE usage_events DROP COLUMN cache_lifetime;
@@ -204,8 +227,12 @@ export const REVERSE_MIGRATION_66 = `${REVERSE_USAGE_REQUEST_FACTS}
 `;
 /** Migration 65's live attachment, undone: the `cards` column. */
 export const REVERSE_MIGRATION_65 = "ALTER TABLE cards DROP COLUMN attachment_json;\n";
-/** A project's working branch, the newest project column, undone first. */
-export const REVERSE_PROJECT_WORKING_BRANCH = "ALTER TABLE repos DROP COLUMN working_branch;\n";
+/** A project's saved batch controls (docs/forge.md, "Batch controls"), the newest project column, undone first. */
+export const REVERSE_PROJECT_BATCH_ASKS = "ALTER TABLE repos DROP COLUMN batch_asks_json;\n";
+/** The code-host account a project uses (docs/forge.md, "Several accounts on one host"), undone after the later batch controls. */
+export const REVERSE_PROJECT_FORGE_ACCOUNT = `${REVERSE_PROJECT_BATCH_ASKS}ALTER TABLE repos DROP COLUMN forge_account;\n`;
+/** A project's working branch, undone after the later code-host account. */
+export const REVERSE_PROJECT_WORKING_BRANCH = `${REVERSE_PROJECT_FORGE_ACCOUNT}ALTER TABLE repos DROP COLUMN working_branch;\n`;
 /** Who answers a repository's decision cards (docs/fleet.md, "Decision cards"), undone after the later working branch. */
 export const REVERSE_PROJECT_DECISION_CARDS = `${REVERSE_PROJECT_WORKING_BRANCH}ALTER TABLE repos DROP COLUMN decision_cards;\n`;
 /** Whether a project's merges need a review (docs/forge.md, "A project whose merges need a review"), undone after the later decision cards. */

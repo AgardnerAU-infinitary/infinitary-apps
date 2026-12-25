@@ -8,7 +8,7 @@ export const voiceDownloadProgressSchema = z.object({
   fileIndex: z.number(),
   /** How many files needed downloading this run. */
   fileCount: z.number(),
-  /** Overall fraction across all files this run, 0..1. */
+  /** Share of this run's bytes received, 0..1, counted against the missing files' pinned sizes. */
   fraction: z.number(),
 });
 export type VoiceDownloadProgress = z.infer<typeof voiceDownloadProgressSchema>;
@@ -44,6 +44,14 @@ export type MicAccess = z.infer<typeof micAccessSchema>;
  */
 export const recognizerPlaceSchema = z.enum(["helper", "window", "none"]);
 export type RecognizerPlace = z.infer<typeof recognizerPlaceSchema>;
+
+/**
+ * Why a recognizer failed, where the window says more than that it failed:
+ * `graphics-memory` is a graphics card that could not hold the speech model
+ * (docs/architecture.md section 8, "A graphics card too small for the model").
+ */
+export const recognizerFailureSchema = z.enum(["graphics-memory"]);
+export type RecognizerFailure = z.infer<typeof recognizerFailureSchema>;
 
 /**
  * The longest recording the voice helper takes: the capture ceiling

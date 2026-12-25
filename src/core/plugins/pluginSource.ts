@@ -34,7 +34,11 @@ const FETCH_TIMEOUT_MS = 120_000;
 const SKIPPED_DIRS = new Set([".git", "node_modules"]);
 
 export class PluginSourceError extends Error {
-  constructor(message: string) {
+  constructor(
+    message: string,
+    /** The file at fault and what to change, where a file is; the listing check prints them. */
+    readonly at?: { file: string; fix: string },
+  ) {
     super(message);
     this.name = "PluginSourceError";
   }
@@ -56,6 +60,15 @@ export type PluginFetchRequest = {
   spec: string;
   /** A fresh directory the fetch may fill; the caller removes it. */
   workDir: string;
+  /** For git, the folder of the repository that holds the files; its name is then the id. */
+  folder?: string;
+  /**
+   * The registry an npm pack must name, which an administrator's install
+   * sources chose: given on the command line for the package's scope and
+   * for every other, so the person's own npm settings cannot send it
+   * elsewhere. Absent, npm's own settings choose, as with no policy.
+   */
+  registry?: string;
 };
 
 export type PluginFetcher = (request: PluginFetchRequest) => Promise<FetchedPlugin>;
@@ -72,9 +85,9 @@ export const fetchPluginSource: PluginFetcher = async (request) => {
     case "path":
       return fetchFolder(spec, dest);
     case "git":
-      return fetchGit(spec, request.workDir, dest);
+      return fetchGit(spec, request.workDir, dest, request.folder);
     case "npm":
-      return fetchNpm(spec, request.workDir, dest);
+      return fetchNpm(spec, request.workDir, dest, request.registry);
   }
 };
 
@@ -110,7 +123,21 @@ async function fetchFolder(spec: string, dest: string): Promise<FetchedPlugin> {
   return { dir: dest, pinned, suggestedId: basename(folder), identity: folder };
 }
 
-async function fetchGit(spec: string, workDir: string, dest: string): Promise<FetchedPlugin> {
+/**
+ * The address git would fetch for `address` once the person's own git
+ * settings rewrite it (`url.<base>.insteadOf`): read without reaching the
+ * network, so an install source is judged by where it really goes too.
+ */
+export async function gitFetchAddress(address: string, cwd: string): Promise<string> {
+  return (await git(cwd, ["ls-remote", "--get-url", "--", address])).trim();
+}
+
+async function fetchGit(
+  spec: string,
+  workDir: string,
+  dest: string,
+  folder?: string,
+): Promise<FetchedPlugin> {
   const hash = spec.lastIndexOf("#");
   const address = hash > 0 ? spec.slice(0, hash) : spec;
   const ref = hash > 0 ? spec.slice(hash + 1) : "";
@@ -140,9 +167,9 @@ async function fetchGit(spec: string, workDir: string, dest: string): Promise<Fe
     );
   }
   const commit = await git(clone, ["rev-parse", "HEAD"]);
-  await copyPlainTree(clone, dest);
+  await copyPlainTree(folder ? await folderInside(clone, folder) : clone, dest);
   const name =
-    address
+    (folder ?? address)
       .replace(/[/\\]+$/, "")
       .split(/[/:\\]/)
       .pop() ?? "";
@@ -154,8 +181,34 @@ async function fetchGit(spec: string, workDir: string, dest: string): Promise<Fe
   };
 }
 
-async function fetchNpm(spec: string, workDir: string, dest: string): Promise<FetchedPlugin> {
+/**
+ * `folder` inside a checkout, as real folders all the way: a link on the way
+ * could lead out of the repository.
+ */
+async function folderInside(clone: string, folder: string): Promise<string> {
+  let at = clone;
+  for (const part of folder.split("/")) {
+    if (!part || part === "." || part === ".." || part.includes("\\") || SKIPPED_DIRS.has(part))
+      throw new PluginSourceError(`"${folder}" is not a folder inside the repository.`);
+    at = join(at, part);
+    const info = await lstat(at).catch(() => null);
+    if (!info?.isDirectory())
+      throw new PluginSourceError(`The repository has no folder ${folder} at that version.`);
+  }
+  return at;
+}
+
+async function fetchNpm(
+  spec: string,
+  workDir: string,
+  dest: string,
+  registry?: string,
+): Promise<FetchedPlugin> {
   const packed = join(workDir, "packed");
+  const scope = /^(@[^/]+)\//.exec(spec)?.[1];
+  const named = registry
+    ? [`--registry=${registry}`, ...(scope ? [`--${scope}:registry=${registry}`] : [])]
+    : [];
   await mkdir(packed, { recursive: true });
   let stdout: string;
   try {
@@ -172,24 +225,21 @@ async function fetchNpm(spec: string, workDir: string, dest: string): Promise<Fe
         packed,
         "--cache",
         join(workDir, "npm-cache"),
+        ...named,
       ],
       workDir,
     );
   } catch (error) {
     throw new PluginSourceError(`Could not fetch ${spec}: ${firstLine(error)}`);
   }
-  const json = stdout.slice(stdout.indexOf("["));
-  let entry:
-    | { name?: unknown; version?: unknown; filename?: unknown; integrity?: unknown }
-    | undefined;
-  try {
-    [entry] = JSON.parse(json) as NonNullable<typeof entry>[];
-  } catch {
-    throw new PluginSourceError(`Could not read what npm fetched for ${spec}.`);
-  }
-  const { name, version, filename, integrity } = entry ?? {};
+  const { name, version, filename, integrity } = packedEntry(stdout) ?? {};
   if (typeof name !== "string" || typeof version !== "string" || typeof filename !== "string") {
     throw new PluginSourceError(`Could not read what npm fetched for ${spec}.`);
+  }
+  // Under a policy the spec named one registry package: npm packing any other is refused.
+  const at = spec.indexOf("@", 1);
+  if (registry && name !== (at > 0 ? spec.slice(0, at) : spec)) {
+    throw new PluginSourceError(`npm fetched ${name} for ${spec}, which is not the package named.`);
   }
   const unpacked = join(workDir, "unpacked");
   await mkdir(unpacked, { recursive: true });
@@ -205,6 +255,38 @@ async function fetchNpm(spec: string, workDir: string, dest: string): Promise<Fe
     suggestedId: name.replace(/^@[^/]+\//, ""),
     identity: name,
   };
+}
+
+export type PackedEntry = {
+  name?: unknown;
+  version?: unknown;
+  filename?: unknown;
+  integrity?: unknown;
+};
+
+/**
+ * The package `npm pack --json` printed, or undefined when its output is not
+ * JSON. npm 11 and earlier print an array of what they packed; npm 12 prints
+ * an object keyed by package name, whose entries hold arrays of their own, so
+ * the JSON starts at whichever bracket comes first. Anything npm logs before
+ * it is skipped.
+ */
+export function packedEntry(stdout: string): PackedEntry | undefined {
+  const starts = [stdout.indexOf("["), stdout.indexOf("{")].filter((at) => at >= 0);
+  if (starts.length === 0) return undefined;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(stdout.slice(Math.min(...starts)));
+  } catch {
+    return undefined;
+  }
+  const entries: unknown[] = Array.isArray(parsed)
+    ? parsed
+    : parsed !== null && typeof parsed === "object"
+      ? Object.values(parsed)
+      : [];
+  const [entry] = entries;
+  return entry !== null && typeof entry === "object" ? (entry as PackedEntry) : undefined;
 }
 
 async function run(file: string, args: string[], cwd: string): Promise<string> {
@@ -251,12 +333,22 @@ export async function copyPlainTree(from: string, to: string): Promise<string> {
         if (files.length > PLUGIN_FILE_CAP || total > PLUGIN_BYTES_CAP) {
           throw new PluginSourceError(
             `It is too big for a panel: at most ${PLUGIN_FILE_CAP} files and ${PLUGIN_BYTES_CAP / 1024 / 1024} MB.`,
+            // i18n-exempt: read by an author at the listing check, in English
+            { file: ".", fix: "Take out files it does not need." },
           );
         }
       } else if (entry.isSymbolicLink()) {
-        throw new PluginSourceError(`It holds a link (${child}); a panel is plain files.`);
+        throw new PluginSourceError(`It holds a link (${child}); a panel is plain files.`, {
+          file: child,
+          // i18n-exempt: read by an author at the listing check, in English
+          fix: "Put the file itself there instead of a link.",
+        });
       } else {
-        throw new PluginSourceError(`It holds something that is not a file (${child}).`);
+        throw new PluginSourceError(`It holds something that is not a file (${child}).`, {
+          file: child,
+          // i18n-exempt: read by an author at the listing check, in English
+          fix: "Take it out.",
+        });
       }
     }
   };

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useShellStore } from "./store";
-import { resetShell } from "./storeTestKit";
+import { resetShell, settle } from "./storeTestKit";
 
 describe("appearance saves", () => {
   const SAVED = {
@@ -113,19 +113,30 @@ describe("appearance saves", () => {
           answer = resolve;
         }),
     );
-    useShellStore.getState().setShowCrewModelNames(false);
+    useShellStore.getState().setCrewLabels("off");
     await vi.waitFor(() => expect(answer).toBeDefined());
     // An echo of an older look while the write is unanswered changes nothing shown.
     useShellStore.getState().applyAppearance(SAVED);
-    expect(useShellStore.getState().showCrewModelNames).toBe(false);
+    expect(useShellStore.getState().crewLabels).toBe("off");
     const painted = wash.length;
     answer({ ...SAVED, showCrewModelNames: false });
     // The shown look already matches the answer, so only the wash the settled
     // write paints says it has landed; the save settles some promise turns
     // after its answer, and a push sent before then still gives way.
     await vi.waitFor(() => expect(wash.length).toBeGreaterThan(painted));
-    expect(useShellStore.getState().showCrewModelNames).toBe(false);
+    expect(useShellStore.getState().crewLabels).toBe("off");
     useShellStore.getState().applyAppearance({ ...SAVED, theme: "light" });
-    expect(useShellStore.getState()).toMatchObject({ theme: "light", showCrewModelNames: true });
+    expect(useShellStore.getState()).toMatchObject({ theme: "light", crewLabels: "model" });
+  });
+
+  // The bug: a reset kept the saver's look, so a voice move test's look reached the card
+  // list test in the same worker, whose save then failed with no document to draw it on.
+  it("saves over no earlier look once the store is reset", async () => {
+    const { sent } = arrange(async (appearance) => appearance);
+    useShellStore.getState().applyAppearance({ ...SAVED, theme: "light", size: 150 });
+    resetShell();
+    useShellStore.getState().setCardView("list");
+    await settle();
+    expect(sent).toEqual([expect.objectContaining({ theme: "dark", size: 100, cardView: "list" })]);
   });
 });

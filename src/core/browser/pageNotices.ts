@@ -1,5 +1,4 @@
 import { HERE } from "@shared/deviceNames";
-import type { TaskBrowserBlock } from "@shared/taskBrowser";
 import { TASK_BROWSER_PAGES_MAX } from "@shared/taskBrowser";
 import { cutText } from "@shared/textCut";
 import { renderAppToolMentions } from "../axi/appToolWords";
@@ -8,7 +7,7 @@ import { type AddressKind, neverReachable } from "./addresses";
 import { quoted, siteOf } from "./browserRecord";
 import { browserCommand } from "./commandWords";
 import type { GuardAnswer, GuardRefusal, GuardRefusalKind } from "./connectionGuard";
-import type { BlockKind } from "./destinations";
+import type { BlockKind, PageBlockKind } from "./destinations";
 
 /** Page errors and dialogs one answer lists before it counts the rest. */
 const NOTICES_SHOWN = 8;
@@ -41,6 +40,14 @@ const PAGE_LOADED =
  * them: the words before the hosts, and the sentence after.
  */
 const BLOCKED_WORDS: readonly [Blocked["kind"], readonly [string, string]][] = [
+  // i18n-exempt: served only to the crewmate's model
+  [
+    "policy",
+    [
+      "Blocked pages and frames your organization's policy keeps this browser from: ",
+      "Its browserBlockedUrls, browserAllowedUrls or browserRequestHeaders policy refuses them; do not try to reach them another way, and if the task needs one, say so in your report.",
+    ],
+  ],
   [
     "private",
     [
@@ -100,7 +107,7 @@ const BLOCKED_WORDS: readonly [Blocked["kind"], readonly [string, string]][] = [
  */
 export function blockedPageWords(
   block: {
-    kind: TaskBrowserBlock;
+    kind: PageBlockKind;
     host: string;
     origin: string;
   },
@@ -110,6 +117,8 @@ export function blockedPageWords(
   const lead = `This page is the browser's own refusal of ${block.host}`;
   // i18n-exempt: served only to the crewmate's model
   switch (block.kind) {
+    case "policy":
+      return `${lead}, an address your organization's policy keeps this browser from, so nothing from it loaded. Do not try to reach it another way; if the task needs it, say so in your report.`;
     case "local":
       return `${lead}, another server on ${HERE.this} that this task has not opened, so nothing from it loaded; a sign-in often ends at such an address. To let it load, open that server with ${browserCommand(`open ${block.origin}`)}, then go ${browserCommand("back")} to load this page again with its whole address, which you are not shown. If it still does not finish, ask the captain on a card to sign in again.`;
     case "private":
@@ -152,6 +161,16 @@ export function refusalWords(refusal: HostBrowserRefusal): string {
     case "passkey":
       return `${site}: it asked for a passkey, which this browser does not have, so it told the site at once that none is available. Look on the page for another way, such as a password or a code; a sign-in is still the captain's to make ({{tool:emit_card}} browser_handoff).`;
   }
+}
+
+/**
+ * A download the organization's policy refused (`disableBrowserDownloads`),
+ * kept until the crewmate next reads the page: its file name and site,
+ * never the rest of the address.
+ */
+export function downloadsOffWords(offer: { url: string; name: string }): string {
+  // i18n-exempt: served only to the crewmate's model
+  return `${siteOf(offer.url)}: it offered the file ${quoted(offer.name)}, which was not saved, since your organization turned off downloads in this browser (its disableBrowserDownloads policy). If the task needs the file, say so in your report.`;
 }
 
 /** Addresses one refusal lists before it counts the rest. */
@@ -254,6 +273,9 @@ export function clip(text: string, max = NOTICE_MAX): string {
 
 type KeptList = "dialogs" | "errors" | "popups" | "refusals" | "pageNotes";
 
+/** How long an answer waits for finished downloads to be read for keys: 20 MB takes about two seconds. */
+export const DOWNLOAD_READ_WAIT_MS = 5_000;
+
 /**
  * What a task's browser keeps to tell its crewmate at the head of its next
  * answer (docs/task-browser.md, "What a crewmate reads"): requests and
@@ -277,6 +299,7 @@ export class PageNotices {
   readonly downloads: string[] = [];
   /** Downloads still running, by the path they are saved at: the name the site gave. */
   readonly downloading = new Map<string, string>();
+  private readonly read = new Set<Promise<unknown>>();
   /** A download started since the last load began: an address that was a file, not a page. */
   downloaded?: boolean;
   /** Windows a page tried to open past the browser's pages, refused. */
@@ -308,6 +331,26 @@ export class PageNotices {
       return;
     }
     this.downloads.push(text);
+  }
+
+  /** A download being read for keys: the next answer waits a moment for it (`settled`), so it says where the file is. */
+  reading(download: Promise<unknown>): void {
+    this.read.add(download);
+    void download.finally(() => this.read.delete(download));
+  }
+
+  /**
+   * Past the wait the answer goes on, naming the file as still downloading: a
+   * command that ran out of time would use up the line that says where it is.
+   */
+  async settled(): Promise<void> {
+    if (this.read.size === 0) return;
+    let timer: NodeJS.Timeout | undefined;
+    const wait = new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, DOWNLOAD_READ_WAIT_MS);
+    });
+    await Promise.race([Promise.all(this.read), wait]);
+    clearTimeout(timer);
   }
 
   block(host: string, kind: Blocked["kind"]): void {

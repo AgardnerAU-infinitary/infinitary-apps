@@ -55,6 +55,9 @@ export type MetricId =
   | "clear_copy_share"
   | "pr_link_share"
   | "change_effect_share"
+  | "change_stakes_share"
+  | "oriented_share"
+  | "next_step_share"
   | "section_question_share"
   | "task_verb_share"
   | "approval_handoff_share";
@@ -465,6 +468,39 @@ export const METRICS: readonly MetricDef[] = [
       value: 22 / 33,
       text: "22 of the 33 recorded cards about a change, read by hand",
     },
+    target: null,
+  },
+  {
+    id: "change_stakes_share",
+    label:
+      "Cards recommending a change that say how serious it is and what people would notice, lose or risk (hand-scored sample)",
+    group: "copy",
+    direction: "higher",
+    modes: [],
+    sep14: {
+      value: 1 / 7,
+      text: "1 of the 7 recorded cards recommending for or against a change, read by hand",
+    },
+    target: null,
+  },
+  {
+    id: "oriented_share",
+    label:
+      "Cards whose opening says which ask or finding they serve and where the work stands (hand-scored sample)",
+    group: "copy",
+    direction: "higher",
+    modes: [],
+    sep14: { value: 7 / 41, text: "7 of the 41 recorded cards, read by hand" },
+    target: null,
+  },
+  {
+    id: "next_step_share",
+    label:
+      "Cards that say what happens next and who does it, each choice saying what follows (hand-scored sample)",
+    group: "copy",
+    direction: "higher",
+    modes: [],
+    sep14: { value: 3 / 41, text: "3 of the 41 recorded cards, read by hand" },
     target: null,
   },
   {

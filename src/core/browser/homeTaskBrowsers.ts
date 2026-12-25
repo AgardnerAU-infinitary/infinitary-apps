@@ -1,6 +1,8 @@
 import { join } from "node:path";
+import { browserRulesOf } from "@shared/browserRules";
+import { deviceRunsWork } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
-import type { ManagedPolicy } from "@shared/managedPolicy";
+import { browserRuleValues, type ManagedPolicy } from "@shared/managedPolicy";
 import { canOpenAgain } from "@shared/taskBrowser";
 import { AxiChannel } from "../axi/channel";
 import type { DevicePairing } from "../devices/pairing";
@@ -79,6 +81,7 @@ export function createHomeBrowserStores(options: HomeBrowserOptions): HomeBrowse
     ),
     disabled: () => options.policy().disableBrowser === true,
     installedOnly: () => options.policy().disableBuiltInBrowserEngine === true,
+    rules: () => browserRulesOf(options.policy()),
     ...browserLookup(host.app.packaged),
     evidenceDir: (taskId) => crewmateEvidenceDir(paths, taskId),
     // A page's request for a file takes one from the task's working copy alone.
@@ -134,14 +137,16 @@ export function createHomeBrowserStores(options: HomeBrowserOptions): HomeBrowse
     activeTasks: () => tasks.listActive().map((task) => task.id),
     nameOf: (deviceId) =>
       options.devices.list().find((device) => device.id === deviceId)?.name ?? "That computer",
-    // Each computer that runs work keeps its own signed-in sites, which Settings lists.
+    // Each computer that runs work keeps its own signed-in sites, which Settings lists,
+    // a computer that also controls the first mate (kind `mac`) among them.
     computers: () =>
       options.devices
         .list()
-        .filter((device) => device.kind === "work")
+        .filter((device) => deviceRunsWork(device.kind))
         .map((device) => device.id),
     privateSites,
     installedOnly: () => options.policy().disableBuiltInBrowserEngine === true,
+    browserRules: () => browserRuleValues(options.policy()),
     note: (taskId, text) => tasks.note(taskId, text, { news: true }),
     onChange: (taskId) => broadcastEvent({ type: "task_browser", taskId }),
     onReturned: (taskId, returned) => cardStack()?.cardActions.browserReturned(taskId, returned),
@@ -213,6 +218,11 @@ export async function openTaskChannel(options: {
         // A refusal belongs to the computer it was refused on, so a task
         // that moved away forgets it here, and coming back brings none.
         if (tasks.get(taskId)?.deviceId) browsers?.forgetWait(taskId);
+        // Only a close reaches the browser and the key, so an open task's change
+        // reads neither: a task's first browser read opens its kept page's file,
+        // and a presentation pass names every live task in one turn.
+        const status = tasks.get(taskId)?.status;
+        if (status !== "done" && status !== "dropped") continue;
         // A browser stopped before the close still has a page Open again would
         // start, so its close is heard too; only one the close already ended is not.
         const fact = browsers?.lifecycleFact?.(taskId) ?? browsers?.fact(taskId);
@@ -220,8 +230,6 @@ export async function openTaskChannel(options: {
         // A crewmate the limit refused has no browser yet, but its wait goes with the close.
         const waits = browsers?.waits(taskId) ?? false;
         if (!browserLive && !waits && !taskCommands?.granted(taskId)) continue;
-        const status = tasks.get(taskId)?.status;
-        if (status !== "done" && status !== "dropped") continue;
         // A closed task's key answers nothing more, whatever its browser did.
         taskCommands?.revoke(taskId);
         if (browserLive || waits) browsers?.closeTask(taskId);

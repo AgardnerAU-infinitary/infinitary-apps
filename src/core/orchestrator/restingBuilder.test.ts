@@ -40,7 +40,6 @@ const EVERY_WAIT: Record<MergeWait, true> = {
   repair: true,
   evidence: true,
   checks: true,
-  cap: true,
   protected: true,
   review: true,
   computing: true,
@@ -49,6 +48,7 @@ const EVERY_WAIT: Record<MergeWait, true> = {
   transient: true,
   outcome: true,
   refused: true,
+  "open-work": true,
   guidance: true,
   queue: true,
   "host-queue": true,
@@ -156,6 +156,12 @@ function variants(): Variant[] {
     if (kind === "dependency-closed") {
       const dependency = { key: "INF-2763", title: "Repair main", pullRequest: 1062 };
       rows.push({ label: kind, facts: of({ kind, dependency, closed: "done", wait: "blocks" }) });
+      continue;
+    }
+    if (kind === "named-task-changed") {
+      const card = { id: "pr-2043-design-guidance", title: "Send the guidance?", revisedAt: 1 };
+      const task = { key: "INF-14553", title: "Build the design guidance" };
+      rows.push({ label: kind, facts: of({ kind, card, task, change: "started", at: 2 }) });
       continue;
     }
     rows.push({ label: kind, facts: of({ kind }) });

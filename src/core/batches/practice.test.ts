@@ -17,8 +17,15 @@ import {
   run,
   write,
 } from "../../../tests/helpers/combineHost";
+import { practiceAt, report, SHARED, type Told } from "../../../tests/helpers/practiceAt";
 import type { Forge } from "../forge/forge";
-import { type CombineInput, combine, LEFT_OUT_WORDS, PRACTICE_REF_PREFIX } from "./combine";
+import {
+  type CombineInput,
+  combine,
+  LEFT_OUT_WORDS,
+  PRACTICE_REF_PREFIX,
+  versionsClash,
+} from "./combine";
 import { combined, pruned, toldRebuild } from "./line";
 import { BatchPractice } from "./practice";
 import { BatchRebuilds } from "./rebuild";
@@ -30,6 +37,12 @@ vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 
+// Every clash read still runs real git: the spy only counts the reads practice asks for.
+vi.mock("./combine", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./combine")>();
+  return { ...actual, versionsClash: vi.fn(actual.versionsClash) };
+});
+
 // Integration budget (docs/test-cohorts.md): real git against a bare host, as combine.test.ts.
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -38,18 +51,6 @@ vi.setConfig({ testTimeout: 10_000 });
 // clash among waiting changes, among changes rebuilt on one batch, or with the default
 // branch, and tells each clashing change's crewmate once to rebuild now; a change that also
 // clashes with an earlier one still being rebuilt waits for that rebuild first.
-
-const SHARED = "src/report.ts";
-
-/** An approved change that writes the shared report file its own way. */
-const report = (at: Host, taskId: string, rows: string, approvedAt: number, from?: string) =>
-  change(at, {
-    taskId,
-    title: `feat(report): ${taskId}`,
-    files: { [SHARED]: `export const rows = [${rows}];\n` },
-    approvedAt,
-    ...(from ? { from } : {}),
-  });
 
 /** A crewmate's rebuild: its own work again on `on`, fetched from `ref`, with the clash resolved. */
 function rebuild(
@@ -68,69 +69,6 @@ function rebuild(
   run(at.work, "commit", "-qam", `wip: ${old.taskId} rebuilt`);
   run(at.work, "push", "--quiet", "--force", "origin", `HEAD:refs/heads/${old.branch}`);
   return { ...old, head: run(at.work, "rev-parse", "HEAD"), at: old.at + 10_000 };
-}
-
-type Told = { taskId: string; reason: string; told: BatchRebuild; carries: string[] };
-
-function practiceAt(
-  at: Host,
-  start: Partial<BatchRecord> = {},
-  combined: CombineInput[] = [],
-  /** The approved version each task's work merged at, where it merged. */
-  merged?: (taskId: string) => string | undefined,
-  approved?: (taskId: string, head: string) => boolean,
-) {
-  let record: BatchRecord = { ...EMPTY_BATCH_RECORD, ...start };
-  const told: Told[] = [];
-  const notes: { taskId: string; text: string }[] = [];
-  const toldOpen: string[] = [];
-  const forge = { defaultBranch: async () => "main" } as unknown as Forge;
-  const repo = { id: "repo-meter", path: at.home, origin: null } as unknown as RepoView;
-  const practice = new BatchPractice({
-    options: {
-      combine: (input) => {
-        combined.push(input);
-        return combine(input);
-      },
-      forgeFor: () => forge,
-      // A task closes once its work merged.
-      live: (taskId) => merged?.(taskId) === undefined,
-      ...(merged ? { merged } : {}),
-      now: () => AT,
-      rebuild: ({ change: c, reason, told: t, carries }) =>
-        told.push({ taskId: c.taskId, reason, told: t, carries: carries.map((x) => x.title) }),
-      taskNote: (taskId, text) => notes.push({ taskId, text }),
-    },
-    ...(approved ? { approved: (taskId, head) => approved(taskId, head) } : {}),
-    record: () => record,
-    save: (_id, next) => {
-      record = next;
-      return next;
-    },
-    stillAt: () => true,
-    tellOpen: (_id, c) => toldOpen.push(c.taskId),
-  });
-  return {
-    told,
-    notes,
-    toldOpen,
-    run: () => practice.run(repo),
-    snapshot: () => practice.snapshot(repo.id, record),
-    record: () => record,
-    set: (next: Partial<BatchRecord>) => {
-      record = { ...record, ...next };
-    },
-    /** The refs where the project lives that a practice published. */
-    published: () =>
-      run(at.bare, "for-each-ref", "--format=%(refname)", PRACTICE_REF_PREFIX)
-        .split("\n")
-        .filter(Boolean),
-    /** The project's branches where it lives. */
-    branches: () =>
-      run(at.bare, "for-each-ref", "--format=%(refname:short)", "refs/heads/")
-        .split("\n")
-        .filter(Boolean),
-  };
 }
 
 describe("a practice combine of the changes waiting in line", () => {
@@ -152,7 +90,7 @@ describe("a practice combine of the changes waiting in line", () => {
     expect(reads).toHaveLength(1);
   });
 
-  it("tells the later of two waiting changes that clash to rebuild on the practice version just ahead, once, and carries its rebuilt version right behind", async () => {
+  it("tells the later of two waiting changes that clash to rebuild on the practice version, once, and carries its rebuilt version behind", async () => {
     const at = host();
     const first = report(at, "task-first", "'date', 'total', 'tax'", 1_000);
     const second = report(at, "task-second", "'date', 'total', 'fee'", 2_000);
@@ -187,7 +125,7 @@ describe("a practice combine of the changes waiting in line", () => {
     await home.run();
     expect(home.told).toHaveLength(1);
 
-    // The rebuilt version, carried right behind the first change, combines as its own
+    // The rebuilt version, carried behind the first change, combines as its own
     // difference from the practice version in the batch that forms next.
     const rebuilt = rebuild(at, second, told.branch, told.on, "'date', 'total', 'tax', 'fee'");
     const result = await combine({
@@ -532,6 +470,127 @@ describe("a practice combine of the changes waiting in line", () => {
     ]);
   });
 
+  // Intent: INF-15989's answer to the captain's "what is this guy that's not checked?": a pull
+  // request stacked on another approved change's branch, approved a minute before that change,
+  // stood ahead of it in line, and practice left it out untried with no result, so the panel
+  // counted it as not checked yet. It now goes right behind that change and is practiced there,
+  // and one practice skips for that change reads as waiting for it.
+  describe("a pull request stacked on the branch of another change in line", () => {
+    /** The change whose branch the stacked one is built on, as INF-15303 was. */
+    const purge = (at: Host, approvedAt: number) =>
+      change(at, {
+        taskId: "task-enotempty",
+        title: "fix(tasks): remove a still-closing session's folder at the end of the purge's wait",
+        files: { "src/purge.ts": "export const waitForClose = true;\n" },
+        approvedAt,
+      });
+    /** Stacked on `on`'s branch and built on its version, as INF-15353 was. */
+    const stackedOn = (at: Host, on: BatchChange, approvedAt: number): BatchChange => ({
+      ...change(at, {
+        taskId: "task-purged",
+        title:
+          "fix(tasks): remove at the next start a purged task's folder a closing session wrote into",
+        files: { "src/startup.ts": "export const removePurged = true;\n" },
+        approvedAt,
+        from: on.head,
+      }),
+      base: on.branch,
+    });
+
+    it("practices one approved before that change right behind it, where it fits", async () => {
+      const at = host();
+      const base = purge(at, 2_000);
+      const between = report(at, "task-between", "'date', 'total', 'tax'", 1_500);
+      const stack = stackedOn(at, base, 1_000);
+      const home = practiceAt(at, { line: [stack, between, base] });
+
+      await home.run();
+
+      expect(home.snapshot()?.entries).toEqual([
+        { taskId: between.taskId, head: between.head, state: "fits" },
+        { taskId: base.taskId, head: base.head, state: "fits" },
+        { taskId: stack.taskId, head: stack.head, state: "fits" },
+      ]);
+      expect(home.told).toEqual([]);
+    });
+
+    it("reads one it skips because that change did not combine as waiting for that change", async () => {
+      const at = host();
+      const first = report(at, "task-first", "'date', 'total', 'tax'", 1_000);
+      // It writes the report's rows its own way, so it clashes with the change ahead of it.
+      const base = report(at, "task-enotempty", "'date', 'total', 'fee'", 2_000);
+      const stack = stackedOn(at, base, 1_500);
+      const home = practiceAt(at, { line: [first, stack, base] });
+
+      await home.run();
+
+      expect(home.snapshot()?.entries).toEqual([
+        { taskId: first.taskId, head: first.head, state: "fits" },
+        { taskId: base.taskId, head: base.head, state: "rebuilding", ahead: first.taskId },
+        { taskId: stack.taskId, head: stack.head, state: "waiting-base", ahead: base.taskId },
+      ]);
+      expect(home.told.map((told) => told.taskId)).toEqual([base.taskId]);
+    });
+
+    it("reads one the line holds behind that change as waiting for it", async () => {
+      const at = host();
+      // Built on the version of a change that is out of line, as one sent back from its batch is.
+      const base: BatchChange = {
+        ...purge(at, 2_000),
+        after: "task-sent-back",
+        base: "fm/task-sent-back",
+      };
+      const stack = stackedOn(at, base, 1_000);
+      const home = practiceAt(at, { line: [stack, base] });
+
+      await home.run();
+
+      expect(home.snapshot()?.entries).toEqual([
+        { taskId: stack.taskId, head: stack.head, state: "waiting-base", ahead: base.taskId },
+        { taskId: base.taskId, head: base.head, state: "waiting-base", ahead: "task-sent-back" },
+      ]);
+    });
+  });
+
+  // Intent: INF-15998, the follow-up to the captain's "what is this guy that's not checked?": a
+  // pull request stacked on the branch of a task with no change in the line or the open batch,
+  // such as one not approved yet, had no practice result, so the panel counted it as not checked
+  // yet. It now reads as waiting for that task; one stacked on a branch no open task has still
+  // has no result.
+  it("reads a stacked pull request whose branch is an open task's with no change in line as waiting for that task", async () => {
+    const at = host();
+    // That task pushed its branch and is not approved yet, so nothing in line has its branch.
+    const unapproved = change(at, {
+      taskId: "task-dates",
+      title: "feat(parser): read dates written with month names",
+      files: { "src/dates.ts": "export const monthNames = true;\n" },
+      approvedAt: 2_000,
+    });
+    const stack: BatchChange = {
+      ...change(at, {
+        taskId: "task-units",
+        title: "feat(parser): read the units beside each date",
+        files: { "src/units.ts": "export const units = true;\n" },
+        approvedAt: 1_000,
+        from: unapproved.head,
+      }),
+      base: unapproved.branch,
+    };
+    const owned = practiceAt(at, { line: [stack] }, [], undefined, undefined, (branch) =>
+      branch === unapproved.branch ? unapproved.taskId : undefined,
+    );
+
+    await owned.run();
+
+    expect(owned.snapshot()?.entries).toEqual([
+      { taskId: stack.taskId, head: stack.head, state: "waiting-base", ahead: unapproved.taskId },
+    ]);
+
+    const unowned = practiceAt(at, { line: [stack] }, [], undefined, undefined, () => undefined);
+    await unowned.run();
+    expect(unowned.snapshot()?.entries).toEqual([]);
+  });
+
   // Intent: INF-10344: a rebuild instruction names one base. A version rebuilt on a batch that
   // closed without merging, whose change is back in line ahead of it, is told onto a practice
   // version on the default branch and is not also asked to rebuild on the batch's version.
@@ -591,6 +650,12 @@ describe("a practice combine of the changes waiting in line", () => {
     const unmerged = practiceAt(at, { line: [base, first, stack] });
     await unmerged.run();
     expect(unmerged.told).toEqual([]);
+    // INF-15989: meanwhile it reads as waiting for the change whose branch it is stacked on.
+    expect(unmerged.snapshot()?.entries).toEqual([
+      { taskId: base.taskId, head: base.head, state: "fits" },
+      { taskId: first.taskId, head: first.head, state: "fits" },
+      { taskId: stack.taskId, head: stack.head, state: "waiting-base", ahead: base.taskId },
+    ]);
 
     // The stacked branch merged as one rewritten commit.
     run(at.work, "checkout", "--quiet", "-B", "main", "origin/main");
@@ -811,6 +876,43 @@ describe("a practice combine of the changes waiting in line", () => {
     expect(home.told).toHaveLength(2);
   });
 
+  // Intent: INF-17002's durable fix, from the captain's ask that a batch pass never again holds
+  // the crew's batch steps for minutes: a practice repeated while the changes' versions stay the
+  // same asks git again about no pair of versions it already read.
+  it("asks git again about no pair of waiting versions it already read once the default branch moves", async () => {
+    const at = host();
+    const first = report(at, "task-first", "'tax'", 1_000);
+    const second = report(at, "task-second", "'fee'", 2_000);
+    const third = report(at, "task-third", "'tip'", 3_000);
+    const home = practiceAt(at, { line: [first, second, third] });
+    const asked = vi.mocked(versionsClash);
+    asked.mockClear();
+
+    await home.run();
+    // The third clashes with the second as well, so it waits for the second's rebuild.
+    const waits = {
+      taskId: third.taskId,
+      head: third.head,
+      state: "waiting-repair",
+      ahead: second.taskId,
+    };
+    expect(home.snapshot()?.entries).toContainEqual(waits);
+    expect(asked.mock.calls).toContainEqual([at.home, second.head, third.head, undefined, false]);
+
+    run(at.work, "checkout", "--quiet", "-B", "main", "origin/main");
+    write(at.work, "src/title.ts", "export const title = 'Meter';\n");
+    run(at.work, "add", "-A");
+    run(at.work, "commit", "-qm", "feat(title): title the meter");
+    run(at.work, "push", "--quiet", "origin", "HEAD:refs/heads/main");
+    const moved = run(at.work, "rev-parse", "HEAD");
+    asked.mockClear();
+    await home.run();
+
+    expect(home.snapshot()?.entries).toContainEqual(waits);
+    // Only the default branch moved: each change is read against its new version alone.
+    expect(new Set(asked.mock.calls.map(([, ours]) => ours))).toEqual(new Set([moved]));
+  });
+
   it("reads a version rebuilt on a practice version, after a retell on the open batch it was built over, as built on the practice version", async () => {
     const at = host();
     const member = change(at, {
@@ -959,7 +1061,7 @@ describe("a practice combine of the changes waiting in line", () => {
     expect(told.taskId).toBe("task-json");
     expect(told.practice).toBe(true);
     expect(told.branch.startsWith(PRACTICE_REF_PREFIX)).toBe(true);
-    expect(carries).toEqual([button.title, csv.title]);
+    expect(carries).toEqual([button.title, csv.title, title.title]);
     expect(run(at.bare, "rev-parse", "refs/heads/infinitary-batch/521")).toBe(heldBatch.head);
     expect(home.snapshot()).toEqual({
       onto: heldBatch.head,
@@ -1235,30 +1337,42 @@ describe("a practice combine of the changes waiting in line", () => {
       line: [child],
     };
     let scheduled = 0;
+    const asked: string[] = [];
+    let reading: Promise<void> | undefined = Promise.resolve();
     const practice = new BatchPractice({
       options: {
         stackReplay: () => ({
           original: { head: "0".repeat(40), base: "9".repeat(40) },
           steps: [{ head: parent.head, base: "9".repeat(40) }],
         }),
+        approvalsRead: () => reading,
       } as never,
-      approved: (taskId: string) => taskId !== parent.taskId,
+      approved: (taskId: string) => {
+        asked.push(taskId);
+        return taskId !== parent.taskId;
+      },
       record: () => record,
       save: (_id, next) => next,
       stillAt: () => true,
       tellOpen: () => {},
     });
-    const disposition = practice.stackDisposition(
-      repo,
-      child.taskId,
-      child.head,
-      parent.taskId,
-      parent.head,
-      async () => {
-        scheduled++;
-      },
-    );
-    expect(disposition).toBe("wait");
+    const disposition = () =>
+      practice.stackDisposition(
+        repo,
+        child.taskId,
+        child.head,
+        parent.taskId,
+        parent.head,
+        async () => {
+          scheduled++;
+        },
+      );
+    // While a start still reads the approvals' answers ahead (INF-17161), it asks for none of them.
+    expect(disposition()).toBe("wait");
+    expect(asked).toEqual([]);
+    reading = undefined;
+    expect(disposition()).toBe("wait");
+    expect(asked).toContain(parent.taskId);
     expect(scheduled).toBe(0);
   });
 
@@ -1313,10 +1427,12 @@ describe("a practice combine of the changes waiting in line", () => {
     });
 
     // First run sees inputs moved before stands(): tells nothing (never the stale second.head)
-    // and does not cache stale state.
+    // and keeps no reading of it, while the change that stood keeps its own (INF-17282's plan).
     await practice.run(repo);
     expect(told).toEqual([]);
-    expect(practice.snapshot(repo.id, record)).toBeUndefined();
+    expect(practice.snapshot(repo.id, record)?.entries).toEqual([
+      { taskId: first.taskId, head: first.head, state: "fits" },
+    ]);
 
     // Next pass runs against the updated line: tells task-second at secondV2Head once, with no duplicate wake.
     await practice.run(repo);

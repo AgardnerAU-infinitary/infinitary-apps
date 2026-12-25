@@ -9,6 +9,7 @@ import {
   isSignInForgeFailure,
   isTransientForgeFailure,
 } from "../../forge";
+import { readBranchCheckRules } from "./branchRules";
 
 type CheckRunJson = {
   id?: number;
@@ -67,7 +68,9 @@ type SuiteRunJson = {
   conclusion?: string | null;
   path?: string;
   status: string;
+  created_at?: string | null;
   run_started_at?: string | null;
+  updated_at?: string | null;
   head_branch?: string | null;
   head_repository?: RunRepository | null;
   pull_requests?: (Pick<BranchRequest, "number"> & Partial<Pick<BranchRequest, "head">>)[];
@@ -84,12 +87,29 @@ const ALLOCATION_RECOVERY_NOTICE =
 // i18n-exempt: matches GitHub's own annotation for an unplaced hosted runner, never drawn
 const HOSTED_RUNNER_NOT_ACQUIRED = "The job was not acquired by Runner of type hosted";
 
+// i18n-exempt: matches GitHub's own annotation for a check its concurrency group cancelled, never drawn
+const REPLACED_BY_NEWER_RUN = "Canceling since a higher priority waiting request for ";
+
+/**
+ * How long after a cancel GitHub's own word that a newer run replaced the check
+ * keeps it pending while no newer run is listed. A held batch
+ * read a replaced check as cancelled for about two and a half minutes (INF-17475).
+ * The bound is needed because the newer run can belong to another version or event, which never
+ * decides this check: past it the check counts as cancelled.
+ */
+export const REPLACED_RUN_WAIT_MS = 10 * 60_000;
+
 type RunRepository = { id?: number; full_name?: string };
 
 type BranchRequest = {
   number: number;
   head: { ref: string; sha?: string; repo?: RunRepository | null };
+  state?: string;
+  merged_at?: string | null;
 };
+
+/** The events whose runs are a pull request's own checks (INF-1891). */
+const REQUEST_EVENTS = new Set(["pull_request", "pull_request_target"]);
 
 function repositoryMatch(
   run: RunRepository | null | undefined,
@@ -159,18 +179,16 @@ export class GitHubChecks {
     const workflows = workflowRuns?.workflow_runs ?? [];
     const listedSuites = new Set(workflows.map((run) => run.check_suite_id));
     const scopedSuites = new Set(scoped.map((run) => run.check_suite_id));
-    const jobs =
-      change.number === undefined
-        ? runs.items
-        : runs.items.filter((job) => {
-            if (job.check_suite && listedSuites.has(job.check_suite.id))
-              return scopedSuites.has(job.check_suite.id);
-            if (job.pull_requests?.length)
-              return job.pull_requests.some((pull) => pull.number === change.number);
-            if (job.app?.slug !== "github-actions") return true;
-            problem ??= unattributed;
-            return false;
-          });
+    const jobs = runs.items.filter((job) => {
+      if (job.check_suite && listedSuites.has(job.check_suite.id))
+        return scopedSuites.has(job.check_suite.id);
+      if (change.number === undefined) return true;
+      if (job.pull_requests?.length)
+        return job.pull_requests.some((pull) => pull.number === change.number);
+      if (job.app?.slug !== "github-actions") return true;
+      problem ??= unattributed;
+      return false;
+    });
     const recovered =
       change.branch.startsWith(BATCH_BRANCH_PREFIX) && change.number !== undefined
         ? await this.readAllocationRecovery(jobs, scoped)
@@ -189,8 +207,21 @@ export class GitHubChecks {
         };
       }),
     ];
+    read.push(...jobless(scoped, runs.items));
+    if (change.number !== undefined && change.base)
+      read.push(
+        ...(await this.unreported(change.number, change.base, [
+          ...runs.items.map((run) => run.name),
+          ...statuses.items.map((status) => status.context),
+        ])),
+      );
     for (const run of scoped) {
-      if (run.status !== "completed") {
+      // A later run that passed decides an unfinished one, as it sets aside a
+      // job that never started: GitHub can leave a run it created during an
+      // outage queued with no job for good, refusing to cancel or delete it
+      // (INF-16066). Only a pass stands behind the drop: a later run cancelled
+      // before any job holds no check that would hold the version in its place.
+      if (run.status !== "completed" && !laterRuns(run, scoped).some(passed)) {
         read.push({
           name: `${run.name ?? "workflow"} (run ${run.run_number})`,
           state: "pending",
@@ -199,7 +230,9 @@ export class GitHubChecks {
           workflow: run.workflow_id,
           ...(run.name ? { workflowName: run.name } : {}),
           event: run.event,
-          ...checkTimes(run.run_started_at, null),
+          ...(QUEUED_RUN.has(run.status)
+            ? queuedSince(run.run_started_at ?? run.created_at)
+            : checkTimes(run.run_started_at, null)),
         });
       }
     }
@@ -213,6 +246,50 @@ export class GitHubChecks {
         workflowRuns !== null &&
         (workflowRuns.total_count ?? workflows.length) <= workflows.length,
     };
+  }
+
+  /**
+   * What the base branch's rules wait for that has not reported at this
+   * version (#1939), each held without a watch (`ForgeCheck.expected`): a
+   * check a `required_status_checks` rule names with no check run or status
+   * of that name, and a tool a `code_scanning` rule waits on with no check
+   * run of its name while GitHub reads the pull request blocked, since a
+   * passing scan leaves its check and a scan's merge protection shows only in
+   * that state. GitHub's page shows the first as expected and waiting for
+   * its status, as when Actions is off and its workflow never runs.
+   */
+  private async unreported(number: number, base: string, reported: string[]) {
+    const rules = await readBranchCheckRules(this.options.repoPath, base, this.options.pages);
+    const seen = new Set(reported);
+    const held: ForgeCheck[] = [];
+    for (const context of rules.required)
+      if (!seen.has(context)) {
+        seen.add(context);
+        held.push({
+          name: context,
+          state: "neutral",
+          manual: true,
+          expected: true,
+          // i18n-exempt: served to the crew in a check reading
+          detail: `A rule on ${base} requires this check, and no check run or status of this name has reported at this version.`,
+        });
+      }
+    const scans = rules.codeScanning.filter((tool) => !seen.has(tool));
+    if (scans.length === 0) return held;
+    const pull = (await this.options.read(`${this.options.repoPath}/pulls/${number}`)) as {
+      mergeable_state?: string;
+    } | null;
+    if (pull?.mergeable_state !== "blocked") return held;
+    for (const tool of scans)
+      held.push({
+        name: tool,
+        state: "neutral",
+        manual: true,
+        expected: true,
+        // i18n-exempt: served to the crew in a check reading
+        detail: `A code scanning rule on ${base} waits for ${tool}'s results, ${this.options.place} reads the pull request blocked, and no check run of this name has reported at this version.`,
+      });
+    return held;
   }
 
   /**
@@ -258,11 +335,13 @@ export class GitHubChecks {
    * tool started on the branch by hand, or a schedule. A batch's branch is one
    * the app itself pushed, so the run its push started counts as much as its
    * request's (docs/forge.md, "Batches of your own"). A branch's own checks,
-   * read with no number, keep every run at its version. GitHub can omit the PR
-   * links even for same-repository Actions runs.
+   * read with no number, keep every run at its version but a closed, unmerged
+   * pull request's (`withoutClosedRequests`). GitHub can omit the PR links
+   * even for same-repository Actions runs.
    */
   private async scopeWorkflows(change: ForgeChange, head: string, runs: SuiteRunJson[]) {
-    if (change.number === undefined) return { runs, ambiguous: false };
+    if (change.number === undefined)
+      return { runs: await this.withoutClosedRequests(head, runs), ambiguous: false };
     const { source } = this.options;
     const sameSource = (repo: string | undefined) => repo?.toLowerCase() === source.toLowerCase();
     const [owner] = source.split("/");
@@ -338,6 +417,63 @@ export class GitHubChecks {
       else ambiguous = true;
     }
     return { runs: matched, ambiguous };
+  }
+
+  /**
+   * A branch's own checks leave out the runs a pull request closed without a
+   * merge started at this version (INF-11140): a crewmate's mistaken pull
+   * request, once closed, must not hold its batched branch red after the
+   * branch's own push run passed. GitHub links a run only to its open pull
+   * requests, so a request run with no link is looked up by its source
+   * branch, and drops only when every request from that source at this
+   * version reads closed with no merge. An open or merged one, none at this
+   * version, or a list GitHub refuses or cuts short keeps the run as read; a
+   * passing hiccup or a refused sign-in fails the reading instead.
+   */
+  private async withoutClosedRequests(head: string, runs: SuiteRunJson[]) {
+    const [owner] = this.options.source.split("/");
+    const sourceOf = (run: SuiteRunJson) =>
+      `${run.head_repository?.full_name?.split("/")[0] ?? owner}:${run.head_branch}`;
+    const unlinked = runs.filter(
+      (run) => REQUEST_EVENTS.has(run.event) && run.head_branch && !run.pull_requests?.length,
+    );
+    const requests = new Map<string, BranchRequest[] | undefined>();
+    for (const source of new Set(unlinked.map(sourceOf)))
+      requests.set(source, await this.requestsFrom(source));
+    const closed = new Set(
+      unlinked.filter((run) => {
+        const atHead = (requests.get(sourceOf(run)) ?? []).filter(
+          (pull) =>
+            pull.head.ref === run.head_branch &&
+            pull.head.sha === head &&
+            repositoryMatch(run.head_repository, pull.head.repo) !== false,
+        );
+        return (
+          atHead.length > 0 &&
+          atHead.every((pull) => pull.state === "closed" && pull.merged_at === null)
+        );
+      }),
+    );
+    return closed.size ? runs.filter((run) => !closed.has(run)) : runs;
+  }
+
+  /** Every pull request from `owner:branch`, whatever its state; undefined when unproven. */
+  private async requestsFrom(source: string): Promise<BranchRequest[] | undefined> {
+    let listed: unknown;
+    try {
+      listed = await this.options.read(
+        `${this.options.repoPath}/pulls?head=${encodeURIComponent(source)}&state=all&per_page=100`,
+      );
+    } catch (caught) {
+      if (
+        isSignInForgeFailure(caught) ||
+        isTransientForgeFailure(caught) ||
+        allowanceResetOf(caught) !== undefined
+      )
+        throw caught;
+      return undefined;
+    }
+    return Array.isArray(listed) && listed.length < 100 ? (listed as BranchRequest[]) : undefined;
   }
 
   /**
@@ -450,8 +586,10 @@ export class GitHubChecks {
    * started once a later run passed: GitHub names a matrix job it cancelled
    * before expanding by its unexpanded template, which no later run makes
    * (INF-12323). A job cancelled after it started, such as one past its
-   * timeout-minutes, which GitHub reads cancelled, still holds. A check the
-   * app cannot place in a workflow run counts as it reads, facts preserved.
+   * timeout-minutes, which GitHub reads cancelled, still holds. One GitHub
+   * says a newer run replaced reads pending while that run is not listed
+   * yet (`awaitsNewerRun`). A check the app cannot place in a workflow run
+   * counts as it reads, facts preserved.
    */
   private async withoutSupersededRuns(
     runs: CheckRunJson[],
@@ -460,6 +598,8 @@ export class GitHubChecks {
   ): Promise<ForgeCheck[]> {
     const read = runs.map((run) => {
       const workflow = workflowRuns.find((item) => item.check_suite_id === run.check_suite?.id);
+      // GitHub sets a check run's `started_at` when it creates it, so a
+      // check its CI has not started keeps that time as when it was queued.
       return {
         run,
         check: {
@@ -467,7 +607,9 @@ export class GitHubChecks {
           state: (run.id === undefined ? undefined : recovered.get(run.id)) ?? runState(run),
           status: run.status,
           conclusion: run.conclusion,
-          ...checkTimes(run.started_at, run.completed_at),
+          ...(QUEUED_RUN.has(run.status)
+            ? queuedSince(run.started_at)
+            : checkTimes(run.started_at, run.completed_at)),
           ...(workflow
             ? {
                 run: workflow.id,
@@ -483,17 +625,27 @@ export class GitHubChecks {
     const origin = (run: CheckRunJson) =>
       run.check_suite ? bySuite.get(run.check_suite.id) : undefined;
     const unstarted = new Map<number, Promise<Set<number>>>();
+    const annotations = new Map<number, Promise<string[]>>();
+    const messagesOf = (id: number) => {
+      const known = annotations.get(id) ?? this.annotationsOf(id);
+      annotations.set(id, known);
+      return known;
+    };
+    const asRead = async (
+      run: CheckRunJson,
+      check: ForgeCheck,
+      from: SuiteRunJson,
+      later: SuiteRunJson[],
+    ): Promise<ForgeCheck[]> =>
+      check.state === "cancelled" && (await this.awaitsNewerRun(run, from, later, runs, messagesOf))
+        ? [{ name: check.name, state: "pending" }]
+        : [check];
     const kept = await Promise.all(
       read.map(async ({ run, check }): Promise<ForgeCheck[]> => {
         const from = origin(run);
         if (!from) return [check];
-        const later = workflowRuns.filter(
-          (next) =>
-            next.workflow_id === from.workflow_id &&
-            next.event === from.event &&
-            next.run_number > from.run_number,
-        );
-        if (later.length === 0) return [check];
+        const later = laterRuns(from, workflowRuns);
+        if (later.length === 0) return asRead(run, check, from, later);
         const decided = runs.some((other) => {
           const next = origin(other);
           return other.name === run.name && next !== undefined && later.includes(next);
@@ -503,13 +655,25 @@ export class GitHubChecks {
         // does, and as it read if the later run finished without one. A run
         // that passed must stand behind the drop: a later run cancelled before
         // any job holds no check that would read red in its place.
-        if (later.some((next) => next.status !== "completed"))
-          return [{ name: check.name, state: "pending" }];
+        const unfinished = later.filter((next) => next.status !== "completed");
+        if (unfinished.length > 0)
+          return [
+            unfinished.every((next) => QUEUED_RUN.has(next.status))
+              ? {
+                  name: check.name,
+                  state: "pending",
+                  ...queuedSince(
+                    unfinished[unfinished.length - 1]?.run_started_at ??
+                      unfinished[unfinished.length - 1]?.created_at,
+                  ),
+                }
+              : { name: check.name, state: "pending" },
+          ];
         if (
           check.state === "cancelled" &&
           run.id !== undefined &&
           from.id !== undefined &&
-          later.some((next) => next.conclusion === "success")
+          later.some(passed)
         ) {
           let jobs = unstarted.get(from.id);
           if (!jobs) {
@@ -518,10 +682,78 @@ export class GitHubChecks {
           }
           if ((await jobs).has(run.id)) return [];
         }
-        return [check];
+        return asRead(run, check, from, later);
       }),
     );
     return kept.flat();
+  }
+
+  /**
+   * Whether a cancelled check still waits for a newer run GitHub has not
+   * listed: GitHub annotates each check its concurrency group cancelled for a
+   * newer request, even before a reading lists that run (INF-17475). A person's
+   * cancel and a time limit carry other words. GitHub annotates no job still
+   * waiting for the jobs it needs, such as an unexpanded matrix, so that one
+   * takes the word of the run's other cancelled checks. A run that did not end
+   * cancelled was not replaced: a group of its own jobs cancelled one of them.
+   */
+  private async awaitsNewerRun(
+    run: CheckRunJson,
+    from: SuiteRunJson,
+    later: SuiteRunJson[],
+    runs: CheckRunJson[],
+    messagesOf: (id: number) => Promise<string[]>,
+  ): Promise<boolean> {
+    if (run.id === undefined) return false;
+    if (from.status === "completed" && from.conclusion !== "cancelled") return false;
+    // The newest listed run may itself be replaced, before it made any job to annotate.
+    const newest = later.reduce<SuiteRunJson | undefined>(
+      (last, next) => (last && last.run_number > next.run_number ? last : next),
+      undefined,
+    );
+    if (newest && newest.conclusion !== "cancelled") return false;
+    const ended = Math.max(
+      Date.parse(run.completed_at ?? "") || 0,
+      Date.parse(newest?.updated_at ?? "") || 0,
+    );
+    if (Date.now() - ended >= REPLACED_RUN_WAIT_MS) return false;
+    const replaced = (messages: string[]) =>
+      messages.some((message) => message.startsWith(REPLACED_BY_NEWER_RUN));
+    const own = await messagesOf(run.id);
+    if (own.length > 0) return replaced(own);
+    for (const other of runs)
+      if (
+        other.id !== undefined &&
+        other.id !== run.id &&
+        other.conclusion === "cancelled" &&
+        other.check_suite?.id === from.check_suite_id &&
+        replaced(await messagesOf(other.id))
+      )
+        return true;
+    return false;
+  }
+
+  /**
+   * GitHub's annotations on a check. A list GitHub refuses says nothing, so
+   * the check counts as it reads; a passing hiccup or a refused sign-in
+   * fails the reading instead.
+   */
+  private async annotationsOf(check: number): Promise<string[]> {
+    try {
+      const listed = await this.options.pages<{ message?: string }>(
+        `${this.options.repoPath}/check-runs/${check}/annotations`,
+        (page) => (Array.isArray(page) ? page : []),
+      );
+      return listed.items.map(({ message }) => message?.trim() ?? "");
+    } catch (caught) {
+      if (
+        isSignInForgeFailure(caught) ||
+        isTransientForgeFailure(caught) ||
+        allowanceResetOf(caught) !== undefined
+      )
+        throw caught;
+      return [];
+    }
   }
 
   /**
@@ -552,6 +784,72 @@ export class GitHubChecks {
       listed.items.filter((job) => job.run_id === run && neverStarted(job)).map((job) => job.id),
     );
   }
+}
+
+/**
+ * A workflow run that ended before any job of its own, so no check run
+ * carries it (#1939): one that failed to start, such as a workflow file
+ * GitHub cannot run, or one waiting for a maintainer to approve it, as a
+ * first-time contributor's fork run does. Each reads as its run with that
+ * conclusion, unless a later run of the same workflow and event at this
+ * version decides it, as `withoutSupersededRuns` lets a later run decide
+ * its checks. Any other jobless finish is left as before: a run cancelled
+ * or skipped before a job holds nothing GitHub shows as failed.
+ */
+function jobless(scoped: SuiteRunJson[], checks: CheckRunJson[]): ForgeCheck[] {
+  const withJobs = new Set(checks.flatMap((check) => check.check_suite?.id ?? []));
+  return scoped.flatMap((run): ForgeCheck[] => {
+    if (run.status !== "completed" || withJobs.has(run.check_suite_id)) return [];
+    if (run.conclusion !== "startup_failure" && run.conclusion !== "action_required") return [];
+    if (laterRuns(run, scoped).length > 0) return [];
+    return [
+      {
+        name: `${run.name ?? "workflow"} (run ${run.run_number})`,
+        state: run.conclusion,
+        summary: true,
+        status: run.status,
+        conclusion: run.conclusion,
+        ...(run.id !== undefined ? { run: run.id } : {}),
+        workflow: run.workflow_id,
+        ...(run.name ? { workflowName: run.name } : {}),
+        event: run.event,
+        ...checkTimes(run.run_started_at, null),
+      },
+    ];
+  });
+}
+
+/** The runs of `run`'s workflow that the same event started after it at this version. */
+function laterRuns(run: SuiteRunJson, runs: SuiteRunJson[]): SuiteRunJson[] {
+  return runs.filter(
+    (next) =>
+      next.workflow_id === run.workflow_id &&
+      next.event === run.event &&
+      next.run_number > run.run_number,
+  );
+}
+
+function passed(run: SuiteRunJson): boolean {
+  return run.status === "completed" && run.conclusion === "success";
+}
+
+/**
+ * The statuses of a check run or workflow run waiting for a machine: a run
+ * a concurrency group holds reads `pending`, its job and check run too, and
+ * one waiting for a runner reads `queued`. `waiting` (an environment's
+ * approval) and `requested` wait for a person or GitHub, not a machine, and
+ * read as running.
+ */
+const QUEUED_RUN = new Set(["queued", "pending"]);
+
+/**
+ * A check its CI has not started: queued since the host's time, where it
+ * gives one. A workflow run's `run_started_at` is that time: GitHub resets it
+ * on a re-run, while `created_at` stays at the first attempt.
+ */
+function queuedSince(at: string | null | undefined): { queued: true; queuedAt?: number } {
+  const { startedAt } = checkTimes(at, null);
+  return { queued: true, ...(startedAt !== undefined ? { queuedAt: startedAt } : {}) };
 }
 
 function runState(run: { status: string; conclusion: string | null }): ForgeCheckState {

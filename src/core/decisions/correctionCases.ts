@@ -1,8 +1,16 @@
 import { createHash, randomUUID } from "node:crypto";
+import { type CardResolved, withdrawsAsk } from "@shared/cardLeave";
 import { CARD_REPLY_MAX_CHARS } from "@shared/cards";
-import { CORRECTION_OFFER_WORDS, type KeepReach, keptDirection } from "@shared/correctionWords";
+import {
+  CORRECTION_OFFER_WORDS,
+  type KeepReach,
+  keptDirection,
+  keptDirectionSaid,
+} from "@shared/correctionWords";
+import { type Said, said } from "@shared/i18n/said";
 import type { KnowledgeDirectionHeard, KnowledgeDirectionRow } from "@shared/knowledge";
 import { z } from "zod";
+import { seatTool } from "../axi/appToolWords";
 import { EVERYWHERE_SCOPE, PRIVATE_SCOPE } from "../knowledge/access";
 import { FIRSTMATE_CARD_PREFIX } from "../orchestrator/cardEmit";
 import { escapeCardText } from "../orchestrator/cardText";
@@ -107,11 +115,13 @@ export class CorrectionCases {
     this.options.inbox.ack([id, ...notices.map((row) => row.id)]);
   }
   /** The card resolves normally; only its independent operation waits for saving. */
-  retains(cardId: string, action: string, actor: string, offerId?: string): boolean {
+  retains(cardId: string, resolved: CardResolved, actor: string, offerId?: string): boolean {
     const found = this.pending().find(({ input }) => input.offer?.cardId === cardId);
     if (!found?.input.offer) return false;
     const offers = [found.input.offer, ...(found.input.previousOffers ?? [])];
-    if (actor === "captain" && offers.some((offer) => pressed(offer, action))) {
+    const { how, action } = resolved;
+    const chose = how === "chose";
+    if (chose && actor === "captain" && offers.some((offer) => pressed(offer, action))) {
       const shown = offers.find((offer) => offer.cardOfferId === offerId);
       // The pressed Keep's own reach is what the case saves from here on.
       const chosen = shown ? pressed(shown, action) : undefined;
@@ -128,7 +138,8 @@ export class CorrectionCases {
       this.queueSelected(found.id, found.input, offerId);
       return true;
     }
-    if (action === found.input.offer.declineActionId || action === "closed") this.finish(found.id);
+    if (withdrawsAsk(how) || (chose && action === found.input.offer.declineActionId))
+      this.finish(found.id);
     return false;
   }
   async handle(raw: CorrectionCaseRequest): Promise<unknown> {
@@ -210,6 +221,7 @@ export class CorrectionCases {
       this.withdrawOffer(
         input,
         chosen ? CORRECTION_OFFER_WORDS.endedNotSaved : CORRECTION_OFFER_WORDS.endedNotNeeded,
+        said(chosen ? "correctionEndedNotSaved" : "correctionEndedNotNeeded"),
       );
       this.finish(request.inputId);
       return { status: "ignored" };
@@ -461,20 +473,27 @@ export class CorrectionCases {
   }
   /**
    * What became of an instruction the captain chose to keep, said on its
-   * offer card and where their reply was: that card, or its task's record.
+   * offer card and where their reply was: that card, or its task's record,
+   * where `line` says it (the app's own words as a fact).
    */
-  private tell(input: CorrectionInput, offerCardId: string, text: string): void {
+  private tell(
+    input: CorrectionInput,
+    offerCardId: string,
+    text: string,
+    line: string | Said = text,
+  ): void {
     this.options.supervisor.cards.addMessage(offerCardId, "firstmate", text);
     if (input.source.cardId && input.source.cardId !== offerCardId)
       this.options.supervisor.cards.addMessage(input.source.cardId, "firstmate", text);
     else if (input.source.taskId)
-      this.options.tasks.note(input.source.taskId, text, {
+      this.options.tasks.note(input.source.taskId, line, {
         actor: "firstmate",
         feed: false,
         news: false,
       });
   }
-  private withdrawOffer(input: CorrectionInput, reason: string): void {
+  /** The offer card closes with `reason`, and its task with the same words as a fact. */
+  private withdrawOffer(input: CorrectionInput, reason: string, line: Said): void {
     if (!input.offer) return;
     if (this.options.supervisor.cards.has(input.offer.cardId))
       this.options.supervisor.cards.close(input.offer.cardId, { kind: "firstmate" }, reason);
@@ -484,7 +503,7 @@ export class CorrectionCases {
         status: "done",
         reason: "answered",
         actor: "firstmate",
-        text: reason,
+        said: line,
         feed: false,
       });
   }
@@ -567,9 +586,9 @@ export class CorrectionCases {
         // i18n-exempt: tool answer served to the first mate, never shown to a person
         message: untilDiffers
           ? offer.until
-            ? `Revision ${actual.revision} was saved without the offer's until, so the direction would never retire. Revise it with app_change direction using expectedRevision ${actual.revision}, until {task: "${offer.until.key}"} and from "${offer.cardId}".`
-            : `Revision ${actual.revision} was saved with an until the offer does not keep. Revise it with app_change direction using expectedRevision ${actual.revision}, until null and from "${offer.cardId}".`
-          : `Revision ${actual.revision} was saved without citing the offer card, so it is not heard from the captain and passes no hold. Revise it with app_change direction using expectedRevision ${actual.revision} and from "${offer.cardId}".`,
+            ? `Revision ${actual.revision} was saved without the offer's until, so the direction would never retire. Revise it with ${seatTool("app_change")} direction using expectedRevision ${actual.revision}, until {task: "${offer.until.key}"} and from "${offer.cardId}".`
+            : `Revision ${actual.revision} was saved with an until the offer does not keep. Revise it with ${seatTool("app_change")} direction using expectedRevision ${actual.revision}, until null and from "${offer.cardId}".`
+          : `Revision ${actual.revision} was saved without citing the offer card, so it is not heard from the captain and passes no hold. Revise it with ${seatTool("app_change")} direction using expectedRevision ${actual.revision} and from "${offer.cardId}".`,
       };
     }
     if (
@@ -609,16 +628,18 @@ export class CorrectionCases {
             status: "done",
             reason: "answered",
             actor: "firstmate",
-            text: "the direction was saved and read back",
+            said: said("recordClosedHostDirectionSaved"),
             feed: false,
           });
+        const reach: KeepReach = this.reachOf(offer.projectId) ?? {
+          kind: "project",
+          name: actual.scopeName,
+        };
         this.tell(
           input,
           offer.cardId,
-          keptDirection(
-            this.reachOf(offer.projectId) ?? { kind: "project", name: actual.scopeName },
-            actual.text,
-          ),
+          keptDirection(reach, actual.text),
+          keptDirectionSaid(reach, actual.text),
         );
       });
     }
@@ -686,7 +707,11 @@ export class CorrectionCases {
       const choice = this.options.cards.chosenAction(offer.cardId);
       const kept = pressed(offer, choice) !== undefined;
       if (!this.reaches(offer.projectId) && !kept && !input.explicitSourceId) {
-        this.withdrawOffer(input, CORRECTION_OFFER_WORDS.endedNoProject);
+        this.withdrawOffer(
+          input,
+          CORRECTION_OFFER_WORDS.endedNoProject,
+          said("correctionEndedNoProject"),
+        );
         this.finish(id);
         continue;
       }

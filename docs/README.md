@@ -4,8 +4,40 @@ This folder is how Infinitary is built, checked and decided, for crewmates and c
 
 One line per page under `docs/`, saying what the page owns.
 Each page holds how the project works now, in the present tense; `primitives/README.md` lists the reusable contracts these pages compose.
+Keep records of what happened, such as runs, measurements, incidents, status, executed plans, evidence and prototypes, in the change’s Verified section or the task’s report, never in a commit.
+Git history keeps how a rule got there.
 Markdown in `docs/`, `primitives/` and the design skill is one sentence per line, so two edits to different sentences of a paragraph merge (`node scripts/reflow-docs.ts --write`).
+A line over 200 characters that a change adds or edits in `docs/` or `primitives/` is also broken after its commas, semicolons and colons, which renders the same.
+Code, a link or a tag is never broken, nor is a table, a heading or a quote, and no other line is asked for.
 `pnpm check` runs `node scripts/agent-memory.ts`, which refuses a page this index does not list and a listed page that does not exist.
+
+## Pages that grow by files
+
+These pages each have a folder, because most changes added lines to them and clashed there with other changes waiting to merge:
+
+- `live-voice.md` has `live-voice/`.
+- `i18n.md` has `i18n/`.
+- `saved-data-compatibility.md` has `saved-data/`.
+- `testing.md` has `testing/`.
+- `test-cohorts.md` has `test-cohorts/`.
+- `axi-commands.md` has `axi-commands/`.
+- `android.md` has `android/`.
+- `helper.md` has `helper/`.
+- `files.md` has `files/`.
+
+- What is new,
+  a fact,
+  a section or a kind of saved data,
+  is a new file in the page's folder,
+  named for its subject in lowercase words joined by hyphens,
+  with one heading and the present tense of any page.
+- A fact that already has a file in the folder is edited there.
+- What the page already says is corrected or removed in the page, which never gets longer:
+  `pnpm check` runs `node scripts/page-notes.ts`, which refuses a change that leaves it longer than its base had it.
+- That length is counted at one sentence per line, so breaking a long line adds nothing, and the table `scripts/move-crossing.ts` draws in `helper.md` is not counted.
+- Code and other pages point at a note by its path, such as `docs/saved-data/<name>.md`.
+
+New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 
 ## The project and its rules
 
@@ -31,6 +63,8 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `routing.md`: how a crewmate's model is chosen.
 - `kind-classifier.md`: the kind classifier behind model levels.
 - `decision-models.md`: the models that make the first mate's decisions.
+- `merge-model-study.md`: the offline merge model comparison, training recipe and results page.
+- `live-voice.md`: a call with the first mate: the live voice models, the bridge to the first mate's turn, the card in front and the call's audio.
 - `task-tags-eval.md`: the tagging question and the eval that scores it.
 - `sequences.md`: how the first mate works an ask through opinionated steps without a workflow engine.
 - `programs.md`: programs, tasks whose steps a script decides.
@@ -50,7 +84,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `leftover-programs.md`: programs a task leaves running, registered stops and ending them at a task's close.
 - `fseventsd.md`: Mac file change service readings, consent to restart, the opt-in automatic restart and session recovery.
 - `heavy-runs.md`: declared heavy runs and the load line on the computer that runs them.
-- `macos-privacy.md`: macOS's question about other apps' data and the privacy watch.
+- `macos-privacy.md`: macOS's question about other apps' data, the privacy watch, and stopping a crewmate's program that opens the microphone.
 
 ## Tasks and cards
 
@@ -62,6 +96,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `card-authoring.md`: the card body contract between agents and the card surface.
 - `card-threads.md`: cards as threads between the captain and the card's author.
 - `card-evidence.md`: the record of what each card offered and what the captain chose.
+- `card-links.md`: the web page a card shared as a link opens: the card in its frame, votes, notes and the page's bundle.
 - `live-prototype-security.md`: the sandbox review of agent-written HTML.
 - `task-board.md`: the task board, its lanes, tiles and keys.
 - `task-card-tabs.md`: the task card's tabs, the Crewmate tab's transcript and prompt, and Browser tabs.
@@ -79,12 +114,14 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `fonts.md`: the font choice and how it reaches every view and frame.
 - `themes.md`: color themes, how six colors become every token with readability floors, and how a theme reaches the window and its frames.
 - `ambient-music.md`: the ambient music, its composer and player.
+- `private-details.md`: the emails, network addresses and keys the window hides on screen, the one list of private details, and the switch.
 - `ui-plugins.md`: the UI plugin system and the app's own panels.
 - `personal-panels.md`: writing panels: the library, skills, lint, build loop and switch.
 - `subscriptions-tab.md`: the Subscriptions tab and the honesty rules its rows keep.
 - `usage.md`: Settings → Usage and the usage ledger's models and estimates.
 - `usage-report.md`: Infinitary's own usage report to a company's or a person's collector, one format per destination.
 - `audit-stream.md`: the crew's pages, downloads, integration calls and shell commands, sent to an organization's managed collector.
+- `crash-file.md`: the crash file kept on the computer when the app crashes, what it holds and how many stay.
 - `freeze-recorder.md`: the freeze recorder, its watchdog thread and the freeze journey.
 
 ## Accounts, models and quota

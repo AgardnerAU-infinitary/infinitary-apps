@@ -11,9 +11,10 @@ import {
 import { CONNECTION_PORT } from "@shared/connection";
 import type { PresetId } from "@shared/keyPresets";
 import { withoutAwsEnvironment } from "../../src/shared/awsEnvironment";
+import { markActiveToday } from "../helpers/activeMark";
 import { budgetTimer } from "../helpers/budgets";
 import { claimedPort } from "../helpers/claimedPort";
-import { standInDnsSd } from "../helpers/dnsSdStandIn";
+import { CHROMIUM_HOST_RULES, closedRunEnv, liveLane, NETWORK_FENCE } from "../helpers/closedRun";
 import { withoutRunnerSession } from "../helpers/runnerSession";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedMockModelCatalog } from "./accountFixtures";
@@ -23,6 +24,7 @@ import { readInMain, rememberApp } from "./mainProcess";
 import { type MockClaudeTurns, writeMockClaudeClient } from "./mockClaudeClient";
 import { mockModelsJson } from "./mockModels";
 import { type MockProviderServer, type Scenario, startMockProvider } from "./mockProvider";
+import { startOwnScreen } from "./ownScreen";
 import { virtualMacSwitches } from "./virtualMac";
 import { writeVoiceHelperStandIn } from "./voiceHelperStandIn";
 import { pickKeyPreset, untilWindowCommands } from "./windowKeys";
@@ -106,13 +108,28 @@ export function packagedEntry(appDir = builtAppDir(), devFlavor = false, version
     const nativePlatform = process.platform;
     // The host's composition reads Linux, so its Keychain stays inert; every
     // other reader - the window, its keys, its menu - reads this computer's.
+    // Electron's own modules read this computer's too, even when the host
+    // composition calls them: they pick native calls by it, and the power
+    // monitor's first listener calls a shutdown hook that exists only in
+    // Linux's Electron, which elsewhere throws and stops the start.
     Object.defineProperty(process, "platform", {
       configurable: true,
-      get: () => (/\\bcreateElectronHost\\b/.test(new Error().stack ?? "") ? "linux" : nativePlatform),
+      get: () => {
+        const stack = new Error().stack ?? "";
+        // Line 0 is the error, line 1 this getter, line 2 what read the platform.
+        const reader = stack.split("\\n")[2] ?? "";
+        return /\\bcreateElectronHost\\b/.test(stack) && !reader.includes("node:electron/")
+          ? "linux"
+          : nativePlatform;
+      },
     });
     app.getAppPath = () => ${JSON.stringify(metadataDir)};
     ${version === undefined ? "" : `app.getVersion = () => ${JSON.stringify(version)};`}
     BrowserWindow.prototype.show = function () {};
+    // A packaged app reads no stand-in address, so the fence that closes every
+    // other address is loaded here, as NODE_OPTIONS loads it for any other launch
+    // (tests/helpers/networkFence.cjs).
+    (await import("node:module")).createRequire(import.meta.url)(${JSON.stringify(NETWORK_FENCE)});
     await import(${JSON.stringify(pathToFileURL(join(appDir, "out/main/index.js")).href)});
   `,
   );
@@ -218,6 +235,13 @@ export type LaunchOptions = {
   /** Keep the fake device but use the app permission handlers instead of Chromium auto-grant. */
   useAppMediaPermissions?: boolean;
   /**
+   * Open the app on a virtual screen of its own on the disposable Linux CI
+   * desktop, where the parallel lanes' apps otherwise share one screen and its
+   * one clipboard (`startOwnScreen`); a journey there that reads the system
+   * clipboard back asks for it. Elsewhere the app opens as it always does.
+   */
+  ownScreen?: boolean;
+  /**
    * Expose `chrome.gpuBenchmarking` (`slidePointer`, `restOnTaskKey`): a pointer
    * Chromium routes between the window and its frames the way a real mouse
    * is, where Playwright's mouse goes straight to the frame under the point.
@@ -246,7 +270,7 @@ export type LaunchOptions = {
    * ignored when the spec names its own INFINITARY_CLAUDE_CLI. An object names
    * how the boxed client signs in and how often it retries.
    */
-  claudeTurns?: boolean | Omit<MockClaudeTurns, "baseUrl">;
+  claudeTurns?: boolean | Omit<MockClaudeTurns, "baseUrl" | "proxy">;
   /**
    * Record the window from launch to close (docs/testing.md, "Recording a
    * demo"): Playwright's own recording, at this size, kept in `dir` once the
@@ -508,74 +532,27 @@ export function hermeticEnv(input: {
     // the live pi.dev model catalog (docs/architecture.md §16.3); e2e must
     // stay hermetic, so the suite runs the static-fallback path instead.
     PI_OFFLINE: "1",
-    // A seeded Grok API key's allowance read goes to a port nothing
-    // listens on (9, discard), never to xAI with a made-up key; a spec
-    // that serves the read names its own stub in `env`.
-    INFINITARY_GROK_KEY_URL: "http://127.0.0.1:9/v1/api-key",
-    // A seeded Claude login's allowance read goes there too, never to
-    // Anthropic with a made-up token, whose answer (a 429 or a 401) would
-    // make the row depend on the network.
-    INFINITARY_CLAUDE_USAGE_URL: "http://127.0.0.1:9/api/oauth/usage",
-    // An OpenCode Go key's allowance read goes there too, never to OpenCode.
-    INFINITARY_OPENCODE_GO_USAGE_URL: "http://127.0.0.1:9/inference/go/v1/usage",
-    // A decision asked of Gemini Decision 1 goes there too, never to Google
-    // with a made-up key; a spec that serves it names its own stub in `env`.
-    INFINITARY_GEMINI_DECISIONS_URL: "http://127.0.0.1:9/gemini-decisions",
-    // So does a decision asked of OpenCode Go's decision models.
-    INFINITARY_OPENCODE_GO_DECISIONS_BASE_URL: "http://127.0.0.1:9/inference/go/systemone/v1",
-    // The served starter list is asked of the same unused port, so every
-    // journey starts on the shipped starter map (docs/model-lists.md).
-    INFINITARY_STARTERS_URL: "http://127.0.0.1:9/infinitary-starters.json",
-    // Phone card pushes, withdrawals and letter reads go to the same unused
-    // port, never to Infinitary's real relay (docs/phone-push.md); a spec that
-    // tests pushes names its own stand-in in `env`.
-    INFINITARY_PUSH_RELAY_URL: "http://127.0.0.1:9/v1/push",
-    // A task browser resolves only the names a spec gives it, so no page
-    // reaches a real network (docs/task-browser.md, "Where a page may go").
-    INFINITARY_TASK_BROWSER_HOSTS: "{}",
-    // An unsafe data reader's web_read finds only the pages a spec serves,
-    // so no read reaches a real network (docs/agents-reach.md, "Web pages").
-    INFINITARY_WEB_READ_HOSTS: "{}",
-    // Exa Free's searches go to a closed port unless a spec serves a stand-in
-    // in `env`, so no query reaches Exa (docs/web-search.md).
-    INFINITARY_EXA_URL: "http://127.0.0.1:9/mcp?tools=web_search_exa",
-    // So do the searches with a service the person adds, and its key with them.
-    INFINITARY_BRAVE_SEARCH_URL: "http://127.0.0.1:9/res/v1/web/search",
-    INFINITARY_EXA_SEARCH_URL: "http://127.0.0.1:9/search",
+    // Every reach the app reads as a setting, and every address nobody listed (the
+    // fence), is closed by the one owner (tests/helpers/closedRun.ts); a spec that
+    // serves an answer names its own setting in `env`, which wins.
+    ...closedRunEnv({ dir: userDataDir }),
+    // A journey's call waits on the window and the first mate, so a quiet
+    // close at the real 30 s could land between its steps; an hour never does.
+    INFINITARY_LIVE_VOICE_QUIET_MS: "3600000",
     // Only an explicit Chrome trial may use an installed browser.
     INFINITARY_TASK_BROWSER_ENGINE:
       process.env.INFINITARY_TASK_BROWSER_ENGINE === "chrome" ? "chrome" : "built-in",
-    // Macs nearby listen through a stand-in that finds none unless the spec
-    // names its own, so no test listens on this Mac's own network
-    // (docs/devices.md, "Macs nearby").
-    INFINITARY_DNS_SD: standInDnsSd([]),
-    // The privacy watch reads a log reader that prints nothing and ends
-    // unless the spec names its own, so no test reads this Mac's own
-    // privacy log (docs/macos-privacy.md).
-    INFINITARY_PRIVACY_LOG: "/usr/bin/true",
-    // macOS's memory pressure is the spec's, never this Mac's own
-    // (src/main/host/resourceMemory.ts): a loaded runner's pressure wakes
-    // the first mate, which with no signed-in model puts up a sign-in card
-    // the journey never asked for. A spec names another level in `env`.
-    INFINITARY_MEMORY_PRESSURE: "normal",
+    // Every runtime's crewmates and first mate are served the app's tools, not
+    // commands, unless the spec names another setting (docs/axi-commands.md,
+    // "The switch"): a journey runs at a release version, where Claude crewmates
+    // are served commands, and the stand-in models script tool calls. A spec
+    // that reads the shipped switch names an empty setting.
+    INFINITARY_APP_TOOL_COMMANDS: "none",
     // The computer's size is the common 16 GB, eight-processor one's, never
     // the runner's own (src/core/browser/browserLimit.ts): it runs four task
     // browsers, where a small runner would run one or two. A spec names
     // another size in `env`.
     INFINITARY_COMPUTER_SIZE: "16gb/8",
-    // No GitHub CLI unless the spec names its own stand-in, so no test finds
-    // or asks the one installed on this Mac (docs/forge.md, "GitHub CLI's sign-in").
-    INFINITARY_GITHUB_CLI: "none",
-    // No built-in Tailscale binary unless a spec names its own stand-in.
-    INFINITARY_TAILSCALE_BIN: "none",
-    // No start entry is in place unless the spec names its own stand-in
-    // file, so no test reads this computer's own (docs/run.md, "When the
-    // command stops").
-    INFINITARY_RUN_START_ENTRY: join(userDataDir, "no-start-entry"),
-    // An administrator's policy is read from a folder no source is in unless
-    // the spec names its own, so no test reads this computer's own profiles,
-    // policy folder or registry (docs/managed-policy.md, "In a journey").
-    INFINITARY_MANAGED_POLICY_DIR: join(userDataDir, "no-managed-policy"),
     // The app speaks English unless the spec names another language, so a
     // runner whose own computer asks for another one still reads the words
     // the journeys expect (docs/i18n.md, "The language choice").
@@ -598,6 +575,11 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
   // userData after the first app has quit. scratchDir removes them when this
   // Playwright worker exits, inside the run's private TMPDIR either way.
   const userDataDir = options.userDataDir ?? scratchDir("infinitary-e2e-");
+  // An emulated installed build reads the real release feed, as a Linux copy
+  // on any computer since its host composition reads Linux: a fresh folder
+  // would count every packaged launch as one more Linux copy marking a new
+  // month (docs/sharing.md, "The update check's active mark").
+  if (options.packaged) markActiveToday(userDataDir);
   const homeDir = options.homeDir ?? scratchDir("infinitary-home-");
   options.prepareHome?.(homeDir);
 
@@ -621,6 +603,12 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
   // A spec may name its own loopback port in `env`, which wins below.
   const loopbackPort =
     options.env?.INFINITARY_CONNECTION_LOOPBACK_PORT ?? String(await connectionPort(userDataDir));
+  const screen = options.ownScreen
+    ? await startOwnScreen().catch(async (error: unknown) => {
+        if (ownsMockProvider) await mockProvider?.close();
+        throw error;
+      })
+    : undefined;
   const preparedAt = performance.now();
   // Named before the app starts, so an app whose worker is killed mid-launch
   // stops with it too.
@@ -655,6 +643,9 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
       "--use-fake-device-for-media-stream",
       ...(options.useAppMediaPermissions ? [] : ["--use-fake-ui-for-media-stream"]),
       ...(options.gpuBenchmarking ? ["--enable-gpu-benchmarking"] : []),
+      // Chromium resolves names itself, so the Node fence never sees a page, a
+      // renderer's fetch or the app's own network requests (tests/helpers/closedRun.ts).
+      ...(liveLane(process.env) ? [] : [`--host-resolver-rules=${CHROMIUM_HOST_RULES}`]),
       ...(options.deviceScaleFactor !== undefined
         ? [`--force-device-scale-factor=${options.deviceScaleFactor}`]
         : []),
@@ -714,12 +705,14 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
       ...(options.env?.INFINITARY_CODEX_CLI === undefined
         ? { INFINITARY_CODEX_CLI: join(userDataDir, "no-codex-cli") }
         : {}),
+      ...screen?.env,
       ...options.env,
     },
   });
   const app = await opening.catch(async (error: unknown) => {
     diagnostics.snapshot();
     diagnostics.stop();
+    await screen?.stop();
     if (ownsMockProvider) await mockProvider?.close();
     throw error;
   });
@@ -749,6 +742,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
     await closeApp(app);
     diagnostics.snapshot();
     diagnostics.stop();
+    await screen?.stop();
     if (ownsMockProvider) await mockProvider?.close();
     throw error;
   }
@@ -771,6 +765,8 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
         const closed = await closeApp(app);
         diagnostics.snapshot();
         diagnostics.stop();
+        // Once the app has gone: an app whose screen ends first ends with an X error.
+        await screen?.stop();
         if (ownsMockProvider) {
           await mockProvider?.close();
         }

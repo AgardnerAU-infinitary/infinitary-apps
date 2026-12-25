@@ -16,10 +16,12 @@ import {
   customApiConnectInputSchema,
   customApiInputSchema,
   customDefaultCacheRetention,
+  reportedProviderName,
   withListedLimits,
 } from "@shared/customApi";
 import type { CustomFileDefinition, CustomHomeConnection } from "@shared/customApiFile";
 import { customCheckRetry, customChecksAtOnce, runCustomChecks } from "@shared/customCheckPool";
+import type { WebSocket } from "ws";
 import type { AccountRef } from "../accounts/accountBackend";
 import {
   approvedCustomApiCertificates,
@@ -63,8 +65,13 @@ import {
   createCustomApiTransport,
   readCustomApiDestination,
 } from "./customApiTransport";
-import { setCustomCacheRetention, setCustomCompaction } from "./customCompaction";
+import {
+  setCustomCacheRetention,
+  setCustomCompaction,
+  setCustomReportedProvider,
+} from "./customCompaction";
 import { createModelRuntime } from "./modelRuntime";
+import { OPENAI_API_URL, type OpenAiVoice, openOpenAiVoiceSocket } from "./openAiVoiceSocket";
 
 // This owner alone may read/write a custom key or secret header. Pi receives only an in-memory
 // availability marker; the literal credential never goes through its config
@@ -120,6 +127,8 @@ type Live = {
   ready?: ModelRuntime;
   waiters: Set<() => void>;
   active: number;
+  /** Its live voice connections, which end with it. */
+  voices?: Set<WebSocket>;
   /** Its fresh check in flight (`recheck`); Disconnect aborts it. */
   rechecking?: AbortController;
   /**
@@ -146,6 +155,8 @@ export class CustomApiAccountOwner {
       want: async () => {},
       models: () => customCatalog(),
     },
+    /** A stand-in for OpenAI's live voice address, on an unpackaged run alone. */
+    private readonly openAiVoiceUrl?: string,
   ) {}
 
   /**
@@ -637,6 +648,24 @@ export class CustomApiAccountOwner {
     const live = this.requireLive(accountId);
     return { ...this.viewStored(live.stored, enabled, accountId), label };
   }
+  /**
+   * The credential settings `view` gives a saved connection, from its saved
+   * settings alone. A view builds the model catalog, and the home's sign-ins
+   * read, which every run of task writes repeats, needs only these
+   * (`readerlessOf`, outside issue #2067).
+   */
+  credentialFacts(
+    accountId: string,
+    enabled: boolean,
+  ): Pick<CustomApiView, "accountId" | "enabled" | "tokenCommand" | "allowanceReader"> {
+    const { tokenCommand, allowanceReader } = this.requireLive(accountId).stored.input;
+    return {
+      accountId,
+      enabled,
+      ...(tokenCommand ? { tokenCommand } : {}),
+      ...(allowanceReader ? { allowanceReader } : {}),
+    };
+  }
   /** The saved connection's allowance reader, if its Save carried one. */
   allowanceReader(accountId: string): string | undefined {
     return this.live.get(accountId)?.stored.input.allowanceReader;
@@ -723,6 +752,59 @@ export class CustomApiAccountOwner {
   }
   enabled(accountId: string): boolean {
     return this.live.get(accountId)?.enabled === true;
+  }
+
+  /** Whether it is on and holds a key for OpenAI's own address, which OpenAI's live voices take. */
+  openAiVoices(accountId: string): boolean {
+    const live = this.live.get(accountId);
+    if (!live || live.closed || !live.enabled || held(live)) return false;
+    const { baseUrl, key, tokenCommand } = live.stored.input;
+    return baseUrl === OPENAI_API_URL && Boolean(key) && !tokenCommand;
+  }
+
+  /**
+   * Why a connection to OpenAI's own host reaches no live voice, or nothing
+   * when it reaches them or points at another host.
+   */
+  openAiVoiceMiss(accountId: string): OpenAiVoiceMiss | undefined {
+    const live = this.live.get(accountId);
+    if (!live || live.closed || this.openAiVoices(accountId)) return undefined;
+    const { baseUrl, key, tokenCommand } = live.stored.input;
+    if (!onOpenAiHost(baseUrl)) return undefined;
+    if (baseUrl !== OPENAI_API_URL) return "custom-address";
+    if (tokenCommand) return "key-command";
+    if (!key) return "no-key";
+    return live.enabled ? undefined : "paused";
+  }
+
+  /** Opens a live voice connection with this connection's own key, which never leaves this owner. */
+  async openAiVoiceSocket(accountId: string, voice: OpenAiVoice): Promise<WebSocket> {
+    const live = this.requireLive(accountId);
+    if (!this.openAiVoices(accountId)) throw new CustomApiError("closed");
+    live.active++;
+    let socket: WebSocket;
+    try {
+      const { key, headers } = live.stored.input;
+      socket = await openOpenAiVoiceSocket({
+        voice,
+        key,
+        headers,
+        resolve: this.resolve,
+        standIn: this.openAiVoiceUrl,
+      });
+    } catch (error) {
+      live.active--;
+      throw error;
+    }
+    live.voices ??= new Set();
+    live.voices.add(socket);
+    socket.once("close", () => {
+      live.active--;
+      live.voices?.delete(socket);
+    });
+    // Disconnected while the address was looked up: nothing may be sent on it.
+    if (live.closed) socket.terminate();
+    return socket;
   }
 
   /**
@@ -860,8 +942,10 @@ export class CustomApiAccountOwner {
     live.closed = true;
     setCustomCompaction(live.ref.providerId, []);
     setCustomCacheRetention(live.ref.providerId, []);
+    setCustomReportedProvider(live.ref.providerId, []);
     live.rechecking?.abort();
     live.transport?.close();
+    for (const socket of live.voices ?? []) socket.terminate();
     live.stored.input.key = "";
     live.stored.input.headers = [];
     for (const wake of [...live.waiters]) wake();
@@ -919,6 +1003,13 @@ export class CustomApiAccountOwner {
       input.models.map((model) => [
         model.id,
         model.cacheRetention ?? customDefaultCacheRetention(input.protocol),
+      ]),
+    );
+    setCustomReportedProvider(
+      live.ref.providerId,
+      input.models.map((model) => [
+        model.id,
+        reportedProviderName(input.protocol, model.providerName),
       ]),
     );
     runtime.registerProvider(live.ref.providerId, {
@@ -1209,8 +1300,8 @@ function homeAnchor(draft: Draft): string | undefined {
 }
 /**
  * The connection's name, compaction, allowance reader and every model line
- * with its name and prices: a Save that changes one of them saves it, and
- * checks again only what its credential or line changed.
+ * with its name, prices and provider name: a Save that changes one of them
+ * saves it, and checks again only what its credential or line changed.
  */
 function namedLinesOf(input: CustomApiInput): string {
   return JSON.stringify([
@@ -1222,6 +1313,7 @@ function namedLinesOf(input: CustomApiInput): string {
       model.name ?? null,
       model.cost ?? null,
       model.compaction ?? null,
+      model.providerName ?? null,
     ]),
   ]);
 }
@@ -1241,6 +1333,22 @@ function capabilitiesOf(
     throw new CustomApiError("incompatible");
   return snapshot;
 }
+/**
+ * Why a connection to OpenAI's host reaches no live voice (`LiveVoiceLock`),
+ * nearest first: one only turned off is one switch from the voices.
+ */
+export const OPENAI_VOICE_MISSES = ["paused", "no-key", "key-command", "custom-address"] as const;
+export type OpenAiVoiceMiss = (typeof OPENAI_VOICE_MISSES)[number];
+
+/** Whether an address is on OpenAI's own API host, whatever its path. */
+function onOpenAiHost(baseUrl: string): boolean {
+  try {
+    return new URL(baseUrl).host === new URL(OPENAI_API_URL).host;
+  } catch {
+    return false;
+  }
+}
+
 function held(live: Live): boolean {
   return live.followed === "changed" || live.followed === "missing";
 }

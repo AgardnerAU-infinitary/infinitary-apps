@@ -57,11 +57,16 @@ export class BrokeredUses {
       now: () => number;
       /** Whether the owner is recovering or retired: no use is prepared then. */
       stopped: () => boolean;
-      materialEpoch: () => number;
+      /** The named secrets' own counts of writes and removals (`secretWrites`). */
+      writes: (refs: readonly string[]) => string;
+      /** How many recoveries or start-overs began; one that fails keeps this owner, and still ends the uses before it. */
+      recoveries: () => number;
       readEpoch: () => number;
       readAccess: ReadAccess;
       current: () => Promise<boolean>;
-      authorizationCurrent: (materialEpoch: number, authorityRevision: number) => boolean;
+      authorizationCurrent: (authorityRevision: number) => boolean;
+      /** Whether Always allowed applies now (`ProtectedSecretsOptions.standing`). */
+      standing: () => boolean;
     },
   ) {}
 
@@ -101,12 +106,14 @@ export class BrokeredUses {
     if (this.host.stopped()) return undefined;
     const ready = this.ready;
     const adapter = this.brokers.get(input.broker);
-    const epoch = this.host.materialEpoch();
+    const recoveries = this.host.recoveries();
     if (!ready || !adapter || !(await this.host.current())) return undefined;
     const prepared = await adapter.prepare(structuredClone(input.input));
     if (!prepared) return undefined;
     const facts = structuredClone(prepared.facts);
     const refs = [...new Set(Object.values(facts.secrets))].sort();
+    // Read before the records, so a write to one of them from here on ends this use; another secret's write leaves it.
+    const written = this.host.writes(refs);
     const entries: VaultEntry[] = [];
     for (const ref of refs) {
       const entry = await ready.vault.entry(ref);
@@ -144,7 +151,7 @@ export class BrokeredUses {
           : undefined;
     const evaluation: Evaluation = consent
       ? { effect: "allow", matched: [] }
-      : ready.authority.evaluate(refs, operation);
+      : ready.authority.evaluate(refs, operation, this.host.standing());
     const versions = entries.map(({ ref, version, revision }) => ({ ref, version, revision }));
     const key = sha256(
       canonical({
@@ -189,6 +196,7 @@ export class BrokeredUses {
         reason: input.reason,
         rule: evaluation.effect,
         ...(consent === "given" ? { given: true as const } : {}),
+        ...(!consent && evaluation.allowedBy === "setting" ? { bySetting: true as const } : {}),
       });
       if (consent !== "given" && (evaluation.effect === "allow" || permission))
         await ready.journal.append({
@@ -208,7 +216,9 @@ export class BrokeredUses {
       await ready.journal.append({ kind: "ended", request, state });
     };
     const authorized = () =>
-      this.host.authorizationCurrent(epoch, authority.revision) &&
+      this.host.authorizationCurrent(authority.revision) &&
+      this.host.recoveries() === recoveries &&
+      this.host.writes(refs) === written &&
       (kept.permission === undefined ||
         (kept.permissionEpoch === this.host.readEpoch() &&
           this.host.now() < (kept.permissionExpires ?? 0)));

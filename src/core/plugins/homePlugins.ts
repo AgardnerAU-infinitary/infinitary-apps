@@ -8,6 +8,12 @@ import { bindPanelRemoval, type PanelRemovalParts } from "../personal/panelRemov
 import type { PersonalExtensions } from "../personal/personalExtensions";
 import type { PersonalStore } from "../personal/personalStore";
 import type { ShellPreferencesService } from "../preferences/shellPreferences";
+import { PROJECT_PANEL_CONSENT, type ProjectPanels } from "../projectFiles/projectPanels";
+import {
+  PROJECT_RUNBOOK_CONSENT,
+  type ProjectRunbookCards,
+  type ProjectRunbooks,
+} from "../projectFiles/projectRunbooks";
 import type { Runbooks } from "../runbooks/runbooks";
 import { PluginInstaller } from "./pluginInstaller";
 import type { PluginRecords } from "./pluginRecords";
@@ -19,6 +25,8 @@ import type { PluginRecords } from "./pluginRecords";
 export async function startHomePlugins({
   pluginRecords,
   runbooks,
+  projectRunbooks,
+  projectPanels,
   paths,
   personalStore,
   supervisor,
@@ -29,13 +37,23 @@ export async function startHomePlugins({
 }: {
   pluginRecords: PluginRecords;
   runbooks: Runbooks;
+  /** Runbooks from a project's own folder, whose add card is the host's as an added runbook's is. */
+  projectRunbooks?: Pick<ProjectRunbooks, "bindCards" | "add" | "decline">;
+  /** Panels from a project's own folder, whose add card is the host's as an added panel's is. */
+  projectPanels?: Pick<ProjectPanels, "bindCards" | "add" | "decline">;
   paths: AppPaths;
   personalStore: PersonalStore;
   supervisor: Pick<CrewSupervisor, "cards" | "hostOps">;
   broadcastEvent: (event: FmEvent) => void;
   personal: Pick<
     PersonalExtensions,
-    "refresh" | "hasOwnFolder" | "offPanel" | "snapshot" | "remove"
+    | "refresh"
+    | "hasOwnFolder"
+    | "offPanel"
+    | "snapshot"
+    | "remove"
+    | "forgetPressed"
+    | "forgetSlicePresses"
   >;
   preferences: Pick<ShellPreferencesService, "get" | "clearPanel">;
   tasks: PanelRemovalParts["tasks"];
@@ -45,6 +63,7 @@ export async function startHomePlugins({
   // click on it (a host effect only his click on the card's controls runs).
   const pluginInstaller = new PluginInstaller({
     records: pluginRecords,
+    ...(pluginRecords.policy ? { policy: pluginRecords.policy } : {}),
     runbooks,
     pluginsDir: paths.pluginsDir,
     stagingDir: paths.pluginsStagingDir,
@@ -59,6 +78,7 @@ export async function startHomePlugins({
     refresh: () => personal.refresh(),
     offPanel: (id) => personal.offPanel(id, "installed"),
     hasOwnPanel: (id) => personal.hasOwnFolder(id),
+    forgetPresses: (which) => personal.forgetSlicePresses(which),
     // An added plugin may not take the id of an app panel or of one of the
     // captain's own, whether or not the switch has them mounted right now.
     reservedIds: async () => [
@@ -74,8 +94,25 @@ export async function startHomePlugins({
     panelsOn: () => preferences.get().panels.enabled,
     log: (message) => console.warn(`[infinitary] ${message}`),
   });
+  const projectCards: ProjectRunbookCards = {
+    raise: (card) => supervisor.cards.hostCards.raiseHostCard(card),
+    withdraw: (id, reason) => supervisor.cards.hostCards.withdrawHostCard(id, reason),
+    line: (text) => broadcastEvent({ type: "personalized", text }),
+  };
+  projectRunbooks?.bindCards(projectCards);
+  projectPanels?.bindCards(projectCards);
   supervisor.hostOps.setPluginConsent({
     add: (id) => {
+      // A project runbook's card names its id and the commit it showed (docs/runbooks.md, "From a project").
+      if (projectRunbooks && id.startsWith(PROJECT_RUNBOOK_CONSENT)) {
+        void projectRunbooks.add(id);
+        return;
+      }
+      // A project panel's card names its switch's id and the commit it showed (docs/project-files.md, "Panels").
+      if (projectPanels && id.startsWith(PROJECT_PANEL_CONSENT)) {
+        void projectPanels.add(id);
+        return;
+      }
       void pluginInstaller.add(id).catch((error: unknown) => {
         broadcastEvent({
           type: "firstmate_note",
@@ -83,11 +120,18 @@ export async function startHomePlugins({
         });
       });
     },
-    decline: (id) => void pluginInstaller.decline(id),
+    decline: (id) =>
+      projectRunbooks && id.startsWith(PROJECT_RUNBOOK_CONSENT)
+        ? projectRunbooks.decline(id)
+        : projectPanels && id.startsWith(PROJECT_PANEL_CONSENT)
+          ? projectPanels.decline(id)
+          : void pluginInstaller.decline(id),
   });
   await pluginInstaller.reconcile();
   return {
     pluginInstaller,
+    removeRunbook: (id: string) =>
+      pluginInstaller.install({ source: "path", spec: id, action: "remove" }),
     removePanel: bindPanelRemoval({
       personal,
       pluginInstaller,

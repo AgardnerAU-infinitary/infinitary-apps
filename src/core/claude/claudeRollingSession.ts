@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { type Query, query as sdkQuery } from "@anthropic-ai/claude-agent-sdk";
 import { FULL_ACCESS } from "@shared/approvalMode";
-import { PROGRESS_TOOL_NAMES } from "@shared/events";
+import { type FmUsage, PROGRESS_TOOL_NAMES } from "@shared/events";
 import type { Reasoning } from "@shared/reasoning";
+import { sandboxedCrewSpec } from "../axi/crewCommandTool";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import { TICK_PERIOD_MS } from "../orchestrator/ticker";
 import { fseventsdGeneration } from "../placed/fseventsdReading";
@@ -26,6 +27,7 @@ import {
   type SessionSpec,
   StoppedBeforeStartError,
   type ThinkingLevel,
+  type WritingModel,
 } from "../session/session";
 import { claimStagingFolder, type StagingFolder } from "../session/stagingFolders";
 import type { SessionRecordStore } from "../storage/sessionRecordStore";
@@ -35,7 +37,7 @@ import {
   readClaudeWorkSettings,
 } from "./claudeAccess";
 import { claudeActionGate } from "./claudeActionGate";
-import { ClaudeCallUsage } from "./claudeCallUsage";
+import { ClaudeCallUsage, requestTokens } from "./claudeCallUsage";
 import { resolveClaudeExecutable } from "./claudeCli";
 import { ClaudeClientExit } from "./claudeClientProcess";
 import type { ClaudeCostSubscription } from "./claudeCostReports";
@@ -55,7 +57,11 @@ import {
   claudeRequestedMode,
   OPEN_CLAUDE_MODE_POLICY,
 } from "./claudePermissionMode";
-import { type ClaudeProjectResources, claudeProjectResources } from "./claudeProjectResources";
+import {
+  type ClaudeProjectResources,
+  claudePersonalHome,
+  claudeProjectResources,
+} from "./claudeProjectResources";
 import {
   CLAUDE_CONTROL_PROFILE,
   CLAUDE_MODEL_PROVIDER,
@@ -78,7 +84,7 @@ import { ClaudeSessionRecord, type Pushed, sha256 } from "./claudeSessionRecord"
 import { folderToRestore, lastRecordedFolder, shellFolderRestore } from "./claudeShellFolder";
 import { acquireSessionLease } from "./claudeStoreLease";
 import { ClaudeTranscriptLookup, carryTranscript } from "./claudeTranscript";
-import { claudeCodingReasoning } from "./reasoning";
+import { claudeCodingReasoning, claudeReasoningCapabilities } from "./reasoning";
 
 /** The progress a shortening of the conversation reports itself by, as Pi's does. */
 const [FOLD_TOOL] = PROGRESS_TOOL_NAMES;
@@ -187,6 +193,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
   private asked: string | undefined;
   /** The model the client last said answers, as Infinitary names it; what the session reports. */
   private answering: string | undefined;
+  private replyModel: string | undefined;
   private instructions: ServedInstructions | undefined;
   /** New instructions wait for the next prompt's attachment. */
   private reopen = false;
@@ -273,10 +280,12 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
   recordPath(options: { refresh?: boolean }): string | Promise<string>;
   recordPath(options?: { refresh?: boolean }): string | Promise<string> {
     const path = this.config.store.transcriptPath(this.sessionId);
-    const pending = options?.refresh
-      ? this.record.bringUp(this.connection?.sessionId ?? this.id)
-      : undefined;
-    return pending ? pending.then(() => path) : path;
+    if (!options?.refresh) return path;
+    // A retired session's final copy is its last: a pass after it could
+    // run on the copy thread while the words-from-outside pass rewrites
+    // the copy, which it does only once the session is closed.
+    if (this.life === "retired") return this.retirement.promise.then(() => path);
+    return this.record.bringUp(this.connection?.sessionId ?? this.id).then(() => path);
   }
 
   isStreaming(): boolean {
@@ -395,6 +404,22 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     this.wantedEffort = level;
   }
 
+  writingModel(): WritingModel | undefined {
+    const id = this.replyModel;
+    if (!id) return undefined;
+    const effort = this.connection?.effort;
+    const caps = claudeReasoningCapabilities(id);
+    // A rejected flag change leaves this connection at its last accepted effort. When
+    // the answering model does not offer that level, the applied level is unknown.
+    const modelEffort =
+      caps.fixed === "default" && /^claude-haiku-4-5(?:-|$)/.test(id)
+        ? "default"
+        : effort && (effort === "off" || caps.levels.includes(effort))
+          ? effort
+          : undefined;
+    return { model: claudeModelName(id) ?? id, ...(modelEffort ? { modelEffort } : {}) };
+  }
+
   /** A coding session's effort is set once, on its opening query. */
   reasoning(): Reasoning | undefined {
     return this.spec.builtins === "coding" && this.spec.model
@@ -435,7 +460,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       this.instructions?.sha,
       this.tookPrompt,
     );
-    if (changed) this.renewFor(changed);
+    if (changed) this.renewFor(changed.changed, changed.parts);
   }
 
   /** Claude restores its recorded opening prompt; renew when the personal opt-in or files changed. */
@@ -444,7 +469,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     const previous = this.record.personalAtStart(this.id);
     const current = this.spec.personalResources
       ? personalResources(
-          this.spec.personalRoot ?? this.config.env.HOME,
+          claudePersonalHome(this.spec, this.config.env),
           new Set(projectSkillFolders(this.spec).map((skill) => skill.name)),
           await personalPluginSource(this.spec),
         ).digests
@@ -452,7 +477,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     if (JSON.stringify(previous) !== JSON.stringify(current)) this.renewFor(["instructions"]);
   }
 
-  private renewFor(changed: ("prompt" | "instructions")[]): void {
+  private renewFor(changed: SessionRenewal["changed"], parts?: SessionRenewal["parts"]): void {
     const from = this.id;
     this.record.mirror(from);
     // The old id's entries are never read again; its copy on disk stays.
@@ -461,7 +486,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     this.tookPrompt = false;
     this.reopen = true;
     this.served = undefined;
-    this.renewal = { from, changed };
+    this.renewal = { from, changed, ...(parts ? { parts } : {}) };
     this.note(
       `the ${changed.join(" and ")} changed since session ${from} started; starting ${this.id}`,
     );
@@ -609,12 +634,13 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
    * (R2 provenance), read from the app's copy as it stands. The client
    * writes its transcript on its own schedule, so a location it has not
    * written yet is null here; the sidecar's served stamp keeps the ids to
-   * find it by once it has.
+   * find it by once it has. Its turn close reads it at once, so this copy
+   * pass is the one the main thread waits for.
    */
   servedState(): ServedState | undefined {
     const served = this.served;
     if (!served) return undefined;
-    this.record.mirror(this.id);
+    this.record.mirrorNow(this.id);
     return this.record.locate(this.sessionId, served);
   }
 
@@ -680,7 +706,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     this.staging ??= await claimStagingFolder(shape.record.dir);
     const { project, personalDigests } = await claudeProjectResources(
       this.spec,
-      this.spec.personalRoot ?? this.config.env.HOME,
+      claudePersonalHome(this.spec, this.config.env),
       this.staging.dir,
       (line) => this.note(line),
     );
@@ -738,7 +764,9 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     // This client holds the account's store for as long as it runs: it
     // refreshes its own login inside the run, and the refresh token behind
     // it is single use. A sign-in in progress is waited out first.
-    const release = await acquireSessionLease(configDirFor(this.deps, this.config.accountId));
+    const release = await acquireSessionLease(configDirFor(this.deps, this.config.accountId), () =>
+      this.record.refreshMirror(this.connection?.sessionId ?? this.id),
+    );
     // Every exit before the connection holds the lease hands it back: a
     // resume reads its transcript copy here, and that read can fail.
     const input = new MessageQueue();
@@ -793,7 +821,10 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         this.stillServing(mine);
       }
       const options = claudeSessionOptions({
-        spec: this.spec,
+        // Under a policy whose sandbox no command leaves, the crew's commands ride the app's tool,
+        // and none of its tools starts a program outside the sandbox.
+        spec:
+          role === "crew" && policy.sandboxesCommands ? sandboxedCrewSpec(this.spec) : this.spec,
         env,
         configDir,
         executable: resolveClaudeExecutable(env),
@@ -817,6 +848,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
                   approval: () => this.spec.approval?.() ?? FULL_ACCESS,
                   ask: this.spec.actionGate,
                   clientMode: () => permission.reported ?? permission.requested,
+                  ...(policy.managedRulesOnly ? { managedRulesOnly: true as const } : {}),
+                  ...(this.spec.edits ? { edits: this.spec.edits } : {}),
                   ...(this.spec.hooks
                     ? {
                         hooks: {
@@ -849,6 +882,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     // last client said about its turn - a pushed reading, an error, a tool
     // in flight - classifies this one's.
     this.normalizer = createNormalizerState();
+    this.replyModel = undefined;
     this.calls = calls;
     if (this.spec.builtins === "coding")
       this.emit({ type: "background_work_changed", count: undefined });
@@ -885,6 +919,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       [from, ...(this.deps.loginFolders?.() ?? [])],
       this.spec.cwd,
       this.id,
+      this.spec.builtins === "coding" ? this.config.store.transcriptPath(this.id) : undefined,
     );
     if (!carried && this.record.clientTranscript(this.id) !== null) {
       // i18n-exempt: a log line, not shown
@@ -1010,15 +1045,36 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
 
   private callUsage(): ClaudeCallUsage {
     return new ClaudeCallUsage(
-      (usage) => this.emit({ type: "turn_end", taskId: this.taskId, usage }),
+      (usage) =>
+        this.emit({ type: "turn_end", taskId: this.taskId, usage: this.withEffort(usage) }),
       (model) => canonicalClaudeModelId({ value: model }),
     );
   }
 
+  /**
+   * A usage reading with the level the client runs its conversation at
+   * (`writingModel`), where every model share in it is that conversation's
+   * model: a subagent's own model may run at another level.
+   */
+  private withEffort(usage: FmUsage): FmUsage {
+    const effort = this.writingModel()?.modelEffort;
+    const main = this.replyModel && canonicalClaudeModelId({ value: this.replyModel });
+    if (!effort || !main || usage.models?.some((part) => part.model !== main)) return usage;
+    return { ...usage, effort };
+  }
+
   protected normalized(result: ClaudeNormalizeResult, message: unknown): ClaudeNormalizeResult {
-    return (message as { type?: unknown } | null)?.type === "result"
-      ? { ...result, events: this.calls.settle(result.events, this.normalizer.totals) }
-      : result;
+    if ((message as { type?: unknown } | null)?.type !== "result") return result;
+    return {
+      ...result,
+      events: this.calls
+        .settle(result.events, this.normalizer.totals)
+        .map((event) =>
+          event.type === "turn_end" && event.usage
+            ? { ...event, usage: this.withEffort(event.usage) }
+            : event,
+        ),
+    };
   }
 
   protected observe(message: unknown, result: ClaudeNormalizeResult): void {
@@ -1033,8 +1089,23 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       permissionMode?: unknown;
       isReplay?: unknown;
       uuid?: unknown;
-      event?: { type?: unknown };
+      parent_tool_use_id?: unknown;
+      message?: { model?: unknown };
+      event?: { type?: unknown; message?: { model?: unknown; usage?: unknown } };
     };
+    if (record.parent_tool_use_id == null) {
+      if (record.type === "stream_event" && record.event?.type === "message_start") {
+        const held = requestTokens(record.event.message?.usage);
+        if (held > 0) this.spec.onRequestTokens?.(held);
+      }
+      const model =
+        record.type === "assistant"
+          ? record.message?.model
+          : record.type === "stream_event" && record.event?.type === "message_start"
+            ? record.event.message?.model
+            : undefined;
+      if (typeof model === "string" && model) this.replyModel = this.named(model);
+    }
     this.safeStop.track(message);
     if (record.type === "system" && record.subtype === "status") {
       this.foldStatus(record);
@@ -1418,6 +1489,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
    */
   private serve(raw: string, fallback?: { from: string; category?: string }): void {
     const id = this.named(raw);
+    this.replyModel = id;
     if (!id || id === this.answering) return;
     this.answering = id;
     this.emit({

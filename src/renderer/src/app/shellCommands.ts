@@ -7,6 +7,7 @@ import {
   type WindowCommandId,
 } from "@shared/keyboard";
 import { openStyleList } from "../ambient/styleList";
+import { anyCallOn, endCall, startCall, toggleMute } from "../call/callController";
 import { openCardFind, stepCardFind, useCardFind } from "../cards/cardFind";
 import { cardTaskOf } from "../cards/cardTask";
 import {
@@ -18,6 +19,8 @@ import {
 } from "../cards/cardVisual";
 import { CARD_BUTTONS } from "../cards/footerLift";
 import { askQuestionStep } from "../cards/questionEvent";
+import { SHOWN_CARD_SHARE, shareShownCard } from "../cards/share/CardShareMenu";
+import { SHOWN_CARD_LINK_INPUT, showShownCardLinkInput } from "../cards/share/LinkInputPanel";
 import {
   isRecordView,
   shownTaskTabs,
@@ -30,23 +33,32 @@ import {
 import { crewOrbit } from "../character/crew/crewSignal";
 import { SAVE_PICTURE_EVENT } from "../design/cards/PictureViewer";
 import { focusWithRing } from "../design/focus";
+import { callFromOverlay } from "../overlay/overlayCall";
+import { isCardOverlayPage } from "../overlay/overlayPage";
 import { giveFocusBack, moveInFrame } from "../plugins/frames/frameFocus";
 import { pluginHost } from "../plugins/host";
 import { panelCommandRefusal, runPanelCommand } from "../plugins/panelCommands";
 import { boardOnScreen } from "../plugins/reads/appExecutor";
 import { offersReader, openReaderSheet } from "../settings/AllowanceReaderSheet";
 import { budgetSheetField, offersBudget, openBudgetSheet } from "../settings/BudgetSheet";
+import { DECISIONS_ITEM, DECISIONS_LANDING } from "../settings/decisionsLanding";
 import { startFirstmateMove } from "../settings/firstmateMove";
-import { HOME_UPDATE_ROW } from "../settings/HomeUpdateRow";
+import { HOME_UPDATE_CHECK, HOME_UPDATE_ROW } from "../settings/HomeUpdateRow";
+import { homeNoticeParts } from "../settings/homeUpdateWords";
+import {
+  LIVE_VOICE_ITEM,
+  LIVE_VOICE_KEY_MENU,
+  LIVE_VOICE_LANDING,
+} from "../settings/liveVoiceLanding";
 import { checkModels, offersModelCheck } from "../settings/modelChecks";
 import { startSecretsMove } from "../settings/secretsMove";
-import { signInsInSecrets } from "../settings/WebsiteSignInsSection";
 import { askWrapped } from "../settings/wrappedAsk";
 import { cardReadyForCommands, cardStage } from "./cardStage";
 import { commandRefusal, FIND_A_TASK, type WindowFacts } from "./commandRefusals";
-import { mainMessageRefusal } from "./composer";
+import { callRefusal, mainMessageRefusal } from "./composer";
 import { landLostFocus, typingWhereFocusRested } from "./focusLanding";
 import { available, modalOpen } from "./focusRecovery";
+import { checkHomeUpdate, homeLeads, useHomeUpdateState } from "./homeUpdateState";
 import { noteNativeFocusPress, pressesSoFar } from "./presses";
 import { type CommandVia, pressForCommand } from "./pressInput";
 import { projectFocus } from "./projectFocus";
@@ -149,6 +161,7 @@ function toTab(command: TabCommand): void {
 /**
  * Runs `then` once `ready` holds, checking each frame for about half a
  * second: a view the command just went home to draws on the next frames.
+ * With endless `frames`, `ready` ends the wait itself.
  */
 function whenReady(ready: () => boolean, then: () => void, frames = 30): void {
   if (ready()) {
@@ -499,6 +512,8 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "cards.decline": (via) =>
     toShownPart(declineButton, (button) => pressForCommand(button, "cards.decline", via)),
   "cards.maximize": () => onShownCard((stage) => stage.toggleSize()),
+  "cards.share": () => shareShownCard(),
+  "cards.link-input": () => showShownCardLinkInput(),
   "cards.find": () => openCardFind(false),
   "cards.find-next": () => stepCardFind(1),
   "cards.find-previous": () => stepCardFind(-1),
@@ -574,7 +589,13 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     void updateLater();
   },
   // Settings → General, with focus on Check for updates, which it presses.
+  // On a window that controls another, the first mate's computer's release source is the one read.
   "updates.check": () => {
+    if (homeLeads(useShellStore.getState().thisMac)) {
+      openSettingsAt("general", HOME_UPDATE_CHECK);
+      void checkHomeUpdate();
+      return;
+    }
     openSettingsAt("general", UPDATE_CHECK);
     void checkForUpdates();
   },
@@ -588,6 +609,11 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     shell.focusMainMessage();
     shell.beginDraft(FEEDBACK_DRAFT);
   },
+  "call.toggle": () => {
+    if (anyCallOn()) endCall();
+    else callFirstMate();
+  },
+  "call.mute": () => toggleMute(),
   "firstmate.reply": () => {
     const s = useShellStore.getState();
     if (s.view !== "home") s.setView("home");
@@ -595,6 +621,7 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   },
   "message.take-back": () => void useShellStore.getState().takeBackLast(),
   "settings.runbooks": () => openSettingsAt("runbooks", "[data-runbooks] button"),
+  "settings.community": () => openSettingsAt("community", "[data-community] button"),
   "runbooks.open-folder": () =>
     openSettingsAt("runbooks", "[data-runbooks-open-folder]", (button) => button.click()),
   "settings.usage": openUsage,
@@ -680,10 +707,13 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     s.setAmbientMusic(!s.ambientMusic);
   },
   "ambient.style": () => openStyleList(),
-  "crew-grouping.toggle": () => {
+  "private.toggle": () => {
     const s = useShellStore.getState();
-    s.setCrewGrouping(s.crewGrouping === "project" ? "computer" : "project");
+    s.setPrivateDetailsShown(!s.privateDetailsShown);
   },
+  "crew-grouping.computer": () => useShellStore.getState().setCrewGrouping("computer"),
+  "crew-grouping.project": () => useShellStore.getState().setCrewGrouping("project"),
+  "crew-grouping.none": () => useShellStore.getState().setCrewGrouping("none"),
   // The other unit, saved by the core, seen in Usage.
   "usage.unit": () => {
     const s = useShellStore.getState();
@@ -726,20 +756,15 @@ function openSettingsAt(
 }
 
 /**
- * A task browser's Manage: Website sign-ins in view, in Secrets where this
- * window offers that tab and in General otherwise (`signInsInSecrets`).
- * Focus rests on the section itself, so Tab goes on to its first row.
+ * A task browser's Manage: Signed-in sites in view, last in Settings ->
+ * Secrets, their one place on every window (`secretsTabOf`). Focus rests on
+ * the section itself, so Tab goes on to its first row.
  */
 export function openSavedSignIns(): void {
-  const { secretsShown, thisMac } = useShellStore.getState();
-  openSettingsAt(
-    signInsInSecrets(secretsShown, thisMac) ? "secrets" : "general",
-    "[data-website-sign-ins]",
-    (found) => {
-      found.scrollIntoView({ block: "start" });
-      found.focus({ preventScroll: true });
-    },
-  );
+  openSettingsAt("secrets", "[data-website-sign-ins]", (found) => {
+    found.scrollIntoView({ block: "start" });
+    found.focus({ preventScroll: true });
+  });
 }
 
 /** The Version row's Check for updates (UpdateCheck.tsx). */
@@ -768,9 +793,45 @@ export function openWebSearchServices(): void {
   openSettingsAt("subscriptions", "[data-web-search-remove], [data-web-search-add]");
 }
 
-/** Settings → Intelligence at the Decisions row's menu, where a decision model's key is replaced or removed. */
+/**
+ * Settings' Decisions list with the Models heading open, focus on a kept
+ * key's menu, where a decision model's key is replaced or removed.
+ */
 export function openDecisionModels(): void {
-  openSettingsAt("subscriptions", '[data-decision-row="answerer"] button');
+  useShellStore.setState({ settingsItem: { section: "subscriptions", item: DECISIONS_ITEM } });
+  openSettingsAt("subscriptions", DECISIONS_LANDING);
+}
+
+/**
+ * Settings' Live voice list with the Models heading open, focus on the
+ * first voice to pick or else the first unlock step (docs/live-voice.md).
+ */
+export function openLiveVoiceModels(): void {
+  useShellStore.setState({ settingsItem: { section: "subscriptions", item: LIVE_VOICE_ITEM } });
+  openSettingsAt("subscriptions", LIVE_VOICE_LANDING);
+}
+
+/** The menu on Live voice's Google row, where a kept Gemini key is replaced or removed; Secrets' row opens it. */
+export function openLiveVoiceKey(): void {
+  useShellStore.setState({ settingsItem: { section: "subscriptions", item: LIVE_VOICE_ITEM } });
+  openSettingsAt("subscriptions", LIVE_VOICE_KEY_MENU);
+}
+
+/**
+ * Every way to call the first mate ends here, so none starts a call beside a
+ * recording, whose own key the call would take. With no live voice model
+ * picked yet, Settings opens where one is picked.
+ */
+export function callFirstMate(): void {
+  if (callRefusal(useShellStore.getState()) !== null) return;
+  // The card overlay opens neither Settings nor a question of macOS over the game.
+  if (isCardOverlayPage()) {
+    void callFromOverlay();
+    return;
+  }
+  void startCall().then((refused) => {
+    if (refused === "no-model") openLiveVoiceModels();
+  });
 }
 
 /** The tab's first control: a row's disclosure, or an add chip with nothing connected. */
@@ -785,6 +846,7 @@ function windowFacts(s: ShellState): WindowFacts {
   return {
     cardArriving: entryId !== undefined && !cardReadyForCommands(s, entryId),
     dialogOpen: modalOpen(),
+    onCall: anyCallOn(),
     viewerPointAt: viewerPointAt() !== null,
     viewerOpen: document.querySelector("[data-picture-viewer], [data-file-viewer]") !== null,
     browserPointAt: (() => {
@@ -797,6 +859,8 @@ function windowFacts(s: ShellState): WindowFacts {
       const id = shownEntry(useShellStore.getState())?.id;
       return !!id && answerDoneButton(id) !== null;
     })(),
+    shareReady: document.querySelector(SHOWN_CARD_SHARE) !== null,
+    linkInputReady: document.querySelector(SHOWN_CARD_LINK_INPUT) !== null,
     declineReady: (() => {
       const id = shownEntry(useShellStore.getState())?.id;
       return !!id && declineButton(id) !== null;
@@ -845,8 +909,22 @@ function windowFacts(s: ShellState): WindowFacts {
       const id = shownEntry(useShellStore.getState())?.id;
       return !!id && (editTagsButton(id) !== null || shownTaskTaggable());
     })(),
-    updateAvailable: useUpdateState.getState().status?.updateAvailable ?? false,
-    checksUpdates: checksUpdates(useUpdateState.getState().status),
+    ...(() => {
+      const thisMac = useShellStore.getState().thisMac;
+      // A window that controls another acts on the first mate's computer's update.
+      if (!homeLeads(thisMac))
+        return {
+          updateAvailable: useUpdateState.getState().status?.updateAvailable ?? false,
+          checksUpdates: checksUpdates(useUpdateState.getState().status),
+        };
+      const inReach = thisMac.contact === "in-reach";
+      const notice = homeNoticeParts(useHomeUpdateState.getState().update, inReach);
+      return {
+        updateAvailable: notice.home || notice.here !== null,
+        checksUpdates: inReach,
+        ...(inReach ? {} : { updateAway: thisMac.name }),
+      };
+    })(),
     savingForUpdate: savingForUpdate(useUpdateState.getState().status),
     computers: {
       page: crewOrbit().page,
@@ -871,40 +949,63 @@ export function windowCommandRefusal(
 }
 
 /**
- * How long a panel's card a command put up may take to draw before it is
- * given focus, in frames (about two seconds): a card born with the command
- * starts a page of its own, which reads and draws before the stage shows it.
+ * How long a panel's card takes focus whatever the captain pressed since it
+ * was put up, in frames (about two seconds): a key pressed right after the
+ * one that opened the board is meant for the board.
  */
-const PANEL_CARD_DRAW_FRAMES = 120;
+const PANEL_CARD_PROMPT_FRAMES = 120;
+
+/** A panel's page that did not open, or stopped: its card has no page to enter. */
+const PANEL_PAGE_STOPPED = "[data-frame-mount-failed], [data-frame-mount-unresponsive]";
 
 /**
- * A panel's card a command put up takes the keyboard's focus once the stage
- * shows it drawn, as F6 enters a card: its page, when it has one. Once the
- * captain pages away or opens command search, the pending move is forgotten,
- * even if that card comes to the front again before it draws.
+ * A panel's card a command, a reference or a task's Knowledge used row put
+ * up takes the keyboard's focus once the stage shows it drawn, as F6 enters
+ * a card: its page, when it has one. Its page starts with the press, and a
+ * slow computer draws it late: the stage itself waits up to HOLD_LIMIT_MS
+ * for it (stage/CardLayer.tsx). So the move waits for the card, not for a
+ * time, because the page's own script cannot take focus (FRAME_ALLOW).
+ *
+ * Once the captain pages away or opens command search, the pending move is
+ * forgotten, even if that card comes to the front again before it draws.
+ * Past PANEL_CARD_PROMPT_FRAMES any press begun since forgets it too, as for
+ * a card the captain pointed at (./presses.ts): by then they may be writing
+ * in the main message.
  */
 export function focusPanelCard(entryId: string): void {
   const root = () =>
     document.querySelector<HTMLElement>(
       `[data-card-layer] [data-stage-entry="shown"][data-stage-entry-id="${CSS.escape(entryId)}"]`,
     );
+  const since = pressesSoFar();
   let shown = shownEntry(useShellStore.getState())?.id === entryId;
   let forgotten = false;
+  let looks = 0;
   const ready = () => {
     const s = useShellStore.getState();
     const front = shownEntry(s)?.id === entryId;
+    const entry = root();
     shown ||= front;
+    looks += 1;
     forgotten ||= s.commandSearchOpen || (shown && !front);
+    if (looks > PANEL_CARD_PROMPT_FRAMES)
+      forgotten ||=
+        !front ||
+        s.view !== "home" ||
+        pressesSoFar() !== since ||
+        (entry !== null && entry.querySelector(PANEL_PAGE_STOPPED) !== null);
     // Finish the wait without entering a card the captain moved on from.
     if (forgotten) return true;
-    const entry = root();
     if (entry === null || !available(entry) || entry.style.opacity === "0") return false;
     // The card's view loads the first time one is shown and draws nothing
     // until it has (EntrySurface): an entry without it holds nothing to enter.
     if (entry.querySelector("[data-panel-card]") === null) return false;
-    // A card in a page of its own takes focus once that page's frame is there.
+    // A card in a page of its own takes focus once that page has drawn. The
+    // stage shows a card whose page is not there by the end of its hold, and
+    // focus given to a frame still loading stays outside the page: no control
+    // in it takes the keys.
     const page = entry.querySelector("[data-panel-card-page]");
-    return page === null || page.querySelector("iframe") !== null;
+    return page === null || page.querySelector("iframe[data-frame-drawn]") !== null;
   };
   whenReady(
     ready,
@@ -913,7 +1014,7 @@ export function focusPanelCard(entryId: string): void {
       if (!forgotten && entry && shownEntry(useShellStore.getState())?.id === entryId)
         enterCard(entry);
     },
-    PANEL_CARD_DRAW_FRAMES,
+    Number.POSITIVE_INFINITY,
   );
 }
 

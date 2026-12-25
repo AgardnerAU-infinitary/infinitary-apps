@@ -1,10 +1,11 @@
 import type { AbilityChoice, DeviceAbility } from "@shared/deviceAbilities";
-import { deviceJoinedOnlySaid } from "@shared/deviceJoined";
+import { deviceJoinedLine, deviceJoinedOnlySaid } from "@shared/deviceJoined";
 import type { DeviceAddresses, DeviceInvite, DeviceRemoveWhen, DeviceView } from "@shared/devices";
-import { deviceJoinedLine, deviceRunsWork } from "@shared/devices";
+import { deviceRunsWork } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import type { Said } from "@shared/i18n/said";
 import type { NearbyMacsView } from "@shared/nearbyMacs";
+import type { ComputerDirected } from "@shared/placement";
 import {
   type RemoteLoginAddAnswer,
   type RemoteLoginConfirmQuestion,
@@ -386,6 +387,8 @@ export type PackageLineShown = { line: string; ubuntu?: true };
 
 export type DevicesTabViewProps = {
   devices: DeviceView[];
+  /** What the standing directions said of each computer; absent before the home answers. */
+  directions?: readonly ComputerDirected[];
   /** What each computer that runs work last said of its sign-ins. */
   signIns: DeviceSignIns[];
   addresses: DeviceAddresses | null;

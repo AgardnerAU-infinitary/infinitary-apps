@@ -24,6 +24,7 @@ import {
   customToolName,
 } from "./customApiProtocol";
 import type { CustomApiTransport } from "./customApiTransport";
+import { rememberCustomEffort, type WireEffort, wireEffort } from "./piCardWriter";
 import {
   readReportedCounts,
   rememberReportedCounts,
@@ -56,6 +57,7 @@ export async function readCustomApiWithPi(
   // The allowance Pi actually sent. It trims this below `output` when its
   // estimate leaves no room; that trim is not the connection's output cap.
   let sentMax = output;
+  let sentEffort: WireEffort["level"];
   const remember = (error: unknown) => {
     if (!refusal && error instanceof CustomApiError) refusal = error;
     return error;
@@ -83,6 +85,19 @@ export async function readCustomApiWithPi(
     env: {},
     onPayload: (payload) => {
       const body = enforcePolicy(input, payload);
+      // A gateway that takes the level in its own field gets it from the model's
+      // per-level fields (docs/custom-api.md, "Request fields"). Pi merges the
+      // chosen level's fields only when it sends that level (`options.reasoning`),
+      // and the off level's otherwise, which may share their keys.
+      const levelFields =
+        input.capabilities?.reasoning && input.reasoning
+          ? model.samplingParamsByThinkingLevel?.[input.reasoning]
+          : undefined;
+      sentEffort =
+        wireEffort(body) ??
+        (levelFields && Object.keys(levelFields).some((key) => body[key] !== undefined)
+          ? input.reasoning
+          : undefined);
       onSent?.({ reasoning: sendsReasoning(body, model) });
       const field = ["max_tokens", "max_completion_tokens", "max_output_tokens"].find(
         (key) => typeof body[key] === "number",
@@ -150,6 +165,8 @@ export async function readCustomApiWithPi(
   for (const key of counts.present) if (!presence.has(key)) counts.present.delete(key);
   if (!presence.has("input")) delete counts.promptTotal;
   rememberReportedCounts(message, counts);
+  if (sentEffort)
+    rememberCustomEffort(message, { provider: model.provider, model: model.id, level: sentEffort });
   for (const event of events) onEvent?.(event);
   return message;
 }

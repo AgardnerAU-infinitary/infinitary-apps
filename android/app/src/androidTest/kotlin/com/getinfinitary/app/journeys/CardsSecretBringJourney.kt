@@ -2,6 +2,7 @@ package com.getinfinitary.app.journeys
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -40,19 +41,19 @@ class CardsSecretBringJourney : SecretsJourney() {
         reveal(go, "Bring into Secrets")
         picture("0-secret-bring-rows")
 
-        reveal("secret-bring-s2").click()
+        reveal("secret-bring-s2").tapWhenStill()
         eventually("The kept name never ticked") { device.findObject(kept).isChecked }
-        device.findObject(kept).click()
+        device.findObject(kept).tapWhenStill()
         eventually("The kept name never unticked") { !device.findObject(kept).isChecked }
-        reveal("secret-bring-s1").click()
+        reveal("secret-bring-s1").tapWhenStill()
         // With nothing ticked, Bring into Secrets waits for a tick.
         eventually("Bring into Secrets took a press with nothing ticked") { !reveal(go, "Bring into Secrets").isEnabled }
         picture("1-secret-bring-none")
-        reveal("secret-bring-s1").click()
+        reveal("secret-bring-s1").tapWhenStill()
         waitUntilEnabled(By.res(go), "Bring into Secrets")
-        reveal(go, "Bring into Secrets").click()
+        reveal(go, "Bring into Secrets").tapWhenStill()
         cardGone(title)
-        val brought = home("secrets-bring-state", method = "GET")
+        val brought = bringEnded("bring")
         assertEquals("$brought", "kept", brought.getJSONObject("bring").getString("state"))
         val entries = brought.list("entries")
         assertTrue("$entries", entries.any { it.optString("label") == "Staging token" && it.optString("environment") == "Staging" && it.optInt("version") == 1 })
@@ -68,7 +69,7 @@ class CardsSecretBringJourney : SecretsJourney() {
         // found on the read's card itself.
         onCard(readTitle, readIt, "Read it")
         assertFalse("A read names nothing before Read it\n${dump()}", exists(By.res("secret-bring-s1")))
-        onCard(readTitle, readIt, "Read it").click()
+        onCard(readTitle, readIt, "Read it").tapWhenStill()
         // Read it leaves at the tap as every choice does, so the phone shows the next card; the bring comes back under its
         // own id with what the read found, beside it in the pager.
         val found = read.getString("found")
@@ -77,13 +78,25 @@ class CardsSecretBringJourney : SecretsJourney() {
         // read on the found card itself.
         eventually("The found name never showed ticked on the read's card") { onCard(found, "secret-bring-s1", "the found name's row").isChecked }
         picture("2-secret-bring-read")
-        revealText(read.getString("dontBringLabel"), "Don't bring").click()
+        revealText(read.getString("dontBringLabel"), "Don't bring").tapWhenStill()
         cardGone(found)
 
-        val state = home("secrets-bring-state", method = "GET")
+        val state = bringEnded("read")
         assertEquals("$state", "not-brought", state.getJSONObject("read").getString("state"))
         assertFalse("$state", state.list("entries").any { it.optString("label") == "API_KEY" })
         assertEquals("$state", 0, state.getJSONArray("cards").length())
         assertEquals("A frame the phone received held an invented value", 0, state.getInt("framesWithValue"))
+    }
+
+    /**
+     * The computer's bring state once the bring named [which] has left "waiting", or as it stands after [timeout]. The
+     * card going from the screen does not show that the computer has recorded the choice: Don't bring leaves at the tap,
+     * and the wait for a bring card's title can pass while the computer is still keeping what Bring into Secrets sent.
+     * The caller's assertion on the returned state names a bring that never ended.
+     */
+    private fun bringEnded(which: String, timeout: Long = 20_000): JSONObject {
+        return CardNodes.observe(timeout, { home("secrets-bring-state", method = "GET") }) {
+            it.optJSONObject(which)?.optString("state") != "waiting"
+        }
     }
 }

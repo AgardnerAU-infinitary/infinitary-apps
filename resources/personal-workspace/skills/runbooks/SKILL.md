@@ -47,6 +47,10 @@ An optional `crew.when` narrows the crew section using arrays of known facts: `k
 Each provided selector must match; omit selectors for unrestricted reach.
 An empty array matches nothing.
 An optional top-level `projects` array restricts the whole runbook, including skills, to those project ids.
+An optional top-level `files` array of file name patterns, such as `["*.sql", "migrations/**"]`, restricts the crew sections and skills to projects that hold a matching file; a project of ten files or fewer always counts, and files under `docs`, `tests`, `testdata`, `fixtures`, `vendor`, `third_party`, `node_modules` and `.github` never do.
+A crew section for reviewers may name `changes` in its `when`, patterns of the same kind, such as `"when": { "kind": ["review"], "changes": ["*.sql"] }`: a review is then served it only while the change it reads touches a matching file.
+A pattern matches in any folder; `*` stays inside one name, `**` stands for any number of folders, and none starts or ends with a slash.
+Use them when the guidance is about one kind of file, so other projects and reviews pay nothing for it.
 Never narrow the reach when the captain asked for every crewmate.
 A runbook may also name a `parts` folder for HTML parts and pictures.
 Use only plain Markdown, text, JSON, HTML, CSS and picture files, with no symbolic links, executable source or paths outside the runbook; the one exception is a panel folder listed in `panels`, below, which holds a panel's own source.
@@ -59,25 +63,19 @@ Each folder is a panel written as the `personal-panel` skill says, with a `manif
 While the runbook is on, its panels show on the rails as `<id>-<folder>`, or under the built-in's id for a copy that names `replaces`; turning it off takes them away.
 Keep panel folders apart from the guidance, skills and parts folders.
 
-## Name commits and pull requests
+## Bring automations while the runbook is on
 
-How commits and pull requests are named comes only from a runbook; the app holds no rule of its own.
-To change it, copy the built-in Commit and PR naming runbook and edit the copy's `naming` object and guidance together:
+A runbook may hold a `rules` folder of pairs: `rules/<key>.json` with a `name` and a `when`, and `rules/<key>.md` with the prompt, as a project's `.infinitary/rules` files are written.
+`when` is `{"kind": "every", "minutes": 60}`, `{"kind": "daily", "times": ["09:00"]}`, `{"kind": "weekly", "days": ["monday"], "times": ["09:00"]}` or `{"kind": "once"}`, with an optional `timeZone`, and a once rule with no `at` runs as soon as the runbook is turned on.
+While the runbook is on, each pair is an automation turned on in Settings → Automation, saying it comes with the runbook, which the person may pause but not edit or delete; turning the runbook off removes them.
+Write only rules the captain asked for, and keep a rule that needs their repository or their choices in the guide instead, as a step where the first mate plans it with them and ties the rule it makes to the runbook.
 
-```json
-"naming": {
-  "pattern": "^\\[[A-Z]+\\] \\S.+$",
-  "message": "Start with the area in capitals and brackets, such as \"[DOCS] Explain the export\".",
-  "compose": "[APP] {summary}",
-  "footer": "^Refs: [^\\r\\n]+"
-}
-```
+## Name branches, commits and pull requests
 
-`pattern` is the regular expression every commit subject and pull request title must match, and `message` is what an author is told when one does not.
-`compose` names each commit the app writes itself, with `{summary}` standing for its plain summary; it must itself match `pattern`.
-`footer` is the regular expression for the lines of a pull request's own text that its squash commit message carries.
-`compose` and `footer` are optional: without them the app's commits carry their plain summary and no footer is carried.
-The first runbook that is on and declares `naming` decides; with none on, no name is checked.
+To change the naming defaults, copy the built-in Commit and PR naming runbook and edit the copy’s `guide.md`.
+Describe each convention in words. For example: “Start a commit subject with its issue key, use the same subject for the squash commit, and give the pull request a plain-language title.”
+Agents use the guide where the destination repository’s instructions and applicable standing directions leave room.
+Older manifests still load, but their `naming` fields (`pattern`, `message`, `compose` and `footer`) have no effect. Move any convention you want to keep into the guide.
 
 ## Check what reaches the crew
 

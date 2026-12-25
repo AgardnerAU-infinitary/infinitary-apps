@@ -182,15 +182,17 @@ describe("CardDrafts", () => {
       storedCard: (id: string) => h.cardStore.get(id),
       pastCard: (id: string) => h.supervisor.cards.past(id),
       owed: (id: string) => h.supervisor.cards.owed(id),
-      stackHold: (id: string) => h.supervisor.cards.stackHold(id),
+      place: (id: string) => h.supervisor.cards.place(id),
       thread: (id: string) => h.supervisor.cards.thread(id),
+      searchCards: (...args: Parameters<typeof h.supervisor.cards.search>) =>
+        h.supervisor.cards.search(...args),
       served: h.supervisor.cards.threads,
     };
     // Each read with what it shows of this card - the card itself, or for
     // the export the card's task - so its silence about the draft means something.
     const reads: [unknown, string][] = [
-      [readOpenWork(host, { card: shown.id }).text, shown.id],
-      [readOpenWork(host, {}).text, shown.id],
+      [(await readOpenWork(host, { card: shown.id })).text, shown.id],
+      [(await readOpenWork(host, {})).text, shown.id],
       [h.supervisor.cards.cardRead(shown.id), shown.id],
       [new TaskTimeline({ tasks: h.tasks, cards: h.cardStore }).entries(taskId), shown.id],
       [h.cardStore.listOpen(), shown.id],

@@ -7,22 +7,31 @@ import {
   type MainCheckEvidence,
 } from "@shared/checkSnapshot";
 import { checksFinishedAgo } from "@shared/checksSpan";
+import { englishOf, type Said, said, saidMark } from "@shared/i18n/said";
 import { escapeCardText } from "./cardText";
 
 /** The crewmate's judgment, never a host inference from logs or report prose. */
-export const CHECK_VERDICT_WORDS: Record<CheckDiagnosis["classification"], string> = {
-  "own-regression": "Caused by this change",
-  "baseline-blocked": "Broken on main too",
-  "suspected-flake": "Suspected intermittent failure",
-  unknown: "Cause not established",
+const CHECK_VERDICT_SAID: Record<CheckDiagnosis["classification"], Said> = {
+  "own-regression": said("settleVerdictOwnRegression"),
+  "baseline-blocked": said("settleVerdictBaselineBlocked"),
+  "suspected-flake": said("settleVerdictSuspectedFlake"),
+  unknown: said("settleVerdictUnknown"),
 };
-export const CHECK_VERDICT_MISSING = "Not diagnosed yet";
+export const CHECK_VERDICT_WORDS: Record<CheckDiagnosis["classification"], string> = {
+  "own-regression": englishOf(CHECK_VERDICT_SAID["own-regression"]),
+  "baseline-blocked": englishOf(CHECK_VERDICT_SAID["baseline-blocked"]),
+  "suspected-flake": englishOf(CHECK_VERDICT_SAID["suspected-flake"]),
+  unknown: englishOf(CHECK_VERDICT_SAID.unknown),
+};
+const CHECK_VERDICT_MISSING_SAID = said("settleVerdictMissing");
+export const CHECK_VERDICT_MISSING = englishOf(CHECK_VERDICT_MISSING_SAID);
 /**
  * The host's own fact for a check the crewmate has not diagnosed (INF-1915
  * fix 1): the default branch's newest run of it failed too, read from the
  * recorded evidence, never a judgment about the cause.
  */
-export const CHECK_FAILS_ON_MAIN_WORDS = "Fails on main too";
+const CHECK_FAILS_ON_MAIN_SAID = said("settleVerdictFailsOnMain");
+export const CHECK_FAILS_ON_MAIN_WORDS = englishOf(CHECK_FAILS_ON_MAIN_SAID);
 
 /**
  * The sentence under a check that fails on the default branch too: what
@@ -57,6 +66,20 @@ function stillFails(
   return reading.complete === false || Boolean(reading.problem);
 }
 
+/** A checks exception cannot pass failures missing from these rows, even in an older saved reading. */
+export function namedFailedChecks(delivery: {
+  ci?: string;
+  headSha?: string;
+  ciRepair?: CheckRepairLedger;
+  checks?: CheckSnapshot;
+}): string[] {
+  const { ci, headSha, ciRepair } = delivery;
+  if (ci !== "red" || !headSha || !ciRepair) return [];
+  return (ciRepair.failures.find((reading) => reading.headSha === headSha)?.checks ?? []).filter(
+    (check) => check !== BATCH_CHECK && stillFails(delivery, headSha, check),
+  );
+}
+
 /**
  * The rows under a merge card's status line, one per failed check: the
  * crewmate's verdict first, then the check's name in mono on the same line,
@@ -77,24 +100,21 @@ export function checkVerdicts(
   },
   now: number,
 ): string {
-  const { ci, headSha, ciRepair, mainChecks } = delivery;
-  if (ci !== "red" || !headSha || !ciRepair) return "";
-  const failed = (
-    ciRepair.failures.find((reading) => reading.headSha === headSha)?.checks ?? []
-  ).filter((check) => check !== BATCH_CHECK && stillFails(delivery, headSha, check));
+  const { headSha, ciRepair, mainChecks } = delivery;
+  const failed = namedFailedChecks(delivery);
   const onMain = new Set(checksFailingOnMain(delivery));
   return failed
     .map((check) => {
-      const diagnosis = ciRepair.diagnoses.findLast(
+      const diagnosis = ciRepair?.diagnoses.findLast(
         (d) => d.headSha === headSha && d.check === check,
       );
       const main = onMain.has(check) ? mainChecks : undefined;
       const verdict = diagnosis
-        ? CHECK_VERDICT_WORDS[diagnosis.classification]
+        ? CHECK_VERDICT_SAID[diagnosis.classification]
         : main
-          ? CHECK_FAILS_ON_MAIN_WORDS
-          : CHECK_VERDICT_MISSING;
-      const summary = `<span class="inf-check-v">${verdict}</span> <span class="inf-mono inf-check-name">${escapeCardText(check)}</span>`;
+          ? CHECK_FAILS_ON_MAIN_SAID
+          : CHECK_VERDICT_MISSING_SAID;
+      const summary = `${saidMark(verdict, "span", 'class="inf-check-v"')} <span class="inf-mono inf-check-name">${escapeCardText(check)}</span>`;
       // The host's fact stays in the open under the check, whatever the
       // crewmate's verdict says, so the two never hide each other.
       const fact = main

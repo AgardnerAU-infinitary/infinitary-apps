@@ -77,6 +77,35 @@
   margin-block-start: 6px;
 }
 
+/* Tailscale's own words behind a sign-in that never got its page
+   (components/devices/DevicesTab, "Built-in Tailscale on a row"). */
+.fm-devices-tailscale-said {
+  margin-block-start: 6px;
+  font-size: var(--text-sm);
+  color: var(--fg-2);
+}
+
+.fm-devices-tailscale-said summary {
+  cursor: pointer;
+  inline-size: fit-content;
+}
+
+.fm-devices-tailscale-said summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: var(--space-1);
+  border-radius: var(--radius-s);
+}
+
+.fm-devices-tailscale-said-words {
+  display: block;
+  margin-block-start: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
 .fm-devices-tailscale-warn {
   display: flex;
   flex-wrap: wrap;
@@ -602,6 +631,22 @@ select.fm-runs-on {
   color: var(--warn);
 }
 
+/* The Ready list's one choice, between its lines and Move now. */
+.fm-devices-move-login {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--fg-1);
+  cursor: pointer;
+}
+
+.fm-devices-move-login input {
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+
 /* Under the line saying the computer answered at none of its addresses: each
    address dialed in mono with why in --fg-2, and the firewall's command in its
    own box, as Devices shows a home's firewall. */
@@ -682,6 +727,43 @@ select.fm-runs-on {
   margin-inline-end: -6px;
 }
 
+/* A computer's hours sit under its abilities, the change button at the row's end like their switches. */
+.fm-devices-work-hours {
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* This computer's row is no column of parts, so its margins collapse and the line keeps its own room below. */
+.fm-devices-work-hours[data-device-work-hours="this"] {
+  margin-bottom: var(--space-3);
+}
+
+/* The hours editor takes the line's place, so its hairline keeps the line's room above it. */
+.fm-devices-work-hours-editor {
+  margin-top: var(--space-3);
+}
+
+.fm-devices-work-hours-editor > fieldset {
+  align-items: center;
+  margin-inline: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.fm-devices-work-hours-editor > fieldset > legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+}
+
+.fm-devices-work-hours-editor > fieldset > label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: 0;
+}
+
 /* Inset to the name's left edge: the dot's width and the head's gap. */
 .fm-devices-facts,
 .fm-devices-notices {
@@ -759,8 +841,9 @@ select.fm-runs-on {
   min-width: 0;
 }
 
-/* The home's own switches sit above its Ways panel, which draws no top margin of its own. */
-.fm-device-abilities[data-device-abilities="this"] {
+/* The home's own groups sit above its Ways panel, which draws no top margin of its own. */
+.fm-device-abilities[data-device-abilities="this"],
+.fm-device-abilities[data-device-while="this"] {
   margin-bottom: var(--space-3);
 }
 

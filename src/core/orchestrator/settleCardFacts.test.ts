@@ -1,3 +1,4 @@
+import { BATCH_CHECK } from "@shared/batches";
 import {
   type Card,
   RISK_DIMENSIONS,
@@ -17,8 +18,9 @@ import {
 } from "@shared/checksSpan";
 import { inLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
-import { wordSaidBody } from "@shared/i18n/said";
+import { wordedCardText, wordSaidBody } from "@shared/i18n/said";
 import type { ProjectSettingChange } from "@shared/projectFiles";
+import { projectRunbookId } from "@shared/runbooks";
 import { BATCH_CHECK_WORDS, CHECK_WORDS, REVIEW_WORDS, RUN_WATCH_WORDS } from "@shared/vocabulary";
 import { describe, expect, it } from "vitest";
 import {
@@ -602,6 +604,133 @@ describe("a merge card's batch check for a change sent back before (INF-5097)", 
   });
 });
 
+// Intent: the batch check's kept words are served to the crew in English (INF-16706,
+// docs/i18n.md, "What stays English"), while a person keeps reading the next batch's time
+// on the merge card in their own form.
+describe("a merge card's batch check for a change waiting in line under the batch gap", () => {
+  const now = new Date(2026, 11, 22, 12, 40).getTime();
+  const startsAt = new Date(2026, 11, 22, 14, 5).getTime();
+  const strip = () => {
+    const db = openInMemoryDatabase();
+    const tasks = new TaskService({ db, strict: true, now: () => now });
+    seedTask(tasks, { id: "t1", title: "Read dates with a time zone", status: "completed" });
+    seedDelivery(tasks, "t1", {
+      mode: "queue-pr",
+      headSha: HEAD,
+      ci: "pending",
+      ciAt: now,
+      checks: {
+        headSha: HEAD,
+        absenceDeclared: false,
+        items: [
+          { name: "typecheck-lint-build", state: "success" as const },
+          { name: BATCH_CHECK, state: "pending" as const },
+        ],
+      },
+      queueStatus: {
+        head: HEAD,
+        kind: "waiting",
+        words: "Waiting for the batch check; the next batch starts at 2:05 PM",
+        startsAt,
+      },
+    });
+    const facts = new SettleFacts(
+      { tasks, repos: { get: () => undefined } } as unknown as CrewSupervisorOptions,
+      { now: () => now, taskDelivery: () => "queue-pr", reviewOpen: () => false },
+    );
+    return facts.strip("t1") ?? "";
+  };
+
+  it("says the time on rest as the person's language writes it", () => {
+    const html = inLanguage("de", strip);
+    expect(html).toContain(
+      '<span class="inf-foot-rest" data-rest="batch" aria-hidden="true">Waiting for the batch check; the next batch starts at 14:05</span>',
+    );
+    expect(html).not.toContain("2:05 PM");
+  });
+});
+
+// Intent: on a merge card in any catalog language, the host's Not now, Review
+// carefully and Merge anyway buttons and its strip's words (Checks failed, Not
+// diagnosed yet, Quick rigor) show in the reader's language (INF-16965), while
+// the strip as saved and served keeps the English the crew reads (docs/i18n.md,
+// "Saved facts"). The reading is a real merge card's: the Linux branch check
+// failed at the offered version, not yet diagnosed, on a Quick task.
+describe("a merge card's strip in the reader's language", () => {
+  const now = Date.parse("2026-12-23T18:00:00Z");
+  const check = "Branch push · Code, build, affected tests and critical path (Linux)";
+  const strip = () => {
+    const db = openInMemoryDatabase();
+    const tasks = new TaskService({ db, strict: true, now: () => now });
+    seedTask(tasks, {
+      id: "t1",
+      title: "Translate the merge card's other host buttons",
+      status: "completed",
+    });
+    tasks.updateFields("t1", { policies: { rigor: "quick" } }, "firstmate");
+    seedDelivery(tasks, "t1", {
+      mode: "queue-pr",
+      headSha: HEAD,
+      ci: "red",
+      ciAt: now - 60_000,
+      checks: {
+        headSha: HEAD,
+        absenceDeclared: false,
+        items: [{ name: check, state: "failure" as const }],
+      },
+      ciRepair: { failures: [{ headSha: HEAD, checks: [check] }], diagnoses: [], repairs: [] },
+    });
+    const facts = new SettleFacts(
+      { tasks, repos: { get: () => undefined } } as unknown as CrewSupervisorOptions,
+      { now: () => now, taskDelivery: () => "queue-pr", reviewOpen: () => false },
+    );
+    return facts.strip("t1") ?? "";
+  };
+  /** The strip's text as a window in `language` draws it. */
+  const drawn = (language: string, html: string) =>
+    inLanguage(language, () => wordSaidBody(html).body)
+      .replace(/<template[^>]*><\/template>/g, "")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+  it("words the checks, the missing diagnosis and the rigor level in German and Japanese", () => {
+    const html = strip();
+    expect(drawn("de", html)).toContain("Überprüfungen fehlgeschlagen");
+    expect(drawn("de", html)).toContain(`Noch nicht diagnostiziert ${check}`);
+    expect(drawn("de", html)).toContain("Sorgfalt: Schnell");
+    expect(drawn("ja", html)).toContain("チェック 失敗");
+    expect(drawn("ja", html)).toContain(`未診断 ${check}`);
+    expect(drawn("ja", html)).toContain("慎重さ：クイック");
+  });
+
+  it("keeps the English as saved, the words the crew reads", () => {
+    const html = inLanguage("de", strip);
+    expect(drawn("en", html)).toContain("Checks failed");
+    expect(drawn("en", html)).toContain(`Not diagnosed yet ${check}`);
+    expect(drawn("en", html)).toContain("Quick rigor");
+    expect(html).not.toContain("Überprüfungen");
+  });
+
+  it("carries the facts the host's own buttons are worded from", () => {
+    const html = strip();
+    const labels = ["Not now", "Review carefully", "Merge anyway"];
+    expect(inLanguage("de", () => labels.map((label) => wordedCardText(label, html)))).toEqual([
+      "Nicht jetzt",
+      "Sorgfältig prüfen",
+      "Trotzdem zusammenführen",
+    ]);
+    expect(inLanguage("ja", () => labels.map((label) => wordedCardText(label, html)))).toEqual([
+      "今はしない",
+      "慎重にレビュー",
+      "そのままマージ",
+    ]);
+    expect(inLanguage("en", () => labels.map((label) => wordedCardText(label, html)))).toEqual(
+      labels,
+    );
+  });
+});
+
 // Intent: a Review finding card asks the captain about the work itself, so its
 // strip shows none of the checks, their causes or the review's own state, which
 // stay on the builder's merge card. The readings are a real review's: four
@@ -925,6 +1054,21 @@ describe("a merge card's project files line", () => {
             source: { repoId: "repo-harbour", key: "outside-intake", commit: HEAD },
           },
         ],
+        projectRunbooks: {
+          projectOf: () => ({ id: "project-harbour", name: "Harbour" }),
+          folderOf: (id: string) =>
+            id === projectRunbookId("repo-harbour", "release")
+              ? {
+                  manifest: {
+                    id,
+                    name: "Release",
+                    description: "How a release goes out.",
+                    firstmate: "firstmate.md",
+                    crew: { file: "crew.md" },
+                  },
+                }
+              : undefined,
+        },
       } as unknown as CrewSupervisorOptions,
       { now: () => now, taskDelivery: () => "queue-pr", reviewOpen: () => false },
     );
@@ -949,6 +1093,41 @@ describe("a merge card's project files line", () => {
       "Merging adds the triage rule, turned off.",
       "Merging changes the project's settings file.",
       "Merging changes .infinitary/notes.txt, which the app does not read.",
+    ]);
+  });
+
+  // INF-14675's approved plan, part 1, the merge card: each runbook a change reaches is named, an added
+  // one as arriving off in its project, and a changed one by the parts the change reaches.
+  it("says a runbook the change adds arrives off, and names the parts of one it changes", () => {
+    expect(
+      strip([
+        { path: ".infinitary/runbooks/deploys/crew.md", change: "add" },
+        { path: ".infinitary/runbooks/deploys/runbook.json", change: "add" },
+        { path: ".infinitary/runbooks/old/runbook.json", change: "remove" },
+        { path: ".infinitary/runbooks/release/crew.md", change: "edit" },
+        { path: ".infinitary/runbooks/release/firstmate.md", change: "edit" },
+      ]),
+    ).toEqual([
+      "Merging adds the deploys runbook to Harbour; it arrives off.",
+      "Merging removes the old runbook.",
+      "Merging changes the Release runbook's first-mate guide and crew sections.",
+    ]);
+  });
+
+  // INF-14675's approved plan, part 2, the merge card: a panel a change adds arrives off in its project,
+  // and a changed one says a version asking for more waits for the captain's Allow.
+  it("says a panel the change adds arrives off, and that one asking for more waits for Allow", () => {
+    expect(
+      strip([
+        { path: ".infinitary/panels/deploys/manifest.json", change: "add" },
+        { path: ".infinitary/panels/deploys/panel.tsx", change: "add" },
+        { path: ".infinitary/panels/old/manifest.json", change: "remove" },
+        { path: ".infinitary/panels/status/panel.tsx", change: "edit" },
+      ]),
+    ).toEqual([
+      "Merging adds the deploys panel to Harbour; it arrives off.",
+      "Merging removes the old panel.",
+      "Merging changes the status panel; a version that asks to read or do more waits for your Allow.",
     ]);
   });
 

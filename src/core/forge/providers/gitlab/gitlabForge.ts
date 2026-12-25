@@ -2,11 +2,11 @@ import type { MergeWay, MergeWays } from "@shared/batches";
 import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
 import { branchComparePage, forgePlace } from "@shared/forge";
 import type { ForgeProject } from "@shared/forges";
-import { requireNamed } from "../../../workspace/naming";
 import type { ForgeApi } from "../../api";
 import {
   checkTimes,
   type Forge,
+  ForgeBranchMissing,
   type ForgeChange,
   type ForgeCheck,
   type ForgeCheckState,
@@ -14,11 +14,16 @@ import {
   ForgeError,
   type ForgeLocation,
   type ForgePull,
+  type ForgePullOptions,
   type ForgeReadiness,
   ForgeWriteError,
   isFullCommitId,
   isSignInForgeFailure,
+  type MergeAnswer,
+  SEND_DRAFT_OPERATION,
   type TeamQueueLeftovers,
+  type WhichChange,
+  whichOf,
 } from "../../forge";
 import { gitLabReleaseUpload, nextGitLabPagePath, parseGitLabApiRequest } from "./api";
 import { GitLabAttachments, gitlabStoryDestination } from "./attachments";
@@ -42,7 +47,14 @@ import { GitLabWorkflows } from "./workflows";
  *   pipeline - and so does a merged-results or merge-train pipeline, whose
  *   own commit is a merge of the head into the target branch (read through
  *   the commit's parents, never assumed); a later pipeline on the same ref
- *   for the same head stands for that ref, the way a rerun does;
+ *   for the same head stands for that ref, the way a rerun does, and sets
+ *   every earlier one there aside; a pipeline GitLab leaves out of the ref's
+ *   status, such as a child or scan pipeline, neither stands nor is set aside;
+ * - a reading opens at most `MAX_MERGE_COMMIT_READS` merged-result commits,
+ *   newest first; one that might still speak for the head left unopened past
+ *   them marks the reading incomplete, while pipelines needing no such read
+ *   - on the head, on the branch or the request's head ref, or set aside -
+ *   never do, however many are listed;
  * - each counted pipeline is one check, and each of its jobs another: a
  *   running, created or scheduled one is pending; a manual job a person
  *   must start, and a pipeline it blocks, is held as waiting to be started
@@ -73,7 +85,11 @@ type MergeRequestJson = {
   /** `opened`, `closed`, `locked` (GitLab is merging it) or `merged`. */
   state: string;
   sha?: string | null;
-  diff_refs?: { head_sha?: string | null } | null;
+  /**
+   * The merge request's newest diff version: its head, and `start_sha`, the
+   * target branch's head when GitLab made that version.
+   */
+  diff_refs?: { head_sha?: string | null; start_sha?: string | null } | null;
   draft?: boolean;
   work_in_progress?: boolean;
   detailed_merge_status?: string;
@@ -81,6 +97,10 @@ type MergeRequestJson = {
   has_conflicts?: boolean;
   merge_commit_sha?: string | null;
   squash_commit_sha?: string | null;
+  /** The merge request's own squash choice, which the project's squash setting may override. */
+  squash?: boolean;
+  /** Whether GitLab squashes it on merge, the project's squash setting taken into account. */
+  squash_on_merge?: boolean;
   merge_error?: string | null;
   /** The people asked to review it. */
   reviewers?: { username?: string }[];
@@ -94,6 +114,7 @@ type PipelineJson = {
   ref: string;
   status: string;
   source?: string;
+  created_at?: string | null;
 };
 
 /** One note on a merge request as GitLab lists it: `system` is GitLab's own record of an event. */
@@ -109,6 +130,7 @@ type JobJson = {
   name: string;
   status: string;
   allow_failure?: boolean;
+  created_at?: string | null;
   started_at?: string | null;
   finished_at?: string | null;
 };
@@ -135,6 +157,26 @@ const PIPELINE_ENDED = new Set(["success", "failed", "canceled", "canceling", "s
 
 /** A merge request's own refs: its head, its merged result, its merge train. */
 const MERGE_REQUEST_REF = /^refs\/merge-requests\/(\d+)\/(head|merge|train)$/;
+
+/**
+ * The pipeline sources GitLab counts toward a ref's status (its `ci_sources`):
+ * a ref's own pipelines, which alone stand for their ref and are set aside by
+ * a later one there. A child pipeline (`parent_pipeline`), a Web IDE pipeline,
+ * a security or on-demand scan pipeline, and a source GitLab adds later until
+ * it is named here, leave that status to them.
+ */
+const REF_STATUS_SOURCES = new Set([
+  "push",
+  "web",
+  "trigger",
+  "schedule",
+  "api",
+  "external",
+  "pipeline",
+  "chat",
+  "merge_request_event",
+  "external_pull_request_event",
+]);
 
 export class GitLabForge implements Forge {
   readonly kind = "gitlab" as const;
@@ -272,11 +314,9 @@ export class GitLabForge implements Forge {
         `${this.sourcePath()}/repository/branches/${encodeURIComponent(branch)}`,
       )) as { commit?: { id?: unknown } } | null;
     } catch (caught) {
-      if (caught instanceof ForgeError && caught.failure === "sign-in") throw caught;
-      throw new ForgeError(
-        "refused",
-        `The story's branch has not been confirmed on ${this.place}. Push the reviewed version first.`,
-      );
+      if (caught instanceof ForgeError && caught.failure === "not-found")
+        throw new ForgeBranchMissing(this.place);
+      throw caught;
     }
     const sha = found?.commit?.id;
     if (typeof sha !== "string" || !/^[0-9a-f]{40,64}$/.test(sha))
@@ -320,13 +360,14 @@ export class GitLabForge implements Forge {
     );
   }
 
-  async changeFor(branch: string): Promise<ForgeChange | null> {
+  async changeFor(branch: string, which?: WhichChange): Promise<ForgeChange | null> {
+    const onto = which && "base" in which ? `&target_branch=${encodeURIComponent(which.base)}` : "";
     const listed = (await this.read(
-      `${this.projectPath()}/merge_requests?state=opened&source_branch=${encodeURIComponent(branch)}&per_page=20`,
+      `${this.projectPath()}/merge_requests?state=opened&source_branch=${encodeURIComponent(branch)}${onto}&per_page=20`,
     )) as MergeRequestJson[];
     if (!Array.isArray(listed)) throw unreadable(this.place, "its merge requests");
     // Source identity disambiguates a fork from an upstream branch with the same name.
-    const open = listed.find(
+    const own = listed.filter(
       (request) =>
         request.source_branch === branch &&
         (this.location.source
@@ -335,6 +376,10 @@ export class GitLabForge implements Forge {
             request.project_id === undefined ||
             request.source_project_id === request.project_id),
     );
+    const open = whichOf(own, which, (request) => ({
+      number: request.iid,
+      base: request.target_branch,
+    }));
     return open ? this.changeOf(open) : null;
   }
 
@@ -350,13 +395,11 @@ export class GitLabForge implements Forge {
     const onHead = await this.pipelines(
       `${this.sourcePath()}/pipelines?sha=${encodeURIComponent(head)}&per_page=100`,
     );
-    const counted = await this.countedPipelines([...ofRequest, ...onHead], head, iid);
+    const { counted, unopened } = await this.headPipelines([...ofRequest, ...onHead], head, iid, {
+      newestOnEachRef: true,
+    });
     const items: ForgeCheck[] = [];
-    let complete =
-      ofRequest.length < 100 &&
-      onHead.length < 100 &&
-      new Map([...ofRequest, ...onHead].map((pipeline) => [pipeline.id, pipeline])).size <=
-        MAX_MERGE_COMMIT_READS;
+    let complete = ofRequest.length < 100 && onHead.length < 100 && !unopened;
     for (const pipeline of counted) {
       const read = await this.pipelineChecks(pipeline, counted.length > 1);
       items.push(...read.items);
@@ -365,9 +408,22 @@ export class GitLabForge implements Forge {
     return { items, complete };
   }
 
+  /** The project's pipelines GitLab reads running now, one read for the project. */
+  async runsRunning(): Promise<{ id: number; head: string }[]> {
+    const read = await this.read(`${this.projectPath()}/pipelines?status=running&per_page=100`);
+    // i18n-exempt: only the app's log reads it, since a failed read of running runs answers false
+    if (!Array.isArray(read)) throw unreadable(this.place, "the project's running pipelines");
+    return (read as { id?: unknown; sha?: unknown }[]).flatMap((pipeline) =>
+      typeof pipeline.id === "number" && typeof pipeline.sha === "string"
+        ? [{ id: pipeline.id, head: pipeline.sha }]
+        : [],
+    );
+  }
+
   /**
-   * The pipelines that speak for the closed change's head, as `checks` counts them, on its
-   * own branch or its merge request's refs; each one not finished is cancelled.
+   * Every pipeline that speaks for the closed change's head on its own branch or its merge
+   * request's refs, an earlier one `checks` sets aside included, since it may still be
+   * running; each one not finished is cancelled.
    */
   async cancelChecks(change: ForgeChange): Promise<void> {
     const iid = change.number;
@@ -378,7 +434,9 @@ export class GitLabForge implements Forge {
     const onHead = await this.pipelines(
       `${this.sourcePath()}/pipelines?sha=${encodeURIComponent(change.headSha)}&per_page=100`,
     );
-    const counted = await this.countedPipelines([...ofRequest, ...onHead], change.headSha, iid);
+    const { counted } = await this.headPipelines([...ofRequest, ...onHead], change.headSha, iid, {
+      newestOnEachRef: false,
+    });
     const refused: string[] = [];
     for (const pipeline of counted) {
       const ref = MERGE_REQUEST_REF.exec(pipeline.ref);
@@ -458,7 +516,7 @@ export class GitLabForge implements Forge {
     change: ForgeChange,
     headSha: string,
     way: MergeWay | undefined,
-  ): Promise<{ sha?: string; mergedHead?: string }> {
+  ): Promise<MergeAnswer> {
     this.requireMaintainer();
     // The project's merges are read before every merge (`mergeWays`), never assumed.
     if (!way)
@@ -468,13 +526,9 @@ export class GitLabForge implements Forge {
         true,
       );
     const iid = numbered(change, this.place);
-    const title = requireNamed(
-      change.title ?? "",
-      "pull request title",
-      this.options.namingRule?.() ?? null,
-    );
-    // A saved story squashes under its plain summary, never its rendered evidence (INF-228 F2).
-    const body = (change.squashMessage ?? change.body)?.trim() ?? "";
+    const title = change.squashSubject ?? change.title ?? "";
+    // An explicitly empty squash body must not fall back to the public description.
+    const body = change.squashMessage ?? change.body?.trim() ?? "";
     // `sha` is GitLab's guard: the merge is refused (409) if the merge
     // request moved on after its checks were read.
     let answer = (await this.client.request(
@@ -524,11 +578,20 @@ export class GitLabForge implements Forge {
       }
       answer = after;
     }
-    const sha = answer.merge_commit_sha ?? answer.squash_commit_sha;
-    const mergedHead = answer.sha;
+    const mergedHead =
+      typeof answer.sha === "string" && isFullCommitId(answer.sha) ? answer.sha : undefined;
+    // A fast-forward merge without squash writes no commit of its own, so
+    // GitLab names neither a merge nor a squash commit: the target branch
+    // went to the head itself.
+    const sha =
+      answer.merge_commit_sha ??
+      answer.squash_commit_sha ??
+      (way === "merge" ? mergedHead : undefined);
+    const from = sha !== undefined && sha === mergedHead ? fastForwardStart(answer) : undefined;
     return {
       ...(sha ? { sha } : {}),
-      ...(typeof mergedHead === "string" && isFullCommitId(mergedHead) ? { mergedHead } : {}),
+      ...(from ? { from } : {}),
+      ...(mergedHead ? { mergedHead } : {}),
     };
   }
 
@@ -550,11 +613,11 @@ export class GitLabForge implements Forge {
         "refused",
         "The draft title changed; read the merge request before making it ready.",
       );
-    const updated = (await this.client.request(
+    const updated = (await this.client.write(
       "PUT",
       this.mergeRequestPath(request.iid),
       { title: request.title.slice("Draft: ".length) },
-      GITLAB_READ_MAX_BYTES,
+      SEND_DRAFT_OPERATION,
       beforeSend,
     )) as MergeRequestJson;
     const ready = this.changeOf(updated);
@@ -566,10 +629,20 @@ export class GitLabForge implements Forge {
     return ready;
   }
 
-  async pull(number: number): Promise<ForgePull> {
+  async pull(number: number, options?: ForgePullOptions): Promise<ForgePull> {
     const request = await this.mergeRequest(number);
     const merged = request.state === "merged";
-    const mergedSha = request.merge_commit_sha ?? request.squash_commit_sha;
+    // A merge without squash under the fast-forward merge method writes no
+    // commit of its own, so GitLab names neither a merge nor a squash commit:
+    // the target branch went to the head itself. A squash with no commit
+    // named is never taken for one, since the commit it wrote is not the head.
+    const commit = request.merge_commit_sha ?? request.squash_commit_sha;
+    const head =
+      typeof request.sha === "string" && isFullCommitId(request.sha) ? request.sha : undefined;
+    const mergedSha =
+      commit || ((request.squash_on_merge ?? request.squash) === true ? undefined : head);
+    const mergedFrom =
+      mergedSha !== undefined && mergedSha === head ? fastForwardStart(request) : undefined;
     const readiness = readinessOf(request);
     const open = request.state === "opened" || request.state === "locked";
     // Only a merge request GitLab does not read clean may be held by a review.
@@ -592,16 +665,25 @@ export class GitLabForge implements Forge {
     const review = read && asks ? { ...read, asks, asksEligible: true as const } : read;
     return {
       number: request.iid,
+      ...(options?.recipients
+        ? {
+            requestedReviewers: request.reviewers?.flatMap((user) =>
+              user.username ? [{ name: user.username }] : [],
+            ),
+          }
+        : {}),
       url: request.web_url,
       // Locked is a merge GitLab is still making: open until it reads merged.
       state: request.state === "opened" || request.state === "locked" ? "open" : "closed",
       merged,
       ...(merged && mergedSha ? { mergedSha } : {}),
+      ...(merged && mergedFrom ? { mergedFrom } : {}),
       ...(request.updated_at ? { updatedAt: request.updated_at } : {}),
       headSha: headOf(request, this.place),
       base: request.target_branch,
       ...(request.source_branch ? { branch: request.source_branch } : {}),
       ...(request.title ? { title: request.title } : {}),
+      ...(options?.description ? { description: request.description ?? "" } : {}),
       ...(request.source_project_id !== undefined && request.target_project_id !== undefined
         ? {
             headRepo: sameProject(request)
@@ -801,34 +883,50 @@ export class GitLabForge implements Forge {
   }
 
   /**
-   * The pipelines that speak for the head: the newest pipeline on each ref
-   * whose commit is the head, or - for a merged result or merge train - a
-   * merge of the head.
+   * The pipelines that speak for the head: each whose commit is the head, or -
+   * for a merged result or merge train of this merge request - a merge of the
+   * head. With `newestOnEachRef`, as `checks` counts them: among the ones
+   * from a source GitLab counts toward their ref's status
+   * (`REF_STATUS_SOURCES`), the newest on each ref stands for it and every
+   * earlier one there is set aside, the way a rerun's newest attempt decides
+   * on GitHub; one from another source neither stands for its ref nor is set
+   * aside. `unopened` says a merged result that might speak for the head went
+   * unread once `MAX_MERGE_COMMIT_READS` were spent, so `counted` may miss it.
    */
-  private async countedPipelines(
+  private async headPipelines(
     listed: PipelineJson[],
     head: string,
     iid: number | undefined,
-  ): Promise<PipelineJson[]> {
+    { newestOnEachRef }: { newestOnEachRef: boolean },
+  ): Promise<{ counted: PipelineJson[]; unopened: boolean }> {
     const byId = new Map(listed.map((pipeline) => [pipeline.id, pipeline]));
+    // GitLab numbers pipelines in the order it creates them: a higher id started later.
     const newestFirst = [...byId.values()].sort((a, b) => b.id - a.id);
     const counted: PipelineJson[] = [];
-    // A merged-result ref whose newest pipeline merged an earlier head holds
-    // none for this one yet: older pipelines there are older still.
+    /** Refs, by project, whose newest own pipeline for the head already stands for them. */
+    const decided = new Set<string>();
     let opened = 0;
+    let unopened = false;
     for (const pipeline of newestFirst) {
-      if (pipeline.sha === head) {
-        counted.push(pipeline);
-        continue;
+      const ref = `${this.pipelineProject(pipeline)} ${pipeline.ref}`;
+      const own = pipeline.source !== undefined && REF_STATUS_SOURCES.has(pipeline.source);
+      // Set aside before any commit read, so an earlier merged result spends none.
+      if (newestOnEachRef && own && decided.has(ref)) continue;
+      if (pipeline.sha !== head) {
+        const merge = MERGE_REQUEST_REF.exec(pipeline.ref);
+        if (!merge || iid === undefined || Number(merge[1]) !== iid || merge[2] === "head")
+          continue;
+        if (opened >= MAX_MERGE_COMMIT_READS) {
+          unopened = true;
+          continue;
+        }
+        opened += 1;
+        if (!(await this.mergesHead(pipeline.sha, head, this.pipelineProject(pipeline)))) continue;
       }
-      const ref = MERGE_REQUEST_REF.exec(pipeline.ref);
-      if (!ref || iid === undefined || Number(ref[1]) !== iid || ref[2] === "head") continue;
-      if (opened >= MAX_MERGE_COMMIT_READS) continue;
-      opened += 1;
-      if (await this.mergesHead(pipeline.sha, head, this.pipelineProject(pipeline)))
-        counted.push(pipeline);
+      counted.push(pipeline);
+      if (own) decided.add(ref);
     }
-    return counted.sort((a, b) => a.id - b.id);
+    return { counted: counted.sort((a, b) => a.id - b.id), unopened };
   }
 
   private pipelineProject(pipeline: PipelineJson): string {
@@ -860,6 +958,7 @@ export class GitLabForge implements Forge {
         name: `pipeline #${pipeline.id} (${what})`,
         state: pipelineState(pipeline.status),
         ...(pipeline.status === "manual" ? { manual: true } : {}),
+        ...queuedOf(pipeline),
         summary: true,
         run: pipeline.id,
         event: pipeline.source,
@@ -876,15 +975,16 @@ export class GitLabForge implements Forge {
         const check = {
           ...jobCheck(job),
           ...checkTimes(job.started_at, job.finished_at),
+          ...queuedOf(job),
           run: pipeline.id,
           event: pipeline.source,
           ref: pipeline.ref,
         };
         items.push(several ? { ...check, name: `${check.name} [${what}]` } : check);
       }
-      if (jobs.length < 100) return { items, complete: true };
+      if (jobs.length < 100) return { items: pipelineQueue(items), complete: true };
     }
-    return { items, complete: false };
+    return { items: pipelineQueue(items), complete: false };
   }
 
   private read(path: string): Promise<unknown> {
@@ -936,6 +1036,24 @@ function headOf(request: MergeRequestJson, place: string): string {
   return head;
 }
 
+/**
+ * Where the target branch stood before a merge that moved it straight to the
+ * merge request's head, read from the diff version GitLab merged: GitLab
+ * merges only the head its newest version names, and a fast-forward needs the
+ * branch to still be an ancestor of that head, so every commit from the
+ * version's start to the head is the version's own (docs/forge.md, "GitLab
+ * merge requests"). Undefined when the answer names no such version.
+ */
+function fastForwardStart(answer: MergeRequestJson): string | undefined {
+  const start = answer.diff_refs?.start_sha;
+  return answer.diff_refs?.head_sha === answer.sha &&
+    typeof start === "string" &&
+    isFullCommitId(start) &&
+    start !== answer.sha
+    ? start
+    : undefined;
+}
+
 function unreadable(place: string, what: string): ForgeError {
   return new ForgeError("transient", `${place}'s answer about ${what} could not be read.`);
 }
@@ -950,6 +1068,42 @@ function pipelineKind(ref: string): string {
 }
 
 /** A pipeline's status: finished ones decide, a blocked manual one holds, everything else runs. */
+/**
+ * GitLab's statuses for a job or pipeline no runner has taken yet: `created`
+ * before its stage comes up, `pending` waiting for a runner, and
+ * `waiting_for_resource` held by a `resource_group`.
+ */
+const QUEUED_STATUSES = new Set(["created", "pending", "waiting_for_resource"]);
+
+/** A job or pipeline that waits in GitLab's queue, since GitLab created it. */
+function queuedOf(item: { status: string; created_at?: string | null }): {
+  queued?: true;
+  queuedAt?: number;
+} {
+  if (!QUEUED_STATUSES.has(item.status)) return {};
+  const { startedAt } = checkTimes(item.created_at, null);
+  return { queued: true, ...(startedAt !== undefined ? { queuedAt: startedAt } : {}) };
+}
+
+/**
+ * A pipeline waits in its CI's queue when every unfinished job does, since
+ * its earliest waiting job. GitLab reads a pipeline whose first jobs finished
+ * while the rest wait as `running`, and a retried pipeline keeps its first
+ * `created_at`, while each retried job is a new job created at the retry.
+ */
+function pipelineQueue(items: ForgeCheck[]): ForgeCheck[] {
+  const [pipeline, ...jobs] = items;
+  if (!pipeline || pipeline.state !== "pending" || pipeline.manual) return items;
+  const unfinished = jobs.filter((job) => job.state === "pending");
+  if (unfinished.length === 0 || !unfinished.every((job) => job.queued)) return items;
+  const times = unfinished.flatMap((job) => (job.queuedAt !== undefined ? [job.queuedAt] : []));
+  const { startedAt: _started, ...rest } = pipeline;
+  return [
+    { ...rest, queued: true, ...(times.length > 0 ? { queuedAt: Math.min(...times) } : {}) },
+    ...jobs,
+  ];
+}
+
 function pipelineState(status: string): ForgeCheckState {
   switch (status) {
     case "success":

@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ResourceObservation } from "@shared/resources";
 import { afterEach, describe, expect, it } from "vitest";
+import { readLoadJournal } from "../../../tests/helpers/loadJournal";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { keptLoadRunOf } from "../tasks/keptLoadRuns";
 import { ComputerLoads } from "./computerLoads";
@@ -222,6 +223,40 @@ describe("a run that ended", () => {
     expect(f.line.endedRuns()).toMatchObject([{ id: left.id, how: "left", waitedMs: 5_000 }]);
     expect(g.line.endedRuns()).toMatchObject([{ id, how: "refused", waitedMs: 0 }]);
     expect(g.line.endedRuns()[0]).not.toHaveProperty("ranMs");
+  });
+
+  // #1979: a restart forgets a running run's peak and readings, so a run whose group
+  // ended while the app was closed read `readings: 0`, as if nothing ever measured it.
+  // Its release entry, its record and the home's copy now say a restart cut the count.
+  it("says a restart cut a running run's count, and nothing for a run read from its start", async () => {
+    const f = setup([4302]);
+    const cut = await f.line.forTask("INF-2413").claim({ pid: 4302, demand: small });
+    f.pass(2_000);
+    f.pass(2_000);
+    f.line.dispose();
+    // The app restarts after the run's program ended: the new line reads its group gone.
+    const g = setup([4403], f.folder);
+    const fresh = await g.line.forTask("INF-2225").claim({ pid: 4403, demand: small });
+    expect(fresh.state).toBe("running");
+    g.pass(2_000);
+    g.pass(2_000);
+    g.end(4403);
+    g.pass();
+    const runs = g.line.endedRuns();
+    expect(runs).toMatchObject([
+      { id: cut.id, how: "released", readings: 0, countedSinceRestart: true },
+      { id: fresh.id, how: "released", readings: 2 },
+    ]);
+    expect(runs[1]).not.toHaveProperty("countedSinceRestart");
+    const releases = (await readLoadJournal(f.folder)).filter((entry) => entry.event === "release");
+    expect(releases).toMatchObject([
+      { hold: cut.id, readings: 0, countedSinceRestart: true },
+      { hold: fresh.id, readings: 2 },
+    ]);
+    expect(releases[1]).not.toHaveProperty("countedSinceRestart");
+    const [first] = runs;
+    if (!first) throw new Error("The cut run's record is missing");
+    expect(keptLoadRunOf(first, "mac-mini", WALL)).toMatchObject({ countedSinceRestart: true });
   });
 
   it("keeps ended runs across a restart until the home names them kept, through the load order", async () => {

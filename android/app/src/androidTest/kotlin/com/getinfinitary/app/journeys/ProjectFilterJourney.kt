@@ -1,11 +1,9 @@
 package com.getinfinitary.app.journeys
 
-import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
-import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiObject2
 import com.getinfinitary.kit.PhoneMessages
 import org.json.JSONObject
@@ -69,7 +67,7 @@ class ProjectFilterJourney : Journey() {
         for (index in 0..2) sheetRow(By.res("filter-${field(index, "id")}"), "the Filter sheet's ${field(index, "name")} row")
         closeByBack()
         tap(By.res("project-filter"))
-        sheetRow(row, "the Filter sheet's $northName row").click()
+        sheetRow(row, "the Filter sheet's $northName row").tapWhenStill()
         requireGone(row, "A pick closes the sheet")
         focused(northName, 1)
         picture("3-home-focused")
@@ -82,7 +80,7 @@ class ProjectFilterJourney : Journey() {
         requireVisible(By.res("focus-row"), "The focus row shows on every tab")
         picture("5-activity-focused")
         // The pill opens Filter on the focused project's checked row.
-        pill(northName).click()
+        pill(northName).tapWhenStill()
         requireVisible(By.res("filter-sheet"), "The pill opens Filter")
         expect(sheetRow(row, "the Filter sheet's $northName row").let { it.isChecked || it.isSelected }, "The focused project is the checked row")
         closeByBack()
@@ -158,7 +156,7 @@ class ProjectFilterJourney : Journey() {
         requireAbsent(By.res("task-project-filter-spr-0"), "The task waiting in south-pier leaves")
         tap(By.res("tasks-search-open"))
         requireVisible(By.res("tasks-search"), "the search field")
-        if (!waitUntil { tagChipNamed("pilings") }) fail("The tag row offers north-pier's tag\n${dump()}")
+        if (!CardNodes.waitUntil(WAIT_MS) { tagChipNamed("pilings") }) fail("The tag row offers north-pier's tag\n${dump()}")
         expect(!tagChipNamed("lamps"), "The tag row leaves out south-pier's tag")
         expect(!tagChipNamed("tables"), "The tag row leaves out tide-tables' tag")
         // Words open every group, so a folded Backlog shows its rows; every title holds "the".
@@ -205,7 +203,7 @@ class ProjectFilterJourney : Journey() {
     private fun openFilterByKeys() {
         press(KeyEvent.KEYCODE_P, KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON or KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON)
         requireVisible(By.res("filter-all"), "Ctrl-Shift-P opens Filter")
-        device.waitForIdle()
+        CardNodes.awaitSettled()
     }
 
     /**
@@ -230,29 +228,6 @@ class ProjectFilterJourney : Journey() {
     }
 
     /**
-     * A row of the open Filter sheet, scrolled to as a person scrolls down it. Only downward: a swipe down at the
-     * sheet's top would drag the sheet closed.
-     */
-    private fun sheetRow(selector: BySelector, why: String): UiObject2 {
-        repeat(SHEET_SCROLLS) {
-            waitFor(selector, 1_000)?.let { return it }
-            scrollSheet()
-        }
-        return requireVisible(selector, why)
-    }
-
-    /**
-     * Moves the open Filter sheet a step down its rows, as a person's quick swipe up does: it first raises a half-open
-     * sheet, then scrolls its rows. A fling, since Material's half-open sheet settles back after a drag that stops
-     * short of halfway before it lets go, and UiAutomator's scroll is such a drag. The swipe starts a quarter of the
-     * sheet above its bottom edge: from UiAutomator's default tenth, a small screen's sheet starts it in the system's
-     * gesture strip, which sends the app to the launcher.
-     */
-    private fun scrollSheet() {
-        waitFor(By.res("filter-sheet"), 1_000)?.apply { setGestureMarginPercentage(0.25f) }?.fling(Direction.DOWN)
-    }
-
-    /**
      * Closes the sheet with Back as a person does. Material's sheet, once raised past half, lowers to half on the first
      * Back and closes on the next; a sheet still open after the second is the failure.
      */
@@ -272,20 +247,11 @@ class ProjectFilterJourney : Journey() {
 
     private fun press(key: Int, meta: Int = 0) {
         device.pressKeyCode(key, meta)
-        device.waitForIdle()
+        CardNodes.awaitSettled()
     }
 
     private fun requireGone(selector: BySelector, why: String) {
         if (!waitForGone(selector)) fail("$why\n${dump()}")
-    }
-
-    private fun waitUntil(timeout: Long = WAIT_MS, fact: () -> Boolean): Boolean {
-        val deadline = SystemClock.uptimeMillis() + timeout
-        while (SystemClock.uptimeMillis() < deadline) {
-            if (runCatching(fact).getOrDefault(false)) return true
-            SystemClock.sleep(200)
-        }
-        return false
     }
 
     private fun expect(fact: Boolean, why: String) {
@@ -293,7 +259,6 @@ class ProjectFilterJourney : Journey() {
     }
 
     private companion object {
-        const val SHEET_SCROLLS = 6
         const val SWIPE_STEPS = 40
     }
 }

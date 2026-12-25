@@ -16,7 +16,12 @@ import type { LimitRefusal } from "@shared/signIns";
 import { AntigravityHome } from "../antigravity/antigravityHome";
 import type { ClaudeAccess } from "../claude/claudeAccess";
 import type { ClaudeRateLimit } from "../claude/claudeEvents";
-import { claudeCredentialStamp, clearKeychainLock, readClaudeStore } from "../claude/claudeQuota";
+import {
+  claudeCredentialStamp,
+  clearKeychainLock,
+  heldClaudeLogin,
+  readClaudeStore,
+} from "../claude/claudeQuota";
 import type { HostKeychain } from "../host";
 import {
   type AccountStore,
@@ -24,6 +29,11 @@ import {
   createAccountStore,
 } from "../models/accountStore";
 import { PlanWatch } from "../models/planWatch";
+import {
+  createServedStarters,
+  type ServedStartersReader,
+  type ServedStartersStore,
+} from "../models/servedStarters";
 import type { AppPaths } from "../paths";
 import type { AccountVault } from "../pi/accountVault";
 import { type AllowanceReaderRun, runAllowanceReader } from "../quota/allowanceReader";
@@ -71,6 +81,18 @@ export type OwnAccountsOptions = {
   now?: () => number;
   antigravity?: ConstructorParameters<typeof AntigravityHome>[0];
   clientVersion?: string;
+  /**
+   * The served starter list's reader (docs/model-lists.md, "The served
+   * starter list"), which moves the Codex client version this computer's
+   * Codex lists are asked as. `starters` says whether the served starting
+   * levels go in force here too: the home keeps them, a computer that runs
+   * work keeps none. `store` is read only from the first refresh on.
+   */
+  servedStarters: {
+    store: () => ServedStartersStore;
+    url: string | undefined;
+    starters: boolean;
+  };
 };
 
 /** This computer's Claude Code, which an account's allowance is read through. */
@@ -88,12 +110,16 @@ export type OwnClaude = {
    * said at the home in words for a computer.
    */
   mayAsk: boolean;
+  /** When supplied for a read, the client replaces any need to acquire a new credential. */
+  clientUsage?: (dir: string) => ManagedAuth["clientUsage"];
   /** Runs an allowance reader (`runAllowanceReader`); a test stands in its own. */
   reader?: AllowanceReaderRun;
 };
 
 export type OwnAccounts = AccountStore & {
   antigravity: AntigravityHome;
+  /** Refreshed on each computer's own clock: the home's ticker, a work computer's timers. */
+  servedStarters: ServedStartersReader;
   health: CredentialHealthService;
   allowance: OwnAllowance;
 };
@@ -114,7 +140,8 @@ export type OwnAllowance = {
   sensor: (options: SensorOptions) => QuotaRefresh;
   /**
    * Each allowance read, the sensor's or a fixture's: a model-list read a
-   * session's hold on its store deferred is tried again once it settles.
+   * sign-in, sign-out or renewal of its store deferred is tried again once
+   * it settles.
    * Never a snapshot push: a list read's own settle pushes one again, so a
    * retry started from a push would start itself.
    */
@@ -221,6 +248,7 @@ export function createOwnAccounts(options: OwnAccountsOptions): OwnAccounts {
     ...options.store,
     backends: [...(options.store.backends ?? []), antigravity.backend],
     antigravityOffers: antigravity.offers,
+    routeCheck: (accountId, read) => antigravity.checkModels(accountId, read),
     now,
   });
   const { vault } = store;
@@ -233,9 +261,19 @@ export function createOwnAccounts(options: OwnAccountsOptions): OwnAccounts {
     },
     now,
   });
+  const servedStarters = createServedStarters({
+    settings: {
+      getServedStarters: () => options.servedStarters.store().getServedStarters(),
+      setServedStarters: (saved) => options.servedStarters.store().setServedStarters(saved),
+    },
+    ...(options.servedStarters.url ? { url: options.servedStarters.url } : {}),
+    now,
+    starters: options.servedStarters.starters,
+  });
   return {
     ...store,
     antigravity,
+    servedStarters,
     health,
     allowance: ownAllowance(
       store,
@@ -334,7 +372,8 @@ export function ownAllowance(
   const creditsWatch = new CreditsWatch((accountId) => vault.keepsGoingOnCredits(accountId));
 
   // A Claude account's usage credential is the login in its own config
-  // folder, read by that folder's exact Keychain name (`keychainServiceFor`).
+  // folder. A remote or unattended Mac read must reach the installed client
+  // before any request to read that folder’s Keychain item.
   // Every other sensed account resolves through its Pi runtime. Infinitary
   // never mints Anthropic OAuth.
   const resolve = async (
@@ -365,12 +404,21 @@ export function ownAllowance(
       );
       return undefined;
     }
+    const clientUsage = claude.clientUsage?.(dir);
     if (!claude.mayAsk) clearKeychainLock(dir);
-    const read = await readClaudeStore(dir, {
-      keychain: claude.keychain,
-      allowPrompt: claude.mayAsk ? asked?.allowPrompt : false,
-      ...(claude.mayAsk ? {} : { persistLock: false }),
-    });
+    // Only the client needs an exclusive lease. A session can keep running
+    // while the ordinary web meter reads with the login we already hold.
+    const read = clientUsage
+      ? await heldClaudeLogin(dir, claude.keychain)
+      : await readClaudeStore(dir, {
+          keychain: claude.keychain,
+          allowPrompt: claude.mayAsk ? asked?.allowPrompt : false,
+          ...(claude.mayAsk ? {} : { persistLock: false }),
+        });
+    if (!read) {
+      unread.delete(accountId);
+      return { usingOAuth: true, clientUsage };
+    }
     vault.noteCredentialRead(
       accountId,
       claudeCredentialStamp(read),

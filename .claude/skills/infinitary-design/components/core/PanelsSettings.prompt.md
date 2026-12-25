@@ -2,7 +2,8 @@ Settings → Panels: where each panel sits on the rails, in order, and whether i
 It is its own tab after Appearance; Arrange panels in command search opens it.
 
 **The head.**
-The `SectionLabel` "Panels", then one intro line at `--text-sm` / `--fg-3`: "Where each panel sits on your rails, in order."
+No heading: the tab says its name.
+One intro line at `--text-sm` / `--fg-3`: "Where each panel sits on your rails, in order."
 
 **The rails.**
 Two blocks, "Left rail" then "Right rail", each a `MicroLabel` over its two groups, "Top" and "Bottom", each group a quiet `--text-xs` / `--fg-3` label over one list box: a `--bg-1` panel with a `--line-1` hairline and `--radius-m`, rows parted by `--line-1` hairlines.
@@ -24,7 +25,7 @@ Focus follows the panel it moved.
 Under the rails, one line at `--text-xs` / `--fg-3` in `KeyCap`s: "⌥↑ ⌥↓ move · ⌥← ⌥→ other rail · Space show or hide · Enter open or collapse · P projects · ⌫ remove".
 
 **A row's projects.**
-The Projects button or P opens the projects picker (`ProjectsPicker.prompt.md`) in a block right under the row, inside the same list box: `--bg-2`, a 2 px `--accent` edge on its inline start, and its content indented 40 px to line up with the title, its legend "Show {title} in".
+The Projects button or P opens the projects picker (`ProjectsPicker.prompt.md`) in a block right under the row, inside the same list box: `--bg-2`, a 2 px `--accent` edge on its inline start that stops a corner's radius short of each end (`readme.md`, "Accent edges"), and its content indented 40 px to line up with the title, its legend "Show {title} in".
 The Projects button says the picker is open (`aria-expanded`).
 Save writes the panel's projects and closes the block; Esc or Cancel closes it unsaved; either puts focus back on the row.
 Reset to defaults keeps every panel's projects.
@@ -44,6 +45,13 @@ A panel a crewmate is building right now is not removed: the row says "{title} i
 Remove it once that task's turn ends." in `--fg-2`, the task's key a link to it, with an OK in place of the two buttons.
 While a row asks, it does not drag.
 
+**From your projects.**
+Between the key line and Reset, the panels a repository's own `.infinitary` folder brings sit under the micro label "From your projects", grouped by project, each project's name at `--text-sm` weight 500 `--fg-1` over its rows (docs/project-files.md, "Panels").
+Each is a Settings row (`settingRows.tsx`'s `SettingRow`), not a rail row: its title, "From {repository} at {commit}" in its detail and a `Switch` at its end, as Settings → Runbooks lays out a project's runbooks.
+The switch puts up the add card the first time and brings it forward; a folder the app refuses shows its reason in the row's error line and no switch.
+A change waiting on the captain sits in the row's detail in a `--warn-dim` box: the sentence, each changed file Before and After, and a primary Apply, or Allow when the newer version asks to read or do more.
+These rows do not drag; their place on the rails is set as any panel's is, once added.
+
 **Reset.**
 A ghost `Button` sm "Reset to defaults" at the section's end, disabled while a reset would change nothing saved: every panel already sits where it asks to be and no More pick or older saved place is left.
 A first click arms it as a danger `Button` "Confirm reset", and leaving it disarms it; the second puts every panel back in the slot and order it asks for, and leaves each shown, hidden, open or collapsed as it was.
@@ -56,3 +64,4 @@ The row becomes the same question as in Settings → Panels, with Cancel focused
 After Cancel, focus returns to that row's Remove button; after removal it moves to the next Remove button, the preceding one, or the switch if the list is empty.
 The question says when saved data stays with another panel, and closes if the listed panel disappears or its identifying details change.
 There are no switches or drag handles in this list: none of these panels is running.
+A panel from a project's folder has no Remove: its row says "From {project}" at `--fg-3` in its place, since removing its repository or its folder takes it away.

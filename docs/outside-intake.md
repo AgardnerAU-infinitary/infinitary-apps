@@ -41,19 +41,23 @@ A change to the prompt changes that line too: `node scripts/intake/rule-text.mjs
 > When an "Outside intake read" reports, start one answer task on Infinitary titled "Outside intake round", never as an unsafe data reader, with a read-only constraint, declared an internal step (internal_step true), whose goal names that reader's key and says it reads that reader's digest with tasks and runs "The proposals" in docs/outside-intake.md by its method.
 > When an "Outside intake round" or "Outside intake picks" asks (with needs_firstmate) for a one-item read of a specific issue or pull request number, start one answer task on Infinitary titled "Outside intake read", as an unsafe data reader, declared an internal step (internal_step true), whose brief names that number and what was asked and says it returns a digest of that item alone by docs/outside-intake.md, "The read"; once it reports, tell the task that asked its key and close the one-item read as answered.
 > A large wave: keep at most 4 of these running at once on Infinitary: tasks titled "Outside intake list", "Outside intake read" or "Outside intake round", and reproduce or plan steps started for intake. As one reports or closes, start the next that waits, in this order: a proposer for a read that reported, a read for a listed batch, then a reproduce or plan step, oldest filed first.
-> Start none of them while the quota line in your context shows that every account crew work can run on either has none of its included allowance left in a window or is refused for its limit, or while a task on Infinitary shows a line_wait with 3 or more runs ahead in its computer's heavy-run line; the next report or wake looks again. An account marked "keeps going on credits" still has none of its included allowance left. Never start an intake task on credits.
+> Start none of them while the quota line in your context shows that every account crew work can run on either has none of its included allowance left in a window or is refused for its limit, or while a task on Infinitary shows a line_wait whose crew status line names 3 or more runs ahead in its computer's heavy-run line; the next report or wake looks again. An account marked "keeps going on credits" still has none of its included allowance left. Never start an intake task on credits.
 > Never start as filed a review a round files for an accepted pull request.
-> Search the open and active tasks on Infinitary, every task not yet closed, for a review task you started that names the same pull request number, never counting a follow-up a round filed; if one exists, start nothing new.
-> Otherwise, while 3 review tasks you started are open, start nothing and drop the follow-up as not now with no replacement, since a later round files it again; else start a fresh task on Infinitary with spawn_crewmate, titled "Review outside pull request #N" with that number, whose goal names the number and says it reviews the pull request by docs/outside-intake.md, "The review", with no read-only constraint and shape.intelligence high.
-> When you found or started a review, drop the round's follow-up with replaced_by naming it.
+> Search the open and active tasks on Infinitary, every task not yet closed, for a review task you filed or started that names the same pull request number, never counting a follow-up a round filed; if one exists, start nothing new.
+> Otherwise, while 3 review tasks you filed or started are open, start nothing and drop the follow-up as not now with no replacement, since a later round files it again.
+> Otherwise, use tasks to check whether an open intake draft or send task carries the unsent accepted first reply for that pull request, as "The review" says.
+> Make one review on Infinitary titled "Review outside pull request #N" with that number, whose goal names the number and says it reviews the pull request by docs/outside-intake.md, "The review", with no read-only constraint and high intelligence.
+> If the reply has an open owner, file the review with create_task, start_policy when-ready and blocked_by naming that owner; otherwise start it with spawn_crewmate.
+> When you found, filed or started a review, drop the round's follow-up with replaced_by naming it.
 > Never start as filed a follow-up titled "Outside intake drafts to send" that a round files.
 > Instead, once no task titled "Send outside intake drafts" or "Send outside intake thank-yous" on Infinitary is open, file with create_task a task on Infinitary titled "Send outside intake drafts", marked side_effect, never as an unsafe data reader, with a read-only constraint, whose goal names every open "Outside intake drafts to send" follow-up's key and says it sends their drafts by docs/outside-intake.md, "The send task"; start it at once, and drop each follow-up it names with replaced_by naming it.
 > Never start as filed a follow-up titled "Outside intake asks" that a round files.
 > Instead, once no task titled "Outside intake picks" on Infinitary is open, file with create_task a task on Infinitary titled "Outside intake picks", never as an unsafe data reader, with a read-only constraint, whose goal names every open "Outside intake asks" follow-up's key and says it shows their asks by docs/outside-intake.md, "The picks"; start it at once, and drop each follow-up it names with replaced_by naming it.
 > When an "Outside intake round" or "Outside intake picks" files a reproduce or plan follow-up after the captain's click or under a standing answer, give it priority 3; start it within "A large wave" above if its goal says the pick is start (or the standing answer applies), leave it on request if its goal says later, and file that issue's waiting task as the Outside work items runbook says, on request so nothing starts it by itself, its goal naming the issue's address from the follow-up and saying it replies and closes as docs/outside-intake.md, "When the work ends", says; never start it for a thank-you.
-> Declare every task you file or start for intake an internal step (internal_step true): each list, read, proposer, picks task, review, send task and issue's waiting task, so its report comes to you and it raises no outcome card; close each as answered once it reports, after dropping each waiting task its report asks you to drop.
+> Declare every task you file or start for intake an internal step (internal_step true): each list, read, proposer, picks task, review, send task and issue's waiting task, so its report comes to you and it raises no outcome card.
+> Leave a review that reports waits_on for its accepted reply open without a card. Close other reporting steps as answered after dropping each waiting task its report asks you to drop.
 > Every other follow-up waits in the backlog for the captain.
-> Rule text da5e30f056b8
+> Rule text b759081e103f
 
 Outside intake thank-yous has a prompt and notes of its own, and its wake lists each release GitHub told in `{{events}}`:
 
@@ -74,7 +78,7 @@ The rule's notes (`docs/automation.md`, "A rule's notes") split "For the round" 
 
 Every task the first mate files or starts for intake, a list, a read, a proposer, a picks task, a review, a send task, a thank-you send task or an issue's waiting task, is declared an internal step (`shape.internal_step`, `docs/task-graph.md`), since the maintainer asked for none of their results.
 Its crewmate reports to the first mate, which closes it as answered, and it raises no outcome card and never waits for the maintainer's Done, so one send task never holds up the next.
-A review still ends on its merge card, and a write or row that waits for the maintainer's tick still waits on its approval card.
+A review that reports a wait on its accepted reply stays open ("The review"); a review still ends on its merge card, and a write or row that waits for the maintainer's tick still waits on its approval card.
 Only the picks task waits on the maintainer's clicks, and it never counts as an open round, so a round's batches flow on while its asks wait ("The picks").
 
 ### A large wave
@@ -82,8 +86,8 @@ Only the picks task waits on the maintainer's clicks, and it never counts as an 
 A round takes every owed item, so a backlog or a busy day can mean tens of tasks; started together, they would crowd the computer that runs work and spend the plans' allowance in one burst.
 So the rule keeps at most 4 of the round's tasks running at once: lists, reads, proposers, and the reproduce and plan steps intake starts.
 The first mate starts the next as one reports, a proposer first so a read's digest is drafted while it is fresh, then the next batch's read, then reproduce and plan steps, which carry priority 3 so the project's other work goes first.
-Before each start it looks at two facts it already holds: its quota line, and each task's `line_wait`, the heavy-run line's wait (`docs/heavy-runs.md`).
-It starts none of them while every account crew work can run on either has none of its included allowance left in a window or is refused for its limit, or while a task on Infinitary shows a `line_wait` with 3 or more runs ahead in its computer's heavy-run line.
+Before each start it looks at its quota line and each task's `line_wait`, the heavy-run line's wait (`docs/heavy-runs.md`), and reads the crew status of each task that shows one, since only that status counts the runs ahead.
+It starts none of them while every account crew work can run on either has none of its included allowance left in a window or is refused for its limit, or while a task on Infinitary shows a `line_wait` whose crew status line names 3 or more runs ahead in its computer's heavy-run line.
 An account marked "keeps going on credits" still has none of its included allowance left, and credits never pay for intake starts.
 The next report or the rule's next wake checks again.
 The other intake tasks have limits of their own: one picks task and one send task at a time, and at most 3 reviews open at once, each of which ends on a run card the maintainer reads.
@@ -132,24 +136,28 @@ Not now, an unanswered offer, or rewording a waiting reply after `skip`, `welcom
 
 The first step of each round is an ordinary read-only crewmate with a shell titled "Outside intake list" (`internal_step` true, "The rule").
 It decides which items the round owes a look from GitHub's metadata alone, numbers, times, logins, author associations, labels and comment counts, and never reads an item's words.
-It reads only through `infinitary-forge-axi read` in its shell, each read naming its `fields` and saved straight to a file in its temporary folder (`> FILE`), and never prints a saved file; `scripts/intake/owed-items.mjs` reads the files and prints only item numbers and counts.
-It saves these, each read writing its page's path on this project's own `/repos` path, never the next-page path GitHub gives, which names the repository by its number:
+It reads GitHub only through `infinitary-forge-axi read` in its shell, each read naming its `fields` and saved straight to a file in its temporary folder (`> FILE`), and never prints a saved file; `scripts/intake/owed-items.mjs` reads the files and prints only item numbers, counts and the reads still to save.
+`node scripts/intake/owed-items.mjs reads --dir DIR --repo OWNER/REPO --since "PREVIOUS ROUND STARTED"`, with the repository the project lives in on GitHub, prints each of these reads still to save as one whole command that saves it to its file, by its page number; the list step runs each command as printed and runs `reads` again until it prints that every GitHub read is saved:
 
 | File | Read | Fields |
 | --- | --- | --- |
 | `open-N` | `/repos/{owner}/{repo}/issues?state=open&sort=created&direction=asc&per_page=100&page=N`, from page 1 until a page holds fewer than 100 items | `number`, `created_at`, `updated_at`, `comments`, `user.login`, `user.type`, `author_association`, `labels.name`, `pull_request.url` |
 | `closed-1` | `/repos/{owner}/{repo}/issues?state=closed&sort=updated&direction=desc&per_page=100` | the same and `closed_at` |
 | `comments-N` | `/repos/{owner}/{repo}/issues/comments?since=SINCE&sort=created&direction=asc&per_page=100&page=N`, until a page holds fewer than 100 | `issue_url`, `created_at`, `user.login`, `user.type`, `author_association` |
-| `pulls-N` | `/repos/{owner}/{repo}/pulls?state=open&per_page=100&page=N`, until a page holds fewer than 100 | `number`, `head.sha` |
-| `pushes-N` | `/repos/{owner}/{repo}/actions/workflows/check-file-flag.yml/runs?created=>=SINCE&per_page=100&page=N`, until a page holds fewer than 100 | `workflow_runs.head_sha`, `workflow_runs.created_at` |
-| `permission-LOGIN` | `/repos/{owner}/{repo}/collaborators/{login}/permission` for each login `owed-items.mjs logins` prints | `permission` |
+| `pulls-N` | `/repos/{owner}/{repo}/pulls?state=open&per_page=100&page=N`, until a page holds fewer than 100 | `number`, `head.sha`, `base.ref` |
+| `pushes-N` | `/repos/{owner}/{repo}/actions/workflows/check-file-flag.yml/runs?created=%3E%3DSINCE&per_page=100&page=N`, until a page holds fewer than 100 | `workflow_runs.head_sha`, `workflow_runs.created_at` |
+| `permission-LOGIN` | `/repos/{owner}/{repo}/collaborators/{login}/permission` for each login whose author association could hold write access, once every item and comment page is saved | `permission` |
 
-SINCE is the brief's "Previous round started:" time; on "none today", the day's first round, it is the oldest open item's `created_at` for comments, so that round sees every open item's comments, and a day before the round for pushes.
+SINCE is the brief's "Previous round started:" time; on "none today", the day's first round, it is the oldest open item's `created_at` for comments, so that round sees every open item's comments, and the hour a day before the round for pushes.
+`reads` works SINCE out from the saved open pages, so the list step never needs a saved file's contents to write a read, and it names a read whose saved answer GitHub refused, or that holds no list, again.
 `check-file-flag.yml` runs once on each push to a pull request, so its runs date each version.
-`owed-items.mjs logins --dir DIR` names each login whose author association could hold write access and whose permission is not yet saved, and `batches` refuses while any is missing, so whether an account can write is always GitHub's collaborator permission ("What a round lists").
+`batches` refuses while any of these reads is missing, so every round decides from every page, and whether an account can write is always GitHub's collaborator permission ("What a round lists").
 
-It then reads the open "Outside intake drafts to send" and "Outside intake asks" follow-ups, "Outside intake picks" task and "Send outside intake drafts" task with `tasks`, and takes from each goal's first line, `Items:` and their numbers, the items already in flight, which this round leaves alone.
-It runs `node scripts/intake/owed-items.mjs batches --dir DIR --since "PREVIOUS ROUND STARTED" --in-flight NUMBERS`, which applies "What a round lists" and prints the owed items in batches of at most 20, items with no crew reply first, oldest filed first, then the rest, with how many it left out and why.
+It then saves the task record's answers that name the items already in flight, which this round leaves alone.
+They are the live tasks whose title starts with "Outside intake drafts to send" or "Outside intake asks", the drafts and asks follow-ups, whose goal's first line, `Items:`, gives their numbers, and those whose title starts with "Outside intake picks" or "Send outside intake drafts", such as "Send outside intake drafts, batch 23", whose goal names by key the follow-ups it took; those follow-ups' `Items:` lines stay in flight while that task is live, though the follow-ups closed.
+`node scripts/intake/owed-items.mjs in-flight --dir DIR` prints each `infinitary-task-axi tasks` read still to save, with its file: each title's list with `--status live`, since an idle task is live but not `open`, the next pages a list names, and each of those tasks' goals.
+The list step saves each read straight to its file, as it saves GitHub's, and runs `in-flight` again until it prints how many items are in flight; a live task it names as holding no `Items:` line the list step reads itself, and passes the item numbers that goal names with `--in-flight`.
+It runs `node scripts/intake/owed-items.mjs batches --dir DIR --since "PREVIOUS ROUND STARTED"`, with `--in-flight NUMBERS` for any it read by hand, which refuses while a GitHub or task record read is missing, leaves out the items in flight, applies "What a round lists" and prints the owed items in batches of at most 20, items with no crew reply first, oldest filed first, then the rest, with how many it left out and why.
 It also runs `node scripts/intake/rule-text.mjs --check --saved "SAVED RULE"` with the brief's "Saved rule:" line, and when it answers a mismatch its report says that the saved rule differs from main's.
 Its report gives the batches by their numbers alone, each on one line, the counts the script printed and the reads it used; a refusing script or a failed read is named in its report, and it reports no batch rather than a guess.
 
@@ -169,7 +177,7 @@ The digest holds, for each listed item:
 - problem, version, steps, and what was seen against what was expected, in the reader's own words;
 - any error text as a quoted literal;
 - each measurement, named measured or estimated;
-- for a pull request: newest version (full commit id), required statuses, counted lines (without generated files or translations), file paths, check files, waiting or failed runs by id, the failed-check note (`<!-- failed-checks ... -->`), the issues it says it closes, whether its author allows edits by maintainers (`maintainer_can_modify`), and its reading of `STRATEGY.md` with evidence from the change;
+- for a pull request: newest version (full commit id), the state of its two required statuses, "Contributor License Agreement" and "PR raised with Infinitary's Careful review", from that version's commit status (`/repos/{owner}/{repo}/commits/{sha}/status`), never from a check run ("What a round reads"), counted lines (without generated files or translations), file paths, check files, waiting or failed runs by id, the failed-check note (`<!-- failed-checks ... -->`), the issues it says it closes, whether its author allows edits by maintainers (`maintainer_can_modify`), and its reading of `STRATEGY.md` with evidence from the change;
 - odd signs from "What is odd" that only the item's words show.
 
 It also counts the reads it used and names any item of its batch it could not read, which a later round lists again.
@@ -203,6 +211,7 @@ From the digest, the task record and the project's files, the proposer:
 - names no `allowance` on any `github_write`, sends nothing itself, and raises no card: plain writes go out through the send task and everything else through the picks task.
 
 Its drafts and asks follow-ups, filed with `file_followup` and neither `issue` nor `start_as`, each open their goal with one line, `Items:` and the item numbers it holds, which the list step reads as in flight ("The list"), and name the reader's key.
+The list step reads that line's list only up to its first `.` or `;` that ends a sentence, and only numbers standing alone, `#` optional, never digits inside a task key, file name or commit id, so every item the follow-up holds sits in the list before anything else the line says.
 A reproduce or plan follow-up opens its goal with the outside request instead ("The outside request first") and names the reader's key.
 The asks follow-up lists each ask as one numbered entry: the item's number and kind; for an offer, its question, its choices, the reply drafted under each, and the brief a `start` or `later` follow-up would carry, under the stranger-quote rule ("Offers") and beginning with the outside request ("The outside request first"); for a non-plain reply, the write's method and path, its body exactly as it is to be sent, what is odd about it, and what each claim rests on, as a drafts entry does ("The send task").
 The proposer reports to the first mate what it filed and closes; it waits on no click, so a round's batches never wait on the maintainer.
@@ -225,7 +234,7 @@ Draw the card with the shared card stylesheet, in this order:
    Show the number, kind and ask, why it waits (with `<span aria-hidden="true" style="color: var(--warn)">●</span>` beside the reason when odd), and the recommendation.
    Draw no other figure.
 2. Give each place one `<section class="inf-panel" style="margin-bottom: var(--space-3)">`.
-   Use the inline margin, never a `<style>` sheet, which makes the card a preview.
+   Use the inline margin, never a `<style>` sheet, which lays the card out as a preview.
    Start the panel with a heading that links the item number to GitHub and gives its plain title.
    Then give the paragraphs `The outside request (#N): …` from the ask's brief or the digest, in the crew's own words ("The outside request first"); `What is odd: …` when the ask says what is odd; and the recommendation with its reason.
 3. Ask one required question per panel.
@@ -253,6 +262,7 @@ It never counts as an open round, so new rounds list, read and draft while its c
 
 A round lists an item only when something changed since the crew last answered it, so the same waiting pile never comes back round after round, and it lists every such item, with no cap: a large wave runs in batches instead ("A large wave").
 `scripts/intake/owed-items.mjs` decides from the list step's saved metadata ("The list"), so the same files always give the same batches.
+It never lists a listing pull request or a listing report, which carry the labels `registry listing` and `listing report`: the registry answers those itself (`docs/public-ci.md`, "The registry").
 
 The item's clock is the crew's last reply: its newest comment from an account that can write.
 An item is listed when the metadata shows one of these:
@@ -295,8 +305,9 @@ Everything comes through `github_read` on this project's own paths, fenced as da
 
 - **An issue**: its body, its labels and its newest 20 comments.
   A `/feedback` issue's body ends with the app's diagnostics and a hidden mark; they help find the cause, and a public reply never quotes them.
-- **A pull request**: first the commit statuses on its newest version, "Contributor License Agreement" and "PR raised with Infinitary's Careful review".
-  While either is missing or failing the round skips it unread, because that check already told its author what to do.
+- **A pull request**: first the commit statuses on its newest version, "Contributor License Agreement" and "PR raised with Infinitary's Careful review", read from `/repos/{owner}/{repo}/commits/{sha}/status` with the fields `statuses.context` and `statuses.state`.
+  Each status's `state` alone says whether it passes: the check runs of `contributor-agreement.yml` and `careful-review-check.yml`, which set the two statuses, conclude `success` after setting a `failure` status just as after a `success` one, so the round never takes either status from a check run's name or conclusion.
+  While either status is missing or failing the round skips it unread, because that check already told its author what to do.
   Once both pass it reads the description, the file list and the changes (`/pulls/{number}/files`), up to the size limit ("Which pull requests reach the review"); a larger one is asked to split, or to settle the change in an issue first.
   A file whose changes GitHub does not show in full counts as unread, so the round asks for a split.
   It also reads the runs and check results on the newest version, to know whether runs wait for approval, any check failed, or every check passed.
@@ -447,7 +458,7 @@ A run card goes up only when the review would show the merge card for that versi
 
 A pull request from a fork waits for a maintainer's approval before GitHub runs its checks (`docs/public-ci.md`, "Outside contributors").
 A round never drafts a run approval and puts no run row in any follow-up or card: every run on an outside pull request's version starts on the maintainer's click on the review's run card ("The review"), whoever pushed that version.
-Two runs go on a click the maintainer already gave: a crew update after their merge click that only brings the pull request up to date with `main` ("Carrying it to the merge"), and a rerun of failed jobs on a version whose checks they already ran, once `main` passes ("Once main passes").
+Two runs go on a click the maintainer already gave: a crew update, once they allowed the checks of the reviewed version or after their merge click, that only brings the pull request up to date with `main` ("Carrying it to the merge"), and a rerun of failed jobs on a version whose checks they already ran, once `main` passes ("Once main passes").
 A proposer files a review follow-up for each pull request of its batch that reaches the review ("Which pull requests reach the review"), and the first mate keeps at most 3 reviews open at once, since each ends on a run card the maintainer reads; a follow-up past that is dropped, and a later round files it again ("The rule").
 Every outside run uses GitHub's machines with a read-only token and no secret; a round never asks for a check of an outside version by hand, which the by-hand guard refuses anyway ("A check requested by hand").
 
@@ -504,15 +515,33 @@ When the record holds no line for the issue, the card says so, and its crewmate 
 Once runs wait for approval on an `accepted` pull request's newest version and it reaches the review ("Which pull requests reach the review", "Check starts"), or once every check passed on it and the crew's review has not yet published its story comment there, the round files, with `file_followup`, one follow-up to review it, naming its number as plain text in the follow-up's title and goal.
 A round never approves a pull request's runs, so its review is filed while they wait; filing it only once every check passed would wait for checks that never run.
 The first mate never starts that follow-up as filed: a filed follow-up declares no kind, so the kind classifier sorts it, and a review is none of its kinds, so it can land as a read-only quick answer that cannot comment or show a merge card.
-Instead, under the rule's standing yes ("The rule"), the first mate searches the open and active tasks, every task not yet closed, for a review task it started that names the same pull request number, and starts nothing new if one exists; a follow-up a round filed never counts as that review.
-Otherwise it starts a fresh task with `spawn_crewmate`, titled "Review outside pull request #N", whose goal names the number and this section as its method, with no read-only constraint, so the task delivers a change and keeps its delivery tools, and with `shape.intelligence` high.
-Either way it drops the round's follow-up with `replaced_by` naming the existing or new review, and starts nothing else a round files.
+Instead, under the rule's standing yes ("The rule"), the first mate searches the open and active tasks, every task not yet closed, for a review task it filed or started that names the same pull request number, and makes no new review if one exists; a follow-up a round filed never counts as that review.
+Otherwise it starts a fresh task with `spawn_crewmate`, titled "Review outside pull request #N", whose goal names the number and this section as its method, with no read-only constraint, so the task delivers a change and keeps its delivery tools, and with `shape.intelligence` high; while an open task carries the pull request's accepted first reply unsent, it files the review when-ready with `blocked_by` naming that task instead.
+Use `tasks` to find the draft for that pull request in an "Outside intake drafts to send" follow-up or in the drafts an open "Send outside intake drafts" task carries; use the task that holds the draft now, not another send task that happens to be open.
+The wait follows the draft when a send task replaces its follow-up (`docs/task-graph.md`, "A wait follows moved work").
+File with `create_task`, the same title and goal, no read-only constraint, `intelligence` high and `start_policy` when-ready.
+When the sender closes and the ready-start wake arrives for a queued review, the first mate gives it the go under the rule's standing yes without asking the maintainer.
+The review still checks the pull request on GitHub because a send can close without posting the draft.
+Whether the review already exists, was just filed or started, the first mate drops the round's follow-up with `replaced_by` naming it, and starts nothing else a round files.
 The round files a review each round that lists the pull request until the review publishes its story comment with its merge card (`docs/forge.md`), except after Not now (below); the first mate's search keeps one review per pull request.
 The first mate reads none of the pull request's words, so the review's goal carries only the number and this method.
 
-The review's crewmate first confirms on GitHub that the pull request carries `accepted` and that runs wait for approval on its newest version, or that every check passed on it; if neither, it reports which to the first mate, shows no card, and stops, and a later round files the review again.
+The review's crewmate first confirms on GitHub that the pull request carries `accepted` and that runs wait for approval on its newest version, or that every check passed on it; if neither, it reports which to the first mate and shows no card: while a task that sends its accepted reply is open, it names that task in `waits_on` and waits for it; otherwise it stops, and a later round files the review again.
+Use the same task lookup as the first mate, and repeat the GitHub check when the wait clears.
 It reads the code and GitHub's runs, and runs nothing from the change on the project's machines or the maintainer's computers (`docs/public-ci.md`, "How an outside pull request moves").
 When every check already passed on the newest version, it reviews the change and shows a merge card with `asks_first`.
+
+Before it shows any run card, it reads each commit of the newest version with `github_read` (`pulls/{n}/commits`: `sha`, `author.login`, `commit.author.email`).
+A commit holds the pull request when its `author.login` is empty, so GitHub links it to no account, or when its `commit.author.email` is one `creditable` (`src/shared/batches.ts`) refuses, such as `infinitary@localhost`, since a batch's commit then credits nobody.
+Then its reply, a `changes-requested` reply on a card sent only on the maintainer's click, comes first and the run card waits for the author's next version.
+It asks the author to set their commit name (Commits as in Infinitary, or `git config user.email`) and to re-author those commits, giving the command with the pull request's base branch in place of `<base>`, then a force push:
+
+```
+git rebase --exec 'git commit --amend --no-edit --reset-author' <base>
+git push --force-with-lease
+```
+
+An author who says they prefer no link is not held: the review then goes on to the run card, and its card says the commits link to no account by the author's choice.
 
 While runs wait, it reads the whole change against `main` before any check runs, and judges it as it would for a merge card: would it show the merge card for this version as it stands once every check passed?
 If it would ask for changes, it shows the maintainer a `changes-requested` reply on a card naming each change, and sends it only on their click.
@@ -552,7 +581,7 @@ When both hold, the review's crewmate:
 3. Pushes the merge to the author's branch at the pull request's head repository, never with force.
 4. Reviews only the update: `check_change pull` again stores a review of the new version, and the crewmate reads what the update adds beyond the reviewed version and `main`, the files the merge resolved by hand.
 5. Reads the new version's runs.
-   A run GitHub holds for approval on the update starts on the maintainer's click: after their merge click, an update declared with `conflictRepair` impact `none` (below) runs on that click's kept approval, so the crewmate approves each run waiting on the update's version (`POST /repos/{owner}/{repo}/actions/runs/{run_id}/approve`); before it, the update goes out before the review's run card, or gets a new run card, whose click approves its runs ("The review").
+   A run GitHub holds for approval on the update starts with no new run card when the maintainer already allowed the checks of the reviewed version and the update changes no check file beyond what `main` holds, and after their merge click when it is declared with `conflictRepair` impact `none` (below), so the crewmate approves each run waiting on the update's version (`POST /repos/{owner}/{repo}/actions/runs/{run_id}/approve`); any other change in what runs gets a new run card, whose click approves its runs ("The review").
    A check that fails because of the update is the crew's to fix, and the fix goes out as one push and a run card; one that fails because of the author's change sends the pull request back to its author ("Check starts").
 6. Once every check passed, publishes the story at the new version, saying that the crew brought it up to date and what that changed, and shows one merge card with `asks_first`.
 
@@ -614,7 +643,9 @@ A draft this method says should not be sent, such as a first reply for an issue 
 It sends each other draft with no allowance, so it waits on the send task's approval card for the maintainer's tick, and its report says why each waits: a reply with anything odd about it ("What is odd") and a reply that says no or answers a dispute.
 A rerun that fails its check is not sent and raises no card: the report names it, and the next round decides again.
 It never sends a reply it rewrote without the maintainer's click.
-It sends every draft that passes, with no cap, paced inside GitHub's limits on writes from one account: one write at a time, at most 400 in one send task, and none after GitHub answers that a limit was reached; a reply it did not send is named in its report and comes back in a later round, since its item is still owed.
+It sends every draft that passes, paced inside GitHub's limits on writes from one account: one write at a time, and none after GitHub answers that a limit was reached.
+Its reads and its writes both spend the gateway's calls for one task, 200 in each run of the app (`docs/forge.md`, "Caps"), so it reads a fact from a list that covers many items, such as the project's issues or comments updated since the drafts' round, rather than from each item, and before each batch of writes reads again only what changed since its last read.
+Once those calls run out it sends nothing more; a reply it did not send is named in its report and comes back in a later round, since its item is still owed.
 It reruns the failed runs of at most 4 pull requests, those waiting longest first, so a wave of reruns never fills GitHub's machines at once; a rerun it leaves is named in its report, and a later round drafts it again.
 It reports to the first mate what it sent under which direction, what it dropped or left for a later round and why, what waits for the click and why, and what GitHub refused, which comes back next round ("What a round lists"); as an internal step it raises no outcome card ("The rule").
 
@@ -727,6 +758,78 @@ A round handles one ending itself:
   This happens when the maintainer pressed Not now on the card, or left the offer unanswered.
   The offer comes back each round until the maintainer picks a choice ("Offers", "After the click").
   An issue labeled `pr-welcome` is skipped: the maintainer chose not to plan it, so it never gets an offer again, and a comment on it gets a reply with no offer.
+
+## On GitHub, in shadow
+
+GitHub runs the same steps beside the local rounds and posts nothing: `.github/workflows/intake-shadow.yml` reads, drafts and checks on GitHub's machines, and stores what it would send as run artifacts, so its replies can be compared with the local rounds' before any of them goes out.
+It changes nothing a round does: the six rounds, the picks card and the send task run as this page says, and no item, label or comment is touched from GitHub.
+
+It starts on a new issue, a new comment, every 30 minutes and on a manual start with item numbers, one run at a time, and its steps are jobs on GitHub's hosted Ubuntu:
+
+1. **List**,
+   with no model:
+   `scripts/intake/shadow/list.mjs` reads "The list"'s metadata with the run's own read-only token and decides the owed items with `owed-items.mjs`,
+   since the window the newest run kept or,
+   on its first run of a Pacific day,
+   from every open item's comments.
+   GitHub has no task record, so nothing is in flight.
+   The run's token cannot see a private organization membership, so a crew account that has committed reads as `CONTRIBUTOR` there; the list reads a contributor's collaborator permission too, so its replies still count as the crew's.
+   The shadow posts nothing, so an unanswered item stays owed: it is read once a Pacific day for each outside act, and again only after a new one or when its batch did not finish.
+   It starts at most 25 batches of 20 in one run and 60 in a day, counted in a run artifact that names each attempt it counts; the rest wait for a later run.
+   When it has batches to start, it installs Claude Code and checks that it starts with each role's settings, holding no token (`start-check.mjs`); a failed check fails the run there, before any batch is counted or read.
+   The run's last job, which starts even when a batch failed, keeps the window and the items read in a run artifact (`cursor.mjs`): an item counts as read once its batch went through steps 2 to 5.
+   When a step of a batch fails, gives no usable answer or is stopped at its time limit, the batch's items are read once more by a later run the same day, and no other batch is read again with them.
+   After a second failure at the same outside act they are left unread until a new one or the next Pacific day, so a batch that always fails cannot use up the day's batches.
+   The window stays where it was after a manual start and after a run that left batches waiting or items to read once more, since a later window would not list them.
+2. **Read**,
+   one job per batch:
+   a script with no model reads the batch's items as "What a round reads" says,
+   and a reader runs Claude Code with no tools at all,
+   the items in its prompt,
+   and returns the digest of "The read";
+   `digest.mjs` keeps only the digest's fields,
+   and leaves out an item whose fields hold a link or break the schema,
+   which is read again after a new outside act or on the next Pacific day.
+3. **Draft**: a drafter sees the digest, the project's files on `main` and its published releases, never an item's words, and drafts only replies whose claims rest on the item, a file or a release; a reply resting on the crew's tasks is left to the local round.
+   A batch whose read left no digest is skipped here with a notice, as the check skips one with no drafts, so a failed read spends no more of the plan.
+4. **Check**: a checker rechecks each claim against the files and releases, as "The send task" does.
+5. **Gate**, with no model: `gate.mjs` decides each draft as the send task would, from `draft-check.mjs` with the item's kind as GitHub gives it, the one-reply rule, "What is odd" and the checker's verdicts, and stores the decision; no agent certifies its own reply.
+   Each claim the draft lists needs the checker's passing verdict: a claim resting on a file or a release holds only when reread, and one resting on the item passes as the reader's reading.
+   Every odd sign an agent writes holds the draft; one account on several items is a field of the digest, which holds only beside another sign ("Standing answers").
+
+The three agents run Claude Code signed in by a Claude plan bought only for this, through its token from `claude setup-token`; the reader and drafter use Claude Sonnet 5.5 and the checker Claude Opus 5.5, as the local reader, proposer and send task do, and a request the model's checks flag ends its turn rather than going on with another model.
+The token is a secret of the `intake-agents` environment, which admits only `main`, and only the agent step of the read, draft and check jobs names it; `scripts/intake/shadow/agent.mjs` hands Claude Code that token and a scratch home and nothing of the job's own variables.
+Its setting that keeps the sign-in out of child processes (`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`) makes Claude Code on Linux refuse to start without bubblewrap, so `install-claude.sh` installs both.
+When Claude Code gives no result, the job prints one of a few fixed reasons, never Claude Code's own words, which can echo what it read.
+The reader has no tool; the drafter and the checker have Read, Glob and Grep, allowed only inside the checkout, and no role has a shell, a web tool or a write tool.
+An agent's answer that holds anything shaped like a sign-in or key is refused before it is stored or printed (`token-shape.mjs`), and no job holds a write to GitHub.
+When the plan's limit stops an agent, its job fails, so its batch is read once more like any other that failed.
+Each agent's usage record keeps how many tool calls its settings refused and which tools, never what they asked for.
+
+The steps with no model read GitHub through `github.mjs`, which sends a read again twice, after a short pause each time, when the network fails or GitHub answers a 5xx.
+A read that still fails names its request and the network code or status, never a header.
+
+The list takes the day's count and the window from the newest artifact of each that this workflow's own run on `main` made, picked by when it was made (`newest-artifact.mjs`): any run of the repository, an outside pull request's included, can upload an artifact by the same name, and GitHub lists artifacts by id, where one can sort below another made most of an hour earlier.
+A failed run's count is taken too, since its batches started, and so is its window, which leaves out the batches it did not finish.
+When GitHub does not hand one over, the run stops before it starts a batch.
+
+To read a failed batch's items again,
+wait for the next timer or start a new run with Run workflow,
+naming the items when they failed twice:
+each lists and counts afresh.
+Re-run all jobs makes GitHub first delete the run's artifacts, its count of the day and the items it read among them, but not its record of each attempt's jobs.
+So such a rerun reads that run's finished batches again.
+Every list also reads those jobs for the workflow's own runs on `main` since yesterday that were started again,
+and adds the batches the count it found leaves out,
+even after a rerun whose list never finished (`rerunBatches` and `recount` in `list.mjs`).
+A run made before yesterday starts nothing when started again, since a later list would not look back that far; it says to start a new run.
+Re-run failed jobs, or starting one job again, reuses the run's earlier list without counting, so `agent.mjs` starts an agent only in the attempt whose list counted its batch; in any other, a job that would start one fails with that advice and uses none of the plan.
+The gate runs no agent, so it can still run again on its own.
+The cursor is kept only in the attempt whose list ran, since a newer run may have kept one meanwhile and an older one would replace it.
+
+`node scripts/intake/shadow/compare.mjs --shadow DIR --comments FILE --permissions FILE` compares downloaded artifacts with the replies the local rounds posted: over the outside acts the local round answered, one row for each item and act however often the shadow read it, whether the shadow would have sent the same disposition; how many tokens each item read cost; and how many items ran before a plan limit stopped runs.
+
+A change to the shadow's agents, prompts or the sections they read replays the replay set's GitHub fixtures through the shadow, each agent on its own model and on the shadow's plan token: `node scripts/evals/intake-shadow-replay.ts --out DIR` runs the shadow's own scripts against a stand-in GitHub built from each case and writes each case's digest, drafts, verdicts and gate decisions beside what the case expects of the local round.
 
 ## What a round never does
 

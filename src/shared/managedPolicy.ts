@@ -1,6 +1,9 @@
 import { z } from "zod";
+import { headerRuleItemSchema, headerRuleUnread } from "./browserRules";
 import { HOOK_COMMAND_MAX } from "./hooks";
 import * as m from "./i18n/messages.generated";
+import { installEntrySchema } from "./installSources";
+import { mcpServerItemSchema, mcpToolsItemSchema, policyEntryText } from "./mcpPolicy";
 import {
   type RemoteKind,
   type RemotePolicy,
@@ -8,6 +11,7 @@ import {
   someRemoteAllowed,
 } from "./remoteAccess";
 import { runbookIdSchema } from "./runbooks";
+import { parseUrlFilter } from "./urlFilters";
 
 /**
  * An administrator's policy for Infinitary on one computer
@@ -21,7 +25,15 @@ import { runbookIdSchema } from "./runbooks";
  * - `switch`: on/off, on once any source turns it on;
  * - `allow`: a list of what is allowed, holding only what every source that
  *   names the key lists, with no limit while no source names it;
+ * - `match`: a list of patterns that allow what they match, each source's
+ *   list kept apart, so a thing is allowed only where every source that
+ *   names the key has a pattern matching it; no limit while none names it,
+ *   and an unreadable source adds a list that matches nothing;
  * - `block`: a list of what is blocked, holding what any source lists;
+ * - `records`: a list of rules that each add something, such as a header,
+ *   holding what any source lists, as a block list does; a source writes
+ *   each rule as an object or as its JSON text, and one this version cannot
+ *   read makes its source unreadable, since leaving it out would loosen it;
  * - `lists`: named lists of rules a reviewer reads, each holding what any
  *   source lists in it, as a block list does;
  * - `choice`: one of `choices`, strictest first, holding the strictest any
@@ -37,11 +49,27 @@ import { runbookIdSchema } from "./runbooks";
  * refuses is listed on its source and allows, blocks or locks nothing. A
  * `lists` key's list name this version does not know is listed the same
  * way. A choice this version does not know is listed and counts as the
- * strictest.
+ * strictest. `entry` is how a list whose items are objects (`match`,
+ * `block`) reads each item as one text (`policyEntryText`), so an item
+ * written as an object or as its JSON text is one item.
  */
 export type PolicyKeyRule =
   | { readonly kind: "switch" }
-  | { readonly kind: "allow" | "block" | "locks"; readonly item: z.ZodType<string> }
+  | { readonly kind: "allow" | "locks"; readonly item: z.ZodType<string> }
+  | {
+      readonly kind: "block" | "match";
+      readonly item: z.ZodType<string>;
+      readonly entry?: (item: unknown) => string | null;
+    }
+  | {
+      readonly kind: "records";
+      readonly item: z.ZodType<string>;
+      /**
+       * A record's parts this version does not read, each listed, and the
+       * record without them, or undefined when nothing it names is left.
+       */
+      readonly unread?: (item: string) => { readonly item?: string; readonly parts: string[] };
+    }
   | {
       readonly kind: "lists";
       readonly lists: readonly string[];
@@ -50,6 +78,11 @@ export type PolicyKeyRule =
   | { readonly kind: "choice"; readonly choices: readonly [string, ...string[]] }
   | { readonly kind: "hooks" };
 export type PolicyRules = Readonly<Record<string, PolicyKeyRule>>;
+
+/** An address filter this version reads (`urlFilters.ts`); another is listed and matches nothing. */
+const urlFilterItem: z.ZodType<string> = z
+  .string()
+  .refine((entry) => parseUrlFilter(entry) !== undefined);
 
 /**
  * Every key this version applies, with its kind beside it; any other key a
@@ -62,13 +95,21 @@ export const POLICY_KEY_RULES = {
   requireLocalApproval: { kind: "switch" },
   restrictLoopbackMcp: { kind: "switch" },
   disableDiagnostics: { kind: "switch" },
+  disableCardSharing: { kind: "switch" },
   disableUsageConnection: { kind: "switch" },
+  disableSecretsWithoutAsking: { kind: "switch" },
   disablePersonalResources: { kind: "switch" },
   disableClaudePluginSkills: { kind: "switch" },
   disableRepositorySkills: { kind: "switch" },
   disableBuiltInBrowserEngine: { kind: "switch" },
+  disableBrowserDownloads: { kind: "switch" },
+  disableBrowserHttpOverride: { kind: "switch" },
   allowedApprovalModes: { kind: "allow", item: z.enum(["full", "auto", "ask"]) },
   allowRemoteAccess: { kind: "allow", item: remoteKindSchema },
+  browserAllowedUrls: { kind: "allow", item: urlFilterItem },
+  browserBlockedUrls: { kind: "block", item: urlFilterItem },
+  browserRequestHeaders: { kind: "records", item: headerRuleItemSchema, unread: headerRuleUnread },
+  allowedInstallSources: { kind: "allow", item: installEntrySchema },
   autoReview: {
     kind: "lists",
     lists: ["environment", "allow", "soft_deny", "hard_deny"],
@@ -78,6 +119,8 @@ export const POLICY_KEY_RULES = {
   runbooks: { kind: "locks", item: runbookIdSchema },
   hooks: { kind: "hooks" },
   allowManagedHooksOnly: { kind: "switch" },
+  allowedMcpServers: { kind: "match", item: mcpServerItemSchema, entry: policyEntryText },
+  deniedMcpTools: { kind: "block", item: mcpToolsItemSchema, entry: policyEntryText },
 } as const satisfies PolicyRules;
 export type ManagedPolicyKey = keyof typeof POLICY_KEY_RULES;
 
@@ -168,19 +211,22 @@ type EffectiveValueOf<R extends PolicyKeyRule> = R extends { kind: "switch" }
     ? PolicyHooks
     : R extends { kind: "allow" }
       ? string[] | null
-      : R extends { kind: "lists" }
-        ? { [N in ListsOf<R>]: string[] }
-        : R extends { kind: "choice"; choices: readonly (infer C)[] }
-          ? C | null
-          : R extends { kind: "locks" }
-            ? PolicyLocks
-            : string[];
+      : R extends { kind: "match" }
+        ? string[][] | null
+        : R extends { kind: "lists" }
+          ? { [N in ListsOf<R>]: string[] }
+          : R extends { kind: "choice"; choices: readonly (infer C)[] }
+            ? C | null
+            : R extends { kind: "locks" }
+              ? PolicyLocks
+              : string[];
 
 /** A key's value as one source sets it; a key a source leaves out is absent. */
 export type PolicyValuesOf<T extends PolicyRules> = { -readonly [K in keyof T]?: ValueOf<T[K]> };
 /**
- * What each key comes to: a switch on, an allow list (null: no limit), a
- * block list, a choice (null: none made) or the items locked on or off.
+ * What each key comes to: a switch on, an allow list (null: no limit), each
+ * source's list of patterns (null: no limit), a block list, a choice (null:
+ * none made) or the items locked on or off.
  */
 export type EffectiveOf<T extends PolicyRules> = {
   -readonly [K in keyof T]: EffectiveValueOf<T[K]>;
@@ -231,12 +277,29 @@ export const policyUnknownValueSchema = z.object({
 export type PolicyUnknownValue = z.infer<typeof policyUnknownValueSchema>;
 
 /**
+ * Why a source on the computer is unreadable, so Settings can say what to
+ * look at: `no-answer` when every program asked for it was stopped at its
+ * time limit, `refused` when a program refused or could not start or a file
+ * or folder could not be opened, and `not-policy` when its text is not JSON,
+ * a known key holds a value of the wrong kind or a list is past its caps.
+ */
+export const policySourceProblemSchema = z.enum(["no-answer", "refused", "not-policy"]);
+export type PolicySourceProblem = z.infer<typeof policySourceProblemSchema>;
+
+/**
  * One source that is present. `unreadable` is a source that is there but
  * could not be read whole - not its format, a known key of the wrong type or
  * a list past its caps - and it turns every switch on, empties every allow
  * list and locks the update channel at Stable (the captain's answer
  * "unreadable", fail closed), naming itself
- * so Settings can say which.
+ * so Settings can say which. An unreadable source says why (`problem`), the
+ * first key at fault where there is one (`problemKey`), and since when it
+ * has been unreadable while its computer kept reading it (`unreadableSince`,
+ * ISO time); a source from an older computer says none of them
+ * (`policy-read-reason.md`). A `read` source whose computer's read got no
+ * answer and that still applies its last answered reading says since when
+ * the reads have gone unanswered (`notAnsweringSince`) and until when that
+ * reading applies (`heldUntil`), both ISO times (`policy-read-hold.md`).
  */
 export type PolicySourceOf<T extends PolicyRules> = {
   kind: PolicySourceKind;
@@ -246,6 +309,11 @@ export type PolicySourceOf<T extends PolicyRules> = {
   values: PolicyValuesOf<T>;
   unknownKeys: string[];
   unknownValues: PolicyUnknownValue[];
+  problem?: PolicySourceProblem;
+  problemKey?: string;
+  unreadableSince?: string;
+  notAnsweringSince?: string;
+  heldUntil?: string;
 };
 
 /**
@@ -294,7 +362,10 @@ export type PolicyAddressProblem = z.infer<typeof policyAddressProblemSchema>;
  * copy is refused. `serial` is the last accepted copy's, which an unreadable address still names, `answeredAt` when the
  * address last answered at all (ISO time), each null before either.
  */
-export type PolicyAddressSourceOf<T extends PolicyRules> = Omit<PolicySourceOf<T>, "kind"> & {
+export type PolicyAddressSourceOf<T extends PolicyRules> = Omit<
+  PolicySourceOf<T>,
+  "kind" | "problem" | "problemKey" | "unreadableSince" | "notAnsweringSince" | "heldUntil"
+> & {
   kind: "address";
   serial: number | null;
   answeredAt: string | null;
@@ -353,6 +424,14 @@ export function policySchemasFor<T extends PolicyRules>(rules: T) {
     } else if (rule.kind === "locks") {
       values[key] = lockMap.optional();
       effective[key] = lockMap.default({});
+    } else if (rule.kind === "match") {
+      values[key] = z.array(listItem).max(POLICY_LIST_ITEMS_MAX).optional();
+      // Each source's list, and an unreadable source's empty one, kept apart.
+      effective[key] = z
+        .array(z.array(listItem).max(POLICY_LIST_ITEMS_MAX))
+        .max(POLICY_SOURCES_MAX + POLICY_ADDRESSES_MAX)
+        .nullable()
+        .default(null);
     } else {
       values[key] = z.array(listItem).max(POLICY_LIST_ITEMS_MAX).optional();
       effective[key] =
@@ -371,6 +450,12 @@ export function policySchemasFor<T extends PolicyRules>(rules: T) {
     unknownKeys: z.array(z.string().max(POLICY_KEY_LENGTH_MAX)).max(POLICY_UNKNOWN_KEYS_MAX),
     // An older computer's source lists none.
     unknownValues: z.array(policyUnknownValueSchema).max(POLICY_UNKNOWN_VALUES_MAX).default([]),
+    // An older computer's source says none of these.
+    problem: policySourceProblemSchema.optional(),
+    problemKey: z.string().max(POLICY_KEY_LENGTH_MAX).optional(),
+    unreadableSince: z.string().max(64).optional(),
+    notAnsweringSince: z.string().max(64).optional(),
+    heldUntil: z.string().max(64).optional(),
   }) as unknown as z.ZodType<PolicySourceOf<T>>;
   const addressSchema = z.object({
     kind: z.literal("address"),
@@ -428,7 +513,7 @@ export function noPolicyFor<T extends PolicyRules>(rules: T): EffectiveOf<T> {
     effective[key] =
       rule.kind === "switch"
         ? false
-        : rule.kind === "allow" || rule.kind === "choice"
+        : rule.kind === "allow" || rule.kind === "choice" || rule.kind === "match"
           ? null
           : rule.kind === "lists"
             ? Object.fromEntries(rule.lists.map((name) => [name, []]))
@@ -443,6 +528,7 @@ type Value =
   | boolean
   | string
   | string[]
+  | string[][]
   | PolicyLocks
   | Record<string, string[]>
   | PolicyHooks
@@ -455,6 +541,10 @@ const settled = (items: Iterable<string>) => [...new Set(items)].sort();
 
 /** A source that could not be read, apart from every value a key may hold, a choice's text included. */
 const UNREADABLE = Symbol("unreadable");
+
+/** An allow or block key's list of texts, never a match key's list of lists. */
+const isTextList = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === "string");
 
 const isLocks = (value: unknown): value is PolicyLocks =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -507,7 +597,21 @@ const choiceRank = (choices: readonly string[], value: string) =>
 function strictestValue(
   rule: PolicyKeyRule,
   values: readonly (Value | undefined | typeof UNREADABLE)[],
+  merging: "sources" | "policies",
 ): Value {
+  if (rule.kind === "match") {
+    // A source's value is one list; a policy's is its sources' lists already.
+    const lists: string[][] = [];
+    for (const value of values) {
+      if (value === UNREADABLE) lists.push([]);
+      else if (Array.isArray(value))
+        if (merging === "sources") lists.push(settled(value as string[]));
+        else for (const list of value) if (Array.isArray(list)) lists.push(settled(list));
+    }
+    if (lists.length === 0) return null;
+    const once = new Map(lists.map((list) => [JSON.stringify(list), list]));
+    return [...once.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([, l]) => l);
+  }
   if (rule.kind === "lists")
     return Object.fromEntries(
       rule.lists.map((name) => [
@@ -537,12 +641,12 @@ function strictestValue(
     }
     return Object.fromEntries(Object.entries(locks).sort(([a], [b]) => (a < b ? -1 : 1)));
   }
-  if (rule.kind === "block")
-    return settled(values.flatMap((value) => (Array.isArray(value) ? value : [])));
+  if (rule.kind === "block" || rule.kind === "records")
+    return settled(values.flatMap((value) => (isTextList(value) ? value : [])));
   if (values.includes(UNREADABLE)) return [];
   let allowed: string[] | null = null;
   for (const value of values) {
-    if (!Array.isArray(value)) continue;
+    if (!isTextList(value)) continue;
     allowed = allowed === null ? [...value] : allowed.filter((item) => value.includes(item));
   }
   return allowed === null ? null : settled(allowed);
@@ -567,6 +671,7 @@ export function strictestOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
           ? UNREADABLE
           : (source.values as Record<string, Value | undefined>)[key],
       ),
+      "sources",
     );
   return effective as EffectiveOf<T>;
 }
@@ -584,6 +689,7 @@ export function strictestPolicy<T extends PolicyRules = typeof POLICY_KEY_RULES>
     effective[key] = strictestValue(
       rule,
       policies.map((policy) => (policy as Record<string, Value> | null)?.[key] ?? undefined),
+      "policies",
     );
   return effective as EffectiveOf<T>;
 }
@@ -617,6 +723,69 @@ export function allSources<T extends PolicyRules>(
 export const UNMANAGED: ManagedPolicy = { sources: [], effective: NO_POLICY };
 
 /**
+ * The keys that limit the crew's browser, which a home answers a computer
+ * that runs its work (`inf:work:browser-policy`, `home-browser-rules.md`),
+ * each by its own rule.
+ */
+const BROWSER_RULE_KEYS = {
+  browserBlockedUrls: POLICY_KEY_RULES.browserBlockedUrls,
+  browserAllowedUrls: POLICY_KEY_RULES.browserAllowedUrls,
+  browserRequestHeaders: POLICY_KEY_RULES.browserRequestHeaders,
+  disableBrowserDownloads: POLICY_KEY_RULES.disableBrowserDownloads,
+  disableBrowserHttpOverride: POLICY_KEY_RULES.disableBrowserHttpOverride,
+} as const satisfies PolicyRules;
+export type BrowserRuleValues = EffectiveOf<typeof BROWSER_RULE_KEYS>;
+export const browserRuleValuesSchema = policySchemasFor(BROWSER_RULE_KEYS).effective;
+
+/**
+ * The home's answer to `inf:work:browser-policy`: its own
+ * disableBuiltInBrowserEngine, and from a home that lists
+ * `home-browser-rules` its five browser keys, which the computer that runs
+ * work joins with its own, the strictest winning (docs/managed-policy.md,
+ * "The crew's browser").
+ */
+export const browserPolicyAnswerSchema = z.object({
+  installedOnly: z.boolean(),
+  rules: browserRuleValuesSchema.optional(),
+});
+
+/** A policy's five browser keys, as a home answers them. */
+export function browserRuleValues(policy: EffectivePolicy): BrowserRuleValues {
+  return {
+    browserBlockedUrls: policy.browserBlockedUrls,
+    browserAllowedUrls: policy.browserAllowedUrls,
+    browserRequestHeaders: policy.browserRequestHeaders,
+    disableBrowserDownloads: policy.disableBrowserDownloads,
+    disableBrowserHttpOverride: policy.disableBrowserHttpOverride,
+  };
+}
+
+/**
+ * The browser keys of a home whose answer is not known yet: every address
+ * refused, downloads off and Open over http locked, as an unreadable source
+ * reads, so work there never runs looser than the home's policy.
+ */
+export const UNKNOWN_HOME_BROWSER_RULES: BrowserRuleValues = {
+  browserBlockedUrls: ["*"],
+  browserAllowedUrls: [],
+  browserRequestHeaders: [],
+  disableBrowserDownloads: true,
+  disableBrowserHttpOverride: true,
+};
+
+/**
+ * The browser keys a task on a computer that runs work follows: the
+ * strictest of that computer's own and its home's, key by key by the same
+ * rules as every other key (`taskPolicy`); null is a home with none.
+ */
+export function strictestBrowserRules(
+  own: BrowserRuleValues,
+  home: BrowserRuleValues | null,
+): BrowserRuleValues {
+  return strictestPolicy([own, home], BROWSER_RULE_KEYS);
+}
+
+/**
  * The sources behind what a key comes to: every unreadable one, since it
  * turns a switch on, empties an allow list and makes the strictest choice,
  * and each that sets the key - a switch only where it sets it on, a choice
@@ -636,7 +805,12 @@ export function setBy<T extends PolicyRules = typeof POLICY_KEY_RULES>(
     // An unreadable source empties an allow list, makes the strictest choice
     // and adds nothing to a list that blocks or reviews, or to a lock.
     if (source.state === "unreadable")
-      return rule?.kind === "switch" || rule?.kind === "allow" || rule?.kind === "choice";
+      return (
+        rule?.kind === "switch" ||
+        rule?.kind === "allow" ||
+        rule?.kind === "match" ||
+        rule?.kind === "choice"
+      );
     if (rule?.kind === "choice")
       return typeof value === "string" && rule.choices[choiceRank(rule.choices, value)] === won;
     return rule?.kind === "switch" ? value === true : value !== undefined;
@@ -699,8 +873,12 @@ export function policyKeyTitle(key: ManagedPolicyKey): string {
       return m.settingsPolicyLoopbackMcp();
     case "disableDiagnostics":
       return m.settingsPolicyDiagnostics();
+    case "disableCardSharing":
+      return m.settingsPolicyCardSharing();
     case "disableUsageConnection":
       return m.settingsPolicyUsageConnection();
+    case "disableSecretsWithoutAsking":
+      return m.settingsPolicySecretsWithoutAsking();
     case "disablePersonalResources":
       return m.settingsPolicyPersonal();
     case "disableClaudePluginSkills":
@@ -709,10 +887,22 @@ export function policyKeyTitle(key: ManagedPolicyKey): string {
       return m.settingsPolicyRepositorySkills();
     case "disableBuiltInBrowserEngine":
       return m.settingsPolicyBrowserEngine();
+    case "disableBrowserDownloads":
+      return m.settingsPolicyBrowserDownloads();
+    case "disableBrowserHttpOverride":
+      return m.settingsPolicyBrowserHttp();
+    case "browserBlockedUrls":
+      return m.settingsPolicyBrowserBlocked();
+    case "browserAllowedUrls":
+      return m.settingsPolicyBrowserAllowed();
+    case "browserRequestHeaders":
+      return m.settingsPolicyBrowserHeaders();
     case "allowedApprovalModes":
       return m.settingsCrewActions();
     case "allowRemoteAccess":
       return m.settingsPolicyRemoteAllow();
+    case "allowedInstallSources":
+      return m.settingsPolicyInstallSources();
     case "autoReview":
       return m.settingsPolicyAutoReview();
     case "updateChannel":
@@ -723,6 +913,10 @@ export function policyKeyTitle(key: ManagedPolicyKey): string {
       return m.settingsPolicyHooks();
     case "allowManagedHooksOnly":
       return m.settingsPolicyManagedHooksOnly();
+    case "allowedMcpServers":
+      return m.settingsPolicyMcpServers();
+    case "deniedMcpTools":
+      return m.settingsPolicyMcpTools();
   }
 }
 

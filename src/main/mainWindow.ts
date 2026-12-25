@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { MAC_WINDOW_BUTTONS } from "@shared/macWindowButtons";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
 import { SMALLEST_WINDOW } from "@shared/smallestWindow";
 import { checksUpdates } from "@shared/update";
@@ -86,17 +87,18 @@ function createMainWindow(start: MainWindowStart): BrowserWindow {
     // (docs/translucent-window.md); every other window is the opaque void.
     ...material,
     show: false,
-    // A Mac's window buttons sit inset in the top bar's left; on any other
-    // desktop the window has no system frame or menu bar, and the top bar
-    // draws its own buttons at its right (./windowControls.ts).
+    // A Mac's window buttons sit inset in the top bar's left, on its line;
+    // on any other desktop the window has no system frame or menu bar, and
+    // the top bar draws its own buttons at its right (./windowControls.ts).
     ...(desktop.windowControls === "system"
-      ? { titleBarStyle: "hiddenInset" as const }
+      ? { titleBarStyle: "hiddenInset" as const, trafficLightPosition: MAC_WINDOW_BUTTONS }
       : { frame: false }),
     webPreferences: {
       preload: join(mainDir, "../preload/index.cjs"),
       // Empty share data spends activation locally, then fails validation
-      // before any browser/OS request (frameActivation.ts). Enable it only
-      // for the app window, never task browsers or the media probe.
+      // before any browser/OS request (frameActivation.ts, src/preload/index.ts).
+      // Enable it only for the app's own windows, this and the card overlay,
+      // never task browsers or the media probe.
       enableBlinkFeatures: "WebShare",
       // The page learns the material from its preload's argv, before its
       // first paint (src/shared/windowMaterial.ts), and the rest the same way.

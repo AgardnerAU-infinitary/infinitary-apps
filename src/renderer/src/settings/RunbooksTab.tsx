@@ -9,18 +9,21 @@ import {
   runbookName,
   runbookPanelTitles,
 } from "@shared/runbookWords";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { followPolicyChanges } from "../app/followPolicy";
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";
 import { Switch } from "../design/core/Switch";
 import { isView } from "../devices/viewWords";
+import { ProjectRunbookGroup } from "./ProjectRunbookRows";
 import {
   PolicyLockedLine,
   PolicyLockedValue,
   PolicySourcesLine,
   useManagedPolicy,
 } from "./policyLock";
+import { RunbookFiles } from "./RunbookFiles";
 import {
   ROW_GAP,
   SECTION_GAP,
@@ -36,16 +39,44 @@ export function RunbooksTab() {
   const thisMac = useShellStore((s) => s.thisMac);
   const policy = useManagedPolicy();
   const remote = isView(thisMac);
+  const canOpen = !remote || thisMac.homeSettings;
+  const [folder, setFolder] = useState<{ id: string | undefined } | null>(null);
+  const expanded = (id?: string) => folder !== null && folder.id === id;
+  const browser = (id?: string) =>
+    remote && expanded(id) ? <RunbookFiles id={id} computer={thisMac.name} /> : null;
   const folderKeys = useCommandKeys("runbooks.open-folder");
   const [opening, setOpening] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The added runbook whose Remove is asking, and the row whose Remove button
+  // takes focus back when the question closes without removing it.
+  const [asking, setAsking] = useState<string | null>(null);
+  const focusRemove = useRef<string | null>(null);
+  const rowsRef = useRef<HTMLDivElement>(null);
+  // The question takes focus as it opens, on its Remove, and gives it back to
+  // the row's Remove when it closes with the runbook kept.
+  useEffect(() => {
+    if (asking === null) return;
+    rowsRef.current?.querySelector<HTMLButtonElement>("[data-runbook-remove-confirm]")?.focus();
+  }, [asking]);
+  useEffect(() => {
+    if (asking !== null || focusRemove.current === null) return;
+    const id = focusRemove.current;
+    focusRemove.current = null;
+    rowsRef.current
+      ?.querySelector<HTMLButtonElement>(`[data-runbook-remove="${CSS.escape(id)}"]`)
+      ?.focus();
+  });
   useEffect(() => {
     void saved.refresh();
   }, [saved.refresh]);
   // A policy that locks a runbook, or lets one go, changes what each row
   // serves, so the list is read again whenever the policy changes.
-  useEffect(() => window.infinitary.policy.onChange(() => void saved.refresh()), [saved.refresh]);
+  useEffect(() => followPolicyChanges(() => void saved.refresh()), [saved.refresh]);
   const open = async (id?: string) => {
+    if (remote) {
+      setFolder(expanded(id) ? null : { id });
+      return;
+    }
     setOpening(id ?? "personal");
     setError(null);
     try {
@@ -66,14 +97,18 @@ export function RunbooksTab() {
     const locked = book.policyLocked === true;
     // A built-in that a runbook the policy keeps on replaces is kept off with it.
     const replacedBy = book.policyReplacedBy;
+    // An added runbook from a place the organization no longer allows is not
+    // served; its row offers only Remove (docs/managed-policy.md, "Install sources").
+    const blocked = book.policyBlocked === true;
     return (
       <SettingRow
         key={book.id}
         id={`runbook-${book.id}`}
         title={name}
         description={runbookDescription(book)}
+        below={browser(book.id)}
         detail={
-          book.policyOff || replacedBy || book.panels?.length || (policy && locked) ? (
+          blocked || book.policyOff || replacedBy || book.panels?.length || (policy && locked) ? (
             <>
               {book.panels?.length ? (
                 <span data-runbook-panels="">
@@ -81,6 +116,15 @@ export function RunbooksTab() {
                     panels: formatList(runbookPanelTitles(book)),
                   })}
                 </span>
+              ) : null}
+              {blocked ? (
+                <div
+                  data-policy-line=""
+                  style={{ fontSize: "var(--text-sm)", color: SETTINGS_QUIET_TEXT }}
+                >
+                  {m.settingsRunbooksBlockedPolicy()}
+                  <PolicyLockedLine policy={policy} policyKey="allowedInstallSources" />
+                </div>
               ) : null}
               {book.policyOff ? (
                 <div
@@ -110,21 +154,98 @@ export function RunbooksTab() {
         }
         error={book.error}
         control={
-          book.error ? null : book.policyOff ? (
-            <PolicyLockedValue>{m.settingsPolicyOff()}</PolicyLockedValue>
-          ) : (
-            <div style={{ display: "flex", alignItems: "center", gap: ROW_GAP }}>
-              {book.source === "builtin" && !remote && (
+          blocked ? (
+            asking === book.id ? (
+              <fieldset
+                aria-label={m.settingsRunbooksRemoveNamed({ name })}
+                data-runbook-remove-ask=""
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: ROW_GAP,
+                  flexWrap: "wrap",
+                  margin: 0,
+                  padding: 0,
+                  border: "none",
+                }}
+                onKeyDown={(event) => {
+                  if (event.key !== "Escape") return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  focusRemove.current = book.id;
+                  setAsking(null);
+                }}
+              >
+                <span style={{ fontSize: "var(--text-sm)" }}>
+                  {m.settingsRunbooksRemoveAsk({ name })}
+                </span>
+                <Button
+                  size="sm"
+                  variant="danger"
+                  data-runbook-remove-confirm=""
+                  pending={saved.saving}
+                  disabled={saved.saving}
+                  onClick={() =>
+                    void saved
+                      .save(() => window.infinitary.settings.removeRunbook(book.id))
+                      .finally(() => setAsking(null))
+                  }
+                >
+                  {m.settingsRunbooksRemoveConfirm()}
+                </Button>
                 <Button
                   size="sm"
                   variant="secondary"
-                  note={RUNBOOK_VIEW_NOTE}
-                  aria-label={m.settingsRunbooksViewLabel({ name })}
+                  disabled={saved.saving}
+                  onClick={() => {
+                    focusRemove.current = book.id;
+                    setAsking(null);
+                  }}
+                >
+                  {m.settingsRunbooksRemoveKeep()}
+                </Button>
+              </fieldset>
+            ) : (
+              <div style={{ display: "flex", alignItems: "center", gap: ROW_GAP }}>
+                <PolicyLockedValue>{m.settingsPolicyBlocked()}</PolicyLockedValue>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  data-runbook-remove={book.id}
+                  aria-label={m.settingsRunbooksRemoveNamed({ name })}
+                  disabled={saved.saving || asking !== null}
+                  onClick={() => setAsking(book.id)}
+                >
+                  {m.settingsRunbooksRemoveConfirm()}
+                </Button>
+              </div>
+            )
+          ) : book.error ? null : book.policyOff ? (
+            <PolicyLockedValue>{m.settingsPolicyOff()}</PolicyLockedValue>
+          ) : (
+            <div style={{ display: "flex", alignItems: "center", gap: ROW_GAP }}>
+              {book.source === "builtin" && canOpen && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  note={
+                    remote
+                      ? expanded(book.id)
+                        ? undefined
+                        : m.settingsRunbooksFilesOn({ computer: thisMac.name })
+                      : RUNBOOK_VIEW_NOTE
+                  }
+                  aria-expanded={remote ? expanded(book.id) : undefined}
+                  aria-label={
+                    expanded(book.id)
+                      ? m.settingsRunbooksFilesClose()
+                      : m.settingsRunbooksViewLabel({ name })
+                  }
                   pending={opening === book.id}
                   disabled={opening !== null}
                   onClick={() => void open(book.id)}
                 >
-                  {m.settingsRunbooksView()}
+                  {expanded(book.id) ? m.settingsRunbooksFilesClose() : m.settingsRunbooksView()}
                 </Button>
               )}
               {locked || replacedBy ? (
@@ -148,9 +269,12 @@ export function RunbooksTab() {
     );
   };
   const builtins = (saved.value ?? []).filter((book) => book.source === "builtin");
-  const yours = (saved.value ?? []).filter((book) => book.source !== "builtin");
+  // A project's runbook carries no source, so a view from before lists it with yours.
+  const yours = (saved.value ?? []).filter(
+    (book) => book.source !== "builtin" && book.project === undefined,
+  );
   return (
-    <div data-runbooks>
+    <div data-runbooks ref={rowsRef}>
       <section aria-label={m.settingsRunbooksBuiltIn()}>
         <SectionLabel>{m.settingsRunbooksBuiltIn()}</SectionLabel>
         <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
@@ -173,19 +297,23 @@ export function RunbooksTab() {
           )}
         </div>
       </section>
+      <ProjectRunbookGroup books={saved.value ?? []} saving={saved.saving} save={saved.save} />
       <section aria-label={m.settingsRunbooksMakeYourOwn()} style={{ marginTop: SECTION_GAP }}>
         <SectionLabel>{m.settingsRunbooksMakeYourOwn()}</SectionLabel>
         <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
           <SettingRow
             id="runbooks-folder"
+            below={browser()}
             title={m.settingsRunbooksFolder()}
             description={
               remote
-                ? m.settingsRunbooksFolderRemote({ computer: thisMac.name })
+                ? canOpen
+                  ? m.settingsRunbooksFilesOn({ computer: thisMac.name })
+                  : m.settingsRunbooksFolderRemote({ computer: thisMac.name })
                 : m.settingsRunbooksFolderHere()
             }
             control={
-              remote ? null : (
+              !canOpen ? null : (
                 <Button
                   data-runbooks-open-folder
                   variant="secondary"
@@ -193,9 +321,10 @@ export function RunbooksTab() {
                   {...folderKeys}
                   pending={opening === "personal"}
                   disabled={opening !== null}
+                  aria-expanded={remote ? expanded() : undefined}
                   onClick={() => void open()}
                 >
-                  {m.settingsRunbooksOpenFolder()}
+                  {expanded() ? m.settingsRunbooksFilesClose() : m.settingsRunbooksOpenFolder()}
                 </Button>
               )
             }

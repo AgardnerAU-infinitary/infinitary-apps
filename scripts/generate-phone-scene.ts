@@ -34,6 +34,7 @@ type NowRows = {
   earlierRowsOf(tasks: NowBoard["tasks"], groups: Map<string, NowRow[]>, filter: NowFilter): NowRow[];
   wordOf(task: PanelTaskRow): string;
   rowTrailing(task: PanelTaskRow): unknown;
+  rowWaitLine(task: PanelTaskRow, group: string, home: string | null | undefined): string | undefined;
   newFilingCount(rows: readonly NowRow[]): number;
   failedStartCount(tasks: readonly PanelTaskRow[]): number;
   tagChipsOf(board: NowBoard, filter: NowFilter): { id: string | null; name: string; count: number | null }[];
@@ -55,8 +56,9 @@ try {
   const { FM_STATES } = await runner.import<typeof import("../src/renderer/src/character/targets.ts")>(join(character, "targets.ts"));
   const { EMOTE_DURATION_MS, FIDGET_DURATION_MS } = await runner.import<typeof import("../src/renderer/src/character/machine.ts")>(join(character, "machine.ts"));
   const { CAPTAIN_LIGHT, GEM_WIRES, TIER_SOLIDS, WAIT_LIGHT } = await runner.import<typeof import("../src/renderer/src/character/crew/crewmate.ts")>(join(character, "crew/crewmate.ts"));
-  const { CROWDED_PLANES, GALAXY_ARM, GALAXY_DUST, GROWING_RING, LARGE_FLEET, formationRadius, planeRadius } = await runner.import<typeof import("../src/renderer/src/character/crew/orbitalPlanes.ts")>(join(character, "crew/orbitalPlanes.ts"));
+  const { CROWDED_PLANES, GALAXY_ARM, GALAXY_DUST, GROWING_RING, LARGE_FLEET, MASSIVE_FLEET, formationRadius, planeRadius } = await runner.import<typeof import("../src/renderer/src/character/crew/orbitalPlanes.ts")>(join(character, "crew/orbitalPlanes.ts"));
   const { FleetLook } = await runner.import<typeof import("../src/renderer/src/character/crew/largeFleet.ts")>(join(character, "crew/largeFleet.ts"));
+  const web = await runner.import<typeof import("../src/renderer/src/character/crew/crewWeb.ts")>(join(character, "crew/crewWeb.ts"));
   const { CLUSTER_LAYOUT, ComputerOrbits } = await runner.import<typeof import("../src/renderer/src/character/crew/computers.ts")>(join(character, "crew/computers.ts"));
   const { OUT_OF_FOCUS_LIGHT, lightFrame, restedLight } = await runner.import<typeof import("../src/renderer/src/character/crew/focusLight.ts")>(join(character, "crew/focusLight.ts"));
   const { groupOf, groupPlanOf } = await runner.import<typeof import("../src/renderer/src/character/crew/crewGroups.ts")>(join(character, "crew/crewGroups.ts"));
@@ -84,7 +86,7 @@ try {
   const { reasoningWord } = await runner.import<typeof import("../src/shared/reasoning.ts")>(join(REPO_ROOT, "src/shared/reasoning.ts"));
   const { feedRelativeAge } = await runner.import<typeof import("../src/shared/relativeAge.ts")>(join(REPO_ROOT, "src/shared/relativeAge.ts"));
   const { clipPlanLine, foldPlan, planCounts } = await runner.import<typeof import("../src/shared/taskPlan.ts")>(join(REPO_ROOT, "src/shared/taskPlan.ts"));
-  const { earlierRowsOf, failedStartCount, newFilingCount, NOW_GROUPS, OPEN_BY_DEFAULT, rowsOf, rowTrailing, tagChipsOf, wordOf } = await runner.import<NowRows>(join(REPO_ROOT, "src/panels/now/rows.ts"));
+  const { earlierRowsOf, failedStartCount, newFilingCount, NOW_GROUPS, OPEN_BY_DEFAULT, rowsOf, rowTrailing, rowWaitLine, tagChipsOf, wordOf } = await runner.import<NowRows>(join(REPO_ROOT, "src/panels/now/rows.ts"));
   const { failedCountWords, newCountWords } = await runner.import<typeof import("../src/panels/now/words.ts")>(join(REPO_ROOT, "src/panels/now/words.ts"));
   const { recordBarOf } = await runner.import<typeof import("../src/shared/recordBar.ts")>(join(REPO_ROOT, "src/shared/recordBar.ts"));
   const { partsSentenceSpeaks, partsStatusOf, recordAttentionOf, recordClosedLineOf } = await runner.import<typeof import("../src/shared/recordAttention.ts")>(join(REPO_ROOT, "src/shared/recordAttention.ts"));
@@ -142,6 +144,7 @@ try {
       batch: BATCH_GATE,
       focus: { outOfFocusLight: OUT_OF_FOCUS_LIGHT },
       largeFleet: LARGE_FLEET,
+      massiveFleet: MASSIVE_FLEET,
       fixedStars: { ...FIXED_STARS, corners: CORNERS, rho: RHO, jitter: JITTER, stepDeg: STEP_DEG, narrowStepDeg: NARROW_STEP_DEG, roomPx: ROOM_PX, reachDeg: REACH_DEG },
     },
     "ios/Infinitary/InfinitaryTests/PhoneSceneTraces.generated.json": REPLY_EMOTES.flatMap((emote) =>
@@ -154,6 +157,7 @@ try {
     "ios/Infinitary/InfinitaryTests/PhoneOrbitSeats.generated.json": orbitSeats(),
     "ios/Infinitary/InfinitaryTests/PhoneFixedStars.generated.json": fixedStarReadings(),
     "ios/Infinitary/InfinitaryTests/PhoneLargeFleet.generated.json": largeFleetReadings(),
+    "ios/Infinitary/InfinitaryTests/PhoneCrewWeb.generated.json": crewWebReadings(),
     "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneTaskFacts.generated.json": taskFactReadings(),
     "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneTaskList.generated.json": taskListReadings(),
     "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneTaskRecord.generated.json": taskRecordReadings(),
@@ -309,9 +313,10 @@ try {
     }) };
   }
   /**
-   * Grouping the crew animation by project (docs/crew-orbits.md, "Grouping by project"): the desktop's own groups for
-   * rosters across the captain's answers - one project of the person's own with crew sits with the first mate, the
-   * built-in projects always do, an away computer's crew stay in its frozen group - for the phone's port to replay.
+   * Grouping the crew animation (docs/crew-orbits.md, "Grouping the crew"): the desktop's own groups for rosters across
+   * the captain's answers - one project of the person's own with crew sits with the first mate, the built-in projects
+   * always do, no grouping seats every crewmate in reach with the first mate, an away computer's crew stay in its frozen
+   * group - for the phone's port to replay.
    */
   function crewGroupReadings() {
     const projects = [
@@ -326,7 +331,7 @@ try {
     };
     type Crew = { id: string; computer: string; away: boolean };
     const at = (id: string): Crew => ({ id, computer: id.endsWith("-home") ? "home" : id.endsWith("-studio") ? "studio" : "away-mac", away: id.endsWith("-away") });
-    const rosters: Array<{ name: string; grouping: "computer" | "project"; focus: string | null; crew: string[]; unknown?: string }> = [
+    const rosters: Array<{ name: string; grouping: "computer" | "project" | "none"; focus: string | null; crew: string[]; unknown?: string }> = [
       { name: "by computer", grouping: "computer", focus: null, crew: ["web-home", "shop-studio"] },
       { name: "one project of the person's own", grouping: "project", focus: null, crew: ["web-home", "web-studio", "scratch-studio", "workspace-home"] },
       { name: "two projects, nothing focused", grouping: "project", focus: null, crew: ["web-home", "web-studio", "shop-home", "shop-studio", "scratch-studio"] },
@@ -334,6 +339,8 @@ try {
       { name: "a built-in project focused", grouping: "project", focus: "scratch", crew: ["web-home", "shop-studio", "scratch-studio"] },
       { name: "an away computer's crew", grouping: "project", focus: null, crew: ["web-home", "shop-studio", "web-away", "shop-away"] },
       { name: "a project the board does not name yet", grouping: "project", focus: null, crew: ["web-home", "shop-home", "shop-studio"], unknown: "shop-studio" },
+      { name: "no grouping", grouping: "none", focus: "shop", crew: ["web-home", "web-studio", "shop-studio", "scratch-studio", "workspace-home"], unknown: "web-studio" },
+      { name: "no grouping with an away computer's crew", grouping: "none", focus: null, crew: ["web-home", "shop-studio", "web-away", "shop-away"] },
     ];
     return { projects, rosters: rosters.map((roster) => {
       const projectOf = (id: string) => (id === roster.unknown ? "gone" : ofTask[id]);
@@ -488,12 +495,20 @@ try {
     const cases: Array<[string, Partial<TaskView> & Partial<TaskDetail>]> = [
       ["working with its record, plan and checks", { ...read, delivery: { ...pr, ci: "pending", ciAt: now - min, ciStartedAt: now - 15 * min,
         checks: checks(["pending", "success", "pending"]) } }],
-      ["working before its record answers", { delivery: { ...pr, ci: "pending" } }],
+      // A Tasks row as a home with `board-rows-slim` sends it: a null goal, only the delivery summary.
+      ["working before its record answers", { goal: null, delivery: { ...pr, ci: "pending" } }],
       ["waiting for your merge", { ...read, waitingCardId: "card-1", waitingCardMerges: true, workPosture: { state: "idle", reason: "captain" }, activity: "idle",
         delivery: { ...pr, ci: "green", ciAt: now - 4 * min, ciStartedAt: now - 30 * min, ciFinishedAt: now - 16 * min, checks: checks(["success", "success", "skipped"]) } }],
       ["a decision card is ready", { waitingCardId: "card-2", activity: "idle", workPosture: { state: "idle", reason: "captain" } }],
       ["waiting for prerequisites", { requiredAction: { cardId: "card-3", state: "blocked", result: "Waiting for INF-1880" } }],
       ["a required action is ready", { requiredAction: { cardId: "card-3", state: "ready", result: "Ready" } }],
+      ["a step waiting for a stable tag", { requiredAction: { cardId: "card-3", state: "blocked", result: "Waiting on you",
+        wayBack: { kind: "tag", tag: "^v[0-9]+\\.[0-9]+\\.[0-9]+$" } } }],
+      ["a step waiting for any tag", { requiredAction: { cardId: "card-3", state: "blocked", result: "Waiting on you", wayBack: { kind: "tag" } } }],
+      ["a step waiting for work", { requiredAction: { cardId: "card-3", state: "blocked", result: "Waiting on you", wayBack: { kind: "work", work: ["INF-1880", "INF-1881"] } } }],
+      ["a step waiting for an event", { requiredAction: { cardId: "card-3", state: "blocked", result: "Waiting on you",
+        wayBack: { kind: "event", event: "a workflow run succeeds" } } }],
+      ["a step put off with nothing set", { requiredAction: { cardId: "card-3", state: "deferred", result: "Waiting on you", wayBack: { kind: "none" } } }],
       ["starting", { status: "open", activity: null, workPosture: undefined, startAttempt: { phase: "preparing", since: now - min } }],
       ["could not start", { status: "open", activity: null, workPosture: undefined, startPolicy: "on-request", startNotice: { reason: "No model" } }],
       ["queued behind other work", { status: "open", activity: null, workPosture: undefined, queueWait: { line: "Waiting for a crew place since 9:58 AM", since: now - 62 * min } }],
@@ -616,7 +631,7 @@ try {
       repo: repo ? { name: repo, delivery: "direct-pr" as const, autonomy: false, ...(kind ? { kind } : {}) } : null,
       counts: { needsYou: 0, waitingOnYou: 0, open: 0, active: 0, doneRecent: 0 } });
     const row = (n: number, title: string, patch: Record<string, unknown> = {}): TaskView => ({
-      id: `t-${n}`, key: `INF-${n}`, projectId: "p-inf", parentId: null, kind: "work", title, goal: title, priority: 2,
+      id: `t-${n}`, key: `INF-${n}`, projectId: "p-inf", parentId: null, kind: "work", title, goal: null, priority: 2,
       status: "open", activity: null, closedReason: null, startPolicy: "when-ready",
       flags: { blocked: false, held: false, needsYou: false, ready: false }, blockedBy: [], blocks: [], children: { total: 0, closed: 0 },
       assignee: null, model: null, tier: null, repo: null, delivery: null, outcomeSummary: null, waitingCardId: null,
@@ -728,7 +743,8 @@ try {
       row(2917, "Relight the lamp", { priority: 3, projectId: "p-har", place: { where: "on Studio", name: "Studio", reach: "connecting" } }),
       row(2931, "Ring the harbour bell", { priority: 3, projectId: "p-har", place: { where: "on Studio", name: "Studio", reach: "in-reach", updating: true } }),
       row(2907, "Mend the harbour nets", { startPolicy: "on-request", foundOn: "INF-2901", filingNew: true }),
-      row(2908, "Paint the jetty", { startPolicy: "on-request", startNotice: { reason: "No crewmate could start" } }),
+      row(2908, "Paint the jetty", { startPolicy: "on-request", startNotice: { reason: "No crewmate could start" },
+        queueWait: { line: "Could not start. No crewmate could start · since Nov 6, 8:10 AM", since: now - 50 * min } }),
       row(2909, "Clear the slipway", { startPolicy: "on-request", ...flags(false, true), pinnedAt: now - 40 * min }),
       row(2910, "Dredge the channel", { startPolicy: "on-request", priority: 0, ...flags(true, false) }),
       row(2918, "Repair the crane", { ...started(60), ...idle("inactive"), backlogSince: now - 15 * min, startPolicy: "on-request" }),
@@ -800,7 +816,7 @@ try {
               priority: taskPriorityMarkOf(task) ?? undefined,
               // The group it lists under by its state, where a pinned row would list unpinned: its Start and wait line follow it.
               home: section === "pinned" ? (home ?? undefined) : section === "earlier" ? undefined : section,
-              wait: (section === "queued" || home === "queued") && task.queueWait && task.status === "open" ? task.queueWait.line : undefined })) };
+              wait: rowWaitLine(task, section, home) })) };
         });
       // The phone reads a board with its seq, which a panel reading has no use for.
       return { name, query, tag: asked, project: projectId, now, board: { seq: 1, ...board }, earlier: found, chips, sections };
@@ -926,6 +942,9 @@ try {
       ["working between turns, its live words still coming", { activity: "idle", workPosture: { state: "idle", reason: "inactive" } }, { since: now - 2 * min }],
       // INF-9997: a turn held after the app stopped under it twice - its attention words, and no Continue on its bar.
       ["held after the app stopped twice", { activity: "interrupted", workPosture: { state: "idle", reason: "inactive", crashHeld: true } }, null],
+      // INF-16580: a plan away for its critique - the critique on its pill, and Show the card on its bar to bring it forward early.
+      ["its plan away for its critique", { workPosture: { state: "active", reason: "job", critique: { model: "Claude Opus 5.5" } },
+        awayCardId: "card-plan" }, null],
       ["backlog, never started", { ...unstarted, startPolicy: "on-request", dropEffects: effects([], ["INF-3002"], ["INF-3003", "INF-3004"]) }, null],
       ["queued behind other work, held by a gate", { ...unstarted, queueWait: { line: "Waiting for a free crewmate · since 9:40 AM", since: now - 20 * min },
         hold: { title: "Held until the allowance resets", text: "It starts once your plan's allowance resets." } }, null],
@@ -952,6 +971,15 @@ try {
       ["a parent with three open parts", { ...unstarted, startPolicy: "on-request", children: { total: 4, closed: 1 },
         parts: [closedParts[0], openPart(3043, { status: "active", activity: "running", workPosture: { state: "active", reason: "turn" }, startedAt: now - 9 * min }),
           openPart(3044, {}), openPart(3045, {})] }, null],
+      // INF-13436: the open work under a finished part counts in the sentence after the open parts.
+      ["a parent with an open part and work under a finished part", { ...unstarted, startPolicy: "on-request", children: { total: 3, closed: 2 },
+        parts: [...closedParts, openPart(3043, {})],
+        partsUnderFinished: [part(3046, "Chart the reef", { parentId: "t-3041", status: "active", activity: "running",
+          workPosture: { state: "active", reason: "turn" }, startedAt: now - 9 * min }), part(3047, "Light the reef", { parentId: "t-3041" })] }, null],
+      ["a parent whose only open work is under a finished part", { ...unstarted, startPolicy: "on-request", children: { total: 2, closed: 2 },
+        parts: closedParts,
+        partsUnderFinished: [part(3046, "Chart the reef", { parentId: "t-3041", status: "active", activity: "running",
+          workPosture: { state: "active", reason: "turn" }, startedAt: now - 9 * min })] }, null],
       ["a running program with an open part", { ...unstarted, startPolicy: "on-request", program: true, children: { total: 3, closed: 2 },
         parts: [...closedParts, openPart(3043, {})] }, null],
       ["a parent that starts by itself when nothing holds it", { ...unstarted, startPolicy: "when-ready", children: { total: 3, closed: 2 },
@@ -973,6 +1001,11 @@ try {
       ["a decision wait beside its card", { activity: "idle", workPosture: { state: "idle", reason: "captain" }, waitingCardId: "card-3001-b",
         waits: [wait("w-4", "decision", "Your answer")] }, null],
       ["a checks wait", { activity: "idle", workPosture: { state: "active", reason: "checks" }, waits: [wait("w-5", "checks", "Checks on #812")] }, null],
+      // A failed start that lacked room: the bar's notice alone says why and that it starts again by itself.
+      ["could not start, starts again once there is room", { ...unstarted, startPolicy: "on-request",
+        startNotice: { reason: "This Mac has no subscription that can take this task now.", retries: true },
+        queueWait: { line: "Could not start. This Mac has no subscription that can take this task now. · since 4:20 PM", since: now - 40 * min },
+        waits: [wait("w-7", "backlog", "Waiting for Start")] }, null],
       ["back in the backlog, waiting on a task", { activity: "idle", workPosture: { state: "idle", reason: "dependency" }, backlogSince: now - 15 * min,
         startPolicy: "on-request", blockedBy: ["INF-3010"] }, null],
       ["its browser in your hands", { activity: "idle", workPosture: { state: "idle", reason: "inactive" },
@@ -984,6 +1017,9 @@ try {
         delivery: { mode: "local-only", changeLabel: "fm/task-3001", ci: "no-pr" } }, null],
       ["carried on by another task", { status: "done", activity: null, workPosture: undefined, closedReason: "superseded",
         closing: { at: now - 26 * 60 * min, note: "INF-3020 carries the rest" } }, null],
+      // Outside request #1316: a discarded change whose record still offers Start again.
+      ["discarded change", { status: "dropped", activity: null, workPosture: undefined, closedReason: "discarded",
+        closedAt: now - 2 * min, closing: { at: now - 2 * min, note: null } }, null],
       ["dropped with a reason", { status: "dropped", activity: null, workPosture: undefined, closedReason: "cancelled",
         closing: { at: now - 2 * 60 * min, note: "No longer wanted" } }, null],
       ["dropped and replaced", { status: "dropped", activity: null, workPosture: undefined, closedReason: "cancelled", replacedBy: "INF-3030", closedAt: now - min }, null],
@@ -1045,8 +1081,9 @@ try {
       lanes: TASK_TIME_LANES.map((lane) => [lane, laneWords(lane)]) };
     return { now, filesBound, timeline, cases: cases.map(([name, patch, live]) => {
       const given = { ...base, ...patch } as unknown as TaskDetail;
-      // The host's own fact on a parent: its open parts' most pressing word (`settlePartsStatus`).
-      const partsStatus = given.parts ? partsStatusOf(given, given.parts) : undefined;
+      // The host's own fact on a parent: the most pressing word of its open parts and of the open work under its
+      // finished parts (`settlePartsStatus`).
+      const partsStatus = given.parts ? partsStatusOf(given, [...given.parts, ...(given.partsUnderFinished ?? [])]) : undefined;
       const row = partsStatus ? { ...given, partsStatus } : given;
       const read = taskWaitStatus(row, taskStatusOf(row, now), now);
       const start = recordStartOf(row, now);
@@ -1080,7 +1117,7 @@ try {
     const now = Date.UTC(2026, 10, 7, 17, 0);
     const min = 60_000;
     const row = (n: number, title: string, patch: Record<string, unknown> = {}) => {
-      const task = { id: `t-${n}`, key: `INF-${n}`, projectId: "p-har", parentId: null, kind: "work", title, goal: title, priority: 2,
+      const task = { id: `t-${n}`, key: `INF-${n}`, projectId: "p-har", parentId: null, kind: "work", title, goal: null, priority: 2,
         status: "open", activity: null, closedReason: null, startPolicy: "on-request",
         flags: { blocked: false, held: false, needsYou: false, ready: false }, blockedBy: [], blocks: [], children: { total: 0, closed: 0 },
         assignee: null, model: null, tier: null, repo: null, delivery: null, outcomeSummary: null, waitingCardId: null,
@@ -1229,6 +1266,56 @@ try {
       cluster,
       switching,
     };
+  }
+  /**
+   * INF-16390's approved plan, the massive fleet's crew web: the desktop's seeds, places, links, projection and
+   * switch, and the home stage at 96 and 97 crew, for the phone's twin (PhoneCrewWeb) to read back.
+   */
+  function crewWebReadings() {
+    const round = (n: number) => Math.round(n * 1e6) / 1e6;
+    const keys = ["crew-1", "crew-42", "task-7f3a", "mark:program"];
+    const seeds = keys.map((key) => {
+      const seed = web.seedOf(key);
+      return [key, seed, round(web.unit(seed, 11)), round(web.unit(seed, 15)), round(web.gauss(seed, 13)), round(web.gauss(seed, 17))];
+    });
+    // Realistic boards: a few projects of uneven size, a handful the board does not name, and some crew circling
+    // another or riding a program, who take no links.
+    const fleet = (n: number) => Array.from({ length: n }, (_, i) => {
+      const r = web.unit(i, 3);
+      const project = r < 0.34 ? "atlas" : r < 0.58 ? "beacon" : r < 0.78 ? "comet" : r < 0.94 ? "drift" : "";
+      return { key: `crew-${i}`, project, linked: web.unit(i, 4) >= 0.06, working: web.unit(i, 5) < 0.3 };
+    });
+    const layouts = [97, 180, 320].map((n) => {
+      const members = fleet(n);
+      const places = web.webPlaces(members);
+      return {
+        members: members.map((m) => [m.key, m.project, m.linked ? 1 : 0]),
+        places: Object.fromEntries([...places].map(([key, p]) => [key, [round(p.x), round(p.y), round(p.h)]])),
+        links: web.webLinks(members, places).map((e) => [e.a, e.b, e.kind]),
+      };
+    });
+    const samples: [number, number, number, number, number][] = [[120, -40, 10, 0, 0], [-80, 150, -20, 1.3, 0], [190, 0, 24, -2.1, 0.5], [0, -200, 0, 0.4, 1]];
+    const projection = samples.map(([x, y, h, turn, flatten]) => {
+      const p = web.projectWeb({ x, y, h }, turn, flatten);
+      return [x, y, h, turn, flatten, round(p.x), round(p.y), round(p.z)];
+    });
+    // The switch over a crossing upward that waits for the newcomer to land, then back.
+    const look = new web.CrewWeb();
+    look.step(96, 96, null, 0, true);
+    const switching: number[][] = [];
+    for (const [count, landed, at] of [[97, 96, 0], [97, 96, 400], [97, 97, 950], [97, 97, 1400], [97, 97, 1940], [97, 97, 2400], [97, 97, 2750],
+      [96, 96, 3000], [96, 96, 3300], [96, 96, 3600], [97, 97, 4000], [97, 97, 4990], [97, 97, 5800]] as const) {
+      look.step(count, landed, null, at, false);
+      switching.push([count, landed, at, round(look.blend)]);
+    }
+    const home = Object.fromEntries([96, 97].map((n) => {
+      const orbit = new CrewOrbit(0, undefined, () => 0.5, "adaptive");
+      for (let i = 0; i < n; i++) orbit.spawn(`crew-${i}`, "working", 0, true);
+      orbit.settleBootRoster(0);
+      const frame = orbit.update(0, true);
+      return [n, { web: round(frame.web?.blend ?? 0), links: frame.web?.links.length ?? 0 }];
+    }));
+    return { seeds, layouts, projection, switching, home };
   }
   /** INF-1325: the desktop's own seat choices through arrivals and departures, for the phone to replay. */
   function orbitSeats() {

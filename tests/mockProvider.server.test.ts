@@ -906,6 +906,28 @@ describe("the first mate holding its turn open for a steer", () => {
     );
     expect(done).toMatchObject({ calls: [], text: "Done." });
   });
+
+  // The phone's past-card message follows the held character turn in the same conversation.
+  it("emits the requested answer card after an earlier held turn", async () => {
+    await start();
+    const steer = served(FM_SEAT_STEER_WORD, { delivery: DELIVERY_COMPLETE });
+    const message = served(`Keep this reference and ${ANSWER_PROMPT_MARKER}`, {
+      delivery: DELIVERY_COMPLETE,
+    });
+    const answer = await ask(
+      "anthropic",
+      sent(
+        look,
+        ...loop("anthropic", [status]),
+        steer,
+        ...loop("anthropic", [{ name: "emit_card", args: {} }]),
+        message,
+      ),
+    );
+    expect(answer.calls).toMatchObject([
+      { name: `${CLAUDE_SEAT_TOOL_PREFIX}emit_card`, args: { title: MOCK_ANSWER_TITLE } },
+    ]);
+  });
 });
 
 describe("the kind classifier", () => {
@@ -1181,7 +1203,16 @@ describe("the first mate's spawn", () => {
       user_words: "commission a crewmate: fix the meterlab gauge",
       repo_id: "repo-meter",
       shape: { rigor_ask: "quick" },
+      leave_merging_to_project: true,
     });
+  });
+
+  // A spawn that asks who merges leaves that question open; every other spawn
+  // leaves merging to the project (START_DIRECTION_UNSET).
+  it("leaves merging open only on a spawn that asks who merges", async () => {
+    expect(await spawned(`gauge ${AUTONOMY_ASK_MARKER}`)).not.toHaveProperty(
+      "leave_merging_to_project",
+    );
   });
 
   it.each([

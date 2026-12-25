@@ -222,15 +222,16 @@ import Testing
             == .pressAction(abandon))
     }
 
-    /// #426, "Critique on plan cards": a tap on Critique leaves the card up, so it has no fly-off; the plan's own buttons keep theirs.
-    @Test func critiqueTapFliesNothing() throws {
+    /// #426, "Critique on plan cards", and the captain's choice to send a critiqued plan away until its critique is in:
+    /// a tap on Critique flies the card down as any other button does; the plan's own buttons keep their ways.
+    @Test func critiqueTapFliesTheCardDown() throws {
         let abandon = action("abandon", label: "Abandon", declines: true)
         let approve = action("approve", label: "Approve and build", default: true)
         let card = try makeCard(actions: [abandon, critique, approve])
 
         #expect(PhoneSwipeDecision.isCritique(critique))
         #expect(!PhoneSwipeDecision.isCritique(approve))
-        #expect(PhoneSwipeDecision.tapDirection(for: critique, on: card) == nil)
+        #expect(PhoneSwipeDecision.tapDirection(for: critique, on: card) == .downward)
         #expect(PhoneSwipeDecision.tapDirection(for: approve, on: card) == .towardMain)
         #expect(PhoneSwipeDecision.tapDirection(for: abandon, on: card) == .towardOther)
     }
@@ -239,6 +240,15 @@ import Testing
         let card = try makeCard(actions: [], noteDoneLabel: "Got it")
         #expect(PhoneSwipeDecision.resolve(card, side: .towardMain, state: PhoneSwipeCardState()) == .pressNote(label: "Got it"))
         #expect(PhoneSwipeDecision.resolve(card, side: .towardOther, state: PhoneSwipeCardState()) == .putAside)
+    }
+
+    /// INF-14163: a live note's Done or Got it takes no press until the card's body is revealed at its drawn height, so a
+    /// throw toward it resists until then; the minus reads nothing from the body, so a throw away still puts it aside.
+    @Test func undrawnNoteResistsItsButtonAndStillPutsAside() throws {
+        let card = try makeCard(actions: [], noteDoneLabel: "Got it")
+        let undrawn = PhoneSwipeCardState(revealed: PhoneCardDraw.ready(revealed: false, stopped: false, hasChoices: !card.actions.isEmpty))
+        #expect(PhoneSwipeDecision.resolve(card, side: .towardMain, state: undrawn) == .resist(.unavailable))
+        #expect(PhoneSwipeDecision.resolve(card, side: .towardOther, state: undrawn) == .putAside)
     }
 
     /// Real appDeclineOf shape from cardDecline.ts: `{ id: "app-decline", label: "Decline", variant: "ghost", declines: true }`.
@@ -431,7 +441,7 @@ import Testing
 
                     case .pressNote:
                         let tapAllowed = !fixture.isPast && fixture.specsByID.isEmpty
-                            && fixture.hasNoteDone && state.canChange && !state.changing && !state.carryHolds
+                            && fixture.hasNoteDone && state.canChange && !state.changing && state.revealed && !state.carryHolds
                         #expect(tapAllowed, "Throw pressed note when tap could not: \(fixture.card.id)")
 
                     case .putAside:

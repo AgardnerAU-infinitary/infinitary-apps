@@ -26,7 +26,7 @@ import { selectDevice } from "./deviceFixtures";
 import { cardBody } from "./frames";
 import type { LaunchedApp } from "./launch";
 import { feedLine } from "./rails";
-import { launchSecrets, type SecretsJourneyGlobal, secretsArea } from "./secretsHarness";
+import { crewUse, launchSecrets, type SecretsJourneyGlobal, secretsArea } from "./secretsHarness";
 import { settingsSection } from "./settings";
 import { shownCard } from "./stack";
 import { focusOn, pressKey, runFromSearch } from "./windowKeys";
@@ -104,7 +104,7 @@ test("a window on another computer follows Secrets, reviews, cancels and ends us
             },
           }),
         );
-        // A change to the calendar is no short read, so its card offers Always: a saved decision.
+        // A change to the calendar is no short read, so its card offers Always allow.
         fixture.core.services.secrets.registerBroker(
           fixture.httpBroker({
             id: "calendar-window-always",
@@ -437,7 +437,7 @@ test("a window on another computer follows Secrets, reviews, cancels and ends us
       const confirmationsBefore = await pro.app.evaluate(
         () => (globalThis as SecretsJourneyGlobal).secretsJourney.confirmations,
       );
-      // A saved decision, from Always on the first mate's card.
+      // The key set to Always allowed, from Always allow on the first mate's card.
       const always = await request("window-saved-decision", "calendar-window-always");
       expect(always.state).toBe("waiting");
       await expect(cardBody(pro.page, title).locator("body")).toBeVisible();
@@ -446,7 +446,7 @@ test("a window on another computer follows Secrets, reviews, cancels and ends us
         shownCard(pro.page, title).getByRole("button", { name: SECRETS_WORDS.always, exact: true }),
         "Enter",
       );
-      await expect.poll(async () => (await homeView()).rules.length).toBe(1);
+      await expect.poll(async () => (await homeView()).alwaysAllowed?.length).toBe(1);
       // A phone that approves uses, set up on the first mate's computer with its code.
       const key = generateKeyPairSync("ec", { namedCurve: "prime256v1" })
         .publicKey.export({ format: "der", type: "spki" })
@@ -489,7 +489,7 @@ test("a window on another computer follows Secrets, reviews, cancels and ends us
         await expect.poll(async () => (await homeView()).devices.length).toBe(1);
         await pro.page.keyboard.press("Escape");
 
-        // The window: the phone's switch in Devices, and Remove and Stop approvals in Secrets.
+        // The window: the phone's switch in Devices; Crew use and Stop approvals in Secrets.
         await page.keyboard.press("Escape");
         await toDevices(page);
         await selectDevice(page, grant.deviceId);
@@ -498,10 +498,23 @@ test("a window on another computer follows Secrets, reviews, cancels and ends us
         await expect(switchOn(page)).toHaveAttribute("aria-description", there);
         await page.keyboard.press("Escape");
         await openSecrets(page);
-        await secretsArea(page, "decisions");
-        const remove = section.getByRole("button", { name: SECRETS_WORDS.remove, exact: true });
-        await expect(remove).toHaveAttribute("aria-disabled", "true");
-        await expect(remove).toHaveAttribute("aria-description", there);
+        const summary = rowOf(CALENDAR).locator("summary");
+        await focusOn(summary);
+        await pressKey(summary, "Enter");
+        // Both choices stay in sight, each saying why neither can change here.
+        await expect(crewUse(rowOf(CALENDAR), "allow")).toBeChecked();
+        for (const rule of ["ask", "allow"] as const) {
+          const choice = crewUse(rowOf(CALENDAR), rule);
+          await expect(choice).toBeVisible();
+          await expect(choice).toHaveAttribute("aria-disabled", "true");
+          await expect(choice).toHaveAttribute("aria-description", there);
+        }
+        await pressKey(summary, "Tab");
+        await expect(crewUse(rowOf(CALENDAR), "allow")).toBeFocused();
+        await expect(page.locator("[data-icon-label]")).toHaveText(there);
+        await page.keyboard.press("ArrowLeft");
+        await expect(crewUse(rowOf(CALENDAR), "allow")).toBeChecked();
+        await expect(rowOf(CALENDAR).locator("[data-secret-question]")).toHaveCount(0);
         await secretsArea(page, "phone");
         const stop = section
           .getByRole("region", { name: SECRETS_WORDS.devicesRegion })
@@ -566,6 +579,7 @@ test("a window on another computer follows Secrets, reviews, cancels and ends us
         { kind: "restore-recovery" },
         { kind: "start-over" },
         { kind: "save-rules", rules: [] },
+        { kind: "always-off", ref: entry.ref },
         { kind: "forget-device", device: PHONE.device },
         { kind: "ask-phone", paired: grant.deviceId },
         { kind: "cancel-phone", paired: grant.deviceId },
@@ -583,7 +597,7 @@ test("a window on another computer follows Secrets, reviews, cancels and ends us
       // The refused requests asked for no confirmation beyond the first mate's own two above.
       expect(fixture.confirmations).toBe(confirmationsBefore + 2);
       const after = await homeView();
-      expect(after.rules).toHaveLength(1);
+      expect(after.alwaysAllowed).toEqual([entry.ref]);
       expect(after.devices).toHaveLength(1);
     });
 

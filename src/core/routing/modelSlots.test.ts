@@ -1,5 +1,5 @@
 import { modelNames } from "@shared/modelDisplayName";
-import { offeringKey, STARTER_SLOTS } from "@shared/modelSlots";
+import { modelSlotsStateSchema, offeringKey, STARTER_SLOTS } from "@shared/modelSlots";
 import type { ModelsCatalogView } from "@shared/quota";
 import { describe, expect, it } from "vitest";
 import { CLAUDE_MODELS } from "../claude/claudeModels";
@@ -159,6 +159,30 @@ describe("ModelSlots.reconcile - first activation only", () => {
     expect(at("gemini-4-hydrogen")).toEqual(["low"]);
     expect(at("gemini-4-neon")).toEqual(["medium"]);
     expect(at("gemini-4-carbon")).toEqual(["high"]);
+  });
+
+  // The captain on #982: "don't put non-gemini models from antigravity into
+  // the difficulty buckets by default. they should remain unused."
+  it("seeds a Claude-offering Antigravity account with its Gemini rows only", () => {
+    const offered = [...ANTIGRAVITY_OFFERED, "claude-opus-5-5", "claude-sonnet-5-5"];
+    const { slots } = build([antigravity(offered)]);
+    slots.reconcile();
+    const at = (id: string) => slots.slotsOf({ provider: "google-antigravity", id });
+    expect(at("gemini-4-carbon")).toEqual(["high"]);
+    expect(at("claude-opus-5-5")).toEqual([]);
+    expect(at("claude-sonnet-5-5")).toEqual([]);
+    expect(slots.view().models.some((row) => row.id === "claude-opus-5-5")).toBe(true);
+  });
+
+  it("leaves Claude rows unplaced when an install that saw only Gemini is offered them", () => {
+    const { slots, setAccounts } = build([antigravity(ANTIGRAVITY_OFFERED)]);
+    slots.reconcile();
+    setAccounts([antigravity([...ANTIGRAVITY_OFFERED, "claude-opus-5-5", "claude-sonnet-5-5"])]);
+    slots.reconcile();
+    const at = (id: string) => slots.slotsOf({ provider: "google-antigravity", id });
+    expect(at("gemini-4-neon")).toEqual(["medium"]);
+    expect(at("claude-opus-5-5")).toEqual([]);
+    expect(at("claude-sonnet-5-5")).toEqual([]);
   });
 
   // INF-9508: saved Orchestrator placements stay untouched on disk but unused.
@@ -1029,5 +1053,137 @@ describe("per-offering, served-level reasoning choices", () => {
       effective: { level: "high", lower: "capped" },
     });
     db.close();
+  });
+});
+
+/**
+ * OpenAI's Persistent level (INF-16713's approved plan, part persistent-level,
+ * items 1-3: a model whose list names persistent offers it after Max, per
+ * level; an older version reads a saved Persistent as Max).
+ */
+describe("the Persistent reasoning choice", () => {
+  const key = "openai-codex/gpt-6.1-sol";
+  const ref = { provider: "openai-codex", id: "gpt-6.1-sol" };
+  function persistentSlots(names: (ref: { id: string }) => boolean) {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const slots = new ModelSlots({
+      settings,
+      accounts: () => [codex],
+      quotaModels: () => undefined,
+      reasoningCapabilities: () => ({ levels: ["low", "medium", "high", "xhigh", "max"] }),
+      persistent: (_accountId, model) => names(model),
+    });
+    slots.reconcile();
+    return { db, settings, slots };
+  }
+
+  it("is offered only on a model whose account's list names it", () => {
+    const { db, slots } = persistentSlots((model) => model.id === "gpt-6.1-sol");
+    const rows = slots.view().models;
+    expect(rows.find((row) => row.id === "gpt-6.1-sol")?.reasoningCapabilities).toEqual({
+      levels: ["low", "medium", "high", "xhigh", "max"],
+      persistent: true,
+    });
+    expect(rows.find((row) => row.id === "gpt-6.1-terra")?.reasoningCapabilities).toEqual({
+      levels: ["low", "medium", "high", "xhigh", "max"],
+    });
+    expect(() => slots.setReasoning("openai-codex/gpt-6.1-terra", "high", "persistent")).toThrow(
+      "no longer offers",
+    );
+    db.close();
+  });
+
+  it("saves Persistent as Max with a mark per level, which an older version reads as Max", () => {
+    const { db, settings, slots } = persistentSlots(() => true);
+    slots.setReasoning(key, "high", "persistent");
+    slots.setReasoning(key, "medium", "max");
+    expect(slots.view().models.find((row) => row.id === "gpt-6.1-sol")?.reasoning).toMatchObject({
+      high: { chosen: "max", persistent: true, effective: { level: "max", persistent: true } },
+      medium: { chosen: "max", effective: { level: "max" } },
+    });
+    expect(slots.persistentChoice(ref, "high")).toBe(true);
+    expect(slots.persistentChoice(ref, "medium")).toBe(false);
+    expect(slots.reasoningChoice(ref, "high")).toBe("max");
+    const saved = settings.getModelSlots();
+    // The saved shape as a version before Persistent declares it.
+    const older = modelSlotsStateSchema.omit({ persistent: true }).safeParse(saved);
+    expect(older.success && older.data.reasoning?.[key]).toEqual({ high: "max", medium: "max" });
+    slots.setReasoning(key, "high", "xhigh");
+    expect(slots.persistentChoice(ref, "high")).toBe(false);
+    expect(settings.getModelSlots().persistent).toBeUndefined();
+    db.close();
+  });
+});
+
+/**
+ * Crew speed reads each provider's speed offer (INF-13274's approved plan,
+ * "support fast mode for grok models from grok subscription"): Codex keeps
+ * its list-advertised speeds, Grok offers Standard and Fast on every model,
+ * and a provider with no offer has no speed to save.
+ */
+describe("ModelSlots - crew speed by provider", () => {
+  const kimi: AccountModels = {
+    accountId: "acct-kimi",
+    accountLabel: "kimi",
+    providerId: "kimi-coding",
+    models: [{ provider: "kimi-coding", id: "k3" }],
+  };
+
+  it("offers Fast on every Grok model and saves it, never Ultrafast", () => {
+    const { slots } = build([grok]);
+    const row = slots.view().models.find((model) => model.id === "grok-4.7");
+    expect(row).toMatchObject({ speed: "standard", speeds: ["fast"] });
+    slots.setSpeed("xai/grok-4.7", "fast");
+    expect(slots.speed({ provider: "xai", id: "grok-4.7" })).toBe("fast");
+    expect(() => slots.setSpeed("xai/grok-4.7", "ultrafast")).toThrow(
+      "No account currently offers that speed. Your saved choice has not changed.",
+    );
+    expect(slots.speed({ provider: "xai", id: "grok-4.7" })).toBe("fast");
+  });
+
+  it("keeps Codex speeds to what an account's list advertises", () => {
+    const { slots } = build([
+      {
+        ...codex,
+        models: [
+          { provider: "openai-codex", id: "gpt-6-sol", speeds: ["fast", "ultrafast"] },
+          { provider: "openai-codex", id: "gpt-6-luna" },
+        ],
+      },
+    ]);
+    const rows = [...slots.view().models, ...slots.view().byName];
+    expect(rows.find((model) => model.id === "gpt-6-sol")?.speeds).toEqual(["fast", "ultrafast"]);
+    expect(rows.find((model) => model.id === "gpt-6-luna")?.speeds).toBeUndefined();
+    slots.setSpeed("openai-codex/gpt-6-sol", "ultrafast");
+    expect(slots.speed({ provider: "openai-codex", id: "gpt-6-sol" })).toBe("ultrafast");
+    expect(() => slots.setSpeed("openai-codex/gpt-6-luna", "fast")).toThrow(
+      "No account currently offers that speed. Your saved choice has not changed.",
+    );
+  });
+
+  it("has no speed for a provider without an offer", () => {
+    const { slots } = build([kimi]);
+    const row = [...slots.view().models, ...slots.view().byName].find((model) => model.id === "k3");
+    expect(row?.speed).toBeUndefined();
+    expect(() => slots.setSpeed("kimi-coding/k3", "fast")).toThrow(
+      "This model's provider offers no faster crew speed.",
+    );
+  });
+
+  it("names the newest speed a Grok reply served across accounts", () => {
+    const { slots } = build([
+      {
+        ...grok,
+        models: [
+          { provider: "xai", id: "grok-4.7", servedSpeed: { speed: "standard", at: 1_000 } },
+        ],
+      },
+      {
+        ...grokLine,
+        models: [{ provider: "xai", id: "grok-4.7", servedSpeed: { speed: "fast", at: 2_000 } }],
+      },
+    ]);
+    expect(slots.view().models.find((model) => model.id === "grok-4.7")?.servedSpeed).toBe("fast");
   });
 });

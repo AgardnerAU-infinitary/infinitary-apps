@@ -1,4 +1,7 @@
+import { MCP_SIGN_IN_PICKS } from "@shared/integrations";
+import type { McpServerFacts } from "@shared/mcpPolicy";
 import { secretRefSchema } from "@shared/secrets";
+import { isSlackAddress, SLACK_NAME } from "@shared/slack";
 import { hostPlatform } from "../../../platform";
 
 /**
@@ -78,6 +81,24 @@ export function parseRuns(line: string, platform: string = hostPlatform()): McpR
   if (!command)
     throw new McpRunsError("Runs names no program: write the program and its arguments.");
   return { kind: "program", command, args, env, keys, assignmentsEnd };
+}
+
+/**
+ * What the administrator's MCP entries match a server by
+ * (docs/managed-policy.md, "MCP servers"): its address as saved, or its
+ * program and arguments with the NAME=value settings before them left out.
+ */
+export function factsOf(runs: McpRuns): McpServerFacts {
+  return runs.kind === "address" ? { url: runs.url } : { command: [runs.command, ...runs.args] };
+}
+
+/** `factsOf` a saved line, or undefined for one this build cannot read. */
+export function serverFacts(line: string): McpServerFacts | undefined {
+  try {
+    return factsOf(parseRuns(line));
+  } catch {
+    return undefined;
+  }
 }
 
 /**
@@ -178,4 +199,32 @@ function splitWords(line: string, plainBackslash: boolean): Word[] {
   at = line.length;
   end();
   return words;
+}
+
+/**
+ * The service an MCP connection reaches (`IntegrationConnection.service`):
+ * its address with the case of its host and a trailing slash set aside, or
+ * the program line as written, so two connections to one address are two
+ * accounts of one service. A pick's address keeps the pick's name, which
+ * picks none of them once there are two (docs/integrations.md, "Several
+ * accounts").
+ */
+export function mcpService(line: string): { key: string; name?: string } {
+  const key = serviceKey(line);
+  const picked = isSlackAddress(line)
+    ? SLACK_NAME
+    : MCP_SIGN_IN_PICKS.find((pick) => serviceKey(pick.runs) === key)?.name;
+  return picked ? { key, name: picked } : { key };
+}
+
+function serviceKey(line: string): string {
+  const runs = line.trim();
+  if (!/^https?:\/\//i.test(runs)) return runs;
+  try {
+    const url = new URL(runs);
+    return `${url.protocol}//${url.host}${url.pathname.replace(/\/+$/, "")}${url.search}`;
+  } catch {
+    // A line no URL parses stays as written, the same for every connection that holds it.
+    return runs;
+  }
 }

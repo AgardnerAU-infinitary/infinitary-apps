@@ -1,45 +1,4 @@
 ---
-source:
-  start:
-    "9d7e569be61670c2"
-  "#the-stack":
-    "825662c3f206eb1f"
-  "#which-project-a-card-is-about":
-    "18593b55bd1241fb"
-  "#the-list":
-    "67cce1561ba5ecb6"
-  "#side-by-side-on-a-wide-window":
-    "2de24cc20d9b6468"
-  "#notes-and-decisions":
-    "bf6b3aee1900440d"
-  "#answering-a-decision":
-    "bcfa5ef78ceec0be"
-  "#old-and-new-wording":
-    "c05bed1b00287465"
-  "#the-reply-field-and-the-thread":
-    "8861058583725f9d"
-  "#pointing-at-part-of-a-card":
-    "59a116f170d01d5d"
-  "#pointing-at-a-picture":
-    "fcd6ef23f15f740f"
-  "#putting-a-card-aside":
-    "991e188c22a3d426"
-  "#maximizing-a-card":
-    "85b900b8ab9b6012"
-  "#when-a-card-no-longer-fits":
-    "7933ab3dbe226270"
-  "#finding-words-in-a-card":
-    "b8d71a7e044ef381"
-  "#links-in-a-card":
-    "385e226415cbfc72"
-  "#merge-cards":
-    "2d88f0eeb6edcf79"
-  "#critique-a-plan":
-    "b0dd380476e9a04a"
-  "#things-only-you-can-do":
-    "025ed1270e1337c3"
-  "#past-cards":
-    "db44c21a731ab8a2"
 title: Thẻ và quyết định
 description: Cách thuyền phó và thủy thủ đoàn của bạn mang đến cho bạn câu trả lời và quyết định dưới dạng thẻ, và cách trả lời chúng.
 ---
@@ -57,8 +16,10 @@ Trong các thẻ cùng loại, thẻ về tác vụ khẩn cấp hơn đứng tr
 - **Hiện thẻ tiếp theo**: ⇧⌘] (Ctrl+Shift+] trên Linux và Windows).
 - **Hiện thẻ trước đó**: ⇧⌘[ (Ctrl+Shift+[ trên Linux và Windows).
 
-Để tìm thẳng một thẻ, hãy mở tìm kiếm lệnh bằng ⌘K (Ctrl+K trên Linux và Windows) và gõ một phần tiêu đề, dự án hoặc mã tác vụ của thẻ.
+Để tìm thẳng một thẻ, hãy mở tìm kiếm lệnh bằng ⌘K (Ctrl+K trên Linux và Windows) và gõ vài từ trong tiêu đề, tiêu đề tác vụ, dự án hoặc mã tác vụ của thẻ; các từ không cần khớp hoàn toàn, nên disconnecting vẫn tìm được thẻ về disconnect.
+Thẻ chứa nhiều từ bạn gõ nhất đứng trước, sau đó là thẻ chứa ít hơn.
 Chọn thẻ dưới **Thẻ** và nhấn Enter để đưa nó lên trước, kể cả khi bạn đã đặt nó sang một bên hoặc chế độ tập trung vào dự án của bạn đang giữ nó lại.
+Một câu hỏi bên trong thẻ của một tự động hóa sẽ đưa thẻ đó lên trước, còn thẻ đang chờ ngoài chồng thẻ cho biết khi nào nó quay lại.
 Chọn **Đi tới một thẻ** trong tìm kiếm lệnh để liệt kê mọi thẻ đang mở mà không cần gõ bộ lọc.
 
 Tác vụ có thẻ đang chờ bạn được liệt kê dưới Đang chờ bạn trong Tác vụ.
@@ -78,6 +39,7 @@ Chỉ vào một dự án, hoặc chuyển tới nó bằng Tab, để xem tóm 
 ## Danh sách {#the-list}
 
 Để xem mọi thẻ đang chờ cùng lúc, hãy nhấn **Danh sách** trong bộ chuyển chế độ xem ở bên trái các số thứ tự thẻ, hoặc ⇧⌘U (Ctrl+Shift+U trên Linux và Windows).
+Bạn cũng có thể nhờ thuyền phó chuyển giữa dạng danh sách và dạng xếp chồng.
 Bộ chuyển có ba phần, **Danh sách**, **Xếp chồng** và **Cuộc trò chuyện**, và làm sáng chế độ xem bạn đang thấy; ⌥⌘← và ⌥⌘→ hiện chế độ xem ở bên trái hoặc bên phải của nó.
 Khi không dùng tới, nó chỉ hiện chế độ xem bạn đang ở; hai phần còn lại hiện ra khi con trỏ hoặc bàn phím đến nó.
 Mỗi thẻ trở thành một hàng, theo cùng thứ tự với chồng thẻ, với loại thẻ, mã tác vụ, tiêu đề và thời điểm thẻ đến; một chấm xanh lam đánh dấu thẻ bạn chưa đọc, và một chấm cam đánh dấu thẻ có thủy thủ đang làm việc lúc này (thay cho chấm xanh lam trong khi tiêu đề vẫn sáng và in đậm).
@@ -122,6 +84,8 @@ Chọn một câu trả lời cho từng câu, rồi nhấn một nút để g�
 Nhấp vào bên trong thẻ không bao giờ tự gửi đi điều gì.
 Để gửi câu trả lời mà không chọn, nhấn ⌘Enter (Ctrl+Enter trên Linux và Windows) trong một câu hỏi: chúng được gửi như một phản hồi, kèm những gì đã gõ trong ô phản hồi, và thẻ vẫn ở lại.
 
+- Câu hỏi hiện mọi lựa chọn ra ngoài, mỗi lựa chọn nói bạn được gì và đánh đổi gì khi chọn nó.
+  Một danh sách dài các tên giống nhau, như các dự án của bạn, hiện thành danh sách thả xuống.
 - Không có gì được chọn sẵn cho bạn.
   Lựa chọn mà người viết đề xuất mang nhãn **Đề xuất**.
 - Câu hỏi bạn có thể bỏ qua thì gắn nhãn **Mặc định** cho lựa chọn đó.
@@ -156,15 +120,23 @@ Khi người viết thay đổi thẻ để trả lời, thẻ được sửa ng
 Thẻ vẫn giữ nguyên vị trí trong khi người viết xử lý câu trả lời của bạn.
 Một thủy thủ vẽ lại thẻ của mình một lần, khi đã làm xong.
 
+Trước khi có ai trả lời dưới thẻ của một thủy thủ, một dòng **đang làm việc** hiện phía trên ô nhập khi thủy thủ đó làm việc, kèm việc nó đang làm lúc này.
+Nhấn vào dòng đó để xem cuộc trò chuyện của thủy thủ.
+
 Khi lời bạn viết trong chuỗi trao đổi quyết định điều một thẻ quyết định đang hỏi, tác giả của thẻ có thể đánh dấu câu trả lời của mình là đã chốt thẻ.
 Các lựa chọn của thẻ biến mất, và thẻ vẫn ở trước mặt bạn với dòng "Đã chốt theo trả lời của bạn", điều đã quyết định và một nút **Đóng**.
 Lời bạn được giữ làm câu trả lời của thẻ, nên cùng câu hỏi đó sẽ không bị hỏi lại.
+
+Khi lời bạn viết trong chuỗi trao đổi muốn xem lại một thẻ sau, chẳng hạn hai giờ nữa, sáng mai hoặc khi việc khác xong, tác giả của thẻ có thể hoãn thẻ đến lúc đó.
+Thẻ rời khỏi Đang chờ bạn, và đúng lúc đó chính thẻ ấy tự quay lại cùng các lựa chọn của nó.
+Các lựa chọn của bạn và mọi thứ bạn đã gõ quay lại cùng thẻ.
+Nếu bạn đã xem thẻ, nó vẫn ở trước mặt bạn với dòng "Đã hoãn theo trả lời của bạn đến 16:30", hoặc điều sẽ đưa nó trở lại, và một nút **Đóng**.
 
 ## Chỉ vào một phần của thẻ {#pointing-at-part-of-a-card}
 
 Để nói lời của bạn nhắm tới phần nào của thẻ, hãy chỉ vào phần đó.
 
-1. Nhấn **Chỉ vào**, biểu tượng con trỏ ở góc trên bên phải thẻ, trước kính lúp, hoặc ⇧⌘A (Ctrl+Shift+A trên Linux và Windows).
+1. Nhấn **Chỉ vào**, biểu tượng con trỏ ở góc trên bên phải thẻ, trước menu **⋯** của thẻ, hoặc ⇧⌘A (Ctrl+Shift+A trên Linux và Windows).
 2. Nhấp vào một phần của thẻ, hoặc di chuyển tới nó bằng các phím mũi tên rồi nhấn Enter.
 3. Gõ một nhận xét, hoặc để trống, rồi nhấn **Xếp hàng**.
 
@@ -212,7 +184,12 @@ Với một quyết định, công việc đang chờ quyết định đó vẫn
 - **Đặt thẻ sang một bên**: ⇧⌘M (Ctrl+Shift+M trên Linux và Windows).
 - **Đặt mọi thẻ sang một bên hoặc đưa chúng trở lại**: ⌥⇧⌘M (Ctrl+Alt+Shift+M trên Linux và Windows).
 
+Khi đang tập trung vào một dự án, **Đặt mọi thẻ sang một bên hoặc đưa chúng trở lại** chỉ đưa trở lại các thẻ của dự án đó và thẻ của chính thuyền phó; chọn **Tất cả dự án** để đưa mọi thẻ đã đặt sang một bên trở lại.
+
 Để đưa một thẻ trở lại, hãy nhấp vào tác vụ của nó trong Tác vụ.
+Thuyền phó của bạn chỉ đặt một thẻ sang một bên khi bạn yêu cầu, và có thể đưa một thẻ hoặc mọi thẻ trở lại.
+Bạn có thể gọi thẻ bằng lời của mình, kể cả thẻ đã đóng, thẻ đó trở lại ở chế độ chỉ đọc; khi lời bạn khớp với nhiều thẻ, thuyền phó sẽ hỏi bạn muốn nói thẻ nào.
+Thẻ hiện bên trong thẻ của một tự động hóa sẽ di chuyển cùng thẻ đó.
 
 ## Phóng to một thẻ {#maximizing-a-card}
 
@@ -229,12 +206,13 @@ Mỗi lý do khiến bạn muốn một thẻ biến mất có một cách riên
 - **Đã giải quyết ở nơi khác**: gõ nơi việc đó đã được giải quyết rồi nhấn **Từ chối**. Thẻ đóng lại, và người viết đọc công việc đó rồi tiếp tục từ đó mà không làm lại hay hoàn tác nó.
 - **Không còn áp dụng**: gõ lý do rồi nhấn **Từ chối**. Thẻ đóng lại, và người viết bỏ câu hỏi đó.
 - **Chưa phải lúc**: nhấn **Đặt sang một bên**. Thẻ được ẩn đi, và công việc của nó vẫn chờ bạn.
+- **Lúc khác**: trong chuỗi trao đổi, nói khi nào bạn muốn xem lại thẻ. Tác giả hoãn thẻ, và thẻ tự quay lại lúc đó.
 - **Muốn trao đổi thêm**: gõ lời của bạn rồi nhấn **TrÃ² chuyá»n**. Thẻ vẫn mở trong khi người viết trả lời, sửa lại hoặc rút lại thẻ.
 - **Đã xem và xong**: nhấn **Đóng** trên một thẻ đã kết thúc, hoặc **Đã hiểu** trên một ghi chú. Thẻ rời khỏi màn hình của bạn và hồ sơ vẫn giữ nguyên.
 
 ## Tìm từ trong thẻ {#finding-words-in-a-card}
 
-Nhấn ⌘F (Ctrl+F trên Linux và Windows), hoặc kính lúp ở đầu thẻ, để tìm từ trong thẻ đang hiển thị.
+Nhấn ⌘F (Ctrl+F trên Linux và Windows), hoặc chọn **Tìm trong thẻ này** trong menu **⋯** ở đầu thẻ, để tìm từ trong thẻ đang hiển thị.
 Gõ vào ô vừa mở ra, và các kết quả khớp sáng lên ngay khi bạn gõ.
 Chữ hoa và dấu thanh không tạo ra khác biệt.
 Một con số như “2 / 7” cho biết bạn đang ở kết quả nào.
@@ -258,13 +236,29 @@ Một địa chỉ dài sẽ xuống dòng bên trong thẻ.
 Một địa chỉ mà ứng dụng không mở được sẽ giữ nguyên là chữ, trong thẻ và trong chuỗi trao đổi, để không bao giờ trông như một liên kết không làm gì cả.
 Một địa chỉ trong chuỗi trao đổi của thẻ, trong câu trả lời của bạn và của thủy thủ đoàn, cũng mở theo cách đó.
 
+## Sao chép văn bản từ thẻ {#copying-text-from-a-card}
+
+Khi một thẻ có văn bản để bạn mang ra khỏi ứng dụng đúng như đã viết, chẳng hạn một email nháp, một câu trả lời để dán hoặc một lệnh, văn bản đó nằm trong một khung riêng có **Sao chép** ở góc trên bên phải.
+Nhấp hoặc chạm vào **Sao chép**, hoặc dùng Tab để đến đó rồi nhấn Enter, và toàn bộ khung được đưa vào bộ nhớ tạm dưới dạng văn bản thuần, giữ mọi dòng, dòng trống và thụt lề.
+Nút hiện **Đã sao chép** trong chốc lát.
+Không có gì được gửi đi: bạn dán văn bản vào nơi bạn muốn.
+**Sao chép** hoạt động giống nhau trên máy tính của bạn, trong cửa sổ trên một máy tính khác, trên iPhone, iPad và điện thoại Android, và trên một thẻ đã qua.
+
+## Chia sẻ thẻ {#sharing-a-card}
+
+Chọn **Chia sẻ…** trong menu **⋯** của thẻ, hoặc nhấn ⇧⌘S (Ctrl+Shift+S trên Linux và Windows), để gửi thẻ dưới dạng một trang web mà bất kỳ ai có liên kết đều có thể đọc, bình chọn và để lại ghi chú.
+Một thẻ đã chia sẻ hiện số phiếu và ghi chú đã đến, ngay trước menu **⋯** của thẻ.
+Xem [Chia sẻ thẻ dưới dạng liên kết](/vi/share-a-card/).
+
 ## Thẻ gộp {#merge-cards}
 
 Khi một thay đổi đã sẵn sàng, thủy thủ của nó mang đến một thẻ gộp.
 Thẻ kể bản mô tả của thay đổi: vì sao, điều gì đã thay đổi, và điều gì đã được kiểm tra.
 
 **Ảnh Trước và Sau.**
-Mỗi màn hình mà thay đổi chạm tới cho thấy nó trông như thế nào trước đây và bây giờ, đặt cạnh nhau.
+Mỗi màn hình mà thay đổi chạm tới hiện thành một ảnh được chia bởi một đường, Trước ở bên trái và Sau ở bên phải.
+Di con trỏ trên ảnh, hoặc kéo ngang bằng ngón tay, và đường chia sẽ đi theo; trên bàn phím, các phím mũi tên di chuyển nó.
+**Cạnh nhau** phía trên ảnh cho thấy Trước và Sau của màn hình đó đặt cạnh nhau.
 Một màn hình mới chỉ có Sau.
 Nhấp vào một bức ảnh để xem lớn hơn, và để [chỉ vào một chỗ trên ảnh](#pointing-at-a-picture).
 Trong chế độ xem lớn, các phím mũi tên hoặc các mũi tên ở hai bên sẽ đi qua mọi ảnh trên thẻ, nên ảnh Trước và Sau của một màn hình chỉ cách nhau một phím.
@@ -275,6 +269,7 @@ Một bản ghi minh họa có nút phát.
 Mỗi khía cạnh là thấp, trung bình hoặc cao, và hình vẽ phình ra về phía các khía cạnh cao hơn.
 Đặt con trỏ lên một chấm để đọc lý do của thủy thủ.
 Không có điểm tổng.
+Các chỉ dẫn cố định của bạn có thể nêu các điểm này để đặt [Độ kỹ lưỡng](/vi/tasks-and-crewmates/#rigor) của một tác vụ hoặc [ai gộp](/vi/projects/).
 
 **Tệp để lưu.**
 Một thay đổi có thể mang theo tệp để bạn giữ, chẳng hạn một tài liệu mà nó sửa hoặc một bức ảnh được tạo từ nó.
@@ -284,17 +279,25 @@ Một tệp PDF, bản ghi, ảnh hoặc âm thanh còn có **Xem**, mở tệp 
 Một tệp trong thay đổi lấy từ phiên bản đang được đề xuất, và hàng của nó cho biết khi tệp được tạo từ một phiên bản trước đó.
 
 **Các nút.**
-**Gộp pull request** gộp nó, **Rà soát kỹ** yêu cầu một lượt rà soát độc lập trước, và **Hủy bỏ** bỏ đi công việc.
+**Gộp pull request** gộp nó, **Rà soát kỹ** yêu cầu một lượt rà soát độc lập trước, và **Hủy bỏ** yêu cầu bạn xác nhận trước khi kết thúc tác vụ mà không gộp.
+Công việc của bạn vẫn được lưu.
+**Rà soát kỹ** cũng hiện trên một dự án tự gộp khi thủy thủ, theo một chỉ dẫn của bạn, để lần gộp này cho bạn quyết định.
 Khi máy chủ dự án vẫn cần một người rà soát, nút ghi **Gộp ngay khi được phê duyệt**: lần nhấp của bạn được giữ lại, tác vụ chờ những người rà soát mà nó nêu tên, và thay đổi được gộp ngay khi họ phê duyệt. Nếu GitHub cho phép tài khoản đăng nhập của bạn gộp mà không cần rà soát, nút vẫn là **Gộp pull request**, dòng Phê duyệt cho biết tài khoản đăng nhập của bạn có thể gộp mà không cần rà soát, và lần nhấp của bạn gộp ngay lập tức.
 Khi việc gộp của một dự án cần rà soát, pull request của nó mở dưới dạng bản nháp, và nút ghi **Gửi đi rà soát**: lần nhấp của bạn đánh dấu nó sẵn sàng cho những người rà soát mà thẻ nêu tên, hoặc cho biết ai có thể phê duyệt khi máy chủ không yêu cầu ai cả, và thay đổi được gộp ngay khi được phê duyệt.
 Xem [Tác vụ đầu tiên của bạn](/vi/your-first-task/) để biết mỗi nút làm gì trong khi các kiểm tra đang chạy hoặc sau khi chúng thất bại.
+
+Nếu pull request của tác vụ đã tồn tại dưới dạng bản nháp, **Chỉ gửi đi rà soát** đánh dấu bản nháp là sẵn sàng mà không phê duyệt việc gộp, ngay cả khi các kiểm tra bỏ qua bản nháp.
+Ngay cả khi có thay đổi mới được đẩy lên, pull request này vẫn chờ bạn nhấn nút gộp cho phiên bản hiện tại.
+Nêu tên một người trong câu trả lời sẽ yêu cầu họ rà soát chứ không đánh dấu bản nháp là sẵn sàng.
 
 ## Phản biện một kế hoạch {#critique-a-plan}
 
 Thẻ kế hoạch đã sẵn sàng để duyệt có nút **Phản biện** bên trái nút chính.
 Nhấn nút để một người đánh giá độc lập đọc kế hoạch trước khi bạn duyệt: nó đọc thẻ, lời của bạn và báo cáo của người lập kế hoạch, không bao giờ đọc cuộc trò chuyện của người lập kế hoạch, và xem hướng đi cùng hình dạng của kế hoạch có đúng không.
-Không gì được duyệt hay đóng, và thẻ vẫn ở đó với một dòng phản biện cho biết mô hình nào đang đọc.
-Khi phản biện xong, dòng này đếm các phát hiện theo mức nghiêm trọng, và người lập kế hoạch sửa chính thẻ đó: đổi kế hoạch ở chỗ đồng ý, hỏi bạn ở chỗ chỉ lựa chọn của bạn mới quyết được, và gộp các phát hiện vào thẻ.
+Không gì được duyệt hay đóng.
+Thẻ rời khỏi chồng thẻ của bạn ngay và thẻ tiếp theo hiện lên; luồng của thẻ và bảng tin cho biết phản biện đã bắt đầu, và dòng của người lập kế hoạch cho biết mô hình nào đang đọc kế hoạch.
+Thẻ quay lại khi phản biện đã có và người lập kế hoạch đã trả lời nó, hoặc quay lại ngay nếu phản biện không chạy được; bạn vẫn có thể mở thẻ sớm từ dòng hoặc hồ sơ của tác vụ, từ tìm kiếm lệnh, từ điện thoại, trong cuộc gọi hoặc bằng cách nhờ thuyền phó, và duyệt.
+Một dòng phản biện ở cuối thẻ, ngay trên các nút, cho biết phản biện đang thế nào: nó đếm các phát hiện theo mức nghiêm trọng, và người lập kế hoạch sửa chính thẻ đó: đổi kế hoạch ở chỗ đồng ý, hỏi bạn ở chỗ chỉ lựa chọn của bạn mới quyết được, và gộp các phát hiện vào thẻ.
 Sau khi kế hoạch thay đổi, nút đổi thành **Phản biện lại**.
 Tự động quyết định và vuốt không bao giờ nhấn nút này.
 
@@ -304,28 +307,41 @@ Tự động quyết định và vuốt không bao giờ nhấn nút này.
 Khi đó, thẻ gộp liệt kê việc này sau phần kể về thay đổi, dưới “Sau khi gộp, bạn cần…”, kèm điều sẽ xảy ra nếu bạn chờ.
 Một kế hoạch cũng có thể cần một bước như vậy, chẳng hạn một lần mua hàng hoặc một yêu cầu đứng tên bạn.
 Thẻ của kế hoạch liệt kê bước đó dưới “Các bước chỉ bạn mới làm được”, và khi bạn phê duyệt kế hoạch, các phần cần bước đó sẽ chờ nó.
-Một kế hoạch được chia thành nhiều phần hiển thị “Thời điểm bắt đầu của từng phần và bước” dưới dạng biểu đồ sau lời và câu hỏi của chính nó, với các bước này ngay sau biểu đồ; mọi kế hoạch khác liệt kê các bước của mình ở đầu thẻ.
+Một kế hoạch được chia thành nhiều phần hiển thị “Thời điểm bắt đầu của từng phần và bước” dưới dạng biểu đồ sau lời và câu hỏi của chính nó, với các bước này ngay sau biểu đồ; mọi kế hoạch khác liệt kê các bước của mình sau lời và câu hỏi của chính nó, mỗi bước cho biết khi nào nó hỏi bạn, với lệnh của bước nằm dưới “Lệnh mà nó chạy”.
 Trong biểu đồ, mỗi phần và bước là một thanh đặt tại chỗ nó bắt đầu, chẳng hạn khi bạn phê duyệt kế hoạch hoặc ngay khi một phần trước đó được gộp, với một đường nét đứt từ mỗi thứ mà nó chờ.
 Mọi thanh đều dài như nhau: ứng dụng biết thứ tự các phần bắt đầu, chứ không biết mỗi phần mất bao lâu.
 Một chú giải dưới biểu đồ nêu tên từng ký hiệu mà biểu đồ vẽ, và một phần đưa ra thay đổi có dấu tích rà soát cẩn thận trong hàng của nó; một phần chỉ tìm câu trả lời thì ghi rằng nó không thay đổi gì và không có dấu tích.
 Khi mọi phần và bước đều bắt đầu ngay khi bạn phê duyệt kế hoạch, thẻ liệt kê chúng mà không có biểu đồ, mỗi mục kèm thời điểm bắt đầu, điều kiện và dấu tích rà soát cẩn thận của nó.
 Thẻ của một bước chỉ đến khi thủy thủ đoàn đã làm xong công việc mà bước đó cần.
+Mỗi bước chờ công việc của thủy thủ đoàn đều nói khi nào có thể làm: khi công việc đó được gộp, khi một tag của dự án chứa nó, hoặc khi một sự kiện bên ngoài đến, chẳng hạn một lần triển khai.
+Thẻ gộp nêu sự chờ đó dưới bước, và nếu bạn nói với thuyền phó bạn muốn mốc nào, chẳng hạn bản phát hành ổn định đầu tiên, nó làm theo lời bạn.
 Một bước cũng có thể chờ một bản phát hành: thẻ của nó quay lại ngay khi một tag của dự án chứa công việc đó, và nêu tên tag.
 Một kế hoạch có thể ghi điều này ngay trên thẻ của nó, cho một bước hoặc một phần chỉ nên bắt đầu khi một bản phát hành chứa công việc nó cần, và biểu đồ nêu sự chờ đó trong hàng của nó.
 
+Thủy thủ đoàn chỉ liệt kê những gì họ không tự làm được.
+Việc họ làm được, như thiết lập gì đó trên một trang web sau khi bạn đăng nhập ở đó, bắt đầu thành một tác vụ sau khi gộp, còn việc mà một tác vụ khác đã làm thì để cho tác vụ đó.
 Lời đề xuất và thẻ riêng của bước giải thích vì sao thủy thủ đoàn không thể làm bước đó thay bạn.
 Sau khi bạn gộp thay đổi hoặc phê duyệt kế hoạch, mỗi việc như vậy trở lại thành một thẻ riêng.
 Hãy làm theo những gì thẻ nói, rồi nhấn nút của thẻ để xác nhận.
 Nếu không được, hãy dán những gì bạn thấy vào ô của thẻ và chọn **Không thành công**, và thuyền phó của bạn sẽ sắp xếp cách khắc phục.
 Một bước làm trên trang web cũng có thể có **Làm trong trình duyệt của thủy thủ đoàn**: thuyền phó của bạn bắt đầu một tác vụ làm bước đó trong trình duyệt của thủy thủ đoàn, còn bạn chỉ đăng nhập, nhập mã, thanh toán hoặc chọn ở đó.
-**Để sau** để nó lại dưới Đang chờ bạn trong Tác vụ.
+Ở bước như vậy, đây là nút chính, và nút riêng của bước vẫn nằm bên cạnh cho trường hợp bạn đã tự làm bước đó.
+**Để sau** để nó lại dưới Đang chờ bạn trong Tác vụ, nơi dòng của nó cho biết điều gì đưa thẻ trở lại, hoặc chưa đặt gì cho việc đó; **Hiện thẻ** trong nhiệm vụ của nó sẽ hiện lại thẻ.
+Khi bạn hoãn một bước cho đến khi có điều gì xảy ra, như một bản phát hành, thuyền phó của bạn ghi lại sự chờ đó, và chính thẻ đó sẽ quay lại lúc ấy.
 **Từ chối** cho biết bạn sẽ không làm việc đó: thẻ đóng lại, bước bị bỏ qua, và thuyền phó của bạn nhận được lời từ chối của bạn kèm mọi điều bạn đã gõ.
 
 Một bước cần quyền quản trị, chẳng hạn dựng lại hệ thống của một máy Mac, hiện nguyên vẹn lệnh chính xác của nó, kèm **Sao chép**.
 Trong cửa sổ Infinitary trên một máy tính mà bước đó nêu, **Chạy trong Terminal** mở lệnh trong terminal của chính bạn ở đó.
 Terminal hiện lại lệnh và chỉ chạy khi bạn nhấn Return; đóng cửa sổ thì không có gì chạy.
 Kết quả quay về luồng của thẻ cùng phần cuối đầu ra, và một bước hoàn tất khi lệnh thành công sẽ tự hoàn tất.
-Trong cửa sổ trên máy tính khác, hoặc trên điện thoại, thẻ cho biết nơi nhấn **Chạy trong Terminal**.
+Nếu bước này chỉ định máy Mac hoặc máy tính Linux của thuyền phó, bạn cũng có thể chọn **Chạy qua SSH** trong cửa sổ trên máy tính khác.
+Kiểm tra máy tính, tài khoản và lệnh, nhập mật khẩu quản trị viên nếu cần rồi chọn **Chạy lệnh**.
+Chỉ sudo nhận mật khẩu này, lệnh và thuyền phó đều không nhận được.
+Thẻ chỉ biết lệnh có thành công hay không chứ không nhận nội dung đầu ra.
+Bạn cần khóa SSH để đăng nhập từ máy tính này và tính năng Đăng nhập từ xa trên máy Mac hoặc máy chủ SSH trên Linux.
+Nếu máy đích chạy Windows, bạn đang dùng điện thoại hoặc không có SSH, hãy chọn **Sao chép** và tự chạy lệnh.
+Nếu bạn đã tự chạy lệnh, hãy chọn **Tôi đã tự chạy** trên thẻ, ở bất kỳ cửa sổ nào hoặc trên điện thoại, và bước đó hoàn tất theo lời bạn.
+Khi một thủy thủ cần một bước như vậy trước khi có gì được phê duyệt, chẳng hạn một báo cáo ổ đĩa mà chỉ quản trị viên mới chạy được, thẻ riêng của bước đó hiện ra ngay, và thẻ của thủy thủ cho biết thẻ đó đang hiển thị.
 
 ## Thẻ đã qua {#past-cards}
 

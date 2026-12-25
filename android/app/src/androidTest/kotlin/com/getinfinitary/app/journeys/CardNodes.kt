@@ -9,14 +9,27 @@ import android.graphics.Point
 import android.graphics.Rect
 import android.os.Build
 import android.os.SystemClock
+import android.view.Choreographer
+import android.view.View
+import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
+import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
+import com.getinfinitary.app.PhoneMotion
 import org.junit.Assert.fail
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.regex.Pattern
 
 /** One node of the screen's accessibility tree, read once: what a card body's page and the app's own views publish. */
@@ -107,17 +120,87 @@ object CardNodes {
         val nodes = mutableListOf<CardNode>()
         fun walk(node: AccessibilityNodeInfo?, window: Int, layer: Int, depth: Int) {
             if (node == null || depth > MOST_DEPTH) return
-            val bounds = Rect().also(node::getBoundsInScreen)
-            nodes += CardNode(
-                node.className?.toString().orEmpty().substringAfterLast('.'), node.text?.toString().orEmpty(),
-                node.contentDescription?.toString().orEmpty(), node.viewIdResourceName.orEmpty(), node.isCheckable,
-                node.isChecked, node.isVisibleToUser, bounds, window, layer,
-            )
+            nodes += node(node, window, layer)
             for (index in 0 until node.childCount) walk(node.getChild(index), window, layer, depth + 1)
         }
         roots.forEach { (root, type, layer) -> walk(root, type, layer, 0) }
         return nodes
     }
+
+    private fun node(node: AccessibilityNodeInfo, window: Int, layer: Int): CardNode = CardNode(
+        node.className?.toString().orEmpty().substringAfterLast('.'), node.text?.toString().orEmpty(),
+        node.contentDescription?.toString().orEmpty(), node.viewIdResourceName.orEmpty(), node.isCheckable,
+        node.isChecked, node.isVisibleToUser, Rect().also(node::getBoundsInScreen), window, layer,
+    )
+
+    /** The editable field holding input focus, which a keyboard types into, or null while no field holds it. */
+    fun focusedField(instrumentation: Instrumentation): CardNode? {
+        val automation = automation(instrumentation)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) automation.clearCache()
+        val focused = automation.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.isEditable } ?: return null
+        val window = focused.window
+        return node(focused, window?.type ?: AccessibilityWindowInfo.TYPE_APPLICATION, window?.layer ?: 0)
+    }
+
+    /**
+     * Whether the shown card's column, the widest scroll view on the row, offers a scroll toward its foot (`forward`) or
+     * its top: Compose offers each scroll action only while the column has room left that way. A swipe that starts with
+     * the column already at that end stretches it instead, and the swipe back that follows is spent releasing the
+     * stretch, so the card does not move and a reveal reads it as stuck at that end too (INF-16235, CardsMergeJourney).
+     */
+    fun canScroll(instrumentation: Instrumentation, forward: Boolean): Boolean {
+        val automation = automation(instrumentation)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) automation.clearCache()
+        val roots = runCatching { automation.windows }.getOrDefault(emptyList()).mapNotNull { it.root }
+            .ifEmpty { listOfNotNull(automation.rootInActiveWindow) }
+        fun find(node: AccessibilityNodeInfo?, depth: Int, test: (AccessibilityNodeInfo) -> Boolean, into: MutableList<AccessibilityNodeInfo>) {
+            if (node == null || depth > MOST_DEPTH) return
+            if (test(node)) into += node
+            for (index in 0 until node.childCount) find(node.getChild(index), depth + 1, test, into)
+        }
+        val rows = mutableListOf<AccessibilityNodeInfo>()
+        roots.forEach { find(it, 0, { node -> node.viewIdResourceName == "card-row" }, rows) }
+        val columns = mutableListOf<AccessibilityNodeInfo>()
+        rows.forEach { row ->
+            find(row, 0, { node -> node !== row && node.className?.toString() == "android.widget.ScrollView" }, columns)
+        }
+        val column = columns.maxByOrNull { Rect().also(it::getBoundsInScreen).width() } ?: return false
+        val action = if (forward) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+        return column.actionList.any { it.id == action }
+    }
+
+    data class Layout(val bounds: Rect, val text: String?)
+
+    // The activity still lays out controls below the fold or behind a popup that hides it from accessibility.
+    fun layout(instrumentation: Instrumentation, tag: String): Layout? {
+        var found: Layout? = null
+        instrumentation.runOnMainSync {
+            val activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).firstOrNull() ?: return@runOnMainSync
+            val width = activity.window.decorView.width
+            composeRoots(activity.window.decorView).forEach { root ->
+                val origin = IntArray(2).also { root.view.getLocationOnScreen(it) }
+                semantics(root.semanticsOwner.unmergedRootSemanticsNode)
+                    .filter { it.config.getOrNull(SemanticsProperties.TestTag) == tag }
+                    .map { node ->
+                        val x = origin[0] + node.positionInRoot.x.toInt()
+                        val y = origin[1] + node.positionInRoot.y.toInt()
+                        val bounds = Rect(x, y, x + node.size.width, y + node.size.height)
+                        Layout(bounds, node.config.getOrNull(SemanticsProperties.Text)?.joinToString("") { it.text })
+                    }
+                    // The pager composes its neighbours beside the shown card, at its sides.
+                    .firstOrNull { it.bounds.centerX() in 0 until width && it.bounds.left >= 0 && it.bounds.right <= width }
+                    ?.let { found = it }
+            }
+        }
+        return found
+    }
+
+    private fun composeRoots(view: View): List<ViewRootForTest> = buildList {
+        if (view is ViewRootForTest) add(view)
+        if (view is ViewGroup) for (index in 0 until view.childCount) addAll(composeRoots(view.getChildAt(index)))
+    }
+
+    private fun semantics(node: SemanticsNode): List<SemanticsNode> = listOf(node) + node.children.flatMap(::semantics)
 
     /** The nodes of the app's window drawn on top: a cover or sheet while one shows, Home otherwise. */
     fun topmost(instrumentation: Instrumentation): List<CardNode> {
@@ -126,9 +209,12 @@ object CardNodes {
         return nodes.filter { it.layer == top }
     }
 
-    /** The bounds of the input method's window while a keyboard shows, or null. */
+    /**
+     * The bounds of the input method's window while a keyboard shows, or null. A failed read of the windows throws rather
+     * than reading as no keyboard, so a check that no keyboard shows cannot pass on a read that saw nothing.
+     */
     fun keyboard(instrumentation: Instrumentation): Rect? =
-        runCatching { automation(instrumentation).windows }.getOrDefault(emptyList())
+        automation(instrumentation).windows
             .firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
             ?.let { window -> Rect().also(window::getBoundsInScreen) }
 
@@ -140,20 +226,29 @@ object CardNodes {
             "${node.layer} | ${node.id} | ${node.text} | ${node.description} | ${node.className} | $state | ${if (node.visible) "" else "hidden"} | ${node.bounds.toShortString()}"
         }
 
-    /** The bounds of the node with this tag, read wherever it sits, or null while it has none on the screen. */
-    fun bounds(instrumentation: Instrumentation, id: String): Rect? =
-        read(instrumentation).firstOrNull { it.id == id }?.bounds?.takeUnless { it.isEmpty }
+    /**
+     * The bounds of the shown card's node with this tag, read wherever it sits, or null while it has none on the screen.
+     * A neighbour card peeking in at the screen's edge holds the same tags, and its own reply or choices can stand inside
+     * the shown card's height, so only a node across the widest card page, the shown one, answers.
+     */
+    fun bounds(instrumentation: Instrumentation, id: String): Rect? {
+        val nodes = read(instrumentation)
+        val matches = nodes.filter { it.id == id && !it.bounds.isEmpty }
+        val shown = nodes.filter { CARD_PAGE.matcher(it.id).matches() }.maxByOrNull { it.bounds.width() }?.bounds
+            ?: return matches.firstOrNull()?.bounds
+        return matches.firstOrNull { it.bounds.centerX() in shown.left until shown.right }?.bounds
+    }
 
     /**
-     * Scrolls the shown card, the row's card page most of the screen shows, until `where` names bounds inside it, as the
-     * iPhone's `reveal` does, and answers them, or null when the card never shows them. Unknown bounds scroll on down,
-     * then back up.
+     * Scrolls the shown card, the row's card page most of the screen shows, until `where` names bounds inside its scroller,
+     * as the iPhone's `reveal` does, and answers them, or null when the card never shows them. Unknown bounds scroll on
+     * down, then back up.
      */
     fun reveal(device: UiDevice, where: () -> Rect?): Rect? {
         var downward = true
         repeat(MOST_SCROLLS) {
-            val page = page(device) ?: return where()?.takeUnless { it.isEmpty }
-            val frame = page.visibleBounds
+            val scroller = scroller(device) ?: return where()?.takeUnless { it.isEmpty }
+            val frame = scroller.visibleBounds
             val target = where()?.takeUnless { it.isEmpty }
             if (target != null && target.top >= frame.top && target.bottom <= frame.bottom) return target
             val step = when {
@@ -167,9 +262,31 @@ object CardNodes {
         return where()?.takeUnless { it.isEmpty }
     }
 
-    /** The shown card's page: the card page most of the screen shows. */
-    private fun page(device: UiDevice): UiObject2? =
+    /**
+     * Scrolls the shown card, the widest card scroller on the row, to its top, and answers whether it moved. A card back on
+     * the stage under the opening it had keeps the place it was read at (docs/android.md, "Home"), which can leave its
+     * title above the card's view. The scroller is found by its own name, not through its page as `scroller` does: a
+     * page is named by its card's id, and only the first mate's and a crewmate's card ids match `CARD_PAGE`.
+     */
+    fun toTop(device: UiDevice): Boolean {
+        var moved = false
+        repeat(MOST_SCROLLS) {
+            val frame = runCatching {
+                device.findObjects(By.res("card-scroll")).maxByOrNull { it.visibleBounds.width() }?.visibleBounds
+            }.getOrNull() ?: return moved
+            if (!drag(device, frame, -frame.height() * 3 / 5)) return moved
+            moved = true
+        }
+        return moved
+    }
+
+    /**
+     * The shown card's scroller, `card-scroll` inside the card page most of the screen shows: the card's bar stays above
+     * it, so a drag that starts on the bar moves nothing, and what the card shows lies between the scroller's top and foot.
+     */
+    private fun scroller(device: UiDevice): UiObject2? =
         device.findObjects(By.res(CARD_PAGE)).maxByOrNull { runCatching { it.visibleBounds.width() }.getOrDefault(0) }
+            ?.let { page -> runCatching { page.findObject(By.res("card-scroll")) }.getOrNull() ?: page }
 
     /**
      * Drags the shown card `by` pixels of its content, down for a positive step, and answers whether anything on it moved.
@@ -185,7 +302,7 @@ object CardNodes {
         val (from, to) = if (by > 0) frame.bottom - EDGE to frame.bottom - EDGE - travel else frame.top + EDGE to frame.top + EDGE + travel
         val before = layout(instrumentation)
         device.swipe(arrayOf(Point(x, from), Point(x, to), Point(x, to)), DRAG_STEPS)
-        device.waitForIdle()
+        awaitSettled()
         return layout(instrumentation) != before
     }
 
@@ -193,14 +310,86 @@ object CardNodes {
     private fun layout(instrumentation: Instrumentation): List<Int> =
         read(instrumentation).filter { it.label.isNotEmpty() }.map { it.bounds.top }
 
+    fun settled(): Boolean {
+        var ready = false
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { ready = PhoneMotion.settled }
+        return ready
+    }
+
+    // A scroll accessibility action returns before Compose starts it. Cross the frame that consumes the input
+    // before sampling its scroll state, even when no accessibility change event follows the lift.
+    fun awaitSettled(compose: ComposeTestRule? = null) {
+        val frame = CountDownLatch(1)
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val clock = Choreographer.getInstance()
+            clock.postFrameCallback { clock.postFrameCallback { frame.countDown() } }
+        }
+        check(frame.await(10, TimeUnit.SECONDS)) { "The phone never drew the input frames" }
+        // A Compose rule owns the pager's animation clock. Real display frames alone cannot finish a page turn.
+        if (compose != null) {
+            compose.mainClock.advanceTimeByFrame()
+            compose.waitUntil(10_000) { settled() }
+            return
+        }
+        check(waitUntil(10_000) { settled() }) {
+            "The app did not finish scrolling, moving the keyboard or opening the sheet"
+        }
+    }
+
+    fun scroll(page: AccessibilityNodeInfo, forward: Boolean): Boolean {
+        val action = if (forward) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+        if (page.actionList.none { it.id == action }) return false
+        if (!page.performAction(action)) return false
+        awaitSettled()
+        // Compose need not send a scroll event when instrumentation is the only accessibility listener.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            automation(InstrumentationRegistry.getInstrumentation()).clearCache()
+        }
+        return true
+    }
+
+    // The same marker belongs to a shown page or to the preview in its own sheet. Read it in the requested scope.
+    fun waitForDrawn(timeout: Long, compose: ComposeTestRule? = null, shows: (String) -> Boolean) {
+        awaitSettled(compose)
+        if (!waitUntil(timeout) { shows("frame-drawn") && settled() }) {
+            fail("The current card never settled with frame-drawn\n${tree(InstrumentationRegistry.getInstrumentation())}")
+        }
+    }
+
     /** Reads `test` until it holds or `timeout` passes; a read that throws, as a node redrawn under it does, reads false. */
-    fun waitUntil(timeout: Long, test: () -> Boolean): Boolean {
+    fun waitUntil(timeout: Long, test: () -> Boolean): Boolean = waitUntil(timeout, 200, tolerateRedraw = true, test = test)
+
+    fun waitUntil(timeout: Long, interval: Long, tolerateRedraw: Boolean = false, test: () -> Boolean): Boolean {
+        fun holds() = if (tolerateRedraw) runCatching(test).getOrDefault(false) else test()
         val deadline = SystemClock.uptimeMillis() + timeout
         while (SystemClock.uptimeMillis() < deadline) {
-            if (runCatching(test).getOrDefault(false)) return true
-            SystemClock.sleep(200)
+            if (holds()) return true
+            SystemClock.sleep(minOf(interval, (deadline - SystemClock.uptimeMillis()).coerceAtLeast(0)))
         }
-        return runCatching(test).getOrDefault(false)
+        return holds()
+    }
+
+    // An absent effect cannot pass at the first reading. A failed read is not evidence of absence either.
+    fun staysTrue(duration: Long, why: String, interval: Long = 200, holds: () -> Boolean) {
+        if (waitUntil(duration, interval) { !holds() }) throw AssertionError(why)
+    }
+
+    fun <T : Any> readUntil(timeout: Long, read: () -> T?): T? {
+        var found: T? = null
+        waitUntil(timeout) { read().also { found = it } != null }
+        return found
+    }
+
+    /** Keep the last reading even on timeout so the assertion can show what the computer actually held. */
+    fun <T> observe(timeout: Long, read: () -> T, interval: Long = 200, until: (T) -> Boolean): T {
+        var value = read()
+        var first = true
+        waitUntil(timeout, interval) {
+            if (!first) value = read()
+            first = false
+            until(value)
+        }
+        return value
     }
 
     /** The screen as it is drawn now, in memory a test can read, or null when the system gives no picture. */

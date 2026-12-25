@@ -3,9 +3,11 @@ import {
   type ForgeCheckState,
   isRedCheckState,
   ownChecks,
+  queuedSince,
+  runNotStarted,
 } from "./checkSnapshot";
 import { formatTime } from "./i18n/format.ts";
-import { feedRelativeAge } from "./relativeAge";
+import { relativeAge } from "./relativeAge";
 import type { RunChecks, TaskDeliveryView } from "./tasks";
 
 /**
@@ -13,7 +15,8 @@ import type { RunChecks, TaskDeliveryView } from "./tasks";
  * own start of the first check, to now while they run, to the last check's
  * finish once they pass, or to the first failure's once they fail. The
  * checks cell says it beside the state word: `running for 15m`,
- * `passed in 14m`, `failed after 9m`.
+ * `passed in 14m`, `failed after 9m`. A run its CI has not started counts
+ * from when the CI took it: `waiting in its CI's queue for 40m`.
  */
 export type ChecksSpan = {
   startedAt: number;
@@ -36,6 +39,10 @@ export function checksSpanOf(
   const ci = delivery.checks
     ? checkSnapshotSummary(ownChecks(delivery.checks)).overall
     : delivery.ci;
+  const own = delivery.checks ? ownChecks(delivery.checks).items : [];
+  const queuedAt = runNotStarted(own) ? queuedSince(own) : undefined;
+  if (ci === "pending" && queuedAt !== undefined)
+    return { startedAt: queuedAt, finishedAt: null, joint: "for" };
   if (startedAt === undefined) return null;
   if (ci === "pending") return { startedAt, finishedAt: null, joint: "for" };
   if (finishedAt === undefined) return null;
@@ -91,17 +98,24 @@ export function checksDuration(ms: number): string {
   return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`;
 }
 
+/** The span alone, `after 9m`: a narrow row cuts the state's words and keeps this whole. */
+export function checksSpanTime(span: ChecksSpan, now: number): string {
+  return `${span.joint} ${checksDuration((span.finishedAt ?? now) - span.startedAt)}`;
+}
+
 export function checksSpanWords(words: string, span: ChecksSpan, now: number): string {
-  return `${words} ${span.joint} ${checksDuration((span.finishedAt ?? now) - span.startedAt)}`;
+  return `${words} ${checksSpanTime(span, now)}`;
 }
 
 /**
- * How long ago finished checks finished, after their duration in the
- * checks cell: `5m ago`, or `just now` within the minute.
+ * How long ago finished checks finished, in the English a merge card's
+ * strip is written in: `5m ago`, or `just now` within the minute. The
+ * window's own checks cell says it in its language (`Age`,
+ * design/core/TaskFacts.tsx).
  */
 export function checksFinishedAgo(finishedAt: number, now: number): string {
-  const age = feedRelativeAge(finishedAt, Math.max(now, finishedAt));
-  return age === "now" ? "just now" : `${age} ago`;
+  const age = relativeAge(finishedAt, Math.max(now, finishedAt));
+  return age.unit === "now" ? "just now" : `${age.count}${age.unit} ago`;
 }
 
 function clock(at: number): string {

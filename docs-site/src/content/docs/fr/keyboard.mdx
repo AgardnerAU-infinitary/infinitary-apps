@@ -16,7 +16,7 @@ Dans une question d’une carte, <kbd>⌘Enter</kbd> (<kbd>Ctrl+Enter</kbd> sous
 Appuyez sur <kbd>⌘K</kbd> sur un Mac, ou sur <kbd>Ctrl+K</kbd> sous Linux et Windows, pour ouvrir la recherche de commandes.
 Tapez quelques mots, choisissez une commande avec les flèches et appuyez sur Enter.
 Toutes les commandes de cette page s’y trouvent, avec leur touche à côté, y compris celles qui n’en ont pas.
-La saisie permet aussi de trouver les cartes ouvertes par titre, projet, clé de tâche ou auteur.
+La saisie permet aussi de trouver les cartes ouvertes par des mots de leur titre, du titre de leur tâche, du projet, de la clé de tâche ou de l’auteur, même sous une autre forme du mot.
 Choisissez **Aller à une carte** pour afficher les cartes ouvertes sans filtre.
 La saisie permet aussi de trouver un réglage par son nom ou par des mots comme boîte de réception ou thème, et Entrée ouvre les Réglages sur ce réglage.
 Choisissez **Trouver un réglage** pour n'afficher que les réglages.
@@ -31,7 +31,8 @@ Choisissez un préréglage dans **Réglages**, sous **Clavier**.
 
 ## Changer une touche {#change-a-key}
 
-Dans **Réglages**, sous **Clavier**, chaque commande propose **Capturer**, **Retirer** et **Réinitialiser**.
+Dans **Réglages**, sous **Clavier**, chaque commande propose **Capturer** et un menu ⋯ avec **Retirer** et **Réinitialiser**.
+Les commandes sans raccourci restent masquées sous la liste jusqu’à ce que vous les affichiez.
 Appuyez sur **Capturer**, puis sur les touches voulues, puis sur Enter pour les enregistrer.
 Si une autre commande utilise déjà ces touches, Infinitary vous dit laquelle avant que rien ne change.
 
@@ -45,6 +46,7 @@ Appuyez à nouveau sur le raccourci ou sur Échap pour revenir. Après un choix,
 Sous les cartes, un champ de message envoie un message au second, et quand aucune carte n’attend, le raccourci ouvre ce champ seul. Il reprend les mots laissés dans la fenêtre d’Infinitary, et les mots non envoyés y retournent.
 Les réglages refusent une touche que macOS utilise pour ses propres raccourcis, comme ceux des captures d’écran. Choisissez aussi une touche qu’aucune autre app n’utilise : quand deux apps utilisent la même touche, seule celle qui l’a définie en dernier la reçoit.
 Sous Windows, les réglages refusent une touche que Windows utilise lui-même, comme Alt+Tab, ou qu’une autre app utilise déjà. Au-dessus d’un jeu en plein écran exclusif, le raccourci n’ouvre rien : passez le jeu en mode fenêtré sans bordure ou fenêtré.
+Pendant un appel, <kbd>⌃⇧M</kbd> (<kbd>Ctrl+Maj+M</kbd> sous Windows), ou la touche choisie en dessous, coupe et rétablit le micro depuis n’importe quelle app. Vous pouvez aussi appeler depuis le champ de message : cet appel se termine quand les cartes disparaissent.
 
 ## Toutes les commandes et leurs touches {#every-command-and-its-keys}
 
@@ -99,6 +101,8 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Appuyer sur Terminé ou Compris de la note | — | — |
 | Mettre fin à la carte sans aucun de ses choix | — | — |
 | Agrandir ou restaurer la carte | <kbd>⌃W O</kbd> hors saisie | — |
+| Partager la carte sous forme de lien | <kbd>⇧⌘S</kbd> | <kbd>Ctrl+Shift+S</kbd> |
+| Afficher ce qui est arrivé par le lien | — | — |
 | Rechercher dans cette carte | <kbd>⌘F</kbd> | <kbd>Ctrl+F</kbd> |
 | Résultat suivant | <kbd>N</kbd> hors saisie, <kbd>⌘G</kbd> | <kbd>N</kbd> hors saisie, <kbd>Ctrl+G</kbd> |
 | Résultat précédent | <kbd>⇧N</kbd> hors saisie, <kbd>⇧⌘G</kbd> | <kbd>Shift+N</kbd> hors saisie, <kbd>Ctrl+Shift+G</kbd> |
@@ -154,9 +158,12 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Afficher les nouveautés | — | — |
 | Envoyer un avis | — | — |
 | Ouvrir la conversation | — | — |
+| Appeler votre second ou terminer l’appel | <kbd>⌥⌘C</kbd> | <kbd>Ctrl+Alt+C</kbd> |
+| Couper ou rétablir votre micro pendant un appel | — | — |
 | Annuler votre dernier message | — | — |
 | Ouvrir Procédures | — | — |
 | Ouvrir votre dossier de procédures | — | — |
+| Ouvrir Communauté | — | — |
 | Ouvrir Utilisation | — | — |
 | Ouvrir Automatisation | — | — |
 | Ouvrir Intégrations | — | — |
@@ -164,7 +171,10 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Mettre en pause toutes les automatisations | — | — |
 | Lire ou arrêter la musique d’ambiance | <kbd>⌥⌘P</kbd> | <kbd>Ctrl+Alt+P</kbd> |
 | Choisir la musique d’ambiance | — | — |
-| Grouper l’animation de l’équipage par projet ou par ordinateur | — | — |
+| Afficher ou masquer les données personnelles | <kbd>⌥⌘S</kbd> | <kbd>Ctrl+Alt+S</kbd> |
+| Grouper l’animation de l’équipage par ordinateur | — | — |
+| Grouper l’animation de l’équipage par projet | — | — |
+| Ne pas grouper l’animation de l’équipage | — | — |
 | Changer les unités d’Utilisation | — | — |
 | Ouvrir Wrapped | — | — |
 | Revérifier l’allocation | — | — |
@@ -242,6 +252,8 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Appuyer sur Terminé ou Compris de la note | — | — |
 | Mettre fin à la carte sans aucun de ses choix | — | — |
 | Agrandir ou restaurer la carte | <kbd>⌃X 1</kbd> | <kbd>Ctrl+X 1</kbd> hors saisie |
+| Partager la carte sous forme de lien | <kbd>⇧⌘S</kbd> | <kbd>Ctrl+Shift+S</kbd> |
+| Afficher ce qui est arrivé par le lien | — | — |
 | Rechercher dans cette carte | <kbd>⌘F</kbd> | <kbd>Alt+S</kbd> |
 | Résultat suivant | <kbd>⌘G</kbd> | <kbd>F3</kbd> |
 | Résultat précédent | <kbd>⇧⌘G</kbd> | <kbd>Shift+F3</kbd>, <kbd>Ctrl+Shift+G</kbd> |
@@ -297,9 +309,12 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Afficher les nouveautés | <kbd>⌃H N</kbd> hors saisie | <kbd>Ctrl+H N</kbd> hors saisie |
 | Envoyer un avis | — | — |
 | Ouvrir la conversation | — | — |
+| Appeler votre second ou terminer l’appel | <kbd>⌥⌘C</kbd> | <kbd>Ctrl+Alt+C</kbd> |
+| Couper ou rétablir votre micro pendant un appel | — | — |
 | Annuler votre dernier message | — | — |
 | Ouvrir Procédures | — | — |
 | Ouvrir votre dossier de procédures | — | — |
+| Ouvrir Communauté | — | — |
 | Ouvrir Utilisation | — | — |
 | Ouvrir Automatisation | — | — |
 | Ouvrir Intégrations | — | — |
@@ -307,7 +322,10 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Mettre en pause toutes les automatisations | — | — |
 | Lire ou arrêter la musique d’ambiance | <kbd>⌥⌘P</kbd> | <kbd>Ctrl+Alt+P</kbd> |
 | Choisir la musique d’ambiance | — | — |
-| Grouper l’animation de l’équipage par projet ou par ordinateur | — | — |
+| Afficher ou masquer les données personnelles | <kbd>⌥⌘S</kbd> | <kbd>Ctrl+Alt+S</kbd> |
+| Grouper l’animation de l’équipage par ordinateur | — | — |
+| Grouper l’animation de l’équipage par projet | — | — |
+| Ne pas grouper l’animation de l’équipage | — | — |
 | Changer les unités d’Utilisation | — | — |
 | Ouvrir Wrapped | — | — |
 | Revérifier l’allocation | — | — |
@@ -385,6 +403,8 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Appuyer sur Terminé ou Compris de la note | — | — |
 | Mettre fin à la carte sans aucun de ses choix | — | — |
 | Agrandir ou restaurer la carte | <kbd>⌘K Z</kbd> | <kbd>Ctrl+K Z</kbd> |
+| Partager la carte sous forme de lien | <kbd>⇧⌘S</kbd> | <kbd>Ctrl+Shift+S</kbd> |
+| Afficher ce qui est arrivé par le lien | — | — |
 | Rechercher dans cette carte | <kbd>⌘F</kbd> | <kbd>Ctrl+F</kbd> |
 | Résultat suivant | <kbd>⌘G</kbd> | <kbd>Ctrl+G</kbd> |
 | Résultat précédent | <kbd>⇧⌘G</kbd> | <kbd>Ctrl+Shift+G</kbd> |
@@ -440,9 +460,12 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Afficher les nouveautés | — | — |
 | Envoyer un avis | — | — |
 | Ouvrir la conversation | — | — |
+| Appeler votre second ou terminer l’appel | <kbd>⌥⌘C</kbd> | <kbd>Ctrl+Alt+C</kbd> |
+| Couper ou rétablir votre micro pendant un appel | — | — |
 | Annuler votre dernier message | — | — |
 | Ouvrir Procédures | — | — |
 | Ouvrir votre dossier de procédures | — | — |
+| Ouvrir Communauté | — | — |
 | Ouvrir Utilisation | — | — |
 | Ouvrir Automatisation | — | — |
 | Ouvrir Intégrations | — | — |
@@ -450,7 +473,10 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Mettre en pause toutes les automatisations | — | — |
 | Lire ou arrêter la musique d’ambiance | <kbd>⌥⌘P</kbd> | <kbd>Ctrl+Alt+P</kbd> |
 | Choisir la musique d’ambiance | — | — |
-| Grouper l’animation de l’équipage par projet ou par ordinateur | — | — |
+| Afficher ou masquer les données personnelles | <kbd>⌥⌘S</kbd> | <kbd>Ctrl+Alt+S</kbd> |
+| Grouper l’animation de l’équipage par ordinateur | — | — |
+| Grouper l’animation de l’équipage par projet | — | — |
+| Ne pas grouper l’animation de l’équipage | — | — |
 | Changer les unités d’Utilisation | — | — |
 | Ouvrir Wrapped | — | — |
 | Revérifier l’allocation | — | — |
@@ -528,6 +554,8 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Appuyer sur Terminé ou Compris de la note | — | — |
 | Mettre fin à la carte sans aucun de ses choix | — | — |
 | Agrandir ou restaurer la carte | <kbd>⌃W O</kbd> hors saisie, <kbd>⌃B Z</kbd> | <kbd>Ctrl+B Z</kbd> |
+| Partager la carte sous forme de lien | <kbd>⇧⌘S</kbd> | <kbd>Ctrl+Shift+S</kbd> |
+| Afficher ce qui est arrivé par le lien | — | — |
 | Rechercher dans cette carte | <kbd>⌘F</kbd> | <kbd>Ctrl+F</kbd> |
 | Résultat suivant | <kbd>N</kbd> hors saisie, <kbd>⌘G</kbd> | <kbd>N</kbd> hors saisie, <kbd>Ctrl+G</kbd> |
 | Résultat précédent | <kbd>⇧N</kbd> hors saisie, <kbd>⇧⌘G</kbd> | <kbd>Shift+N</kbd> hors saisie, <kbd>Ctrl+Shift+G</kbd> |
@@ -583,9 +611,12 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Afficher les nouveautés | — | — |
 | Envoyer un avis | — | — |
 | Ouvrir la conversation | — | — |
+| Appeler votre second ou terminer l’appel | <kbd>⌥⌘C</kbd> | <kbd>Ctrl+Alt+C</kbd> |
+| Couper ou rétablir votre micro pendant un appel | — | — |
 | Annuler votre dernier message | — | — |
 | Ouvrir Procédures | — | — |
 | Ouvrir votre dossier de procédures | — | — |
+| Ouvrir Communauté | — | — |
 | Ouvrir Utilisation | — | — |
 | Ouvrir Automatisation | — | — |
 | Ouvrir Intégrations | — | — |
@@ -593,7 +624,10 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Mettre en pause toutes les automatisations | — | — |
 | Lire ou arrêter la musique d’ambiance | <kbd>⌥⌘P</kbd> | <kbd>Ctrl+Alt+P</kbd> |
 | Choisir la musique d’ambiance | — | — |
-| Grouper l’animation de l’équipage par projet ou par ordinateur | — | — |
+| Afficher ou masquer les données personnelles | <kbd>⌥⌘S</kbd> | <kbd>Ctrl+Alt+S</kbd> |
+| Grouper l’animation de l’équipage par ordinateur | — | — |
+| Grouper l’animation de l’équipage par projet | — | — |
+| Ne pas grouper l’animation de l’équipage | — | — |
 | Changer les unités d’Utilisation | — | — |
 | Ouvrir Wrapped | — | — |
 | Revérifier l’allocation | — | — |
@@ -671,6 +705,8 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Appuyer sur Terminé ou Compris de la note | — | — |
 | Mettre fin à la carte sans aucun de ses choix | — | — |
 | Agrandir ou restaurer la carte | — | — |
+| Partager la carte sous forme de lien | <kbd>⇧⌘S</kbd> | <kbd>Ctrl+Shift+S</kbd> |
+| Afficher ce qui est arrivé par le lien | — | — |
 | Rechercher dans cette carte | <kbd>⌘F</kbd> | <kbd>Ctrl+F</kbd> |
 | Résultat suivant | <kbd>⌘G</kbd> | <kbd>Ctrl+G</kbd> |
 | Résultat précédent | <kbd>⇧⌘G</kbd> | <kbd>Ctrl+Shift+G</kbd> |
@@ -726,9 +762,12 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Afficher les nouveautés | — | — |
 | Envoyer un avis | — | — |
 | Ouvrir la conversation | — | — |
+| Appeler votre second ou terminer l’appel | <kbd>⌥⌘C</kbd> | <kbd>Ctrl+Alt+C</kbd> |
+| Couper ou rétablir votre micro pendant un appel | — | — |
 | Annuler votre dernier message | — | — |
 | Ouvrir Procédures | — | — |
 | Ouvrir votre dossier de procédures | — | — |
+| Ouvrir Communauté | — | — |
 | Ouvrir Utilisation | — | — |
 | Ouvrir Automatisation | — | — |
 | Ouvrir Intégrations | — | — |
@@ -736,7 +775,10 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Mettre en pause toutes les automatisations | — | — |
 | Lire ou arrêter la musique d’ambiance | <kbd>⌥⌘P</kbd> | <kbd>Ctrl+Alt+P</kbd> |
 | Choisir la musique d’ambiance | — | — |
-| Grouper l’animation de l’équipage par projet ou par ordinateur | — | — |
+| Afficher ou masquer les données personnelles | <kbd>⌥⌘S</kbd> | <kbd>Ctrl+Alt+S</kbd> |
+| Grouper l’animation de l’équipage par ordinateur | — | — |
+| Grouper l’animation de l’équipage par projet | — | — |
+| Ne pas grouper l’animation de l’équipage | — | — |
 | Changer les unités d’Utilisation | — | — |
 | Ouvrir Wrapped | — | — |
 | Revérifier l’allocation | — | — |

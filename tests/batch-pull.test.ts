@@ -222,9 +222,9 @@ describe("batch-checks.yml", () => {
     expect(withAndroid("failure")).toBe(false);
     expect(withAndroid("failure", confirmedRun.needs)).toBe(false);
     expect(ends({ ...passedRun.needs, "android-paths": seen("", "failure") })).toBe(false);
-    // A held batch's repair skips the release notes check on its own branch
-    // (ci.yml), so the batch passes only with its own notes job, which no
-    // confirm of test files stands in for.
+    // A held batch's repair reads only its own note on its branch (ci.yml),
+    // so the batch passes only with its own notes job, which reads every
+    // change's and which no confirm of test files stands in for.
     for (const needs of [passedRun.needs, confirmedRun.needs])
       for (const result of ["failure", "skipped", "cancelled"])
         expect(ends({ ...needs, notes: { result } }), result).toBe(false);
@@ -295,8 +295,10 @@ describe("batch-checks.yml", () => {
     expect(own.strategy.matrix.group.map((group) => groupConfirmOf(` · ${group}`))).toEqual(
       groupNames.map(groupConfirmOf),
     );
+    // The phone-only decision depends on the same batch version as the confirms.
     for (const id of ["sweep", "critical-path", "startup"])
-      expect(checks.jobs[id]!.needs, id).toBe("batch");
+      expect(checks.jobs[id]?.needs, id).toBe("android-paths");
+    expect(checks.jobs["android-paths"]?.needs).toBe("batch");
     const readsFailures = new Set(checks.jobs.failures?.needs);
     expect(readsFailures.has("mac-retry")).toBe(true);
     expect(readsFailures.has("sweep")).toBe(true);

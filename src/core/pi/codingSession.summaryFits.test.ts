@@ -22,6 +22,7 @@ import {
   type CodexRequest,
   type CodexStandIn,
   codexStandInRuntime,
+  fillingUpdate,
   startCodexStandIn,
 } from "../../../tests/helpers/codexDialect";
 import { codingSpec } from "../../../tests/helpers/codingSession";
@@ -150,6 +151,8 @@ const summarizedFirst = (sent: Sent) => sent.requests[0]?.summary === true;
 
 /** A day of operational updates, 10,000 tokens each, as the reporter's conversation filled. */
 const STEP = 10_000;
+/** Short of where the size check first summarizes on the 500,000-token window. */
+const NEAR_FULL = 455_000;
 
 for (const [point, who] of [
   [500_000, "seat"],
@@ -202,8 +205,8 @@ it("sends a message that fits when the summary before it fails", async () => {
   );
   const prompts: Sent[] = [];
   // Until the first message the size check summarized before.
-  while (!prompts.some(summarizedFirst) && prompts.length < 60)
-    prompts.push(...(await grow(fm, 1, STEP)));
+  while (!prompts.some(summarizedFirst) && prompts.length < 100)
+    prompts.push(...(await grow(fm, 1, fillingUpdate(service, NEAR_FULL))));
   const tried = prompts.at(-1);
   // Its summary failed, and the message still went with its whole allowance and was answered.
   expect(tried?.requests.map((request) => [request.summary, request.maxOutputTokens])).toEqual([
@@ -225,14 +228,15 @@ it("ends the conversation at the next message, with nothing sent, once the summa
     500_000,
   );
   const prompts: Sent[] = [];
-  while (!prompts.some(summarizedFirst) && prompts.length < 60)
-    prompts.push(...(await grow(fm, 1, STEP)));
+  while (!prompts.some(summarizedFirst) && prompts.length < 100)
+    prompts.push(...(await grow(fm, 1, fillingUpdate(service, NEAR_FULL))));
   // That message was answered, and Pi's retry of its summary was never sent.
   const tried = prompts.at(-1);
   expect(tried?.requests.map((request) => request.summary)).toEqual([true, false]);
   expect(closings(tried?.events ?? [])).toEqual(["Aye."]);
   // The next message is the context limit at once: its conversation's summary cannot be written.
-  const next = await promptOnce(fm, `[fm-op] context (not the user)\n${rows(STEP)}`);
+  // One row, since a message past the window ends on its own size instead.
+  const next = await promptOnce(fm, `[fm-op] context (not the user)\n${ROW}`);
   expect(next.requests).toEqual([]);
   expect(failures(next.events)).toEqual([
     expect.objectContaining({
@@ -249,16 +253,26 @@ for (const model of [LARGE, SMALL]) {
     // Both models price input higher past 272,000; Automatic's point is that step less Pi's 16,384 reserve.
     const point = 272_000 - 16_384;
     const fm = await open(honest, "seat", "automatic", model);
-    const prompts = await grow(fm, 26, STEP);
-    const first = prompts.findIndex((sent) => sent.requests.some((request) => request.summary));
+    const summarized = (sent: Sent) => sent.requests.some((request) => request.summary);
+    const prompts: Sent[] = [];
+    while (!prompts.some(summarized) && prompts.length < 60)
+      prompts.push(...(await grow(fm, 1, fillingUpdate(service, point - 10_000))));
+    // And the turns after it, which must not fail either.
+    prompts.push(...(await grow(fm, 3, STEP)));
+    const first = prompts.findIndex(summarized);
     expect(first).toBeGreaterThan(0);
-    // Nothing was summarized while every request stayed at or under the point.
-    const before = prompts.slice(0, first).flatMap((sent) => sent.requests);
-    expect(before.every((request) => request.inputTokens <= point)).toBe(true);
-    // The first summary came at the message that passes it: the last request before it plus one update.
-    const last = before.at(-1)?.inputTokens ?? 0;
-    const growth = last - (prompts[first - 2]?.requests.at(-1)?.inputTokens ?? 0);
-    expect(last + growth).toBeGreaterThan(point);
+    // Automatic checks completed usage, including the answer, not the next prompt's estimated input.
+    for (const [index, sent] of prompts.slice(0, first + 1).entries()) {
+      expect(sent.requests[0]?.summary).toBe(false);
+      const totals = sent.events.flatMap((event) => {
+        if (event.type !== "turn_end" || event.usage?.request?.kind !== "turn") return [];
+        const { input, output } = event.usage;
+        return input !== undefined && output !== undefined ? [input + output] : [];
+      });
+      expect(totals).toHaveLength(1);
+      if (index === first) expect(totals[0]).toBeGreaterThan(point);
+      else expect(totals[0]).toBeLessThanOrEqual(point);
+    }
     expect(prompts.flatMap((sent) => failures(sent.events))).toEqual([]);
   });
 }

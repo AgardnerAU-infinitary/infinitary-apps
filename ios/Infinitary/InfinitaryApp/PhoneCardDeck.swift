@@ -73,9 +73,11 @@ struct PhoneCardDeckSlot: Identifiable {
 
 /// Observable state for Swipe to decide on Home: drag position, tap fly-off, the choice's label (`stamp*`), haptic tick, popover menu, and 4s Undo hold.
 @MainActor @Observable final class PhoneCardDeckState {
+    /// The shown card's travel on screen in points, positive to the right in either layout direction, as the finger's is.
     var offset: CGFloat = 0
     var offsetY: CGFloat = 0
     var tapOpacity: Double = 1
+    /// The shown card's lean on screen in degrees, positive clockwise in either layout direction.
     var lean: Double = 0
     var progress: Double = 0
     var dim: Double = 0
@@ -230,6 +232,11 @@ struct PhoneCardDeckPlace: ViewModifier {
     func body(content: Content) -> some View {
         let shown = depth == 0
         let moves = shown && !reduceMotion
+        // The deck's offset and lean are the card's travel and turn on screen, read from the finger, and SwiftUI mirrors
+        // `offset` and `rotationEffect` in a right-to-left layout, so they are drawn flipped there to follow the finger.
+        let screen: CGFloat = rightToLeft ? -1 : 1
+        let travel = moves ? deck.offset * screen : 0
+        let lean = moves ? deck.lean * Double(screen) : 0
         let advance = deck.resisted ? 0 : deck.progress
         let effective = max(0, Double(depth) - advance)
         let base = content
@@ -249,10 +256,8 @@ struct PhoneCardDeckPlace: ViewModifier {
                         words: deck.stampWords,
                         isMain: (deck.stampSide ?? .towardMain) == .towardMain,
                         armed: deck.armed,
-                        // SwiftUI mirrors `offset` and `rotationEffect` in a right-to-left layout, so on screen the
-                        // card travels and leans the other way from the deck's numbers there.
-                        travel: rightToLeft ? -deck.offset : deck.offset,
-                        lean: rightToLeft ? -deck.lean : deck.lean,
+                        travel: deck.offset,
+                        lean: deck.lean,
                         cardSize: cardSize
                     )
                     .opacity(deck.stampOpacity)
@@ -269,7 +274,7 @@ struct PhoneCardDeckPlace: ViewModifier {
                 }
             }
             .opacity(shown ? deck.tapOpacity : 1)
-            .offset(x: moves ? deck.offset : 0, y: moves ? deck.offsetY : 0)
+            .offset(x: travel, y: moves ? deck.offsetY : 0)
             .scaleEffect(1 - (1 - PhoneSwipeDecideMotion.peekScale) * effective, anchor: .top)
             .offset(y: -PhoneSwipeDecideMotion.peekPt * effective)
             .allowsHitTesting(shown)
@@ -277,11 +282,11 @@ struct PhoneCardDeckPlace: ViewModifier {
 
         if #available(iOS 26, *) {
             base
-                .scrollEdgeEffectHidden(moves && deck.lean != 0, for: .top)
-                .rotationEffect(.degrees(moves ? deck.lean : 0), anchor: .bottom)
+                .scrollEdgeEffectHidden(lean != 0, for: .top)
+                .rotationEffect(.degrees(lean), anchor: .bottom)
         } else {
             base
-                .rotationEffect(.degrees(moves ? deck.lean : 0), anchor: .bottom)
+                .rotationEffect(.degrees(lean), anchor: .bottom)
         }
     }
 }
@@ -592,10 +597,11 @@ struct PhoneSwipeUndoCapsule: View {
 }
 
 extension PhoneSwipeBlockReason {
-    var stampWords: String? {
+    /// `computer` is the name of the computer the phone shows, where a choice made there is made.
+    func stampWords(computer: String) -> String? {
         switch self {
         case .takesATap: PhoneMessages.phoneCardsSwipeTakesATap()
-        case .onComputer: PhoneMessages.phoneCardsSwipeOnComputer()
+        case .onComputer: PhoneMessages.phoneCardsSwipeOnComputer(computer: computer)
         case .answerFirst: PhoneMessages.phoneCardsSwipeAnswerFirst()
         case .unavailable: nil
         }
@@ -696,7 +702,7 @@ extension PhoneCards {
             let clampedOffset = moved * CGFloat(PhoneSwipeDecideMotion.heldMovesPercent)
             let p = min(1, Double(abs(moved) / line))
             // INF-11143: a card that cannot take a press right now says why: still loading, sending or out of reach.
-            let words = reason.stampWords ?? (reason == .unavailable ? PhoneSwipeWait.of(card, state, inReach: session.contact == "in-reach")?.words : nil)
+            let words = reason.stampWords(computer: session.mac.name) ?? (reason == .unavailable ? PhoneSwipeWait.of(card, state, inReach: session.contact == "in-reach")?.words : nil)
             deck.resisted = true
             deck.armed = false
             deck.offset = clampedOffset
@@ -877,7 +883,7 @@ extension PhoneCards {
         case .pressNote(let label): label
         case .putAside: card.value["corner"]["label"].text ?? PhoneMessages.cardLeaveAside()
         case .openMenu: PhoneMessages.phoneCardsSwipeChoose()
-        case .resist(let reason): reason.stampWords ?? ""
+        case .resist(let reason): reason.stampWords(computer: session.mac.name) ?? ""
         }
     }
 
@@ -1052,8 +1058,8 @@ extension PhoneCards {
             return
         }
         let state = currentDeckCardState()
-        // Choices handled on the computer or through Secrets custody run their exact button path immediately.
-        if PhoneSwipeDecision.onMac(rowItem.action, on: live)
+        // A question must open on the card, not send a choice through the deck’s Undo hold.
+        if rowItem.action["confirmDiscard"].flag || PhoneSwipeDecision.onMac(rowItem.action, on: live)
             || PhoneSwipeDecision.isSecretAction(rowItem.action, isSecretsApproval: state.isSecretsApproval) {
             glideDeckBack(speed: nil)
             deckBridge.runDirectAction?(rowItem.action)
@@ -1179,7 +1185,7 @@ extension PhoneCards {
     /// Why a held choice did not go when the phone cannot change: out of reach, or nothing for a phone in reach that may
     /// only read, as before.
     private var notSentForReach: String? {
-        session.contact == "in-reach" ? nil : PhoneMessages.phoneCardsSwipeNotSentOutOfReach()
+        session.contact == "in-reach" ? nil : PhoneMessages.phoneCardsSwipeNotSentOutOfReach(computer: session.mac.name)
     }
 
     /// A card asked for by "N new", a notification's or notice's tap or a Tasks row: while a finger, a flight or the

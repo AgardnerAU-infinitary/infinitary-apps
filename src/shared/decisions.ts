@@ -65,6 +65,8 @@ export const decisionQuestionSchema = z.object({
   /** option id -> what that option means. Insertion order is serving order. */
   criteria: z.record(z.string().min(1), z.string().min(1)),
   abstain: z.string().min(1).optional(),
+  /** Include the abstention in native choices when inconsistent evidence is itself a confident finding. */
+  explicitAbstention: z.literal(true).optional(),
   /** The consumer's contract number for this question, e.g. `kc1`. */
   version: z.string().min(1),
   /**
@@ -75,6 +77,21 @@ export const decisionQuestionSchema = z.object({
    * `instructions` and `criteria` itself.
    */
   adapterInstruction: z.string().min(1).optional(),
+  /**
+   * The adapter lets a chat model reason in a few sentences before its
+   * answer, and reads the answer from the reply's last line alone. A native
+   * model answers its distribution as before.
+   */
+  reasoned: z.literal(true).optional(),
+  /**
+   * The prompt cache lifetime the adapter's Claude session writes for this
+   * question, in place of the client's own (one hour on a subscription
+   * within its plan's usage). A question asked many times a minute whose
+   * message changes on every ask reads back only its instruction, which a
+   * later ask within five minutes still finds (the action reviewer, issue
+   * #2123). Pi already writes five minutes; a native model has no cache.
+   */
+  promptCache: z.literal("5m").optional(),
 });
 export type DecisionQuestion = z.infer<typeof decisionQuestionSchema>;
 
@@ -159,6 +176,12 @@ export type DecisionCaller = {
    * question, as every existing use does.
    */
   together?: boolean;
+  /**
+   * With `together`, what the model works out in lines of its own before
+   * its answers, each starting "working:", such as whether a time falls in
+   * a range; the answers are read as before and the working is not kept.
+   */
+  working?: string;
 };
 
 /**
@@ -362,7 +385,7 @@ export const decisionRowStateSchema = z.enum(["absent", "off", "ready", "key-rej
 export type DecisionRowState = z.infer<typeof decisionRowStateSchema>;
 
 /**
- * What a pinned offering ("Use a specific model") comes to right now:
+ * What a pinned offering ("A specific model") comes to right now:
  * `ready` while it can answer, `fallback` when it cannot and the cheapest
  * slotted model answers in its place, `held` when it cannot and nothing
  * does - a named custom connection never moves to another account.
@@ -499,9 +522,24 @@ export function providerDecisionLine(
   });
 }
 
+/**
+ * What a decision model last answered, for the row's mono line. The row
+ * names the use and words each answer from the catalog
+ * (`decisionAnswerWords.ts`), never an option id.
+ */
 const lastAnswerSchema = z
-  .strictObject({ value: z.string(), tokens: z.number().int(), at: z.number() })
+  .strictObject({
+    /** The call's first option id, the only answer a view before `decision-last-use` reads. */
+    value: z.string(),
+    tokens: z.number().int(),
+    at: z.number(),
+    /** The use that asked (`DecisionUseId`); absent from a home before `decision-last-use`. */
+    use: z.string().optional(),
+    /** Every answer of that call, by the question's id in it, in the order asked. */
+    answers: z.array(z.strictObject({ question: z.string(), value: z.string() })).optional(),
+  })
   .nullable();
+export type DecisionLastAnswer = NonNullable<z.infer<typeof lastAnswerSchema>>;
 
 /** One enabled, signed-in provider whose catalog lists decision models. */
 export const decisionProviderViewSchema = z.strictObject({
@@ -515,6 +553,32 @@ export const decisionProviderViewSchema = z.strictObject({
   check: decisionCheckSchema.optional(),
 });
 export type DecisionProviderView = z.infer<typeof decisionProviderViewSchema>;
+
+/**
+ * Why a decision provider offers no model to pick, read from its accounts
+ * alone: none at all, every one turned off, one turned on but not signed in,
+ * or signed in with a catalog that lists no decision model.
+ */
+export const decisionProviderLockSchema = z.enum([
+  "no-account",
+  "paused",
+  "signed-out",
+  "no-models",
+]);
+export type DecisionProviderLock = z.infer<typeof decisionProviderLockSchema>;
+
+/**
+ * One decision provider the app can ask (`DECISION_PROVIDERS`), signed in or
+ * not: `ready` exactly when `providers` carries it, else `locked` with why.
+ * `models` counts the decision models its catalog lists, signed in or not.
+ */
+export const decisionCatalogEntrySchema = z.strictObject({
+  provider: z.string(),
+  state: z.enum(["ready", "locked"]),
+  reason: decisionProviderLockSchema.optional(),
+  models: z.number().int().nonnegative(),
+});
+export type DecisionCatalogEntry = z.infer<typeof decisionCatalogEntrySchema>;
 
 /** The Decisions group's derived availability and last answer, never credentials. */
 export const decisionsViewSchema = z.strictObject({
@@ -549,6 +613,12 @@ export const decisionsViewSchema = z.strictObject({
     .optional(),
   /** Each enabled, signed-in provider whose catalog lists decision models; absent on an older home. */
   providers: z.array(decisionProviderViewSchema).optional(),
+  /**
+   * Every decision provider in a fixed order, ready or locked, with its model
+   * count (`decision-catalog`); absent on an older home, and left out for a
+   * view whose hello does not list that change (`decisionsFor`).
+   */
+  catalog: z.array(decisionCatalogEntrySchema).optional(),
   natives: z.array(
     z.strictObject({
       id: decisionModelIdSchema,
@@ -561,13 +631,36 @@ export const decisionsViewSchema = z.strictObject({
       /** Whether the person has approved it on any approval screen. */
       consented: z.boolean(),
       /** The last answer this model gave, for the row's mono line. */
-      last: z
-        .strictObject({ value: z.string(), tokens: z.number().int(), at: z.number() })
-        .nullable(),
+      last: lastAnswerSchema,
     }),
   ),
 });
 export type DecisionsView = z.infer<typeof decisionsViewSchema>;
+
+/**
+ * The view as a home before `decision-last-use` drew it, for a view that
+ * reads each last answer strictly: its first option id alone. The same view
+ * when no last answer names its use.
+ */
+export function decisionsViewBeforeLastUse(view: DecisionsView): DecisionsView {
+  const rows = [
+    ...view.natives,
+    ...(view.providers ?? []),
+    ...(view.openrouter ? [view.openrouter] : []),
+  ];
+  if (rows.every((row) => !row.last || (row.last.use === undefined && !row.last.answers)))
+    return view;
+  const bare = <Row extends { last: DecisionLastAnswer | null }>(row: Row): Row =>
+    row.last
+      ? { ...row, last: { value: row.last.value, tokens: row.last.tokens, at: row.last.at } }
+      : row;
+  return {
+    ...view,
+    natives: view.natives.map(bare),
+    ...(view.providers ? { providers: view.providers.map(bare) } : {}),
+    ...(view.openrouter ? { openrouter: bare(view.openrouter) } : {}),
+  };
+}
 
 /**
  * The view as a home before `decision-checks` drew it, for a view that reads
@@ -630,6 +723,27 @@ export function decisionsViewBeforeProviders(view: DecisionsView): DecisionsView
           last: null,
         },
   };
+}
+
+/** The view as a home before `decision-catalog` drew it: no `catalog`. */
+export function decisionsViewBeforeCatalog(view: DecisionsView): DecisionsView {
+  if (!view.catalog) return view;
+  const { catalog: _catalog, ...rest } = view;
+  return rest;
+}
+
+/**
+ * Every provider row the Decisions list draws. A home from before
+ * `decision-catalog` names only the providers its sign-ins reach, so only
+ * those show, each ready with the models it lists.
+ */
+export function decisionCatalogOf(view: DecisionsView): DecisionCatalogEntry[] {
+  if (view.catalog) return view.catalog;
+  return decisionProvidersOf(view).map((row) => ({
+    provider: row.provider,
+    state: "ready",
+    models: row.models.length,
+  }));
 }
 
 /**

@@ -2,6 +2,7 @@ import { join } from "node:path";
 import type { ComputerReach } from "@shared/devices";
 import { devicePlace } from "@shared/signIns";
 import type { EnabledClaudePlugins } from "../../src/core/claude/claudePlugins";
+import { signInsNowOf } from "../../src/core/computers/deviceComputer";
 import { type HomeConnection, startConnection } from "../../src/core/connection/connection";
 import { DeviceSetup } from "../../src/core/devices/deviceSetup";
 import { DeviceSignIns } from "../../src/core/devices/deviceSignIns";
@@ -18,6 +19,7 @@ import type {
   ReadWorkflowInput,
 } from "../../src/core/forge";
 import { GitHubForge } from "../../src/core/forge/providers/github/githubForge";
+import { HomeImages } from "../../src/core/image/homeImages";
 import {
   FIRSTMATE_READER,
   githubIntegration,
@@ -42,6 +44,7 @@ import { WorkflowEvidenceService } from "../../src/core/orchestrator/workflowEvi
 import { type AppPaths, appPathsFor, crewmateCardPicturesDir } from "../../src/core/paths";
 import type { PlacedBrowserSink } from "../../src/core/placed/crewMachines";
 import { PlacedSessions } from "../../src/core/placed/placedSessions";
+import { stayOn } from "../../src/core/placed/stays";
 import { WorkDevices } from "../../src/core/placed/workDevices";
 import type { QuotaCatalogModel } from "../../src/core/quota/auth";
 import type { QuotaService } from "../../src/core/quota/quotaService";
@@ -53,10 +56,11 @@ import type { PiModelRef } from "../../src/core/routing/routingEngine";
 import type { Runbooks } from "../../src/core/runbooks/runbooks";
 import type { SecretsCommand } from "../../src/core/secrets/requests";
 import { homePersonalSetOver } from "../../src/core/session/homePersonalSet";
-import type {
-  ControlProfile,
-  SessionBinding,
-  SessionFactory,
+import {
+  type ControlProfile,
+  LOCAL_MACHINE_ID,
+  type SessionBinding,
+  type SessionFactory,
 } from "../../src/core/session/session";
 import type { SecretUsesElsewhere } from "../../src/core/session/tools";
 import { CardStore } from "../../src/core/storage/cardStore";
@@ -64,6 +68,8 @@ import { type AppDatabase, openDatabase } from "../../src/core/storage/db";
 import { DecisionStore } from "../../src/core/storage/decisionStore";
 import { InboxStore } from "../../src/core/storage/inboxStore";
 import { SettingsStore } from "../../src/core/storage/settingsStore";
+import { keptJobId, keptRunningAt } from "../../src/core/tasks/keptRunning";
+import { LeftoverPrograms } from "../../src/core/tasks/leftoverPrograms";
 import { TaskService } from "../../src/core/tasks/taskService";
 import { TaskTimeline } from "../../src/core/tasks/taskTimeline";
 import { RepoRegistry } from "../../src/core/workspace/repoRegistry";
@@ -218,6 +224,13 @@ export function startPlacedHome(options: {
     elsewhere?: (taskId: string) => SecretUsesElsewhere;
   };
   runbooks?: Runbooks;
+  /** The home crew's disk space, account choice and git endpoint where they stand in for this Mac's own. */
+  homeCrew?: Partial<
+    Pick<
+      import("../../src/core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions,
+      "freeBytes" | "accounts" | "gitCreated"
+    >
+  >;
   /** A project's working branch, where its new work starts (docs/forge.md, "The working branch"); absent, none. */
   workingBranch?: import("../../src/core/placed/placedCopies").PlacedCopiesOptions["workingBranch"];
   /** The administrator's policy each task's crew reads for its computer; absent, none. */
@@ -255,6 +268,20 @@ export function startPlacedHome(options: {
    * the setting of which Claude Code plugins are on there; absent, none is sent.
    */
   personal?: { home: string; plugins?: () => Promise<EnabledClaudePlugins | undefined> };
+  /**
+   * The crew's pictures, as `createServices` composes them (docs/image-generation.md):
+   * the Image generation switches in this Mac's settings, and each computer's
+   * accounts as it last said them. Absent, no crewmate is served `generate_image`.
+   */
+  pictures?: boolean;
+  /**
+   * A closed task's leftovers are swept here as `createServices` composes
+   * it (docs/leftover-programs.md): the stops kept in its folder here run,
+   * and the jobs it left running on a computer it moved off are removed
+   * there through Kept running when its close removes them. Absent, a close
+   * sweeps nothing here.
+   */
+  leftovers?: boolean;
   log?: (line: string) => void;
 }): PlacedHome {
   const { now } = options;
@@ -276,7 +303,11 @@ export function startPlacedHome(options: {
   const wakes: TypedWake[] = [];
   const updateCards: string[] = [];
   let cards: Card[] = [];
-  const devices = new WorkDevices();
+  // Orders name the stay they are about and pass its working copy door, as the app wires them (`homeDevices.ts`).
+  const devices = new WorkDevices({
+    stayFor: (deviceId, task, landing) => stayOn(tasks, task, deviceId, landing),
+    door: (task) => tasks.stays.door(task, "working-copy-order"),
+  });
   // What a computer says of its sign-ins reaches the crew once it exists.
   let signInsChanged: (deviceId: string) => void = () => {};
   const signIns = new DeviceSignIns({
@@ -536,7 +567,23 @@ export function startPlacedHome(options: {
         crew: (): CrewSupervisor => supervisor,
       })
     : undefined;
+  const keptRunning = keptRunningAt(
+    placed.keptJobs,
+    devices,
+    { list: () => options.pairing().list() },
+    () => "MacBook Pro",
+  );
+  const leftovers = options.leftovers
+    ? new LeftoverPrograms({
+        crewmatesDir: paths.crewmatesDir,
+        keptJobs: placed.keptJobs,
+        removeKept: (job, say) => keptRunning.remove(keptJobId(job), { say }),
+        tasks,
+        ...(options.log ? { log: options.log } : {}),
+      })
+    : undefined;
   const supervisor = new CrewSupervisor({
+    ...(leftovers ? { leftovers } : {}),
     ...(options.scheduleRequestLimit ? { scheduleRequestLimit: options.scheduleRequestLimit } : {}),
     personalResourcesEnabled: () => settings.getPersonalResourcesEnabled(),
     summaryPoint: () => settings.getSummaryPoint(),
@@ -567,6 +614,24 @@ export function startPlacedHome(options: {
     ...(options.secrets ? { secrets: options.secrets } : {}),
     ...(options.runbooks ? { runbooks: options.runbooks } : {}),
     ...(options.crewApproval ? { crewApproval: options.crewApproval } : {}),
+    ...options.homeCrew,
+    ...(options.pictures
+      ? {
+          images: new HomeImages({
+            choice: () => settings.getImageGeneration(),
+            signIns: (machineId) => {
+              const said = machineId === LOCAL_MACHINE_ID ? null : signIns.lastSaid(machineId);
+              return said ? signInsNowOf(said, now()) : null;
+            },
+            workComputers: () => signIns.deviceIds(),
+            sessions: {},
+            bindAccount: async () => options.binding,
+            availableModels: () => [],
+            catalog: () => [],
+            recordUsage: () => {},
+          }),
+        }
+      : {}),
     bind: async () => options.binding,
     ...(router ? { router } : {}),
     workspace,
@@ -685,6 +750,9 @@ export function startPlacedHome(options: {
     letGo: (taskId, now) =>
       now ? supervisor.placedLetGo(taskId, undefined, now) : supervisor.placedLetGo(taskId),
     awayCopyKept: (taskId) => supervisor.moves.tellAwayCopies(taskId),
+    leftComputer: (taskId, deviceId, report, order) =>
+      supervisor.moves.tellLeftComputer(taskId, deviceId, report, order),
+    ...(leftovers ? { decideKept: (taskId: string) => leftovers.decideKept(taskId) } : {}),
     workHome: () => supervisor.placedWorkHome(),
     letGoUpdate: (deviceId) =>
       supervisor.updates.letGoReturned(deviceId, saveThereFor(devices, deviceId)),

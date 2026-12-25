@@ -19,6 +19,14 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okhttp3.TlsVersion
 import java.io.IOException
+import java.net.ConnectException
+import java.net.InetSocketAddress
+import java.net.NoRouteToHostException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import javax.net.ssl.SSLSocket
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.net.Proxy
 import java.net.Socket
 import java.security.Principal
@@ -27,6 +35,7 @@ import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import javax.net.SocketFactory
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLEngine
@@ -45,13 +54,26 @@ class PinnedTransport(
     private val pin: String,
     private val phone: PhoneIdentity,
     purpose: Purpose,
-    sockets: SocketFactory = SocketFactory.getDefault(),
-    tailscale: PhoneTailscaleProxy? = null,
+    private val sockets: SocketFactory = SocketFactory.getDefault(),
+    private val tailscale: PhoneTailscaleProxy? = null,
 ) {
     enum class Purpose { Pairing, Connection }
 
     private val rejectedPin = AtomicBoolean(false)
     private val answeredPreflight = AtomicBoolean(false)
+
+    /**
+     * The phone's own key or certificate failing while a handshake asks for it, such as the Android keystore refusing.
+     * TLS reports it as a failed connection, which would read as a computer out of reach, so a join throws it instead.
+     */
+    private val ownKeyFailure = AtomicReference<Exception?>(null)
+
+    private fun <T> own(read: () -> T): T = try {
+        read()
+    } catch (error: Exception) {
+        ownKeyFailure.compareAndSet(null, error)
+        throw error
+    }
 
     /** True once a route answered the pinned preflight, so the pairing request may have been sent on it. */
     val preflightAnswered: Boolean get() = answeredPreflight.get()
@@ -82,14 +104,15 @@ class PinnedTransport(
             chooseClientAlias(keyType, issuers, null)
 
         override fun getClientAliases(keyType: String?, issuers: Array<out Principal>?) = arrayOf(ALIAS)
-        override fun getCertificateChain(alias: String?): Array<X509Certificate>? = if (alias == ALIAS) arrayOf(phone.certificate) else null
-        override fun getPrivateKey(alias: String?): PrivateKey? = if (alias == ALIAS) phone.privateKey else null
+        override fun getCertificateChain(alias: String?): Array<X509Certificate>? = if (alias == ALIAS) arrayOf(own { phone.certificate }) else null
+        override fun getPrivateKey(alias: String?): PrivateKey? = if (alias == ALIAS) own { phone.privateKey } else null
         override fun getServerAliases(keyType: String?, issuers: Array<out Principal>?): Array<String>? = null
         override fun chooseServerAlias(keyType: String?, issuers: Array<out Principal>?, socket: Socket?): String? = null
     }
 
+    private val context = SSLContext.getInstance("TLSv1.3").apply { init(arrayOf(keys), arrayOf(trust), null) }
+
     val client: OkHttpClient = run {
-        val context = SSLContext.getInstance("TLSv1.3").apply { init(arrayOf(keys), arrayOf(trust), null) }
         val pairing = purpose == Purpose.Pairing
         OkHttpClient.Builder()
             .sslSocketFactory(context.socketFactory, trust)
@@ -113,6 +136,33 @@ class PinnedTransport(
             .build()
     }
 
+    /**
+     * One TLS 1.3 handshake to a computer, pinned to its key, the phone's own key offered as the computer asks. A
+     * computer's reach listener ends each connection once its handshake is done, so the finished handshake is the answer:
+     * the leaf key's pin is compared while it runs, which TLS 1.3's CertificateVerify then proves the computer holds.
+     */
+    suspend fun dial(address: String, millis: Int = PhoneMoveReach.DIAL_MS): PhoneMoveReach.Why? = withContext(Dispatchers.IO) {
+        val (host, port) = PhoneMoveReach.split(address) ?: return@withContext PhoneMoveReach.Why.Refused
+        val plain = (tailscale?.let(::PhoneSocks5Sockets) ?: sockets).createSocket()
+        try {
+            // A tailnet name resolves on the device, so it is sent unresolved.
+            plain.connect(if (tailscale != null) InetSocketAddress.createUnresolved(host, port) else InetSocketAddress(host, port), millis)
+            plain.soTimeout = millis
+            (context.socketFactory.createSocket(plain, host, port, true) as SSLSocket).startHandshake()
+            null
+        } catch (error: Exception) {
+            if (error is kotlinx.coroutines.CancellationException) throw error
+            when {
+                rejectedPin.get() -> PhoneMoveReach.Why.OtherKey
+                error is SocketTimeoutException || error is UnknownHostException || error is NoRouteToHostException -> PhoneMoveReach.Why.NoAnswer
+                error is ConnectException -> if (error.message?.contains("timed out", ignoreCase = true) == true) PhoneMoveReach.Why.NoAnswer else PhoneMoveReach.Why.Refused
+                else -> PhoneMoveReach.Why.Refused
+            }
+        } finally {
+            runCatching { plain.close() }
+        }
+    }
+
     fun close() {
         client.dispatcher.cancelAll()
         // Closing a TLS connection writes its close notice, which Android refuses on the main thread, where the session
@@ -134,6 +184,7 @@ class PinnedTransport(
             } catch (error: Exception) {
                 if (rejectedPin.get()) throw PhoneError.WrongMac
                 if (error is kotlinx.coroutines.CancellationException) throw error
+                ownKeyFailure.get()?.let { throw it }
                 continue
             }
             try {
@@ -141,6 +192,7 @@ class PinnedTransport(
             } catch (error: Exception) {
                 if (rejectedPin.get()) throw PhoneError.WrongMac
                 if (error is PhoneError || error is kotlinx.coroutines.CancellationException) throw error
+                ownKeyFailure.get()?.let { throw it }
                 throw PhoneError.Unavailable
             }
         }
@@ -193,7 +245,7 @@ class PinnedTransport(
             // This explicit refusal proves the first request did not spend the invitation, and a fresh link can
             // recover an earlier join whose success this phone never kept.
             if (status == 409 && refusal == "paired" && !again) return pair(link, address, name, again = true)
-            if (refusal == "malformed") throw PhoneError.Refused(PhoneMessages.`phonePairUpdateMac`())
+            if (refusal == "malformed") throw PhoneError.Refused(PhoneMessages.`phonePairUpdateComputer`())
             if (refusal in setOf("expired", "used", "unknown")) throw PhoneError.Refused(PhoneMessages.`phonePairLinkSpent`())
             throw PhoneError.Refused(PhoneMessages.`phonePairRefused`())
         }

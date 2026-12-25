@@ -1,9 +1,11 @@
 package com.getinfinitary.app.journeys
 
+import android.graphics.Rect
 import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiObject2
 import org.json.JSONObject
 import org.junit.Test
@@ -50,7 +52,7 @@ class SentRowsJourney : TalkJourney() {
         val words = seeded.getJSONObject("conversation").getString("words")
         gate("ask", 2, "hold", which = "words")
         gate("ask", 1, "hold", which = "alone")
-        tap(By.res("last-turn-reply"), 20_000)
+        tapRedrawn(By.res("last-turn-reply"), 20_000)
         val scroller = { device.findObject(By.res("conversation-scroll")) }
         reveal(By.res("conversation-you").text(words), "The message's own words show above what it sent", scroller)
         val round = By.res(Pattern.compile("conversation-round-.+")).hasDescendant(By.res("conversation-you").text(words))
@@ -70,13 +72,13 @@ class SentRowsJourney : TalkJourney() {
         picture("1-conversation-rows")
 
         // The first picture opens alone; the second, read after the viewer opened, is there the next time it opens.
-        requireVisible(round, "the message's round").findObject(tile(north)).click()
+        requireVisible(round, "the message's round").findObject(tile(north)).tapWhenStill()
         viewerShows(north)
         requireAbsent(By.res("picture-position"), "One picture read, the viewer counts no pages")
         gate("ask", 2, "release", which = "words")
         viewerDone()
         tileLit(south, "the south picture once its read was let through", scope = round)
-        requireVisible(round, "the message's round").findObject(tile(north)).click()
+        requireVisible(round, "the message's round").findObject(tile(north)).tapWhenStill()
         viewerShows(north)
         requireWords(By.res("picture-position"), "1 of 2", "The second picture is a page after the first")
         picture("2-second-picture-after-the-first")
@@ -98,23 +100,27 @@ class SentRowsJourney : TalkJourney() {
     }
 
     /**
-     * The card's thread: the reply shows its words, two pictures and the paste row. The viewer opens on the pressed
-     * picture; a full read that fails keeps the picture drawn from its small copy, a gone copy says so in the viewer, and
-     * the row draws it gone only once the viewer closes.
+     * The card's thread, on its back, which the thread's cue turns to as on the iPhone: the reply shows its words, two
+     * pictures and the paste row. The viewer opens on the pressed picture; a full read that fails keeps the picture drawn
+     * from its small copy, a gone copy says so in the viewer, and the row draws it gone only once the viewer closes.
      */
     private fun thread(seeded: JSONObject, north: String, south: String, logLine: String) {
         val thread = seeded.getJSONObject("thread")
         showCard(thread.getString("title"))
+        reveal(By.res("thread-cue"), "the thread's cue on the card").tapWhenStill()
+        requireVisible(By.res("card-back"), "the card's back, which the thread's cue turns to")
+        // The reader goes up to the reply's start, which leaves the jump down floating over the thread's foot.
+        requireVisible(By.res("card-thread"), "the card's thread").scroll(Direction.UP, 4f)
         reveal(By.res("card-thread").hasDescendant(By.text(thread.getString("words"))), "the reply in the card's thread")
         reveal(tile(north), "the north picture in the thread")
         tileLit(north, "the north picture in the thread")
         tileLit(south, "the south picture in the thread")
-        // The paste row sits under the pictures, past the card's fold on a small screen.
-        pasteRow(logLine, reveal(By.res("card-thread").hasDescendant(By.res("sent-file-1")), "the paste row in the card's thread"))
+        // The paste row sits under the pictures, past the thread's foot on a small screen.
+        pasteRow(logLine, reveal(By.res("card-thread").hasDescendant(By.res("sent-file-1")), "the paste row in the card's thread", ::besideTheJump))
         picture("4-thread-rows")
 
         // The viewer opens on the picture pressed, the second here.
-        reveal(tile(south), "the south picture").click()
+        pressBesideTheJump(tile(south), "the south picture")
         viewerShows(south)
         requireWords(By.res("picture-position"), "2 of 2", "The viewer opens on the pressed picture")
         viewerDone()
@@ -122,7 +128,7 @@ class SentRowsJourney : TalkJourney() {
         // The second picture's copy goes, and the first's full read fails, after the row read both small.
         home("sent-gone", body = read("card-message", 2))
         val before = gate("card-message", 1, "fail")
-        reveal(tile(north), "the north picture").click()
+        pressBesideTheJump(tile(north), "the north picture")
         viewerShows(north)
         home("sent-reads", body = read("card-message", 1, atLeast = before + 1))
         picture("5-full-read-failed-keeps-the-small-copy")
@@ -140,6 +146,33 @@ class SentRowsJourney : TalkJourney() {
     }
 
     /**
+     * Presses a sent picture in the card's thread where the jump down leaves it uncovered. The thread's lines start at its
+     * leading side, as the iPhone's do, so on a small screen a picture near the thread's foot can lie under the jump, and a
+     * press there would take the reader to the foot instead; the thread is read down beside the jump until the picture
+     * stands clear of it, or until the foot is reached and the jump goes.
+     */
+    private fun pressBesideTheJump(selector: BySelector, why: String) {
+        requireSoon("$why stands clear of the jump down") {
+            val picture = reveal(selector, why).visibleBounds
+            val jump = device.findObject(By.res("thread-jump"))?.visibleBounds
+            if (jump == null || !Rect.intersects(picture, jump)) true
+            else { besideTheJump()?.scroll(Direction.DOWN, 0.3f); CardNodes.awaitSettled(); false }
+        }
+        reveal(selector, why).tapWhenStill()
+    }
+
+    /**
+     * The card's thread, dragged down its left side as a person reads down: the jump down floats over the middle of the
+     * thread's foot and, as a button over the iPhone's thread does, takes a drag that starts on it, so a drag up the
+     * thread's middle would move nothing.
+     */
+    private fun besideTheJump(): UiObject2? =
+        device.findObject(By.res("card-thread"))?.apply {
+            val view = visibleBounds
+            setGestureMargins(view.width() / 10, view.height() / 10, view.width() * 3 / 5, view.height() / 10)
+        }
+
+    /**
      * The task's Crewmate tab: the steer shows its words, pictures and paste row. With the first picture's read failing,
      * the second shows alone; the first's read, tried again once the computer is back, lights its tile, and the viewer
      * then pages both.
@@ -153,7 +186,7 @@ class SentRowsJourney : TalkJourney() {
         // A tab pressed while the record still settles can be undone by its first read, so the press repeats until the
         // transcript shows.
         requireSoon("The Crewmate tab shows the transcript") {
-            device.hasObject(By.res("crew-transcript")) || run { device.findObject(By.res("record-tab-crewmate"))?.click(); false }
+            device.hasObject(By.res("crew-transcript")) || run { device.findObject(By.res("record-tab-crewmate"))?.tapWhenStill(); false }
         }
         val scroller = { device.findObjects(By.clazz("android.widget.ScrollView").hasDescendant(By.res("crew-line-sent"))).firstOrNull() }
         val line = reveal(By.res("crew-line-sent").hasDescendant(By.text(steer)), "the steer's line", scroller)
@@ -164,7 +197,7 @@ class SentRowsJourney : TalkJourney() {
         pasteRow(logLine, line)
         picture("9-crewmate-tab-rows")
 
-        reveal(tile(south), "the south picture", scroller).click()
+        reveal(tile(south), "the south picture", scroller).tapWhenStill()
         viewerShows(south)
         requireAbsent(By.res("picture-position"), "One picture read, the viewer counts no pages")
         viewerDone()
@@ -176,7 +209,7 @@ class SentRowsJourney : TalkJourney() {
         readsSoon(read("steer", 1, atLeast = failed + 1))
         gate("steer", 1, "release")
         tileLit(north, "The first picture loads once the computer is back in reach", AWAY_AND_BACK_MS)
-        reveal(tile(north), "the north picture", scroller).click()
+        reveal(tile(north), "the north picture", scroller).tapWhenStill()
         viewerShows(north)
         requireWords(By.res("picture-position"), "1 of 2", "The first picture comes before the second")
         picture("10-first-picture-read-again")

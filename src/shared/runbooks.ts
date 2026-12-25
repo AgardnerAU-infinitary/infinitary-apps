@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { cardSectionAskSchema, cardSectionDeclarationSchema } from "./cardSections";
+import { fileNameMatcher, fileNamePatternSchema } from "./fileNamePatterns";
 import { RUNBOOK_WAKES } from "./pullComments";
 import { readerOfferDeclarationSchema } from "./readerOffers";
 
@@ -43,6 +44,11 @@ export const runbookMatchSchema = z.strictObject({
   sideEffect: z.array(z.boolean()).optional(),
   /** Whether the task is an unsafe data reader (`shape.unsafe_data_reader`, docs/agents-reach.md). */
   reader: z.array(z.boolean()).optional(),
+  /**
+   * Patterns of file names: the section reaches only a review, and only while
+   * the change it reads touches a match (docs/runbooks.md, "Reach by file names").
+   */
+  changes: z.array(fileNamePatternSchema).max(100).optional(),
 });
 export type RunbookFacts = {
   kind: string;
@@ -55,26 +61,15 @@ export type RunbookFacts = {
   sideEffect?: boolean;
   /** Absent reads as false, as `sideEffect` does. */
   reader?: boolean;
+  /**
+   * The names of the files the task's project tracks, which a runbook's
+   * `files` reads; absent when no runbook asks or they could not be read, and
+   * then a runbook that names `files` does not reach the task.
+   */
+  projectFiles?: readonly string[];
+  /** The files the change under review touches; absent outside a review's brief. */
+  changes?: readonly string[];
 };
-/**
- * A naming runbook's data (docs/runbooks.md, "Built-ins"): the app holds no
- * naming convention of its own, so every name it checks or composes reads
- * the active runbook's.
- */
-export const namingRuleSchema = z.strictObject({
-  /** A commit subject or a pull request title must match it. */
-  pattern: z.string(),
-  /** What a refused name's author is told to do instead. */
-  message: z.string(),
-  /** The name of a commit the app writes itself; `{summary}` stands for its plain summary. */
-  compose: z
-    .string()
-    .regex(/\{summary\}/)
-    .optional(),
-  /** Each footer of a pull request's own text that its squash commit message carries. */
-  footer: z.string().optional(),
-});
-export type NamingRule = z.infer<typeof namingRuleSchema>;
 /** One crew section: a text file, served when the task's facts match its selector. */
 export const runbookSectionSchema = z.strictObject({
   file: z.string(),
@@ -90,6 +85,28 @@ export const runbookSectionSchema = z.strictObject({
 export type RunbookSection = z.infer<typeof runbookSectionSchema>;
 /** A runbook's id: its folder's name in lower-case words joined by hyphens. */
 export const runbookIdSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+
+/**
+ * A project runbook's id (docs/project-files.md, "Runbooks"): its folder's
+ * name and its repository's id, so two projects' runbooks of one name, and
+ * a built-in or added one of that name, never share it.
+ */
+export function projectRunbookId(repoId: string, folder: string): string {
+  return `${folder}@${repoId}`;
+}
+function projectRunbookIdSchema() {
+  return z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*@[A-Za-z0-9_-]{1,64}$/);
+}
+/** The repository and folder a project runbook's id names, or undefined for any other id. */
+export function projectRunbookOf(id: string): { repoId: string; folder: string } | undefined {
+  const at = id.indexOf("@");
+  if (at <= 0) return undefined;
+  const folder = id.slice(0, at);
+  const repoId = id.slice(at + 1);
+  return runbookIdSchema.safeParse(folder).success && /^[A-Za-z0-9_-]{1,64}$/.test(repoId)
+    ? { repoId, folder }
+    : undefined;
+}
 
 export const runbookManifestSchema = z.strictObject({
   id: runbookIdSchema,
@@ -109,8 +126,22 @@ export const runbookManifestSchema = z.strictObject({
   skills: z.string().optional(),
   parts: z.string().optional(),
   projects: z.array(z.string()).optional(),
+  /**
+   * Patterns of file names: the crew sections and skills reach only a task
+   * whose project tracks a match, or is new (`projectHoldsFile`,
+   * docs/runbooks.md, "Reach by file names").
+   */
+  files: z.array(fileNamePatternSchema).max(100).optional(),
   replaces: z.string().optional(),
-  naming: namingRuleSchema.optional(),
+  /** Kept when reading or copying older manifests, never interpreted by the host. */
+  naming: z
+    .object({
+      pattern: z.string(),
+      message: z.string(),
+      compose: z.string().optional(),
+      footer: z.string().optional(),
+    })
+    .optional(),
   /** Off until its switch is turned on, for a runbook that ships as an experiment. */
   startsOff: z.literal(true).optional(),
   /**
@@ -129,6 +160,89 @@ export const runbookManifestSchema = z.strictObject({
   readerOffers: z.array(readerOfferDeclarationSchema).max(8).optional(),
 });
 export type RunbookManifest = z.infer<typeof runbookManifestSchema>;
+/** The add card a project's runbook puts up, by its `folder@repository` id; Settings brings it forward. */
+export function projectRunbookCardId(id: string): string {
+  return `card-plugin-project-${id.replace("@", "-")}`;
+}
+/**
+ * The list as the first mate reads it: a project runbook's waiting change
+ * names its files and leaves out their text, which the captain has not
+ * agreed to serve.
+ */
+export function runbooksForFirstmate(books: readonly RunbookView[]): RunbookView[] {
+  return books.map((book) =>
+    book.project?.waiting
+      ? {
+          ...book,
+          project: {
+            ...book.project,
+            waiting: {
+              ...book.project.waiting,
+              files: book.project.waiting.files.map(({ path, change }) => ({ path, change })),
+            },
+          },
+        }
+      : book,
+  );
+}
+/** The most changed files a waiting change of a project's runbook lists, and the most text each side shows. */
+export const PROJECT_RUNBOOK_CHANGED_FILES = 50;
+export const PROJECT_RUNBOOK_CHANGE_TEXT = 16 * 1024;
+
+function projectRunbookViewSchema() {
+  return z.strictObject({
+    /** The project it serves, by its id and name. */
+    id: z.string(),
+    name: z.string(),
+    repository: z.strictObject({ id: z.string(), name: z.string() }),
+    /** Its folder's name under `.infinitary/runbooks/`. */
+    folder: z.string(),
+    /** The commit it serves, once added, or the one its folder was last read at. */
+    commit: z.string().optional(),
+    /** Its add card is up, waiting for the captain's Add it. */
+    asking: z.literal(true).optional(),
+    /**
+     * An administrator's `disableRepositorySkills` keeps it from serving
+     * (docs/managed-policy.md): its row says why, with no switch.
+     */
+    policyOff: z.literal(true).optional(),
+    /** The built-in runbook it turns off for this project's tasks while it is on. */
+    replaces: z.string().optional(),
+    /** The panel folders its manifest lists, each shown while it is on (docs/project-files.md, "Panels"). */
+    panels: z.array(z.string()).optional(),
+    /**
+     * A change to its folder the captain did not merge, or one that asks a
+     * panel for more, waiting while the version added keeps serving.
+     */
+    waiting: projectFolderWaitingSchema().optional(),
+  });
+}
+
+/**
+ * A change to a project's runbook or panel folder that waits while the
+ * version added keeps serving (docs/project-files.md, "Which text runs"):
+ * each changed file with its text Before and After where it is text, or
+ * the folder's removal. `more`: the change asks a panel for more than the
+ * captain agreed to, so only the add card, never Apply or a merge, takes it.
+ */
+export function projectFolderWaitingSchema() {
+  return z.strictObject({
+    commit: z.string(),
+    removed: z.literal(true).optional(),
+    more: z.literal(true).optional(),
+    files: z
+      .array(
+        z.strictObject({
+          path: z.string(),
+          change: z.enum(["add", "edit", "remove"]),
+          before: z.string().max(PROJECT_RUNBOOK_CHANGE_TEXT).optional(),
+          after: z.string().max(PROJECT_RUNBOOK_CHANGE_TEXT).optional(),
+        }),
+      )
+      .max(PROJECT_RUNBOOK_CHANGED_FILES),
+  });
+}
+
 export const runbookViewSchema = z.strictObject({
   id: z.string(),
   name: z.string(),
@@ -143,6 +257,12 @@ export const runbookViewSchema = z.strictObject({
    * one shows why, quietly, with no switch.
    */
   policyOff: z.literal(true).optional(),
+  /**
+   * The organization's policy no longer allows the place this added runbook
+   * came from (`allowedInstallSources`, docs/managed-policy.md): it is not
+   * served, and its row says so with Remove in place of its switch.
+   */
+  policyBlocked: z.literal(true).optional(),
   /**
    * The organization's policy locks this runbook on or off (`runbooks`,
    * docs/managed-policy.md): it shows its state and who set it, with no switch.
@@ -159,8 +279,16 @@ export const runbookViewSchema = z.strictObject({
    * "Panels"), each by its panel id and title; absent when it lists none.
    */
   panels: z.array(z.strictObject({ id: z.string(), title: z.string() })).optional(),
+  /**
+   * A runbook from a repository's own `.infinitary/runbooks/` folder
+   * (docs/project-files.md, "Runbooks"), which carries no `source`, so a
+   * side from before lists it with yours: the project it serves, the
+   * repository and commit it comes from, and what waits on the captain.
+   */
+  project: projectRunbookViewSchema().optional(),
 });
 export type RunbookView = z.infer<typeof runbookViewSchema>;
+export type ProjectRunbookView = NonNullable<RunbookView["project"]>;
 export const runbookStateSchema = z.record(z.string(), z.boolean());
 
 /**
@@ -200,15 +328,15 @@ export function runbookMatches(
   when: z.infer<typeof runbookMatchSchema> | undefined,
   facts: RunbookFacts,
 ): boolean {
-  return (
-    !when ||
-    Object.entries(when).every(([key, values]) =>
-      (values as readonly (string | boolean)[]).includes(
-        key === "sideEffect" || key === "reader"
-          ? facts[key] === true
-          : (facts[key as keyof RunbookFacts] ?? ""),
-      ),
-    )
+  if (!when) return true;
+  const { changes, ...known } = when;
+  if (changes && !facts.changes?.some(fileNameMatcher(changes))) return false;
+  return Object.entries(known).every(([key, values]) =>
+    (values as readonly (string | boolean)[]).includes(
+      key === "sideEffect" || key === "reader"
+        ? facts[key] === true
+        : ((facts[key as keyof typeof known] as string | undefined) ?? ""),
+    ),
   );
 }
 
@@ -225,7 +353,11 @@ export type RunbookSkillFiles = z.infer<typeof runbookSkillFilesSchema>;
  * `runbooks` locks and `disablePersonalResources` (`sessionPolicy`).
  */
 export const servedRunbookSchema = z.strictObject({
-  id: runbookIdSchema,
-  source: z.enum(["builtin", "installed", "personal"]),
+  id: z.union([runbookIdSchema, projectRunbookIdSchema()]),
+  /**
+   * `project` is sent only to a computer that lists `project-runbooks`; an
+   * older one gets no turn on a task served one (docs/project-files.md, "Runbooks").
+   */
+  source: z.enum(["builtin", "installed", "personal", "project"]),
 });
 export type ServedRunbook = z.infer<typeof servedRunbookSchema>;

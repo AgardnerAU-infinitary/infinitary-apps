@@ -17,28 +17,32 @@ import {
 } from "../character/crew/crewSignal";
 import { requestCharacterEmote } from "../character/emoteSignal";
 import { stageNow } from "../character/stageClock";
-import { changesOff, changesOffWords, isView } from "../devices/viewWords";
+import { changesOff, changesOffWords, isView, linkCameBack } from "../devices/viewWords";
 import {
   beginPointing,
   offersSettingsSection,
   settingsPlaceState,
 } from "../plugins/point/settingsPlace";
 import { appReadExecutor, readBoardWithoutClosed } from "../plugins/reads/appExecutor";
-import { resyncReads } from "../plugins/reads/resync";
+import { ReadRound, windowReads } from "../plugins/reads/oneTime";
 import type { AccountArrival } from "../settings/accountArrival";
+import { readSecretsOffer } from "../settings/secretsTabOf";
 import { detectVoiceSupport } from "../voice/voiceInput";
 import { recognizerPlace } from "../voice/whisperClient";
 import { type AppearanceSlice, appearanceSlice } from "./appearance";
+import { askThread } from "./askThread";
 import { type CardSlice, cardSlice } from "./cardActions";
 import { startCardDrafts } from "./cardDrafts";
 import { readCardsAgain } from "./cardsReadAgain";
 import { type ComposerSlice, composerSlice, mainInputHeld, mainSendWaits } from "./composer";
 import { keepWordsByFirstMate } from "./firstMateWords";
+import { followPolicy } from "./followPolicy";
 import { followOverlayLending } from "./lendDraft";
 import { conversationFocus, projectFocus } from "./projectFocus";
 import { mirrorCardAnswers } from "./savedCardAnswers";
 import { shownEntry, withoutKey } from "./stack";
 import { openNotifiedCard, type StackSlice, stackSlice } from "./stackActions";
+import { followStageBoard } from "./stageBoard";
 import { STRIP_ROUNDS } from "./strip";
 import { type VoiceSlice, voiceSlice } from "./voice";
 
@@ -163,6 +167,12 @@ type ShellCore = {
    */
   pendingUseSavedResets: string | null;
   /**
+   * The computer whose accounts Settings -> Intelligence shows on its tab
+   * strip (`HOME_GROUP` or a computer's id), kept while Settings stays open;
+   * null shows the first mate's computer.
+   */
+  subscriptionsComputer: string | null;
+  /**
    * A sign-in where projects live to start on arrival (git integration PR
    * 1.2): Projects starts the host's sign-in, so the code is on screen.
    */
@@ -196,12 +206,6 @@ type ShellCore = {
    */
   rereadThrough: number;
   /**
-   * How many times the link to the first mate came back while this window
-   * stayed open: a panel it could not mount is mounted again on each
-   * (FrameMount), as a mount refused during the gap is never retried.
-   */
-  linkReturns: number;
-  /**
    * Whether Settings -> Devices is offered here (`inf:devices:shown`,
    * docs/devices.md): its commands are listed only then. False until read;
    * a computer that controls the first mate reads it from that computer.
@@ -229,17 +233,30 @@ type ShellCore = {
    */
   firstMateRefused: { id: string; refused: ShowFirstMateRefusal } | null;
   /**
-   * Whether Settings -> Secrets is offered here (`inf:secrets:shown`,
-   * docs/secrets.md): a build without protected storage has no tab and its
-   * command is not listed. False until read, and on a Mac that controls another.
+   * Whether the first mate's computer keeps protected storage
+   * (`inf:secrets:shown`, docs/secrets.md): without it, Settings -> Secrets
+   * holds only Signed-in sites (`secretsSitesOnly`) or is not offered, and
+   * Move from another tool is not listed. False until read; on a Mac that
+   * controls another, the first mate's computer answers it.
    */
   secretsShown: boolean;
+  /**
+   * Whether Settings -> Secrets is offered for Signed-in sites alone: no
+   * protected storage, but task browsers kept (`readSecretsOffer`,
+   * `secretsTabOf`). False until read.
+   */
+  secretsSitesOnly: boolean;
   /**
    * Whether no crewmate's use that needs a new approval can be allowed here (`secretsCrewOff`,
    * docs/secrets.md, "On a computer that cannot confirm you"), as
    * `inf:secrets:shown` answers it: Move from another tool's command is off.
    */
   secretsCrewOff: boolean;
+  /**
+   * Whether calls with the first mate are offered here (`inf:call:shown`,
+   * docs/live-voice.md, "Where calls are offered"). False until read.
+   */
+  callsShown: boolean;
   /**
    * Reads the stage again from the Mac this one controls, after a gap it
    * could not replay (that Mac restarted, or this one was away too long),
@@ -271,6 +288,7 @@ type ShellCore = {
   clearAccountArrival: () => void;
   clearPendingUseSavedReset: () => void;
   clearPendingUseSavedResets: () => void;
+  setSubscriptionsComputer: (id: string | null) => void;
   clearPendingForgeSignIn: () => void;
   clearPendingDeviceArrival: () => void;
   clearPendingDeviceForgeSignIn: () => void;
@@ -288,48 +306,54 @@ export type ShellSet = StoreApi<ShellState>["setState"];
 export type ShellGet = StoreApi<ShellState>["getState"];
 
 /** Reads the notes the app showed; unanswered, the last known stay. */
-function readReleaseNotes(): Promise<void> {
-  return window.infinitary.releaseNotes
-    .list()
+function readReleaseNotes(round = new ReadRound()): Promise<void> {
+  return round
+    .ask("inf:release-notes:list", [], () => window.infinitary.releaseNotes.list())
     .then((releaseNotes) => useShellStore.setState({ releaseNotes }))
     .catch(() => {});
 }
 
 /** Whether Settings -> Devices is offered (`inf:devices:shown`); unanswered, the last known stays. */
-function readDevicesShown(): void {
-  void window.infinitary.devices
-    .shown()
+function readDevicesShown(round = new ReadRound()): Promise<void> {
+  return round
+    .ask("inf:devices:shown", [], () => window.infinitary.devices.shown())
     .then(({ shown }) => useShellStore.setState({ devicesShown: shown }))
     .catch(() => {});
 }
 
-/**
- * Whether Settings -> Secrets is offered, and whether the crew's part is off
- * (`inf:secrets:shown`), at start and on each Secrets change; unanswered, the
- * last known stays.
- */
-function readSecretsShown(): void {
-  void window.infinitary.secrets
-    .shown()
-    .then(({ shown, crewOff }) =>
-      useShellStore.setState({ secretsShown: shown, secretsCrewOff: crewOff ?? false }),
-    )
-    .catch(() => {});
+// A system unlock outside the app sends no push. Only while a Linux start is
+// locked, repeat the small status read, never the list or history.
+const RECHECK_LOCK_MS = 5_000;
+let lockCheck: ReturnType<typeof setTimeout> | undefined;
+let secretsRead = 0;
+
+function readSecretsShown(round = new ReadRound()): Promise<void> {
+  clearTimeout(lockCheck);
+  const read = ++secretsRead;
+  return readSecretsOffer(round)
+    .then(({ shown, crewOff, sitesOnly, restartLock }) => {
+      // An earlier read must not bring the card back after an unlock or reconnect.
+      if (read !== secretsRead) return;
+      useShellStore.setState({
+        secretsShown: shown,
+        secretsCrewOff: crewOff,
+        secretsSitesOnly: sitesOnly,
+      });
+      useShellStore.getState().showRestartLock(restartLock);
+    })
+    .catch(() => {})
+    .finally(() => {
+      const s = useShellStore.getState();
+      if (read === secretsRead && s.restartLockId && !changesOff(s.thisMac))
+        lockCheck = setTimeout(readSecretsShown, RECHECK_LOCK_MS);
+    });
 }
 
-/**
- * The reads the window asks once and otherwise follows by push: a read
- * refused while the link was down is asked again when it comes back
- * (applyThisMac), so the Version row never waits on a lost answer.
- */
-function setBrowserPolicy(policy: import("@shared/managedPolicy").ManagedPolicy): void {
-  useShellStore.setState({ browserDisabled: policy.effective.disableBrowser });
-}
-
-function readBrowserPolicy(): void {
-  void window.infinitary.policy
-    ?.get()
-    .then(setBrowserPolicy)
+/** Whether calls are offered (`inf:call:shown`); unanswered, the last known stays. */
+function readCallsShown(round = new ReadRound()): Promise<void> {
+  return round
+    .ask("inf:call:shown", [], () => window.infinitary.voice.callShown())
+    .then(({ shown }) => useShellStore.setState({ callsShown: shown }))
     .catch(() => {});
 }
 
@@ -342,8 +366,9 @@ function loadCards(
   get: ShellGet,
   set: (partial: Partial<ShellState>) => void,
   loaded: () => Partial<ShellState>,
+  round?: ReadRound,
 ): Promise<boolean> {
-  return readCardsAgain(get, () => set({ ...loaded(), cardsReadFailed: false })).then(
+  return readCardsAgain(get, () => set({ ...loaded(), cardsReadFailed: false }), round).then(
     () => true,
     () => {
       set({ cardsReadFailed: true });
@@ -352,28 +377,34 @@ function loadCards(
   );
 }
 
-function readOnceAgain(): void {
-  void readReleaseNotes();
-  readDevicesShown();
-  readSecretsShown();
-  readBrowserPolicy();
+windowReads.follow(readReleaseNotes);
+windowReads.follow(readDevicesShown);
+windowReads.follow(readSecretsShown);
+windowReads.follow(readCallsShown);
+windowReads.follow(readBoard);
+windowReads.follow((round, reload) => {
+  const { getState, setState } = useShellStore;
+  if (reload || getState().cardsReadFailed)
+    return loadCards(getState, setState, () => ({ cardsSnapshotLoaded: true }), round);
+});
+
+function readBoard(round?: ReadRound): Promise<void> {
+  // The orbit has no use for closed rows: they never fly.
+  return readBoardWithoutClosed(round)
+    .then(seatCrew)
+    .catch(() => {});
 }
 
-function readBoard(): Promise<void> {
-  // The orbit has no use for closed rows: they never fly.
-  return readBoardWithoutClosed()
-    .then((board) => {
-      seedCrew(crewOrbit(), board.tasks, stageNow());
-      reconcileCrew(crewOrbit(), board, stageNow());
-      useShellStore.setState({
-        crewActivity: Object.fromEntries(
-          board.tasks
-            .filter((task) => task.kind === "work" && task.status === "active")
-            .map((task) => [task.id, task.activity]),
-        ),
-      });
-    })
-    .catch(() => {});
+function seatCrew(board: TaskBoard): void {
+  seedCrew(crewOrbit(), board.tasks, stageNow());
+  reconcileCrew(crewOrbit(), board, stageNow());
+  useShellStore.setState({
+    crewActivity: Object.fromEntries(
+      board.tasks
+        .filter((task) => task.kind === "work" && task.status === "active")
+        .map((task) => [task.id, task.activity]),
+    ),
+  });
 }
 
 /**
@@ -421,13 +452,13 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   accountArrival: null,
   pendingUseSavedReset: null,
   pendingUseSavedResets: null,
+  subscriptionsComputer: null,
   pendingForgeSignIn: null,
   pendingDeviceArrival: null,
   pendingPrivateSite: null,
   pendingDeviceForgeSignIn: null,
   thisMac: null,
   rereadThrough: -1,
-  linkReturns: 0,
   devicesShown: false,
   browserDisabled: false,
   firstMates: null,
@@ -435,6 +466,8 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   firstMateTakeOver: null,
   firstMateRefused: null,
   secretsShown: false,
+  secretsSitesOnly: false,
+  callsShown: false,
   secretsCrewOff: false,
   applyThisMac: (thisMac) => {
     const before = get().thisMac;
@@ -448,7 +481,6 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     const offBefore = isView(before) && before.controlOff === true;
     const offNow = isView(thisMac) && thisMac.controlOff === true;
     if (offNow && !offBefore) set({ cards: [], threads: {}, view: "home" });
-    if (offBefore && !offNow) void get().resync();
     if (isView(before) && changesOff(before) && !changesOff(thisMac)) {
       // Changes are on again: what said they were off goes, the words stay.
       const off = changesOffWords(before);
@@ -462,56 +494,35 @@ export const useShellStore = create<ShellState>()((set, get) => ({
         ),
       }));
     }
-    if (isView(before) && isView(thisMac) && thisMac.caughtUp > before.caughtUp) {
-      const through = thisMac.caughtUp;
+    const through =
+      isView(before) && isView(thisMac) && thisMac.caughtUp > before.caughtUp
+        ? thisMac.caughtUp
+        : undefined;
+    const localGap =
+      thisMac.role === "home" &&
+      before?.role === "home" &&
+      (thisMac.caughtUp ?? 0) > (before.caughtUp ?? 0);
+    if (through !== undefined || localGap || (offBefore && !offNow)) {
       void get()
         .resync()
-        .then(() => set((s) => ({ rereadThrough: Math.max(s.rereadThrough, through) })));
+        .then(() => {
+          if (through !== undefined)
+            set((s) => ({ rereadThrough: Math.max(s.rereadThrough, through) }));
+        });
+    } else if (linkCameBack(before, thisMac)) {
+      void windowReads.welcome(false);
     }
-    // The window on the first mate's own computer missed pushes over the
-    // local door, or now asks directly (docs/view.md): it reads everything again.
-    if (
-      thisMac.role === "home" &&
-      before?.role === "home" &&
-      (thisMac.caughtUp ?? 0) > (before.caughtUp ?? 0)
-    )
-      void get().resync();
-    // The link came back, here or to the Mac this one controls: what the
-    // window asked once is asked again, as a refused read is never retried.
-    const backInReach =
-      isView(thisMac) &&
-      thisMac.contact === "in-reach" &&
-      !(isView(before) && before.contact === "in-reach");
-    const homeLinkBack =
-      thisMac.role === "home" &&
-      before?.role === "home" &&
-      (thisMac.linkBack ?? 0) > (before.linkBack ?? 0);
-    if (homeLinkBack || backInReach) {
-      readOnceAgain();
-      set((s) => ({ linkReturns: s.linkReturns + 1 }));
-    }
-    // A view's return within the link's grace, or one the welcome replayed,
-    // keeps `contact` in reach and says itself only by `linkBack`.
-    const viewLinkBack =
-      isView(thisMac) && isView(before) && (thisMac.linkBack ?? 0) > (before.linkBack ?? 0);
-    if ((homeLinkBack || backInReach || viewLinkBack) && get().cardsReadFailed)
-      void loadCards(get, set, () => ({ cardsSnapshotLoaded: true }));
   },
   resync: async () => {
     set({ cardsSnapshotLoaded: false });
-    const reads: Promise<unknown>[] = [loadCards(get, set, () => ({ cardsSnapshotLoaded: true }))];
+    const reads: Promise<unknown>[] = [windowReads.welcome(true)];
     for (const cardId of Object.keys(get().threads))
       reads.push(
-        window.infinitary.cards
-          .thread(cardId)
-          .then((thread) => get().applyThread(thread.cardId, thread.messages))
-          .catch(() => {}),
+        askThread(get, cardId, () => window.infinitary.cards.thread(cardId)).catch(() => {}),
       );
-    reads.push(readReleaseNotes());
     // A turn that ended while this Mac was away said so to nobody here.
     set({ firstmateBusy: false, firstmateFolding: false, firstmateWriting: null });
-    reads.push(readBoard(), get().loadFirstRun(), get().loadLastTurn());
-    resyncReads();
+    reads.push(get().loadFirstRun(), get().loadLastTurn());
     await Promise.allSettled(reads);
   },
   init: () => {
@@ -522,10 +533,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     void window.infinitary.devices
       .thisMac()
       .then((thisMac) => {
-        if (get().thisMac) return;
-        set({ thisMac });
-        // The window's own first reads cover what the first answer counts.
-        if (get().rereadThrough < 0 && isView(thisMac)) set({ rereadThrough: thisMac.caughtUp });
+        if (!get().thisMac) get().applyThisMac(thisMac);
       })
       .catch(() => {});
     // The first mates this computer keeps, whole after every change and check.
@@ -540,10 +548,11 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     // view asks that first mate, so an ask refused while it is away is asked
     // again when it comes back in reach (applyThisMac).
     readDevicesShown();
-    // Asked once too: a build keeps protected storage or not for as long as it runs.
+    // The first status read also covers a lock already present at startup.
     readSecretsShown();
-    window.infinitary.policy?.onChange(setBrowserPolicy);
-    readBrowserPolicy();
+    readCallsShown();
+    if (window.infinitary.policy)
+      followPolicy((policy) => set({ browserDisabled: policy.effective.disableBrowser }));
     window.infinitary.cards.onCards((cards) => get().applyCards(cards));
     // The project focus holds other projects' cards back (docs/project-focus.md "The card stack").
     projectFocus.subscribe(() => get().applyHold());
@@ -566,25 +575,20 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     }))
       .then((read) => (read ? openNotifiedCard(get) : undefined))
       .catch(() => {});
-    // The crew orbit's roster at boot (a side channel, never shell state).
-    void readBoard();
-    // A new or cleared wait, and a task's parts and their links, arrive on the
-    // sequenced board, not on task_changed, and so does a record erased with
-    // no close of its own, such as a failed start's (INF-2371). The stage reads the board the
+    // The crew orbit's roster at boot (a side channel, never shell state) is
+    // the first board the stage holds. A new or cleared wait, and a task's
+    // parts and their links, arrive on the sequenced board, not on
+    // task_changed, and so does a record erased with no close of its own,
+    // such as a failed start's (INF-2371). The stage reads the board the
     // Tasks panel reads, which folds the core's deltas and reads again on a
     // gap, so every board change moves the stage too.
-    appReadExecutor().subscribe(
-      "tasks.board",
-      { closed: false },
-      {
-        onValue: (value) => {
-          const board = value as TaskBoard;
-          applyCrewDependencies(crewOrbit(), board.tasks, stageNow());
-          reconcileCrew(crewOrbit(), board, stageNow());
-        },
-        onError: () => {},
+    followStageBoard(appReadExecutor(), {
+      seat: seatCrew,
+      move: (board) => {
+        applyCrewDependencies(crewOrbit(), board.tasks, stageNow());
+        reconcileCrew(crewOrbit(), board, stageNow());
       },
-    );
+    });
     // The activity feed is not shell state: its rail panel reads it from
     // the core over the read catalog (feed.recent - docs/ui-plugins.md),
     // which is also where its persistence across restarts lives.
@@ -595,7 +599,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
       .catch(() => {});
     // What's new reads the notes the app showed (docs/release-notes.md).
     window.infinitary.releaseNotes.onChange((releaseNotes) => set({ releaseNotes }));
-    window.infinitary.secrets.onChange(readSecretsShown);
+    window.infinitary.secrets.onChange(() => readSecretsShown());
     void readReleaseNotes();
     // The graphics gate: no card or adapter where the model runs means the
     // voice affordance hides entirely.
@@ -617,6 +621,8 @@ export const useShellStore = create<ShellState>()((set, get) => ({
       void get().loadFirstRun();
     });
     window.infinitary.voice.onProgress((progress) => {
+      // A panel or the first mate can start the download outside this page.
+      if (progress.fraction === 1) set({ voiceModelReady: true });
       const notice = get().voiceNotice;
       if (notice?.kind === "download") {
         set({ voiceNotice: { kind: "download", fraction: progress.fraction } });
@@ -710,6 +716,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   clearAccountArrival: () => set({ accountArrival: null }),
   clearPendingUseSavedReset: () => set({ pendingUseSavedReset: null }),
   clearPendingUseSavedResets: () => set({ pendingUseSavedResets: null }),
+  setSubscriptionsComputer: (id) => set({ subscriptionsComputer: id }),
   clearPendingForgeSignIn: () => set({ pendingForgeSignIn: null }),
   clearPendingDeviceArrival: () => set({ pendingDeviceArrival: null }),
   clearPendingDeviceForgeSignIn: () => set({ pendingDeviceForgeSignIn: null }),
@@ -782,6 +789,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
           you: event.text,
           reply: null,
           ...(event.through ? { through: event.through } : {}),
+          ...(event.spoken ? { spoken: true as const } : {}),
           ...(event.askId !== undefined ? { askId: event.askId } : {}),
           ...(event.sentAt !== undefined ? { sentAt: event.sentAt } : {}),
           ...(event.files && event.words !== undefined
@@ -792,6 +800,10 @@ export const useShellStore = create<ShellState>()((set, get) => ({
         lastTurnSeq: s.lastTurnSeq + 1,
         firstmateWriting: null,
       }));
+      // A call's request may finish and replace the newest message, which
+      // then no longer shows (docs/live-voice.md, "The bridge"); the
+      // receipt does not say so, and the core's read does.
+      if (event.spoken) void get().loadLastTurn();
     }
     if (event.type === "firstmate_writing")
       set({ firstmateWriting: { askId: event.askId, text: event.text } });
@@ -855,4 +867,10 @@ useShellStore.subscribe((state, previous) =>
 useShellStore.subscribe((state, previous) => {
   if (previous.view === "settings" && state.view !== "settings" && state.accountArrival)
     useShellStore.setState({ accountArrival: null });
+});
+
+// Settings opens on the first mate's computer's accounts; the pick lasts while it stays open.
+useShellStore.subscribe((state, previous) => {
+  if (previous.view === "settings" && state.view !== "settings" && state.subscriptionsComputer)
+    useShellStore.setState({ subscriptionsComputer: null });
 });

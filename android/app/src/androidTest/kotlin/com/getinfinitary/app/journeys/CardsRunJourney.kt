@@ -21,7 +21,8 @@ import org.junit.runner.RunWith
  * question; after each step every row shows, and the computer's draft holds, exactly that row's own pick; the second
  * row's pick stays on it once the first row has left; the last row's pick clears once its own card changed; and Send my
  * picks answers each remaining row's own card with its pick, which its task keeps as the captain's words and its
- * crewmate is told.
+ * crewmate is told. The journey presses only the body's choices, so no field takes focus and no keyboard opens, the
+ * first row's leave included, which draws the body again while it holds the focus the presses gave it (INF-13233).
  */
 @RunWith(AndroidJUnit4::class)
 class CardsRunJourney : Journey() {
@@ -40,7 +41,7 @@ class CardsRunJourney : Journey() {
         assertEquals(3, questions.size)
         requireVisible(By.res("card-title").text(title), "the run card", REACH_MS)
         for (question in questions) {
-            if (!waitUntil { drawn(question) }) fail("The run card on the phone does not draw the row asking \"$question\"\n${tree()}")
+            if (!CardNodes.waitUntil(WAIT_MS) { drawn(question) }) fail("The run card on the phone does not draw the row asking \"$question\"\n${tree()}")
         }
         picks(listOf(null, null, null), "501.crew_502.crew_503.crew")
         picture("run-card-rows")
@@ -50,20 +51,23 @@ class CardsRunJourney : Journey() {
         choose(ask, row = 2)
         picks(listOf(null, keep, ask), "501.crew_502.keep_503.ask")
         picture("run-card-picked")
+        keyboardDown("after the presses on two rows")
 
         home("run-card-leave")
-        if (!waitUntil(15_000) { !drawn(questions[0]) }) fail("The first row is still drawn after its task closed\n${tree()}")
+        if (!CardNodes.waitUntil(15_000) { !drawn(questions[0]) }) fail("The first row is still drawn after its task closed\n${tree()}")
+        keyboardDown("as the first row left")
         picks(listOf(keep, ask), "502.keep_503.ask")
         picture("run-card-after-a-row-left")
+        keyboardDown("once the card settled after the first row left")
 
         home("run-card-revise")
-        if (!waitUntil(15_000) { drawn(revised) }) fail("The last row never drew its card's new words\n${tree()}")
+        if (!CardNodes.waitUntil(15_000) { drawn(revised) }) fail("The last row never drew its card's new words\n${tree()}")
         picks(listOf(keep, null), "502.keep_503.crew")
         picture("run-card-after-a-row-changed")
 
         reveal { CardNodes.bounds(instrumentation, "card-action-send") }
         val send = requireVisible(By.res("card-action-send").enabled(true), "Send my picks, enabled")
-        send.click()
+        send.tapWhenStill()
         assertTrue("Send my picks left the run card up\n${dump()}", waitForGone(By.res("card-title").text(title), 15_000))
         val rows = home("run-card-sent").getJSONArray("rows")
         val byIssue = (0 until rows.length()).map { rows.getJSONObject(it) }.associateBy { it.getInt("issue") }
@@ -91,18 +95,23 @@ class CardsRunJourney : Journey() {
     private fun picks(shown: List<String?>, drafted: String) {
         val expected = shown.map { pick -> Row(order, listOfNotNull(pick)) }
         var seen = emptyList<Row>()
-        if (!waitUntil(ROWS_MS) { rows().also { seen = it } == expected }) fail("The run card shows $seen, not $expected\n${tree()}")
+        if (!CardNodes.waitUntil(ROWS_MS) { rows().also { seen = it } == expected }) fail("The run card shows $seen, not $expected\n${tree()}")
         home("run-card-picks-$drafted")
     }
 
     /** The radio buttons in the body's reading order, three to a row, each row read where the card shows it whole. */
-    private fun rows(): List<Row> = (0 until radios().size step order.size).map { start ->
-        val row = { nodes: List<CardNode> -> nodes.filter { it.className == "RadioButton" }.drop(start).take(order.size) }
-        reveal { row(CardNodes.read(instrumentation)).map { it.bounds }.reduceOrNull { all, one -> Rect(all).apply { union(one) } } }
-        val shot = CardNodes.screen(instrumentation)
-        val nodes = CardNodes.read(instrumentation)
-        val shown = row(nodes)
-        Row(shown.map { line(it, nodes) }, shown.filter { CardNodes.picked(it, shot) }.map { line(it, nodes) })
+    private fun rows(): List<Row> {
+        // A body scrolled wholly out of the card's view names no nodes at all, so the rows are counted only once the card
+        // shows its first choice: a short card scrolled down to its reply field leaves the whole body above its top.
+        reveal { radios().firstOrNull()?.bounds }
+        return (0 until radios().size step order.size).map { start ->
+            val row = { nodes: List<CardNode> -> nodes.filter { it.className == "RadioButton" }.drop(start).take(order.size) }
+            reveal { row(CardNodes.read(instrumentation)).map { it.bounds }.reduceOrNull { all, one -> Rect(all).apply { union(one) } } }
+            val shot = CardNodes.screen(instrumentation)
+            val nodes = CardNodes.read(instrumentation)
+            val shown = row(nodes)
+            Row(shown.map { line(it, nodes) }, shown.filter { CardNodes.picked(it, shot) }.map { line(it, nodes) })
+        }
     }
 
     /**
@@ -126,16 +135,22 @@ class CardsRunJourney : Journey() {
     private fun choose(label: String, row: Int) {
         val find = { radios().filter { it.label == label }.getOrNull(row) }
         val bounds = reveal { find()?.bounds } ?: run { fail("No \"$label\" on row ${row + 1}\n${tree()}"); error("unreachable") }
-        device.click(bounds.centerX(), bounds.centerY())
-        if (!waitUntil { find()?.let { CardNodes.picked(it, CardNodes.screen(instrumentation)) } == true })
+        device.tapWhenStill(bounds.centerX(), bounds.centerY())
+        if (!CardNodes.waitUntil(WAIT_MS) { find()?.let { CardNodes.picked(it, CardNodes.screen(instrumentation)) } == true })
             fail("The press left \"$label\" on row ${row + 1} unpicked\n${tree()}")
     }
 
     private fun drawn(words: String) = CardNodes.read(instrumentation).any { it.label == words }
 
-    private fun reveal(where: () -> Rect?): Rect? = CardNodes.reveal(device, where)
+    /** No field holds focus and no keyboard shows `moment`, since the journey pressed no field. */
+    private fun keyboardDown(moment: String) {
+        CardNodes.focusedField(instrumentation)?.let { field ->
+            fail("The field ${field.id.ifEmpty { field.className }} took focus $moment with no field pressed\n${tree()}")
+        }
+        CardNodes.keyboard(instrumentation)?.let { fail("A keyboard opened $moment with no field pressed, at ${it.toShortString()}\n${tree()}") }
+    }
 
-    private fun waitUntil(timeout: Long = WAIT_MS, test: () -> Boolean): Boolean = CardNodes.waitUntil(timeout, test)
+    private fun reveal(where: () -> Rect?): Rect? = CardNodes.reveal(device, where)
 
     private fun tree(): String = CardNodes.tree(instrumentation)
 

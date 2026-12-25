@@ -149,11 +149,13 @@
 }
 /* While the Firstmate works after a card round, the round's row starts with
    the spinning mark, at the line's start like a reply's, with no words, so
-   the row stays 22 px. */
+   the row stays 22 px. A full row takes the whole auto margin, so the padding
+   alone keeps the mark a reply's 8 px from the card's name. */
 [data-last-turn] .row.you .card-working {
   display: inline-flex;
   flex: none;
   margin-inline-end: auto;
+  padding-inline-end: 8px;
 }
 /* A card round (INF-6337's plan): the card's name before the captain's
    words on the one 22 px row. On a card round it is the round's button and
@@ -216,6 +218,10 @@
   padding: 2px 10px;
   border-radius: 11px 11px 4px 11px;
   background: color-mix(in srgb, var(--fg-1) 8%, transparent);
+}
+/* Said on a call: the voice mark stands in the bubble before the words. */
+[data-last-turn-bubble="you"]:has(.spoken-mark) {
+  gap: 5px;
 }
 /* INF-1968's C: newest ordinary words stay quiet until that round is read.
    Only colors change, immediately; the resting mark stays cyan. */

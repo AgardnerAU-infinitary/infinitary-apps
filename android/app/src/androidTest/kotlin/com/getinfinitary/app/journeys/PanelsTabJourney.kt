@@ -22,16 +22,18 @@ import kotlin.math.abs
  * Completion: the tab is absent with no panel; a library file the build did not make leaves the panel's place saying so
  * and none of its code runs; the panel draws, reads the board and the computer's music, follows a write, runs one press
  * exactly once, comes back to a computer that started again with a re-read, stays folded across a relaunch, shows the
- * computer's stop as a dot on the title's line whose details hold Retry, and leaves with the tab once removed; its title
+ * computer's stop as a dot on the title's line whose details hold Retry, and leaves with the tab once removed; as on the
+ * desktop, it starts no sound before its first tap, which the computer keeps as its press, so its page after the
+ * relaunch may start sound with no tap while its note on Home still may not (docs/live-prototype-security.md, "Sound"); its title
  * row's buttons ask it and put its note on Home, which follows a write while it shows, counts a second put-up and leaves
  * on Hide; its taps open the seeded task's record and start a message; the self-deciding panel opens the tab only once it
  * says it shows, and its frame reaches neither the message bridge, the network, the parent page's origin nor a socket;
  * the runbook and Automation panels draw with Tasks and Activity left out; the desk's unasked change writes
  * nothing and its tap queues the task naming the panel; Batches' Pause and Resume change the computer's record.
  *
- * Where Android departs from the iPhone (docs/android.md, "Panels"): Android's Settings has no Automation page, so the
- * panel's Open Automation answers false and nothing opens, where the iPhone opens Settings at Automation; the iPad's
- * sidebar steps have no Android layout to run in; and the typing probe of a panel card's text box stays with the keyboard
+ * Where Android departs from the iPhone (docs/android.md, "Panels"): a tablet opens in the wide layout and stays there,
+ * so on it every step reads the sidebar's Panels choice (`tabRes`), where the iPad turns to its side for two sidebar
+ * steps; and the typing probe of a panel card's text box stays with the keyboard
  * parts, which own where a field sits against the keyboard.
  */
 @RunWith(AndroidJUnit4::class)
@@ -39,14 +41,14 @@ class PanelsTabJourney : TalkJourney() {
     // One test: the join link works once, so every step reads the one home the first step joined.
     @Test fun panelsTab() {
         launchJoined()
-        requireAbsent(PANELS_TAB, "With no panel on the computer, the bar is as it was")
+        requireAbsent(panelsTabSelector(), "With no panel on the computer, the bar is as it was")
 
         // A library file that is not the one the build made is never run: the panel's place says so.
         home("panel-library-tamper")
         home("panel-seed")
-        requireVisible(PANELS_TAB, "the Panels tab", 20_000)
+        requireVisible(panelsTabSelector(), "the Panels tab", 20_000)
         pressCtrl(KeyEvent.KEYCODE_4)
-        requireSoon("Ctrl+4 opens Panels") { selected(PANELS_TAB) }
+        requireSoon("Ctrl+4 opens Panels") { selected(panelsTabSelector()) }
         requireVisible(header("phone-tally"), "the tally's title", 20_000)
         requireVisible(By.res("panel-failed-phone-tally"), "the could-not-open line", 30_000)
         requireThat(pageAt("Tally 0") == null, "The panel's code did not run")
@@ -61,6 +63,7 @@ class PanelsTabJourney : TalkJourney() {
         requireThat(title.contains("TALLY"), "Its title: $title")
         requireThat(pageParts().none { it.words.equals("yours", ignoreCase = true) }, "The captain's own panel names no owner")
         requireWordsOnPage("Tally 0", "The panel draws", 60_000)
+        requireWordsOnPage("Sound refused", "A panel never tapped in starts no sound as its page loads", 20_000)
         requireSoon("The panel reads the computer's board", 20_000) { pageParts().any { it.words.endsWith(" tasks", ignoreCase = true) } }
         appearances("panels", header("phone-tally"), "the tally's title")
 
@@ -75,6 +78,10 @@ class PanelsTabJourney : TalkJourney() {
         pressPage("Add one")
         requireWordsOnPage("Tally 42", "The press adds one", 20_000)
         requireThat(home("panel-state", method = "GET").optInt("tally") == 42, "One press, one call on the computer")
+        // The tap reached the computer as the panel's press, which it keeps for the panel's later pages.
+        requireSoon("The computer keeps the tap in the panel's page as its press") {
+            home("panel-state", method = "GET").optBoolean("pressed")
+        }
         verifyPanelAfterReread()
 
         tap(header("phone-tally"))
@@ -88,6 +95,7 @@ class PanelsTabJourney : TalkJourney() {
         picture("panels-folded")
         tap(header("phone-tally"))
         requireWordsOnPage("Tally 42", "Opened again, the panel draws", 60_000)
+        requireWordsOnPage("Sound allowed", "The pressed panel's page after the relaunch starts sound with no tap in it", 20_000)
         verifyPanelCards()
         verifyPanelDraftAndSettings()
         pressCtrl(KeyEvent.KEYCODE_4)
@@ -101,46 +109,46 @@ class PanelsTabJourney : TalkJourney() {
         requireThat(abs(mark.visibleBounds.centerY() - titleRow.visibleBounds.centerY()) <= 2,
             "The dot sits on the title's line: ${mark.visibleBounds} beside ${titleRow.visibleBounds}")
         picture("panels-stopped")
-        mark.click()
+        mark.tapWhenStill()
         val retry = requireVisible(By.res("panel-status-phone-tally/retry"), "the details' Retry", 20_000)
         picture("panels-stopped-details")
-        retry.click()
+        retry.tapWhenStill()
         requireThat(waitForGone(By.res("panel-status-phone-tally"), 30_000), "Retry took the dot away")
         var retried = JSONObject()
         requireSoon("Retry lifted the stop on the computer: $retried") { retried = home("panel-state", method = "GET"); retried.isNull("stopped") }
 
         home("panel-remove")
-        requireThat(waitForGone(PANELS_TAB, 20_000), "The tab leaves with the last panel")
-        requireSoon("Home shows once Panels leaves") { selected(By.res("tab-home")) }
+        requireThat(waitForGone(panelsTabSelector(), 20_000), "The tab leaves with the last panel")
+        requireSoon("Home shows once Panels leaves") { homeShows() }
 
         // A panel that decides for itself runs out of sight, and the tab counts it only once it says it shows.
         home("panel-shy-seed")
         home("panel-shy-said-hidden")
-        requireAbsent(PANELS_TAB, "A panel that has said it does not show opens no tab")
+        requireAbsent(panelsTabSelector(), "A panel that has said it does not show opens no tab")
         home("panel-shy-show")
-        requireVisible(PANELS_TAB, "the Panels tab for the shy panel", 30_000)
+        requireVisible(panelsTabSelector(), "the Panels tab for the shy panel", 30_000)
         pressCtrl(KeyEvent.KEYCODE_4)
         requireVisible(header("phone-shy"), "the shy panel's title", 20_000)
         requireWordsOnPage("Shy is showing", "The shy panel draws", 30_000)
         // The panel's frame tries the message bridge, the network, the parent page's origin and a socket: none answers.
         requireWordsOnPage("Reaches nothing outside", "The shy panel's frame reaches nothing outside its sandbox", 30_000)
         home("panel-shy-hide")
-        requireThat(waitForGone(PANELS_TAB, 30_000), "The tab leaves once its only panel says it does not show")
+        requireThat(waitForGone(panelsTabSelector(), 30_000), "The tab leaves once its only panel says it does not show")
         home("panel-shy-remove")
 
         // A runbook of the captain's own that is on shows its panel here too, under the runbook's name.
         home("panel-runbook-on")
-        requireVisible(PANELS_TAB, "the Panels tab for the runbook", 30_000)
+        requireVisible(panelsTabSelector(), "the Panels tab for the runbook", 30_000)
         pressCtrl(KeyEvent.KEYCODE_4)
         requireVisible(header("phone-desk-reading"), "the runbook panel's title", 20_000)
         requireWordsOnPage("The calm interface", "The runbook panel draws", 60_000)
         picture("panels-runbook")
         home("panel-runbook-off")
-        requireThat(waitForGone(PANELS_TAB, 30_000), "The tab leaves once the runbook is off")
+        requireThat(waitForGone(panelsTabSelector(), 30_000), "The tab leaves once the runbook is off")
 
         // The app's own panels the computer shows join the tab with no owner word; Tasks and Activity stay their own tabs.
         home("panel-automation-on")
-        requireVisible(PANELS_TAB, "the Panels tab for Automation", 30_000)
+        requireVisible(panelsTabSelector(), "the Panels tab for Automation", 30_000)
         pressCtrl(KeyEvent.KEYCODE_4)
         val automation = wordsIn(requireVisible(header("automation"), "the Automation panel's title", 20_000))
         requireThat(automation.contains("AUTOMATION"), "Its title: $automation")
@@ -149,8 +157,18 @@ class PanelsTabJourney : TalkJourney() {
         requireAbsent(header("now"), "Tasks stays its own tab")
         requireAbsent(header("activity"), "Activity stays its own tab")
         appearances("panels-app-automation", header("automation"), "the Automation panel's title")
+        // A rule's row opens Settings on that rule's own page, waiting for Automation's reading, though Settings has not
+        // been read since the app started (docs/ios.md, "Panels").
+        pressPage(Regex("^Morning summary.*"))
+        requireVisible(By.res("rule-state"), "The rule's own page, once the computer answered Automation", 30_000)
+        requireThat(!exists(By.res("automation-foot")), "The rule's row opened Automation's list, not the rule")
+        picture("panel-opens-rule")
+        back()
+        back()
+        back()
+        requireThat(waitForGone(By.res("settings-sheet")), "Settings never closed after the rule's page")
         home("panel-automation-off")
-        requireThat(waitForGone(PANELS_TAB, 30_000), "The tab leaves once no rule is saved")
+        requireThat(waitForGone(panelsTabSelector(), 30_000), "The tab leaves once no rule is saved")
         verifyPanelPresses()
     }
 
@@ -161,7 +179,7 @@ class PanelsTabJourney : TalkJourney() {
      */
     private fun verifyPanelPresses() {
         home("panel-desk-seed")
-        requireVisible(PANELS_TAB, "the Panels tab for the desk", 30_000)
+        requireVisible(panelsTabSelector(), "the Panels tab for the desk", 30_000)
         pressCtrl(KeyEvent.KEYCODE_4)
         requireVisible(header("phone-desk"), "the desk's title", 30_000)
         requireWordsOnPage("Settings granted", "The desk reads its granted settings", 60_000)
@@ -177,10 +195,10 @@ class PanelsTabJourney : TalkJourney() {
         requireThat(queued.optString("startPolicy") == "when-ready", "The tap queued the task: $queued")
         requireThat(queued.optString("panel") == "Desk", "The task's record names the panel the tap came from: $queued")
         home("panel-desk-remove")
-        requireThat(waitForGone(PANELS_TAB, 30_000), "The tab leaves with the desk")
+        requireThat(waitForGone(panelsTabSelector(), 30_000), "The tab leaves with the desk")
 
         home("panel-batches-seed")
-        requireVisible(PANELS_TAB, "the Panels tab for Batches", 60_000)
+        requireVisible(panelsTabSelector(), "the Panels tab for Batches", 60_000)
         pressCtrl(KeyEvent.KEYCODE_4)
         requireVisible(header("batches-panel"), "the Batches panel's title", 30_000)
         requireWordsOnPage("Pause", "The Batches panel draws Pause", 60_000)
@@ -199,7 +217,7 @@ class PanelsTabJourney : TalkJourney() {
         val resumed = home("panel-batches-state", method = "GET")
         requireThat(resumed.isNull("paused"), "Resume cleared the pause: $resumed")
         home("panel-batches-remove")
-        requireThat(waitForGone(PANELS_TAB, 30_000), "The tab leaves once the Batches runbook is off")
+        requireThat(waitForGone(panelsTabSelector(), 30_000), "The tab leaves once the Batches runbook is off")
     }
 
     /**
@@ -224,11 +242,12 @@ class PanelsTabJourney : TalkJourney() {
         requireVisible(mark, "the asking button, opened again")
 
         tap(note)
-        requireSoon("The note shows on Home") { selected(By.res("tab-home")) }
+        requireSoon("The note shows on Home") { homeShows() }
         requireVisible(By.res("panel-card-phone-tally-note"), "the note on Home", 20_000)
         requireWords(By.res("panel-card-title"), "Tally note", "The note's title")
         requireWordsOnPage("Note from button", "The note's page draws", 60_000)
         requireWordsOnPage("Put up 1 times", "The note counts one put-up")
+        requireWordsOnPage("Sound refused", "A panel's card waits for a tap on every load, its panel pressed or not", 20_000)
         appearances("panel-card-home", By.res("panel-card-title"), "the note's title")
 
         // The card's page hears the computer's pushes while it shows, as its panel's page does.
@@ -263,19 +282,43 @@ class PanelsTabJourney : TalkJourney() {
 
     /**
      * `point.draft` and `point.openSettings` from the panel's own presses: the draft's words wait unsent in Home's message
-     * box; Settings' Automation has no page on Android, so the press opens nothing.
+     * box, and Open Automation opens Settings on Automation, not its list, as on the iPhone (docs/ios.md, "Panels").
      */
     private fun verifyPanelDraftAndSettings() {
         pressCtrl(KeyEvent.KEYCODE_4)
         pressPage("Start a message")
-        requireSoon("The draft starts the message on Home") { selected(By.res("tab-home")) }
+        requireSoon("The draft starts the message on Home") { homeShows() }
         requireWords(By.res("message-input"), "Tell me about the tally", "The draft's words wait in the message box")
         picture("panel-draft-message")
 
         pressCtrl(KeyEvent.KEYCODE_4)
         pressPage("Open Automation")
-        requireThat(waitFor(By.res("settings-sheet"), 3_000) == null, "Open Automation opened Settings, which has no Automation page here")
-        requireThat(selected(PANELS_TAB), "Open Automation left the Panels tab")
+        requireVisible(By.res("settings-back"), "Settings on Automation", 20_000)
+        requireVisible(By.res("automation-foot"), "Automation's page, once the computer answered it", 20_000)
+        requireThat(!exists(By.res("settings-computer")), "Settings opened on its list, not on Automation")
+        picture("panel-opens-settings")
+        back()
+        back()
+        // Back goes to Settings' list, then puts the sheet away over the panel the press came from.
+        requireThat(waitForGone(By.res("settings-sheet")), "Settings never closed")
+        requireThat(selected(panelsTabSelector()), "Open Automation left the Panels tab")
+
+        // INF-14041: the phone has no General or Devices, so the desktop's General opens About and Devices the computer's page.
+        pressCtrl(KeyEvent.KEYCODE_4)
+        pressPage("Open General")
+        requireVisible(By.res("settings-version"), "General opens About", 20_000)
+        requireThat(!exists(By.res("settings-sides")), "Settings opened on About, not its list")
+        back()
+        back()
+        requireThat(waitForGone(By.res("settings-sheet")), "Settings never closed after About")
+        pressCtrl(KeyEvent.KEYCODE_4)
+        pressPage("Open Devices")
+        requireVisible(By.res("computer-row"), "Devices opens the computer's page", 20_000)
+        requireThat(exists(By.res("this-phone-capability")) || exists(By.res("add-computer")), "The computer's page shows under its row")
+        requireThat(!exists(By.res("settings-sides")), "Settings opened on the computer's page, not its list")
+        back()
+        back()
+        requireThat(waitForGone(By.res("settings-sheet")), "Settings never closed after the computer's page")
     }
 
     /**
@@ -297,6 +340,11 @@ class PanelsTabJourney : TalkJourney() {
     private fun header(id: String): BySelector = By.res("panel-header-$id")
 
     /** A tab or control reads as the bar's current choice. */
+    private fun panelsTabSelector(): BySelector = By.res(tabRes("panels"))
+
+    /** Home is the lit tab on the strip; beside the sidebar it is the always-present message box. */
+    private fun homeShows(): Boolean = if (isWide()) device.findObject(By.res("message-box")) != null else selected(By.res("tab-home"))
+
     private fun selected(selector: BySelector): Boolean = device.findObject(selector)?.let { it.isSelected || it.isChecked } == true
 
     /** The title row's stated fold, `folded` or `open`, read from its accessibility node. */
@@ -316,27 +364,22 @@ class PanelsTabJourney : TalkJourney() {
     private fun pressPage(words: String) = pressPage(Regex("^" + Regex.escape(words) + "$"))
 
     private fun pressPage(words: Regex) {
-        var place: Rect? = null
-        requireSoon("Nothing on the page says $words", 30_000) {
-            place = pageParts().firstOrNull { words.matches(it.words) && it.place.height() > 0 }?.place
-            place != null
-        }
-        repeat(6) {
-            val at = place!!
-            if (at.top >= 0 && at.bottom <= device.displayHeight - BOTTOM_ROOM) {
-                device.click(at.centerX(), at.centerY())
-                device.waitForIdle()
+        for (attempt in 0..6) {
+            // Resume can first appear in Pause's old place, before the paused sentence pushes it down.
+            // Compare the named row itself half a second apart, even when the surrounding page is already still.
+            val at = stableTarget(interval = 500, timeout = 30_000) {
+                pageParts().firstOrNull { words.matches(it.words) && it.place.height() > 0 }?.place
+            }
+            if (attempt == 6 || (at.top >= 0 && at.bottom <= device.displayHeight - BOTTOM_ROOM)) {
+                device.tapWhenStill(at.centerX(), at.centerY())
+                CardNodes.awaitSettled()
                 return
             }
             runCatching { device.findObject(By.res("panels-list").scrollable(true))?.scroll(Direction.DOWN, 0.4f) }
-            place = pageParts().firstOrNull { words.matches(it.words) && it.place.height() > 0 }?.place ?: at
         }
-        device.click(place!!.centerX(), place!!.centerY())
-        device.waitForIdle()
     }
 
     companion object {
-        private val PANELS_TAB: BySelector = By.res("tab-panels")
         /** The tab strip and the system bar under the column. */
         private const val BOTTOM_ROOM = 320
     }

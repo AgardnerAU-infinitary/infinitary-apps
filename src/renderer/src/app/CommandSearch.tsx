@@ -21,6 +21,8 @@ import { showFirstMate } from "../devices/FirstMateSwitcher";
 import { sectionWaitsForUpdate, showsSection } from "../devices/viewWords";
 import { pluginHost } from "../plugins/host";
 import { beginPointing, settingsPlaceState } from "../plugins/point/settingsPlace";
+import { bringForwardHeld } from "./bringForwardHeld";
+import { useCardPlaces } from "./cardPlacesRead";
 import {
   type CardSearchRow,
   cardSearchRefusal,
@@ -29,6 +31,7 @@ import {
 } from "./cardSearchRows";
 import { cardStageUnreadSnapshot, subscribeCardStage } from "./cardStage";
 import { type CommandRow, commandRows, selectedSearchIndex, stepSelection } from "./commandRows";
+import { useCrewGroupingShown } from "./crewGroupingShown";
 import { type FirstMateSearchRow, firstMateSearchRows } from "./firstMateSearchRows";
 import { useProjectFocus } from "./projectFocus";
 import { type SettingSearchRow, settingSearchRows } from "./settingSearchRows";
@@ -113,9 +116,11 @@ function SearchPanel({
   const typed = query.trim() !== "";
   const includeCards = only === "cards" || (only === null && typed);
   const includeSettings = only === "settings" || (only === null && typed);
-  const { projectNames, shown: projectsShown } = useProjectFocus();
+  const { projectNames, severalProjects } = useProjectFocus();
+  const groupingShown = useCrewGroupingShown();
   useEffect(() => (open && includeCards ? taskKeyIndex.hold() : undefined), [open, includeCards]);
   useSyncExternalStore(taskKeyIndex.subscribe, taskKeyIndex.version, taskKeyIndex.version);
+  const placed = useCardPlaces(open && includeCards, shell.cards);
 
   const commands = only
     ? []
@@ -126,6 +131,8 @@ function SearchPanel({
         {
           devices: shell.devicesShown,
           secrets: shell.secretsShown,
+          secretsTab: shell.secretsShown || shell.secretsSitesOnly,
+          calls: shell.callsShown,
           browserDisabled: shell.browserDisabled,
         },
         panels,
@@ -139,10 +146,22 @@ function SearchPanel({
           : {},
       );
   const cards = includeCards
-    ? cardSearchRows(shell, query, (card) => {
-        const task = cardTaskOf(card);
-        return task ? { project: projectNames.get(task.projectId), key: task.key } : {};
-      })
+    ? cardSearchRows(
+        shell,
+        query,
+        (card) => {
+          const task = cardTaskOf(card);
+          return task
+            ? {
+                project: projectNames.get(task.projectId),
+                key: task.key,
+                taskTitle: task.title,
+                away: task.awayCardId === card.id,
+              }
+            : {};
+        },
+        placed,
+      )
     : [];
   // Each kept first mate by its computer's name, after the window's commands.
   const firstMates = only ? [] : firstMateSearchRows(shell.firstMates, query);
@@ -152,8 +171,9 @@ function SearchPanel({
         dock: thisDesktop().dock,
         material: thisDesktop().material,
         tmux: saved.preset === "tmux",
-        projects: projectsShown || shell.crewGrouping === "project",
+        grouping: groupingShown,
         presence: presenceWatched,
+        severalProjects,
         sectionLabel: (id) => {
           const section = pluginHost.settingsSections.get(id);
           // A section behind a gate (Secrets, Devices) is known only once read; none holds a listed row.
@@ -223,9 +243,17 @@ function SearchPanel({
       beginPointing();
       useShellStore.setState(settingsPlaceState(row.setting));
     } else if ("cardId" in row) {
+      if (row.refusal !== null) return;
       const now = useShellStore.getState();
-      const card = now.cards.find((candidate) => candidate.id === row.cardId);
-      if (!card || !searchableCard(card) || cardSearchRefusal(card, now.thisMac) !== null) return;
+      const card = now.cards.find((candidate) => candidate.id === row.brings);
+      if (!card || card.ended) return;
+      if (row.release) {
+        closeCommandSearch();
+        if (now.view !== "home") now.setView("home");
+        void bringForwardHeld(card.id);
+        return;
+      }
+      if (!searchableCard(card) || cardSearchRefusal(card, now.thisMac) !== null) return;
       closeCommandSearch();
       if (now.focusCard(card.id) && now.view !== "home") now.setView("home");
     } else {
@@ -415,6 +443,8 @@ function SearchPanel({
                   gap: "var(--space-3)",
                   padding: "var(--space-1) var(--space-3)",
                   minHeight: "calc(var(--space-6) + var(--space-1))",
+                  // The list scrolls past its height cap; a row shrunk to fit would lose its padding.
+                  flexShrink: 0,
                   boxSizing: "border-box",
                   borderRadius: "var(--radius-m)",
                   background: index === at ? "var(--accent-dim)" : "transparent",

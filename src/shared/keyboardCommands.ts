@@ -1,108 +1,30 @@
 import * as m from "./i18n/messages.generated.ts";
 
-/**
- * A key and the modifiers held with it. `key` is a lowercase Latin letter,
- * a character the layout types (`+`, `0`), or a key's name (`ArrowUp`).
- * Shift counts for a letter and a named key. For a typed character Shift is
- * part of the character already, so `+` is one chord whether or not the
- * layout needs Shift to type it - unless the chord holds Shift itself:
- * while ⌘ is down a Mac reports the key's own character with Shift held
- * (⇧⌘] is `]` with Shift), so `]` with Shift is that chord and `]` alone
- * is not.
- */
-export type KeyChord = {
-  key: string;
-  meta?: boolean;
-  ctrl?: boolean;
-  alt?: boolean;
-  shift?: boolean;
+import {
+  type CommandRisk,
+  type CommandScope,
+  type CommandSection,
+  type CommandSections,
+  isBrowserCommand,
+  type KeyBinding,
+  type KeyboardCommand,
+  type KeyChord,
+  searchWords,
+  type WindowCommandRunner,
+} from "./keyboardCommandShape.ts";
+
+export {
+  type CommandRisk,
+  type CommandScope,
+  type CommandSection,
+  type CommandSections,
+  isBrowserCommand,
+  type KeyBinding,
+  type KeyboardCommand,
+  type KeyChord,
+  searchWords,
+  type WindowCommandRunner,
 };
-
-/**
- * What a command answers to: one chord, or two pressed one after the other
- * (`second`), a two-key shortcut whose first chord holds ⌘ or ⌃, or is a
- * plain key that works only when not typing. Only a window command takes
- * two keys (docs/keyboard.md, "Two-key shortcuts").
- */
-export type KeyBinding = KeyChord & {
-  second?: KeyChord;
-  /** Omitted keeps the existing anywhere path; offered only by a non-typing document otherwise. */
-  when?: "not-typing";
-};
-
-/**
- * Where a command works:
- * - `window`: anywhere in the focused Firstmate window, card and panel
- *   frames included; the main process hears the key before the page does.
- * - `message-field`: in a message field, the main message or a card's reply.
- * - `main-message`: in the main message field only.
- */
-export type CommandScope = "window" | "message-field" | "main-message";
-
-/**
- * Who runs a window command once the main process has heard its key: the
- * main process itself, or the shell page, which it tells only the command.
- */
-export type WindowCommandRunner = "main" | "shell";
-
-/**
- * What running a command may change: how the window looks, the focused
- * field's words, where focus is and what the window shows (nothing saved),
- * or a card it closes for good.
- */
-export type CommandRisk = "view" | "edit" | "navigate" | "close";
-
-/** A Settings section a build may not offer, and whether this one does; one unread is not offered. */
-export type CommandSection = "devices" | "secrets";
-export type CommandSections = Partial<Record<CommandSection, boolean>> & {
-  browserDisabled?: boolean;
-};
-
-export function isBrowserCommand(id: string): boolean {
-  return id === "cards.show-browser" || id.startsWith("browser.");
-}
-
-export type KeyboardCommand = {
-  /** What the command does, in the words a person reads in a list of commands. */
-  label: string;
-  /** A held key runs it again; otherwise only the first press does. */
-  repeat: boolean;
-  risk: CommandRisk;
-  /**
-   * Its keys before anyone changes them, as a Mac writes them (`catalogKeys`
-   * gives another system's); the first is the one a menu and a hint show. A
-   * window command may have none and is then chosen by name in command
-   * search.
-   */
-  keys: readonly KeyBinding[];
-  /**
-   * Other words command search finds it by, beyond its label's own: the
-   * words a person might type for it that the label does not hold.
-   */
-  searchWords?: readonly string[];
-  /**
-   * The Settings section it acts in, which this build may not offer, such
-   * as Devices behind the multi-machine gate (docs/devices.md) or Secrets in
-   * a build without protected storage (docs/secrets.md): command search and
-   * Keyboard settings list it only where that section shows, and it is
-   * refused anywhere else.
-   */
-  section?: CommandSection;
-} & (
-  | { scope: "window"; runs: WindowCommandRunner }
-  | { scope: "message-field" | "main-message"; runs?: never }
-);
-
-/**
- * A command's other search words, from its catalog message: one string of
- * words separated by commas, so a translation keeps them as one message.
- */
-export function searchWords(words: string): readonly string[] {
-  return words
-    .split(/[,、，]/)
-    .map((word) => word.trim())
-    .filter(Boolean);
-}
 
 /**
  * Every command a key runs. An id is stable: it is how a changed key is
@@ -656,6 +578,36 @@ export const KEYBOARD_COMMANDS = {
     keys: [],
     get searchWords() {
       return searchWords(m.commandCardsMaximizeWords());
+    },
+  },
+  // Share in the card's menu (docs/card-links.md, "The Share panel"): opens the shown card's Share panel. INF-15064
+  // gives it ⇧⌘S once Share moved into the ⋯ menu, a key no other command, preset or system key holds.
+  "cards.share": {
+    get label() {
+      return m.commandCardsShare();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [{ key: "s", meta: true, shift: true }],
+    get searchWords() {
+      return searchWords(m.commandCardsShareWords());
+    },
+  },
+  // What came in from the link (docs/card-links.md, "What came in from the link"): opens the shown card's From the
+  // link view; chosen by name.
+  "cards.link-input": {
+    get label() {
+      return m.commandCardsLinkInput();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandCardsLinkInputWords());
     },
   },
   // INF-5167's plan: ⌘F finds words in the shown card, as ⌘F finds in a
@@ -1257,6 +1209,38 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandFirstmateReplyWords());
     },
   },
+  // A call with the first mate (docs/live-voice.md): the same key starts
+  // one and ends the one on.
+  "call.toggle": {
+    get label() {
+      return m.commandCallToggle();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [{ key: "c", meta: true, alt: true }],
+    get searchWords() {
+      return searchWords(m.commandCallToggleWords());
+    },
+    section: "calls",
+  },
+  // Mute on a call (docs/live-voice.md, "Mute"): the dictation key is its
+  // everyday key, so it has no default key of its own.
+  "call.mute": {
+    get label() {
+      return m.commandCallMute();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandCallMuteWords());
+    },
+    section: "calls",
+  },
   // Taking back the newest message within a minute of sending it
   // (docs/composer.md "The last turn"): chosen by name, with no default key.
   "message.take-back": {
@@ -1296,6 +1280,20 @@ export const KEYBOARD_COMMANDS = {
     keys: [],
     get searchWords() {
       return searchWords(m.commandRunbooksOpenFolderWords());
+    },
+  },
+  // Settings → Community, chosen by name: it has no default key.
+  "settings.community": {
+    get label() {
+      return m.commandSettingsCommunity();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandSettingsCommunityWords());
     },
   },
   // Settings → Usage (docs/usage.md), chosen by name: it has no default key.
@@ -1352,7 +1350,7 @@ export const KEYBOARD_COMMANDS = {
     get searchWords() {
       return searchWords(m.commandSettingsSecretsWords());
     },
-    section: "secrets",
+    section: "secretsTab",
   },
   // INF-4718's plan, piece 2: starts the ask to move secrets from another tool
   // in the message box, for the captain to name the tool; no default key.
@@ -1431,11 +1429,27 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandAmbientStyleWords());
     },
   },
-  // Settings → Appearance's Group crew animation by project switch
-  // (docs/crew-orbits.md, "Grouping by project"), flipped. No default key.
-  "crew-grouping.toggle": {
+  // Shows or hides emails, network addresses and keys on screen
+  // (docs/private-details.md), like Settings → General's switch. ⌥⌘S, S for
+  // show.
+  "private.toggle": {
     get label() {
-      return m.commandCrewGroupingToggle();
+      return m.commandPrivateToggle();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [{ key: "s", meta: true, alt: true }],
+    get searchWords() {
+      return searchWords(m.commandPrivateToggleWords());
+    },
+  },
+  // Settings → Appearance's Group crew animation, one command for each of its
+  // three choices (docs/crew-orbits.md, "Grouping the crew"). No default keys.
+  "crew-grouping.computer": {
+    get label() {
+      return m.commandCrewGroupingComputer();
     },
     scope: "window",
     runs: "shell",
@@ -1443,7 +1457,33 @@ export const KEYBOARD_COMMANDS = {
     risk: "view",
     keys: [],
     get searchWords() {
-      return searchWords(m.commandCrewGroupingToggleWords());
+      return searchWords(m.commandCrewGroupingComputerWords());
+    },
+  },
+  "crew-grouping.project": {
+    get label() {
+      return m.commandCrewGroupingProject();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandCrewGroupingProjectWords());
+    },
+  },
+  "crew-grouping.none": {
+    get label() {
+      return m.commandCrewGroupingNone();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandCrewGroupingNoneWords());
     },
   },
   // Tokens or estimated dollars, everywhere in Usage at once; it opens

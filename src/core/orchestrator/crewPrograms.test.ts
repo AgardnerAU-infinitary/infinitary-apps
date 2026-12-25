@@ -606,7 +606,9 @@ describe("programs (INF-799 piece 2)", () => {
       // Let go there, the ordinary resume, which may open a new conversation
       // when its transcript cannot be reopened, waits instead of opening.
       h.supervisor.placedLetGo(part.id);
-      const error = await h.supervisor.sessions.resumeTask(part.id).catch((caught) => caught);
+      const error = await h.supervisor.sessions
+        .resumeTask(part.id, "lane-resume")
+        .catch((caught) => caught);
       expect(error).toBeInstanceOf(ModelWaitError);
       expect(error.said).toEqual({
         m: "placePremiumModelWait",
@@ -615,7 +617,7 @@ describe("programs (INF-799 piece 2)", () => {
       expect(h.sessionSpecs.filter((spec) => spec.owner === part.id)).toHaveLength(1);
       // Back below premium, it resumes its conversation on its model.
       levels.set(named.id, ["low"]);
-      await h.supervisor.sessions.resumeTask(part.id);
+      await h.supervisor.sessions.resumeTask(part.id, "lane-resume");
       const opened = h.sessionSpecs.filter((spec) => spec.owner === part.id);
       expect(opened).toHaveLength(2);
       expect(opened[1]?.model).toEqual(named);
@@ -736,7 +738,7 @@ describe("programs (INF-799 piece 2)", () => {
       // language on the tile, in Activity and on the timeline.
       const fact = { m: "placePremiumModelWait", a: { model: "openrouter/meter-1" } };
       const german =
-        "Wartet: openrouter/meter-1, das für diese Aufgabe genannte Modell, liegt jetzt auf Premium, und Premium wurde nicht angefragt. Bestehende Arbeit bleibt, wo sie begonnen hat.";
+        "Wartet: openrouter/meter-1, das für diese Aufgabe genannte Modell, liegt jetzt in der Stufe „Auf Abruf“, und ein Modell auf Abruf wurde nicht angefragt. Bestehende Arbeit bleibt, wo sie begonnen hat.";
       const held = h.tasks.get(part.id) as TaskRecord;
       expect(held.shape?.placement_wait?.said).toEqual(fact);
       const tile = inLanguage("de", () => queueWaitOf(held, [], []));

@@ -17,6 +17,13 @@ import { hostPlatform } from "../platform";
  * (INF-3158). A program that put itself in a session of its own, as git's
  * detached maintenance does, is not stopped. Windows has no process group
  * to signal: there a stop ends git alone, as before.
+ *
+ * `ownGroup` asks for such a group for a run nothing here stops, so a Ctrl-C
+ * in the terminal that started the app does not reach it either.
+ *
+ * Nothing ends such a group with the app, so `onStart` hears git's number
+ * before the app does anything else, for a caller that has to end it after
+ * a restart; when it throws, git is stopped and the run fails with that.
  */
 export function runGitProcess(
   file: string,
@@ -25,18 +32,27 @@ export function runGitProcess(
     env: NodeJS.ProcessEnv;
     maxBuffer: number;
     timeoutMs?: number;
+    input?: string;
     signal?: AbortSignal;
+    ownGroup?: boolean;
+    onStart?: (pid: number) => void;
   },
 ): Promise<string> {
   const { maxBuffer, timeoutMs, signal } = options;
   const cmd = [file, ...args].join(" ");
-  const ownGroup = (Boolean(timeoutMs) || signal !== undefined) && hostPlatform() !== "win32";
+  const ownGroup =
+    (options.ownGroup || Boolean(timeoutMs) || signal !== undefined) && hostPlatform() !== "win32";
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
       reject(Object.assign(abortError(signal), { cmd, stdout: "", stderr: "" }));
       return;
     }
     const child = spawn(file, args, { env: options.env, detached: ownGroup });
+    if (options.input !== undefined) {
+      // A git that ended before it read all of it breaks the pipe; its exit says why.
+      child.stdin.on("error", () => {});
+      child.stdin.end(options.input);
+    }
     const output = { stdout: [] as Buffer[], stderr: [] as Buffer[] };
     const bytes = { stdout: 0, stderr: 0 };
     let failure: Error | undefined;
@@ -98,6 +114,12 @@ export function runGitProcess(
       settle(null, null);
     });
     child.once("close", settle);
+    if (child.pid === undefined) return;
+    try {
+      options.onStart?.(child.pid);
+    } catch (caught) {
+      stop(caught instanceof Error ? caught : new Error(String(caught)));
+    }
   });
 }
 

@@ -15,6 +15,7 @@ import { HOOKS_MAX, hookRunSchema } from "./hooks";
 import { imageGenerationChoiceSchema } from "./imageGeneration";
 import { keptFilesKeepSchema } from "./keptFiles";
 import { closeOrder } from "./leftoverPrograms";
+import { browserPolicyAnswerSchema } from "./managedPolicy";
 import { personalVersionSchema } from "./personalSet";
 import {
   PLACEMENT_FACTS_ORDER,
@@ -22,7 +23,7 @@ import {
   placementFactsRequestSchema,
 } from "./placement";
 import { privateSiteSchema } from "./privateSites";
-import { reasoningSchema } from "./reasoning";
+import { persistentAskSchema, persistentSelectionSchema, reasoningSchema } from "./reasoning";
 import { runbookSkillFilesSchema, servedRunbookSchema } from "./runbooks";
 import { sourceIdentitySchema } from "./selfSource";
 import { inputReadEventSchema, SESSION_IMAGES_MAX } from "./sessionOrders";
@@ -50,11 +51,13 @@ import {
   workOrderIdSchema,
 } from "./workIdentity";
 import { secretWorkRequests } from "./workSecretRequests";
+import { staySchema } from "./workStay";
 import { HANDOVER_FILE_NAME, workRequestsOfTools } from "./workTools";
 import { updateSaveOrders } from "./workUpdate";
 
 export { type PlacedCardAnswer, placedCardAnswerSchema, placedCardSchema } from "./workCards";
 export {
+  COMMITS_UNDER_READ,
   SINCE_READ_COMMITS,
   SINCE_READ_PATHS,
   type SinceRead,
@@ -200,7 +203,21 @@ export const placedStateSchema = z.object({
    * then, here or again after a restart, has yet to tell the crewmate why.
    */
   renewal: z
-    .object({ from: z.string(), changed: z.array(z.enum(["prompt", "instructions"])) })
+    .object({
+      from: z.string(),
+      changed: z.array(z.enum(["prompt", "instructions"])),
+      /**
+       * What moved inside `prompt`, when its record could tell
+       * (`renewal-parts.md`); a home reads a renewal without it as before.
+       */
+      parts: z
+        .object({
+          update: z.boolean().optional(),
+          tools: z.literal(true).optional(),
+          words: z.literal(true).optional(),
+        })
+        .optional(),
+    })
     .optional(),
   /**
    * The computer's own account the conversation is bound to there, which its
@@ -226,6 +243,11 @@ export const placedSpecSchema = z.object({
   homeSource: sourceIdentitySchema.optional(),
   /** Resolve the home’s saved speed before each request; eligibility stays on this computer. */
   speed: z.boolean().optional(),
+  /**
+   * Read the home's Persistent ask before each request (`inf:work:persistent`);
+   * whether the account's list names Persistent is read on this computer.
+   */
+  persistent: z.boolean().optional(),
   binding: z.object({
     backend: z.enum(["pi", "claude", "antigravity"]),
     accountId: z.string().min(1).max(256).optional(),
@@ -287,6 +309,14 @@ export const placedSpecSchema = z.object({
    * computer that lists `app-tool-commands` and supports a task channel.
    */
   appCommands: z.boolean().optional(),
+  /**
+   * The bridged app tools among `tools` reach the crewmate as task commands
+   * through one command tool this computer serves over them, never its shell
+   * (docs/axi-commands.md, "With no task channel"): for an unsafe data reader,
+   * or where this computer has no task channel. The home sends it only to a
+   * computer that lists `app-command-tool`.
+   */
+  appCommandTool: z.boolean().optional(),
   /**
    * An unsafe data reader's fence (`SessionSpec.fenced`, docs/agents-reach.md):
    * only the coding set's reads, each confined to the working copy, and no
@@ -410,6 +440,8 @@ export const placedEventSchema = z.union([
     z.object({
       type: z.literal("context_compacted"),
       turn: z.enum(["goes-on", "unknown"]).optional(),
+      /** Pi's overflow recovery folded to send the refused request again (`fold-retry.md`). */
+      retry: z.literal(true).optional(),
     }),
     z.object({ type: z.literal("request_started") }),
     inputReadEventSchema,
@@ -521,6 +553,16 @@ export const workRequests = {
     effect: "read",
     request: asked({ model: modelRefSchema }),
     response: crewSpeedSchema,
+  },
+  "inf:work:persistent-note": {
+    effect: "change",
+    request: asked({ model: modelRefSchema, selection: persistentSelectionSchema }),
+    response: doneSchema,
+  },
+  "inf:work:persistent": {
+    effect: "read",
+    request: asked({ model: modelRefSchema }),
+    response: persistentAskSchema,
   },
   /**
    * What a bare task command shows of its task (`task-command-facts.md`;
@@ -785,6 +827,8 @@ export const workRequests = {
     request: z.tuple([
       z.object({
         task: placedTaskIdSchema,
+        /** The stay the events' conversation belongs to (`stay-numbers.md`); absent as `asked`'s is. */
+        stay: staySchema.optional(),
         events: z.array(placedEventRecordSchema).min(1).max(PLACED_EVENTS_MAX_PER_REQUEST),
       }),
     ]),
@@ -841,12 +885,12 @@ export const workRequests = {
    * (the managed policy key `disableBuiltInBrowserEngine`), read live as a
    * task's browser there opens (docs/managed-policy.md, "On every computer";
    * `managed-browser-engine.md`): that computer combines it with its own
-   * policy, true winning.
+   * policy, true winning; with it, its browser keys (`browserPolicyAnswerSchema`).
    */
   "inf:work:browser-policy": {
     effect: "read",
     request: z.tuple([z.strictObject({ task: placedTaskIdSchema })]),
-    response: z.object({ installedOnly: z.boolean() }),
+    response: browserPolicyAnswerSchema,
   },
   /** One picture of a task's page while the captain watches it there; asked once, like the fact. */
   "inf:work:browser-frame": {
@@ -956,6 +1000,12 @@ export const placedRosterTaskSchema = z.object({
   accountId: z.string().min(1).max(256).optional(),
   /** Its working copy is there, not yet retired (`inf:working-copy:retire`). */
   workingCopy: z.boolean().optional(),
+  /**
+   * The stay what it holds of the task belongs to (`stay-numbers.md`);
+   * absent from a computer without the change, or for a task it holds no
+   * number of.
+   */
+  stay: staySchema.optional(),
 });
 export type PlacedRosterTask = z.infer<typeof placedRosterTaskSchema>;
 
@@ -1266,6 +1316,11 @@ export const workOrders = {
         task: placedTaskIdSchema,
         /** Refresh the app-owned record from a live client before reading (8.15 or later). */
         refresh: z.boolean().optional(),
+        /**
+         * Leave the sessions' staged skills out of the answer, sent only to a
+         * computer that lists `record-copy-leaves-staged` (#1997).
+         */
+        withoutStaged: z.literal(true).optional(),
         from: z
           .array(
             z.object({

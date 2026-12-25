@@ -1,45 +1,4 @@
 ---
-source:
-  start:
-    "9d7e569be61670c2"
-  "#the-stack":
-    "825662c3f206eb1f"
-  "#which-project-a-card-is-about":
-    "18593b55bd1241fb"
-  "#the-list":
-    "67cce1561ba5ecb6"
-  "#side-by-side-on-a-wide-window":
-    "2de24cc20d9b6468"
-  "#notes-and-decisions":
-    "bf6b3aee1900440d"
-  "#answering-a-decision":
-    "bcfa5ef78ceec0be"
-  "#old-and-new-wording":
-    "c05bed1b00287465"
-  "#the-reply-field-and-the-thread":
-    "8861058583725f9d"
-  "#pointing-at-part-of-a-card":
-    "59a116f170d01d5d"
-  "#pointing-at-a-picture":
-    "fcd6ef23f15f740f"
-  "#putting-a-card-aside":
-    "991e188c22a3d426"
-  "#maximizing-a-card":
-    "85b900b8ab9b6012"
-  "#when-a-card-no-longer-fits":
-    "7933ab3dbe226270"
-  "#finding-words-in-a-card":
-    "b8d71a7e044ef381"
-  "#links-in-a-card":
-    "385e226415cbfc72"
-  "#merge-cards":
-    "2d88f0eeb6edcf79"
-  "#critique-a-plan":
-    "b0dd380476e9a04a"
-  "#things-only-you-can-do":
-    "025ed1270e1337c3"
-  "#past-cards":
-    "db44c21a731ab8a2"
 title: Tarjetas y decisiones
 description: Cómo tu primer oficial y tu tripulación te traen respuestas y decisiones como tarjetas, y cómo responderlas.
 ---
@@ -57,8 +16,10 @@ Entre las tarjetas del mismo tipo, las de tareas más urgentes van primero y lue
 - **Mostrar la tarjeta siguiente**: ⇧⌘] (Ctrl+Shift+] en Linux y Windows).
 - **Mostrar la tarjeta anterior**: ⇧⌘[ (Ctrl+Shift+[ en Linux y Windows).
 
-Para encontrar una tarjeta directamente, abre la búsqueda de comandos con ⌘K (Ctrl+K en Linux y Windows) y escribe parte de su título, proyecto o clave de tarea.
+Para encontrar una tarjeta directamente, abre la búsqueda de comandos con ⌘K (Ctrl+K en Linux y Windows) y escribe unas palabras de su título, del título de su tarea, de su proyecto o de su clave de tarea; no tienen que coincidir exactamente, así que «disconnecting» encuentra una tarjeta sobre «disconnect».
+Primero aparecen las tarjetas que contienen más de tus palabras y después las que contienen menos.
 Selecciona la tarjeta en **Tarjetas** y pulsa Enter para traerla al frente, incluso si la apartaste o el enfoque del proyecto la oculta.
+Una pregunta dentro de la tarjeta de una automatización trae esa tarjeta al frente, y una tarjeta que espera fuera de la pila dice cuándo vuelve.
 Elige **Ir a una tarjeta** en la búsqueda de comandos para ver todas las tarjetas abiertas sin escribir un filtro.
 
 Una tarea con una tarjeta que te espera aparece en Esperándote, en Tareas.
@@ -78,6 +39,7 @@ Señala un proyecto, o llega a él con Tab, para ver su resumen; hacer clic en �
 ## La lista {#the-list}
 
 Para ver todas las tarjetas en espera a la vez, pulsa **Lista** en el selector de vistas a la izquierda de los números de tarjeta, o ⇧⌘U (Ctrl+Shift+U en Linux y Windows).
+También puedes pedirle a tu primer oficial que cambie entre la lista y la pila.
 El selector tiene tres partes, **Lista**, **Pila** y **Conversación**, y resalta la vista que ves; ⌥⌘← y ⌥⌘→ muestran la vista de su izquierda o de su derecha.
 En reposo solo muestra la vista en la que estás; las otras dos aparecen cuando el puntero o el teclado llegan a él.
 Cada tarjeta se convierte en una fila, en el mismo orden que la pila, con su tipo, la clave de su tarea, su título y cuándo llegó; un punto azul marca una tarjeta que no has leído y un punto naranja marca una en la que su tripulante está trabajando ahora (sustituye al punto azul mientras el título sigue brillante y en negrita).
@@ -122,6 +84,8 @@ Elige una respuesta para cada una y luego presiona un botón para enviarlas toda
 Hacer clic dentro de la tarjeta nunca envía nada por sí solo.
 Para enviar tus respuestas sin elegir, presiona ⌘Enter (Ctrl+Enter en Linux y Windows) en una pregunta: van como respuesta, con lo que hayas escrito en el campo de respuesta, y la tarjeta se queda.
 
+- Una pregunta muestra sus opciones a la vista, y cada una dice qué consigues al elegirla y a qué renuncias.
+  Una lista larga de nombres parecidos, como tus proyectos, aparece como una lista desplegable.
 - No se elige nada por ti.
   La opción que recomienda su autor lleva la etiqueta **Recomendada**.
 - Una pregunta que puedes omitir marca esa opción como **Predeterminada**.
@@ -156,15 +120,23 @@ Para volver a plegar el hilo en la tarjeta, presiona ⌘\ (Ctrl+\ en Linux y Win
 La tarjeta se queda en su lugar mientras su autor trabaja en tu respuesta.
 Un tripulante vuelve a dibujar su tarjeta una vez, cuando ha terminado.
 
+Antes de que nadie responda bajo la tarjeta de un tripulante, sobre su campo aparece una línea **trabajando** mientras ese tripulante trabaja, con lo que está haciendo ahora.
+Pulsa esa línea para ver las notas del tripulante.
+
 Cuando tus palabras en el hilo deciden lo que pregunta una tarjeta de decisión, su autor puede marcar su respuesta como la que la resuelve.
 Las opciones de la tarjeta desaparecen, y la tarjeta sigue delante de ti marcada «Resuelta por tu respuesta», con lo decidido y un solo **Cerrar**.
 Tus palabras quedan como la respuesta de la tarjeta, así que no se vuelve a hacer la misma pregunta.
+
+Cuando tus palabras en el hilo piden volver a ver una tarjeta más tarde, por ejemplo dentro de dos horas, mañana por la mañana o cuando termine otro trabajo, su autor puede posponerla hasta entonces.
+La tarjeta sale de Esperándote, y la misma tarjeta vuelve sola en ese momento con sus opciones.
+Lo que elegiste y lo que escribiste vuelven con ella.
+Si ya la habías visto, sigue delante de ti marcada «Pospuesta por tu respuesta hasta las 16:30», o lo que la haga volver, con un solo **Cerrar**.
 
 ## Señalar una parte de una tarjeta {#pointing-at-part-of-a-card}
 
 Para decir de qué parte de una tarjeta hablan tus palabras, señálala.
 
-1. Presiona **Señalar**, el puntero arriba a la derecha de la tarjeta, antes de la lupa, o ⇧⌘A (Ctrl+Shift+A en Linux y Windows).
+1. Presiona **Señalar**, el puntero arriba a la derecha de la tarjeta, antes del menú **⋯** de la tarjeta, o ⇧⌘A (Ctrl+Shift+A en Linux y Windows).
 2. Haz clic en una parte de la tarjeta, o ve hasta ella con las teclas de flecha y presiona Enter.
 3. Escribe un comentario, o déjalo vacío, y presiona **Poner en cola**.
 
@@ -212,7 +184,12 @@ En una decisión, el trabajo que espera esa decisión sigue detenido hasta que r
 - **Apartar la tarjeta**: ⇧⌘M (Ctrl+Shift+M en Linux y Windows).
 - **Apartar todas las tarjetas o traerlas de vuelta**: ⌥⇧⌘M (Ctrl+Alt+Shift+M en Linux y Windows).
 
+Con un proyecto enfocado, **Apartar todas las tarjetas o traerlas de vuelta** trae de vuelta solo las tarjetas de ese proyecto y las de tu primer oficial; elige **Todos los proyectos** para traer de vuelta todas las tarjetas apartadas.
+
 Para traer de vuelta una tarjeta, haz clic en su tarea en Tareas.
+Tu primer oficial aparta una tarjeta solo cuando se lo pides, y puede traer de vuelta una tarjeta o todas.
+Puedes nombrar la tarjeta con tus propias palabras, incluso una cerrada, que vuelve solo para leer; cuando tus palabras encajan con más de una tarjeta, te pregunta a cuál te refieres.
+Una tarjeta que se muestra dentro de la tarjeta de una automatización se mueve con esa tarjeta.
 
 ## Maximizar una tarjeta {#maximizing-a-card}
 
@@ -229,12 +206,13 @@ Cada motivo por el que quieres quitar una tarjeta tiene una forma:
 - **Resuelto en otro sitio**: escribe dónde se resolvió y pulsa **Rechazar**. La tarjeta se cierra y su autor lee ese trabajo y sigue desde ahí sin rehacerlo ni deshacerlo.
 - **Ya no aplica**: escribe por qué y pulsa **Rechazar**. La tarjeta se cierra y su autor descarta la pregunta.
 - **Todavía no**: pulsa **Apartar**. La tarjeta se oculta y su trabajo sigue esperándote.
+- **Más tarde**: en el hilo, di cuándo quieres volver a verla. Su autor la pospone y vuelve sola entonces.
 - **Hablarlo**: escribe tus palabras y pulsa **Conversar**. La tarjeta sigue abierta mientras su autor responde, la corrige o la retira.
 - **Visto y listo**: pulsa **Cerrar** en una tarjeta terminada o **Entendido** en una nota. La tarjeta sale de tu pantalla y el registro no cambia.
 
 ## Buscar palabras en una tarjeta {#finding-words-in-a-card}
 
-Presiona ⌘F (Ctrl+F en Linux y Windows), o la lupa de la parte superior de la tarjeta, para buscar palabras en la tarjeta en pantalla.
+Presiona ⌘F (Ctrl+F en Linux y Windows), o elige **Buscar en esta tarjeta** en el menú **⋯** de la parte superior de la tarjeta, para buscar palabras en la tarjeta en pantalla.
 Escribe en el campo que se abre, y las coincidencias se iluminan mientras escribes.
 Las mayúsculas y los acentos no importan.
 Un contador como «2 de 7» dice en qué coincidencia estás.
@@ -258,13 +236,29 @@ Una dirección larga se ajusta dentro de la tarjeta.
 Una dirección que la app no puede abrir se queda como texto, en la tarjeta y en su hilo, para que nunca parezca un enlace que no hace nada.
 Una dirección en el hilo de una tarjeta, en tus respuestas y en las de la tripulación, se abre de la misma manera.
 
+## Copiar texto de una tarjeta {#copying-text-from-a-card}
+
+Cuando una tarjeta contiene texto para que lo saques de la app tal como está escrito, como un correo redactado, una respuesta para pegar o un comando, ese texto va en su propio recuadro con **Copiar** en la esquina superior derecha.
+Haz clic o toca **Copiar**, o llega a él con Tab y pulsa Intro, y todo el recuadro pasa a tu portapapeles como texto sin formato, con cada línea, línea en blanco y sangría.
+El botón muestra **Copiado** un momento.
+No se envía nada: pegas el texto donde lo quieras.
+**Copiar** funciona igual en tu computadora, en una ventana de otra computadora, en tu iPhone, iPad y teléfono Android, y en una tarjeta pasada.
+
+## Compartir una tarjeta {#sharing-a-card}
+
+Elige **Compartir…** en el menú **⋯** de la tarjeta, o presiona ⇧⌘S (Ctrl+Shift+S en Linux y Windows), para enviar la tarjeta como una página web que cualquiera con el enlace puede leer, en la que puede votar y dejar notas.
+Una tarjeta compartida muestra cuántos votos y notas llegaron, justo antes de su menú **⋯**.
+Consulta [Compartir una tarjeta como enlace](/es/share-a-card/).
+
 ## Tarjetas de fusión {#merge-cards}
 
 Cuando un cambio está listo, su tripulante trae una tarjeta de fusión.
 Cuenta la historia del cambio: por qué, qué cambió y qué se comprobó.
 
 **Imágenes de Antes y Después.**
-Cada pantalla que toca el cambio muestra cómo se veía antes y cómo se ve después, una junto a otra.
+Cada pantalla que toca el cambio se muestra como una sola imagen dividida por una línea, Antes a la izquierda y Después a la derecha.
+Mueve el puntero sobre ella, o arrástrala de lado con un dedo, y la línea lo sigue; con el teclado, las flechas la mueven.
+**Lado a lado**, sobre una imagen, muestra el Antes y el Después de esa pantalla uno junto al otro.
 Una pantalla nueva solo muestra Después.
 Haz clic en una imagen para verla más grande y para [señalar un lugar en ella](#pointing-at-a-picture).
 En la vista grande, las teclas de flecha o las flechas a sus lados recorren todas las imágenes de la tarjeta, así que el Antes y el Después de una pantalla están a una tecla de distancia.
@@ -275,6 +269,7 @@ En la esquina superior derecha de la tarjeta, un pequeño dibujo evalúa el camb
 Cada uno es bajo, medio o alto, y la forma crece hacia los más altos.
 Deja el puntero sobre un punto para leer el motivo del tripulante.
 No hay una puntuación global.
+Tus directrices permanentes pueden nombrar estas calificaciones para fijar el [Cuidado](/es/tasks-and-crewmates/#rigor) de una tarea o [quién fusiona](/es/projects/).
 
 **Archivos para guardar.**
 Un cambio puede traerte archivos para conservar, como un documento que edita o una imagen hecha a partir de él.
@@ -284,17 +279,25 @@ Un PDF, una grabación, una imagen o un sonido tiene además **Ver**, que lo abr
 Un archivo del cambio sale de la versión que se ofrece, y la fila indica cuándo un archivo se hizo a partir de una versión anterior.
 
 **Los botones.**
-**Fusionar la solicitud de incorporación de cambios** la fusiona, **Revisar con cuidado** pide primero una revisión independiente, y **Descartar** abandona el trabajo.
+**Fusionar la solicitud de incorporación de cambios** la fusiona, **Revisar con cuidado** pide primero una revisión independiente, y **Descartar** pide confirmación antes de terminar la tarea sin fusionar los cambios.
+Tu trabajo queda guardado.
+**Revisar con cuidado** también aparece en un proyecto que fusiona por su cuenta cuando el tripulante, siguiendo una de tus directrices, te deja esta fusión a ti.
 Cuando el servidor del proyecto todavía necesita la revisión de una persona, el botón dice **Fusionar cuando se apruebe**: tu clic se guarda, la tarea espera a los revisores que nombra, y el cambio se fusiona en cuanto lo aprueban. Si GitHub permite a tu sesión fusionar sin la revisión, el botón sigue diciendo **Fusionar la solicitud de incorporación de cambios**, la línea **Aprobación** dice que tu sesión puede fusionar sin ella, y tu clic fusiona en el acto.
 Cuando las fusiones de un proyecto necesitan revisión, su solicitud de incorporación de cambios se abre como un borrador, y el botón dice **Enviar a revisión**: tu clic la marca como lista para las personas que nombra la tarjeta, o la tarjeta dice quién puede aprobarla cuando el servicio no pide revisión a nadie, y el cambio se fusiona cuando se aprueba.
 Consulta [Tu primera tarea](/es/your-first-task/) para saber qué hace cada botón mientras las comprobaciones están en curso o después de que fallan.
+
+Si la solicitud de incorporación de cambios de la tarea ya existe como borrador, **Enviar solo para revisión** la marca como lista sin aprobar la fusión, incluso si las comprobaciones omiten los borradores.
+Aunque se envíen más cambios, la solicitud espera a que hagas clic para fusionar su versión actual.
+Nombrar a alguien en una respuesta le pide una revisión; no marca el borrador como listo.
 
 ## Criticar un plan {#critique-a-plan}
 
 Una tarjeta de plan lista para aprobar tiene un botón **Criticar** a la izquierda de su botón principal.
 Púlsalo para que un revisor independiente lea el plan antes de aprobarlo: lee la tarjeta, tus palabras y el informe del planificador, nunca su conversación, y mira si la dirección y la forma del plan son correctas.
-No se aprueba ni se cierra nada, y la tarjeta sigue visible con una línea de crítica que dice qué modelo la está leyendo.
-Cuando la crítica termina, la línea cuenta sus hallazgos según su gravedad, y el planificador revisa la misma tarjeta: cambia el plan donde está de acuerdo, te pregunta donde solo tu elección lo decide y pliega los hallazgos en la tarjeta.
+No se aprueba ni se cierra nada.
+La tarjeta sale de tu pila al instante y sube la siguiente; su hilo y el feed dicen que la crítica empezó, y la fila del planificador dice qué modelo está leyendo el plan.
+La tarjeta vuelve cuando la crítica llega y el planificador la ha respondido, o al instante si la crítica no pudo hacerse; aun así puedes abrirla antes desde la fila o el registro de su tarea, desde la búsqueda de comandos, desde un teléfono, en una llamada o pidiéndoselo al primer oficial, y aprobarla.
+Una línea de crítica al final de la tarjeta, justo encima de sus botones, dice cómo va la crítica: cuenta sus hallazgos según su gravedad, y el planificador revisa la misma tarjeta: cambia el plan donde está de acuerdo, te pregunta donde solo tu elección lo decide y pliega los hallazgos en la tarjeta.
 Después de que el plan cambie, el botón dice **Criticar de nuevo**.
 Decidir automáticamente y deslizar nunca lo pulsan.
 
@@ -304,28 +307,41 @@ A veces un cambio necesita, después de fusionarse, algo que solo tú puedes hac
 La tarjeta de fusión lo enumera entonces después de describir el cambio, bajo «Después de fusionar, necesitas…», con lo que pasa si esperas.
 Un plan también puede necesitar un paso así, como una compra o una solicitud a tu nombre.
 Su tarjeta lo enumera bajo «Pasos que solo tú puedes hacer», y cuando apruebas el plan, las partes que necesitan el paso lo esperan.
-Un plan dividido en partes muestra «Cuándo empieza cada parte y cada paso» como un gráfico después de su propio texto y sus preguntas, con esos pasos justo después; cualquier otro plan enumera sus pasos en su parte superior.
+Un plan dividido en partes muestra «Cuándo empieza cada parte y cada paso» como un gráfico después de su propio texto y sus preguntas, con esos pasos justo después; cualquier otro plan enumera sus pasos después de su propio texto y sus preguntas, cada uno diciendo cuándo te pregunta, con el comando de un paso bajo «El comando que ejecuta».
 En el gráfico, cada parte y cada paso es una barra donde empieza, como cuando apruebas el plan o cuando se fusiona una parte anterior, con una línea discontinua desde cada cosa que espera.
 Todas las barras miden lo mismo: la app sabe en qué orden empiezan las partes, no cuánto tarda cada una.
 Una leyenda bajo el gráfico nombra cada marca que dibuja, y una parte que entrega un cambio tiene su casilla de revisión cuidadosa en su fila; una parte que solo encuentra una respuesta dice que no cambia nada y no tiene casilla.
 Cuando cada parte y cada paso empiezan en cuanto apruebas el plan, la tarjeta los enumera sin el gráfico, cada uno con su inicio, su condición y su casilla de revisión cuidadosa.
 La tarjeta de un paso llega solo cuando la tripulación termina el trabajo que el paso necesita.
+Cada paso que espera el trabajo de la tripulación dice cuándo se puede hacer: en cuanto ese trabajo se fusiona, en cuanto uno de los tags de tu proyecto lo contiene, o en cuanto llega un evento externo, como un despliegue.
+La tarjeta de fusión nombra esa espera bajo el paso, y si le dices a tu primer oficial cuál quieres, como la primera versión estable, sigue tu palabra.
 Un paso también puede esperar a una versión publicada: su tarjeta vuelve en cuanto uno de los tags de tu proyecto contiene ese trabajo, y nombra el tag.
 Un plan puede indicarlo en su tarjeta, para un paso o para una parte que solo debe empezar cuando una versión publicada contenga el trabajo que necesita, y el diagrama nombra esa espera en su fila.
 
+La tripulación solo te pide lo que no puede hacer por sí misma.
+El trabajo que sí puede hacer, como configurar algo en un sitio web cuando inicias sesión allí, empieza como una tarea después de la fusión, y el trabajo que otra tarea ya hace se deja a esa tarea.
 La tarjeta que anuncia el paso y la tarjeta del propio paso explican por qué la tripulación no puede hacerlo por ti.
 Después de fusionar el cambio o aprobar el plan, cada una de estas cosas vuelve como una tarjeta propia.
 Haz lo que dice y luego presiona su botón para confirmarlo.
 Si no funcionó, pega lo que viste en su campo y elige **Falló**, y tu primer oficial organiza una corrección.
 Un paso que se hace en un sitio web también puede ofrecer **Hacerlo en el navegador de la tripulación**: tu primer oficial inicia una tarea que hace el paso en el navegador de la tripulación, y tú allí solo inicias sesión, escribes un código, pagas o eliges.
-**Ahora no** la deja en Esperándote, en Tareas.
+En un paso así es el botón principal, y el botón propio del paso sigue a su lado por si ya hiciste el paso tú mismo.
+**Ahora no** la deja en Esperándote, en Tareas, donde su fila dice qué trae su tarjeta de vuelta, o que nada está configurado para hacerlo; **Mostrar la tarjeta** en su tarea la vuelve a mostrar.
+Cuando pospones un paso hasta que pase algo, como una versión, tu primer oficial registra esa espera, y la misma tarjeta vuelve entonces.
 **Rechazar** dice que no lo harás: la tarjeta se cierra, el paso se descarta y tu primer oficial recibe tu negativa con lo que hayas escrito.
 
 Un paso que necesita permisos de administrador, como reconstruir el sistema de un Mac, muestra su comando exacto completo, con **Copiar**.
 En la ventana de Infinitary en un ordenador que nombra el paso, **Ejecutar en Terminal** abre el comando en tu propia terminal allí.
 Tu terminal vuelve a mostrar el comando y solo lo ejecuta cuando pulsas Return; cerrar la ventana no ejecuta nada.
 Cómo terminó vuelve al hilo de la tarjeta con el final de su salida, y un paso que se completa cuando su comando tiene éxito se completa solo.
-En una ventana en otro ordenador, o en tu teléfono, la tarjeta dice dónde pulsar **Ejecutar en Terminal**.
+Si el paso indica el Mac o el ordenador Linux de tu primer oficial, también puedes elegir **Ejecutar por SSH** en una ventana de otro ordenador.
+Comprueba el ordenador, la cuenta y el comando, escribe la contraseña de administrador si hace falta y elige **Ejecutar comando**.
+Solo sudo recibe esa contraseña, no el comando ni tu primer oficial.
+La tarjeta sabe si el comando se ejecutó correctamente, pero no recibe su salida.
+Necesitas una clave SSH que te permita iniciar sesión desde este ordenador y Sesión remota en el Mac o un servidor SSH en Linux.
+Si el equipo de destino usa Windows, estás en el teléfono o no tienes SSH, elige **Copiar** y ejecuta el comando por tu cuenta.
+Si ejecutaste el comando por tu cuenta, elige **Lo ejecuté por mi cuenta** en la tarjeta, en cualquier ventana o en tu teléfono, y el paso se completa con tu palabra.
+Cuando un tripulante necesita un paso así antes de que se apruebe nada, como un informe del disco que solo un administrador puede ejecutar, la propia tarjeta del paso aparece enseguida, y la tarjeta del tripulante dice que ya está a la vista.
 
 ## Tarjetas anteriores {#past-cards}
 

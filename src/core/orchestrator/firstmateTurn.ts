@@ -1,8 +1,9 @@
 import type { AttachmentRef } from "@shared/attachments";
 import { type CutOff, isAuthFailureMessage } from "@shared/authFailure";
 import type { TurnFailureReason } from "@shared/diagnostics";
-import { isRunawayProviderError } from "@shared/plainProblem";
+import { commandWaitedOn, isRunawayProviderError } from "@shared/plainProblem";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
+import type { TurnOrigin } from "./askCapture";
 import type { ReplyFacts } from "./replyLine";
 import type { TagSuggestionFacts } from "./tagSuggestionNote";
 import type { HeldRead } from "./turnSources";
@@ -39,6 +40,13 @@ export type FirstmateTurn = {
    */
   sourcesRead: HeldRead[];
   /**
+   * The captain's card choices the running turn read in its context's
+   * `captain_resolutions`, such as a choice on a crewmate's card, which wakes
+   * that crewmate and never the first mate: an action may name one as the
+   * origin of work answering it, and none is ever the default (INF-14715).
+   */
+  toldChoices: TurnOrigin[];
+  /**
    * The Firstmate card this captain turn is about (phase 2). Set only for
    * an idle runTurn so closing prose can land in that card's thread.
    */
@@ -64,11 +72,40 @@ export function beginTurn(turn: FirstmateTurn): void {
     replyFacts: {},
     pendingReads: [],
     sourcesRead: [],
+    toldChoices: [],
     tools: [],
     cutOff: undefined,
     pausing: false,
   } satisfies Partial<FirstmateTurn>);
   turn.read.clear();
+}
+
+/** What a command that outlives its turn keeps of it: the turn, and the captain's messages it held. */
+export type LateTurn = { turn: FirstmateTurn; messages: readonly string[] };
+
+/** The turn as it stands, for a command that outlives it: nothing written here reaches a later turn. */
+export function keptTurn(turn: FirstmateTurn, messages: readonly string[]): LateTurn {
+  return {
+    messages,
+    turn: {
+      ...turn,
+      read: new Set(turn.read),
+      sourcesRead: [...turn.sourcesRead],
+      toldChoices: [...turn.toldChoices],
+      pendingReads: [],
+      tools: [],
+      replyFacts: {},
+    },
+  };
+}
+
+/** The captain's messages accepted as steers that the session has not marked read, each once. */
+export function unreadSteerAsks(
+  steers: readonly { askId?: string }[],
+  read: ReadonlySet<string>,
+): string[] {
+  const unread = steers.flatMap(({ askId }) => (askId && !read.has(askId) ? [askId] : []));
+  return [...new Set(unread)];
 }
 
 /** One conclusion for every owner settling a running turn. */
@@ -116,7 +153,8 @@ export function turnFailureReason(
   // code out of the position the auth classifier reads.
   const message = error ?? "";
   if (isAuthFailureMessage(message) || message.includes("No signed-in model")) return "sign_in";
-  if (isRunawayProviderError(message)) return "time_limit";
+  if (isRunawayProviderError(message) || commandWaitedOn(message) !== undefined)
+    return "time_limit";
   return providerFailed ? "provider" : "error";
 }
 

@@ -1,5 +1,11 @@
 import { type Card, compareStack, onStage, withoutMergeClosesLine } from "@shared/cards";
-import { ENDED_CLOSE, ENDED_CORNER, endedLineWords, settledLineWords } from "@shared/endedCard";
+import {
+  type CardEnded,
+  endedCloseOf,
+  endedCornerOf,
+  endedLineOf,
+  settledLineOf,
+} from "@shared/endedCard";
 import { withoutPlanStepsPanel } from "@shared/planStepsInBody";
 import type { CardStore } from "../storage/cardStore";
 import type { StackOrder } from "./stackRanks";
@@ -57,7 +63,8 @@ export class EndedCards {
    * The card as its author ends it: kept, ended, when the stage shows it and
    * the captain has seen it in this lifecycle; undefined for one they never
    * saw or put aside, which leaves as before. Saved in the caller's write.
-   * A card the captain's reply settled (`settled`, #454) says so in its line.
+   * A card the captain's reply settled (`settled`, #454) says so in its line;
+   * one it put off (`putOff`, INF-13176) says what brings it back.
    */
   end(
     shown: Card | undefined,
@@ -65,12 +72,13 @@ export class EndedCards {
     reason: string | undefined,
     at: number,
     settled = false,
+    putOff?: Pick<CardEnded, "line" | "said">,
   ): Card | undefined {
     const why = reason?.trim();
-    const line = settled && why ? settledLineWords(why) : endedLineWords(by, why);
+    const line = putOff ?? (settled && why ? settledLineOf(why) : endedLineOf(by, why));
     const kept =
       shown?.seen && onStage(shown) && !shown.minimized
-        ? { ...shown, ended: { by, ...(why ? { reason: why } : {}), at, line } }
+        ? { ...shown, ended: { by, ...(why ? { reason: why } : {}), at, ...line } }
         : undefined;
     if (shown) this.store.markEnded(shown.id, kept?.ended);
     return kept;
@@ -142,8 +150,8 @@ function endedView(card: Card): Card {
     ...rest,
     body: withoutPlanStepsPanel(withoutMergeClosesLine(rest.body)),
     actions: [],
-    corner: ENDED_CORNER,
-    noteDone: ENDED_CLOSE,
+    corner: endedCornerOf(),
+    noteDone: endedCloseOf(),
     seen: true,
   };
 }

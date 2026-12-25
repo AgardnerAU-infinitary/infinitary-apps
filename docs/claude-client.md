@@ -24,11 +24,18 @@ It also sets `CLAUDE_CODE_SHELL_PREFIX` to that folder's `infinitary-crew-shell`
 The client starts each command's shell leading a process group of its own and, with a prefix, runs `'<prefix>' '<command>'` in it.
 The program tells the task channel its process number with the task's key, then runs the command in `CLAUDE_CODE_SHELL`, so the door refuses a program the command left running with `&` or nohup until its task closes (`docs/axi-commands.md`, "Never the crew's").
 When the app cannot be told within the program's wait, the command still runs.
-The command itself first restores the client's own search path from its shell snapshot, so a system's shell start-up files that set another do not hide the app's commands.
+The command's shell runs the person's start-up files first, which may set another search path (nix-darwin's `/etc/zshenv` does), and the client's command sets its own again from the client's shell snapshot.
+The client stops writing that snapshot after 10 s, before its search path line, when start-up files run slowly, as when many sessions start at once after the app restarts.
+So on a Mac or Linux the session also hands its client its search path in `INFINITARY_CREW_SHELL_PATH`, which start-up files leave alone, and the program sets it ahead of the command, after which a whole snapshot sets its own.
 With a prefix, the client also runs its command-line tool servers and command hooks through it; a crewmate's session declares neither (`settingSources: []`, `strictMcpConfig: true`, and its hooks are the app's own in-process callbacks), and those would run in the client's group, which neither they nor the client leads, so the channel would keep none of them.
 On Windows the client runs every command in Git Bash, so the app sets only the prefix, and the program runs the command in Git Bash's bash; the app makes the program lead a Windows job in place of a process group (`docs/heavy-runs.md`, "On Windows").
 A prefix the person set for their own client stays theirs, so a command left running from that crewmate's shell is not refused; a command folder whose path the client would split at ` -` gets no prefix.
-`claudeSession.test.ts` (and its record, upgrade and guardrail groups in `claudeSession.record.test.ts`) holds the two settings and a person's own prefix kept, and `captainCommands.test.ts` a program left running from a shell started the client's way, refused after the shell ended.
+`claudeSession.test.ts` (and its record, upgrade and guardrail groups in `claudeSession.record.test.ts`) holds the two settings and a person's own prefix kept, `captainCommands.test.ts` a program left running from a shell started the client's way, refused after the shell ended, and `claudeCrewShell.integration.test.ts` a command started the client's way with a cut snapshot, in a zsh or bash whose start-up file sets the system's folders, running on the client's search path.
+
+The client keeps its own scratch, a folder per session with its background commands' output and its scratchpad, in `claude-<uid>` inside `CLAUDE_CODE_TMPDIR`, else inside `/tmp`, and never removes it; `TMPDIR` does not move it.
+A crewmate's session names its task's temporary folder there (`SessionSpec.scratch`, set by `crewmateSessionSpec` at the home and by `SessionHost` on a computer that runs work), so the task's close removes the scratch with that folder (`docs/task-retention.md`, "A task's temporary folder").
+The variable reaches the commands the client runs too, so a Claude client a command starts keeps its scratch there as well.
+`claudeCrewScratch.integration.test.ts` holds it on the real client.
 
 ## Notes
 
@@ -41,9 +48,13 @@ The client passes the label on to every command it runs, and the account evaluat
 `claudeEntrypoint.integration.test.ts` checks actual request billing metadata for all three roles and persisted transcript labels for rolling sessions, including a resumed conversation and an SDK-default control, on a boxed real client with dummy credentials and a local API.
 
 `claudeEnvFor(base, configDir)` sets `CLAUDE_CONFIG_DIR` to the account's own folder and leaves it unset for the Terminal's own `~/.claude`: setting it at all, even to `~/.claude`, selects a differently named Keychain item (below).
+That `~` is the folder Claude Code's own `os.homedir()` names: `HOME`, and on Windows the profile (`%USERPROFILE%`) even when `HOME` names another folder, as Git for Windows, MSYS2 and Cygwin users often set it; `defaultClaudeConfigDir` and the Terminal login's `.claude.json` read the same folder (`src/core/claude/claudeQuota.ts`).
 
 `runClaude` uses piped stdin, stdout and stderr, with no terminal or PTY.
 For sign-in, `claudeAuth.ts` lets the client open the browser.
+Its first step, "Checking Claude Code...", goes before the client check, the organization settings read and the store's lease, so the screen leaves Connecting at once and offers Cancel while they run; a Cancel pressed meanwhile starts no login.
+A `claude auth login` that prints no sign-in link within 30 seconds (`LOGIN_IDLE_MS`) is stopped and the person told to update Claude Code and try again, rather than waiting out the five-minute limit.
+Every run starts with `windowsHide`, so a status, sign-in or sign-out run opens no console window on Windows.
 The app does not open that page again on its own; the person can, and can paste a code the page shows or cancel.
 One Claude sign-in runs at a time.
 Connect never uses a login already there, on this computer or on a computer that runs work, where the code is pasted back: it signs in afresh into the account's own folder ("Each Claude account's own folder", below).
@@ -53,6 +64,9 @@ Both login paths bypass the credential cache when taking the before and after re
 Those reads keep prompting disabled; ordinary health and allowance reads retain their modification-date cache.
 A second Sign in while one is open is refused in a sentence, and a sign-in asks macOS nothing itself.
 When that sign-in ends with no reason, as the client's bare "Login failed: " when it cannot reach Claude, the person is told Claude failed: on this computer, to check its internet connection and try again (`claudeLoginUnfinishedText`); on a computer that runs work, to try again with the code Claude's sign-in page shows.
+When the client itself died in Node.js before signing in, its error stream ends in Node's footer ("Node.js v24.14.1") after a stack trace, whose last lines are no reason.
+Then the person is told Claude Code on this computer, or there, stopped with an error before it could sign in, with the stack's error line, such as "Error: Cannot find module ...".
+It also tells them to reinstall or update Claude Code there (`accountsClaudeLoginCrashed`, `accountsClaudeLoginCrashedThere`, #1701).
 Neither sends the person to /login in the Terminal's Claude Code: that signs in `~/.claude`, and every sign-in here goes into the account's own folder.
 
 ### Each Claude account's own folder
@@ -65,7 +79,10 @@ The same Claude account cannot connect twice: a sign-in whose login (the account
 Disconnecting an account signs its own folder out with the client's `auth logout` and removes the folder; the Terminal's login is never touched.
 
 Every session, the allowance meter and each health read of an account use its folder (`configDirOf`, `claudeStoreDirOf`).
-The meter reads each login live, by its exact Keychain item name only, to ask Anthropic's usage endpoint, through the same trusted read the Terminal's item uses, which accepts only Claude Code's own item names (`isClaudeCodeService`), so no macOS dialog appears.
+The meter asks Anthropic's usage endpoint with the account's own login.
+Keychain reads name its exact item and accept only Claude Code's own item names (`isClaudeCodeService`).
+On a first mate's Mac, paired and unattended reads use only a login the app already holds and can still match to the store.
+Otherwise the installed client reads the allowance when the folder is free (`docs/quota.md`).
 Who is signed in and which plan come from the client's own status of that folder.
 The person's own `~/.claude` still supplies their instructions, skills, plugins and company setup: the app reads those from `~/.claude` itself and serves them, sessions run with `settingSources: []`, and access and company settings are read from `~/.claude/settings.json`, whichever folder holds the login.
 
@@ -96,7 +113,8 @@ A sign-in card a turn raises, a crewmate's or the first mate's, names the accoun
 When a spent allowance cuts an account there off (`no_headroom`), each started task there still bound to it moves by itself between turns, with its conversation, to the account of that computer's own with the most room that serves its model and allows its project, ranked by room alone as on this Mac (`compareRunOutRoom`), never to this Mac's or another computer's (`claudeRunOutTarget`, `AccountSelector.runOutTarget`, `TaskMoves.switchAccount`), and its timeline and the feed say so.
 When no account there its project allows has room, the task waits; a switch card names the computer and offers only an account there with room its project allows (`AccountSelector.roomElsewhere`).
 A computer that has said nothing of its sign-ins since a restart keeps its cards until it does, and one the home lets go takes them with it.
-Each sync of the cards and moves, on the tick or after a change to the task record, runs inside one read projection of the task record and the facts it composes (`TaskService.readProjection`), so it narrows each computer's last report once, however many tasks wait on a spent account there, and it reads each computer's sign-ins once, however many accounts it asks about: this Mac's read opens each Claude account's folder record.
+Each sync of the cards and moves, on the tick or after a change to the task record, runs inside one read projection of the task record and the facts it composes (`TaskService.readProjection`), so it narrows each computer's last report at most once, however many tasks wait on a spent account there, and it reads each computer's sign-ins once, however many accounts it asks about.
+A change to the task record looks only for work to move off a spent account: while no account is spent it opens no Claude account's folder record (`AccountNow.onTerminalLogin`, read when a card asks) and reads no kept model list (`DeviceSignIns.lastSaidAccounts`), and the cards' own look on the tick opens each folder record once.
 A sign-in there that lapsed raises the same sign-in-again card as this Mac's, from the allowance reading that computer took, naming where it is (`syncSignInAgainCards`).
 
 ### Moving work between Claude accounts
@@ -105,12 +123,20 @@ New tasks join the existing account pick by themselves (`docs/quota.md`): the Pr
 Only an account that stopped serving moves work by itself; spend priority, the allowance band and the pin never start a move, and nothing moves back when the old account resets.
 The first mate moves by itself when its own account cannot serve it (run out, signed out, refused, client missing) or runs on credits: at an idle boundary it moves to the account of its provider on All projects with the most room, then one with no reading, then one serving on credits (`FirstmateSeat.climbLadder`, `Flagship.sibling`), never to one a spent allowance still holds.
 What the cut-off turn read and anything else held for the old account is due at once on the new one (`InboxStore.endOutage`), and the move leaves one feed line.
-Crew work moves by itself only once a spent allowance cut its Claude account off (`no_headroom`): each started task still bound to it moves between turns, with its conversation, to the Claude account with the most room that serves its model and allows its project (`ClaudeRunoutMoves`, `AccountSelector.runOutTarget`, `TaskMoves.switchAccount`; on a computer that runs work, among that computer's own accounts, "On a computer that runs work" above), and its timeline and the feed say so; a task mid-turn moves once its turn ends.
+Crew work moves by itself when a spent allowance cuts its Claude account off (`no_headroom`): each started task still bound to it moves between turns, with its conversation, to the Claude account with the most room that serves its model and allows its project (`ClaudeRunoutMoves`, `AccountSelector.runOutTarget`, `TaskMoves.switchAccount`; on a computer that runs work, among that computer's own accounts, "On a computer that runs work" above), and its timeline and the feed say so; a task mid-turn moves once its turn ends, and a task whose work is crossing to another computer (`docs/helper.md`, "The work crossing") is tried again at the next sync once the work has crossed.
 What waited for the spent account's reset goes to the other account at once; a word the cut-off turn already put in the conversation it carries goes as the short retry line, never a second copy (`docs/inbox.md`, "The honest retry").
 When no account its project allows has room, the task waits, and the first mate's card ("Move waiting Claude work to …?") offers only an account with room that the waiting tasks' projects allow and lists the work it moves in two counted groups, the tasks whose lane holds a turn waiting to run (`CrewFacts.servesTurn`), stopped until the reset, then the idle tasks that move along with the click; the captain's click moves each listed task still idle on the spent account to that account on the same model, and a card raised by an earlier version, whose Move carries no task list, moves nothing and says the offer is outdated.
 `ClaudeAccountCards` (`syncSwitch` on a spent active account, and `syncNoActiveProviderSwitch` whenever no account is active) and `claudeSwitchCard` also serve one-active providers (`accountMode: "one_active"`, such as Antigravity): on a run-out (`no_headroom`) with work waiting and another account with room, or whenever no account is active (paused, removed, or resumed without an active pin) with work waiting and an account with room, the card asks "Make B the active Antigravity account?" with `Make B active` and `Keep waiting` (while none is active, one card per provider lists all its waiting work, bound and unbound, and withdraws with "Nothing waits on it now" once an account becomes active).
 Clicking `Make B active` sets the active pin, moves the first mate's seat at its next idle boundary, and moves started tasks on other accounts via `TaskMoves.switchAccount` into a new conversation (idle now, mid-turn after their turn, re-routing at their level when the new account lacks their model); when every listed task is already bound to the offered account, the card says waiting work carries on there rather than starting a new conversation, and a signed-out active account keeps its Sign in card.
-The conversation's transcript is in the folder it last ran in, so before resuming, at open and at a client attach that finds its account's folder moved, the session copies the copy written last, across every login folder, over the new account's own (`carryTranscript`): copies left in folders the conversation ran in earlier, the Terminal's included, are older and never win; one the client swept from every folder starts fresh.
+Disconnect uses the same target rule even when the account still has allowance, on the home and each computer that runs work.
+Before signing out and removing the folder, the host switches idle tasks and queues each busy task's switch for its idle boundary, without waiting for the turn to finish.
+The client lease mirrors the live transcript before logout, including lines written since the last tick.
+The host marks each running turn before choosing a replacement, so a failure does not ask for the deliberately removed sign-in even when no eligible account remains.
+With a switch queued, the host retries the failed turn on the new account; a successful turn is not repeated.
+The first mate hears one `claude-disconnected` wake naming the tasks moving and those that could not move, such as a project with no eligible replacement.
+
+The conversation's transcript is in the folder it last ran in, so before resuming, at open and at a client attach that finds its account's folder moved, the session copies the copy written last, across every login folder, over the new account's own (`carryTranscript`): copies left in folders the conversation ran in earlier, the Terminal's included, are older and never win; only when no client file remains does a crewmate use the app's saved transcript from the session record directory, which can trail the last client lines.
+With neither source, the session starts fresh.
 
 Never let a test or probe start a real Claude sign-in.
 The sign-in leg of `claudeLoginProbe.test.ts` is opt-in with `INFINITARY_CLAUDE_LOGIN_PROBE=1` and stubs the platform opener even then; no test asks a person to authorize a sign-in.
@@ -118,8 +144,11 @@ The sign-in leg of `claudeLoginProbe.test.ts` is opt-in with `INFINITARY_CLAUDE_
 Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 - Every `@anthropic-ai/*` import stays behind `src/core/claude/`, the same fence Pi has (Biome `noRestrictedImports`).
-  The Claude client is the one the person INSTALLED (F14, captain lock 2026-09-20: "assume / require the user has already installed claude code cli"): the app ships no copy and downloads none - `electron-builder.yml` `files` excludes the SDK's platform packages (one ~300 MB binary each), `tests/release-contract.test.ts` pins the exclusion and `scripts/verify-app.sh` fails a bundle that carries one.
-  `resolveClaudeExecutable` (`src/core/claude/claudeCli.ts`) finds the installed client at the installers' known homes (`~/.local/bin/claude` first, the native installer's symlink that survives its own updates, and `%APPDATA%\npm` on Windows), then on `PATH`, in each folder looking also for the client an `npm install -g` keeps under it (`node_modules/@anthropic-ai/claude-code/bin/claude.exe`), since on Windows npm's folder holds only launchers a spawn without a shell cannot start, then through one bounded login-shell lookup (`primeClaudeExecutable`) - never through the SDK's copy in `node_modules`.
+  The Claude client is the one the person INSTALLED (F14, captain lock 2026-09-20: "assume / require the user has already installed claude code cli"): the app ships no copy and never fetches one on sign-in (a separate Install task runs the vendor’s installer only on the person’s click, `docs/subscriptions-tab.md`) - `electron-builder.yml` `files` excludes the SDK's platform packages (one ~300 MB binary each), `tests/release-contract.test.ts` pins the exclusion and `scripts/verify-app.sh` fails a bundle that carries one.
+  `resolveClaudeExecutable` (`src/core/claude/claudeCli.ts`) finds the installed client at the installers' known homes (`~/.local/bin/claude` first, the native installer's symlink that survives its own updates, and on Windows `%APPDATA%\npm` and the folders `winget install Anthropic.ClaudeCode` uses), then on `PATH`, in each folder looking also for the client an `npm install -g` keeps under it (`node_modules/@anthropic-ai/claude-code/bin/claude.exe`), since on Windows npm's folder holds only launchers a spawn without a shell cannot start, then, on macOS and Linux, through one bounded login-shell lookup (`primeClaudeExecutable`) - never through the SDK's copy in `node_modules`.
+  On Windows the home-relative homes sit under the profile (`%USERPROFILE%`), where Anthropic's PowerShell and CMD installers put `claude.exe`, and then under `HOME` when it names another folder, as Git for Windows, MSYS2 and Cygwin users often set it (`homeFolders`, `src/core/userBin.ts`); the installer folders every child's search path ends with (`installerDirs`) read the same homes.
+  WinGet's folders are WinGet's `Links` folder and the package's own folder `Packages\Anthropic.ClaudeCode_<source>`, under `%LOCALAPPDATA%\Microsoft\WinGet` for the person's own install and under `%ProgramFiles%\WinGet` for one with `--scope machine`; WinGet also saves the one it uses to Windows' saved `Path`, and checking them by name finds a WinGet install even where no saved `Path` is read: when Windows will not build it, or in a run whose settings file names its folders (#2133).
+  On Windows a client in any other folder that only Windows' saved `Path` names is found while Infinitary runs, since the search path the locator reads merges the saved `Path`, read again at most every two seconds (`hostEnv.ts`, `docs/windows.md`, "Programs installed while the app runs").
   `checkClaudeClient` reads `claude --version` and holds it to the SDK's co-released client version, read off the SDK's own `manifest.json`; a missing or too-old client is stamped on the account's health as `client_missing` / `client_outdated` with the one sentence the row and the chip show (`src/shared/claudeClient.ts`) - the credential is still never a sign-out, but the account serves no model and a spawn refuses.
   `INFINITARY_CLAUDE_CLI` overrides the path (a missing override path is "no client", never a fallback); `tests/e2e/launch.ts` gives EVERY e2e run `tests/e2e/mockClaudeClient.ts` unless the spec names its own, so a developer's real client is never spawned by a test.
   A spec that asks for `claudeTurns` gets the stub's turn mode: a session that runs turns goes to the SDK's own co-released client from `node_modules`, boxed into the run's throwaway HOME with a dummy key and the mock provider's address (`docs/e2e-contracts.md` "Claude turns").
@@ -144,11 +173,11 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Two more things that binary taught us the expensive way (captain dogfood, packaged build, 2026-09-01):
   - **Never spawn a path inside app.asar.**
     `child_process.spawn` cannot execute one (only `execFile` is asar-aware), and Electron's asar shim answers `fs.existsSync` for it - so the obvious check passes and the spawn fails ENOTDIR.
-    `resolveClaudeExecutable` (`src/core/claude/claudeCli.ts`) still maps an in-archive override to the `app.asar.unpacked` copy and returns only a file really on disk, though no client ships in the archive any more; the trees `asarUnpack` names now are koffi's native addons, said out loud instead of leaning on smart-unpack, and `tests/release-contract.test.ts` pins them.
+    `resolveClaudeExecutable` (`src/core/claude/claudeCli.ts`) still maps an in-archive override to the `app.asar.unpacked` copy and returns only a file really on disk, though no client ships in the archive any more; the trees `asarUnpack` names now are the native addons the app loads from disk (koffi's, ONNX Runtime's and better-sqlite3's, which the database thread loads), said out loud instead of leaning on smart-unpack, and `tests/release-contract.test.ts` pins them.
     Any future vendored binary needs the same treatment.
   - **The account's own Claude login is the authority on whether it is signed in, not the client probe.**
     Every way a spawned third-party binary can fail looks identical to `loggedIn: false`, and the vault turns that into a red badge, a sign-in card AND the removal of every one of the provider's models from the routing pool (`availableModelsByAccount` gates non-Pi backends on `connected === true`).
-    `ClaudeAuthBackend.status` and the allowance use the same `readClaudeStore` result (`claudeQuota.ts`): the file in the account's folder or that folder's Keychain item (the bare `Claude Code-credentials` for the Terminal's `~/.claude`), with its token, advisory expiry and current config identity.
+    `ClaudeAuthBackend.status` and the allowance share one store reader (`claudeQuota.ts`): the file in the account's folder or that folder's Keychain item (the bare `Claude Code-credentials` for the Terminal's `~/.claude`), with its token, advisory expiry and current config identity.
     Health reads silently and shares the modification-date cache with allowance; it has no client status poll, proactive renewal, separate evidence, expiry peek or stamp read.
     Only an absent credential is a sign-out; saved access and refresh expiry dates never establish one.
     A file that cannot be read is not absent, but a file that parses and holds no login is, and so is a Keychain item that parses and holds none: Claude Code leaves one behind when its sign-out keeps other entries or a refused renewal blanks its tokens.
@@ -171,7 +200,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   The conversation serves the bound list with each answer too long to read whole saved to a file, on the computer that runs it: `crewmateSessionSpec` on this Mac, `SessionHost` on a computer that runs work, beside the crewmate's shell there ("Complete task reads through the tool-result cap", below).
   `prepare_change` shares this spec: on a paired computer, `inf:work:prepare-change` transfers inspected media to the home behind `CHANGE_PRESENTATIONS_SINCE` (`docs/forge.md`, "Saved change stories").
   The task's browser is no tool: the client's own shell carries the task's command, `infinitary-browser-axi`, in its environment (`docs/axi-commands.md`).
-  While the Claude runtime's switch is on, the spec serves none of the bridged app tools and the shell carries them as commands instead (`docs/axi-commands.md`, "The switch"); every setting starts off.
+  Under a Claude Code policy whose sandbox lets no command out, the client attaches the spec with one more tool, `app_command`, which carries the shell's task commands to the app, since the sandbox keeps the shell from reaching it (`sandboxedCrewSpec`, `docs/axi-commands.md`, "Under a sandbox policy").
+  While the Claude runtime's switch is on, the spec serves none of the bridged app tools and the shell carries them as commands instead (`docs/axi-commands.md`, "The switch"); it is on for crewmates in alpha and release builds, and for the first mate on Claude, which is served its command tool in their place ("The first mate's commands" there), in alpha and release builds too.
   `crewmateTaskTools.test.ts` holds both runtimes to the spec by what they serve and do, and shows that a new entry reaches both and the pin; `claudeToolSurface.test.ts` still captures what the real client sends.
   The transport rules above still bind every entry: the description under the cap, ASCII only, and a rule a Claude crewmate must see in the description or a top-level parameter's description.
   The first mate's live set is on the same spec: `FIRSTMATE_TOOLS` names the whole set, and `claudeToolsOf` generates a Claude seat's set from the very list the Pi seat is served (the Claude seat below serves exactly that list).
@@ -252,6 +282,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   - **The lease** (`acquireSessionLease`) is per client: each attach takes it (waiting out a sign-in in progress) before the client is spawned, and it is handed back when that client has EXITED - not when a dispose returns, because the client writes the last of its transcript as it exits and can refresh its login until then.
     A dispose or a detach ends the client's input and lets it exit on its own; a client still running a tick later is stopped.
     Between clients nothing is leased, so an idle rejection can ask the client once.
+    A model list read (`docs/model-lists.md`, "Where "served" comes from") takes a client lease of its own (`tryClientLease`) that never waits: it runs beside the first mate's and crewmates' clients, refuses only while a sign-in, sign-out or renewal holds the store's slot, and holds the store until its client has exited.
+    A sign-in or sign-out claims the slot, then stops every list read on the store and waits for each one's client to exit before it rewrites the store; the idle renewal defers beside a list read as beside any client.
     An attach can outlive its prompt (the bounds give up on a prompt whose attach still waits behind a sign-in), so after each wait it checks that its prompt is still the open one and spawns nothing otherwise - no orphaned client holds the store behind a later attach, a detach or a dispose.
     Each new client also starts the normalizer over: its usage counts from zero, and nothing the last client pushed classifies its first turn.
     `detach()` (on the session contract) ends the client at an idle boundary - after the open prompt settles, never mid-turn - and resolves once the store is free; the next prompt reattaches and resumes.
@@ -261,11 +293,16 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     The client writes its transcript on its own schedule (at `idle` its file can still be empty; the rest lands a moment later, and on exit).
     The session copies it into the app's store (`SessionRecordStore`, `src/core/storage/sessionRecordStore.ts`; the seat's is `userData/firstmate/claude/<id>.jsonl`, byte for byte, never spliced when the client's file stops extending the copy) at every boundary where it can grow: idle, reattach, exit, each host tick while its client is attached, and a copy order's refresh from the home (`docs/helper.md`, "The record's copy").
     A pass reads only what the copy gained (the tail it compares is read in place), and the copy's parsed entries are kept and extended rather than re-read at each turn.
+    Passes run on the copy thread (`src/core/storage/sessionCopyThread.ts`), one at a time, so no copy holds the main thread: an ask while a pass of the same copy waits to start joins it, each ask is answered by a pass that started after it, and a copy written again whole or removed since it was measured is measured again.
+    The seat's turn close is the one pass the main thread waits for, at most `COPY_WAIT_MS` (`servedState`), since it reads where its prompt landed at once.
+    The thread is handed the passes nobody waits for one at a time, in the order asked, so that pass runs behind one other at most, never behind every crewmate's copy asked before it.
+    A session's `closed()` waits for every pass it asked, and a retired session asks none, so the words-from-outside pass never rewrites a copy a pass is writing (`docs/task-retention.md`).
     The parsed entries are kept only while the session uses them: a renewal lets go of the old id's, and a session that ends lets go of its own once its record is final (`SessionRecordStore.release`), so the app never holds every session it has run (INF-2392); the copy on disk stays, and a later read parses it again.
     The seat also reads ahead (`SessionRecordStore.catchUp`): once a recorded session opens and while each turn runs, it parses the copy's new lines and hashes its chain one line per turn of the event loop, so a turn's close parses and hashes only what the turn added (INF-2408, `docs/provenance-capture.md`); a read-ahead stops when its copy is let go of, and the chain's hash is let go of with the entries.
     Rolling sessions keep discovered client paths; a missing path searches the project folders asynchronously, sharing concurrent discovery and retrying misses when the client writes later.
     Completion following awaits that discovery before its baseline and each scan, and its owner awaits the final scan before closing the completion index.
-    Known-path copies remain immediate; attachment, explicit refresh and retirement wait for discovery, so a new task never walks all Claude project folders on the main thread.
+    Known-path copies start at once; attachment, explicit refresh and retirement wait for discovery and their pass, so a new task never walks all Claude project folders on the main thread.
+    A crew task read looks the same way (`src/core/observe/transcriptSource.ts`): it checks the folders the client names after the worktree, its real path's included, and walks the project folders for a session under any other name once per session and account folder, after the read, so a task whose file is gone never walks them again.
     Beside it, `<id>.served.jsonl` stamps the contract (version, prompt, instructions, tools shas) and each prompt's acknowledged uuids (`docs/provenance-capture.md`).
     A resume reads the client's own transcript; an id it has none for (a crash before the first turn, or the client's 30-day sweep) starts fresh under a new id, and the app's copy of the old session stays.
     A crewmate's session that opens under another id than the one it was asked to resume, with no renewal to say why, is carried as one that could not be reopened (`CrewSessions.openCrewmate`).
@@ -334,8 +371,12 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   So does one whose task gained or lost a tool, since the client would serve the tool list it recorded, offering the lost tool and never the new one (`claudeCrewContract.integration.test.ts`).
   The supervisor notes the move on the task's timeline and records the new conversation at once.
   Why, the task's key, where the earlier transcript is saved and the brief its first turn served are a once-named wake on the task's lane (`conversation-restart`, rendered by `renderWake` from `crewmateRestartText`).
+  Why comes first and names what moved, from the typed comparison its record made (`SessionRenewal.parts`): "the app was updated" only when the app builds stamped at its start and now (`ContractStamp.build`) are both known and differ, "without an app update" only when both are known to be the same, and otherwise the tools or the instructions that changed with no cause claimed; a computer that runs work sends the same parts in its held conversation's `renewal` (`renewal-parts.md`).
+  The captain's computers are not part of what it starts under: the paragraph naming them rides its turns (`docs/helper.md`, "What each side is told"), so a computer joining or leaving never starts it over.
+  Nor is the captain's time zone: its line rides its turns too (`docs/card-authoring.md`, "Copy rules"), so a daylight saving shift never starts it over.
   A review's wake carries its brief without the leading review section, which can name a version the builder has moved past: the restarted turn serves that section as the current review assignment, so the reviewer reads each part of its brief once (`refreshReview`).
   The turn that brings the crewmate back serves that wake first, so the reason rides the same message, and a quit before that turn ends clean still delivers it.
+  After the brief, that turn serves the task's Already allowed list and policies as they stand when it is composed, never queued with the wake, so a yes given or taken back since the brief reaches the new conversation (`CrewSessions.withStandingNow`; `docs/delivery-rigor.md`, "What the captain already allowed").
   A conversation that could not be reopened at all is carried the same way.
   So is a repair of an approved change whose builder rested (`repair`, `docs/forge.md` "A repair of an approved change"): its wake also names the approved version, that the saved story stands, and the `conflictRepair` rules that keep or end the approval.
   A conversation on a computer that runs work is carried the same way whether the home opens it there or reopens it after that computer restarted (`docs/helper.md`, "That computer restarts").
@@ -344,9 +385,11 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Its record is the app's copy too, in its task's `crewmates/<taskId>/sessions/` beside a Pi crewmate's file, with a sidecar of served stamps and the crewmate's contract (the session contract's step 6): the prompt exactly as served, the tool surface and each tool's own sha (`crewmateContractStamp`).
   Its client stays attached between prompts, so the tail the client writes after a turn's `idle` is copied on the host's next tick rather than at an exit, until it has waited long enough to let go (below).
 - **A waiting client lets go.**
-  A crewmate's Claude client that has waited 5 minutes (`IDLE_CLIENT_MS`) with nothing of its conversation running exits, and its next message reattaches and resumes the same session; over 14 days of crewmate waits the median was 5.3 minutes, so most waiting clients go.
-  The watchdog's `idle-clients` job (`CrewSessions.letGoIdleClients`, every 60 s) asks when the later of the turn's end and the conversation's last event is that old, no turn or continuation runs, the client lists no background task of its own, no job of the task runs in the app's runner, no steer is parked and no row waits on the crewmate's lane; the turn's end counts because a turn can settle well after its last event.
-  The home asks once per wait; a conversation held on a computer that runs work is asked again at each tick while that computer keeps its client, and a Pi crewmate, whose conversation has no client of its own, is never asked.
+  A crewmate's Claude client that has waited one minute (`IDLE_CLIENT_MS`) with nothing of its conversation running exits, and its next message reattaches and resumes the same session.
+  Each waiting client holds about 150 MB, and most waits between turns outlast a minute, so most next messages wait for a client start.
+  The job walks only crewmates' conversations, so it never lets the first mate's own client go.
+  The watchdog's idle-client look (`CrewSessions.letGoIdleClients`, every 15 s on the rest clock, `IDLE_CLIENT_LOOK_MS`, so a client goes within 15 s of its minute; the ticker's passes run only once a minute) asks when the later of the turn's end and the conversation's last event is that old, no turn or continuation runs, the client lists no background task of its own, no job of the task runs in the app's runner, no steer is parked and no row waits on the crewmate's lane; the turn's end counts because a turn can settle well after its last event.
+  The home asks once per wait; a conversation held on a computer that runs work is asked again at each look while that computer keeps its client, and a Pi crewmate, whose conversation has no client of its own, is never asked.
   It calls the session's `detach()`; the crewmate's state, card and timeline stay as they were, and only a log line says it went.
   A conversation held on a computer that runs work is asked with the idle form of the detach order, and that computer decides from its live session (`letGoIdle`; `docs/helper.md`, "Whether a turn works there"); a computer whose contract does not list `idle-let-go` reads the order as a plain detach, which can cut its client's background work, so it is never asked and keeps its client.
   A message that arrives while the client exits waits for the exit (an attach awaits the closing connection), then reattaches.
@@ -358,7 +401,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Windows keeps its working-copy start: the client's folder there is not measured.
   `claudeIdleReattach.integration.test.ts` holds the request, a changed personal skill, a start that failed before its first prompt reading the instructions anew, the folder (a background command first, a removed folder, no restore when the app reads its computer as Windows, which a Mac run only stands in for) and the message during the exit on the client the product would run, boxed; `claudeIdleReattach.test.ts` holds that the next client starts only after the exiting one has gone, and `claudeShellFolder.test.ts` which folders are restored; `claudeIdleReattach.live.test.ts` (opt-in, `INFINITARY_CLAUDE_REATTACH_LIVE=1`) holds the cache, the app's copy of the record, the conversation, an edit without a reread, the folder and the background work on this machine's own login, with a crewmate's own prompt and tools and, as the cold control, a fresh conversation in another working copy whose first message is padded to the reattached request's size with words never sent before.
   What only a coding session meets, held by `claudeSession.integration.test.ts`: a command the model started in the background finishes after the prompt's turn, and the client then runs a turn of its own, announced by the same `running` and `idle` a prompt's turn has.
-  The session reports that turn as `continuation_started` and `continuation_ended` from those two signals alone, never from guessing at activity; a steer sent meanwhile joins it, and a continuation the provider failed is a `turn_failed` like a prompt's.
+  The session reports that turn as `continuation_started` and `continuation_ended` from those two signals alone, never from guessing at activity; a steer sent meanwhile joins it, and a continuation the provider failed is a `turn_failed` like a prompt's, and the host leaves a carry-on row that takes the honest retry (`docs/inbox.md`, "The honest retry").
   If the app’s new crewmate prompt races that start, the session sends the words as a steer and settles the prompt when the continuation ends.
   The app checks the input UUID in the replay acknowledgement and the transcript before returning the original inbox rows for another send.
   If neither receipt is available at settlement, the app sends those rows again rather than risk losing unread guidance.
@@ -417,12 +460,22 @@ The client marks a conversation's prompt cache for one hour on a subscription wi
 The provider says which lifetime each request wrote in its usage's `cache_creation` split, and `ClaudeCallUsage` keeps the conversation's newest one, from the main conversation's requests only (`cacheWriteLifetime`): any five-minute write reads as five minutes.
 Each usage record it sends carries that lifetime as `cacheLifetime`, the usage ledger keeps it in `cache_lifetime` beside `request_started_at`, when the home heard the request begin, and a waiting crewmate's quiet look reads both (`docs/report-sort.md`, "The quiet look").
 A reattached client is a new reading: the lifetime it keeps starts from its own first request.
+A one-shot question whose `DecisionQuestion.promptCache` is `5m` writes five minutes whatever the account: its session hands the client `CLAUDE_CODE_PROMPT_CACHE_TTL=5m` and `FORCE_PROMPT_CACHING_5M=1` (`CLAUDE_FIVE_MINUTE_CACHE_ENV`), both because older clients, such as the SDK's bundled one, know only the second, and a client that knows neither writes its own lifetime.
+Only the action reviewer asks for it ([action gate](action-gate.md), "The reviewer"); coding sessions, the first mate's seat and every other question keep the client's lifetime.
+`claudeClassifierSession.test.ts` holds the two switches on such a question and none on another, `claudeSession.test.ts` holds none on a crewmate's session, and `claudeClassifierSession.integration.test.ts` holds, on the boxed client, that the reviewer's request carries no one-hour mark while a kind question keeps the client's.
+A review's usage row shares its crewmate's task id but names its question, so the quiet look reads past it wherever it lands (`docs/report-sort.md`, "The quiet look"); `quietLook.crew.test.ts` holds that a look still goes after a review in the crewmate's turn and after a question that lands once the turn has ended.
 
 ## App-owned automatic compaction
 
 Every Claude session enables auto-compaction through the app's flag settings, including one reopened from a saved conversation.
 `claudeCompactionSettings` sets `autoCompactEnabled: true` and `autoCompactWindow`: the summary point plus the first mate's 8,192-token answer allowance and the client's 13,000-token compaction buffer, 321,192 at the app's own 300,000-token point (`SESSION_COMPACTION_TOKENS`).
-A rolling session reads the point the person chose in Settings → Intelligence when it attaches (`docs/firstmate-runaway-hardening.md`, "Conversation length"); "Each model's limit" sets no window, so the client's own applies, and price steps are Pi's alone to read.
+A rolling session reads the point the person chose in Settings → Intelligence when it attaches (`docs/firstmate-runaway-hardening.md`,
+"Conversation length");
+the first mate's client is started again between turns once its point moved by 25,000 tokens or more,
+since a running client accepts a new window through `applyFlagSettings` and ignores it;
+"Each model's limit" sets no window,
+so the client's own applies,
+and price steps are Pi's alone to read.
 The client clamps that window to the model's own context window, so a smaller model compacts earlier without a second catalog in the app.
 The session environment removes `DISABLE_AUTO_COMPACT`, `DISABLE_COMPACT`, `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` and `CLAUDE_CODE_BLOCKING_LIMIT_OVERRIDE`, so a person's shell cannot disable or enlarge this app-owned budget.
 The person's Claude configuration stays untouched.
@@ -430,6 +483,20 @@ The person's Claude configuration stays untouched.
 A failed result whose typed `terminal_reason` is `prompt_too_long` carries `contextOverflow: true`; words alone never declare it.
 A failed turn whose own assistant message stopped with `stop_reason` `refusal`, the model's safety filter refusing the conversation, carries `refused` with the provider's category, which the stuck count reads (`docs/inbox.md`, "Stuck at its provider"); its words, which name a fresh message id each time, never declare it.
 The first mate's bounded fresh-conversation recovery is documented in `docs/firstmate-runaway-hardening.md`.
+
+### The first mate's summary
+
+The client writes each fold's summary itself, with a nine-section prompt built for coding sessions that keeps every request, file and message.
+The first mate's seat carries its own summary instructions (`FIRSTMATE_SUMMARY_INSTRUCTIONS`, `src/core/prompts/firstmateSummary.ts`) as `summaryInstructions` on its session spec, and a Claude session hands them to each fold through a `PreCompact` hook's `systemMessage` (`claudeSummaryInstructions`).
+The client adds that text to the end of its summary prompt under "Additional Instructions", on the automatic fold as on `/compact`.
+The summary call also carries the session's system prompt, but a model folding a conversation near 300,000 tokens follows the prompt's nine sections over instructions that only the system prompt holds, so the seat's instructions ride the hook.
+They keep the captain's live asks in the captain's words,
+promises and waiting steps,
+work in flight and the captain's rulings,
+in up to 6,000 tokens,
+and leave task state to the context after the fold and the task record.
+Crewmates keep the client's default summary, and Pi writes its own.
+`claudeFirstmateSummary.integration.test.ts` drives the real boxed client through the seat to an automatic fold and finds the instructions at its prompt's end; the words were tuned on the fold summary evaluation (`docs/account-evaluation.md`, "Fold summary evaluation").
 
 ## Complete task reads through the tool-result cap
 
@@ -468,6 +535,8 @@ The list lets the first mate read every page in one round of calls, which the se
 An answer whose list would fill more than half a page leaves it out and is read page by page through `nextOffset`.
 `read_more` reads a page from the copy the seat's tools keep, the newest 16 long answers, so reading on never runs the tool again; an answer no longer kept is named, and the first mate calls its tool again.
 Every client serves `read_more`, so the tool list is the same whichever client holds the seat.
+One read of where projects live never arrives in pages: past 200,000 characters it is refused, naming the fields to ask for (`docs/integrations.md`, "GitHub").
+A line of several commands is still paged once its joined answers pass the limit.
 Crewmates keep their own path above: they have file tools.
 
 ## A policy that turns bypass off
@@ -498,7 +567,7 @@ The client starts in whatever mode it accepts without an error and says so only 
   A read-only (fenced) session goes on, since the client still runs reads in ask-first mode.
 - Settings, General names a policy on the first mate's computer that sets the crew's mode ([harness policies](harness-policies.md#in-settings)).
 
-`claudeBypassPolicy.integration.test.ts` holds this on the client the product would run, boxed with a local provider stub that also answers the auto mode reviewer, through a wrapper that hands the client the policy with its own `--managed-settings` flag: in each mode the policy's `deny` and `ask` rules, the reviewer's block and, on a Mac, its sandbox keep holding, and its MCP server lists leave the app's tools and a crewmate's commands running; a control run without the policy reports nothing.
+`claudeBypassPolicy.integration.test.ts` holds this on the client the product would run, boxed with a local provider stub that also answers the auto mode reviewer, through a wrapper that hands the client the policy with its own `--managed-settings` flag: in each mode the policy's `deny` and `ask` rules, the reviewer's block and, on a Mac, its sandbox keep holding, and its MCP server lists leave the app's tools and a crewmate's commands running; a crewmate served the app's tools as commands reports in auto mode after one reviewer request, and the sandbox refuses its call to the app; a control run without the policy reports nothing.
 Its server-managed cases run the client as an organization's sign-in does (`claudeOrganizationClient`), with the policy as the client's own copy in the account's folder and the app's reader as in production: a crewmate asks for auto mode, the first mate for ask-first mode, and a client that saves or applies the policy only as it starts moves to auto mode with the crewmate's command running, its next client asking for auto mode.
 The journey `claude-bypass-policy.spec.ts` seats the first mate on that client in the hermetic app under a policy that turns bypass and auto mode off: its answer card arrives with no note, and Settings names ask-first mode for the crew.
 

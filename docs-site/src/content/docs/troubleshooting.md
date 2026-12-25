@@ -5,6 +5,14 @@ description: Common problems in Infinitary, the words the app shows for each, an
 
 Each problem below starts with the words Infinitary shows you.
 
+## Infinitary is not answering
+
+Wait while the step changes. After 30 seconds on one step or 3 minutes in all, you can try restarting. If that fails, try Start it here.
+If this window says the local connection was refused after startup, check that your security software allows Infinitary to connect on this computer.
+
+Copy details includes up to 50 lines of run.log. Report this problem opens a draft for you to review and submit with a GitHub account.
+Check copied logs for private information before sharing. The public GitHub draft leaves out the log.
+
 ## A subscription needs you to sign in again
 
 You may see a card titled "Your first mate needs you to sign in again", or a subscription in Settings → **Intelligence** that reads "sign in again".
@@ -21,6 +29,8 @@ A task that runs on another computer uses that computer's own sign-in, so sign i
 Your first mate shows a card titled "Your first mate has used up its allowance".
 A reply to a crewmate on that subscription reads "Saved, not sent yet", with when the allowance resets.
 The work goes on by itself once it resets.
+When the reset is far off, your first mate can carry started work on sooner, with another account or another model at the same level.
+Tell it to wait, or to ask you first, if you prefer.
 
 To go on sooner:
 
@@ -60,7 +70,7 @@ When the checks fail, the crewmate that made the pull request fixes them and bri
 A merge card then offers **Merge after fixing errors**.
 If you press it, your merge is kept: "Your merge waits for a fix: its checks failed."
 It runs once the fix's checks pass, or the crewmate asks you again on a new card if the fix changed the work.
-On a task that merges on its own, a fix that changed the work merges once its checks pass, without asking you again.
+On a task that merges on its own, or when one of your standing directions covers the fix, a fix that changed the work merges once its checks pass, without asking you again.
 
 ## Another computer is out of reach
 
@@ -105,7 +115,7 @@ The screen says "It stopped twice before it finished starting. Your saved work h
 - **Try again** starts Infinitary once more.
 - **Reset Infinitary** starts over as if just installed.
   It asks first, with **Keep everything** to go back, and your computer then confirms it is you.
-  It deletes everything Infinitary keeps on this computer, while projects in your own folders keep every file and commit.
+  It deletes everything Infinitary keeps on the computer you are using, while projects in your own folders keep every file and commit.
 - **Quit** closes the screen, which shows again the next time Infinitary starts.
 
 The screens Infinitary shows when it cannot open your saved work offer **Reset Infinitary** too.
@@ -121,7 +131,7 @@ infinitary reset
 
 On a Mac, type `/Applications/Infinitary.app/Contents/MacOS/Infinitary` in place of `infinitary`, and for an AppImage, type the file's path.
 Your computer confirms it is you, and the command answers "Infinitary is reset. It opens on the welcome screen next time."
-While Infinitary is open on this computer, or when you do not confirm, the command says that nothing was reset.
+While Infinitary is open on that computer, or when you do not confirm, the command says that nothing was reset.
 
 ## macOS asks about other apps' data
 

@@ -24,6 +24,8 @@ export type OutboxTask = {
   flushes: Flush[];
   /** Its folder was removed (`inf:session:remove`): nothing of it is written again. */
   removed: boolean;
+  /** The home said it has more of its events than are counted here, logged once (INF-14979). */
+  homePast?: true;
 };
 
 type OutboxHost = {
@@ -115,16 +117,27 @@ export class SessionHostOutbox {
       return;
     }
     held.sending = true;
+    const stay = held.state.stay;
     this.options
-      .ask("inf:work:events", [{ task: held.task, events: batch }])
+      .ask("inf:work:events", [{ task: held.task, ...(stay ? { stay } : {}), events: batch }])
       .then(
         (raw) => {
           // Stopping first: the run that starts next from this folder may
           // already have gone on, so this answer writes nothing over it; that
           // run sends again what the home had not kept, and the home skips
-          // what it has (INF-151).
-          if (held.removed || this.host.stopped()) return;
+          // what it has (INF-151). An answer about a stay that ended while
+          // it was asked counts nothing of the stay begun since.
+          if (held.removed || this.host.stopped() || held.state.stay !== stay) return;
           const answer = placedEventsAnswerSchema.parse(raw);
+          // The home's place is of an earlier conversation: it heals once it
+          // reads this count (`PlacedSessions.takeCount`), and the line says so here.
+          if (answer.through > held.state.seq && !held.homePast) {
+            held.homePast = true;
+            this.host.log(
+              // i18n-exempt: a line of this computer's log, read by developers, never shown in the window
+              `the home says it has ${held.task}'s events through ${answer.through}, past the ${held.state.seq} counted here`,
+            );
+          }
           held.through = Math.min(answer.through, held.state.seq);
           const kept = Math.min(answer.kept, held.state.seq);
           if (kept > held.state.kept) {
@@ -141,7 +154,7 @@ export class SessionHostOutbox {
           }
         },
         (error: unknown) => {
-          if (this.host.stopped()) return;
+          if (this.host.stopped() || held.state.stay !== stay) return;
           held.refused = true;
           this.host.log(`the home refused ${held.task}'s events: ${messageOf(error)}`);
           if (held.state.closed) this.letGoOfEvents(held);
@@ -160,7 +173,7 @@ export class SessionHostOutbox {
    * the outbox, so no welcome or later start sends them again (INF-2080).
    * A refusal of an open conversation's events may pass, so those wait.
    */
-  private letGoOfEvents(held: OutboxTask): void {
+  letGoOfEvents(held: OutboxTask): void {
     if (held.removed) return;
     held.outbox = [];
     held.unwritten = [];

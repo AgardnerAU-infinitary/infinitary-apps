@@ -2,10 +2,11 @@ import { CONTRIBUTION_WORDS } from "@shared/contributions";
 import {
   type FolderNoticed,
   type FolderRefreshCause,
-  folderRefreshWords,
+  folderCausePart,
 } from "@shared/folderRefresh";
 import { forgePlace } from "@shared/forge";
 import { englishOf, type Said, type SaidPart, said, saidMark } from "@shared/i18n/said";
+import { autonomyDirectionOf, type StartDirection } from "@shared/taskPolicies";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import { escapeCardText } from "./cardText";
@@ -68,10 +69,16 @@ export function cannotMergeSaid(plain: string | SaidPart): Said {
   return said("settleCannotMerge", { problem: plain });
 }
 
+/**
+ * A discard's refusal over work that never merged, served to the first mate
+ * alone: the captain's own discard passes it. `keepMode` names the merge
+ * that keeps the work instead; a review has none, since its working copy
+ * delivers nothing.
+ */
 export function unlandedWorkText(
   task: { key: string; title: string },
   work: { dirty: boolean; unlandedCommits: number },
-  keepMode: "merge-pr" | "land",
+  keepMode: "merge-pr" | "land" | undefined,
 ): string {
   const parts = [
     work.unlandedCommits > 0
@@ -79,23 +86,37 @@ export function unlandedWorkText(
       : "",
     work.dirty ? "uncommitted edits" : "",
   ].filter(Boolean);
-  return `Cannot discard ${task.key} "${task.title}" without confirm: ${parts.join(" and ")} that were never merged. Discard with confirm to abandon ${parts.length === 1 ? "it" : "them"}, or ${keepMode === "merge-pr" ? "merge the pull request" : "merge the branch"} instead.`;
+  const merge =
+    keepMode === undefined
+      ? ""
+      : // i18n-exempt: the discard's refusal served to the first mate, not shown to a person
+        `, or ${keepMode === "merge-pr" ? "merge the pull request" : "merge the branch"} instead`;
+  return `Cannot discard ${task.key} "${task.title}" without confirm: ${parts.join(" and ")} that were never merged. Discard with confirm to abandon ${parts.length === 1 ? "it" : "them"}${merge}.`;
 }
 
 /**
  * A merge whose project folder the host could not bring up to date
  * (INF-549): why, in plain words, and the task that does it - filed now, or
- * already standing for the project.
+ * already standing for the project. The fact its record saves; its English
+ * is the settle's own sentence.
  */
-export function folderNotUpdatedText(
+export function folderNotUpdatedSaid(
   cause: FolderRefreshCause,
   repair: { key: string; filed: boolean } | undefined,
-): string {
-  const why = `Merged, but your project's folder was not brought up to date: ${folderRefreshWords(cause)}.`;
-  if (!repair) return why;
+): Said {
+  const why = folderCausePart(cause);
+  if (!repair) return said("recordNoteMergeFolderNotUpdated", { why });
   return repair.filed
-    ? `${why} Infinitary started ${repair.key} "${FOLDER_REPAIR_TITLE}" to do it.`
-    : `${why} ${repair.key} "${FOLDER_REPAIR_TITLE}" is already doing it.`;
+    ? said("recordNoteMergeFolderNotUpdatedFiled", {
+        why,
+        key: repair.key,
+        title: FOLDER_REPAIR_TITLE,
+      })
+    : said("recordNoteMergeFolderNotUpdatedStanding", {
+        why,
+        key: repair.key,
+        title: FOLDER_REPAIR_TITLE,
+      });
 }
 
 /**
@@ -227,8 +248,19 @@ export function mergedWords(at: string, onItsOwn: boolean): string {
   return englishOf(said(onItsOwn ? "mergedOnItsOwnAt" : "mergedAt", { at }));
 }
 
-export function pendingMergeLine(source: keyof typeof MERGE_SETTING_WORDS): string {
-  return `${MERGE_LINE_OPEN}${saidMark(said("mergesOnItsOwn"), "strong")} · ${saidMark(said("mergesNext"))}<br>${saidMark(MERGE_SETTING_SAID[source], "span", 'class="inf-muted"')}</p>`;
+export function pendingMergeLine(
+  source: keyof typeof MERGE_SETTING_WORDS,
+  direction?: { id: string; words: string },
+  start?: Pick<StartDirection, "id" | "item">,
+): string {
+  return `${MERGE_LINE_OPEN}${saidMark(said("mergesOnItsOwn"), "strong")} · ${saidMark(said("mergesNext"))}<br>${saidMark(direction ? said("mergeDirectionSource", { id: `d:${direction.id}`, words: direction.words }) : start ? startSetSaid(start) : MERGE_SETTING_SAID[source], "span", 'class="inf-muted"')}</p>`;
+}
+
+/** The direction and item a task's merging by itself was set from as it started (INF-15301). */
+function startSetSaid(start: Pick<StartDirection, "id" | "item">) {
+  return start.item
+    ? said("mergeStartSetItem", { id: `d:${start.id}`, item: start.item })
+    : said("mergeStartSet", { id: `d:${start.id}` });
 }
 
 /** The line after the merge; `change` is the pull request as the card names it ("PR #476"). */
@@ -239,6 +271,9 @@ export function mergedLine(input: {
   sentence?: string;
   /** The merge kept the task open (INF-2533): the line says it continues. */
   continues?: boolean;
+  direction?: { id: string; words: string };
+  /** The direction a task's merging by itself was set from at start, named when no direction approved it. */
+  start?: Pick<StartDirection, "id" | "item">;
 }): string {
   const at = { time: input.at };
   const change = input.change
@@ -250,7 +285,36 @@ export function mergedLine(input: {
     : "";
   const continues = input.continues ? `<br>${saidMark(said("mergeContinues"))}` : "";
   const lead = said(input.onItsOwn ? "mergedOnItsOwnAt" : "mergedAt", { at });
-  return `${MERGE_LINE_OPEN}${saidMark(lead, "strong")}${change}${continues}${firstMateSaid(input.sentence)}</p>`;
+  return `${MERGE_LINE_OPEN}${saidMark(lead, "strong")}${change}${input.direction ? `<br>${saidMark(said("mergeDirectionSource", { id: `d:${input.direction.id}`, words: input.direction.words }))}` : input.start ? `<br>${saidMark(startSetSaid(input.start))}` : ""}${continues}${firstMateSaid(input.sentence)}</p>`;
+}
+
+/**
+ * What a merge on its own names: the direction that approved it, else the
+ * direction its merging by itself was set from as the task started.
+ */
+export function mergedSource(
+  record: TaskRecord,
+  head: string | undefined,
+  cardId?: string,
+): { direction?: { id: string; words: string }; start?: StartDirection } {
+  const direction = mergedDirection(record, head, cardId);
+  if (direction) return { direction };
+  const start = autonomyDirectionOf(record);
+  return start ? { start } : {};
+}
+
+export function mergedDirection(record: TaskRecord, head: string | undefined, cardId?: string) {
+  if (!head) return undefined;
+  const approval = record.delivery?.mergeAuthorization;
+  const direct = record.delivery?.mergedByDirection;
+  const source =
+    approval?.issuer === "direction" &&
+    approval.status === "consumed" &&
+    approval.receipt?.head === head &&
+    !approval.receipt.already
+      ? approval.direction
+      : direct;
+  return source?.head === head && (!cardId || source.cardId === cardId) ? source : undefined;
 }
 
 /**
@@ -260,8 +324,9 @@ export function mergedLine(input: {
  */
 export function receiptMergedLine(
   record: TaskRecord,
-  receipt: { at: number; by?: "captain" },
+  receipt: { at: number; head?: string; by?: "captain" },
   close: { actor?: string; sentence?: string } | undefined,
+  cardId: string,
 ): string {
   const delivery = record.delivery;
   const label =
@@ -270,6 +335,9 @@ export function receiptMergedLine(
       : delivery?.changeLabel;
   return mergedLine({
     at: receipt.at,
+    ...(receipt.by !== "captain" && close?.actor !== "captain"
+      ? mergedSource(record, receipt.head, cardId)
+      : {}),
     onItsOwn: receipt.by !== "captain" && close?.actor !== "captain",
     ...(label ? { change: { label, ...(delivery?.prUrl ? { url: delivery.prUrl } : {}) } } : {}),
     ...(close?.sentence ? { sentence: close.sentence } : {}),
@@ -281,7 +349,10 @@ export function hasMergeLine(body: string): boolean {
   return MERGE_LINE.test(body);
 }
 
-/** A contribution's read-only status, using the existing story-note status line. */
+/**
+ * A contribution's read-only status, using the existing story-note status line, and how many
+ * of its own commits credit nobody when any do (`contributionCredit`).
+ */
 export function contributionStatusLine(record: TaskRecord): string {
   const state =
     record.delivery?.ci === "merged" || record.closedReason === "merged"
@@ -299,7 +370,11 @@ export function contributionStatusLine(record: TaskRecord): string {
     url && /^https:\/\//.test(url) && change !== undefined
       ? ` · <a class="inf-mono" href="${escapeCardText(url)}">${escapeCardText(changeName(record, change))}</a>`
       : "";
-  return `${MERGE_LINE_OPEN}<strong>${words}</strong>${link}</p>`;
+  const uncredited = record.delivery?.contributionCredit?.uncredited ?? 0;
+  const credit = uncredited
+    ? `<br>${saidMark(said("cardContributionUncredited", { count: uncredited }))}`
+    : "";
+  return `${MERGE_LINE_OPEN}<strong>${words}</strong>${link}${credit}</p>`;
 }
 
 export function withMergeLine(body: string, line: string): string {
@@ -352,6 +427,23 @@ export function mergedOnLine(change: string, place: string): { line: string; lin
   const lineSaid = place
     ? said("mergedChangeOn", { change, place })
     : said("mergedChangeOnHost", { change });
+  return { line: englishOf(lineSaid), lineSaid };
+}
+
+/**
+ * A merge past the branch rules: its Activity line and fact. A review that
+ * named no rule to skip went past its failed checks alone, since the sign-in
+ * is exempt from every rule set holding the branch or none holds it
+ * (docs/forge.md, "A merge past the branch rules").
+ */
+export function mergedPastRulesLine(
+  change: string,
+  place: string,
+  skippedRules: boolean,
+): { line: string; lineSaid: Said } {
+  const lineSaid = skippedRules
+    ? said("mergedChangeSkippingRules", { change, place })
+    : said("mergedChangeWithFailedChecks", { change, place });
   return { line: englishOf(lineSaid), lineSaid };
 }
 

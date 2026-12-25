@@ -1,5 +1,6 @@
 import type { AccountView, CredentialKind } from "@shared/accounts";
 import type { AllowanceReaderCheck } from "@shared/allowanceReader";
+import type { SetupClient } from "@shared/clientSetup";
 import type {
   CustomApiAddress,
   CustomApiConnectInput,
@@ -22,7 +23,6 @@ import type {
 } from "@shared/forges";
 import type { ManagedPolicy } from "@shared/managedPolicy";
 import type { QuotaSnapshotView } from "@shared/quota";
-import type { NamingRule } from "@shared/runbooks";
 import type { AntigravityMoved, ComputerSignIns, LimitRefusal, SignInPlace } from "@shared/signIns";
 import type { ContractChangeName } from "../connection/contractChanges";
 import type { AuthInteractionBridge } from "../pi/piAuth";
@@ -35,6 +35,7 @@ import { REMOTE_TIMEOUT_MS } from "../workspace/git";
 import type { WorkspacePaths, WorkspaceService } from "../workspace/workspaceService";
 import type { ComputerCopiesSide } from "./copies";
 import { type DeviceComputerOptions, deviceComputer } from "./deviceComputer";
+import type { ComputerFoldersSide } from "./folders";
 import { type HomeComputerOptions, homeComputer } from "./homeComputer";
 import { type HomeCopiesWorkspace, homeCopies, recordedCopy } from "./homeCopies";
 
@@ -91,8 +92,12 @@ export type AccountNow = {
    * picture (`imageAccountsOf`).
    */
   kind?: CredentialKind;
-  /** A Claude account still on its computer's Terminal login, not a folder of its own. */
-  onTerminalLogin: boolean;
+  /**
+   * A Claude account still on its computer's Terminal login, not a folder of
+   * its own. The home reads it from disk when asked, so a rule run often
+   * takes the fields it needs by name and never copies the whole row.
+   */
+  readonly onTerminalLogin: boolean;
   /** A Claude account on access set up for Claude Code, which has no sign-in to ask for. */
   onAccess: boolean;
   /** A spent allowance cut it off (`no_headroom`) and its reset has not come. */
@@ -170,6 +175,10 @@ export type ComputerForgesSide = {
 
 /** A computer's own sign-ins, read and changed from the home. */
 export type ComputerSignInsSide = {
+  readonly clients: {
+    missing: () => Promise<SetupClient[]>;
+    install: (client: SetupClient) => Promise<boolean>;
+  };
   /**
    * What it holds now, read in place and never asked for, as the home's
    * cards read it each tick: the home's own from its store, another
@@ -240,6 +249,12 @@ export type Computer = {
   policy: () => ManagedPolicy | null;
   /** Its working copies, retired by one rule on every computer (`./copies.ts`). */
   readonly copies: ComputerCopiesSide;
+  /**
+   * Its folders, read and bundled for adding one as a project from there
+   * (`./folders.ts`); a computer that runs work answers only while it lists
+   * `folder-bundle`.
+   */
+  readonly folders: ComputerFoldersSide;
 };
 
 export class ComputerPort {
@@ -272,18 +287,16 @@ export class ComputerPort {
 }
 
 /**
- * The home's copy keeper: the naming runbook's rule, the hosts the person
+ * The home's copy keeper: the hosts the person
  * signs in to, the pool's own limits, the dispatch fetch's bound and each
  * project's working branch.
  */
 export function homeCopyKeeper(
   paths: WorkspacePaths,
-  namingRule: () => NamingRule | null,
   knownHosts: () => readonly KnownForgeHost[],
   workingBranch?: (repoDir: string, taskId?: string) => string | null | undefined,
 ): WorkspaceService {
   return copyKeeper(paths, {
-    namingRule,
     knownHosts,
     pool: {},
     fetchTimeoutMs: REMOTE_TIMEOUT_MS,

@@ -38,6 +38,10 @@ type OptionalMember<T> = {
  */
 // i18n-exempt: reasons for the build and its readers, never shown to a person
 export const PLACED_SESSION_MEMBERS = {
+  writingModel: {
+    stays: "one-record",
+    why: "only the home holds the first mate’s writing session; its saved card carries the writer to every view",
+  },
   answersPrompts: "serves",
   promptOverflow: "serves",
   hasUnreadPrompt: "serves",
@@ -76,9 +80,14 @@ export const PLACED_SPEC_FIELDS = {
     stays: "owns",
     why: "a working copy lives on its own computer, which opens the conversation in its own copy of the task",
   },
+  scratch: {
+    stays: "owns",
+    why: "a task's temporary folder lives on the computer that runs it, which opens the conversation with its own (`placedTaskFolders`)",
+  },
   binding: { carries: ["binding"] },
   model: { carries: ["model"] },
   speed: { carries: ["speed"] },
+  persistent: { carries: ["persistent"] },
   thinking: { carries: ["thinking"] },
   instructions: { carries: ["instructions"] },
   builtins: { home: "the home refuses any but the coding set before it sends (`refuseUnheld`)" },
@@ -86,6 +95,9 @@ export const PLACED_SPEC_FIELDS = {
   providerSearch: { carries: ["providerSearch"] },
   clientSearch: {
     home: "only the app's one-shot search opens with it, and the home refuses a one-shot before it sends (`refuseUnheld`)",
+  },
+  promptCache: {
+    home: "only a one-shot question opens with it, and the home refuses a one-shot before it sends (`refuseUnheld`)",
   },
   personalResources: { carries: ["personalResources"] },
   personalRoot: {
@@ -98,13 +110,27 @@ export const PLACED_SPEC_FIELDS = {
   runbooks: { carries: ["runbooks"] },
   tools: { carries: ["tools"] },
   appCommands: { carries: ["appCommands", "tools"] },
+  appCommandTool: { carries: ["appCommandTool", "tools"] },
+  shellCommands: { carries: ["tools"] },
   shape: { carries: ["resume", "reattach", "fresh"] },
   bounds: { carries: ["retries"] },
   compaction: { carries: ["compaction"] },
+  summaryInstructions: {
+    stays: "one-record",
+    why: "only the first mate's seat sets it, which the home alone holds; a crewmate's conversation keeps the client's default summary",
+  },
+  onRequestTokens: {
+    stays: "one-record",
+    why: "only the first mate's seat measures its conversation, which the home alone holds; a crewmate's point is the app's own",
+  },
   approval: { carries: ["approval"] },
   actionGate: {
     stays: "owns",
     why: "a computer that runs work asks the home's gate for each call over its own channel (`homeActionGate`, `inf:work:action-gate`), so the home's gate decides there as here (docs/action-gate.md)",
+  },
+  edits: {
+    stays: "owns",
+    why: "only the personal workspace's live panel builds hear it, and the personal workspace, which no other computer could clone, runs only on the home (`runsHereOnly`, docs/personal-panels.md)",
   },
   hooks: { carries: ["hooks"] },
   needs: { home: "the home admits a role to a factory with it before anything opens (`admits`)" },

@@ -1,17 +1,9 @@
-import {
-  type AssistantMessage,
-  type AssistantMessageEvent,
-  createAssistantMessageEventStream,
-} from "@earendil-works/pi-ai";
+import type { AssistantMessageEvent } from "@earendil-works/pi-ai";
 import type { CrewSpeed, SpeedSelection } from "@shared/crewSpeed";
+import { type SpeedOffer, speedOfferFor } from "@shared/providers";
 import type { SessionSpec } from "../session/session";
+import { type CrewTurn, crewFacade } from "./crewFacade";
 import type { ModelRuntime } from "./types";
-
-const TIERS: Record<CrewSpeed, string> = {
-  standard: "default",
-  fast: "priority",
-  ultrafast: "ultrafast",
-};
 
 /** No inference from a plan label or model name, and never change the account/model. */
 export function speedSelection(
@@ -29,6 +21,19 @@ export function speedSelection(
   };
 }
 
+/** The speed a reply's tier stands for under this offer; a tier the offer never sends is none. */
+export function speedOfServedTier(offer: SpeedOffer, tier: string): CrewSpeed | undefined {
+  return (Object.entries(offer.tiers) as [CrewSpeed, string][]).find(
+    ([, value]) => value === tier,
+  )?.[0];
+}
+
+const TIER_REFUSAL_CODES = [
+  "service_tier_not_supported",
+  "service_tier_unavailable",
+  "invalid_service_tier",
+];
+
 /** A per-session facade: sharing an account runtime never shares a crew policy with the seat. */
 export function speedRuntime(
   runtime: ModelRuntime,
@@ -37,13 +42,15 @@ export function speedRuntime(
     accountId: string | undefined,
     modelId: string,
   ) => readonly CrewSpeed[] | undefined | Promise<readonly CrewSpeed[] | undefined>,
+  /** A confirmed reply to a faster request, under an offer whose availability is its replies. */
+  onServed?: (accountId: string, modelId: string, speed: CrewSpeed) => void,
 ): ModelRuntime {
   let lastDecision = "";
   let lastConfirmed = "";
-  const stream: ModelRuntime["streamSimple"] = (model, context, options) => {
-    if (model.provider !== "openai-codex") return runtime.streamSimple(model, context, options);
-    const output = createAssistantMessageEventStream();
-    void (async () => {
+  return crewFacade(runtime, (model) => {
+    const offer = speedOfferFor(model.provider);
+    if (!offer) return undefined;
+    return (async (): Promise<CrewTurn> => {
       const ref = { provider: model.provider, id: model.id };
       let requested: CrewSpeed = "standard";
       let unavailable = false;
@@ -54,7 +61,8 @@ export function speedRuntime(
       }
       const accountId = spec.binding.accountId;
       let offered: readonly CrewSpeed[] | undefined;
-      if (requested !== "standard") {
+      if (requested !== "standard" && offer.availability === "replies") offered = offer.speeds;
+      else if (requested !== "standard") {
         try {
           offered = await capabilities(accountId, model.id);
         } catch {
@@ -88,115 +96,69 @@ export function speedRuntime(
         spec.speed?.record(label, selection);
       };
       record();
-      const run = async (): Promise<boolean> => {
-        let rejected = false;
-        let emitted = false;
-        let start: AssistantMessageEvent | undefined;
-        const source = runtime.streamSimple(model, context, {
-          ...options,
-          onPayload: async (payload, served) => {
-            const changed = await options?.onPayload?.(payload, served);
-            const body = changed ?? payload;
-            if (body && typeof body === "object" && !Array.isArray(body))
-              return { ...body, service_tier: TIERS[selection.sent] };
-            return body;
-          },
-          onProviderStreamEvent: async (data, served) => {
-            await options?.onProviderStreamEvent?.(data, served);
-            const event = asRecord(data);
-            const response = asRecord(event?.response);
-            const error = asRecord(response?.error) ?? asRecord(event?.error) ?? event;
-            // Only an explicit tier refusal before any output permits another request.
-            // Network failures and unknown provider errors never replay work.
-            if (
-              (event?.type === "error" || event?.type === "response.failed") &&
-              [
-                "service_tier_not_supported",
-                "service_tier_unavailable",
-                "invalid_service_tier",
-              ].includes(String(error?.code))
-            )
-              rejected = true;
-            if (
-              (event?.type === "response.completed" || event?.type === "response.done") &&
-              typeof response?.service_tier === "string"
-            ) {
-              selection = { ...selection, confirmed: response.service_tier };
-              record();
-            }
-          },
-        });
-        for await (const event of source) {
-          if (event.type === "start") {
-            start = event;
-            continue;
-          }
+      return {
+        rewrite: (body) => ({
+          ...body,
+          service_tier: offer.tiers[selection.sent] ?? offer.tiers.standard,
+        }),
+        observe: (data, attempt) => {
+          const event = asRecord(data);
+          const response = asRecord(event?.response);
+          const error = asRecord(response?.error) ?? asRecord(event?.error) ?? event;
+          // Only an explicit tier refusal before any output permits another request.
+          // Network failures and unknown provider errors never replay work.
           if (
-            event.type === "error" &&
-            rejected &&
-            !emitted &&
-            selection.sent !== "standard" &&
-            !options?.signal?.aborted
+            offer.refusal === "stream-code" &&
+            (event?.type === "error" || event?.type === "response.failed") &&
+            TIER_REFUSAL_CODES.includes(String(error?.code))
           )
-            return false;
-          if (start) {
-            output.push(start);
-            start = undefined;
-          }
-          emitted = true;
-          // Pi's rates do not price subscription acceleration. Retain tokens, not misleading dollar estimates.
+            attempt.refusal = true;
           if (
-            selection.sent !== "standard" ||
-            selection.confirmed === "ultrafast" ||
-            selection.confirmed === "priority"
+            (event?.type === "response.completed" || event?.type === "response.done") &&
+            typeof response?.service_tier === "string"
+          ) {
+            selection = { ...selection, confirmed: response.service_tier };
+            record();
+            const speed = speedOfServedTier(offer, response.service_tier);
+            if (
+              offer.availability === "replies" &&
+              selection.sent !== "standard" &&
+              accountId &&
+              speed
+            )
+              onServed?.(accountId, model.id, speed);
+          }
+        },
+        refused: (error, attempt) =>
+          selection.sent !== "standard" &&
+          (attempt.refusal ||
+            // xAI refuses a tier it does not know with an HTTP 4xx before the
+            // stream opens, its body naming the field (INF-13278 measured 422).
+            (offer.refusal === "http-body" &&
+              attempt.status !== undefined &&
+              attempt.status >= 400 &&
+              attempt.status < 500 &&
+              error.errorMessage?.includes("service_tier") === true)),
+        // Pi's rates do not price Codex subscription acceleration. Retain tokens, not misleading dollar estimates.
+        shown: (event) => {
+          if (
+            !offer.keepsCostEstimate &&
+            (selection.sent !== "standard" ||
+              selection.confirmed === "ultrafast" ||
+              selection.confirmed === "priority")
           )
             hideCost(event);
-          output.push(event);
-        }
-        output.end(await source.result());
-        return true;
-      };
-      if (!(await run())) {
-        selection = {
-          requested,
-          sent: "standard",
-          reason: "the provider explicitly refused the faster speed before producing output",
-        };
-        record();
-        await run();
-      }
-    })().catch((error: unknown) => {
-      const message: AssistantMessage = {
-        role: "assistant",
-        content: [],
-        api: model.api,
-        provider: model.provider,
-        model: model.id,
-        usage: {
-          input: 0,
-          output: 0,
-          cacheRead: 0,
-          cacheWrite: 0,
-          totalTokens: 0,
-          cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
         },
-        stopReason: "error",
-        errorMessage: error instanceof Error ? error.message : String(error),
-        timestamp: Date.now(),
+        fallBack: () => {
+          selection = {
+            requested,
+            sent: "standard",
+            reason: "the provider explicitly refused the faster speed before producing output",
+          };
+          record();
+        },
       };
-      output.push({ type: "error", reason: "error", error: message });
-      output.end(message);
-    });
-    return output;
-  };
-  return new Proxy(runtime, {
-    get(target, property) {
-      if (property === "streamSimple") return stream;
-      if (property === "completeSimple")
-        return (...args: Parameters<typeof stream>) => stream(...args).result();
-      const value = Reflect.get(target, property, target);
-      return typeof value === "function" ? value.bind(target) : value;
-    },
+    })();
   });
 }
 

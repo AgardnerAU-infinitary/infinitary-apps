@@ -2,25 +2,21 @@ import {
   existsSync,
   lstatSync,
   readdirSync,
-  readFileSync,
   renameSync,
   type Stats,
   statSync,
   utimesSync,
-  writeFileSync,
 } from "node:fs";
-import { readFile, stat } from "node:fs/promises";
+import { type FileHandle, open, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join } from "node:path";
-import { setImmediate as nextTurn } from "node:timers/promises";
-import { locateClaudeTranscript } from "../claude/claudeTranscript";
 import {
-  CALL_HINTS,
-  FENCE_HINT,
+  fenceMarks,
+  JsonLineScrub,
   type LegacyCalls,
+  NEWLINE,
+  type SavedEdit,
   type Scrubbed,
   type ScrubRule,
-  scrubJsonLineSteps,
-  scrubJsonLines,
   scrubText,
   scrubValue,
 } from "../storage/outsideDataScrub";
@@ -66,16 +62,16 @@ export function dueRule(kinds: readonly DueKind[]): ScrubRule {
  * computer keeps a Claude client's files.
  */
 export function conversationFiles(
-  conversation: { dir: string; token?: string; cwd: string },
+  conversation: { dir: string; token?: string },
   claude: ClaudeFiles | undefined,
 ): string[] {
-  const { dir, token, cwd } = conversation;
+  const { dir, token } = conversation;
   const files = textFilesUnder(dir);
   if (token?.endsWith(".jsonl") && !files.includes(token) && isFile(token)) files.push(token);
   if (!claude) return files;
   const ids = new Set(sessionIdsIn(dir));
   if (token && SESSION_ID.test(token)) ids.add(token);
-  for (const id of ids) files.push(...claude.filesOf(id, cwd));
+  for (const id of ids) files.push(...claude.filesOf(id));
   return files;
 }
 
@@ -84,46 +80,42 @@ export function conversationFiles(
  * beside it with the outputs too long for the transcript and its helpers'
  * own transcripts. Each Claude account may keep its sessions in a folder of
  * its own, and a conversation moved between accounts leaves a copy in each,
- * so every folder is searched and every copy found. A full pass lists the
- * client's folders once rather than searching them for each session.
+ * so every folder is searched and every copy found. A pass lists the
+ * client's folders once, a folder at a time with the main thread let go
+ * between reads, rather than searching them for each session: they run to
+ * thousands of project folders, and a first mate keeps a hundred sessions.
  */
 export class ClaudeFiles {
-  private index: Map<string, string[]> | undefined;
+  private constructor(private readonly index: ReadonlyMap<string, readonly string[]>) {}
 
-  constructor(
-    private readonly configDirs: readonly string[],
-    private readonly listAll: boolean,
-  ) {}
-
-  filesOf(sessionId: string, cwd: string): string[] {
-    return this.locate(sessionId, cwd).flatMap((transcript) => [
-      transcript,
-      ...textFilesUnder(join(dirname(transcript), sessionId)),
-    ]);
-  }
-
-  private locate(sessionId: string, cwd: string): string[] {
-    if (!this.listAll)
-      return this.configDirs.flatMap(
-        (configDir) => locateClaudeTranscript({ configDir, cwd, sessionId }) ?? [],
-      );
-    this.index ??= this.list();
-    return this.index.get(sessionId) ?? [];
-  }
-
-  private list(): Map<string, string[]> {
+  static async list(configDirs: readonly string[]): Promise<ClaudeFiles> {
     const index = new Map<string, string[]>();
-    for (const configDir of this.configDirs) {
+    for (const configDir of configDirs) {
       const projects = join(configDir, "projects");
-      for (const dir of entriesOf(projects)) {
-        for (const name of entriesOf(join(projects, dir))) {
+      for (const dir of await entriesAt(projects)) {
+        for (const name of await entriesAt(join(projects, dir))) {
           if (!name.endsWith(".jsonl")) continue;
           const id = name.slice(0, -".jsonl".length);
           index.set(id, [...(index.get(id) ?? []), join(projects, dir, name)]);
         }
       }
     }
-    return index;
+    return new ClaudeFiles(index);
+  }
+
+  filesOf(sessionId: string): string[] {
+    return (this.index.get(sessionId) ?? []).flatMap((transcript) => [
+      transcript,
+      ...textFilesUnder(join(dirname(transcript), sessionId)),
+    ]);
+  }
+}
+
+async function entriesAt(dir: string): Promise<string[]> {
+  try {
+    return await readdir(dir);
+  } catch {
+    return [];
   }
 }
 
@@ -171,17 +163,69 @@ export function sessionIdsIn(dir: string): string[] {
     .filter((id) => SESSION_ID.test(id) && !id.includes("_"));
 }
 
-function scrubFile(
-  file: string,
-  bytes: Buffer,
-  rule: ScrubRule,
-  legacy: readonly LegacyCalls[],
-  at: number,
-): Scrubbed<Buffer | string> {
-  const kind = extname(file);
-  if (kind === ".jsonl") return scrubJsonLines(bytes, rule, { at, legacy });
-  const content = bytes.toString("utf8");
-  if (kind === ".json") {
+/**
+ * How much of a saved file is read at a time. A first mate keeps gigabytes
+ * of conversations, and what a read holds lies outside the JavaScript heap,
+ * where it is let go only at a full collection: files read whole added
+ * gigabytes to the app's memory within one pass.
+ */
+export const PIECE_BYTES = 1 << 20;
+
+/** A file opened to be read that could not be read to its end. */
+class Unreadable extends Error {}
+
+function unreadable(cause: unknown): never {
+  throw new Unreadable(undefined, { cause });
+}
+
+/**
+ * A saved JSONL record's whole lines, a piece at a time, each with where it
+ * starts in the record. Every piece is read into the same buffer, so one is
+ * gone once the next is asked for; only a line longer than the buffer makes
+ * it grow. A newline is a byte no UTF-8 character holds inside it, so each
+ * piece decodes on its own. The text after the record's last newline is a
+ * line still being written and is never given.
+ */
+async function* linePieces(source: FileHandle): AsyncGenerator<{ start: number; lines: Buffer }> {
+  let held = Buffer.allocUnsafe(PIECE_BYTES);
+  let filled = 0;
+  let start = 0;
+  for (;;) {
+    if (filled === held.length) held = Buffer.concat([held], held.length * 2);
+    const { bytesRead } = await source
+      .read(held, filled, held.length - filled, start + filled)
+      .catch(unreadable);
+    if (bytesRead === 0) return;
+    const newline = held.subarray(filled, filled + bytesRead).lastIndexOf(NEWLINE);
+    const whole = filled + newline + 1;
+    filled += bytesRead;
+    if (newline === -1) continue;
+    yield { start, lines: held.subarray(0, whole) };
+    held.copyWithin(0, whole, filled);
+    start += whole;
+    filled -= whole;
+  }
+}
+
+/** Whether a text file holds one of these marks, wherever a piece of it ends. */
+async function holdsMark(source: FileHandle, marks: readonly string[]): Promise<boolean> {
+  const overlap = Math.max(0, ...marks.map((mark) => mark.length - 1));
+  const held = Buffer.allocUnsafe(overlap + PIECE_BYTES);
+  let kept = 0;
+  for (let position = 0; ; ) {
+    const { bytesRead } = await source.read(held, kept, PIECE_BYTES, position).catch(unreadable);
+    if (bytesRead === 0) return false;
+    const text = held.subarray(0, kept + bytesRead);
+    if (marks.some((mark) => text.includes(mark))) return true;
+    position += bytesRead;
+    kept = Math.min(overlap, text.length);
+    held.copyWithin(0, text.length - kept, text.length);
+  }
+}
+
+/** A saved text file other than a JSONL record, with its due words replaced. */
+function scrubFile(file: string, content: string, rule: ScrubRule, at: number): Scrubbed<string> {
+  if (extname(file) === ".json") {
     try {
       const done = scrubValue(JSON.parse(content), rule, at);
       return done.replaced
@@ -194,32 +238,34 @@ function scrubFile(
   return scrubText(content, rule, at);
 }
 
-/**
- * A saved JSONL record with its due words replaced, a step at a time with
- * the main thread's other work let in between steps: a pass reads every
- * conversation, and the first mate's run to tens of megabytes.
- */
-async function scrubLetting(
-  bytes: Buffer,
+/** What is due in an open file, in the order it stands there. */
+async function* dueEdits(
+  file: string,
+  source: FileHandle,
   rule: ScrubRule,
   legacy: readonly LegacyCalls[],
   at: number,
-): Promise<Scrubbed<Buffer>> {
-  const steps = scrubJsonLineSteps(bytes, rule, { at, legacy });
-  for (;;) {
-    const next = steps.next();
-    if (next.done) return next.value;
-    await nextTurn();
+): AsyncGenerator<SavedEdit> {
+  if (extname(file) === ".jsonl") {
+    const scrub = new JsonLineScrub(rule, at, legacy);
+    for await (const { start, lines } of linePieces(source)) yield* scrub.edits(lines, start);
+    return;
   }
+  // A passage may run over any number of a text's lines, so one that holds a mark is read whole.
+  if (!(await holdsMark(source, fenceMarks(rule)))) return;
+  const bytes = await source.readFile().catch(unreadable);
+  const done = scrubFile(file, bytes.toString("utf8"), rule, at);
+  if (done.replaced > 0)
+    yield { from: 0, to: bytes.length, text: done.value, replaced: done.replaced };
 }
 
 /**
- * How much of what a pass would write it keeps for the rewrite, over the
- * files of one conversation it found something due in before letting it
- * go: two of a first mate's largest conversations. A delete can find every
- * file due at once, and the app's memory holds only so many.
+ * How much text a pass keeps for the rewrite, over the files of one
+ * conversation it found something due in before letting it go. It keeps
+ * only the lines that change, so this holds thousands of them; a delete can
+ * find every file due at once, and the app's memory holds only so many.
  */
-const KEPT_WRITES_MAX_BYTES = 128 * 1024 * 1024;
+const KEPT_WRITES_MAX_BYTES = 16 * 1024 * 1024;
 
 /** What a pass may still keep of what it would write, for one conversation's files. */
 export type KeptWrites = { bytes: number };
@@ -229,13 +275,14 @@ export function keptWrites(): KeptWrites {
 }
 
 /**
- * A file a pass found something due in: what it would be written as, when
- * the pass could keep it, and its size and change time when read, which
- * `rewriteDue` finds it still at.
+ * A file a pass found something due in: what takes the place of it, when
+ * the pass could keep it, and the file's size and change time when read.
+ * `writeDue` writes what was kept only while the file is still that size
+ * and time.
  */
 export type DueFile = {
   file: string;
-  written?: Buffer | string;
+  edits?: readonly SavedEdit[];
   replaced: number;
   size: number;
   mtimeMs: number;
@@ -243,7 +290,7 @@ export type DueFile = {
 
 /**
  * What is due in a file, read without changing it; undefined when nothing
- * is. What it would write is kept while `kept` has room for it.
+ * is. What takes its place is kept while `kept` has room for it.
  */
 export async function dueIn(
   file: string,
@@ -252,88 +299,275 @@ export async function dueIn(
   since: number | undefined,
   kept?: KeptWrites,
 ): Promise<DueFile | undefined> {
-  let facts: Awaited<ReturnType<typeof stat>>;
+  const read = await readFor(file, rule, legacy, since, kept);
+  return read && read.replaced > 0 ? read : undefined;
+}
+
+/** `dueIn` for a file whatever it holds; undefined for one last written before `since` or that cannot be read. */
+async function readFor(
+  file: string,
+  rule: ScrubRule,
+  legacy: readonly LegacyCalls[],
+  since: number | undefined,
+  kept: KeptWrites | undefined,
+): Promise<DueFile | undefined> {
+  const facts = await stat(file).catch(() => undefined);
+  if (!facts || (since !== undefined && facts.mtimeMs < since)) return undefined;
+  const source = await open(file).catch(() => undefined);
+  if (!source) return undefined;
+  try {
+    let replaced = 0;
+    let edits: SavedEdit[] | undefined = [];
+    let room = kept?.bytes ?? 0;
+    for await (const edit of dueEdits(file, source, rule, legacy, facts.mtimeMs)) {
+      replaced += edit.replaced;
+      room -= Buffer.byteLength(edit.text);
+      if (room < 0) edits = undefined;
+      edits?.push(edit);
+    }
+    if (kept && edits) kept.bytes = room;
+    return {
+      file,
+      ...(edits ? { edits } : {}),
+      replaced,
+      size: facts.size,
+      mtimeMs: facts.mtimeMs,
+    };
+  } catch (error) {
+    if (error instanceof Unreadable) return undefined;
+    throw error;
+  } finally {
+    await source.close();
+  }
+}
+
+/**
+ * The files one visit to a conversation read and found nothing due in, kept
+ * until a visit finishes it: a visit that could not, because a turn came
+ * meanwhile, is tried again within a minute, and each try would read a
+ * first mate's gigabytes again. The next try opens a file only when it
+ * changed since or something left in it has come due. It holds no words,
+ * only each file's size and change time, and when the earliest words left
+ * in it were read.
+ */
+export class ClearedFiles {
+  private asked = "";
+  private readonly files = new Map<string, { size: number; mtimeMs: number; left: number }>();
+
+  /** What is due in a conversation's files, those last written before `since` left out. */
+  async dueIn(
+    files: readonly string[],
+    { kinds, legacy }: { kinds: readonly DueKind[]; legacy: readonly LegacyCalls[] },
+    since: number | undefined,
+  ): Promise<DueFile[]> {
+    const rule = dueRule(kinds);
+    // Another kind of words, or another name for the calls that fetched them, was not looked for.
+    const asked = JSON.stringify([rule.labels, legacy]);
+    if (asked !== this.asked) this.files.clear();
+    this.asked = asked;
+    const until = Math.max(...kinds.map((kind) => kind.until));
+    const kept = keptWrites();
+    const due: DueFile[] = [];
+    for (const file of files) {
+      if (await this.stillClear(file, until)) continue;
+      let left = Number.POSITIVE_INFINITY;
+      const noting: ScrubRule = {
+        ...rule,
+        due: (label, at, ...rest) => {
+          if (rule.due(label, at, ...rest)) return true;
+          if (rule.labels?.includes(label)) left = Math.min(left, at);
+          return false;
+        },
+      };
+      const read = await readFor(file, noting, legacy, since, kept);
+      if (!read) continue;
+      if (read.replaced > 0) due.push(read);
+      else this.files.set(file, { size: read.size, mtimeMs: read.mtimeMs, left });
+    }
+    return due;
+  }
+
+  private async stillClear(file: string, until: number): Promise<boolean> {
+    const cleared = this.files.get(file);
+    if (!cleared) return false;
+    const facts = cleared.left > until ? await stat(file).catch(() => undefined) : undefined;
+    if (facts?.size === cleared.size && facts.mtimeMs === cleared.mtimeMs) return true;
+    this.files.delete(file);
+    return false;
+  }
+}
+
+/**
+ * Write a file again with what is due replaced, keeping its mode and its
+ * times. Answers how many it replaced; throws when the file was written
+ * again each time its replacement was, so its caller asks again later.
+ */
+export async function rewrite(
+  file: string,
+  rule: ScrubRule,
+  legacy: readonly LegacyCalls[],
+): Promise<number> {
+  const found = await dueIn(file, rule, legacy, undefined, keptWhole());
+  if (!found) return 0;
+  const done = await writeDue([found], rule, legacy);
+  if (!done.finished)
+    throw new Error(`${basename(file)} was written again each time its due words were`);
+  return done.replaced;
+}
+
+/** Room for everything that changes in a file: what reads it this way holds one file's at a time. */
+function keptWhole(): KeptWrites {
+  return { bytes: Number.POSITIVE_INFINITY };
+}
+
+/**
+ * What writing a conversation's due files came to: how many it replaced and
+ * in which files, and whether it finished them, which it has not when a
+ * turn held the conversation at the check (`writeDue`'s `held`) or a file
+ * was written again each time its replacement was.
+ */
+export type DueWritten = { replaced: number; changed: string[]; finished: boolean };
+
+/** How many times a file written while its replacement was is read and written again in one pass. */
+const WRITE_ROUNDS = 3;
+
+/**
+ * Write the files `dueIn` found something due in with it replaced, keeping
+ * their mode and their times. Each replacement is written beside its file
+ * first, a piece at a time with the main thread let go between pieces: from
+ * what `dueIn` kept while the file is still the size and change time it was
+ * read at, and otherwise from the file read again. Then `held` is asked, and
+ * from it to the last rename only each file's size and change time are read
+ * and the files renamed into place, so no turn opens one between the check
+ * and its rename. A file written since its replacement was read is left as it is
+ * and read again, so nothing a writer added is lost.
+ */
+export async function writeDue(
+  due: readonly DueFile[],
+  rule: ScrubRule,
+  legacy: readonly LegacyCalls[],
+  held: () => boolean = () => false,
+): Promise<DueWritten> {
+  const done: DueWritten = { replaced: 0, changed: [], finished: false };
+  // A file listed twice, as when two login folders name one folder, has one replacement beside it.
+  const once = new Map(due.map((read) => [read.file, read]));
+  let pending: { file: string; read?: DueFile }[] = [...once].map(([file, read]) => ({
+    file,
+    read,
+  }));
+  for (let round = 0; round < WRITE_ROUNDS && pending.length > 0; round += 1) {
+    const staged: Staged[] = [];
+    const again: string[] = [];
+    try {
+      for (const { file, read } of pending) {
+        const next = await stage(file, read, rule, legacy);
+        if (next) staged.push(next);
+      }
+      // From here to the last rename nothing yields, so no turn opens these files between them.
+      if (held()) return done;
+      for (const next of staged) {
+        const placed = place(next);
+        if (placed === undefined) again.push(next.file);
+        else if (placed > 0) {
+          done.replaced += placed;
+          done.changed.push(next.file);
+        }
+      }
+    } finally {
+      // What was renamed into place is gone from beside its file already.
+      await Promise.all(staged.map(({ temp }) => rm(temp, { force: true })));
+    }
+    pending = again.map((file) => ({ file }));
+  }
+  done.finished = pending.length === 0;
+  return done;
+}
+
+/**
+ * A due file's replacement, written beside it, with the size and change
+ * time of the file it was read from.
+ */
+type Staged = { file: string; temp: string; replaced: number; size: number; mtimeMs: number };
+
+/**
+ * Write a file's replacement beside it: what `read` kept, while the file is
+ * still as it was read, and otherwise the file read and replaced again.
+ */
+async function stage(
+  file: string,
+  read: DueFile | undefined,
+  rule: ScrubRule,
+  legacy: readonly LegacyCalls[],
+): Promise<Staged | undefined> {
+  let facts: Stats;
   try {
     facts = await stat(file);
   } catch {
     return undefined;
   }
-  if (since !== undefined && facts.mtimeMs < since) return undefined;
-  let bytes: Buffer;
+  const found =
+    read?.edits && facts.size === read.size && facts.mtimeMs === read.mtimeMs
+      ? read
+      : await dueIn(file, rule, legacy, undefined, keptWhole());
+  if (!found?.edits) return undefined;
+  const source = await open(file).catch(() => undefined);
+  if (!source) return undefined;
+  const temp = `${file}.${process.pid}.outside`;
   try {
-    bytes = await readFile(file);
-  } catch {
-    return undefined;
+    await writeFile(temp, withEdits(source, found.edits), { mode: facts.mode & 0o777 });
+  } catch (error) {
+    await rm(temp, { force: true });
+    throw error;
+  } finally {
+    await source.close();
   }
-  let done: Scrubbed<Buffer | string>;
-  if (extname(file) === ".jsonl") done = await scrubLetting(bytes, rule, legacy, facts.mtimeMs);
-  else {
-    const hinted =
-      bytes.includes(FENCE_HINT) ||
-      (legacy.length > 0 && CALL_HINTS.some((hint) => bytes.includes(hint)));
-    if (!hinted) return undefined;
-    done = scrubFile(file, bytes, rule, legacy, facts.mtimeMs);
-  }
-  if (done.replaced === 0) return undefined;
-  const due: DueFile = { file, replaced: done.replaced, size: facts.size, mtimeMs: facts.mtimeMs };
-  const size = typeof done.value === "string" ? Buffer.byteLength(done.value) : done.value.length;
-  if (kept && size <= kept.bytes) {
-    kept.bytes -= size;
-    due.written = done.value;
-  }
-  return due;
+  return { file, temp, replaced: found.replaced, size: found.size, mtimeMs: found.mtimeMs };
 }
 
 /**
- * Write a file again with what is due replaced: read, replaced and renamed
- * into place in one go, keeping its mode and its times. Answers how many it
- * replaced.
+ * A file's bytes from its start, each edit's text in place of what it
+ * replaces, a piece at a time. A file cut shorter since it was read ends
+ * there: `place` leaves it as it is.
  */
-export function rewrite(file: string, rule: ScrubRule, legacy: readonly LegacyCalls[]): number {
-  let facts: ReturnType<typeof statSync>;
-  let bytes: Buffer;
-  try {
-    facts = statSync(file);
-    bytes = readFileSync(file);
-  } catch {
-    return 0;
+async function* withEdits(
+  source: FileHandle,
+  edits: readonly SavedEdit[],
+): AsyncGenerator<Buffer | string> {
+  const piece = Buffer.allocUnsafe(PIECE_BYTES);
+  let position = 0;
+  const end = { from: Number.POSITIVE_INFINITY, to: Number.POSITIVE_INFINITY, text: "" };
+  for (const { from, to, text } of [...edits, end]) {
+    while (position < from) {
+      const length = Math.min(piece.length, from - position);
+      const { bytesRead } = await source.read(piece, 0, length, position);
+      if (bytesRead === 0) return;
+      yield piece.subarray(0, bytesRead);
+      position += bytesRead;
+    }
+    yield text;
+    position = to;
   }
-  const done = scrubFile(file, bytes, rule, legacy, facts.mtimeMs);
-  if (done.replaced === 0) return 0;
-  replaceWith(file, done.value, facts);
-  return done.replaced;
 }
 
 /**
- * Write a file `dueIn` found something due in, as that read made it while
- * the file is still the size and change time it was read at; one written
- * since, such as by a turn between the read and now, or one whose result
- * was not kept, is read and replaced again in one go. Answers how many it
- * replaced.
- */
-export function rewriteDue(due: DueFile, rule: ScrubRule, legacy: readonly LegacyCalls[]): number {
-  let facts: ReturnType<typeof statSync>;
-  try {
-    facts = statSync(due.file);
-  } catch {
-    return 0;
-  }
-  if (!due.written || facts.size !== due.size || facts.mtimeMs !== due.mtimeMs)
-    return rewrite(due.file, rule, legacy);
-  replaceWith(due.file, due.written, facts);
-  return due.replaced;
-}
-
-/**
- * Put what was written in a file's place, keeping its mode and its times.
+ * Put a replacement in its file's place while the file is still the size
+ * and change time it was read at, keeping the file's times: only the file's
+ * facts are read and nothing yields. Answers how many it replaced, 0 for a
+ * file gone since, or undefined for one written since.
  * The times stay because readers pick the live copy of a Claude
  * conversation, left in several login folders, by the one written last
  * (`carryTranscript`, `newestClientTranscript`): a scrub that dated a frozen
  * copy now would make it win over the conversation's live copy.
  */
-function replaceWith(file: string, written: Buffer | string, facts: Stats): void {
-  const temp = `${file}.${process.pid}.outside`;
-  writeFileSync(temp, written, { mode: facts.mode & 0o777 });
-  renameSync(temp, file);
-  utimesSync(file, facts.atime, facts.mtime);
+function place(staged: Staged): number | undefined {
+  let facts: Stats;
+  try {
+    facts = statSync(staged.file);
+  } catch {
+    return 0;
+  }
+  if (facts.size !== staged.size || facts.mtimeMs !== staged.mtimeMs) return undefined;
+  renameSync(staged.temp, staged.file);
+  utimesSync(staged.file, facts.atime, facts.mtime);
+  return staged.replaced;
 }

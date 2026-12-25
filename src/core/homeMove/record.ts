@@ -15,10 +15,18 @@ import {
 } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
-import type { StepRunner } from "../freeze/passSteps";
 
 /** The old home's staging folder for a move, with its mark; set aside with the record once answered. */
 export const HOME_MOVING = "home-moving";
+
+/**
+ * The folder in the work folder where a move's files wait until it arrives,
+ * and its arrival is kept after; a removal takes it (`cleanUp`).
+ */
+export const HOME_ARRIVING_DIR = "home-arriving";
+
+/** The record in a move's folder of `HOME_ARRIVING_DIR`, laid out as the data folder it came from. */
+export const ARRIVING_FILES = "files";
 
 /**
  * The record a home move carries (docs/devices.md, "Moving the first
@@ -63,6 +71,7 @@ export const RECORD_ROOTS = [
   "devices/android.json",
   "devices/names.json",
   "devices/abilities.json",
+  "devices/work-hours.json",
   "devices/pushes.json",
   "devices/push-fcm.json",
   "devices/push-withdrawals.json",
@@ -110,7 +119,7 @@ export const CLAUDE_FOLDERS = [
 export const CLAUDE_PREFIX = "claude";
 
 /** A task's own folders that are this computer's only: its temporary files and a move's packs. */
-const SKIPPED_IN_TASK = new Set(["temp", "move"]);
+export const SKIPPED_IN_TASK = new Set(["temp", "move"]);
 
 /** What SQLite keeps beside a database, which a database's own backup already holds. */
 export const DATABASE_SIDECARS = ["-wal", "-shm", "-journal"] as const;
@@ -172,8 +181,6 @@ export const WALK_SLICE_MS = 8;
 export type WalkOptions = {
   kinds?: boolean;
   sliceMs?: number;
-  /** Runs each turn of the walk as this tallied step, for the freeze recorder (`PassSteps.run`). */
-  step?: { run: StepRunner; name: string };
 };
 
 /**
@@ -186,7 +193,7 @@ export async function walkRecordInTurns(
   userData: string,
   claudeDir: string | null,
   each: (entry: RecordEntry) => void,
-  { sliceMs = WALK_SLICE_MS, step, ...options }: WalkOptions = {},
+  { sliceMs = WALK_SLICE_MS, ...options }: WalkOptions = {},
 ): Promise<void> {
   const entries = recordEntries(userData, claudeDir, options);
   const turn = (): boolean => {
@@ -197,8 +204,7 @@ export async function walkRecordInTurns(
     }
     return false;
   };
-  const timed = step ? () => step.run(step.name, turn, { tally: true }) : turn;
-  while (timed()) await new Promise((resolve) => setImmediate(resolve));
+  while (turn()) await new Promise((resolve) => setImmediate(resolve));
 }
 
 /** Every file of the record, as `listRecord` answers it, read by `walkRecordInTurns`. */

@@ -6,8 +6,8 @@ import { MERGE_WRITE_REFUSAL } from "../../src/core/forge/apiWriteGuard";
 import { SYNC_CAP_MS } from "../../src/core/jobs/jobManager";
 import { TaskStore } from "../../src/core/storage/taskRecords";
 import { FORGE_CLI_WORDS, FORGE_SECTION_WORDS } from "../../src/shared/forges";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { CHECK_WORDS, MERGE_WORDS } from "../../src/shared/vocabulary";
-import { BUNDLED_NAMING } from "../helpers/namingRunbook";
 import { scratchDir } from "../helpers/scratchDirs";
 import { API_WRITE_GUARD_MARKER, mergeWriteCases } from "./apiWriteCases";
 import {
@@ -140,7 +140,9 @@ test("Settings -> Integrations offers the GitHub sign-in as optional, and each w
 
   await forges.getByRole("button", { name: "Cancel" }).click();
   await expect(page.locator("[data-code-step]")).toHaveCount(0);
-  await expect(page.locator("[data-integrations-quiet]")).toBeVisible();
+  // With nothing signed in, a box holds its name and its buttons alone (INF-17677, candidate 19).
+  await expect(page.locator("[data-forge-row]")).toHaveCount(0);
+  await expect(forges).not.toContainText(m.settingsIntegrationsPlacesLead());
 
   await chip.click();
   await expect(codeOf(page)).toBeVisible();
@@ -161,8 +163,10 @@ test("Settings -> Integrations offers the GitHub sign-in as optional, and each w
   await expect(row).toContainText("GitHub", { timeout: 15_000 });
   await expect(row).toContainText(STUB_LOGIN);
   await expect(row).toHaveAttribute("data-forge-state", "ok");
-  await expect(page.locator("[data-integrations-quiet]")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Sign in to GitHub", exact: true })).toHaveCount(0);
+  await expect(forges).toContainText(m.settingsIntegrationsPlacesLead());
+  // Several accounts on one host (docs/forge.md, "Several accounts on one host"): the chip
+  // stays to sign in another, and is free again once this code's sign-in ended.
+  await expect(chip).toBeEnabled();
   await page.screenshot({ path: test.info().outputPath("forge-signin-signed-in.png") });
 
   // The sign-in lives in its own 0700 folder and 0600 file, and no surface
@@ -217,7 +221,8 @@ test("the GitHub code can be copied by keyboard, with honest feedback scoped to 
   const chip = page.getByRole("button", { name: "Sign in to GitHub", exact: true });
   const code = codeOf(page);
   const copy = forges.getByRole("button", { name: "Copy code", exact: true });
-  const feedback = forges.getByRole("status");
+  // Copy address keeps a status line of its own below the code's.
+  const feedback = forges.locator("[data-code-step-line]").getByRole("status");
   const open = forges.getByRole("button", { name: "Copy code and open GitHub" });
   await chip.click();
   await expect(code).toHaveText(STUB_USER_CODE);
@@ -326,7 +331,9 @@ test("a refused native clipboard write leaves the GitHub sign-in code available"
   const copy = forges.getByRole("button", { name: "Copy code", exact: true });
   await focusOn(copy);
   await copy.press("Enter");
-  await expect(forges.getByRole("status")).toContainText(FORGE_SECTION_WORDS.copyFailed);
+  await expect(forges.locator("[data-code-step-line]").getByRole("status")).toContainText(
+    FORGE_SECTION_WORDS.copyFailed,
+  );
   expect(
     await launched.app.evaluate(
       () => (globalThis as { __fmPermissions?: string[] }).__fmPermissions,
@@ -436,7 +443,7 @@ test("a crewmate opens its change on GitHub with its own tools, and the captain'
       sha: sentUp,
       method: "squash",
       title: MOCK_GITHUB_CHANGE.title,
-      message: presentationCommitMessage(MOCK_GITHUB_STORY, BUNDLED_NAMING),
+      message: presentationCommitMessage(MOCK_GITHUB_STORY),
     },
   ]);
   await expect
@@ -489,7 +496,8 @@ test("an organization that blocks the app: GitHub CLI's sign-in, chosen under th
 
   const row = page.locator('[data-forge-row="github.com"]');
   await expect(row).toHaveAttribute("data-forge-state", "ok", { timeout: 15_000 });
-  await expect(row).toContainText(`as ${STUB_LOGIN} · ${FORGE_CLI_WORDS.through}`);
+  await expect(row).toContainText(`GitHub · ${STUB_LOGIN}`);
+  await expect(row).toContainText(`${m.settingsForgeDeviceRole()} · ${FORGE_CLI_WORDS.through}`);
   await expect(page.locator("[data-code-step]")).toHaveCount(0);
   await regionShot(row, test.info().outputPath("forge-signin-github-cli-row.png"));
   expect(cli.calls()).toContain("auth token --hostname github.com");
@@ -641,7 +649,7 @@ test("the first change goes in and its continuation starts from the landed proje
       sha: landedHead,
       method: "squash",
       title: MOCK_CONTINUE_CHANGE.title,
-      message: presentationCommitMessage(MOCK_CONTINUE_STORY, BUNDLED_NAMING),
+      message: presentationCommitMessage(MOCK_CONTINUE_STORY),
     },
   ]);
 });

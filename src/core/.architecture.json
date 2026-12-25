@@ -1,6 +1,6 @@
 {
   "name": "core",
-  "about": "Everything the app does with no window: the first mate, the crew, models, projects and saved state.",
+  "about": "Everything the app does with no window: the first mate, the crew, models, projects and saved state. A link stands for a value import or a use its why names, so a part that imports only another part's types may have no link to it, even when it calls an object of those types handed in at start.",
   "groups": [
     {
       "name": "First mate and crew",
@@ -87,7 +87,7 @@
     {
       "name": "dispatcher",
       "path": "src/core/dispatcher",
-      "about": "Card media and the record of settled runs",
+      "about": "Answers each view's requests, card media and the record of settled runs",
       "group": "First mate and crew"
     },
     {
@@ -153,7 +153,7 @@
     {
       "name": "forge",
       "path": "src/core/forge",
-      "about": "Where projects live: pull requests, checks and merges",
+      "about": "Where projects live: pull requests, checks, merges and the endpoint git reaches them through",
       "group": "Projects"
     },
     {
@@ -165,7 +165,7 @@
     {
       "name": "axi",
       "path": "src/core/axi",
-      "about": "The task channel behind a crewmate's commands",
+      "about": "The task channel behind a crewmate's commands, and the first mate's command tool",
       "group": "A crewmate's reach"
     },
     {
@@ -243,7 +243,7 @@
     {
       "name": "storage",
       "path": "src/core/storage",
-      "about": "The SQLite record and its stores",
+      "about": "The SQLite record, its stores and this computer’s dictation settings",
       "group": "Saved state"
     },
     {
@@ -255,7 +255,7 @@
     {
       "name": "recordReads",
       "path": "src/core/recordReads",
-      "about": "Task searches and usage sums in a read-only process",
+      "about": "Task searches, crewmates' turns and usage sums in a read-only process",
       "group": "Saved state"
     },
     {
@@ -315,7 +315,7 @@
     {
       "name": "privacy",
       "path": "src/core/privacy",
-      "about": "Watches macOS's questions about other apps' data",
+      "about": "Watches macOS's questions about other apps' data and stops a crewmate's program that opens the microphone",
       "group": "The app's upkeep"
     },
     {
@@ -339,14 +339,25 @@
     {
       "name": "sharing",
       "path": "src/core/sharing",
-      "about": "Diagnostics and contribution: what leaves the computer",
+      "about": "Diagnostics, contribution and a phone's report of a model's words: what leaves the computer",
       "group": "The app's upkeep"
+    },
+    {
+      "name": "cardLinks",
+      "path": "src/core/cardLinks",
+      "about": "Cards shared as links: the Share panel's copy, sealing, the first mate's fingerprint and the open links"
     },
     {
       "name": "usageReport",
       "path": "src/core/usageReport",
       "about": "Infinitary's own usage report, one format per destination, and the errors and heartbeat an administrator's managed setup gets",
       "group": "The app's upkeep"
+    },
+    {
+      "name": "terminalStep",
+      "path": "src/core/terminalStep",
+      "about": "Checks the exact command and target, opens a terminal or runs over SSH and records the outcome",
+      "group": "Other computers"
     }
   ],
   "outside": [
@@ -430,6 +441,10 @@
     {
       "name": "policy addresses",
       "about": "The HTTPS address an organization's administrator serves its signed policy from"
+    },
+    {
+      "name": "share service",
+      "about": "Infinitary's service that keeps sealed shared cards and relays their votes and notes"
     }
   ],
   "links": [
@@ -442,6 +457,11 @@
       "from": "quota",
       "to": "computers",
       "why": "turns Keep going on credits where the account lives"
+    },
+    {
+      "from": "quota",
+      "to": "axi",
+      "why": "names the first mate's tools in an allowance reader offer"
     },
     {
       "from": "computers",
@@ -489,6 +509,11 @@
       "why": "retires a closed task's copy by the one rule"
     },
     {
+      "from": "workspace",
+      "to": "axi",
+      "why": "names the first mate's tools in a project refusal"
+    },
+    {
       "from": "computers",
       "to": "tasks",
       "why": "keeps a closed copy's record in step"
@@ -506,7 +531,7 @@
     {
       "from": "orchestrator",
       "to": "computers",
-      "why": "retires a closed task's copy"
+      "why": "reads committed file metadata for a merge offer and retires a closed task's copy"
     },
     {
       "from": "placed",
@@ -541,7 +566,7 @@
     {
       "from": "orchestrator",
       "to": "axi",
-      "why": "grants a session's bound app tools to the task channel, reads each runtime's commands switch and names bridged app tools through the words helper"
+      "why": "grants a session's bound app tools to the task channel, serves the first mate its command tool, reads each runtime's commands switch and names app tools through the words helper"
     },
     {
       "from": "storage",
@@ -552,11 +577,6 @@
       "from": "browser",
       "to": "axi",
       "why": "hears browser commands on the task channel"
-    },
-    {
-      "from": "browser",
-      "to": "integrations",
-      "why": "reads the inbox's command"
     },
     {
       "from": "browser",
@@ -576,7 +596,7 @@
     {
       "from": "claude",
       "to": "axi",
-      "why": "names the program its client runs each shell command through"
+      "why": "names the program its client runs each shell command through, and serves a crewmate the app's command tool under a sandbox policy"
     },
     {
       "from": "claude",
@@ -629,9 +649,14 @@
       "why": "raises correction cards on the host's clock"
     },
     {
+      "from": "decisions",
+      "to": "axi",
+      "why": "names the first mate's tools in a correction's case"
+    },
+    {
       "from": "orchestrator",
       "to": "decisions",
-      "why": "screens automation events and reads crewmates' cards"
+      "why": "screens automation events, reads cards and judges offered merges against standing directions"
     },
     {
       "from": "decisions",
@@ -660,6 +685,11 @@
     },
     {
       "from": "devices",
+      "to": "axi",
+      "why": "names the first mate's tools in a pairing refusal"
+    },
+    {
+      "from": "devices",
       "to": "helper",
       "why": "launches and updates a computer that runs work"
     },
@@ -671,22 +701,22 @@
     {
       "from": "devices",
       "to": "orchestrator",
-      "why": "keeps the host's clock and tells the first mate how its card's add ended"
+      "why": "keeps the host's clock, checks a time zone for work hours and tells the first mate how its card's add ended"
     },
     {
       "from": "devices",
       "to": "placed",
-      "why": "reads each computer's loads and resources"
+      "why": "reads each computer's loads and resources, and turns its resource scheduler"
     },
     {
       "from": "devices",
       "to": "privacy",
-      "why": "starts the privacy watch"
+      "why": "starts the privacy watch and the microphone watch"
     },
     {
       "from": "devices",
       "to": "storage",
-      "why": "reads a retired data folder's mark"
+      "why": "reads a retired data folder's mark and starts Windows' own PowerShell with its own modules"
     },
     {
       "from": "devices",
@@ -730,6 +760,11 @@
     },
     {
       "from": "forge",
+      "to": "secrets",
+      "why": "keeps each sign-in's lasting value as a hidden entry, spent through its broker"
+    },
+    {
+      "from": "forge",
       "to": "workspace",
       "why": "runs git and checks commit names"
     },
@@ -742,11 +777,6 @@
       "from": "batches",
       "to": "workspace",
       "why": "combines and pushes with git and keeps each project's batch"
-    },
-    {
-      "from": "freeze",
-      "to": "update",
-      "why": "recognizes an alpha build"
     },
     {
       "from": "helper",
@@ -796,7 +826,7 @@
     {
       "from": "helper",
       "to": "forge",
-      "why": "keeps sign-ins where projects live"
+      "why": "keeps sign-ins where projects live and opens its own git endpoint"
     },
     {
       "from": "helper",
@@ -826,7 +856,7 @@
     {
       "from": "helper",
       "to": "placed",
-      "why": "measures its load and disk space, can pause a disk writer offline, and answers placement facts"
+      "why": "measures its load and disk space, can pause a disk writer offline, answers placement facts and stays awake while its turns and background runs continue"
     },
     {
       "from": "helper",
@@ -846,7 +876,7 @@
     {
       "from": "helper",
       "to": "storage",
-      "why": "checks the data folder's lock"
+      "why": "checks the data folder's lock and starts Windows' own PowerShell with its own modules"
     },
     {
       "from": "helper",
@@ -866,7 +896,7 @@
     {
       "from": "integrations",
       "to": "axi",
-      "why": "checks the task channel's key"
+      "why": "checks the task channel's key and names the first mate's tools in wakes"
     },
     {
       "from": "integrations",
@@ -909,9 +939,14 @@
       "why": "keeps job rows"
     },
     {
+      "from": "jobs",
+      "to": "shared",
+      "why": "cuts long output"
+    },
+    {
       "from": "knowledge",
       "to": "axi",
-      "why": "names bridged crewmate tools in brief text"
+      "why": "names bridged crewmate tools in brief text and the first mate's in context and refusals"
     },
     {
       "from": "knowledge",
@@ -964,11 +999,6 @@
       "why": "reads decisions, sessions and usage"
     },
     {
-      "from": "observe",
-      "to": "update",
-      "why": "recognizes an alpha build"
-    },
-    {
       "from": "orchestrator",
       "to": "accounts",
       "why": "reads sign-in cut-offs"
@@ -986,7 +1016,7 @@
     {
       "from": "orchestrator",
       "to": "integrations",
-      "why": "carries integration outcomes"
+      "why": "carries integration outcomes and watches a read's answer"
     },
     {
       "from": "orchestrator",
@@ -1016,7 +1046,7 @@
     {
       "from": "orchestrator",
       "to": "placed",
-      "why": "places work on other computers and reads declared runs for supervision"
+      "why": "places work on other computers, moves or pauses it when its computer's work hours or a direction's hours end, and reads declared runs for supervision"
     },
     {
       "from": "orchestrator",
@@ -1070,11 +1100,6 @@
     },
     {
       "from": "orchestrator",
-      "to": "update",
-      "why": "compares versions"
-    },
-    {
-      "from": "orchestrator",
       "to": "workspace",
       "why": "reads working copies and commits"
     },
@@ -1101,7 +1126,7 @@
     {
       "from": "pi",
       "to": "browser",
-      "why": "names the browser command and blocked addresses"
+      "why": "names the browser command and blocked addresses, and puts a held download whole on a card"
     },
     {
       "from": "pi",
@@ -1171,7 +1196,7 @@
     {
       "from": "pi",
       "to": "workspace",
-      "why": "reads a change's files from a version"
+      "why": "reads a change's files from a version, and a project's folder for the first mate"
     },
     {
       "from": "placed",
@@ -1206,12 +1231,12 @@
     {
       "from": "placed",
       "to": "the system",
-      "why": "reads file change service footprint, asks macOS to authorize a sampled restart, and installs and reads the opt-in root job that restarts it"
+      "why": "reads file change service footprint, asks macOS to authorize a sampled restart, and installs and reads the opt-in root job that restarts it, on Linux reads what the kernel and systemd-oomd did in each task's memory group, and on Windows holds crew shells in one named job under a memory limit, reopened after a restart, and reads its refusals"
     },
     {
       "from": "placed",
       "to": "orchestrator",
-      "why": "wakes the first mate about resource warnings and disk pauses, and resumes crewmates"
+      "why": "wakes the first mate about resource warnings and disk pauses, resumes crewmates and works out on its calendar when work hours open"
     },
     {
       "from": "placed",
@@ -1222,6 +1247,11 @@
       "from": "placed",
       "to": "pi",
       "why": "keeps card pictures from there"
+    },
+    {
+      "from": "placed",
+      "to": "prompts",
+      "why": "formats the local time the computer question reads"
     },
     {
       "from": "placed",
@@ -1236,12 +1266,12 @@
     {
       "from": "placed",
       "to": "storage",
-      "why": "reads timelines and session calls, and keeps resource warnings from repeating"
+      "why": "reads timelines and session calls, keeps resource warnings from repeating, and saves the one wake a moved task's crewmate is owed"
     },
     {
       "from": "placed",
       "to": "tasks",
-      "why": "records leftovers, hand-over files and disk pauses, and forgets a closed task's shell groups"
+      "why": "records leftovers, hand-over files, disk pauses and the line places a moved task's runs keep, and forgets a closed task's shell groups"
     },
     {
       "from": "placed",
@@ -1286,7 +1316,7 @@
     {
       "from": "quota",
       "to": "claude",
-      "why": "reads Claude's allowance store"
+      "why": "reads Claude’s allowance through its client or its store"
     },
     {
       "from": "quota",
@@ -1301,12 +1331,7 @@
     {
       "from": "recordReads",
       "to": "storage",
-      "why": "searches tasks and sums usage"
-    },
-    {
-      "from": "releaseNotes",
-      "to": "update",
-      "why": "compares versions"
+      "why": "searches tasks, sums usage and reads crewmates' turns"
     },
     {
       "from": "routing",
@@ -1411,7 +1436,7 @@
     {
       "from": "tasks",
       "to": "axi",
-      "why": "names task commands in transcripts and bridged app tools in validation refusals"
+      "why": "names task commands in transcripts, and app tools in the crew's and the first mate's refusals"
     },
     {
       "from": "forge",
@@ -1426,7 +1451,7 @@
     {
       "from": "pi",
       "to": "axi",
-      "why": "names bridged app tools in crewmate prompts and tool descriptions"
+      "why": "names app tools in the crew's and the first mate's prompts, tool descriptions and refusals"
     },
     {
       "from": "prompts",
@@ -1471,7 +1496,7 @@
     {
       "from": "workspace",
       "to": "forge",
-      "why": "refuses work that needs a sign-in"
+      "why": "refuses work that needs a sign-in, and names the refs each push may move"
     },
     {
       "from": "workspace",
@@ -1487,11 +1512,6 @@
       "from": "workspace",
       "to": "storage",
       "why": "keeps projects and cost limits"
-    },
-    {
-      "from": "workspace",
-      "to": "runbook files",
-      "why": "reads the naming runbook"
     },
     {
       "from": "pi",
@@ -1539,6 +1559,26 @@
       "why": "reads decision shapes and correction words"
     },
     {
+      "from": "decisions",
+      "to": "knowledge",
+      "why": "reads the directions' scopes"
+    },
+    {
+      "from": "decisions",
+      "to": "program",
+      "why": "starts the program questions"
+    },
+    {
+      "from": "decisions",
+      "to": "routing",
+      "why": "asks the decision kind classifier"
+    },
+    {
+      "from": "decisions",
+      "to": "secrets",
+      "why": "digests a decision's facts in canonical form"
+    },
+    {
       "from": "devices",
       "to": "shared",
       "why": "reads device shapes and what each speaks"
@@ -1571,7 +1611,12 @@
     {
       "from": "freeze",
       "to": "shared",
-      "why": "reads the source identity"
+      "why": "reads the source identity and recognizes an alpha build"
+    },
+    {
+      "from": "freeze",
+      "to": "the system",
+      "why": "samples a stuck main thread's native stack with macOS's own tool, and reads the computer's memory and the process's priority"
     },
     {
       "from": "helper",
@@ -1596,12 +1641,22 @@
     {
       "from": "observe",
       "to": "shared",
-      "why": "reads session ids and sign-in failures"
+      "why": "reads session ids and sign-in failures, and recognizes an alpha build"
+    },
+    {
+      "from": "observe",
+      "to": "axi",
+      "why": "renders kept app tool mentions"
+    },
+    {
+      "from": "observe",
+      "to": "session",
+      "why": "names a session's record"
     },
     {
       "from": "orchestrator",
       "to": "shared",
-      "why": "reads cards, holds and channel shapes"
+      "why": "reads cards, holds and channel shapes, and compares versions"
     },
     {
       "from": "panels",
@@ -1617,6 +1672,21 @@
       "from": "personal",
       "to": "pi",
       "why": "builds a panel's setting change as the first mate's"
+    },
+    {
+      "from": "personal",
+      "to": "files",
+      "why": "keeps panel files out of protected places and sets them aside"
+    },
+    {
+      "from": "personal",
+      "to": "orchestrator",
+      "why": "reads when an event rule looks failing"
+    },
+    {
+      "from": "personal",
+      "to": "tasks",
+      "why": "hands on a panel's kept files"
     },
     {
       "from": "pi",
@@ -1649,6 +1719,11 @@
       "why": "reads risk dimensions and formats served English dates"
     },
     {
+      "from": "prompts",
+      "to": "browser",
+      "why": "names the browser command"
+    },
+    {
       "from": "quota",
       "to": "prompts",
       "why": "formats local reset times in the first mate’s quota digest"
@@ -1665,13 +1740,48 @@
     },
     {
       "from": "runbooks",
+      "to": "runbook files",
+      "why": "lists a built-in runbook and reads its files for a controlling window"
+    },
+    {
+      "from": "runbooks",
       "to": "shared",
-      "why": "reads runbook manifests"
+      "why": "reads runbook manifests and the size of a file piece"
+    },
+    {
+      "from": "runbooks",
+      "to": "forge",
+      "why": "writes card sections as plain text"
+    },
+    {
+      "from": "runbooks",
+      "to": "plugins",
+      "why": "reads installed runbooks' records"
+    },
+    {
+      "from": "runbooks",
+      "to": "storage",
+      "why": "reads which runbooks are on and opens this computer’s dictation settings at startup"
+    },
+    {
+      "from": "runbooks",
+      "to": "workspace",
+      "why": "reads projects and their ssh hosts"
     },
     {
       "from": "secrets",
       "to": "shared",
       "why": "reads secret shapes and words"
+    },
+    {
+      "from": "secrets",
+      "to": "tasks",
+      "why": "reads the tasks that ask for secrets"
+    },
+    {
+      "from": "secrets",
+      "to": "update",
+      "why": "reads how Linux installed the app"
     },
     {
       "from": "session",
@@ -1681,7 +1791,7 @@
     {
       "from": "sharing",
       "to": "shared",
-      "why": "reads the diagnostic events and data terms"
+      "why": "reads the diagnostic events, data terms and provider catalog"
     },
     {
       "from": "sql",
@@ -1697,6 +1807,41 @@
       "from": "tasks",
       "to": "shared",
       "why": "reads holds, plans and transcript limits"
+    },
+    {
+      "from": "tasks",
+      "to": "claude",
+      "why": "reads the Claude client's web search refusal"
+    },
+    {
+      "from": "tasks",
+      "to": "connection",
+      "why": "reads whether a computer lists the kept files change"
+    },
+    {
+      "from": "tasks",
+      "to": "files",
+      "why": "writes evidence pieces"
+    },
+    {
+      "from": "tasks",
+      "to": "integrations",
+      "why": "names the captain's own command in activity lines"
+    },
+    {
+      "from": "tasks",
+      "to": "pi",
+      "why": "reads crew tools, kept validation evidence and Git Bash"
+    },
+    {
+      "from": "tasks",
+      "to": "prompts",
+      "why": "formats served local times"
+    },
+    {
+      "from": "tasks",
+      "to": "quota",
+      "why": "reads a Claude account's folder"
     },
     {
       "from": "update",
@@ -1781,7 +1926,32 @@
     {
       "from": "axi",
       "to": "task commands",
-      "why": "puts them on a crewmate's search path"
+      "why": "puts their folder, handed in at start, on a crewmate's search path"
+    },
+    {
+      "from": "axi",
+      "to": "connection",
+      "why": "numbers its pushes in the connection's journal"
+    },
+    {
+      "from": "axi",
+      "to": "dispatcher",
+      "why": "reads which requests send pictures to their watcher alone"
+    },
+    {
+      "from": "axi",
+      "to": "jobs",
+      "why": "reads a background job's id shape"
+    },
+    {
+      "from": "axi",
+      "to": "storage",
+      "why": "names the Claude seat's tool server for a crewmate's command tool"
+    },
+    {
+      "from": "axi",
+      "to": "session",
+      "why": "checks an app tool's arguments against its schema and pages the first mate's command answers"
     },
     {
       "from": "task commands",
@@ -1792,6 +1962,16 @@
       "from": "workspace",
       "to": "git",
       "why": "keeps working copies and commits"
+    },
+    {
+      "from": "workspace",
+      "to": "runbooks",
+      "why": "names task branches by the naming runbook's rule, handed in at start"
+    },
+    {
+      "from": "workspace",
+      "to": "tasks",
+      "why": "derives a project's key"
     },
     {
       "from": "devices",
@@ -1809,6 +1989,16 @@
       "why": "marks an outside pull request's merge commit with the trailer the release check reads"
     },
     {
+      "from": "batches",
+      "to": "orchestrator",
+      "why": "reads standing merge approvals"
+    },
+    {
+      "from": "batches",
+      "to": "tasks",
+      "why": "reads tasks and their reviewers"
+    },
+    {
       "from": "update",
       "to": "git",
       "why": "fetches the branch a copy run from source follows"
@@ -1816,7 +2006,27 @@
     {
       "from": "forge",
       "to": "GitHub, GitLab and Bitbucket",
-      "why": "opens changes, reads checks and merges"
+      "why": "opens changes, reads checks, merges, and passes git on with the sign-in added"
+    },
+    {
+      "from": "git",
+      "to": "forge",
+      "why": "sends crew and app fetches and pushes through the git endpoint"
+    },
+    {
+      "from": "forge",
+      "to": "pi",
+      "why": "checks a story part's HTML"
+    },
+    {
+      "from": "forge",
+      "to": "runbooks",
+      "why": "fills and checks card sections in the record"
+    },
+    {
+      "from": "forge",
+      "to": "session",
+      "why": "ties downloads and uploads to the crewmate request's limit"
     },
     {
       "from": "integrations",
@@ -1827,6 +2037,21 @@
       "from": "integrations",
       "to": "connected services",
       "why": "runs integration actions"
+    },
+    {
+      "from": "integrations",
+      "to": "forge",
+      "why": "reads a host's API dialect, moved repositories and an answer's fields"
+    },
+    {
+      "from": "integrations",
+      "to": "orchestrator",
+      "why": "times waits by the calendar and the host's clock"
+    },
+    {
+      "from": "integrations",
+      "to": "secrets",
+      "why": "passes secrets through their HTTP and program brokers"
     },
     {
       "from": "pi",
@@ -1849,6 +2074,31 @@
       "why": "trusts the computer's certificates for every Amazon Bedrock connection"
     },
     {
+      "from": "pi",
+      "to": "claude",
+      "why": "reads Claude Code's Amazon Bedrock setup, and fingerprints a served prompt's conversation with the seat's prefix digest"
+    },
+    {
+      "from": "pi",
+      "to": "connection",
+      "why": "names the local door's client"
+    },
+    {
+      "from": "pi",
+      "to": "files",
+      "why": "refuses card files in protected places"
+    },
+    {
+      "from": "pi",
+      "to": "jobs",
+      "why": "runs a custom connection's token command"
+    },
+    {
+      "from": "pi",
+      "to": "policy",
+      "why": "asks the action gate before each tool call"
+    },
+    {
       "from": "usageReport",
       "to": "the system",
       "why": "trusts the computer's certificates for the reporting connection"
@@ -1857,6 +2107,11 @@
       "from": "claude",
       "to": "usage collectors",
       "why": "passes Claude's usage reports on, over OTLP/HTTP or gRPC"
+    },
+    {
+      "from": "claude",
+      "to": "policy",
+      "why": "asks the action gate before each tool call"
     },
     {
       "from": "codex",
@@ -1899,6 +2154,16 @@
       "why": "checks for new versions, marking a copy's first check of the day"
     },
     {
+      "from": "update",
+      "to": "devices",
+      "why": "reads published builds and quotes PowerShell words"
+    },
+    {
+      "from": "update",
+      "to": "storage",
+      "why": "starts Windows' own PowerShell with its own modules"
+    },
+    {
       "from": "devices",
       "to": "release feeds",
       "why": "reads published builds for other computers"
@@ -1929,9 +2194,44 @@
       "why": "runs work there"
     },
     {
+      "from": "placed",
+      "to": "antigravity",
+      "why": "reads Antigravity's control profile and its contract change"
+    },
+    {
+      "from": "placed",
+      "to": "devices",
+      "why": "reads where the captain's window stands and saves a computer before an update"
+    },
+    {
+      "from": "placed",
+      "to": "files",
+      "why": "writes a copy's pieces"
+    },
+    {
+      "from": "placed",
+      "to": "freeze",
+      "why": "runs work untimed by the freeze recorder"
+    },
+    {
       "from": "browser",
       "to": "websites",
       "why": "opens pages for a task"
+    },
+    {
+      "from": "browser",
+      "to": "jobs",
+      "why": "stops a page start's process group"
+    },
+    {
+      "from": "browser",
+      "to": "tasks",
+      "why": "checks a held download's copy by its hash"
+    },
+    {
+      "from": "browser",
+      "to": "pi",
+      "why": "finds Git Bash on Windows for page starts"
     },
     {
       "from": "orchestrator",
@@ -1942,6 +2242,26 @@
       "from": "session",
       "to": "web",
       "why": "names the web_read input"
+    },
+    {
+      "from": "session",
+      "to": "accounts",
+      "why": "checks a Claude login before a turn"
+    },
+    {
+      "from": "session",
+      "to": "integrations",
+      "why": "names the captain's own command"
+    },
+    {
+      "from": "session",
+      "to": "pi",
+      "why": "creates Pi's session factory"
+    },
+    {
+      "from": "session",
+      "to": "quota",
+      "why": "reads a Claude account's folder"
     },
     {
       "from": "web",
@@ -1960,8 +2280,13 @@
     },
     {
       "from": "privacy",
+      "to": "placed",
+      "why": "reads the process table and which task started a program"
+    },
+    {
+      "from": "privacy",
       "to": "the system",
-      "why": "reads macOS's privacy log"
+      "why": "reads the Mac privacy log, stops a verified waiting process on request and stops a crewmate's program that opens the microphone"
     },
     {
       "from": "homeMove",
@@ -1984,6 +2309,11 @@
       "why": "bundles and clones each project with git"
     },
     {
+      "from": "homeMove",
+      "to": "placed",
+      "why": "finds and ends the git a stopped app left copying a project"
+    },
+    {
       "from": "dispatcher",
       "to": "homeMove",
       "why": "serves the Ready list and the captain's click"
@@ -1991,7 +2321,7 @@
     {
       "from": "helper",
       "to": "homeMove",
-      "why": "answers the move's orders and starts the first mate"
+      "why": "answers the move's orders, starts the first mate, and takes the sign-ins a first mate that moved away left"
     },
     {
       "from": "main",
@@ -2184,6 +2514,41 @@
       "why": "builds each computer’s sign-in, allowance and offer check"
     },
     {
+      "from": "accounts",
+      "to": "claude",
+      "why": "reads a Claude login’s store, clears its Keychain lock and checks Claude Code for setup"
+    },
+    {
+      "from": "accounts",
+      "to": "devices",
+      "why": "hears a computer's sign-ins report at once"
+    },
+    {
+      "from": "accounts",
+      "to": "models",
+      "why": "keeps the account store and reads each plan"
+    },
+    {
+      "from": "accounts",
+      "to": "orchestrator",
+      "why": "raises account cards on the host's clock"
+    },
+    {
+      "from": "accounts",
+      "to": "placed",
+      "why": "keys an account on a computer that runs work"
+    },
+    {
+      "from": "accounts",
+      "to": "quota",
+      "why": "reads each account's allowance and cut-offs, and raises Sign in again cards"
+    },
+    {
+      "from": "accounts",
+      "to": "session",
+      "why": "reads this computer's id"
+    },
+    {
       "from": "antigravity",
       "to": "accounts",
       "why": "signs in as an account backend"
@@ -2206,12 +2571,22 @@
     {
       "from": "antigravity",
       "to": "placed",
-      "why": "ends what an allowance read left running on Windows through its job"
+      "why": "ends what an allowance read left running on Windows through its job, and names its crewmate's program as the task's"
     },
     {
       "from": "antigravity",
       "to": "models",
       "why": "refreshes the models the program offers"
+    },
+    {
+      "from": "antigravity",
+      "to": "connection",
+      "why": "names the contract change its computers list"
+    },
+    {
+      "from": "antigravity",
+      "to": "policy",
+      "why": "asks the action gate before each tool call"
     },
     {
       "from": "models",
@@ -2224,9 +2599,44 @@
       "why": "names the Gemini models in the allowance catalog"
     },
     {
+      "from": "quota",
+      "to": "accounts",
+      "why": "reads a Claude account's folder"
+    },
+    {
+      "from": "quota",
+      "to": "codex",
+      "why": "offers and uses Codex saved resets"
+    },
+    {
+      "from": "quota",
+      "to": "freeze",
+      "why": "runs work untimed by the freeze recorder"
+    },
+    {
+      "from": "quota",
+      "to": "jobs",
+      "why": "runs an allowance reader's command"
+    },
+    {
+      "from": "quota",
+      "to": "orchestrator",
+      "why": "raises the credits run-out card"
+    },
+    {
+      "from": "quota",
+      "to": "placed",
+      "why": "keys an account on a computer that runs work"
+    },
+    {
       "from": "routing",
       "to": "antigravity",
       "why": "reads the thinking levels the program offers"
+    },
+    {
+      "from": "routing",
+      "to": "computers",
+      "why": "reads each computer's account facts and choices"
     },
     {
       "from": "policy",
@@ -2236,7 +2646,7 @@
     {
       "from": "policy",
       "to": "the system",
-      "why": "reads configuration profiles, the Windows policy keys and the policy files"
+      "why": "reads configuration profiles, the Windows policy keys and the policy files and answers a local terminal through a private door"
     },
     {
       "from": "policy",
@@ -2244,14 +2654,94 @@
       "why": "reads the policy shape and its strictest-wins merge"
     },
     {
+      "from": "policy",
+      "to": "axi",
+      "why": "recognizes bridged app tool commands"
+    },
+    {
+      "from": "policy",
+      "to": "integrations",
+      "why": "passes the integrations command, whose writes the one consent check holds to the crew's mode"
+    },
+    {
+      "from": "policy",
+      "to": "connection",
+      "why": "reads whether a computer lists the policy change"
+    },
+    {
+      "from": "policy",
+      "to": "decisions",
+      "why": "asks a model to review an action"
+    },
+    {
+      "from": "policy",
+      "to": "devices",
+      "why": "names this computer and writes its private files"
+    },
+    {
+      "from": "policy",
+      "to": "placed",
+      "why": "tells whether a loopback caller is the crew's"
+    },
+    {
+      "from": "policy",
+      "to": "session",
+      "why": "keeps fenced reads inside the working copy"
+    },
+    {
+      "from": "policy",
+      "to": "storage",
+      "why": "names the Claude seat's tool server and starts Windows' own PowerShell with its own modules"
+    },
+    {
+      "from": "policy",
+      "to": "workspace",
+      "why": "runs git for trusted places"
+    },
+    {
       "from": "computers",
       "to": "policy",
       "why": "answers each computer's administrator policy"
     },
     {
+      "from": "computers",
+      "to": "accounts",
+      "why": "reads cut-off reasons and provider rows and starts client setup on the selected computer"
+    },
+    {
+      "from": "computers",
+      "to": "knowledge",
+      "why": "checks a cited file in a task's copy"
+    },
+    {
+      "from": "computers",
+      "to": "quota",
+      "why": "lists custom connections with no allowance reader"
+    },
+    {
+      "from": "computers",
+      "to": "routing",
+      "why": "reads account selectors, listed models and quota gates"
+    },
+    {
+      "from": "computers",
+      "to": "session",
+      "why": "reads this computer's id"
+    },
+    {
       "from": "helper",
       "to": "policy",
       "why": "reads and follows its own policy before reaching its home, says its policy to the home, and holds its home's orders for its person's yes"
+    },
+    {
+      "from": "helper",
+      "to": "routing",
+      "why": "chooses accounts for its conversations"
+    },
+    {
+      "from": "helper",
+      "to": "secrets",
+      "why": "runs secret uses and brings on its computer"
     },
     {
       "from": "connection",
@@ -2264,9 +2754,44 @@
       "why": "suspends pairing, discovery and Remote Login on a managed computer"
     },
     {
+      "from": "devices",
+      "to": "antigravity",
+      "why": "reads a computer's Antigravity row and its contract change"
+    },
+    {
+      "from": "devices",
+      "to": "codex",
+      "why": "names a Codex account"
+    },
+    {
+      "from": "devices",
+      "to": "session",
+      "why": "reads this computer's id"
+    },
+    {
+      "from": "devices",
+      "to": "standby",
+      "why": "reads which computers keep a copy"
+    },
+    {
       "from": "standby",
       "to": "policy",
       "why": "refuses standby copies and take-over when remote access is restricted"
+    },
+    {
+      "from": "standby",
+      "to": "claude",
+      "why": "reads Claude's folder and transcript names"
+    },
+    {
+      "from": "standby",
+      "to": "freeze",
+      "why": "runs work untimed by the freeze recorder"
+    },
+    {
+      "from": "standby",
+      "to": "shared",
+      "why": "reads the copy's orders, schemas and device words"
     },
     {
       "from": "homeMove",
@@ -2274,14 +2799,319 @@
       "why": "refuses moving the first mate when remote access is restricted"
     },
     {
+      "from": "homeMove",
+      "to": "helper",
+      "why": "reads and writes what was set up outside the data folder"
+    },
+    {
+      "from": "homeMove",
+      "to": "integrations",
+      "why": "finds the programs of MCP servers and the integrations a host's sign-in serves"
+    },
+    {
+      "from": "homeMove",
+      "to": "secrets",
+      "why": "confirms the transfer locally or by a signed window reply and carries the approving devices"
+    },
+    {
+      "from": "homeMove",
+      "to": "shared",
+      "why": "reads the move's orders, schemas and device words"
+    },
+    {
+      "from": "homeMove",
+      "to": "forge",
+      "why": "seals the code-host sign-ins Secrets keep before the record leaves"
+    },
+    {
+      "from": "homeMove",
+      "to": "storage",
+      "why": "opens the record it hands over"
+    },
+    {
+      "from": "homeMove",
+      "to": "tasks",
+      "why": "hands over tasks and their placements"
+    },
+    {
       "from": "dispatcher",
       "to": "policy",
       "why": "answers the policy read, hears a computer's policy, and answers the yes at this computer"
     },
     {
+      "from": "dispatcher",
+      "to": "accounts",
+      "why": "makes one account active and moves its tasks"
+    },
+    {
+      "from": "dispatcher",
+      "to": "batches",
+      "why": "answers the Batches panel's read"
+    },
+    {
+      "from": "dispatcher",
+      "to": "browser",
+      "why": "serves browser policy, private sites and browser views"
+    },
+    {
+      "from": "dispatcher",
+      "to": "connection",
+      "why": "reads which contract changes a view lists"
+    },
+    {
+      "from": "dispatcher",
+      "to": "devices",
+      "why": "changes a computer's switches and work hours and reads where input comes from"
+    },
+    {
+      "from": "dispatcher",
+      "to": "forge",
+      "why": "refuses requests that need a sign-in"
+    },
+    {
+      "from": "dispatcher",
+      "to": "freeze",
+      "why": "runs work untimed by the freeze recorder"
+    },
+    {
+      "from": "dispatcher",
+      "to": "orchestrator",
+      "why": "resolves a direction's until task and refuses a gone card choice"
+    },
+    {
+      "from": "dispatcher",
+      "to": "personal",
+      "why": "serves the app's panels, their library and their setting changes"
+    },
+    {
+      "from": "dispatcher",
+      "to": "pi",
+      "why": "lists the surfaces and reads app action values"
+    },
+    {
+      "from": "dispatcher",
+      "to": "placed",
+      "why": "keys an account on a computer that runs work"
+    },
+    {
+      "from": "dispatcher",
+      "to": "releaseNotes",
+      "why": "serves the release notes shown"
+    },
+    {
+      "from": "dispatcher",
+      "to": "secrets",
+      "why": "serves Secrets' requests and tells which came from another computer"
+    },
+    {
+      "from": "dispatcher",
+      "to": "storage",
+      "why": "reads run counts and the start at login record, and keeps dictation choices on the speaking computer"
+    },
+    {
+      "from": "dispatcher",
+      "to": "tasks",
+      "why": "serves the feed, task row moves and project key refusals"
+    },
+    {
+      "from": "dispatcher",
+      "to": "update",
+      "why": "answers update status and holds saved work while it installs"
+    },
+    {
+      "from": "dispatcher",
+      "to": "workspace",
+      "why": "moves repositories between projects and serves a project's page"
+    },
+    {
       "from": "orchestrator",
       "to": "policy",
       "why": "puts a start back in line while the computer it runs on waits for its person's yes"
+    },
+    {
+      "from": "orchestrator",
+      "to": "antigravity",
+      "why": "places Antigravity work only on computers that list its change"
+    },
+    {
+      "from": "orchestrator",
+      "to": "claude",
+      "why": "names Claude models and reads how long an answer its first mate takes whole"
+    },
+    {
+      "from": "orchestrator",
+      "to": "connection",
+      "why": "frames orders and refuses work a computer is too old for or cannot reach"
+    },
+    {
+      "from": "orchestrator",
+      "to": "files",
+      "why": "keeps the crew's tools out of protected places"
+    },
+    {
+      "from": "orchestrator",
+      "to": "freeze",
+      "why": "runs work untimed by the freeze recorder"
+    },
+    {
+      "from": "orchestrator",
+      "to": "secrets",
+      "why": "names secret ask cards, reports a locked Linux start and answers older computers"
+    },
+    {
+      "from": "releaseNotes",
+      "to": "shared",
+      "why": "compares versions and reads release tracking words"
+    },
+    {
+      "from": "cardLinks",
+      "to": "share service",
+      "why": "sends a sealed card on Create link and Update link, closes voting and ends links"
+    },
+    {
+      "from": "cardLinks",
+      "to": "shared",
+      "why": "reads the shared card's shape, sealing and which cards may be shared"
+    },
+    {
+      "from": "cardLinks",
+      "to": "storage",
+      "why": "keeps open links and the fingerprint in the first mate's database"
+    },
+    {
+      "from": "cardLinks",
+      "to": "tasks",
+      "why": "reads a card's task to find its pictures"
+    },
+    {
+      "from": "cardLinks",
+      "to": "orchestrator",
+      "why": "reads whether a task keeps a consent on a card"
+    },
+    {
+      "from": "cardLinks",
+      "to": "policy",
+      "why": "reads whether the administrator turned sharing off"
+    },
+    {
+      "from": "storage",
+      "to": "cardLinks",
+      "why": "runs its tables' migration"
+    },
+    {
+      "from": "dispatcher",
+      "to": "cardLinks",
+      "why": "answers the Share panel and Settings, and ends links on a purge"
+    },
+    {
+      "from": "reset",
+      "to": "cardLinks",
+      "why": "ends every open link before a reset"
+    },
+    {
+      "from": "terminalStep",
+      "to": "devices",
+      "why": "checks controlling computers and uses their SSH with the paired server key"
+    },
+    {
+      "from": "terminalStep",
+      "to": "connection",
+      "why": "checks which computers support terminal steps"
+    },
+    {
+      "from": "terminalStep",
+      "to": "storage",
+      "why": "restricts the local terminal wrapper to its owner"
+    },
+    {
+      "from": "terminalStep",
+      "to": "shared",
+      "why": "reads step, command and result shapes"
+    },
+    {
+      "from": "terminalStep",
+      "to": "placed",
+      "why": "checks the current Mac file service incident and records its restart"
+    },
+    {
+      "from": "terminalStep",
+      "to": "update",
+      "why": "checks whether the Linux package needs permission"
+    },
+    {
+      "from": "terminalStep",
+      "to": "tasks",
+      "why": "reads the current step and reports the run and its completion"
+    },
+    {
+      "from": "terminalStep",
+      "to": "the system",
+      "why": "opens a local terminal and checks Linux boot permission"
+    },
+    {
+      "from": "main",
+      "to": "terminalStep",
+      "why": "runs a reviewed command from a controlling window"
+    },
+    {
+      "from": "tasks",
+      "to": "terminalStep",
+      "why": "checks which computers may run a step"
+    },
+    {
+      "from": "tasks",
+      "to": "recordReads",
+      "why": "searches closed work and reads a task's turns and rows ahead"
+    },
+    {
+      "from": "helper",
+      "to": "terminalStep",
+      "why": "opens a named terminal step on a work computer"
+    },
+    {
+      "from": "helper",
+      "to": "privacy",
+      "why": "starts the microphone watch on a Mac that runs work"
+    },
+    {
+      "from": "accounts",
+      "to": "codex",
+      "why": "checks the Codex CLI before and after setup"
+    },
+    {
+      "from": "accounts",
+      "to": "connection",
+      "why": "checks a work computer understands client installation"
+    },
+    {
+      "from": "accounts",
+      "to": "tasks",
+      "why": "records a vendor installation as an operation"
+    },
+    {
+      "from": "accounts",
+      "to": "Claude client",
+      "why": "runs the vendor installer on request"
+    },
+    {
+      "from": "accounts",
+      "to": "Codex client",
+      "why": "runs the vendor installer on request"
+    },
+    {
+      "from": "browser",
+      "to": "connection",
+      "why": "asks only a controlling window that supports file selection"
+    },
+    {
+      "from": "browser",
+      "to": "files",
+      "why": "receives the files chosen in the controlling window in pieces"
+    },
+    {
+      "from": "privacy",
+      "to": "shared",
+      "why": "reads the words for a stopped command and the list of watched devices"
     }
   ],
   "machines": [
@@ -2291,6 +3121,7 @@
       "states": [
         "offered",
         "administrator prompt",
+        "running over SSH",
         "checking",
         "unconfirmed",
         "recovered",
@@ -2356,6 +3187,30 @@
           "to": "answered automatically",
           "why": "the Mac's opt-in root job restarted the copy first, and its own note replaces the card",
           "by": "the system"
+        },
+        {
+          "from": "offered",
+          "to": "running over SSH",
+          "why": "a controlling window confirms the one-time command for the current process on the first mate’s Mac",
+          "by": "terminalStep"
+        },
+        {
+          "from": "running over SSH",
+          "to": "checking",
+          "why": "the command requested a restart and the Mac must report a replacement",
+          "by": "placed"
+        },
+        {
+          "from": "running over SSH",
+          "to": "unconfirmed",
+          "why": "the process changed, the command failed or the Mac received no result",
+          "by": "placed"
+        },
+        {
+          "from": "unconfirmed",
+          "to": "running over SSH",
+          "why": "after a definite failure, a fresh reading still allows the one-time restart",
+          "by": "terminalStep"
         }
       ]
     },
@@ -2417,6 +3272,44 @@
       "opens": {
         "active": "a crewmate's turn"
       }
+    },
+    {
+      "name": "a task's stay",
+      "in": "tasks",
+      "about": "One stay of a task on one computer; only an open stay accepts work",
+      "states": ["open", "ending", "ended"],
+      "moves": [
+        {
+          "from": "open",
+          "to": "ending",
+          "why": "a move or a close takes it",
+          "by": "orchestrator"
+        },
+        {
+          "from": "ending",
+          "to": "open",
+          "why": "the move or close lets go",
+          "by": "orchestrator"
+        },
+        {
+          "from": "ending",
+          "to": "ended",
+          "why": "the task closed",
+          "by": "tasks"
+        },
+        {
+          "from": "open",
+          "to": "ended",
+          "why": "the record closes alone",
+          "by": "tasks"
+        },
+        {
+          "from": "ended",
+          "to": "open",
+          "why": "the task starts again",
+          "by": "tasks"
+        }
+      ]
     },
     {
       "name": "a crewmate's turn",
@@ -2501,7 +3394,13 @@
         {
           "from": "held",
           "to": "shown",
-          "why": "its author's turn closes out, or its new version's checks end",
+          "why": "its author's turn closes out or is already over, its new version's checks end, or its plan's critique is in",
+          "by": "orchestrator"
+        },
+        {
+          "from": "shown",
+          "to": "held",
+          "why": "the captain presses Critique on its plan",
           "by": "orchestrator"
         },
         {
@@ -2649,7 +3548,7 @@
         {
           "from": "standing",
           "to": "invalidated",
-          "why": "the approved version or pull request changed",
+          "why": "the approved version or pull request changed, or its directions, read again, no longer approve it",
           "by": "orchestrator"
         },
         {
@@ -2743,6 +3642,44 @@
       ]
     },
     {
+      "name": "the Linux restart card",
+      "in": "secrets",
+      "about": "One startup lock shared by all controlling windows",
+      "states": ["checking", "locked", "seal unavailable", "finished"],
+      "moves": [
+        {
+          "from": "checking",
+          "to": "locked",
+          "why": "the first silent open finds the Linux store locked",
+          "by": "secrets"
+        },
+        {
+          "from": "checking",
+          "to": "seal unavailable",
+          "why": "the selected TPM store cannot open a credential on the first silent read",
+          "by": "secrets"
+        },
+        {
+          "from": "seal unavailable",
+          "to": "finished",
+          "why": "the seal opens or password recovery, a confirmed restore or Start over activates a fresh home",
+          "by": "secrets"
+        },
+        {
+          "from": "checking",
+          "to": "finished",
+          "why": "there is no startup lock",
+          "by": "secrets"
+        },
+        {
+          "from": "locked",
+          "to": "finished",
+          "why": "Secrets opens successfully",
+          "by": "secrets"
+        }
+      ]
+    },
+    {
       "name": "a secret use",
       "in": "secrets",
       "about": "One approved use of a secret, from asking to its outcome",
@@ -2827,6 +3764,7 @@
       "states": [
         "in line",
         "checking",
+        "merging",
         "waiting for its merge",
         "verifying delivered version",
         "held",
@@ -2841,25 +3779,61 @@
           "by": "batches"
         },
         {
+          "from": "in line",
+          "to": "in line",
+          "why": "the push of its combined version is cut at its time limit, so that version is kept and sent again, never combined twice",
+          "by": "batches"
+        },
+        {
           "from": "checking",
+          "to": "merging",
+          "why": "its checks pass with nothing holding it, so the merge is sent once the host reads it mergeable",
+          "by": "batches"
+        },
+        {
+          "from": "merging",
+          "to": "merging",
+          "why": "the host fails the merge with an error the app treats as passing, so the next pass sends it again, and half an hour after its checks passed the first mate hears it once",
+          "by": "batches"
+        },
+        {
+          "from": "merging",
+          "to": "held",
+          "why": "a check fails on a new reading, a rule where it lives blocks it, the project allows no merge that keeps its commits, the host refuses the merge or removes it from the branch's merge queue",
+          "by": "batches"
+        },
+        {
+          "from": "merging",
+          "to": "checking",
+          "why": "its checks run again, an approval is withdrawn, a change's commit words are revised or the default branch moved, so it is combined again",
+          "by": "batches"
+        },
+        {
+          "from": "merging",
+          "to": "withdrawn",
+          "why": "every change in it lost its approval",
+          "by": "batches"
+        },
+        {
+          "from": "merging",
           "to": "merged",
-          "why": "the checks pass and the host confirms delivery of the approved batch version, directly or through its merge queue",
+          "why": "the host takes the merge and confirms delivery of the approved batch version, directly or through its merge queue",
           "by": "batches"
         },
         {
           "from": "checking",
           "to": "held",
-          "why": "a check fails, the project allows no merge that keeps its commits, a rule where it lives blocks it, or the host removes it from the branch's merge queue",
+          "why": "a check fails or a rule where it lives blocks it",
           "by": "batches"
         },
         {
-          "from": "checking",
+          "from": "merging",
           "to": "waiting for its merge",
-          "why": "the host took the merge and still reads it as running, so nothing is sent again",
+          "why": "the host took the merge and still reads it as running or could not say how it ended, so nothing is sent again",
           "by": "batches"
         },
         {
-          "from": "checking",
+          "from": "merging",
           "to": "verifying delivered version",
           "why": "a successful write retains its source, endpoint and sent members read-only until confirmation and receipt preparation succeed",
           "by": "batches"
@@ -2897,7 +3871,7 @@
         {
           "from": "waiting for its merge",
           "to": "held",
-          "why": "the host says the merge failed",
+          "why": "the host says the merge failed, or gave no way to read it and the pull request is still open",
           "by": "batches"
         },
         {
@@ -3173,7 +4147,7 @@
         {
           "from": "asked",
           "to": "allowed",
-          "why": "the person here allows it in the window, a notification or work allow",
+          "why": "the person here allows it in a window, a notification or a terminal with allow or work allow",
           "by": "policy"
         },
         {
@@ -3199,6 +4173,32 @@
           "to": "asked",
           "why": "the device asks again",
           "by": "policy"
+        }
+      ]
+    },
+    {
+      "name": "a card link",
+      "in": "cardLinks",
+      "about": "One card shared as a link, from Create link until it ends",
+      "states": ["open", "decided", "ended"],
+      "moves": [
+        {
+          "from": "open",
+          "to": "decided",
+          "why": "the author answers the card, which closes voting",
+          "by": "orchestrator"
+        },
+        {
+          "from": "open",
+          "to": "ended",
+          "why": "End link, a reset, a purge of its card, or its days pass",
+          "by": "cardLinks"
+        },
+        {
+          "from": "decided",
+          "to": "ended",
+          "why": "End link, a reset, a purge of its card, or its days pass",
+          "by": "cardLinks"
         }
       ]
     }

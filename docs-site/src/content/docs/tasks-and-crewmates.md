@@ -24,6 +24,9 @@ Tasks, on the right of the window, lists your tasks by where they stand:
 
 A row may add a word after its title, such as "blocked", "held", "checks" or "could not start".
 A task that could not start offers **Try again**.
+Its row says why.
+When the computer it runs on had no subscription with room, it starts again by itself once one there has room.
+A task you asked to keep waiting behind another task comes back to your first mate, who asks you about it, once that task closes.
 
 Click a row to open the task.
 If a card on it waits for you, that card comes forward first.
@@ -58,6 +61,11 @@ For example, a Backlog task on that computer shows <svg class="task-mark task-ma
 A task split into parts lists its parts under it.
 Once one of its parts starts, the task lists under Working, with its open parts under it.
 A queued task keeps its Queued mark there, while a task in your backlog whose parts do the work takes the mark of its most pressing open part, such as Waiting on you while a part's card waits.
+That includes open work under a finished part, such as the builds of a plan that closed as answered.
+
+A task with parts shows how many tasks under it are finished, such as 4/9, at every depth: its parts, their parts, and so on.
+Press that count to collapse the task: a bar under its title then has one segment for each of those tasks, finished ones first, then working ones in orange, ones waiting on you in blue, and the rest as outlines.
+Rest the pointer on a segment to read that task's summary, and click it to open the task.
 
 While a task is open or working, an urgent, high or low priority adds a mark beside its status mark: <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Urgent**, <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **High**, <svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Low**.
 A task at normal priority shows none.
@@ -120,6 +128,7 @@ To open a part's card, click the part, or move to it with the keyboard and press
 
 A task in your backlog whose parts do the work never asks for its own **Start**.
 The top of its **Info** tab says what its parts wait on instead, such as "Its last part waits for your Start", and the task closes by itself once its parts close.
+It also counts the open work under a finished part, such as the builds of a plan that closed as answered.
 
 When you approve a plan of two or more parts that sits under no other task, its parts are filed under the plan itself.
 The plan stays closed as answered, and pinning it keeps its open parts together under it in **Pinned**.
@@ -173,6 +182,11 @@ Each project has its own Rigor, in Settings → Projects.
 For one task, say how careful to be when you ask, such as "be careful with this one".
 On a merge card, **Review carefully** raises that task to Careful.
 
+A [standing direction](/knowledge/) can set Rigor from the risk drawing on a merge card, such as "a change rated high on Sensitivity gets a careful review" or "a change rated low on everything can run at Default".
+The crewmate checks its own ratings against your directions before it publishes, and your first mate changes that task's Rigor, naming the direction.
+A direction that lowers Rigor never lowers it on a task where you asked for that Rigor yourself or another direction set it.
+A rating the crewmate left out never counts as low, and with no such direction the drawing changes nothing.
+
 ### When a new review runs
 
 At Careful, the independent review and the proof cover the version they read.
@@ -216,7 +230,7 @@ A task that has started can switch to another model and keep going where it is.
 It keeps its key, its branch, its working copy, its record and its pull request; only the model doing the work changes.
 
 On the task's **Info** tab, press the **Model** value, or run **Switch the task's model** from command search.
-The menu lists the four Difficulty levels, Premium, Hard, Normal and Simple.
+The menu lists the four Difficulty levels, On demand, Hard, Normal and Simple.
 Each level opens a list beside it:
 
 - **Auto** names the model the app would pick at that level now; choose it to let the app pick.
@@ -238,6 +252,19 @@ Each step gets a line in the task's **Activity**.
 
 Switching is not the same as asking for a better result.
 A retry on a stronger model starts a new task that carries the work on, with its own key; a switch keeps the same task.
+
+## Change a task's reasoning
+
+A task that has started can work at another reasoning level, such as **Low** or **Extra high**, and keep going in the same conversation on the same model.
+Ask your first mate, such as "Give WEB-12 high reasoning".
+
+A crewmate in the middle of a turn finishes it first: the task's record reads "Changing reasoning to" the new level "when this turn ends", and the crewmate works at the current level until then.
+While it waits:
+
+- **Change now** stops the turn, and the crewmate carries the work on at the new level.
+- **Keep**, followed by the current level, stays at it.
+
+The change is kept if you quit, and each step gets a line in the task's **Activity**.
 
 ## Asking before merging
 
@@ -264,7 +291,9 @@ Infinitary adds no closing words to a merged change, so an issue closes through 
 Most tasks close by themselves:
 
 - Merging its change closes the task.
-- **Discard** on its merge card drops the work.
+- **Discard** on its merge card asks for confirmation before ending the task without merging.
+  Your work stays saved.
+  To restore saved work, open the task’s record and choose **Start again**. A new task continues from the saved version.
 - **Done** on a note that answers your question closes it as answered.
 
 You can also close one from its card:

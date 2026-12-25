@@ -1,5 +1,7 @@
-import type { Said } from "@shared/i18n/said";
+import { englishOf, type Said, type SaidPart, saidPart } from "@shared/i18n/said";
 import type { SkippedRule } from "@shared/mergeReview";
+import type { MergeResult } from "../storage/mergeReceipt";
+import type { SettleRefusal } from "../tasks/taskGraph";
 import type { SignInFact } from "./changeContext";
 import type { MergeIssuer } from "./mergeIssuerWords";
 
@@ -14,8 +16,20 @@ import type { MergeIssuer } from "./mergeIssuerWords";
 export type PrOutcome = {
   ok: boolean;
   text: string;
+  /**
+   * `text` as a fact, when the outcome's own words are the app's: a merged
+   * close saves it, so the record words its line in the reader's language
+   * while `text` stays its English (docs/i18n.md, "Saved facts").
+   */
+  textSaid?: Said;
   problem?: string;
   plain?: string;
+  /**
+   * The reason as a fact, worded where it is shown (docs/i18n.md, "Saved
+   * facts"). `plain`, where set, is its English, or for a batch's own reasons
+   * the fuller English the agents read.
+   */
+  plainSaid?: SaidPart;
   /** The merge was refused because current readiness was not established (no sign-in or forge failure). */
   notGreen?: boolean;
   /**
@@ -23,8 +37,16 @@ export type PrOutcome = {
    * keeps or ends the captain's approval on it, never on the words.
    */
   stop?: MergeStop;
-  /** The merge GitHub confirmed, at the head it merged. */
-  receipt?: { head: string; sha?: string; already?: boolean };
+  refusal?: SettleRefusal;
+  /**
+   * The merge the host confirmed, at the head it merged. `already` when the
+   * app found it merged rather than sending it, unless it sent that version,
+   * whose answer never came or which the host's merge queue took
+   * (`mergeResult`); `newer` when the app sent
+   * it and the host, whose merge names no version, put in a later push
+   * instead of the version sent (`otherMergedFacts`).
+   */
+  receipt?: MergeResult;
   /**
    * A merge's line in Activity: the result without its address or closing
    * period ("Merged #709 on GitHub", INF-1845).
@@ -48,10 +70,16 @@ export type PrOutcome = {
   skip?: { may: true; rules: SkippedRule[] } | { may: false; why: string };
   /**
    * The host's own reference to a merge it took and has not confirmed
-   * (`ForgeMergeUnconfirmed.mergeTask`): kept on the approval's attempt, so
+   * (`MergeAnswer.unconfirmed.mergeTask`): kept on the approval's attempt, so
    * a later read asks the host how it ended.
    */
   mergeTask?: string;
+  /**
+   * The pull request and version the host's own merge queue took, beside
+   * `stop: "host-queue"`: what a merge with no kept approval keeps on its
+   * task (`TaskDelivery.handedToQueue`).
+   */
+  queued?: { number: number; head: string };
 };
 
 /**
@@ -107,7 +135,7 @@ export type MergeBoundary = {
    * `mark` true is the same look before a queue-pr version is put in line
    * for the project's batch: nothing is recorded, since no merge request goes out.
    */
-  beforeDispatch: (head: string, mark?: boolean) => string | undefined;
+  beforeDispatch: (head: string, mark?: boolean) => string | SettleRefusal | undefined;
   unattended: boolean;
 };
 
@@ -129,11 +157,12 @@ export type MergeGuard = {
   held?: () => string | undefined;
   /**
    * This version already went to the host's own merge queue under this
-   * approval: its place there is read before anything is sent. `answered`
-   * is its crewmate's answer to the host removing it, which sends that
-   * version once more; without one only the captain's own click does.
+   * approval: its place there is read before anything is sent. `removed`
+   * says a read found the host took it out of the queue; `answered` is its
+   * crewmate's answer to that removal, which sends that version once more;
+   * without one only the captain's own click does.
    */
-  handed?: () => { answered: boolean } | undefined;
+  handed?: () => { answered: boolean; removed: boolean } | undefined;
   /**
    * A merge of this pull request sent earlier, from this task or another,
    * whose outcome was never read back: nothing is sent until it is, and the
@@ -144,5 +173,37 @@ export type MergeGuard = {
   place?: { host: string; owner: string; name: string };
   /** The dispatch token outlives its approval, so identity evidence follows that token. */
   markUnbound?: () => void;
+  /**
+   * The host took the merge and could not confirm it (`MergeAnswer.unconfirmed`): marked on the
+   * same token, so no later open read of the pull request sends it again.
+   */
+  markUnconfirmed?: () => void;
   beforeDispatch: (head: string, mark?: boolean) => string | undefined;
 };
+
+/** A refusal's reason for its Activity line: the fact, and its English for a reader that words nothing. */
+export function reasonOf(plainSaid: SaidPart): { plain: string; plainSaid: SaidPart } {
+  return { plain: englishOf(plainSaid), plainSaid };
+}
+
+/** A merge the captain's newer words hold (`MergeGuard.held`), which its crewmate has not answered yet. */
+export function guidanceOutcome(held: string): PrOutcome {
+  return {
+    ok: false,
+    // i18n-exempt: served to the crewmate in the merge answer, stays English
+    text: `Cannot merge yet: ${held}.`,
+    plainSaid: saidPart("settleHoldGuidance"),
+    stop: "guidance",
+  };
+}
+
+export function withdrawnOutcome(why: string | SettleRefusal): PrOutcome {
+  const message = typeof why === "string" ? why : why.text;
+  return {
+    ok: false,
+    stop: "withdrawn",
+    // i18n-exempt: served to the first mate in the merge answer, stays English
+    text: `Cannot merge: ${message}${message.endsWith(".") ? "" : "."}`,
+    ...(typeof why === "string" ? {} : { refusal: why }),
+  };
+}

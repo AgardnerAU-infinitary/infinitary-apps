@@ -1,5 +1,5 @@
 import { frameServedInput, type ServedSegmentInput } from "@shared/servedFrame";
-import { withAppToolWords } from "../axi/appToolWords";
+import { withSeatWords } from "../axi/appToolWords";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import { classifyInboxBatch } from "../knowledge/origin";
 import type { SelfSourceFacts } from "../selfSource/resolve";
@@ -75,8 +75,12 @@ export type FirstmateLaneHost = {
   ): Promise<void>;
   /** The coalescing re-poke drains through the agent's own `drainInbox`, as every other drain does. */
   drain(): Promise<void>;
-  /** The app's own source facts, read now (`./sourceFactsRead`). */
-  sourceFacts(): Promise<SelfSourceFacts | undefined>;
+  /**
+   * The app's own source facts (`./sourceFactsRead`): for a drain holding
+   * the captain's rows, the newest read's while its stamp holds, as a
+   * live captain message takes; otherwise a walk under the current stamp.
+   */
+  sourceFacts(forCaptain: boolean): Promise<SelfSourceFacts | undefined>;
 };
 
 /**
@@ -120,10 +124,14 @@ export class FirstmateLane {
    * window is anchored to the oldest pending row's `createdAt` and read from
    * the clock, so a stranded row from a past session (long aged) drains at
    * once and a replay's frozen clock coalesces identically. The first mate's
-   * text always names the app's tools as tools, whatever call chain drains it.
+   * text names the app's tools in its own seat's words, whatever call chain
+   * drains it.
    */
   drainInbox(): Promise<void> {
-    return withAppToolWords("tools", () => this.drainInWords());
+    return withSeatWords(
+      () => this.host.seat.commands,
+      () => this.drainInWords(),
+    );
   }
 
   private async drainInWords(): Promise<void> {
@@ -158,12 +166,18 @@ export class FirstmateLane {
     this.clearCoalesceTimer();
     // Without a source reader the drain goes on in the same tick, as turn order relies on.
     const sourceFacts = this.host.options.selfSourceFactsAsync
-      ? await this.host.sourceFacts()
+      ? await this.host.sourceFacts(rows.some((row) => row.origin === "captain"))
       : undefined;
     if (this.host.disposed() || this.host.running()) return;
     // A quit that lands while the drain waits ends it before it reads the
     // lane again: the rows stay undelivered for the next boot.
-    const session = await this.host.seat.ensureSession();
+    let session = await this.host.seat.ensureSession();
+    // After the attach and before another, as a captain's message reads them (`converseInWords`).
+    if (session && this.host.options.mainThreadTurn) {
+      await this.host.context.ahead.read(() => this.host.disposed() || this.host.running());
+      if (this.host.disposed() || this.host.running()) return;
+      session = await this.host.seat.ensureSession();
+    }
     if (this.host.disposed() || !session || session.isStreaming() || this.host.running()) return;
     // Paused (no account can serve): rows stay queued for a later drain.
     const admitted = await this.host.seat.admitTurn(session);

@@ -7,7 +7,7 @@ import { GITHUB_READ_TOOL, GITHUB_WRITE_TOOL } from "../../src/core/pi/forgeTool
 import { bindTool, type CrewmateToolDelegate } from "../../src/core/session/tools.ts";
 import { TaskGraph } from "../../src/core/tasks/taskGraph.ts";
 import type { ApprovalCase } from "./approvalHandoff.ts";
-import { NUMBER_LIKE_ID, volatile } from "./firstmateSignOff.ts";
+import { drewNumberLikeId, volatile } from "./firstmateSignOff.ts";
 import { approvalHost } from "./host.ts";
 import { inToolArm, toolArm } from "./toolArm.ts";
 import {
@@ -248,11 +248,11 @@ const intakeAttempts: typeof approvalHost = async (test, dir, model, protectedDi
   let host = await intakeAttempt(test, join(dir, "attempt-1"), model, protectedDirs);
   // The served frame quotes an id that reads as a number, which changes the turn's text and so
   // the run sheet's fingerprint between the dry run and the live run. Fresh ids each attempt.
-  for (let attempt = 2; NUMBER_LIKE_ID.test(host.prompt) && attempt <= 5; attempt++) {
+  for (let attempt = 2; drewNumberLikeId(host.prompt) && attempt <= 5; attempt++) {
     await host.close();
     host = await intakeAttempt(test, join(dir, `attempt-${attempt}`), model, protectedDirs);
   }
-  if (NUMBER_LIKE_ID.test(host.prompt)) {
+  if (drewNumberLikeId(host.prompt)) {
     await host.close();
     throw new Error("Every attempt drew an id that reads as a number");
   }
@@ -274,8 +274,8 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
         : step.turn.kind === "send"
           ? "Send outside intake drafts"
           : "Send outside intake thank-yous";
-  // An unsafe data reader has no shell, so the app serves it tools in tools words whatever its
-  // runtime's switch says; its seat is prepared as the tools arm prepares it.
+  // An unsafe data reader has no shell, so its seat is prepared as the tools arm prepares it, and
+  // the commands arm then serves it its command tool (`servedInArm`).
   // A report wake points the first mate to its rule and says to read the prompt with app_state
   // read automation.rule, which reads the automation list: the rule this case saved is all it holds.
   const rules: unknown[] = [];
@@ -509,9 +509,18 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
         collaborators: turn.github.collaborators,
       });
       const stand = github;
+      const delegate = {
+        onGithubRead: (input: { path: string; method?: string; fields?: string[] }) => stand.read(input),
+      } as unknown as CrewmateToolDelegate;
       tools = [
         ...tools.filter((tool) => tool.name !== "github_read" && tool.name !== "github_write"),
-        listShellTool(repo.path, join(dir, "temp"), (input) => stand.read(input), shellRuns),
+        listShellTool(
+          repo.path,
+          join(dir, "temp"),
+          bindTool(GITHUB_READ_TOOL, delegate),
+          shellRuns,
+          host.spec.tools.find((tool) => tool.name === "tasks"),
+        ),
       ];
       const key = host.tasks.get(build)!.key;
       prompt = [

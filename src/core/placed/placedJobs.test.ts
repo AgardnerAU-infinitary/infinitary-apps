@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -12,6 +12,7 @@ import {
   stops,
   world,
 } from "../../../tests/helpers/placedWorld";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   scriptedClaudeCleanup,
   scriptedClaudeWorld,
@@ -22,6 +23,7 @@ import { JOB_BOUND_MS } from "../orchestrator/idleLadder";
 import { unnamedBackgroundWork } from "../orchestrator/jobWakes";
 import { crewmateSessionsDir } from "../paths";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
+import { crewmateComputersNote } from "../pi/piResources";
 import type { CrewmateTool } from "../session/tools";
 
 /**
@@ -130,6 +132,54 @@ describe("a task that runs on a computer that runs work", () => {
       expect(ask).toContain(quoted(unnamedBackgroundWork(computer)));
       expect(ask).not.toContain(unnamedBackgroundWork());
     });
+  });
+
+  // INF-17742: a purge leaves none of a task's command output on the
+  // computer it ran on, nor does a command that outlives the purge write more.
+  it("removes a purged task's long command output there, and a command still running then writes no more", async () => {
+    const project = await gitProject();
+    const at = await world(() => project.forge(Buffer.alloc(0)), { jobs: true });
+    const { repo } = await adoptHere(at.home().repos, project.home);
+    const signals = scratchDir("infinitary-purged-output-");
+    const lines = "seq -f 'Row %g of the hull has 48 rivets.' 1 5000";
+    const lingering = [
+      "trap '' TERM",
+      lines,
+      `touch '${signals}/started'`,
+      `until [ -e '${signals}/purged' ]; do sleep 0.05; done`,
+      lines,
+      `touch '${signals}/wrote'`,
+    ].join("; ");
+    const bash = (command: string, background: boolean) => ({
+      tools: [{ name: "bash", args: { command, background, description: "Count the rivets" } }],
+    });
+    model([
+      bash(lines, false),
+      bash(lingering, true),
+      { text: "Counting." },
+      { text: "Counting." },
+    ]);
+    const requests = api.requests.length;
+    await at.start("t-purged-output", "Count the rivets.", repo.id);
+    const home = at.home();
+    await expect.poll(() => api.requests.length - requests).toBe(3);
+    await expect.poll(() => home.tasks.get("t-purged-output")?.activity).toBe("idle");
+    const file = /full output: ([^\]]+)\]/.exec(said(api.requests[requests + 1]))?.[1] ?? "";
+    expect(readFileSync(file, "utf8")).toContain("Row 1 of the hull has 48 rivets.");
+    await expect.poll(() => existsSync(join(signals, "started"))).toBe(true);
+    const { root } = at.folders("t-purged-output");
+    const outputs = () => (existsSync(dirname(file)) ? readdirSync(dirname(file)) : []);
+    await expect.poll(() => outputs().length).toBe(2);
+
+    await home.supervisor.purgeAllTasks();
+    await expect.poll(() => at.holds()).toEqual({ tasks: [], workingCopies: [] });
+    expect(outputs()).toEqual([]);
+    writeFileSync(join(signals, "purged"), "");
+    await expect.poll(() => existsSync(join(signals, "wrote"))).toBe(true);
+    // The job's end is read after its last output, so nothing more can come.
+    await expect.poll(() => at.runningJobs()).toBe(0);
+    expect(outputs()).toEqual([]);
+    expect(existsSync(root)).toBe(false);
   });
 
   // INF-367: a computer's restart reports each background job it cut off
@@ -305,11 +355,18 @@ describe("a task that runs on a computer that runs work", () => {
         current: true,
       },
     ]);
-    const renewal = { from: earlier, changed: ["prompt" as const] };
+    // Only a tool moved: the restart names that, never an update it cannot show.
+    const renewal = {
+      from: earlier,
+      changed: ["prompt" as const],
+      parts: { tools: true as const },
+    };
     const moved = () =>
       home.tasks
         .timeline("t-renew")
-        .filter((event) => event.kind === "note" && event.text === crewmateRenewedNote(renewal));
+        .filter(
+          (event) => event.kind === "note" && event.text === crewmateRenewedNote(renewal).text,
+        );
     expect(moved()).toHaveLength(1);
     expect(moved()[0]?.data).toMatchObject({ conversation: renewal });
 
@@ -317,16 +374,24 @@ describe("a task that runs on a computer that runs work", () => {
     // earlier conversation is saved on that computer, which holds it there.
     const transcript = join(at.folders("t-renew").sessions, `${earlier}.jsonl`);
     expect(readFileSync(transcript, "utf8")).toContain("Fix the footer.");
+    // After the brief, the task's yeses and policies as they stand now (#1523): none recorded.
+    const policies = home.tasks.policiesOf(home.tasks.get("t-renew"));
     const told = crewmateRestartText({
       restart: renewal,
       taskKey: home.tasks.get("t-renew")?.key ?? "",
       brief,
       earlier: transcript,
+      now: { allowed: { allowances: [] }, ...(policies ? { policies } : {}) },
     });
     const asked = claude.served().length;
     await home.supervisor.steer.steerCrewmate("t-renew", "Make it blue too.");
     await expect.poll(() => claude.served().length).toBe(asked + 1);
-    expect(claude.served().at(-1)?.said).toBe(`${told}\n\nMake it blue too.`);
+    // The new conversation has never read the captain's computers, so its first turn carries them.
+    const computers = crewmateComputersNote({
+      here: "Builder",
+      workers: [{ name: "Builder", sameComputer: true }],
+    });
+    expect(claude.served().at(-1)?.said).toBe(`${told}\n\nMake it blue too.\n\n${computers}`);
     await expect.poll(() => home.tasks.get("t-renew")?.activity).toBe("idle");
 
     const completedSessions = home.tasks.archive.sessions("t-renew");
@@ -355,7 +420,9 @@ describe("a task that runs on a computer that runs work", () => {
     expect(
       after.tasks
         .timeline("t-renew")
-        .filter((event) => event.kind === "note" && event.text === crewmateRenewedNote(renewal)),
+        .filter(
+          (event) => event.kind === "note" && event.text === crewmateRenewedNote(renewal).text,
+        ),
     ).toHaveLength(1);
   });
 

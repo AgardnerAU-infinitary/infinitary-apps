@@ -1,8 +1,10 @@
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
+import type { Said } from "@shared/i18n/said";
 import type {
   TaskBrowserAskKind,
   TaskBrowserControl,
+  TaskBrowserDialogKind,
   TaskBrowserFact,
   TaskBrowserHandle,
   TaskBrowserRequest,
@@ -12,6 +14,7 @@ import type {
 import type {
   HostBrowserPage,
   HostBrowserViewport,
+  HostDialogAnswer,
   HostEngineRefused,
   HostFileChooser,
   HostLoadOutcome,
@@ -19,9 +22,11 @@ import type {
 import { hideKeys } from "../keyFormats";
 import type { ConnectionGuardHandle, GuardRefusal } from "./connectionGuard";
 import type { CrewmateCommands } from "./crewmateCommands";
-import { opensAnotherApp, originKey, type pageBlock } from "./destinations";
+import { opensAnotherApp, originKey, type PageRequest, type pageBlock } from "./destinations";
 import type { PageDiagnostics } from "./diagnostics";
+import { hidePageKeys } from "./keyShapes";
 import type { OutlineOptions, RefBook } from "./outline";
+import type { PageDialogs } from "./pageDialogs";
 import type { PageNotices } from "./pageNotices";
 import type { ProjectServer } from "./projectServer";
 import type { SavedSignInGrants } from "./savedSignInGrants";
@@ -49,6 +54,7 @@ export type PageEntry = {
   lastUrl?: string;
   /** The page's request for a file that its crewmate has not answered yet. */
   chooser?: HostFileChooser;
+  captainChooser?: HostFileChooser;
 };
 
 /**
@@ -65,6 +71,35 @@ export type PageAsk = {
   answer?: (allow: boolean) => void;
   shown?: boolean;
 };
+
+/**
+ * A page's dialog waiting on the captain (docs/task-browser.md, "A page's
+ * dialog"): `answer` sends the captain's OK or Cancel to the page that
+ * raised it, and is gone once the dialog is answered or closed.
+ */
+export type PageDialog = {
+  id: number;
+  kind: TaskBrowserDialogKind;
+  site: string;
+  message: string;
+  /** A prompt's own filled-in answer, which OK gives the page unless the captain wrote another. */
+  text?: string;
+  entry: PageEntry;
+  answer?: (answer: HostDialogAnswer) => void;
+};
+
+/**
+ * A page's refused call to a program on the browser's computer, waiting on
+ * the captain's Allow once (docs/task-browser.md, "A program on the
+ * browser's computer"), while the page stays on `site`. A port names the
+ * calling document's origin and the loopback origin it called (`pair`),
+ * which Allow once lets through; an app link keeps its whole address, which
+ * Allow once opens, while the fact names only its scheme.
+ */
+export type PageReach = { id: number; site: string } & (
+  | { kind: "port"; port: string; pair: string; allowed?: true }
+  | { kind: "app"; app: string; url: string }
+);
 
 export type Browser = {
   /** Its pages in the order they opened: its own first, then one a page opened. */
@@ -119,6 +154,8 @@ export type Browser = {
    * site's asks"): only there can Chrome show the captain a passkey's prompt.
    */
   here?: boolean;
+  picker?: { deviceId: string; ask: import("./captainFiles").FilePicker };
+  releasePicks?: Set<() => void>;
   /** What a page asks the captain now, while the captain holds it: one ask at a time. */
   asking?: PageAsk;
   /**
@@ -134,6 +171,32 @@ export type Browser = {
   askedApp?: string;
   /** How many asks it put to the captain: the next one's number follows. */
   asks?: number;
+  /** A refused call to a program on its computer, waiting on the captain or let through. */
+  reach?: PageReach;
+  /**
+   * The pairs of a calling document's origin and a loopback origin the
+   * captain let through with Allow once, `<page origin> <loopback origin>`,
+   * until Return control or a stop.
+   */
+  reachAllowed?: Set<string>;
+  /**
+   * The pairs already checked for a listener or answered while the captain
+   * holds it, so a page that calls again is not asked again; they go at
+   * Return control.
+   */
+  reachSeen?: Set<string>;
+  /** The calls waiting to have their port checked, the first one being checked now. */
+  reachQueue?: { pair: string; site: string; host: string; port: number; origin: string }[];
+  /** What a page's dialog waits on the captain to answer now: one dialog at a time. */
+  dialog?: PageDialog;
+  /** How many dialogs it put to the captain: the next one's number follows. */
+  dialogs?: number;
+  /**
+   * Whether the captain's window that last took, drove or answered it shows
+   * a page's dialog (docs/task-browser.md, "A page's dialog"); until one
+   * says so, every dialog is Cancel.
+   */
+  showsDialogs?: boolean;
   /** How many times the captain handed it back: the next return's wake is named by it. */
   returns: number;
   /** Handed back and not read since: the crewmate's next read is its fresh look. */
@@ -177,7 +240,7 @@ export type Browser = {
  * How the captain handed a browser back to its crewmate: the notice its
  * next answer opens with, the task's timeline line, and its one wake.
  */
-export type HandBack = { notice: string; note: string; returned: BrowserReturned };
+export type HandBack = { notice: string; note: Said; returned: BrowserReturned };
 
 /**
  * What the task browsers' owners share: each of them, such as
@@ -210,7 +273,7 @@ export type BrowsersCore = {
   start(
     taskId: string,
     url: string,
-    opened: string,
+    opened: Said,
     options?: {
       captains?: boolean;
       kept?: boolean;
@@ -250,6 +313,8 @@ export type BrowsersCore = {
   serial<T>(taskId: string, run: () => Promise<T>): Promise<T>;
   /** Whether a name is on the captain's private sites list, as last read. */
   listed(hostname: string): boolean;
+  /** The organization's rules for this computer's browsers, as they stand now. */
+  rules(): import("@shared/browserRules").BrowserRules;
   /** Read the private sites list again, before a crewmate's open is checked. */
   readSites(taskId: string): Promise<void>;
   /** One click or resize at a time per browser, in the order they came. */
@@ -263,6 +328,7 @@ export type BrowsersCore = {
   readonly commands: CrewmateCommands;
   readonly grants: SavedSignInGrants;
   readonly asks: SiteAsks;
+  readonly dialogs: PageDialogs;
 };
 
 /**
@@ -359,19 +425,92 @@ export function siteOf(url: string): string {
 export type AppTold = { kind: "app"; site: string };
 
 /**
- * A page of the browser asked to go to `url`, which the core refused: while
- * the captain holds the browser and it is an address only another app could
- * open, the view says so under the row, by the page's site, and the
- * crewmate's first look after the return names that site. True when the
- * line changed.
+ * App link schemes Allow once never opens (docs/task-browser.md, "A program
+ * on the browser's computer"): each runs a command, installs software,
+ * searches the computer or mounts a network share instead of opening an
+ * app, which the scheme's name in the row does not tell the captain. It
+ * holds Chromium's own never-launched schemes (`kDeniedSchemes` in
+ * chrome/browser/external_protocol/external_protocol_handler.cc) that are
+ * not a browser's own; `toldApp` also refuses, as Chromium does, a
+ * one-letter scheme, which Windows reads as a drive's path and runs
+ * (`c:/Windows/System32/calc.exe`), and a `local+` scheme, which its app
+ * keeps from web pages.
  */
-export function toldApp(browser: Browser, url: string): boolean {
+const REFUSED_APP_SCHEMES: ReadonlySet<string> = new Set([
+  "applescript",
+  "disk",
+  "disks",
+  "ie.http",
+  "mk",
+  "ms-help",
+  "nntp",
+  "res",
+  "shell",
+  "vbscript",
+  "vnd.ms.radio",
+  "ms-msdt",
+  "ms-officecmd",
+  "ms-appinstaller",
+  "hcp",
+  "jnlp",
+  "jnlps",
+  "ssh",
+  "telnet",
+  "search-ms",
+  "search",
+  "smb",
+  "cifs",
+  "nfs",
+  "afp",
+  "ftp",
+  "sftp",
+  "webdav",
+]);
+
+/**
+ * A page of the browser asked to go to `request.url`, which the core
+ * refused: while the captain holds the browser and it is an address only
+ * another app could open, the view says so under the row, by the page's
+ * site, and the crewmate's first look after the return names that site. A
+ * link of any app but the refused schemes, on a host that can open it
+ * (`canOpen`), also waits as `reach` for Allow once (docs/task-browser.md,
+ * "A program on the browser's computer"), unless an earlier call of the
+ * same site waits there. Only the page's own move asks, since the row names
+ * the page's site: one whose maker (`request.page`) is of the page's site,
+ * whether it moves a frame or the whole page. A move another site's
+ * document made, such as a frame's `target=_top` link, or one whose maker
+ * the engine does not know, is only told. True when the line or the ask
+ * changed.
+ */
+export function toldApp(browser: Browser, request: PageRequest, canOpen: boolean): boolean {
+  const { url } = request;
   if (browser.control !== "captain" || !opensAnotherApp(url)) return false;
   const site = siteOf(addressOf(browser, browser.current));
   browser.askedApp = site;
-  if (browser.told?.kind === "app" && browser.told.site === site) return false;
-  browser.told = { kind: "app", site };
-  return true;
+  let changed = false;
+  const app = url.slice(0, url.indexOf(":")).toLowerCase();
+  const refused = app.length === 1 || app.startsWith("local+") || REFUSED_APP_SCHEMES.has(app);
+  const byPage = Boolean(request.page) && siteOf(request.page ?? "") === site;
+  if (canOpen && !refused && byPage && !reachWaits(browser, site)) {
+    browser.asks = (browser.asks ?? 0) + 1;
+    browser.reach = { id: browser.asks, site, kind: "app", app, url };
+    changed = true;
+  }
+  if (browser.told?.kind !== "app" || browser.told.site !== site) {
+    browser.told = { kind: "app", site };
+    changed = true;
+  }
+  return changed;
+}
+
+/**
+ * Whether a call of `site` waits on the captain's Allow once: one ask at a
+ * time, while its site is on the page. A port already let through waits no
+ * more, so a later call takes its place.
+ */
+export function reachWaits(browser: Browser, site: string): boolean {
+  const reach = browser.reach;
+  return reach !== undefined && reach.site === site && !(reach.kind === "port" && reach.allowed);
 }
 
 /** The site a crewmate named, as `siteOf` would read it: its host and port, lower case. */
@@ -423,9 +562,9 @@ export function shown(browser: Browser, url: string, held = false): string {
   return held || signedIn(browser) ? hideKeys(bareAddress(url)) : url;
 }
 
-/** Words the page shows, as the crewmate reads them: with a key in a known format hidden once signed in (`held`: see `shown`). */
+/** Words the page shows, as the crewmate reads them: with a key, in a known format or shaped like one, hidden once signed in (`held`: see `shown`). */
 export function pageWords(browser: Browser, text: string, held = false): string {
-  return held || signedIn(browser) ? hideKeys(text) : text;
+  return held || signedIn(browser) ? hidePageKeys(text) : text;
 }
 
 /**

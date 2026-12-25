@@ -5,6 +5,10 @@
     "plural": "count",
     "other": "{project} のタスク{count}件は、プルリクエストを作らずにローカルで作業するようになりました。"
   },
+  "projectsFolderHoldsSignIns": "{path} にはアプリ自身のサインインやキーが含まれており、それらはコピーされません。含まないフォルダを指定してください。",
+  "projectsFolderIsFile": "{path} はフォルダではなくファイルです。プロジェクトのフォルダを指定してください。",
+  "projectsFolderNotBundled": "{path} をバンドルできませんでした: {reason}。",
+  "projectsForgeAccountUpdate": "コードのホストで複数あるアカウントの 1 つを使うプロジェクトで作業する前に、{name} を更新する必要があります。",
   "projectsHost": "プロジェクトのホスト",
   "projectsMoveAfterNew": "単独のプロジェクト（{key}）",
   "projectsMoveAfterRevive": "再び単独のプロジェクト（{key}）",
@@ -46,6 +50,14 @@
     "plural": "count",
     "other": "未完了のタスク{count}件が {project} に加わります。キーはそのままです："
   },
+  "projectsMovePanels": {
+    "plural": "count",
+    "other": "移動するリポジトリのファイルにあるパネル{count}件は、オフの状態で {project} に入ります。表示するには、そちらでそれぞれもう一度追加してください。"
+  },
+  "projectsMoveRunbooks": {
+    "plural": "count",
+    "other": "移動するリポジトリのファイルにあるランブック{count}件は、オフの状態で {project} に入ります。使うには、そちらでそれぞれもう一度追加してください。"
+  },
   "projectsMoveTitleInto": "{repositories} を {project} に移動しますか？",
   "projectsMoveTitleOwn": "{repositories} を単独のプロジェクトに移動しますか？",
   "projectsPickerAll": "すべてのプロジェクト",
@@ -74,7 +86,18 @@
   "projectsSetupDeliveryDirectPr": "プルリクエスト",
   "projectsSetupDeliveryLocalOnly": "ローカルマージ",
   "projectsSetupDeliveryQueuePr": "一括プルリクエスト",
+  "projectsSetupFolderElsewhere": "追加すると、{computer} のフォルダをプロジェクトのフォルダにコピーします。すべてのブランチとタグ、そして最後のコミットから変わったファイルが含まれます。.env のように git が無視するファイルはそちらに残ります。{computer} のフォルダはそのまま残り、乗組員の作業は一切入りません。",
+  "projectsSetupFolderElsewherePlain": "追加すると、{computer} のフォルダをプロジェクトのフォルダにコピーし、そのファイルがコピーの最初のコミットになります。そちらに残るのは、そのフォルダの .gitignore が指定するファイルだけです。{computer} のフォルダはそのまま残り、クルーの作業は届きません。",
+  "projectsSetupFolderOrigin": "origin の {address} は {computer} 上のフォルダなので、コピーはそれをリモート {remote} として残し、ローカルマージで始めます。",
   "projectsSetupLeftFolder": "フォルダがまだプロジェクトのフォルダに残っているので、追加するともう一度クローンせずにそのフォルダをリンクします。",
+  "projectsSetupPanels": {
+    "plural": "count",
+    "other": "このファイルからパネルが{count}件加わり、オフの状態で届きます。設定のパネルでそれぞれオンにできます。"
+  },
+  "projectsSetupRunbooks": {
+    "plural": "count",
+    "other": "このファイルからランブックが{count}件加わり、オフの状態で届きます。設定のランブックでそれぞれオンにできます。"
+  },
   "projectsSetupWorkLead": "「開始」をクリックすると {name} がプロジェクトに追加され、乗組員が作業を始めます。「開始」をクリックするまで、何も変更されません。",
   "projectsSetupWorkLeadInto": "「開始」をクリックするとリポジトリ {name} が {project}（キー {key}）に追加され、乗組員が作業を始めます。「開始」をクリックするまで、何も変更されません。",
   "projectsSetupWorkStart": "開始",

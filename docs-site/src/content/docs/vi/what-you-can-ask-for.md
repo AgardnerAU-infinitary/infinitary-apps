@@ -1,29 +1,4 @@
 ---
-source:
-  start:
-    "5750201927aca9d7"
-  "#a-change-to-a-project":
-    "89232d6daceb8748"
-  "#a-question-answered":
-    "874d102d02fd1a48"
-  "#a-plan-before-building":
-    "cf8a5a58fd5cc4fc"
-  "#research":
-    "906ba319089d713f"
-  "#a-schedule":
-    "09b345b0f338b280"
-  "#a-panel":
-    "77e772fef5b107b7"
-  "#a-subject-learned-across-days":
-    "7c1f1eb180129934"
-  "#a-small-project-for-fun":
-    "6bc246a97c6ec24d"
-  "#a-look-at-a-computer-under-strain":
-    "902958c7348accca"
-  "#a-job-kept-running":
-    "cc1604b082ef3e64"
-  "#the-guidance-behind-these":
-    "13640fdeeae2b303"
 title: Những gì bạn có thể yêu cầu
 description: Các loại yêu cầu mà thuyền phó và thủy thủ đoàn của bạn đảm nhận, mỗi loại kèm một ví dụ và những gì bạn nhận lại.
 ---
@@ -61,10 +36,13 @@ Xem [Thẻ và quyết định](/vi/cards-and-decisions/).
 Một thủy thủ đọc dự án của bạn và mang kế hoạch đến dưới dạng một thẻ.
 Thủy thủ chỉ hỏi những quyết định thuộc về bạn, và cho biết những gì nó đã tự quyết định.
 Trước khi đưa thẻ lên, thủy thủ đối chiếu kế hoạch với những gì dự án của bạn đã làm, công việc đã xong hoặc đang làm, và các lựa chọn trước đây của bạn, rồi gói những gì nó tìm thấy vào một phần có tên Phù hợp thế nào.
+Mọi thẻ đề xuất bắt đầu, lưu lại hay bỏ qua một thay đổi cũng làm như vậy, và nói rõ khi thay đổi đó không đảo ngược lựa chọn nào trước đây của bạn.
+Thẻ đề xuất nên hay không nên làm một thay đổi sẽ nói ngay cạnh đề xuất của nó vấn đề nghiêm trọng đến đâu, và bạn cùng những người khác sẽ nhận thấy, mất đi hay chịu rủi ro gì nếu làm theo.
 **Duyệt và xây dựng** bắt đầu công việc, và **Lưu và để sau** giữ kế hoạch để làm sau.
 
 Hãy yêu cầu một bản mẫu hoặc một bản phác thảo, và thẻ sẽ chứa một bản xem trước mà bạn có thể thử và điều chỉnh trước khi bất cứ thứ gì được xây dựng.
 Để so sánh, hãy yêu cầu nhiều bản mẫu đặt cạnh nhau, và nêu tên mô hình cho từng bản nếu bạn muốn: “Cho tôi xem hai cách làm trang đăng ký, một từ Claude và một từ Codex.”
+Mọi thẻ đều có thể mang hình thức bạn yêu cầu: hãy nhờ thuyền phó hoặc một thủy thủ làm thẻ biết chuyển động, phản hồi khi bạn nhấp hoặc theo giao diện bạn mô tả, và cả thẻ sẽ được dựng như vậy.
 Thuyền phó cũng tự lên kế hoạch trước tiên khi một yêu cầu chưa rõ ràng hoặc chạm đến nhiều màn hình.
 
 ## Nghiên cứu {#research}
@@ -106,7 +84,7 @@ Sau lượt đầu tiên bạn hoàn thành, môn học có một bảng với m
 “Làm cho tôi một trò chơi nhỏ trong đó một con mèo bắt những con cá đang rơi.”
 
 Thuyền phó thiết lập nó thành một dự án riêng, trên một thẻ mở đầu bằng yêu cầu của bạn và gói các cài đặt được đề xuất dưới một dòng cho đến khi bạn nhấn **Bắt đầu**.
-Thuyền phó đề xuất giữ dự án trên máy tính này và cho công việc đã xong được gộp mà không cần hỏi.
+Thuyền phó đề xuất giữ dự án trên máy tính nơi thuyền phó của bạn sống và cho công việc đã xong được gộp mà không cần hỏi.
 Thủy thủ xây dựng nó thành một trang web đơn giản, mở được mà không cần cài đặt.
 Thủy thủ chơi thử trò chơi trước, rồi mang đến một ghi chú kèm một ảnh và một nút **Mở**.
 

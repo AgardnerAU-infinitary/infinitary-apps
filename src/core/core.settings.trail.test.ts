@@ -1,6 +1,7 @@
 import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ACTIONS } from "@shared/actions";
+import type { DeviceView } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import { feedLineFrom } from "@shared/feed";
 import { remoteLoginWords } from "@shared/remoteLogin";
@@ -217,6 +218,42 @@ describe("the trail a change leaves, driven through the core with no Electron in
           current: { size: 150 },
         },
       );
+    } finally {
+      detach();
+      await core.dispatch("inf:settings:appearance:set", [appearance]);
+    }
+  });
+
+  // The captain's ask (INF-13224) turned the crew model names switch into the
+  // crew labels choice; a panel's older switch still changes the same look,
+  // and one step writes one Activity line, never one for each line it moves.
+  // Shown again, the labels take the default the captain chose, Short title.
+  it("writes one Activity line for a crew labels step, whichever line made it", async () => {
+    const appearance = await core.dispatch("inf:settings:appearance:get", []);
+    const changes: string[] = [];
+    const detach = core.events.subscribe((channel, payload) => {
+      const event = payload as FmEvent;
+      if (channel === "inf:event" && event.type === "personalized")
+        changes.push(`${event.actor} · ${event.text}`);
+    });
+    const change = createAppTools({
+      dispatch: core.dispatch,
+      actor: () => ({ kind: "firstmate", wake: "captain" }),
+    }).find((tool) => tool.name === "app_change");
+    if (!change) throw new Error("Missing app_change");
+    try {
+      await core.dispatch("inf:settings:appearance:set", [
+        { ...appearance, crewLabels: "off", showCrewModelNames: false },
+      ]);
+      await change.run({
+        action: "crew-model-names",
+        value: { visible: true },
+        evidence: "show the crew labels again",
+      });
+      expect(changes).toEqual([
+        "captain · crew labels off",
+        "firstmate · crew labels show short titles",
+      ]);
     } finally {
       detach();
       await core.dispatch("inf:settings:appearance:set", [appearance]);
@@ -444,6 +481,69 @@ describe("the trail a change leaves, driven through the core with no Electron in
     await adding;
   }, 20_000);
 
+  // #1325: Settings' Always allow on an MCP server's action wrote "Changed approval for
+  // undefined's undefined", and its Remove wrote "Removed integration undefined". Each
+  // line names the server and the action, and steps on two actions never settle together.
+  it("names the MCP server and action whose approval the captain changed, and the server removed", async () => {
+    const notes = join(scratchDir("catalog-mcp-rule-"), "notes.json");
+    writeFileSync(notes, JSON.stringify({ notes: SAMPLE_NOTES }));
+    const runs = `'${process.execPath}' '${join(process.cwd(), "tests/helpers/mcpStandIn.ts")}' stdio modern '${notes}'`;
+    // Every step lands inside one settle window.
+    const clock = vi.spyOn(core.services.ticker, "now").mockReturnValue(Date.now());
+    const before = new Set(core.services.tasks.list().map((task) => task.id));
+    const operations = () =>
+      core.services.tasks
+        .list()
+        .filter((task) => task.kind === "operation" && !before.has(task.id))
+        // The title is cut to the board's length; the outcome keeps the whole line.
+        .map((task) => task.outcome);
+    const captain = (text: string) =>
+      feedLineFrom({ type: "personalized", actor: "captain", text })?.text;
+    const feed = async () => (await core.dispatch("inf:feed:recent", [])).map((line) => line.text);
+    let id: string | undefined;
+    try {
+      await core.dispatch("inf:integrations:add", [{ name: "Kitchen notes", runs }]);
+      const row = () => {
+        const found = core.services.integrations
+          .view()
+          .integrations.find((entry) => entry.name === "Kitchen notes");
+        if (!found) throw new Error("Missing the Kitchen notes row");
+        return found;
+      };
+      id = row().id;
+      const rule = (action: string, allowed: boolean) =>
+        core.dispatch("inf:integrations:rule", [row().id, action, allowed, row().runsRevision]);
+      await rule("list_notes", true);
+      await rule("add_note", true);
+      expect((await feed()).slice(-3)).toEqual([
+        captain("Added MCP server Kitchen notes"),
+        captain("Changed approval for Kitchen notes's list_notes to Always allowed"),
+        captain("Changed approval for Kitchen notes's add_note to Always allowed"),
+      ]);
+      // add_note back where its run started withdraws its line; list_notes' stays.
+      await rule("add_note", false);
+      expect((await feed()).slice(-2)).toEqual([
+        captain("Added MCP server Kitchen notes"),
+        captain("Changed approval for Kitchen notes's list_notes to Always allowed"),
+      ]);
+      expect(operations()).toEqual([
+        "Added MCP server Kitchen notes",
+        "Changed approval for Kitchen notes's list_notes to Always allowed",
+      ]);
+      await core.dispatch("inf:integrations:remove", [row().id]);
+      id = undefined;
+      expect(operations()).toEqual([
+        "Added MCP server Kitchen notes",
+        "Changed approval for Kitchen notes's list_notes to Always allowed",
+        "Removed integration Kitchen notes",
+      ]);
+      expect((await feed()).at(-1)).toBe(captain("Removed integration Kitchen notes"));
+    } finally {
+      clock.mockRestore();
+      if (id) await core.services.integrations.remove(id);
+    }
+  }, 20_000);
+
   // SCR-523 (INF-1137 friction 10): the captain connected Google and the
   // operation read "undefined sign-in started"; a click names what it signed in to.
   it("names the integration a captain's sign-in click started", async () => {
@@ -531,6 +631,102 @@ describe("the trail a change leaves, driven through the core with no Electron in
     } finally {
       detach();
       await core.dispatch("inf:settings:layout:set", [{ ...old, panelProjects: {} }]);
+    }
+  });
+
+  // Intent: INF-16603's plan, part 1: the first mate sets a computer's hours from the captain's
+  // words with device-hours, and each change, the captain's own from the Devices row too, leaves
+  // one Activity line naming the computer, in words that describe what the hours do.
+  it("sets and clears a computer's work hours from the first mate or the captain, one line each", async () => {
+    const change = createAppTools({
+      dispatch: core.dispatch,
+      actor: () => ({ kind: "firstmate", wake: "captain" }),
+    }).find((tool) => tool.name === "app_change");
+    if (!change) throw new Error("Missing app_change");
+    const operations = () => core.services.tasks.list().filter((task) => task.kind === "operation");
+    const asked = async (value: Record<string, unknown>) => {
+      const before = new Set(operations().map((task) => task.id));
+      const { text } = await change.run({
+        action: "device-hours",
+        value,
+        evidence: "The captain said when Mac mini should take work.",
+      });
+      return {
+        reply: JSON.parse(text) as { current?: unknown },
+        lines: operations()
+          .filter((task) => !before.has(task.id))
+          .map((task) => task.title),
+      };
+    };
+    const mini = {
+      id: "mini",
+      kind: "work",
+      name: "Mac mini",
+      inReach: true,
+    } as DeviceView;
+    const list = vi.spyOn(core.services.computers, "list").mockImplementation(() => [mini]);
+    const setHours = vi.spyOn(core.services.devices, "setHours").mockReturnValue({ ok: true });
+    const lines: string[] = [];
+    const detach = core.events.subscribe((channel, payload) => {
+      const event = payload as FmEvent;
+      if (channel === "inf:event" && event.type === "personalized") lines.push(event.text);
+    });
+    try {
+      const set = await asked({
+        deviceId: "mini",
+        hours: {
+          zone: "America/Los_Angeles",
+          windows: [{ days: ["mon", "tue", "wed", "thu", "fri"], from: "22:00", to: "06:00" }],
+        },
+      });
+      expect(setHours).toHaveBeenCalledWith("mini", {
+        zone: "America/Los_Angeles",
+        windows: [{ days: [1, 2, 3, 4, 5], from: 22 * 60, to: 6 * 60 }],
+      });
+      // The Activity line is the event's text; the operation's title is clipped to a task title's
+      // length, so its outcome holds the whole line.
+      const setLine =
+        "set Mac mini to take work the app places on its own only on Monday, Tuesday, Wednesday, Thursday, Friday from 22:00 to 06:00 (America/Los_Angeles)";
+      expect(lines).toEqual([setLine]);
+      expect(operations().filter((task) => task.outcome === setLine)).toHaveLength(1);
+      expect(set.lines).toHaveLength(1);
+      lines.length = 0;
+      const cleared = await asked({ deviceId: "mini", hours: null });
+      expect(setHours).toHaveBeenLastCalledWith("mini", null);
+      expect(cleared.lines).toEqual([
+        "Mac mini takes work the app places on its own at any time again",
+      ]);
+      expect(lines).toEqual(["Mac mini takes work the app places on its own at any time again"]);
+      lines.length = 0;
+      await core.dispatch(
+        "inf:devices:set-hours",
+        ["this", { zone: "America/Los_Angeles", windows: [{ days: [0, 6], from: 120, to: 480 }] }],
+        { kind: "captain" },
+      );
+      expect(lines).toEqual([
+        "set this computer to take work the app places on its own only on Sunday, Saturday from 02:00 to 08:00 (America/Los_Angeles)",
+      ]);
+      // The first mate reads this computer's hours back, which the device list leaves out.
+      const own = vi
+        .spyOn(core.services.devices.hours, "of")
+        .mockImplementation((id) =>
+          id === null
+            ? { zone: "America/Los_Angeles", windows: [{ days: [0, 6], from: 120, to: 480 }] }
+            : undefined,
+        );
+      try {
+        const read = await asked({ deviceId: "this", hours: null });
+        expect(read.reply.current).toMatchObject({
+          this: "on Sunday, Saturday from 02:00 to 08:00 (America/Los_Angeles)",
+          devices: [expect.objectContaining({ id: "mini" })],
+        });
+      } finally {
+        own.mockRestore();
+      }
+    } finally {
+      detach();
+      list.mockRestore();
+      setHours.mockRestore();
     }
   });
 });

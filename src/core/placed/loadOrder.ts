@@ -23,7 +23,7 @@ export function compareInLine(a: InLine, b: InLine): number {
  */
 export function taskHoldings(
   held: readonly { id: string; taskId: string; state: string; demand: LoadDemand }[],
-  exited: ReadonlySet<string>,
+  exited: Pick<ReadonlySet<string>, "has">,
   readings: ReadonlyMap<string, { reads: readonly number[] }>,
 ): Map<string, number> {
   const holdings = new Map<string, number>();
@@ -50,4 +50,19 @@ export function addReading(sorted: number[], bytes: number): void {
     else high = middle;
   }
   sorted.splice(low, 0, bytes);
+}
+
+/** What a waiting wrapper shows of its run, less the room, free disk and minutes that change with every reading. */
+export function shown(run: {
+  state: string;
+  ahead: number;
+  reason?: string;
+  diskFreeBytes?: number;
+}): string {
+  return `${run.state}:${run.ahead}:${run.reason ?? ""}:${run.diskFreeBytes === undefined ? "" : "disk"}`;
+}
+
+/** Processors to two decimal places. */
+export function round(value: number): number {
+  return Math.round(value * 100) / 100;
 }

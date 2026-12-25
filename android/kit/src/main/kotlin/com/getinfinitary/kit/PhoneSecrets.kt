@@ -107,11 +107,19 @@ data class PhoneApprovals(
 /** What this phone's approvals ask of the computer: the session to it, or a test's stand-in. */
 fun interface SecretsHome {
     suspend fun request(channel: PhoneRequest, args: List<JsonElement>): JsonElement
+
+    /** The computer's own name, which an answer with no words of its own names; a home with no name says your computer. */
+    val computer: String get() = PhoneMessages.`phoneJoinYourComputer`()
 }
 
 /** The session as `SecretsHome`: a request that changes things goes as a change, the rest as reads. */
 val PhoneSession.secretsHome: SecretsHome
-    get() = SecretsHome { channel, args -> if (channel.changes) change(channel, args) else read(channel.raw, args) }
+    get() = object : SecretsHome {
+        override suspend fun request(channel: PhoneRequest, args: List<JsonElement>): JsonElement =
+            if (channel.changes) change(channel, args) else read(channel.raw, args)
+
+        override val computer: String get() = mac.value.name
+    }
 
 /**
  * This phone's side of Secrets approvals, the iPhone's `PhoneSecrets`: its key, its enrollment on one computer and its
@@ -227,7 +235,7 @@ class PhoneSecrets(
         Deny,
         /** An Only this time on a phone not enrolled: the press says where to set up, or to allow on the computer. */
         SetUpFirst,
-        /** A choice only the computer's own confirmation saves. */
+        /** A choice confirmed on a computer, never on a phone. */
         OnComputer;
 
         /** What a press says instead of deciding, for a choice made elsewhere; `approvers` while the computer cannot confirm. */
@@ -238,7 +246,8 @@ class PhoneSecrets(
                 approvers.isEmpty() -> null
                 else -> PhoneMessages.`phoneCardsApprovalOnDevices`(`computer` = computer, `devices` = PhoneFormats.list(approvers, or = true))
             }
-            OnComputer -> PhoneMessages.`phoneCardsDoThisOn`(`computer` = computer)
+            OnComputer -> if (approvers == null) PhoneMessages.`phoneCardsDoThisOn`(`computer` = computer)
+                else PhoneMessages.`phoneCardsApprovalComputer`()
         }
 
         /** The choice's tag for the journeys: the phone's own Only this time and Not now keep theirs, any other its pass's. */
@@ -346,8 +355,11 @@ class PhoneSecrets(
         data class Refused(val words: String) : Outcome
 
         companion object {
-            /** A receipt is not acceptance of a different choice, nor permission to repeat an uncertain use. */
-            fun of(state: String, allowing: Boolean): Outcome = when {
+            /**
+             * A receipt is not acceptance of a different choice, nor permission to repeat an uncertain use. `computer`
+             * names the computer that sent the receipt.
+             */
+            fun of(state: String, allowing: Boolean, computer: String): Outcome = when {
                 (allowing && state in setOf("executing", "completed")) || (!allowing && state == "denied") -> Accepted
                 state == "waiting" -> StillWaiting
                 else -> Refused(when (state) {
@@ -356,7 +368,7 @@ class PhoneSecrets(
                     "denied" -> PhoneMessages.`phoneSecretsRefusedDenied`()
                     "cancelled", "invalidated" -> PhoneMessages.`phoneSecretsRefusedGone`()
                     "executing", "completed" -> PhoneMessages.`phoneSecretsRefusedStarted`()
-                    else -> PhoneMessages.`phoneSecretsRefusedUnknown`()
+                    else -> PhoneMessages.`phoneSecretsRefusedUnknown`(`computer` = computer)
                 })
             }
         }
@@ -431,7 +443,7 @@ class PhoneSecrets(
     private suspend fun decide(decision: JsonObject): Outcome {
         val decided = home.request(PhoneRequest.`secretDecide`, listOf(decision))
         read()
-        return Outcome.of(decided["state"].text ?: "", allowing = decision["kind"].text != "deny")
+        return Outcome.of(decided["state"].text ?: "", allowing = decision["kind"].text != "deny", computer = home.computer)
     }
 
     companion object {

@@ -7,15 +7,22 @@
  */
 
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { extractRulePrompt, loadIntakePage } from "../scripts/evals/intakeFixture.ts";
-import type { SavedComment, SavedItem } from "../scripts/intake/owed-items.mjs";
-import { BATCH_SIZE, loginsToRead, owedItems, readSaved } from "../scripts/intake/owed-items.mjs";
+import type { Saved, SavedComment, SavedItem } from "../scripts/intake/owed-items.mjs";
+import {
+  BATCH_SIZE,
+  loginsToRead,
+  owedItems,
+  readSaved,
+  readsToSave,
+} from "../scripts/intake/owed-items.mjs";
 import { ruleText } from "../scripts/intake/rule-text.mjs";
+import { renderAppToolReply } from "../src/core/axi/appToolCommands.ts";
 
 const OWED_CLI = fileURLToPath(new URL("../scripts/intake/owed-items.mjs", import.meta.url));
 const RULE_CLI = fileURLToPath(new URL("../scripts/intake/rule-text.mjs", import.meta.url));
@@ -72,6 +79,44 @@ function comment(
 }
 const crew = (number: number, created: string) =>
   comment(number, created, MAINTAINER.login, MAINTAINER.association);
+
+/** What `infinitary-forge-axi read` prints for a gateway answer with this body, through the app's own renderer. */
+function printedRead(path: string, fields: string[], body: unknown, status = 200): string {
+  const text = JSON.stringify({
+    status,
+    ok: status < 300,
+    requestId: "REQ-1",
+    nextPath: null,
+    body,
+  });
+  return renderAppToolReply(
+    "infinitary-forge-axi",
+    "read",
+    { kind: "answer", answer: { text } },
+    [],
+    { toolName: "github_read", params: { path, fields } },
+  );
+}
+
+/** GitHub list reads that found nothing, each as infinitary-forge-axi read saves an empty page. */
+function saveEmpty(dir: string, files: string[]): void {
+  for (const file of files) writeFileSync(join(dir, file), printedRead(`/${file}`, ["number"], []));
+}
+
+/** A pushes read that found no run, as infinitary-forge-axi read saves it. */
+function saveNoPushes(dir: string): void {
+  writeFileSync(
+    join(dir, "pushes-1"),
+    printedRead("/runs", ["workflow_runs.head_sha"], { total_count: 0, workflow_runs: [] }),
+  );
+}
+
+/** The four task record list reads, each as the command prints a search that matched nothing. */
+function saveNoneInFlight(dir: string): void {
+  const none = "matching: 0\ntasks: 0 matching tasks\n";
+  for (const kind of ["drafts", "asks", "picks", "send"])
+    writeFileSync(join(dir, `tasks-${kind}-1`), none);
+}
 
 describe("owed-items.mjs, what a round lists", () => {
   it("lists an item its reporter commented on after the crew's reply, and not one the crew answered last (incident 10)", () => {
@@ -163,6 +208,7 @@ describe("owed-items.mjs, what a round lists", () => {
     });
     expect(result.batches).toEqual([[3, 6]]);
     expect(result.skipped).toEqual({
+      registry: 0,
       waitingOnAuthor: 1,
       canWrite: 1,
       automation: 1,
@@ -182,6 +228,54 @@ describe("owed-items.mjs, what a round lists", () => {
       permissions: { ...PERMISSIONS, "member-2": "read" },
     });
     expect(result.batches).toEqual([[8]]);
+  });
+
+  // Formal verification, bounded check. Rule: an account GitHub names owner, member, collaborator or
+  // contributor counts as the crew exactly when its collaborator permission can write, whichever of
+  // the four names it carries. Intent: the shadow's first run on GitHub listed 1,659 items, 592 of
+  // them already answered, because a workflow's token cannot see a private membership and reads the
+  // crew's own comments as CONTRIBUTOR.
+  it("counts an account as the crew by its permission alone, over every association that may write and every permission", () => {
+    let cases = 0;
+    for (const association of ["OWNER", "MEMBER", "COLLABORATOR", "CONTRIBUTOR"])
+      for (const permission of ["admin", "write", "read", "none"])
+        for (const reporter of ["NONE", "FIRST_TIME_CONTRIBUTOR", "CONTRIBUTOR"])
+          for (const replyIsNewest of [true, false]) {
+            const crewCanWrite = permission === "admin" || permission === "write";
+            const saved = {
+              open: [
+                item(700, "2026-12-01T00:00:00Z", { association: reporter, comments: 2 }),
+                item(701, "2026-12-01T01:00:00Z", { author: "account-1", association }),
+              ],
+              comments: [
+                comment(
+                  700,
+                  "2026-12-02T00:00:00Z",
+                  replyIsNewest ? "reporter-700" : "account-1",
+                  replyIsNewest ? reporter : association,
+                ),
+                comment(
+                  700,
+                  "2026-12-03T00:00:00Z",
+                  replyIsNewest ? "account-1" : "reporter-700",
+                  replyIsNewest ? association : reporter,
+                ),
+              ],
+            };
+            const label = JSON.stringify({ association, permission, reporter, replyIsNewest });
+            expect(loginsToRead(saved), label).toEqual(
+              reporter === "CONTRIBUTOR" ? ["account-1", "reporter-700"] : ["account-1"],
+            );
+            const listed = owedItems({
+              ...saved,
+              permissions: { "account-1": permission, "reporter-700": "read" },
+            }).batches.flat();
+            // 700 is answered only when the newest act is a crew reply; 701 is the crew's own item.
+            expect(listed.includes(700), label).toBe(!(crewCanWrite && replyIsNewest));
+            expect(listed.includes(701), label).toBe(!crewCanWrite);
+            cases++;
+          }
+    expect(cases).toBe(96);
   });
 
   it("lists a pull request its author pushed to after the crew's reply, and every open accepted one", () => {
@@ -284,21 +378,28 @@ describe("owed-items.mjs, what a round lists", () => {
         "    author_association: OWNER",
       ].join("\n"),
     );
+    saveNoneInFlight(dir);
+    saveEmpty(dir, ["closed-1", "pulls-1"]);
+    saveNoPushes(dir);
     const logins = execFileSync(process.execPath, [OWED_CLI, "logins", "--dir", dir], {
       encoding: "utf8",
     });
-    expect(logins.trim()).toBe("maintainer-1");
+    expect(logins.trim()).toBe("maintainer-1\nreporter-99");
     const refused = spawnSync(
       process.execPath,
       [OWED_CLI, "batches", "--dir", dir, "--since", "none today"],
       { encoding: "utf8" },
     );
     expect(refused.status).toBe(2);
+    expect(refused.stderr).toContain(
+      "2 GitHub reads are not saved, such as permission-maintainer-1: run owed-items.mjs reads",
+    );
     writeFileSync(
       join(dir, "permission-maintainer-1"),
       "status: 200\nok: true\npermission: admin\n",
     );
-    expect(readSaved(dir).permissions).toEqual({ "maintainer-1": "admin" });
+    writeFileSync(join(dir, "permission-reporter-99"), "status: 200\nok: true\npermission: read\n");
+    expect(readSaved(dir).permissions).toEqual({ "maintainer-1": "admin", "reporter-99": "read" });
     const out = execFileSync(
       process.execPath,
       [OWED_CLI, "batches", "--dir", dir, "--since", "none today"],
@@ -314,6 +415,230 @@ describe("owed-items.mjs, what a round lists", () => {
     );
     expect(failed.status).toBe(2);
     expect(failed.stderr).toContain("pulls-1 holds a refused read");
+  });
+
+  // INF-13758: INF-13753's list read the task record by hand, found no in-flight task though 94
+  // were live, and relisted 662 items. The script now reads the saved answers itself.
+  it("refuses batches until the task record reads are saved, then leaves out the items they hold", () => {
+    const dir = mkdtempSync(join(tmpdir(), "owed-items-flight-"));
+    dirs.push(dir);
+    writeFileSync(
+      join(dir, "open-1"),
+      [
+        "status: 200",
+        "ok: true",
+        "count: 3",
+        "items[3]:",
+        ...[1539, 1540, 1542].flatMap((number, i) => [
+          `  - number: ${number}`,
+          "    user:",
+          `      login: reporter-${number}`,
+          "      type: User",
+          "    labels[2]{name}:",
+          "      bug",
+          "      needs triage",
+          "    comments: 0",
+          `    created_at: "2026-12-14T1${i}:00:00Z"`,
+          "    author_association: NONE",
+        ]),
+      ].join("\n"),
+    );
+    const refused = spawnSync(
+      process.execPath,
+      [OWED_CLI, "batches", "--dir", dir, "--since", "none today"],
+      { encoding: "utf8" },
+    );
+    expect(refused.status).toBe(2);
+    expect(refused.stderr).toContain("4 task record reads are not saved, such as tasks-drafts-1");
+    const reads = execFileSync(process.execPath, [OWED_CLI, "in-flight", "--dir", dir], {
+      encoding: "utf8",
+    });
+    expect(reads.split("\n")[1]).toBe(
+      `infinitary-task-axi tasks --status live --text "Outside intake asks" --limit 100 > ${join(dir, "tasks-asks-1")}`,
+    );
+    saveNoneInFlight(dir);
+    writeFileSync(
+      join(dir, "tasks-asks-1"),
+      [
+        "shown: 1",
+        "total: 1",
+        "tasks[1]{key,status,title,waiting}:",
+        '  INF-13649,open,Outside intake asks,"Waits for your Start · since Dec 14, 8:59 PM"',
+      ].join("\n"),
+    );
+    expect(
+      execFileSync(process.execPath, [OWED_CLI, "in-flight", "--dir", dir], { encoding: "utf8" }),
+    ).toBe(
+      `infinitary-task-axi tasks --key INF-13649 --field goal > ${join(dir, "goal-INF-13649")}\n`,
+    );
+    writeFileSync(
+      join(dir, "goal-INF-13649"),
+      'field: goal\nas: text\noffset: 1\nlength: 61\nvalue: "Items: 1540, 1553\\n\\nAsks from the outside intake round INF-13629."',
+    );
+    expect(
+      execFileSync(process.execPath, [OWED_CLI, "in-flight", "--dir", dir], { encoding: "utf8" }),
+    ).toBe("In flight: 2 items from 1 live tasks.\n");
+    saveEmpty(dir, ["closed-1", "comments-1", "pulls-1"]);
+    saveNoPushes(dir);
+    const out = execFileSync(
+      process.execPath,
+      [OWED_CLI, "batches", "--dir", dir, "--since", "none today", "--in-flight", "#1542"],
+      { encoding: "utf8" },
+    );
+    expect(out).toContain("Listed 1 (1 with no crew reply) in 1 batches;");
+    expect(out).toContain(" 2 in flight,");
+    expect(out).toContain("Batch 1: 1539\n");
+  });
+
+  // INF-15873: the list seat never prints a saved file, so it could not learn the oldest open item's
+  // filing to write the comments read; it printed a read or skipped the comments, and bounded out.
+  it("names each GitHub read still to save as a command, comments from the oldest open item, until every page is saved", () => {
+    const base = mkdtempSync(join(tmpdir(), "owed-items-reads-"));
+    dirs.push(base);
+    // The list step runs `reads` first, before its folder exists; a shell's `> FILE` makes none.
+    const dir = join(base, "list");
+    const reads = (...extra: string[]) =>
+      spawnSync(
+        process.execPath,
+        [
+          OWED_CLI,
+          "reads",
+          "--dir",
+          dir,
+          "--repo",
+          "example-org/infinitary",
+          "--since",
+          "none today",
+          ...extra,
+        ],
+        { encoding: "utf8" },
+      );
+    const files = (out: string) =>
+      out
+        .trim()
+        .split("\n")
+        .map((line) => line.replace(/^.* > /, ""));
+    const open =
+      "/repos/example-org/infinitary/issues?state=open&sort=created&direction=asc&per_page=100";
+    const itemFields = [
+      "number",
+      "created_at",
+      "updated_at",
+      "comments",
+      "user.login",
+      "user.type",
+      "author_association",
+      "labels.name",
+      "pull_request.url",
+    ];
+    const first = reads();
+    expect(first.status).toBe(0);
+    expect(existsSync(dir)).toBe(true);
+    // Comments wait for the first open page, which names the oldest open item.
+    expect(files(first.stdout)).toEqual(
+      ["open-1", "closed-1", "pulls-1", "pushes-1"].map((f) => join(dir, f)),
+    );
+    expect(first.stdout.split("\n")[0]).toBe(
+      `infinitary-forge-axi read --path '${open}&page=1' ${itemFields.map((f) => `--fields ${f}`).join(" ")} > ${join(dir, "open-1")}`,
+    );
+    expect(first.stdout).toMatch(
+      /\/runs\?created=%3E%3D\d{4}-\d\d-\d\dT\d\d:00:00Z&per_page=100&page=1' /,
+    );
+
+    // A full first page, oldest filed 2026-11-02T08:00:00Z, owes a second.
+    const full = Array.from({ length: 100 }, (_, i) =>
+      item(400 + i, new Date(Date.parse("2026-11-02T08:00:00Z") + i * 3_600_000).toISOString(), {
+        comments: i === 0 ? 1 : 0,
+      }),
+    );
+    writeFileSync(join(dir, "open-1"), printedRead(`${open}&page=1`, itemFields, full));
+    const second = reads();
+    expect(files(second.stdout)).toEqual(
+      ["open-2", "closed-1", "comments-1", "pulls-1", "pushes-1"].map((f) => join(dir, f)),
+    );
+    expect(second.stdout).toContain(
+      "/issues/comments?since=2026-11-02T08:00:00Z&sort=created&direction=asc&per_page=100&page=1' --fields issue_url",
+    );
+
+    // Empty pages print as the app prints them, `0 items` and `0 workflow_runs`.
+    writeFileSync(
+      join(dir, "open-2"),
+      printedRead(`${open}&page=2`, itemFields, [item(500, "2026-12-01T08:00:00Z")]),
+    );
+    writeFileSync(join(dir, "closed-1"), printedRead("/closed", itemFields, []));
+    writeFileSync(
+      join(dir, "comments-1"),
+      printedRead("/comments", ["issue_url"], [crew(400, "2026-11-03T08:00:00Z")]),
+    );
+    writeFileSync(join(dir, "pulls-1"), printedRead("/pulls", ["number", "head.sha"], []));
+    writeFileSync(
+      join(dir, "pushes-1"),
+      printedRead("/runs", ["workflow_runs.head_sha"], { total_count: 0, workflow_runs: [] }),
+    );
+    expect(readFileSync(join(dir, "pulls-1"), "utf8")).toContain("items: 0 items");
+    const third = reads();
+    expect(third.stdout).toBe(
+      `infinitary-forge-axi read --path /repos/example-org/infinitary/collaborators/maintainer-1/permission --fields permission > ${join(dir, "permission-maintainer-1")}\n`,
+    );
+
+    // A refused read is named and printed again, so the list step reads it once more.
+    writeFileSync(
+      join(dir, "permission-maintainer-1"),
+      printedRead("/permission", ["permission"], { message: "Not Found" }, 404),
+    );
+    const again = reads();
+    expect(again.stdout.split("\n")[0]).toBe(
+      "permission-maintainer-1 holds a refused read (status 404), so it counts as not saved.",
+    );
+    expect(files(again.stdout).slice(1)).toEqual([join(dir, "permission-maintainer-1")]);
+    writeFileSync(
+      join(dir, "permission-maintainer-1"),
+      printedRead("/permission", ["permission"], { permission: "admin" }),
+    );
+    expect(reads().stdout).toBe("All 7 GitHub reads are saved.\n");
+
+    saveNoneInFlight(dir);
+    const out = execFileSync(
+      process.execPath,
+      [OWED_CLI, "batches", "--dir", dir, "--since", "none today"],
+      {
+        encoding: "utf8",
+      },
+    );
+    expect(out).toContain("Listed 100 (100 with no crew reply) in 5 batches");
+
+    const noRepo = spawnSync(
+      process.execPath,
+      [OWED_CLI, "reads", "--dir", dir, "--since", "none today"],
+      {
+        encoding: "utf8",
+      },
+    );
+    expect(noRepo.status).toBe(2);
+    expect(noRepo.stderr).toContain("--repo takes OWNER/REPO");
+    const help = spawnSync(process.execPath, [OWED_CLI, "--help"], { encoding: "utf8" });
+    expect(help.status).toBe(0);
+    expect(help.stdout).toContain("owed-items.mjs reads --dir DIR --repo OWNER/REPO --since");
+  });
+
+  // INF-17395: `Date.parse` reads INF-9394 as the year 9394, so a brief naming the earlier list's
+  // key in place of its start time would have the round find no comment newer than that.
+  it("reads --since as the brief's line gives it, and refuses a task key in its place", () => {
+    const dir = mkdtempSync(join(tmpdir(), "owed-items-since-"));
+    dirs.push(dir);
+    writeFileSync(join(dir, "open-1"), "status: 200\nok: true\ncount: 0\nitems: 0 items\n");
+    const reads = (since: string) =>
+      spawnSync(
+        process.execPath,
+        [OWED_CLI, "reads", "--dir", dir, "--repo", "example-org/infinitary", "--since", since],
+        { encoding: "utf8" },
+      );
+    expect(reads("2026-12-24 09:56 UTC (INF-13590)").stdout).toContain(
+      "/issues/comments?since=2026-12-24T09:56:00Z&",
+    );
+    const key = reads("INF-9394");
+    expect(key.status).toBe(2);
+    expect(key.stderr).toContain("--since INF-9394 is not a time with its date");
   });
 
   // A live list run saved the runs read with fields head_sha and created_at, which match nothing
@@ -485,6 +810,166 @@ describe("owed-items.mjs property (fixed seed): every owed item lands in exactly
     }
     // The generator reaches the interesting cases: many rounds list several batches.
     expect(listedTotal).toBeGreaterThan(ROUNDS * 10);
+  });
+});
+
+describe("owed-items.mjs reads, bounded: following it saves every page the round needs", () => {
+  // Rule, from docs/outside-intake.md, "The list": running each read `reads` prints, and `reads`
+  // again until it prints none, always ends with every page saved of the open items, the comments
+  // since the previous round (on the day's first round, since the oldest open item was filed), the
+  // open pull requests and the pushes since the previous round (else the hour a day before), and the
+  // permission of each login whose author association could hold write access, on a saved item or
+  // comment; `batches` refuses while `reads` still names one. Pages hold 3 items here so every
+  // count from 0 to 7 crosses one or two page ends.
+  const PAGE = 3;
+  const MAX = 7;
+  const NOW = Date.parse("2026-12-05T12:30:00Z");
+  const REPO_PATH = "/repos/example-org/infinitary";
+  const hours = (h: number) =>
+    new Date(Date.parse("2026-12-01T00:00:00Z") + h * 3_600_000)
+      .toISOString()
+      .replace(".000Z", "Z");
+
+  /** GitHub as the reads page it: each list by `per_page` and `page`, filtered by `since` and `created`. */
+  function serve(
+    github: Required<Pick<Saved, "open" | "closed" | "comments" | "pulls" | "pushes">>,
+    path: string,
+  ) {
+    const [route, query = ""] = path.slice(REPO_PATH.length).split("?");
+    const params = new URLSearchParams(query);
+    const per = Number(params.get("per_page"));
+    const page = Number(params.get("page") ?? 1);
+    const slice = <T>(list: T[]) => list.slice((page - 1) * per, page * per);
+    if (route === "/issues" && params.get("state") === "open") return slice(github.open);
+    if (route === "/issues") return slice(github.closed);
+    if (route === "/issues/comments")
+      return slice(github.comments.filter((c) => c.created_at >= (params.get("since") ?? "")));
+    if (route === "/pulls") return slice(github.pulls);
+    const from = (params.get("created") ?? "").replace(/^>=/, "");
+    return slice(github.pushes.filter((run) => run.created_at >= from));
+  }
+
+  it(`holds for every count from 0 to ${MAX} of open items, comments, pull requests and pushes, on either kind of round`, () => {
+    let cases = 0;
+    for (const since of [null, "2026-12-01T12:00:00Z"])
+      for (let openCount = 0; openCount <= MAX; openCount++)
+        for (let commentCount = 0; commentCount <= MAX; commentCount++)
+          for (let pullCount = 0; pullCount <= MAX; pullCount++)
+            for (let pushCount = 0; pushCount <= MAX; pushCount++) {
+              // Open items filed from day 1, hours apart, the second by a member who may write; one
+              // closed item filed on day 0.
+              const open = Array.from({ length: openCount }, (_, i) =>
+                item(
+                  10 + i,
+                  hours(i * 5),
+                  i === 1 ? { author: "member-2", association: "MEMBER" } : {},
+                ),
+              );
+              const closed = [item(1, hours(-24), { closed: hours(-2) })];
+              // Comments alternate crew and reporter: the first on the closed item before any open
+              // item was filed, the rest on the open items, each after its item's filing, so some
+              // fall between the oldest and the newest filing; oldest first, as GitHub lists them.
+              const comments = Array.from({ length: commentCount }, (_, i) => {
+                const on = i === 0 || openCount === 0 ? 1 : 10 + (i % openCount);
+                const time = on === 1 ? hours(i - 1) : hours(5 * (i % openCount) + 1 + i);
+                return i % 2 === 0
+                  ? crew(on, time)
+                  : comment(on, time, `reporter-${i}`, i === 1 ? "CONTRIBUTOR" : "NONE");
+              }).sort((a, b) => a.created_at.localeCompare(b.created_at));
+              const pulls = Array.from({ length: pullCount }, (_, i) => ({
+                number: 100 + i,
+                head: { sha: String(i).padStart(40, "0") },
+              }));
+              // Two pushes before either window, one after the previous round but before the hour a
+              // day before NOW (2026-12-04T12:00:00Z), and the rest inside both.
+              const pushes = [
+                ...Array.from({ length: 2 }, (_, i) => ({
+                  head_sha: "f".repeat(40),
+                  created_at: hours(-48 - i),
+                })),
+                { head_sha: "e".repeat(40), created_at: hours(60) },
+                ...Array.from({ length: pushCount }, (_, i) => ({
+                  head_sha: String(i).padStart(40, "0"),
+                  created_at: hours(108 + i),
+                })),
+              ];
+              const github = { open, closed, comments, pulls, pushes };
+
+              const saved: Required<Saved> = {
+                open: [],
+                closed: [],
+                comments: [],
+                pulls: [],
+                pushes: [],
+                permissions: {},
+                pages: {},
+              };
+              let rounds = 0;
+              for (;;) {
+                const reads = readsToSave(saved, {
+                  repo: "example-org/infinitary",
+                  since,
+                  now: NOW,
+                  pageSize: PAGE,
+                });
+                if (reads.length === 0) break;
+                rounds++;
+                expect(rounds, `case ${cases}: still reading`).toBeLessThanOrEqual(
+                  Math.ceil((MAX + 1) / PAGE) + 3,
+                );
+                for (const read of reads) {
+                  const login = read.path.match(/\/collaborators\/([^/]+)\/permission$/)?.[1];
+                  if (login) {
+                    saved.permissions[login] = "admin";
+                    saved.pages[read.file] = 1;
+                    continue;
+                  }
+                  const list = serve(github, read.path) as never[];
+                  const kind = read.file.replace(/-\d+$/, "") as
+                    | "open"
+                    | "closed"
+                    | "comments"
+                    | "pulls"
+                    | "pushes";
+                  (saved[kind] as never[]).push(...list);
+                  saved.pages[read.file] = list.length;
+                }
+              }
+
+              // What the rule's words say each list must hold, worked out from the generated data.
+              const commentsFrom = since ?? open[0]?.created_at ?? "2026-12-04T12:00:00Z";
+              const pushesFrom = since ?? "2026-12-04T12:00:00Z";
+              const label = `case ${cases}: ${JSON.stringify({ since, openCount, commentCount, pullCount, pushCount })}`;
+              expect(
+                saved.open.map((i) => i.number),
+                label,
+              ).toEqual(open.map((i) => i.number));
+              expect(
+                saved.closed.map((i) => i.number),
+                label,
+              ).toEqual([1]);
+              expect(saved.comments, label).toEqual(
+                comments.filter((c) => c.created_at >= commentsFrom),
+              );
+              expect(saved.pulls, label).toEqual(pulls);
+              expect(saved.pushes, label).toEqual(
+                pushes.filter((run) => run.created_at >= pushesFrom),
+              );
+              const writers = [
+                ...new Set(
+                  [...open, ...closed, ...comments.filter((c) => c.created_at >= commentsFrom)]
+                    .filter((t) =>
+                      ["OWNER", "MEMBER", "COLLABORATOR", "CONTRIBUTOR"].includes(
+                        String(t.author_association),
+                      ),
+                    )
+                    .map((t) => String(t.user?.login)),
+                ),
+              ].sort();
+              expect(Object.keys(saved.permissions).sort(), label).toEqual(writers);
+              cases++;
+            }
+    expect(cases).toBe(2 * (MAX + 1) ** 4);
   });
 });
 

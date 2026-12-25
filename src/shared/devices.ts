@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { appFollowReportSchema } from "./appFollow";
+import { awakeLineSchema } from "./awake";
 import { shortCommit } from "./buildIdentity";
 import {
   abilityGrantSchema,
@@ -16,9 +17,9 @@ import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { phoneTailscaleSchema } from "./tailscale";
 import { updateLetGoSchema, updateWorkSchema } from "./update";
+import { workHoursSchema } from "./workHours";
 import { deviceWorkSetupSchema } from "./workSetup";
 
-export { deviceJoinedLine } from "./deviceJoined";
 export { dialAddressSchema, splitDialAddress, typedDialAddress } from "./dialAddress";
 
 /**
@@ -130,12 +131,16 @@ export function systemRunsWork(system: DeviceSystem | undefined): boolean {
 
 /**
  * Whether a computer that runs work gets a newer Infinitary only by an
- * install there (docs/devices.md, "Updating"): a Windows PC, which no home
- * sends a build and which has no updater of its own yet. Its home says to
- * install the newer Infinitary on that PC rather than offer Update.
+ * install there (docs/devices.md, "Updating"): a Windows PC whose work keeps
+ * no copy of its own its home updates, as one on a version from before
+ * `windows-work-copy` does not (`downloads` on its other version). Its home
+ * says to install the newer Infinitary on that PC rather than offer Update.
  */
-export function installedThere(device: { system?: DeviceSystem | undefined }): boolean {
-  return device.system === "windows";
+export function installedThere(
+  device: { system?: DeviceSystem | undefined },
+  other: { downloads?: true | undefined } | undefined,
+): boolean {
+  return device.system === "windows" && other?.downloads !== true;
 }
 
 /** What a home says of a computer it cannot update, on another version. */
@@ -689,6 +694,12 @@ export const deviceViewSchema = z.strictObject({
    */
   abilities: deviceAbilitiesSchema.optional(),
   /**
+   * The hours it takes work the app places on its own (docs/devices.md,
+   * "Work hours"); absent is any time. A view that does not list
+   * `computer-work-hours` is sent the row without it.
+   */
+  workHours: workHoursSchema.optional(),
+  /**
    * The macOS user a computer that runs work runs as, as it said when it
    * joined; absent for a view.
    */
@@ -700,8 +711,19 @@ export const deviceViewSchema = z.strictObject({
    * a device that joined before the home recorded it.
    */
   onThisMac: z.boolean().optional(),
-  /** This paired work service runs beside its own home, which represents it in the map. */
+  /**
+   * Retired: an older home's mark on its own computer's work service, which
+   * a home that lists `work-joins-home` takes over at its start instead
+   * (docs/devices.md, "Work a move left beside the first mate") and never sends.
+   */
   homeWork: z.literal(true).optional(),
+  /**
+   * This computer's own work service, whose work could not join the first
+   * mate at its start and was put back: it runs as before, and the first
+   * mate tries again after its next update. A view that does not list
+   * `work-joins-home` is sent the list without it.
+   */
+  joinFailed: z.literal(true).optional(),
   /**
    * The address its person added it at over Remote Login, such as
    * `sam@mini.local` (docs/devices.md, "Adding a computer by its address"): the
@@ -888,6 +910,18 @@ export const deviceViewSchema = z.strictObject({
    * not said.
    */
   workSetup: deviceWorkSetupSchema.optional(),
+  /**
+   * Whether it stays awake while it works, from the last time the home told
+   * it (`computer-awake.md`); absent before then, and on a computer without
+   * the change.
+   */
+  awake: awakeLineSchema.optional(),
+  /**
+   * Whether its System resource scheduler is on, the switch its row shows
+   * (`load-scheduler.md`); only on a computer that runs work, and absent from a
+   * home without the change.
+   */
+  scheduler: z.boolean().optional(),
 });
 export type DeviceView = z.infer<typeof deviceViewSchema>;
 
@@ -1144,6 +1178,12 @@ export function wordedDeviceLabel(device: LabelledDevice): string {
 export const ownComputerNamesSchema = z.strictObject({
   name: z.string().min(1).max(256),
   chosen: deviceNameSchema.optional(),
+  /** Whether this computer stays awake while its crew works (`computer-awake.md`). */
+  awake: awakeLineSchema.optional(),
+  /** Whether the first mate's computer's System resource scheduler is on (`load-scheduler.md`). */
+  scheduler: z.boolean().optional(),
+  /** The hours this computer takes work the app places on its own (`computer-work-hours.md`); absent is any time. */
+  workHours: workHoursSchema.optional(),
 });
 export type OwnComputerNames = z.infer<typeof ownComputerNamesSchema>;
 

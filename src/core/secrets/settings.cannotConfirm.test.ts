@@ -1,8 +1,13 @@
 import { generateKeyPairSync, sign } from "node:crypto";
-import { copyFile, realpath, writeFile } from "node:fs/promises";
+import { copyFile, realpath, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Card } from "@shared/cards";
-import { SECRET_DEVICE_WORDS, SECRETS_WORDS } from "@shared/secrets";
+import {
+  SECRET_DEVICE_WORDS,
+  SECRETS_WORDS,
+  type SecretsDesktop,
+  type SecretsInstall,
+} from "@shared/secrets";
 import { placedSecretUseAnswerSchema } from "@shared/workSecrets";
 import { describe, expect, it } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
@@ -33,13 +38,22 @@ import { SecretsSettings } from "./settings";
 // INF-9917, grown from outside report #347 ("on the phone without naming which
 // device"): where only an enrolled phone or Mac can allow, the card names each
 // by its label and the approvals answer lists them for the views' notes.
+// #479, after INF-11736's reproduction: on a deb, rpm or Arch install whose
+// own desktop polkit cannot reach, Settings' notice names setting up an
+// approving device instead, so the view says why while the crew's part is off.
+// Outside report #1491: a Windows PC whose account has no password has nothing
+// to confirm the person with, so the card and Settings say that and how to set
+// one, and a card no device can allow never says to allow from an unnamed one.
 // Custody and the system confirmation are disposable stand-ins; the program is
 // a real /bin/sh script and the phone's key and signature are real P-256 ones.
 
 type Raised = Omit<Card, "author" | "priority" | "status" | "createdAt">;
 const PHONE = "3B9E1D52-7A4C-4F18-8D6E-2C5A9F0B7E41";
 
-function fixture() {
+function fixture(
+  installed: { install?: SecretsInstall; desktop?: () => Promise<SecretsDesktop | undefined> } = {},
+  { noPassword = false } = {},
+) {
   const dir = scratchDir("secrets-cannot-confirm-");
   const custody = disposableCustody();
   const cards: Raised[] = [];
@@ -47,6 +61,7 @@ function fixture() {
   let confirms = 0;
   const controlOff = new Set<string>();
   const settings = new SecretsSettings({
+    ...installed,
     open: (initialize) =>
       ProtectedSecrets.open({
         dir,
@@ -56,6 +71,7 @@ function fixture() {
         environment: () => ({}),
         authentication: {
           available: async () => canConfirm,
+          ...(noPassword ? { lacksPassword: async () => !canConfirm } : {}),
           confirm: async () => {
             confirms += 1;
             return canConfirm;
@@ -161,8 +177,44 @@ describe("a use card on a computer that cannot confirm the person", () => {
     expect(use.card()?.body).toContain(
       "This computer cannot confirm it is you, so it offers no Allow",
     );
+    expect(use.card()?.body).not.toContain("allow from");
     await f.click(SECRETS_WORDS.deny, use.card());
     expect(await use.state()).toBe("denied");
+    expect(f.confirms()).toBe(0);
+  });
+
+  it("names the missing password and where to set one on a Windows PC whose account has none", async () => {
+    const f = fixture({ install: "other" }, { noPassword: true });
+    const run = await f.deployRun();
+    const use = await f.deploy();
+    expect((await f.settings.view()).noPassword).toBeUndefined();
+    f.cannotConfirm();
+    await f.click(SECRETS_WORDS.once, use.card());
+    const why =
+      "Your Windows account has no password: set one in Windows Settings, Accounts, Sign-in options.";
+    expect(use.labels()).toEqual([SECRETS_WORDS.deny]);
+    expect(use.card()?.body).toContain(why);
+    expect(use.card()?.body).not.toContain("On Linux");
+    expect((await f.settings.view()).noPassword).toBe(true);
+    expect((await f.deploy(run, "deploy-2")).asked).toMatchObject({ reason: "confirmation" });
+    expect(f.confirms()).toBe(0);
+  });
+
+  it("says the same on a card of several uses", async () => {
+    const f = fixture({ install: "other" }, { noPassword: true });
+    await f.deploy();
+    await f.settings.commandFor({ task: "preview-task" }).inject({
+      id: "preview-1",
+      reason: "Deploy a preview of the website",
+      ...(await f.deployRun()),
+    });
+    const shared = () => f.cards.at(-1);
+    expect(shared()?.title).toBe("Give secrets to 2 programs?");
+    f.cannotConfirm();
+    await f.click(SECRETS_WORDS.once);
+    expect(shared()?.actions.map((action) => action.label)).toEqual([SECRETS_WORDS.deny]);
+    expect(shared()?.body).toContain("Your Windows account has no password");
+    expect(shared()?.body).not.toContain("allow from");
     expect(f.confirms()).toBe(0);
   });
 
@@ -255,6 +307,26 @@ describe("Secrets on a computer that cannot confirm the person and has no approv
     expect(replaced.entries[0]?.version).toBe(2);
   });
 
+  it("says why a package install's own desktop is out of reach, read only while the crew's part is off", async () => {
+    let reads = 0;
+    const desktop = async (): Promise<SecretsDesktop> => {
+      reads += 1;
+      return "none";
+    };
+    const f = fixture({ install: "package", desktop });
+    await f.keepDeployment();
+    expect((await f.settings.view()).desktop).toBeUndefined();
+    expect(reads).toBe(0);
+    f.cannotConfirm();
+    expect((await f.settings.view()).desktop).toBe("none");
+
+    const appImage = fixture({ install: "appimage", desktop });
+    await appImage.keepDeployment();
+    appImage.cannotConfirm();
+    expect((await appImage.settings.view()).desktop).toBeUndefined();
+    expect(reads).toBe(1);
+  });
+
   it("answers the crew's check with confirmation, and its use raises no card", async () => {
     const f = fixture();
     await f.keepDeployment();
@@ -286,29 +358,38 @@ describe("Secrets on a computer that cannot confirm the person and has no approv
     expect(f.cards).toHaveLength(raised);
   });
 
-  // Review INF-7772's near match: an allowance for the same path and secrets
-  // whose program has since changed covers nothing, so check and inject both
-  // refuse it before any card, as the run itself would be refused.
-  it("refuses a run whose program changed since this task's allowance, with no card", async () => {
+  // INF-15946 part 2: an allowance binds the task, the computer and each secret's record, not
+  // the program, so a native program whose content changed since the allowance is still
+  // covered with no card while the computer cannot confirm. Both programs are native: `true`,
+  // then a copy of this Node, since macOS kills a copy of almost every other system program;
+  // `true` ignores the code and Node exits 3, so the exit code shows which one ran.
+  it("runs a program changed since this task's allowance, with no card", async () => {
     const f = fixture();
     await f.keepDeployment();
     const cwd = await realpath(scratchDir("secrets-cannot-confirm-binary-"));
     const program = join(cwd, "deploy");
     await copyFile("/usr/bin/true", program);
-    const run = { cwd, argv: [program], env: { DEPLOY_TOKEN: "website-staging" } };
+    const run = {
+      cwd,
+      argv: [program, "-e", "process.exit(3)"],
+      env: { DEPLOY_TOKEN: "website-staging" },
+    };
     const first = await f.deploy(run, "deploy-first");
     await f.click(SECRETS_WORDS.task, first.card());
     await expect.poll(first.state).toBe("completed");
-    await copyFile("/usr/bin/false", program);
+    // A new file, not one rewritten in place, which macOS would kill for its cached signature.
+    await rm(program);
+    await copyFile(process.execPath, program);
     f.cannotConfirm();
-    expect(await f.command.check(run)).toEqual({ problem: "confirmation" });
+    expect(await f.command.check(run)).toMatchObject({ decision: "allow", allowedBy: "task" });
     const raised = f.cards.length;
     const again = await f.deploy(run, "deploy-changed");
-    expect(again.asked).toMatchObject({ state: "unavailable", reason: "confirmation" });
+    await expect.poll(again.state).toBe("completed");
+    expect(await f.command.status(again.asked.request)).toMatchObject({ exitCode: 3 });
     expect(f.cards).toHaveLength(raised);
   });
 
-  it("still runs a use a saved Always allow covers, with no card", async () => {
+  it("still runs a use whose secret the card set to Always allowed, with no card", async () => {
     const f = fixture();
     await f.keepDeployment();
     const run = await f.deployRun();

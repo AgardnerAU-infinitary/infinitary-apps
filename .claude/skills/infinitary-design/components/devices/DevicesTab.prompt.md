@@ -57,7 +57,8 @@ The inspector uses the Projects list's box and the existing device row shape:
 The summary line is "Runs website and api" or "Runs no project yet", then "Signed in to Codex, Claude and GitHub" or "No sign-ins yet".
 It leads with "Controlling your first mate now" while Infinitary is open on that computer.
 A Windows PC that joined from its window controls and runs work as a Mac does, and reads the same.
-On another version, its line ends "Install the newer Infinitary on that computer.", since no update reaches a Windows PC yet, and it has no Match button.
+A PC whose work keeps its own copy of Infinitary is updated over the connection as a Mac is, and its row offers Match the same way.
+One from before that, on another version, ends its line "Install the newer Infinitary on that computer.", since no update reaches it, and it has no Match button.
 On the right one mono status - "1 task" in `--accent`, "idle", "connecting" while its SSH connection is being made, or "out of reach since 14:02" in `--warn` - then the row's ⋯ (below, "The row").
 The dot is `ok` while the device answers, `idle` while its connection is being made (its status reads "connecting"), and `warn` while it is out of reach.
 While Infinitary there is updated, its row follows the update's step in place of the status, even when Devices opened part way, and its dot is `idle` while it is out of reach; the Map reads "Updating" on a dotted edge, never Out of reach, for up to three minutes heard from nowhere.
@@ -96,26 +97,29 @@ On the first mate's computer, its own built-in Tailscale is a row of Ways to rea
 Every other connected desktop computer's row adds, under its facts and above a `--line-1` rule, the same row titled "Tailscale on MacBook Air", with its switch, sign-in link, status and Sign out, set on that computer through the first mate's computer.
 On a computer that controls the first mate, that computer's own row draws "Tailscale on this computer" in its place, read and set on this computer itself; it never stands under `CONTROLLING`, which holds only what happens on the other computer.
 It shows wherever this computer's row shows, and so waits with the rest of the list while the first mate's computer is too old to answer it.
+While it waits for sign-in, with a `warn` dot, its `--text-sm` line follows Tailscale: with the sign-in link, "Sign in on Tailscale's page to add this computer to your network." and a secondary Sign in to Tailscale button; with no link yet, "Waiting for Tailscale's sign-in page…" and nothing to press; with no link and Tailscale's sign-in error, "This computer could not reach Tailscale's sign-in service.", then a `details` "What Tailscale said" in `--fg-2` holding Tailscale's own words in mono `--text-xs` `--fg-3`, and a secondary Try again button that turns it on again (outside issue #2113).
+Another computer's row names it: "Mac mini could not reach Tailscale's sign-in service."
 Under its switch, a Tailscale row says where its device stands in one `--text-sm` line, with no status line of its own while it is off: "Not on Tailscale.
 On another network, Linux Box cannot reach this computer." in `--warn` with a `warn` dot (the first mate's computer's own row: "your other devices cannot reach this computer"), "On another Tailscale network, work.example.org. …" in `--warn` when it runs on another tailnet, and "On Tailscale through the Tailscale app.
 Built-in Tailscale is not needed there." in `--fg-2` with an `ok` dot when it holds the Tailscale app's address; a phone or computer too old to say reads nothing.
 A phone's row adds the same row titled "Tailscale on iPhone" with no switch, since only the phone turns it on: "On Tailscale in Infinitary." or the Tailscale app's line with an `ok` dot, or, with a `warn` dot, "Not on Tailscale.
-On another network, iPhone cannot reach this computer." then "Turn it on in Infinitary on iPhone, under Settings, Devices.", each in `--warn`.
+On another network, iPhone cannot reach this computer." then "Turn it on in Infinitary on iPhone, on the page for Mac mini in Settings.", each in `--warn`.
 While the first mate's computer cannot answer the list at all, such as while it is out of reach, this computer's row stands alone under the first mate's ways, named "This computer" with the mono line "Your other devices show once MacBook Pro answers.", and "Tailscale on this computer" under it, since built-in Tailscale is how this computer reaches the first mate from another network (the captain's pick on INF-10169's review).
 
 **What it can do** (the captain's ask: "every connected machine to toggle a few independent settings: can control first mate ... can take work"; their pick "in-view": the switches sit in view on the selected row, with the question asked in place).
-Under the facts of every device's row, This computer's included, the micro label "What it can do" (`--text-xs --fg-3`) over two rows, four in the first mate's own window on a computer that could run it (below), each the switch's name in `--text-sm --fg-1`, one `--text-sm --fg-2` line under it, and the core `Switch` on the right, named for a screen reader as "Mac mini can control your first mate":
+Under the facts of every device's row, This computer's included, the micro label "What it can do" (`--text-xs --fg-3`) over two rows, four on a computer that could run it (below) in any supported controlling window, each the switch's name in `--text-sm --fg-1`, one `--text-sm --fg-2` line under it, and the core `Switch` on the right, named for a screen reader as "Mac mini can control your first mate":
 - "Can control your first mate", with "Infinitary open there shows your first mate and its cards."
 - "Can take work", with "New tasks can start there."
 - "Can run your first mate", with "It keeps a live copy of your first mate, so it can take over if the computer that runs it is out of reach."
 - "Runs your first mate", with "Turn on to move your first mate here.
   Only one computer runs it."
-  The last two (part 3 of the same plan: "runs first mate can only be active on one machine") stand only where the first mate lives; a window of another computer shows the first two.
+  The last two appear in any window controlling the first mate when both ends support them; an older pairing shows the first two.
+  A controlling window names the computer the first mate runs on and the one it would move to instead of saying here.
   On This computer's row they read "It holds your first mate's record." and "Your first mate runs here.
   Only one computer runs it.", both on.
   Under Can run stands where the copy stands (below, "Keeping a copy") and a small ghost "Ready to take over", which opens its list.
   A switch the device lacks the part for stays a Tab stop, `off`, with its reason in place of its line and as the switch's note: "A phone only controls.", "Infinitary opened as Builder is Builder's own.", "It runs a first mate of its own or takes work for another, so it only controls this one.", "It is a second Infinitary on the first mate's computer, which already takes the work.", "Joined before computers could do both.
-  Add it again to change this."; This computer's Can take work reads "The computer that runs your first mate always takes work.", and in a window of another computer its Can control reads "It runs your first mate, so it always controls it."
+  Add it again to change this."; This computer's Can take work reads "The computer that runs your first mate always takes work.", and in a window without the move controls its Can control reads "It runs your first mate, so it always controls it."
   While no other computer could run the first mate, This computer's Can control, Can run and Runs read "No other computer could run your first mate yet."
   No switch waits on another.
   Turning Can control, Can take work or Can run on happens at once and asks nothing.
@@ -142,6 +146,25 @@ Under the facts of every device's row, This computer's included, the micro label
   A card from the first mate opens this tab on that row: one to turn a switch on turns it, and one to turn a switch off arrives with its question asked.
   Activity says each change, naming the window it was changed on when that was another computer's: "Mac mini can no longer control your first mate.
   Changed on MacBook Air.", "Mac mini takes no new work.", "Mac mini can take work again."
+
+**Work hours** (the captain's ask: "I should be able to tell you which hours I want a machine to take work").
+Under What it can do and above While it works, on the row of every computer that runs work, one `--text-sm --fg-2` line says when it takes work the app sends it on its own: "Takes work the app sends it on its own at any time", or "Takes work the app sends it on its own only every day from 2:00 AM to 8:00 AM", naming the time zone when it is not the window's own.
+A small secondary Button "Change hours" ends the line, named for a screen reader "Change the hours Mac mini takes work the app sends it on its own".
+It opens the editor in the line's place: "When should Mac mini take work the app sends it on its own?", what happens outside the hours, and the time zone, then for each set of hours seven day checkboxes and core `Input` times From and To, with a ghost "Remove" once there are two or more.
+Under them stand a small secondary "Add hours", the primary "Save hours", a small secondary "Any time" once hours are saved, which clears them, and a ghost "Cancel".
+Opening it moves focus to the first day; Escape, Cancel, Save hours and Any time close it and give focus back to Change hours.
+A set with no day is refused under the editor in `--warn`, "Pick at least one day for each set of hours.", as is a save that fails, and nothing is saved.
+The words never name the setting Automatic.
+
+**While it works** (the captain's ask: "make that off by default, and give a per-machine setting to turn it on. call it "system resource scheduler"").
+Under the work hours line on the row of every computer that runs work - This computer, another computer and Running as another user - the micro label "While it works" (`--text-xs --fg-3`, What it can do's shape) holds what that computer does while its crew works.
+First its awake line, moved from the facts, in `--text-sm --fg-2`, such as "Stays awake while it works"; then one switch row in What it can do's shape: "System resource scheduler", the line "Your crew's heavy runs wait their turn so Mac mini keeps enough processors and memory.", and the core `Switch`, named for a screen reader "System resource scheduler on Mac mini".
+It is off by default, and a group with neither an awake line nor a switch stands nowhere.
+Turning it on happens at once and asks nothing.
+Turning it off while nothing waits happens at once too; while runs wait there it asks in place, What it can do's question shape: "Turn off the System resource scheduler on Mac mini?", "3 runs waiting there start at once." and "Runs already going keep going.", with a small ghost "Keep it on", focused, and a small danger "Turn off".
+Escape or Keep it on closes the question and gives focus back to the switch.
+A refusal stands under the switch in `--warn`: "Where each computer's System resource scheduler stands cannot be read right now, so nothing changed."
+Activity says each change, naming the window it was changed on when that was another computer's: "Mac mini's System resource scheduler is on: its heavy runs wait their turn." and "Mac mini's System resource scheduler is off: its heavy runs start at once."
 
 **Approving secret uses** (INF-1690 piece 4, captain's pick: "In Devices, as a switch on the paired iPhone"; INF-4207 decision 8 adds a Mac "set up once on the home, like a phone").
 While Secrets are set up and open on this computer, the row of each phone, and of each Mac that controls this computer, adds, under its summary, the core `Switch` with its label "Approves secret uses" after it, then one `--text-sm --fg-2` line that says where it stands.
@@ -199,11 +222,13 @@ The reasons are another first mate's work there, this first mate's work under an
 Held on the local network keeps its own strip beneath instead of a second one saying the same.
 While its work is starting the strip reads "Its work on iMac is starting.", the status reads "setting up" in `--fg-2`, and there is no Fix it.
 Once its work is in reach the line and the button go.
+While this computer updates or restarts that Mac's work, the row reads updating and adds no strip for a run that has not reached it yet.
 
 The joining window says the same from its side, in the quiet strip under the input the voice and diagnostics notices wear (`voice/VoiceInput.prompt.md`, "Under the pill"): one `--text-sm --fg-2` line naming why, such as "This computer cannot run work for MacBook Pro: Infinitary is not allowed to run in the background.
 On a Mac, turn it on in System Settings › General › Login Items, then try again.", a small ghost "Not now", and one small secondary "Try again", which reads "Trying again" while the check runs.
-It shows only while its work cannot start or has not reached that computer, never while it is starting, and goes once its work is in reach; the window checks again by itself as it comes back to the front, so a trip to System Settings clears it.
-Not now folds it into a quiet ghost line at the top bar's left, after the line that names the other computer: a 6px `--warn` dot and "This computer's work: see why" in `--text-sm`, whose press opens the notice again.
+It shows only while its work cannot start or has not reached that computer, never while it is starting or that computer updates it, and goes once its work is in reach; the window checks again by itself as it comes back to the front, so a trip to System Settings clears it.
+A run that has not reached that computer reads "This window reaches MacBook Pro, but the work this computer runs for it in the background has not reached it.", so the line never reads as if the window itself had not.
+Not now folds it into a quiet ghost line at the top bar's left, after the line that names the other computer: a 6px `--warn` dot and the state it leaves this computer in, "No new work here", in `--text-sm`, whose press opens the notice again.
 It stays folded while the window runs and the reason stays the same; a new reason, or a stop after the work ran, shows it whole again.
 
 **Reached over your SSH.**
@@ -337,8 +362,8 @@ A task the move refuses stands under the tab as the problem, one line each, and 
 
 **Moving your first mate** (INF-4207 piece 5, captain: "let me move my home from macbook to mac mini").
 Turning on a computer's "Runs your first mate", or choosing it when This computer's switches ask where the first mate moves, opens an aside under the row, the Ready list.
-Shown only where the first mate lives, never in a window of another computer; a computer being removed is never offered.
-The aside holds the question "Move your first mate to Mac mini?" over one `--fg-2` sentence saying what happens ("Your first mate pauses for a moment while its whole record crosses, then runs on Mac mini, and your other devices follow on their own."), then what the switches will be ("Once your first mate runs there, Mac mini can control and run it." and what this computer keeps).
+Every supported controlling window offers the same Ready list, Move now, progress and Cancel, including for a move to the computer in use; a computer being removed is never offered.
+The aside holds the question "Move your first mate to Mac mini?" over one `--fg-2` sentence saying what happens ("Your first mate keeps working while its record crosses, pauses for the last copy, then runs on Mac mini, and your other devices follow on their own."), then what the switches will be ("Once your first mate runs there, Mac mini can control and run it." and what this computer keeps).
 While that computer is checked the aside says "Checking Mac mini…".
 Then one line per gap, a plain list at `--text-sm`: a gap that keeps the move from starting in `--warn`, a note about what differs after it in `--fg-2`; with none, "Nothing stands in the way.".
 A line saying a computer lacks the disk space the move needs carries, while the Computer cleanup runbook is on, a small secondary "Look for space to free" under its words, a Tab stop pressed with Enter or Space.
@@ -360,31 +385,47 @@ Your other connected computers, windows and phones dial the same addresses meanw
 Move now still goes.", with the same mono rows of each address and why under it; and "Not checked: iPhone and Old laptop.
 Each is not connected now, or runs an Infinitary that cannot check whether it reaches Mac mini."
 Move now stays enabled whatever those notes say.
+Under the lines, `--space-3` apart, one native checkbox in `--accent`, ticked, with its label at `--text-sm --fg-1`: "Start the first mate when Mac mini signs in".
+It stands above the actions, also in the panel of a move that failed or was cancelled, and is left out for a computer that cannot set it; Space toggles it, and the pick goes with Move now.
 The actions are a primary "Move now", disabled while any gap blocks, and a ghost "Not now", focused so Enter never moves.
 Where the Secrets go along, their note says so before the click ("Your Secrets go along, sealed with Mac mini's own lock, once you confirm on this computer at Move now."), adding where Mac mini takes the approving devices too "Your approving devices go along, and this computer becomes one.
-Saved choices start empty there.", and Move now asks this computer's own Touch ID, password or polkit prompt once, naming Mac mini, before anything crosses; nothing is asked on Mac mini.
+Saved choices start empty there.", and Move now asks for confirmation once on the computer in use, naming Mac mini, before anything crosses.
+In another window, the line says to confirm here when this Mac or Windows PC approves, or that the Secrets stay behind if it cannot approve.
+The destination never asks a second time.
 Where they cannot, the note says why they stay (an older Infinitary there, no keychain there, Secrets not open here, or no way to confirm you here).
 A refused confirmation starts no move: the aside stays as it was and says "You did not confirm on this computer, so your first mate stays here.
 Press Move now to try again." in `--warn` above the actions.
-Once moving, the aside says each step as one `role="status"` line and offers a ghost "Cancel the move" until the first mate stops for the last copy.
-The first line, "Moving your first mate to Mac mini.", stands from the moment the move is accepted, so Move now never shows again while nothing has crossed yet; later lines say what the move does now, never a step already done: "Moving started tasks to Mac mini first: 2 of 3 moved so far.", "Packing and sending project 3 of 22 to Mac mini.", "Listing the files of your first mate's record to copy to Mac mini: 1,204,311 found so far." and "Copying your first mate's record to Mac mini." with a mono percentage beside it.
-A count that is not the copy's stays in the line's words, so it never reads as a step number.
-When Mac mini goes out of reach before the first mate stopped, the move waits rather than failing: the step line says "Mac mini is out of reach, so the copy waits for it.
+Once moving, the Ready list gives way to the move panel (captain: "it should not simply blend into the surrounding text. it should have a proper progress bar"), from the moment the move is accepted, so Move now never shows again while nothing has crossed yet.
+The panel is a `--bg-2` box with a `--line-2` border and `--radius-m` corners.
+Its head reads "Moving your first mate to Mac mini" in `--fg-1` with the whole move's percentage in mono at its right.
+Under it one bar 6px tall of six segments 2px apart, one per step, each as wide as its share: "Move started tasks", "Pack and send projects", "List the record's files", "Copy the record", "Last copy" and "Start on Mac mini".
+A segment fills in `--accent`, in `--warn` while its step waits or after it failed, and every segment turns `--ok` once moved; the start's segment fills by the steps that computer says it took, and with a moving stripe, held still under reduced motion, while that computer says nothing of them.
+The bar is a `role="progressbar"` whose value text names the percentage, the step running now and the time-left words under it.
+Under the bar a `--text-sm` line: "Started 2:14 PM" in `--fg-3` at its left, and at its right in `--fg-2` "About 3 h 10 min until your first mate pauses", from the copy's last two minutes, or "Time left shows after a minute of copying" before that; while it waits, "Waiting for Mac mini" in `--warn`; from the last copy on, "Started 2:14 PM · paused at 5:31 PM" beside "Paused 4 min so far".
+Then one row per step, in order: its plan mark (done, current, next, and current in `--warn` while waiting), its name, its count in mono `--fg-2` and its time in mono at the right, the finish time once done or the time so far while it runs.
+A step not started shows what the Ready list measured: "3 projects · 2.3 GB", "about 1,204,311 files", "154.6 GB", and the last copy "your first mate pauses from here".
+A running step shows its count: "2 of 3 moved", "2 of 3 sent", "980,442 of about 1,204,311 files", "61.2 GB of 154.6 GB · 1.1 GB a minute", and the start what that computer says it does: "1,204,311 of 1,204,311 files checked", "980,442 of 1,204,311 files in place", "cloning project 2 of 3", then "starting your first mate there"; before it says, or when it cannot, "putting your first mate in place there".
+No row stands for a step already done, and the percentage never goes down.
+The foot says what happens next in `--fg-3`, "Your first mate keeps working until the last copy.
+The move pauses while either computer sleeps.", beside a ghost "Cancel the move" until the first mate stops for the last copy; after it, "Your first mate stopped for the last copy, so the move can no longer be cancelled." with the same second sentence.
+A Devices tab opened mid-move shows the panel as it stands at once.
+When Mac mini goes out of reach before the first mate stopped, the move waits rather than failing: the step it waits in turns `--warn` and a `role="status"` line in the panel, in `--warn`, says "Mac mini is out of reach, so the copy waits for it.
 It carries on where it stopped once Mac mini is back.", keeping the count where the copy stood, and Cancel the move stays.
-A move that fails or is cancelled says why in the same line, with "Not now" to close the aside.
-When Mac mini is out of reach for three minutes after the first mate stopped for the last copy, the step line says this computer still waits for it, and a secondary "Start my first mate here again" stands under it.
+A move that fails or is cancelled heads the panel "The move to Mac mini stopped" with no percentage, shows the question and its sentences above it again, and says why in the panel's line, in `--warn` when it failed, with "Move now" and "Not now" in the foot; a moved one heads it "Your first mate now runs on Mac mini." at 100%, its sub line saying how long the move took and the first mate paused, with "Your other devices follow on their own." and "Not now".
+When Mac mini is out of reach for three minutes after the first mate stopped for the last copy, the panel's line says this computer still waits for it, and a secondary "Start my first mate here again" stands under it.
 It never starts anything by itself: it turns the actions into a confirmation in `--warn`, "If Mac mini comes back, it may run your first mate too.
 Your devices stay with this computer and refuse Mac mini.", over a primary "Start it here", and a ghost "Keep waiting" that is focused, so Enter never starts it.
-Start it here starts the first mate on this computer again with its record as it was, and the step line says so.
-When the Secrets are kept here and do not go along, the first and last step lines say so ("Moving your first mate to Mac mini.
-Your Secrets could not be sealed for Mac mini, so they stay on this computer."); when they went, the last line says they went along, sealed so only Mac mini can open them.
+In a controlling window, the offer and confirmation name the computer the first mate left: "Start my first mate on Studio again" and "Start it on Studio".
+The warning names Studio instead of saying this computer, and Keep waiting still has focus.
+Confirming starts the first mate on the original computer again with its record as it was, and the panel's line says so.
+When the Secrets are kept here and do not go along, the panel says so on a `--fg-2` line under the rows until the move ends ("Your Secrets could not be sealed for Mac mini, so they stay on this computer."), and the moved end's words say they stayed; when they went, the last line says they went along, sealed so only Mac mini can open them.
 On the new home, values its keychain was locked or busy to take wait under one card, "Your Secrets wait for this computer's keychain", whose Try again takes them once it is unlocked.
 Nothing moves the first mate by itself; only this click does.
 Once it runs there, Mac mini has every switch on, and this computer keeps taking work with Can control and Can run on, unless the captain turned one off to start the move.
 
 **Keeping a copy** (INF-4207 piece 7).
 A computer that runs work, not being removed, keeps a copy while its "Can run your first mate" is on.
-Like Runs, the switch is shown only where the first mate lives; a window of another computer shows only where each copy stands.
+Like Runs, the switch is in every supported controlling window; an older pairing shows only where each copy stands.
 Turning it on names it at once: it takes one full copy of the first mate's record, then each change right after the first mate saves it, and never opens the copy itself.
 A computer that keeps a copy shows where its copy stands on a line of its own under Can run, `--text-sm --fg-2`: "Taking a full copy of your first mate" with a mono percentage, "Copy in sync", "Copy catching up · 12 changes", or, out of reach, "Copy from 9:05" with the copy's time ("No copy yet" before its first).
 One whose Infinitary is too old to keep a copy reads "Update Infinitary there to keep a copy" in `--warn`.
@@ -423,6 +464,7 @@ Keep one in Settings → Devices on either of them; the other then stops running
 On the first mate's own computer, the same two homes put a section labeled "Two first mates" above the Devices list, one box and one row with a `danger` dot: "Mac Studio also says it runs your first mate, with this one's number.", then the question line "Merges, pushes and secret uses wait until you keep one.
 The one you do not keep stops running your first mate and keeps a copy of the other."
 The row ends with a ghost "Keep Mac Studio" and a secondary "Keep this one"; the answer reads in place as a status line.
+In a controlling window the same question names both computers and the secondary button names the computer this window follows.
 
 **Stepped down.**
 On a Mac that was the first mate's computer until a copy took over, Controlling adds a section labeled "Stepped down" under its own row.
@@ -430,6 +472,11 @@ One `--fg-2` sentence, "This Mac ran your first mate until Mac Studio took over 
 What this Mac saved after that never reached Mac Studio:", says which computer took over and from when its copy was.
 A box lists the newest task feed lines this Mac saved after that copy, one row each with a `warn` dot: the task's title as the name, then the line and its time in `--fg-2`; with none, one row with an `ok` dot reads "Nothing: Mac Studio had everything this Mac saved."
 A last `--fg-2` sentence says this Mac keeps its own record of that time set aside, and nothing opens it again.
+
+**Work that could not join.**
+The work service on the first mate's own computer, whose work could not join the first mate at its start (`docs/devices.md`, "Work a move left beside the first mate"), keeps its own row, and its first strip, in `--warn` with no button, reads "Its work could not join your first mate on the same computer, so it keeps running as before.
+Your first mate tries again after its next update."
+Once its work joined, the computer is one row, this computer's own, and nothing says it was two.
 
 **Another version.**
 A computer that runs work, connected on another version of Infinitary than this computer's, says so on a strip of its own: "Has Infinitary 0.1.20, older than this computer's." or "Has Infinitary 0.1.31, newer than this computer's."
@@ -549,7 +596,7 @@ A Linux or Windows home looks at its own firewall, reading only what any user ma
   To let them in, run this once in a terminal:" over `sudo ufw allow 47623/tcp`.
 - firewalld running, unless it answers that the port is open or its zone is Fedora Workstation's own, which lets every port from 1025 in: "The firewall on this computer may keep your other computers out.
   To let them in, run this once in a terminal:" over `sudo firewall-cmd --permanent --add-port=47623/tcp && sudo firewall-cmd --reload`.
-- NixOS's own firewall on: "The firewall on this computer may keep your other computers out.
+- NixOS's own firewall on, with either backend, unless its rules accept the port on every interface: "The firewall on this computer may keep your other computers out.
   To let them in, add this to your NixOS configuration and rebuild it:" over `networking.firewall.allowedTCPPorts = [ 47623 ];`.
 - Windows Defender Firewall keeping the port closed on a network profile in use, as it does where its person did not let Infinitary in when Windows asked: "The firewall on this computer may keep your other computers out.
   To let them in, run this once in PowerShell as an administrator:" over one line that adds a rule letting Infinitary's program in at the port on those profiles, first removing a rule that blocks it, or letting rules apply where the profile blocks every incoming connection.

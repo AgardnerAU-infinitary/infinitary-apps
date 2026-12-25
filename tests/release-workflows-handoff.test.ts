@@ -16,7 +16,9 @@ import { basename, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hostEnv } from "../src/core/hostEnv";
+import { pathWithOwnPython } from "./helpers/ownPython";
 import {
+  jobStarts,
   loadYamlFile,
   PUBLICATION_TOKEN,
   PUBLISHES,
@@ -69,7 +71,8 @@ describe("the signed channel workflow", () => {
       "update",
       "signed-installer",
     ];
-    expect(upload.needs).toEqual(before);
+    // INF-14511's goal: the release adds the shared card page's archive to its record, so the upload waits for it.
+    expect(upload.needs).toEqual([...before, "share-page"]);
     expect(publish.needs).toEqual([...before, "upload"]);
     // INF-4243's pick, "on every alpha", and INF-6684's piece 1, Windows on
     // stable: the release's Windows installer check must pass before
@@ -78,7 +81,9 @@ describe("the signed channel workflow", () => {
     const ready = (channel: string, windows: string) => ({
       needs: {
         resolve: { result: "success", outputs: { channel, verify_required: "false" } },
-        ...Object.fromEntries(["notes", "linux", "phone", "release"].map((name) => [name, passed])),
+        ...Object.fromEntries(
+          ["notes", "linux", "phone", "release", "share-page"].map((name) => [name, passed]),
+        ),
         verify: { result: "skipped" },
         update: { result: "skipped" },
         upload: passed,
@@ -92,6 +97,13 @@ describe("the signed channel workflow", () => {
         expect(workflowValue(job.if ?? "", ready(channel, "skipped"))).toBe(false);
       }
     }
+    // Nothing uploads unless the shared card page's archive was built.
+    for (const result of ["failure", "cancelled", "skipped"]) {
+      const { needs } = ready("alpha", "success");
+      expect(
+        workflowValue(upload.if ?? "", { needs: { ...needs, "share-page": { result } } }),
+      ).toBe(false);
+    }
     const affected = ready("alpha", "success");
     Object.assign(affected.needs.resolve.outputs, { installer_source: "merged release source" });
     for (const result of ["success", "failure", "cancelled", "skipped"]) {
@@ -100,9 +112,32 @@ describe("the signed channel workflow", () => {
       expect(workflowValue(publish.if ?? "", { needs })).toBe(result === "success");
     }
     // The windows job, as the linux job, runs whenever the notes and the
-    // phone check it needs passed.
-    expect(jobOf(release, "windows").if).toBeUndefined();
-    expect(jobOf(release, "windows").needs).toEqual(["resolve", "notes", "phone"]);
+    // phone check it needs passed, though the Play job above the phone
+    // check skipped, as it does for every alpha.
+    for (const id of ["windows", "linux"]) {
+      const job = jobOf(release, id);
+      expect(job.needs, id).toEqual(["resolve", "notes", "phone"]);
+      const starts = (notes: string, phone: string) =>
+        jobStarts(
+          job.if ?? "",
+          {
+            needs: {
+              resolve: { result: "success" },
+              notes: { result: notes },
+              phone: { result: phone },
+            },
+          },
+          {
+            success: false,
+            failure: [notes, phone].includes("failure"),
+            always: true,
+            cancelled: false,
+          },
+        );
+      expect(starts("success", "success"), id).toBe(true);
+      expect(starts("failure", "success"), id).toBe(false);
+      expect(starts("success", "skipped"), id).toBe(false);
+    }
     for (const dryRun of ["false", "true"]) {
       const contexts = { needs: { resolve: { outputs: { dry_run: dryRun } } }, vars: {} };
       expect(workflowString(upload["runs-on"] ?? "", contexts)).toBe("ubuntu-24.04");
@@ -115,6 +150,7 @@ describe("the signed channel workflow", () => {
       linux: { result: "success" },
       windows: { result: "success" },
       phone: { result: "success" },
+      "share-page": { result: "success" },
     });
     for (const result of ["success", "failure", "cancelled", "skipped"]) {
       for (const cancelled of [false, true]) {
@@ -268,6 +304,7 @@ describe("the signed channel workflow", () => {
       [`${prefix}APP_STORE_CONNECT_ISSUER_ID`]: "69a6de70-03db-47e3-e053-5b8c7c11a4d1",
       [`${prefix}APP_STORE_CONNECT_API_KEY`]: Buffer.from(pem).toString("base64"),
     };
+    const path = pathWithOwnPython(process.env.PATH);
     // A step with no `steps` context is one that runs after the restore
     // stopped before writing its output, as a cancel can leave it.
     const run = (found: Step) => {
@@ -285,7 +322,7 @@ describe("the signed channel workflow", () => {
         cwd: scratch,
         encoding: "utf8",
         env: {
-          PATH: process.env.PATH,
+          PATH: path,
           HOME: home,
           RUNNER_TEMP: temp,
           GITHUB_OUTPUT: output,
@@ -797,6 +834,9 @@ describe("the signed channel workflow", () => {
       writeFileSync(join(download, windowsName), options.windows ?? windowsBytes);
       writeFileSync(join(download, windowsZipName), options.windowsZip ?? windowsZipBytes);
       writeFileSync(join(download, "SHA256SUMS"), `${windowsSums}\n`);
+      const sharePage = join(temp, "share-page-release");
+      mkdirSync(sharePage);
+      writeFileSync(join(sharePage, `share-page-${produced.resolve.version}.tar.gz`), bytes);
       const tooling = join(temp, "workflow-tooling");
       const checkout = uploadSteps.find((candidate) => candidate.with?.path === ".release-tooling");
       for (const pattern of String(checkout?.with?.["sparse-checkout"]).trim().split("\n"))
@@ -952,7 +992,11 @@ describe("the signed channel workflow", () => {
         [windowsZipName]: _windowsZip,
         ...tapFiles
       } = files;
-      expect(held(releaseFiles(places, recordRepository, tag))).toEqual(files);
+      // The record alone also keeps the shared card page's archive (docs/card-links.md, "The page's bundle").
+      expect(held(releaseFiles(places, recordRepository, tag))).toEqual({
+        ...files,
+        [`share-page-${version}.tar.gz`]: shaOf(bytes),
+      });
       expect(held(releaseFiles(places, tapRepository, tapTag))).toEqual(tapFiles);
       expect(held(releaseFiles(places, oldTapRepository, oldTapTag))).toEqual(tapFiles);
       const stored = cloudflare(consumed);

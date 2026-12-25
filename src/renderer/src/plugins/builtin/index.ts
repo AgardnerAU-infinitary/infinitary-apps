@@ -1,6 +1,8 @@
+import { APP_PANEL_TITLE_WORDS } from "@shared/appPanelWords";
 import type { AutomationList } from "@shared/automation";
 import type { KeptJobsView } from "@shared/keptJobs";
 import type { FrameTemplate } from "@shared/plugins/frameDocument";
+import { ReadDrain } from "@shared/readOrder";
 import {
   APP_PANEL_FOLDERS,
   type AppPanelFolder,
@@ -19,6 +21,7 @@ import {
 } from "../../personal/FramedPanelBody";
 import { AppearanceTab } from "../../settings/AppearanceTab";
 import { AutomationTab } from "../../settings/AutomationTab";
+import { CommunityTab } from "../../settings/CommunityTab";
 import { DevicesTab } from "../../settings/DevicesTab";
 import { GeneralTab } from "../../settings/GeneralTab";
 import { IntegrationsTab } from "../../settings/IntegrationsTab";
@@ -28,13 +31,14 @@ import { ProjectsTab } from "../../settings/ProjectsTab";
 import { RunbooksTab } from "../../settings/RunbooksTab";
 import { SecretsTab } from "../../settings/SecretsTab";
 import { SubscriptionsTab } from "../../settings/SubscriptionsTab";
+import { readSecretsOffer } from "../../settings/secretsTabOf";
 import { UsageTab } from "../../settings/UsageTab";
 import { type PanelSource, type PluginBindings, sidePanelBinding } from "../contributions";
 import type { PluginHost } from "../host";
 import { panelRail } from "../panelRail";
 import { railRefusals, refusalWords } from "../railRefusals";
 import { appReadExecutor } from "../reads/appExecutor";
-import { onResync } from "../reads/resync";
+import { ReadRound, windowReads } from "../reads/oneTime";
 import {
   BUILTIN_PLUGIN_ID,
   builtinManifest,
@@ -75,7 +79,10 @@ export function appPanelContent({ id, manifest, gate }: AppPanelFolder): FramedP
   return {
     id,
     pluginId: gate ? gatedPluginId(gate) : BUILTIN_PLUGIN_ID,
-    title: surface?.title ?? id,
+    // Its frame's name, worded when it draws, as its header's title is.
+    get title() {
+      return APP_PANEL_TITLE_WORDS[id]();
+    },
     size: surface?.size ?? "content",
     code: { source: "builtin" },
     reads: [...(manifest.reads ?? [])],
@@ -154,11 +161,10 @@ export const builtinBindings: PluginBindings = {
     secrets: {
       Component: SecretsTab,
       onAView: true,
-      // A build without protected storage offers no tab: nothing to open and not use.
+      // Without protected storage, offered only for Signed-in sites (`secretsTabOf`).
       enabled: () =>
-        window.infinitary.secrets
-          .shown()
-          .then((result) => result.shown)
+        readSecretsOffer()
+          .then((offer) => offer.shown || offer.sitesOnly)
           .catch(() => false),
     },
     devices: {
@@ -176,6 +182,8 @@ export const builtinBindings: PluginBindings = {
           .then((result) => result.shown)
           .catch(() => false),
     },
+    // Links alone, so any first mate's computer can show them; one too old to read the star leaves the ask.
+    community: { Component: CommunityTab, onAView: true, onAnOlderFirstMate: true },
     observe: {
       frame: observeTemplate,
       // Main already gates the IPC; a failure to ask reads as "off".
@@ -284,8 +292,8 @@ function gateHolder(host: PluginHost, gate: AppPanelGate, title: string) {
  * The Knowledge panel (docs/knowledge.md, "The browser") while this build
  * keeps knowledge and there is some to show: the window asks the core at
  * start, and again after each change to knowledge, each project that comes
- * or goes, each home-window resync or link return, and each time a view's
- * first mate comes back in reach; the panel, its card and its command come
+ * or goes, each home-window resync, and each time the window's link comes
+ * back, a view's included when it stayed in reach; the panel, its card and its command come
  * and go with the answer, a view's from the first mate's computer. A build
  * that keeps no knowledge - a stable one, or a view of a first mate too old
  * to answer the question - asks once and registers nothing.
@@ -298,8 +306,8 @@ function gateHolder(host: PluginHost, gate: AppPanelGate, title: string) {
  *
  * A built-in runbook's panels (docs/runbooks.md, "Panels") while that
  * runbook is on, as Settings → Runbooks lists them, asked again on every
- * `runbooks_changed`, each home-window resync or link return, and each time
- * a view's first mate comes back in reach.
+ * `runbooks_changed`, each home-window resync, and each time the window's
+ * link comes back.
  *
  * Returns the stop function.
  */
@@ -307,41 +315,31 @@ export function startGatedPanels(host: PluginHost): () => void {
   let stopped = false;
   // i18n-exempt: not shown (names a panel in a console line)
   const knowledgeGate = gateHolder(host, "knowledge", "Knowledge");
-  let asking = false;
-  let again = false;
+  const reads = new ReadDrain();
   let off: (() => void) | null = null;
-  const ask = () => {
-    if (asking) {
-      again = true;
-      return;
-    }
-    asking = true;
-    void window.infinitary.knowledge
-      .enabled()
-      .then(({ enabled, held }) => {
-        if (stopped) return;
-        if (enabled && !off) {
-          off = window.infinitary.events.on((event) => {
-            if (
-              event.type === "knowledge_changed" ||
-              event.type === "memory_noted" ||
-              event.type.startsWith("repo_")
-            )
-              ask();
-          });
-        }
-        knowledgeGate.set(enabled && held);
-      })
-      .catch(() => {
-        // Refused or unanswered: the gate stays as it was.
-      })
-      .finally(() => {
-        asking = false;
-        if (again && !stopped) {
-          again = false;
-          ask();
-        }
-      });
+  const ask = (round = new ReadRound()) => {
+    return reads.run("knowledge", async () => {
+      if (stopped) return;
+      await round
+        .ask("inf:knowledge:enabled", [], () => window.infinitary.knowledge.enabled())
+        .then(({ enabled, held }) => {
+          if (stopped) return;
+          if (enabled && !off) {
+            off = window.infinitary.events.on((event) => {
+              if (
+                event.type === "knowledge_changed" ||
+                event.type === "memory_noted" ||
+                event.type.startsWith("repo_")
+              )
+                ask();
+            });
+          }
+          knowledgeGate.set(enabled && held);
+        })
+        .catch(() => {
+          // Refused or unanswered: the gate stays as it was.
+        });
+    });
   };
   ask();
 
@@ -384,17 +382,17 @@ export function startGatedPanels(host: PluginHost): () => void {
 
   // A built-in runbook's panels while it is on (docs/runbooks.md, "Panels"):
   // asked at start, after every change to which runbooks are on, on each
-  // home-window resync or link return, and each time a view's first mate
-  // comes back in reach. A refused or unanswered ask leaves each panel as it was.
+  // home-window resync, and each time the window's link comes back. A
+  // refused or unanswered ask leaves each panel as it was.
   const runbookGates = new Map(
     (Object.keys(runbookGatesOf([])) as RunbookPanelGate[]).map((gate) => [
       gate,
       gateHolder(host, gate, gate),
     ]),
   );
-  const askRunbooks = () => {
-    void window.infinitary.settings
-      .getRunbooks()
+  const askRunbooks = (round = new ReadRound()) => {
+    return round
+      .ask("inf:settings:runbooks:get", [], () => window.infinitary.settings.getRunbooks())
       .then((runbooks) => {
         if (stopped) return;
         const gates = runbookGatesOf(runbooks);
@@ -407,33 +405,13 @@ export function startGatedPanels(host: PluginHost): () => void {
     if (event.type === "runbooks_changed") askRunbooks();
   });
 
-  // A window can ask before its first mate answers or lose its link to it,
-  // and a refused ask leaves each gate as it was: ask both again on a resync
-  // (when a home window catches up), when a home window's link returns, and
-  // each time a view's first mate comes back in reach.
-  const askBoth = () => {
-    ask();
-    askRunbooks();
-  };
-  const offResync = onResync(askBoth);
-  const offReach = useShellStore.subscribe((state, before) => {
-    const thisMac = state.thisMac;
-    const prev = before.thisMac;
-    if (
-      (thisMac?.role === "home" &&
-        prev?.role === "home" &&
-        (thisMac.linkBack ?? 0) > (prev.linkBack ?? 0)) ||
-      (isView(thisMac) &&
-        thisMac.contact === "in-reach" &&
-        !(isView(prev) && prev.contact === "in-reach"))
-    )
-      askBoth();
-  });
+  const offKnowledge = windowReads.follow(ask);
+  const offReach = windowReads.follow(askRunbooks);
 
   return () => {
     stopped = true;
     off?.();
-    offResync();
+    offKnowledge();
     offReach();
     offRules();
     offKept();

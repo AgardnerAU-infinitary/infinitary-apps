@@ -1,6 +1,7 @@
 import type { WorkShape } from "@shared/routingPolicy";
 import type { AppDatabase } from "./db";
 import { prepared } from "./statements";
+import { READER_TASKS_SQL } from "./views";
 
 /** Each remaining shape field's typed owner; the composed WorkShape remains a compatible read. */
 export const CONTRACT_FIELDS = [
@@ -30,7 +31,11 @@ export const PLACEMENT_FIELDS = [
   "placement_wait",
   "start_wait_since",
   "computer_move",
+  "line_kept",
+  "hours_watch",
+  "line_places",
   "model_switch",
+  "effort_switch",
   "move_cancel",
   "home_copy",
   "away_copies",
@@ -49,11 +54,14 @@ export const ROUTING_FIELDS = [
   "review_model",
   "override_speed",
   "override_reasoning",
+  "override_persistent",
+  "persistent_since",
   "escalation",
   "kind_source",
   "kind_detail",
   "rigor",
   "autonomy",
+  "autonomy_direction",
 ] as const satisfies readonly (keyof WorkShape)[];
 
 export type TaskContract = Pick<WorkShape, (typeof CONTRACT_FIELDS)[number]>;
@@ -111,6 +119,15 @@ export class TaskOwnedShapeStore {
       taskId,
       Object.keys(remaining).length ? JSON.stringify(remaining) : null,
     );
+  }
+
+  /**
+   * The unsafe data readers' task ids, from their contract rows alone,
+   * composing no record (`TaskGraph.readerHeld`).
+   */
+  readerTasks(): string[] {
+    if (!this.exists()) return [];
+    return prepared(this.db, READER_TASKS_SQL).pluck().all() as string[];
   }
 
   /**

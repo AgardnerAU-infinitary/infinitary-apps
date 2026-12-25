@@ -1,3 +1,4 @@
+import { CALL_CHIP_ATTRIBUTE, isCallChipArgv } from "@shared/callShare";
 import { CARD_OVERLAY_ATTRIBUTE, isCardOverlayArgv } from "@shared/cardOverlay";
 import { COMPUTER_LANGUAGES_ATTRIBUTE, computerLanguagesFromArgv } from "@shared/fonts";
 import {
@@ -6,9 +7,14 @@ import {
   localeFromArgv,
   textDirection,
 } from "@shared/i18n/languages";
-import { PLATFORM_ATTRIBUTE, platformFromArgv } from "@shared/platform";
+import {
+  MAC_VERSION_ATTRIBUTE,
+  macVersionFromArgv,
+  PLATFORM_ATTRIBUTE,
+  platformFromArgv,
+} from "@shared/platform";
 import { WINDOW_MATERIAL_ATTRIBUTE, windowMaterialFromArgv } from "@shared/windowMaterial";
-import { contextBridge, ipcRenderer, webUtils } from "electron";
+import { contextBridge, ipcRenderer, webFrame, webUtils } from "electron";
 import { createApi } from "./api";
 
 /**
@@ -38,6 +44,19 @@ function deepFreeze<T extends object>(value: T): T {
   return Object.freeze(value);
 }
 
+// The window's own page may start sound from its first script, as under
+// Electron's default autoplay policy: ambient music and a call's audio start
+// with no press in this window (docs/live-prototype-security.md, "Sound").
+// The window holds `document-user-activation-required`
+// (REQUIRED_WEB_PREFERENCES), so the page is given a press here, before its
+// first script runs; Chromium keeps it for the page's life and a reload
+// gives it again. The press is spent at once, the way the shell spends the
+// captain's own (frameActivation.ts), so `windowGesture` never takes it for
+// the captain's. Only a frame on FRAME_ALLOW_WITH_SOUND counts it, the file
+// viewer's and a panel's the captain has pressed in; FRAME_ALLOW refuses
+// every other frame its ancestors' presses.
+void webFrame.executeJavaScript("navigator.share({}).catch(() => {})", true).catch(() => {});
+
 // The one API under Infinitary's name, and under Firstmate 3000's beside it
 // (the Infinitary rename keeps the old names readable): the same frozen
 // surface twice, never a second one.
@@ -55,10 +74,12 @@ contextBridge.exposeInMainWorld("firstmate", frozen);
 // more at DOMContentLoaded.
 // Which desktop the window is on, the same way: its keys, window controls
 // and Settings rows follow it (src/shared/platform.ts). No mark is a Mac's.
+// A Mac's macOS major version too, for the pages Apple moves settings between.
 // The window's language and the way its text runs, the same way: the page
 // reads its language from `lang` (docs/i18n.md, "The language fact").
 const windowMaterial = windowMaterialFromArgv(process.argv);
 const platform = platformFromArgv(process.argv);
+const macVersion = macVersionFromArgv(process.argv);
 const language = languageFromArgv(process.argv);
 const computerLocale = localeFromArgv(process.argv);
 // Every language the computer prefers, for the order of the script faces
@@ -66,10 +87,15 @@ const computerLocale = localeFromArgv(process.argv);
 const computerLanguages = computerLanguagesFromArgv(process.argv);
 // The card overlay's page draws the stack alone (docs/card-overlay.md).
 const cardOverlay = isCardOverlayArgv(process.argv);
+// The call's chip over other apps draws the chip alone (docs/live-voice/chip-over-other-apps.md).
+const callChip = isCallChipArgv(process.argv);
 const markWindowMaterial = () => {
   document.documentElement?.setAttribute(WINDOW_MATERIAL_ATTRIBUTE, windowMaterial);
   if (platform) document.documentElement?.setAttribute(PLATFORM_ATTRIBUTE, platform);
+  if (macVersion !== null)
+    document.documentElement?.setAttribute(MAC_VERSION_ATTRIBUTE, String(macVersion));
   if (cardOverlay) document.documentElement?.setAttribute(CARD_OVERLAY_ATTRIBUTE, "");
+  if (callChip) document.documentElement?.setAttribute(CALL_CHIP_ATTRIBUTE, "");
   document.documentElement?.setAttribute("lang", language);
   document.documentElement?.setAttribute("dir", textDirection(language));
   if (computerLocale)

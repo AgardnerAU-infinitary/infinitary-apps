@@ -1,38 +1,17 @@
 ---
-source:
-  start:
-    "d3d868fc33767f98"
-  "#a-subscription-needs-you-to-sign-in-again":
-    "f42f9260cfecf48f"
-  "#your-plans-allowance-ran-out":
-    "80737f491e714212"
-  "#your-first-mate-is-not-answering":
-    "5387c94a2c8542df"
-  "#a-crewmate-is-waiting":
-    "cc82fce1890bbc60"
-  "#the-checks-failed-on-a-pull-request":
-    "d463089ee3437801"
-  "#another-computer-is-out-of-reach":
-    "d9438a4e80f53599"
-  "#a-computer-is-listed-twice":
-    "289823aac24ea8ee"
-  "#the-window-stops-answering":
-    "a961dd55a956a04f"
-  "#infinitary-could-not-start":
-    "4fe5c8eebae5340b"
-  "#reset-from-a-terminal":
-    "86d79a4f756d1371"
-  "#macos-asks-about-other-apps-data":
-    "200e1559573a7d1b"
-  "#claude-code-is-missing":
-    "c6c5482eb9430d5e"
-  "#still-stuck":
-    "0226f3408ff7aff0"
 title: Solución de problemas
 description: Problemas comunes en Infinitary, las palabras que muestra la app para cada uno y qué hacer.
 ---
 
 Cada problema de abajo empieza con las palabras que te muestra Infinitary.
+
+## Infinitary no responde {#infinitary-is-not-answering}
+
+Espera mientras el paso siga cambiando. Tras 30 segundos en un paso o 3 minutos en total, puedes intentar reiniciar. Si no funciona, prueba a iniciarlo aquí.
+Si la ventana indica que se rechazó la conexión local después del inicio, comprueba si el software de seguridad permite conexiones locales a Infinitary.
+
+Copiar detalles incluye hasta 50 líneas de run.log. Informar de este problema abre un borrador para que lo revises y lo envíes con una cuenta de GitHub.
+Revisa los registros copiados antes de compartir datos privados. El borrador público de GitHub no incluye el registro.
 
 ## Una suscripción necesita que vuelvas a iniciar sesión {#a-subscription-needs-you-to-sign-in-again}
 
@@ -50,6 +29,8 @@ Una tarea que se ejecuta en otra computadora usa el propio inicio de sesión de 
 Tu primer oficial muestra una tarjeta titulada «Tu primer oficial agotó su asignación».
 Una respuesta a un tripulante en esa suscripción dice «Guardada, todavía sin enviar», con cuándo se renueva la asignación.
 El trabajo sigue solo cuando se renueva.
+Cuando falta mucho para la renovación, tu primer oficial puede continuar antes el trabajo empezado, con otra cuenta u otro modelo del mismo nivel.
+Dile que espere, o que te pregunte antes, si lo prefieres.
 
 Para seguir antes:
 
@@ -89,7 +70,7 @@ Cuando las comprobaciones fallan, el tripulante que hizo la solicitud de incorpo
 Una tarjeta de fusión ofrece entonces **Fusionar tras corregir los errores**.
 Si la presionas, tu fusión se guarda: «Tu fusión espera una corrección: sus comprobaciones fallaron».
 Se ejecuta cuando se superan las comprobaciones de la corrección, o el tripulante vuelve a preguntarte en una tarjeta nueva si la corrección cambió el trabajo.
-En una tarea que fusiona por su cuenta, una corrección que cambió el trabajo se fusiona cuando se superan sus comprobaciones, sin volver a preguntarte.
+En una tarea que fusiona por su cuenta, o cuando una de tus directrices permanentes cubre la corrección, una corrección que cambió el trabajo se fusiona cuando se superan sus comprobaciones, sin volver a preguntarte.
 
 ## Otra computadora está fuera de alcance {#another-computer-is-out-of-reach}
 
@@ -134,7 +115,7 @@ La pantalla dice «Se detuvo dos veces antes de terminar de iniciarse. Tu trabaj
 - **Reintentar** inicia Infinitary una vez más.
 - **Restablecer Infinitary** empieza de nuevo como recién instalado.
   Pregunta primero, con **Conservar todo** para volver, y después tu computadora confirma que eres tú.
-  Elimina todo lo que Infinitary guarda en esta computadora, mientras que los proyectos en tus propias carpetas conservan todos sus archivos y commits.
+  Elimina todo lo que Infinitary guarda en la computadora que estás usando, mientras que los proyectos en tus propias carpetas conservan todos sus archivos y commits.
 - **Salir** cierra la pantalla, que vuelve a aparecer la próxima vez que se inicia Infinitary.
 
 Las pantallas que Infinitary muestra cuando no puede abrir tu trabajo guardado también ofrecen **Restablecer Infinitary**.
@@ -150,7 +131,7 @@ infinitary reset
 
 En una Mac, escribe `/Applications/Infinitary.app/Contents/MacOS/Infinitary` en lugar de `infinitary`, y para una AppImage, escribe la ruta del archivo.
 Tu computadora confirma que eres tú, y el comando responde «Infinitary se restableció. La próxima vez se abre en la pantalla de bienvenida».
-Mientras Infinitary está abierto en esta computadora, o cuando no lo confirmas, el comando dice que no se restableció nada.
+Mientras Infinitary está abierto en esa computadora, o cuando no lo confirmas, el comando dice que no se restableció nada.
 
 ## macOS pregunta por los datos de otras apps {#macos-asks-about-other-apps-data}
 

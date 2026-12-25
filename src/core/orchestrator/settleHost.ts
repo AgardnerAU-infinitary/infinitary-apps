@@ -1,4 +1,5 @@
 import type { AfterMergeShown } from "@shared/afterMerge";
+import type { CardPlace } from "@shared/cardPlace";
 import { type Card, type CardThread, mergeEffectOf } from "@shared/cards";
 import type { FmEvent } from "@shared/events";
 import type { FolderNoticed, FolderRefreshRefusal } from "@shared/folderRefresh";
@@ -6,8 +7,8 @@ import { mergeActionsOf } from "@shared/mergeHeld";
 import type { MergeReview } from "@shared/mergeReview";
 import type { RepoDelivery } from "@shared/repos";
 import type { Deliverable } from "@shared/routingPolicy";
-import type { NamingRule } from "@shared/runbooks";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
+import type { Unpushed } from "@shared/workCopies";
 import type { ComputerCopiesSide } from "../computers/copies";
 import type { ForgePull } from "../forge";
 import type { EmittedCardInput } from "../session/tools";
@@ -21,6 +22,7 @@ import type { AskEnding } from "./askEnding";
 import type { CardService } from "./cardService";
 import type { MergeBoundary, MergeGuard, PrOutcome } from "./changeMerge";
 import type { MergedStory } from "./mergedStory";
+import type { MergeActor } from "./settleRefusals";
 import type { GuidanceUnfit, TypedWake } from "./wakes";
 
 /**
@@ -33,6 +35,7 @@ import type { GuidanceUnfit, TypedWake } from "./wakes";
  */
 export type SettleOutcome = Omit<PrOutcome, "signIn"> & {
   contention?: boolean;
+  localConflict?: import("../workspace/localLand").LocalConflict;
   /** A structured close refusal (WI-12): its ways ride the wake and the tool result. */
   refusal?: SettleRefusal;
   /**
@@ -57,6 +60,8 @@ export type SettleOutcome = Omit<PrOutcome, "signIn"> & {
  */
 export type SettleCards = {
   get(id: string): Card | undefined;
+  /** Where a card stands for the captain (`CardService.place`); absent reads every card as theirs. */
+  place?(id: string): CardPlace | undefined;
   values(): IterableIterator<Card>;
   snapshot(): Card[];
   put(next: Card): void;
@@ -182,6 +187,8 @@ export type SettleServiceHost = {
    */
   placed?: {
     workStatus(taskId: string): Promise<{ dirty: boolean; unlandedCommits: number } | null>;
+    /** The commits its checkout there holds past `pushed` (`unpushedCommits`). */
+    unpushed?(taskId: string, pushed: string): Promise<Unpushed | undefined | null>;
     bringBranchHome(taskId: string): Promise<string | undefined>;
     retireClosedCopy?(
       taskId: string,
@@ -201,7 +208,22 @@ export type SettleServiceHost = {
    * the freeze recorder (`PassSteps.run`); absent, the part only runs.
    */
   step?: <T>(name: string, run: () => T) => T;
+  /**
+   * Settles on an event-loop turn of its own (`src/core/ownTurns.ts`), for a
+   * close's sweep; absent, the sweep runs on the close's own turn.
+   */
+  ownTurn?: () => Promise<void>;
+  localRepair?: (
+    taskId: string,
+    clash: import("../workspace/localLand").LocalConflict,
+    actor: MergeActor,
+  ) => void;
   validateLocalStory?: (taskId: string) => Promise<string>;
+  /**
+   * A live reading of a task's checks, recorded on its record as every
+   * reading is (`ChangeChecks.readForOffer`); absent, the last one recorded stands.
+   */
+  readChecks?: (taskId: string) => Promise<unknown>;
   mergePullRequest?: (
     taskId: string,
     guard?: MergeGuard,
@@ -230,13 +252,12 @@ export type SettleServiceHost = {
    */
   keptStopped?: (taskId: string, wake: import("./wakes").TypedWake) => void;
   removeQueuedApproval?: (taskId: string, removal: QueueApprovalRemoval) => Promise<void>;
-  /** The active naming runbook's rule, which names the footers a story's squash carries. */
-  namingRule?: () => NamingRule | null;
   closePullRequest?: (taskId: string) => Promise<PrOutcome>;
   /**
    * The pinned pull request by its number, for a kept approval's reconcile
    * (FI3-304), in the repository it pinned (`place`) when named. `mergeTask`
-   * asks the host how a merge it took and had not confirmed ended (`ForgePull.mergeTaskRefused`).
+   * asks the host how a merge it took and had not confirmed ended (`ForgePull.mergeTaskFailed`,
+   * `ForgePull.mergeTaskRefused`).
    */
   readPull?: (
     taskId: string,
@@ -283,6 +304,11 @@ export type SettleServiceHost = {
   deliverableOf(record: TaskRecord): Deliverable;
   taskDelivery(taskId: string): RepoDelivery | undefined;
   taskAutonomy(taskId: string): boolean;
+  mergeDecision?: import("./mergeDirections").MergeDirections["current"];
+  /** The read ahead every reading of all the kept approvals waits for, while it is out. */
+  approvalsRead?: import("./mergeDirections").MergeDirections["approvalsRead"];
+  /** Asks the merge question again for a direction-issued approval whose facts changed. */
+  recheckMergeDecision?: import("./mergeDirections").MergeDirections["recheck"];
   resolveTaskRef(ref: string, param: string): TaskRecord;
   notifyOp(wake: TypedWake, origin: ServedWakeOrigin, ref?: string): void;
   pokeInbox(): void;

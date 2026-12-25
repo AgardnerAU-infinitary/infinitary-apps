@@ -1,9 +1,16 @@
 import { z } from "zod";
+import {
+  adminAnswerSchema,
+  adminOfferSchema,
+  adminRequestSchema,
+  adminResultSchema,
+  adminSourceSchema,
+} from "../adminStep";
 import { decisionModelIdSchema, decisionsSettingsSchema, decisionsViewSchema } from "../decisions";
 import { decisionUseRequestSchema } from "../decisionUses";
 import { homeUpdateSchema } from "../homeUpdate";
 import { keptFilesComputersSchema, keptFilesLengthSchema, keptFilesViewSchema } from "../keptFiles";
-import { releaseNotesViewSchema, shownReleaseNoteSchema } from "../releaseTracking";
+import { releaseNotesViewSchema, shownReleaseNoteSchema, starViewSchema } from "../releaseTracking";
 import { resetScopeSchema } from "../reset";
 import { keptOutsideDataSchema, outsideDataDeletedSchema } from "../savedOutsideData";
 import {
@@ -15,8 +22,29 @@ import {
 } from "../update";
 import { type ChannelDeclaration, okSchema } from "./common";
 
+const homeLoginSchema = z.strictObject({ startAtLogin: z.boolean(), platform: z.string() });
+
 /** Decisions and their keys, the app's own updates, release notes, presence and retention. */
 export const upkeepChannels = {
+  "inf:admin-step:home": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([adminRequestSchema]),
+    response: adminAnswerSchema,
+  },
+  "inf:admin-step:read": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([adminSourceSchema]),
+    response: adminOfferSchema.nullable(),
+  },
+  "inf:admin-step:run": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([adminOfferSchema, z.instanceof(Uint8Array)]),
+    response: adminResultSchema,
+  },
   // Decision models (S7b, design section 5.3). Four channels, and the
   // split between them is the point: the ROW travels on the first pair and
   // carries no secret, so it can be read, logged and pushed; the KEY has
@@ -162,6 +190,23 @@ export const upkeepChannels = {
     request: z.tuple([]),
     response: homeUpdateSchema,
   },
+  // A view leads with the first mate's computer's update (`home-update-check.md`):
+  // Check for updates reads that computer's release source now, and the
+  // Update channel row sets that computer's channel, which every computer follows.
+  "inf:home-update:check": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: homeUpdateSchema,
+  },
+  "inf:home-update:channel": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([updateChannelSchema]),
+    response: homeUpdateSchema,
+  },
   // The release notes the app showed, newest first, with the version running
   // now (docs/release-notes.md "Reading a note again"): what Settings lists
   // and what tells the window and the Help menu whether What's new can open one.
@@ -184,6 +229,37 @@ export const upkeepChannels = {
     reach: "home",
     request: z.tuple([z.string().min(1).max(64).nullable()]),
     response: shownReleaseNoteSchema.extend({ open: z.boolean() }),
+  },
+  // The star on the project, for Settings' Community tab (docs/release-notes.md
+  // "The star ask"): reads GitHub when no answer is a day old yet, then answers.
+  "inf:star:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: starViewSchema,
+  },
+  // The person opened the project's page, from any window: main asks it, no page does.
+  "inf:star:opened": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: okSchema,
+  },
+  "inf:home-login:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: homeLoginSchema,
+  },
+  "inf:home-login:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.boolean()]),
+    response: homeLoginSchema,
   },
   "inf:presence:get": {
     effect: "read",
@@ -266,13 +342,14 @@ export const upkeepChannels = {
    * Delete the words from outside every saved conversation on this
    * computer holds, now: a note takes their place, and a conversation
    * still working follows once it pauses (docs/task-retention.md, "Words
-   * from outside").
+   * from outside"). With a kind's fence label, only that kind's words go
+   * (the `x-integration` change); without one, every kind's.
    */
   "inf:retention:delete-outside": {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([]),
+    request: z.tuple([keptOutsideDataSchema.shape.label.optional()]),
     response: outsideDataDeletedSchema,
   },
   /**

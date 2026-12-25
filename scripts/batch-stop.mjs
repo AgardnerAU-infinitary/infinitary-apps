@@ -155,6 +155,10 @@ const WINDOWS_CHECKS = [
 function windowsEnded(jobs) {
   if (jobs.some((job) => job.name.endsWith(" · Windows installer") && skipped(job))) return true;
   const windows = jobs.filter((job) => job.name.includes(" · Windows installer / "));
+  // The Windows-only tests run beside the build (windows.yml's tests), so a
+  // stop can still need to cancel them whatever the build and checks did.
+  const tests = windows.find((job) => job.name.endsWith(" · Run the Windows-only tests"));
+  if (tests && !completed(tests)) return false;
   const build = windows.find((job) => job.name.endsWith(" · Build the Windows installer"));
   if (build && completed(build) && (FAILED.includes(build.conclusion) || build.conclusion === "cancelled")) return true;
   // A successful build is not the end: its checks may not be listed yet, and
@@ -176,6 +180,33 @@ function batchState(jobs, read) {
   return checks === "passed" && fallback === "quiet" ? "running" : fallback;
 }
 
+/**
+ * The called checks a batch's stop jobs enter jobs of (batch-checks.yml's
+ * `stop`), by their own names: the sweep, the hosted Mac allocation retry,
+ * whose lanes share the sweep's groups, and the Windows check.
+ */
+const BATCH_STOPPED_UNDER = ["Desktop checks", "Hosted Mac allocation retry", "Windows installer"];
+
+// A Mac lane's own name: `Unit tests (Mac)`, `Desktop journeys (Mac; group 1/10)`.
+const MAC_LANE = /\(Mac[;)]/;
+
+/** The callers a job's name runs under, each by its own name, outermost first. */
+const callers = (name) => name.split(" / ").slice(0, -1).map(lastPart);
+
+/**
+ * Whether a batch's stop of `kind` cancels `job` while it still runs, read
+ * from its name. Failed code checks stop every job under the sweep, the
+ * retry and the Windows check but the verification request, which ends in
+ * seconds, and the code checks themselves; a confirm that failed again
+ * stops only the Mac lanes and the Windows jobs among them.
+ */
+function batchStops(kind, job) {
+  const under = callers(job.name);
+  if (!BATCH_STOPPED_UNDER.some((caller) => under.includes(caller))) return false;
+  if (job.name.endsWith(CODE_CHECKS) || job.name.endsWith(" · Check verification request")) return false;
+  return kind === "code-checks" || under.includes("Windows installer") || MAC_LANE.test(lastPart(job.name));
+}
+
 /** A failed confirm's log is read once; a log GitHub cannot give yet is read again. */
 export const batch = {
   async stop(jobs, { github, context, core, read }) {
@@ -184,6 +215,7 @@ export const batch = {
         kind: "code-checks",
         failed: codeChecksFailure(jobs),
         notice: "The code checks failed, so the stop jobs cancel the rest of this batch.",
+        idle: "The code checks failed, and no other check was left running to stop.",
       };
     }
     for (const job of failedConfirms(jobs)) {
@@ -204,12 +236,14 @@ export const batch = {
           failed: `${lastPart(job.name)} failed again on ${files.join(" ")}`,
           notice:
             "A confirm failed again on the test files it named, so the stop jobs cancel the Mac and Windows checks while the Linux lanes finish.",
+          idle: "A confirm failed again on the test files it named, and no Mac or Windows check was left running to stop.",
         };
       }
       core.notice(`${lastPart(job.name)} failed before it ran a test file, so the batch runs on.`);
     }
     return null;
   },
+  stops: batchStops,
   state: batchState,
   none: "No remaining check can trigger a stop that cancels work in this batch.",
 };
@@ -226,14 +260,43 @@ export const STOP_CUT = " · Stop the cut (";
  */
 export const UPLOAD = [" · Upload every download", " · Preview uploads; upload nothing"];
 
-const watched = (job) =>
-  !job.name.endsWith(WATCH) && !job.name.includes(STOP_CUT) && !UPLOAD.some((end) => job.name.endsWith(end));
+/**
+ * How the name of a release's last job ends, which fails a release whose
+ * publication did not pass though no job failed (release.yml's
+ * `published`). It waits for every other job, the watch included, so its
+ * failure is never the watch's to stop; a reading that lists it ends the
+ * watch, as the upload's does.
+ */
+export const NOTHING_PUBLISHED = " · Fail a release that skipped its publication";
+
+const ends = (job) =>
+  UPLOAD.some((end) => job.name.endsWith(end)) || job.name.endsWith(NOTHING_PUBLISHED);
+
+const watched = (job) => !job.name.endsWith(WATCH) && !job.name.includes(STOP_CUT) && !ends(job);
+
+/**
+ * How the names of the cut's jobs that no stop enters end, beside the watch,
+ * its stops and the upload (release.yml's `stop`): the watch waits for the
+ * source's selection, every stoppable job waits for the phone and release
+ * notes checks, the verification request ends in seconds before any lane
+ * starts, and the publication, a publishing run's or a rehearsal's, starts
+ * only once the upload passed.
+ */
+export const CUT_UNSTOPPED = [
+  " · Select source and version",
+  " · Check compatible phone release",
+  " · Check release notes",
+  " · Check release notes · catalog",
+  " · Check verification request",
+  " · Check every copy and switch downloads",
+  " · Check every copy; switch nothing",
+];
 
 /**
  * The cut's failed jobs in one reading, the first to end first, by their
- * last name part: every job of the run but the watch, its stops and the
- * upload whose conclusion is a failure or a timeout. A cancelled or skipped
- * job is no failure of its own.
+ * last name part: every job of the run but the watch, its stops, the
+ * upload and the release's last job whose conclusion is a failure or a
+ * timeout. A cancelled or skipped job is no failure of its own.
  */
 export function cutFailures(jobs) {
   return jobs
@@ -244,12 +307,12 @@ export function cutFailures(jobs) {
 
 /**
  * Whether one reading of a cut shows every job before the upload ended:
- * `ended` once the upload job is listed, `quiet` while every listed job but
- * the watch and its stops ended and a job that waits on them may still be
- * created, `running` otherwise.
+ * `ended` once the upload job or the release's last job is listed, `quiet`
+ * while every listed job but the watch and its stops ended and a job that
+ * waits on them may still be created, `running` otherwise.
  */
 export function cutState(jobs) {
-  if (jobs.some((job) => UPLOAD.some((end) => job.name.endsWith(end)))) return "ended";
+  if (jobs.some(ends)) return "ended";
   return jobs.filter(watched).every((job) => job.status === "completed") ? "quiet" : "running";
 }
 
@@ -266,8 +329,10 @@ export const cut = {
       kind: "failed",
       failed: failed.join(", "),
       notice: `${failed[0]} failed, so the stop jobs cancel the rest of this cut.`,
+      idle: `${failed[0]} failed, and no other job was left running to stop.`,
     };
   },
+  stops: (_kind, job) => watched(job) && !CUT_UNSTOPPED.some((end) => job.name.endsWith(end)),
   state: cutState,
   none: "Every job before the upload ended with none failed, so nothing stops this cut.",
 };
@@ -277,7 +342,11 @@ export const cut = {
  * rule has nothing left to watch, and writes the output `stop`: the kind of
  * stop the rule found (the batch's `code-checks` or `confirm`, the cut's
  * `failed`), or `none`; on a stop, the output `failed` says what failed in
- * words. A job is created only once the jobs it needs end, so a run without
+ * words, and `running` how many of the jobs the stop jobs cancel were still
+ * queued or running in that reading. The error line after a stop says other
+ * jobs show as cancelled only when one was (INF-6177: alpha run 30's last
+ * running job failed, and its line said the rest showed as cancelled). A job
+ * is created only once the jobs it needs end, so a run without
  * the job that marks its end ends the watch only when two readings in a row
  * find nothing else running. A reading GitHub refuses is read again; the
  * batch's watch job is continue-on-error, and the cut's watch step is, so a
@@ -301,9 +370,11 @@ export async function watch({ github, context, core, everySeconds = 30, rule = b
     if (jobs) {
       const found = await rule.stop(jobs, { github, context, core, read });
       if (found) {
-        core.notice(found.notice);
+        const running = jobs.filter((job) => !completed(job) && rule.stops(found.kind, job)).length;
+        core.notice(running ? found.notice : found.idle);
         core.setOutput("stop", found.kind);
         core.setOutput("failed", found.failed);
+        core.setOutput("running", String(running));
         return;
       }
       const state = rule.state(jobs, read);

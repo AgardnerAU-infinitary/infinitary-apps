@@ -17,12 +17,7 @@ import {
   decisionsSettingsSchema,
 } from "@shared/decisions";
 import { type DecisionUseSwitches, decisionUseSwitchesSchema } from "@shared/decisionUses";
-import {
-  DEFAULT_DICTATION,
-  type DictationKey,
-  type DictationSettings,
-  dictationSettingsSchema,
-} from "@shared/dictation";
+import { DEFAULT_DICTATION, type DictationKey, dictationSettingsSchema } from "@shared/dictation";
 import { EMPTY_FIRST_RUN, type FirstRunRecord, firstRunRecordSchema } from "@shared/firstRun";
 import { fontChoicesSchema } from "@shared/fonts";
 import {
@@ -40,6 +35,13 @@ import {
   keptFilesThereSchema,
 } from "@shared/keptFiles";
 import { readSavedKeymap, type SavedKeymap, type SavedKeymapRead } from "@shared/keymap";
+import {
+  DEFAULT_LIVE_VOICE,
+  EARLIER_GPT_LIVE_MODEL,
+  GPT_LIVE_MODEL,
+  type LiveVoiceSettings,
+  liveVoiceSettingsSchema,
+} from "@shared/liveVoice";
 import {
   DEFAULT_LOCAL_ORCHESTRATOR_SETTING,
   type LocalOrchestratorSetting,
@@ -62,8 +64,10 @@ import {
   ambientStyleSchema,
   ambientVolumeSchema,
   appearanceSchema,
+  crewLabelsOf,
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
+  DEFAULT_CREW_LABELS,
   DEFAULT_LAYOUT,
   DEFAULT_PERSONAL_PANELS,
   foldAmbientPause,
@@ -99,11 +103,15 @@ import {
   type WebSearchChoice,
   type WebSearchRow,
 } from "@shared/webSearch";
+import { placedTaskIdSchema } from "@shared/workIdentity";
 import { usageWrappedSavedSchema } from "@shared/wrappedPicture";
 import { z } from "zod";
 import { runbookStateSchema } from "../../shared/runbooks";
+import { type LeftCommand, leftCommandSchema } from "../orchestrator/commandWakes";
 import { type SeatDigestEntry, seatDigestEntrySchema } from "../orchestrator/seatDigest";
+import { ComputerDictation } from "./computerDictation";
 import type { AppDatabase } from "./db";
+import { prepared } from "./statements";
 
 const personalSeenSchema = z.object({ version: z.string(), since: z.number() });
 
@@ -130,6 +138,22 @@ export type SavedTagCheck = z.infer<typeof savedTagCheckSchema>;
 
 export type FirstmateMovedFrom = z.infer<typeof firstmateMovedFromSchema>;
 
+const reloadTokensSchema = z.number().int().positive();
+
+/**
+ * The size the first mate's conversation starts each stretch at
+ * (`SeatSummaryPoint`, its one writer): `tokens` sets its summary point,
+ * `lower` is a newer, smaller reload the point has not taken yet, and
+ * `measuring` waits for the next whole context.
+ */
+const firstmateReloadSchema = z.object({
+  conversation: z.string().min(1),
+  tokens: reloadTokensSchema.optional(),
+  lower: reloadTokensSchema.optional(),
+  measuring: z.boolean().optional(),
+});
+export type FirstmateReload = z.infer<typeof firstmateReloadSchema>;
+
 const firstmatePausedSchema = z.object({
   accountId: z.string(),
   class: z.enum(["signed_out", "no_headroom", "refused", "client", "unavailable"]),
@@ -154,6 +178,9 @@ const panelArrangementRowSchema = z.strictObject({
 
 /** The `panel-projects` row: the projects each panel shows in (`src/shared/panelProjects.ts`). */
 const panelProjectsRowSchema = z.strictObject({ panels: panelProjectsSchema });
+
+/** The `pressed-panels` row: the panels the captain has pressed in, by their keys (`PanelPresses`). */
+const pressedPanelsRowSchema = z.strictObject({ panels: z.array(z.string().min(1)) });
 
 /** The `card-maximize` row: whether Keep cards maximized is on, and whether cards are maximized now. */
 const cardMaximizeRowSchema = z.strictObject({
@@ -234,9 +261,27 @@ export type SavedSearchService = { service: SearchService; ref: string; refused?
  * A model a newer build added keeps its reference here as written.
  */
 const savedDecisionKeysSchema = z.looseObject({ keys: z.record(z.string(), z.unknown()) });
+/** The `live-voice-key` row: the Gemini key's Secrets reference, never the key. */
+const savedLiveVoiceKeySchema = z.looseObject({ ref: z.string().min(1) });
 
 /** The `own-color-themes` row: the person's own color themes (docs/themes.md, "Your own themes"). */
 const ownColorThemesRowSchema = z.strictObject({ themes: ownColorThemesSchema });
+
+/**
+ * The `crew-labels` row's choice, Task key or Short title: Model and Off are
+ * the look's `showCrewModelNames`, and anything else in the row reads as none.
+ */
+function crewLabelsRow(saved: unknown): { crewLabels?: "key" | "short" } {
+  return saved === "key" || saved === "short" ? { crewLabels: saved } : {};
+}
+
+/** The `crew-grouping` row's choice, by project or none; anything else reads as by computer. */
+function crewGroupingRow(saved: unknown): { crewGrouping?: "project" | "none" } {
+  return saved === "project" || saved === "none" ? { crewGrouping: saved } : {};
+}
+
+/** Says the look's crew labels had their one move to Short title (`SettingsStore.getAppearance`). */
+const CREW_LABELS_MOVED = "crew-labels-short-v1";
 
 export class SettingsStore {
   private projection: Map<string, unknown> | undefined;
@@ -295,11 +340,11 @@ export class SettingsStore {
   ) {}
 
   private has(key: string): boolean {
-    return this.db.prepare("SELECT 1 FROM settings WHERE key = ?").get(key) !== undefined;
+    return prepared(this.db, "SELECT 1 FROM settings WHERE key = ?").get(key) !== undefined;
   }
 
   private get(key: string): unknown {
-    const row = this.db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as
+    const row = prepared(this.db, "SELECT value FROM settings WHERE key = ?").get(key) as
       | { value: string }
       | undefined;
     if (!row) return undefined;
@@ -520,6 +565,58 @@ export class SettingsStore {
     });
   }
 
+  /**
+   * The Live voice row (docs/live-voice.md): the picked live voice model and
+   * each source's approval, never a key. Absent, or a row this build cannot
+   * read, is no pick, so no call opens. A pick an earlier build saved on the
+   * GPT-Live it offered reads as this build's GPT-Live, and the row keeps it
+   * as saved, so that earlier build still finds its own pick
+   * (docs/saved-data-compatibility.md, "A GPT-Live pick saved as 1.1").
+   */
+  getLiveVoice(): LiveVoiceSettings {
+    const parsed = liveVoiceSettingsSchema.safeParse(this.get("live-voice"));
+    if (!parsed.success) return DEFAULT_LIVE_VOICE;
+    const { pick } = parsed.data;
+    return pick?.source === "openai" && pick.model === EARLIER_GPT_LIVE_MODEL
+      ? { ...parsed.data, pick: { source: "openai", model: GPT_LIVE_MODEL } }
+      : parsed.data;
+  }
+
+  setLiveVoice(settings: LiveVoiceSettings): void {
+    this.set("live-voice", settings);
+  }
+
+  /** The Secrets reference of the Gemini key kept for Live voice, when one is named. */
+  getLiveVoiceKey(): string | undefined {
+    const parsed = savedLiveVoiceKeySchema.safeParse(this.get("live-voice-key"));
+    return parsed.success ? parsed.data.ref : undefined;
+  }
+
+  /**
+   * Every reference the key row names, or undefined when the row cannot be
+   * read, so Secrets forgets no key it may name.
+   */
+  readLiveVoiceKeys(): string[] | undefined {
+    if (!this.has("live-voice-key")) return [];
+    const parsed = savedLiveVoiceKeySchema.safeParse(this.get("live-voice-key"));
+    return parsed.success ? [parsed.data.ref] : undefined;
+  }
+
+  setLiveVoiceKey(ref: string | undefined): void {
+    if (ref) this.set("live-voice-key", { ref });
+    else this.remove("live-voice-key");
+  }
+
+  /** The live voice models whose test call came back without speech or work, as `source/model`. */
+  getLiveVoiceRefusals(): string[] {
+    const parsed = z.array(z.string()).safeParse(this.get("live-voice-refusals"));
+    return parsed.success ? parsed.data : [];
+  }
+
+  setLiveVoiceRefusals(refusals: string[]): void {
+    this.set("live-voice-refusals", refusals);
+  }
+
   /** The saved references as written, or undefined when the row cannot be read. */
   private savedDecisionKeys(): Record<string, unknown> | undefined {
     if (!this.has("decision-keys")) return {};
@@ -574,6 +671,18 @@ export class SettingsStore {
       }
       this.set("wash-default-forty-v1", true);
     }
+    // Short title is the crew labels' default: a look on Model moves to it
+    // once, whether Model was chosen or never chosen, since an older build
+    // saves both alike, and a Model chosen afterwards stays. The move saves
+    // Short title in the row an older build reads too, so its later saves keep it.
+    let labels = crewLabelsRow(this.get("crew-labels"));
+    if (!this.has(CREW_LABELS_MOVED)) {
+      if (crewLabelsOf({ ...appearance, ...labels }) === "model") {
+        labels = { crewLabels: DEFAULT_CREW_LABELS };
+        this.set("crew-labels", DEFAULT_CREW_LABELS);
+      }
+      this.set(CREW_LABELS_MOVED, true);
+    }
     const maximize = cardMaximizeRowSchema.safeParse(this.get("card-maximize"));
     const language = languageRowSchema.safeParse(this.get("language"));
     const fonts = fontsRowSchema.safeParse(this.get("fonts"));
@@ -598,9 +707,11 @@ export class SettingsStore {
         : {}),
       ...(ambient.data?.on && this.get("ambient-paused") === true ? { ambientPaused: true } : {}),
       ...(this.get("ambient-away-plays") === true ? { ambientPlaysWhenAway: true } : {}),
-      ...(this.get("crew-grouping") === "project" ? { crewGrouping: "project" as const } : {}),
+      ...crewGroupingRow(this.get("crew-grouping")),
+      ...labels,
       ...(this.get("card-view") === "list" ? { cardView: "list" as const } : {}),
       ...(this.get("side-by-side-views") === false ? { sideBySideViews: false } : {}),
+      ...(this.get("private-details-shown") === true ? { privateDetailsShown: true } : {}),
       ...(ambient.success
         ? { ambientMusic: ambient.data.on, ambientVolume: ambient.data.volume }
         : {}),
@@ -631,9 +742,14 @@ export class SettingsStore {
    * (`ambient-music`), and a look without them keeps the saved ones; its
    * style goes to `ambient-style` the same way. Keep playing while away is
    * `ambient-away-plays`, kept only while on, and grouping the crew by
-   * project is `crew-grouping`, kept only while chosen, as the list view is
-   * `card-view`, and side-by-side views are `side-by-side-views`, kept only
-   * while off. A look saved paused, by this
+   * project or not at all is `crew-grouping`, kept only while chosen; an
+   * older build reads anything but project there as by computer. Crew labels showing
+   * a task's key or short title are `crew-labels`, kept only while chosen,
+   * and the look keeps `showCrewModelNames` false for Off and true for every
+   * other choice, which an older build reads (`crewLabelsOf`), as the list view is
+   * `card-view`, side-by-side views are `side-by-side-views`, kept only
+   * while off, and personal details drawn in the open are
+   * `private-details-shown`, kept only while on. A look saved paused, by this
    * build's read of the old `ambient-paused` row or by an older view, is
    * saved off and the row removed (`foldAmbientPause`). The person's own
    * styles and color themes are never saved here: they are the one list every
@@ -668,8 +784,10 @@ export class SettingsStore {
       colorTheme,
       ownColorThemes: _ownThemes,
       crewGrouping,
+      crewLabels: _crewLabels,
       cardView,
       sideBySideViews,
+      privateDetailsShown,
       usageWrapped,
       usageWrappedOpened,
       size: chosenSize,
@@ -679,7 +797,12 @@ export class SettingsStore {
       ...appearance,
     });
     const size = splitSize(chosenSize);
-    const look = { ...rest, ...(size.look === undefined ? {} : { size: size.look }) };
+    const labels = crewLabelsOf({ ...was, ...appearance });
+    const look = {
+      ...rest,
+      showCrewModelNames: labels !== "off",
+      ...(size.look === undefined ? {} : { size: size.look }),
+    };
     if (ambientMusic !== undefined || ambientVolume !== undefined)
       this.set("ambient-music", {
         on: ambientMusic ?? false,
@@ -692,12 +815,17 @@ export class SettingsStore {
     this.remove("ambient-paused");
     if (ambientPlaysWhenAway) this.set("ambient-away-plays", true);
     else this.remove("ambient-away-plays");
-    if (crewGrouping === "project") this.set("crew-grouping", "project");
+    if (crewGrouping === "project" || crewGrouping === "none")
+      this.set("crew-grouping", crewGrouping);
     else this.remove("crew-grouping");
+    if (labels === "key" || labels === "short") this.set("crew-labels", labels);
+    else this.remove("crew-labels");
     if (cardView === "list") this.set("card-view", "list");
     else this.remove("card-view");
     if (sideBySideViews === false) this.set("side-by-side-views", false);
     else this.remove("side-by-side-views");
+    if (privateDetailsShown) this.set("private-details-shown", true);
+    else this.remove("private-details-shown");
     if (colorTheme === undefined) this.remove("color-theme");
     else this.set("color-theme", { theme: colorTheme, base: look.theme });
     if (language === undefined) this.remove("language");
@@ -799,6 +927,17 @@ export class SettingsStore {
     this.set("panels", panels);
   }
 
+  /** The panels the captain has pressed in (`PanelPresses`); a row that cannot be read holds none. */
+  getPressedPanels(): string[] {
+    const parsed = pressedPanelsRowSchema.safeParse(this.get("pressed-panels"));
+    return parsed.success ? parsed.data.panels : [];
+  }
+
+  setPressedPanels(panels: readonly string[]): void {
+    if (panels.length === 0) this.remove("pressed-panels");
+    else this.set("pressed-panels", { panels: [...panels] });
+  }
+
   /**
    * The keys a person changed on this Mac (docs/keyboard.md, "Changing
    * keys"). Absent is nothing changed; a row that cannot be read is the
@@ -883,13 +1022,23 @@ export class SettingsStore {
     this.set("first-run", record);
   }
 
-  getDictation(): DictationSettings {
-    const parsed = dictationSettingsSchema.safeParse(this.get("dictation"));
-    return parsed.success ? parsed.data : { ...DEFAULT_DICTATION, key: this.dictationKey };
-  }
-
-  setDictation(setting: DictationSettings): void {
-    this.set("dictation", setting);
+  /** Move the old choices out of the record before it can travel to another computer. */
+  async openDictation(userData: string): Promise<ComputerDictation> {
+    const choice = dictationSettingsSchema.safeParse(this.get("dictation"));
+    const primed = this.getFlag("voice-mic-primed");
+    const local = await ComputerDictation.open(
+      userData,
+      this.dictationKey,
+      choice.success || primed
+        ? {
+            choice: choice.success ? choice.data : { ...DEFAULT_DICTATION, key: this.dictationKey },
+            primed,
+          }
+        : undefined,
+    );
+    if (this.has("dictation")) this.remove("dictation");
+    if (this.has("flag:voice-mic-primed")) this.remove("flag:voice-mic-primed");
+    return local;
   }
 
   getRunbookStates(): Record<string, boolean> {
@@ -1163,6 +1312,36 @@ export class SettingsStore {
   }
 
   /**
+   * When the last finished pass over earlier versions' crew status report
+   * files began (`CrewReportFiles`): it judged every one written by then.
+   */
+  getCrewReportsJudgedAt(): number | undefined {
+    const parsed = z.number().safeParse(this.get("crew-reports-judged-at"));
+    return parsed.success ? parsed.data : undefined;
+  }
+
+  setCrewReportsJudgedAt(at: number): void {
+    this.set("crew-reports-judged-at", at);
+  }
+
+  /**
+   * The purged tasks whose folder a session the purge let go of may still
+   * write into (`PurgedFolderHolds`). Each entry is read on its own, and only
+   * a task id that names a folder inside `crewmates/` counts, since a start
+   * removes each one's folder.
+   */
+  getPurgedTaskFolders(): string[] {
+    const saved = this.get("purged-task-folders");
+    if (!Array.isArray(saved)) return [];
+    return saved.filter((entry): entry is string => placedTaskIdSchema.safeParse(entry).success);
+  }
+
+  setPurgedTaskFolders(taskIds: readonly string[]): void {
+    if (taskIds.length === 0) this.remove("purged-task-folders");
+    else this.set("purged-task-folders", taskIds);
+  }
+
+  /**
    * Each computer's last answer about the working files it keeps, by device
    * id, so the row and a shorter choice's count still name them after a
    * restart before that computer answers again (`kept-files-there.md`).
@@ -1405,6 +1584,26 @@ export class SettingsStore {
 
   setFirstmateSeatDigest(entries: readonly SeatDigestEntry[]): void {
     this.set("firstmate-seat-digest", entries);
+  }
+
+  /** The first mate's measured reload; an unreadable record is none. */
+  getFirstmateReload(): FirstmateReload | null {
+    const parsed = firstmateReloadSchema.safeParse(this.get("firstmate-reload"));
+    return parsed.success ? parsed.data : null;
+  }
+
+  setFirstmateReload(reload: FirstmateReload | null): void {
+    this.set("firstmate-reload", reload);
+  }
+
+  /** The first mate's commands still running outside their turn (`commandWaits.ts`), oldest first. */
+  getFirstmateLeftCommands(): LeftCommand[] {
+    const parsed = z.array(leftCommandSchema).safeParse(this.get("firstmate-left-commands"));
+    return parsed.success ? parsed.data : [];
+  }
+
+  setFirstmateLeftCommands(commands: readonly LeftCommand[]): void {
+    this.set("firstmate-left-commands", commands);
   }
 
   /** The supervision session's rolling session file (design B). */
