@@ -1123,6 +1123,12 @@ cardRecordParts
 cardRecordProjectRepository	project,repository	
 cardRecordRunsOn		
 cardRecordSpend		
+cardRecordSpendDetailApp		
+cardRecordSpendDetailProject		
+cardRecordSpendDetailTask		
+cardRecordSpendNoLimit	spent	
+cardRecordSpendOfLimit	limit,spent	
+cardRecordSpendUnpriced	responses	responses
 cardRecordStillStarting		
 cardRecordVerdict	verdict	
 cardRecordWaitsOn		
@@ -9745,6 +9751,13 @@ uiTaskResourceRunUrgent
 uiTaskResourceRunWaited	minutes	minutes
 uiTaskResourceRunWaitedUnderMinute		
 uiTaskResourceUse		
+uiTaskResourceUseEmpty		
+uiTaskResourceUseGigabytes	memory	
+uiTaskResourceUseMegabytes	memory	
+uiTaskResourceUseProcesses	processes	processes
+uiTaskResourceUseProcessors	processors,used	processors
+uiTaskResourceUseProcessorsUnavailable		
+uiTaskResourceUseUnavailable		
 uiVoiceAbandon		
 uiVoiceAccept		
 uiVoiceHint		

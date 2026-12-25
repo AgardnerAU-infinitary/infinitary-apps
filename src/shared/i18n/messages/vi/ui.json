@@ -178,6 +178,19 @@
   },
   "uiTaskResourceRunWaitedUnderMinute": "đã chờ dưới một phút",
   "uiTaskResourceUse": "Mức dùng",
+  "uiTaskResourceUseEmpty": "Không có tiến trình nào đang chạy cho tác vụ này",
+  "uiTaskResourceUseGigabytes": "{memory} GB bộ nhớ",
+  "uiTaskResourceUseMegabytes": "{memory} MB bộ nhớ",
+  "uiTaskResourceUseProcesses": {
+    "plural": "processes",
+    "other": "{processes} tiến trình"
+  },
+  "uiTaskResourceUseProcessors": {
+    "plural": "processors",
+    "other": "{used} bộ xử lý"
+  },
+  "uiTaskResourceUseProcessorsUnavailable": "Không có số liệu về bộ xử lý",
+  "uiTaskResourceUseUnavailable": "Không có số liệu về mức dùng",
   "uiVoiceAbandon": "Hủy bỏ",
   "uiVoiceAccept": "Chấp nhận",
   "uiVoiceHint": "nhập chữ, hoặc nhấn giữ phím ⌥ phải để nói",

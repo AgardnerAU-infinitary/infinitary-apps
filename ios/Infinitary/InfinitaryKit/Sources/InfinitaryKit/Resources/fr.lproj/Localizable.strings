@@ -1061,6 +1061,11 @@
 "cardRecordProjectRepository" = "%1$@ · %2$@";
 "cardRecordRunsOn" = "S’exécute sur";
 "cardRecordSpend" = "Dépense";
+"cardRecordSpendDetailApp" = "Estimation · Toutes les parties comprises · Plafond de l’app";
+"cardRecordSpendDetailProject" = "Estimation · Toutes les parties comprises · Plafond du projet";
+"cardRecordSpendDetailTask" = "Estimation · Toutes les parties comprises · Plafond de la tâche";
+"cardRecordSpendNoLimit" = "%1$@ · Aucun plafond";
+"cardRecordSpendOfLimit" = "%2$@ sur %1$@";
 "cardRecordStillStarting" = "Démarrage en cours. Vous pouvez continuer à travailler.";
 "cardRecordVerdict" = "Second : %1$@";
 "cardRecordWaitsOn" = "Attend";
@@ -9407,6 +9412,11 @@
 "uiTaskResourceRunUrgent" = "urgente";
 "uiTaskResourceRunWaitedUnderMinute" = "attend depuis moins d’une minute";
 "uiTaskResourceUse" = "Consommation";
+"uiTaskResourceUseEmpty" = "Aucun processus en cours pour cette tâche";
+"uiTaskResourceUseGigabytes" = "%1$@ Go en mémoire";
+"uiTaskResourceUseMegabytes" = "%1$@ Mo en mémoire";
+"uiTaskResourceUseProcessorsUnavailable" = "Consommation du processeur indisponible";
+"uiTaskResourceUseUnavailable" = "Consommation indisponible";
 "uiVoiceAbandon" = "Abandonner";
 "uiVoiceAccept" = "Accepter";
 "uiVoiceHint" = "tapez, ou appuyez/maintenez ⌥ droite pour parler";

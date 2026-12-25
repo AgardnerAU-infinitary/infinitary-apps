@@ -1316,6 +1316,15 @@
     <string name="cardRecordProjectRepository">%1$s · %2$s</string>
     <string name="cardRecordRunsOn">Läuft auf</string>
     <string name="cardRecordSpend">Kosten</string>
+    <string name="cardRecordSpendDetailApp">Geschätzt · Alle Teile eingerechnet · Grenze der App</string>
+    <string name="cardRecordSpendDetailProject">Geschätzt · Alle Teile eingerechnet · Grenze des Projekts</string>
+    <string name="cardRecordSpendDetailTask">Geschätzt · Alle Teile eingerechnet · Grenze der Aufgabe</string>
+    <string name="cardRecordSpendNoLimit">%1$s · Keine Grenze</string>
+    <string name="cardRecordSpendOfLimit">%2$s von %1$s</string>
+    <plurals name="cardRecordSpendUnpriced">
+        <item quantity="one">%1$s Antwort ohne Preis</item>
+        <item quantity="other">%1$s Antworten ohne Preis</item>
+    </plurals>
     <string name="cardRecordStillStarting">Startet noch. Du kannst weiterarbeiten.</string>
     <string name="cardRecordVerdict">Erster Offizier: %1$s</string>
     <string name="cardRecordWaitsOn">Wartet auf</string>
@@ -10766,6 +10775,19 @@
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">wartet seit weniger als einer Minute</string>
     <string name="uiTaskResourceUse">Auslastung</string>
+    <string name="uiTaskResourceUseEmpty">Für diese Aufgabe laufen keine Prozesse</string>
+    <string name="uiTaskResourceUseGigabytes">%1$s GB im Speicher</string>
+    <string name="uiTaskResourceUseMegabytes">%1$s MB im Speicher</string>
+    <plurals name="uiTaskResourceUseProcesses">
+        <item quantity="one">%1$s Prozess</item>
+        <item quantity="other">%1$s Prozesse</item>
+    </plurals>
+    <plurals name="uiTaskResourceUseProcessors">
+        <item quantity="one">%2$s Prozessor</item>
+        <item quantity="other">%2$s Prozessoren</item>
+    </plurals>
+    <string name="uiTaskResourceUseProcessorsUnavailable">Prozessorauslastung nicht verfügbar</string>
+    <string name="uiTaskResourceUseUnavailable">Auslastung nicht verfügbar</string>
     <string name="uiVoiceAbandon">Verwerfen</string>
     <string name="uiVoiceAccept">Übernehmen</string>
     <string name="uiVoiceHint">tippen oder rechte ⌥ drücken/halten zum Sprechen</string>

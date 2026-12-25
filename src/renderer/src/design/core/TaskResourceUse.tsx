@@ -4,11 +4,9 @@ import { loadRunWords } from "@shared/load";
 import {
   type ComputerResourcesView,
   RESOURCE_DEMAND_RENEW_MS,
-  TASK_USE_EMPTY,
-  TASK_USE_UNAVAILABLE,
   taskResourceWords,
 } from "@shared/resources";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useHereAs } from "../../devices/useFirstMatePlace";
 import { resourcePushes } from "../../plugins/reads/appExecutor";
 import { RecordCell } from "./TaskFacts";
@@ -56,7 +54,14 @@ export function TaskResourceUse({ taskId }: { taskId: string }) {
       if (reading.status !== "fresh" || reading.observation.processes?.status !== "sampled")
         return [];
       const share = reading.observation.processes.tasks.find((task) => task.taskId === taskId);
-      return share ? [`${computer.label} · ${taskResourceWords(share)}`] : [];
+      return share
+        ? [
+            <Fragment key={computer.computerId ?? "home"}>
+              {/* Isolated, or a Latin name pulls the figure after it out of place in Arabic. */}
+              <bdi>{computer.label}</bdi> · {taskResourceWords(share)}
+            </Fragment>,
+          ]
+        : [];
     }) ?? [];
   const runs =
     view?.computers.flatMap((computer) => {
@@ -72,7 +77,11 @@ export function TaskResourceUse({ taskId }: { taskId: string }) {
       computer.reading.status === "fresh" &&
       computer.reading.observation.processes?.status === "sampled",
   );
-  const use = shares.length ? shares.join("; ") : sampled ? TASK_USE_EMPTY : TASK_USE_UNAVAILABLE;
+  const use = shares.length
+    ? shares.flatMap((share, index) => (index ? ["; ", share] : [share]))
+    : sampled
+      ? m.uiTaskResourceUseEmpty()
+      : m.uiTaskResourceUseUnavailable();
   // Cells in the record's row of facts, beside Runs on (INF-2261, the
   // captain's pick: "A Use cell beside Runs on, dim mono"), and the run the
   // load line holds for the task beside it.

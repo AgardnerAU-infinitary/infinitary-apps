@@ -633,6 +633,18 @@
   "cardRecordProjectRepository": "{project} · {repository}",
   "cardRecordRunsOn": "Работает на",
   "cardRecordSpend": "Расходы",
+  "cardRecordSpendDetailApp": "Оценка · Включая все части · Лимит приложения",
+  "cardRecordSpendDetailProject": "Оценка · Включая все части · Лимит проекта",
+  "cardRecordSpendDetailTask": "Оценка · Включая все части · Лимит задачи",
+  "cardRecordSpendNoLimit": "{spent} · Без лимита",
+  "cardRecordSpendOfLimit": "{spent} из {limit}",
+  "cardRecordSpendUnpriced": {
+    "plural": "responses",
+    "one": "{responses} ответ без цены",
+    "few": "{responses} ответа без цены",
+    "many": "{responses} ответов без цены",
+    "other": "{responses} ответа без цены"
+  },
   "cardRecordStillStarting": "Всё ещё запускается. Можно продолжать работу.",
   "cardRecordVerdict": "Старпом: {verdict}",
   "cardRecordWaitsOn": "Ждёт",

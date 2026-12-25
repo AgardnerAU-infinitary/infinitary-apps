@@ -1011,6 +1011,22 @@
       <string>your %1$ld messages</string>
     </dict>
   </dict>
+  <key>cardRecordSpendUnpriced</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@responses@</string>
+    <key>responses</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld unpriced response</string>
+      <key>other</key>
+      <string>%1$ld unpriced responses</string>
+    </dict>
+  </dict>
   <key>cardRevisedPartsNew</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -5425,6 +5441,38 @@
       <string>waited %1$ld minute</string>
       <key>other</key>
       <string>waited %1$ld minutes</string>
+    </dict>
+  </dict>
+  <key>uiTaskResourceUseProcesses</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@processes@</string>
+    <key>processes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld process</string>
+      <key>other</key>
+      <string>%1$ld processes</string>
+    </dict>
+  </dict>
+  <key>uiTaskResourceUseProcessors</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@processors@</string>
+    <key>processors</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@ processor</string>
+      <key>other</key>
+      <string>%2$@ processors</string>
     </dict>
   </dict>
   <key>updateSourceAvailable</key>

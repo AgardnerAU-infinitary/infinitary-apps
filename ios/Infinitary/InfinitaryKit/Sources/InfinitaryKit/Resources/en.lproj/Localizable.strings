@@ -1061,6 +1061,11 @@
 "cardRecordProjectRepository" = "%1$@ · %2$@";
 "cardRecordRunsOn" = "Runs on";
 "cardRecordSpend" = "Spend";
+"cardRecordSpendDetailApp" = "Estimated · Includes all parts · App limit";
+"cardRecordSpendDetailProject" = "Estimated · Includes all parts · Project limit";
+"cardRecordSpendDetailTask" = "Estimated · Includes all parts · Task limit";
+"cardRecordSpendNoLimit" = "%1$@ · No limit";
+"cardRecordSpendOfLimit" = "%2$@ of %1$@";
 "cardRecordStillStarting" = "Still starting. You can keep working.";
 "cardRecordVerdict" = "First mate: %1$@";
 "cardRecordWaitsOn" = "Waits on";
@@ -9407,6 +9412,11 @@
 "uiTaskResourceRunUrgent" = "urgent";
 "uiTaskResourceRunWaitedUnderMinute" = "waited under a minute";
 "uiTaskResourceUse" = "Use";
+"uiTaskResourceUseEmpty" = "No processes running for this task";
+"uiTaskResourceUseGigabytes" = "%1$@ GB resident";
+"uiTaskResourceUseMegabytes" = "%1$@ MB resident";
+"uiTaskResourceUseProcessorsUnavailable" = "Processor use unavailable";
+"uiTaskResourceUseUnavailable" = "Use unavailable";
 "uiVoiceAbandon" = "Abandon";
 "uiVoiceAccept" = "Accept";
 "uiVoiceHint" = "type, or press/hold right ⌥ to talk";

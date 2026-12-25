@@ -1061,6 +1061,11 @@
 "cardRecordProjectRepository" = "%1$@ · %2$@";
 "cardRecordRunsOn" = "실행 위치";
 "cardRecordSpend" = "사용 비용";
+"cardRecordSpendDetailApp" = "추정 · 모든 부분 포함 · 앱 한도";
+"cardRecordSpendDetailProject" = "추정 · 모든 부분 포함 · 프로젝트 한도";
+"cardRecordSpendDetailTask" = "추정 · 모든 부분 포함 · 작업 한도";
+"cardRecordSpendNoLimit" = "%1$@ · 한도 없음";
+"cardRecordSpendOfLimit" = "%1$@ 중 %2$@";
 "cardRecordStillStarting" = "아직 시작하는 중이에요. 계속 작업해도 돼요.";
 "cardRecordVerdict" = "일등항해사: %1$@";
 "cardRecordWaitsOn" = "기다리는 작업";
@@ -9409,6 +9414,11 @@
 "uiTaskResourceRunUrgent" = "긴급";
 "uiTaskResourceRunWaitedUnderMinute" = "대기 1분 미만";
 "uiTaskResourceUse" = "사용";
+"uiTaskResourceUseEmpty" = "이 작업에서 실행 중인 프로세스 없음";
+"uiTaskResourceUseGigabytes" = "메모리 %1$@GB";
+"uiTaskResourceUseMegabytes" = "메모리 %1$@MB";
+"uiTaskResourceUseProcessorsUnavailable" = "프로세서 사용량을 알 수 없음";
+"uiTaskResourceUseUnavailable" = "사용량을 알 수 없음";
 "uiVoiceAbandon" = "버리기";
 "uiVoiceAccept" = "수락";
 "uiVoiceHint" = "입력하거나, 오른쪽 ⌥를 누르거나 누른 채로 말하세요";

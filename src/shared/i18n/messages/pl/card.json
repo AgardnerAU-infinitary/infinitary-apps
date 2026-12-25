@@ -633,6 +633,18 @@
   "cardRecordProjectRepository": "{project} · {repository}",
   "cardRecordRunsOn": "Działa na",
   "cardRecordSpend": "Wydatki",
+  "cardRecordSpendDetailApp": "Szacunek · Obejmuje wszystkie części · Limit aplikacji",
+  "cardRecordSpendDetailProject": "Szacunek · Obejmuje wszystkie części · Limit projektu",
+  "cardRecordSpendDetailTask": "Szacunek · Obejmuje wszystkie części · Limit zadania",
+  "cardRecordSpendNoLimit": "{spent} · Bez limitu",
+  "cardRecordSpendOfLimit": "{spent} z {limit}",
+  "cardRecordSpendUnpriced": {
+    "plural": "responses",
+    "one": "{responses} odpowiedź bez ceny",
+    "few": "{responses} odpowiedzi bez ceny",
+    "many": "{responses} odpowiedzi bez ceny",
+    "other": "{responses} odpowiedzi bez ceny"
+  },
   "cardRecordStillStarting": "Nadal się uruchamia. Możesz pracować dalej.",
   "cardRecordVerdict": "Pierwszy oficer: {verdict}",
   "cardRecordWaitsOn": "Czeka na",

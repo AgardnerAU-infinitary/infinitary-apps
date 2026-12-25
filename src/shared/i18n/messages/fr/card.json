@@ -603,6 +603,17 @@
   "cardRecordProjectRepository": "{project} · {repository}",
   "cardRecordRunsOn": "S’exécute sur",
   "cardRecordSpend": "Dépense",
+  "cardRecordSpendDetailApp": "Estimation · Toutes les parties comprises · Plafond de l’app",
+  "cardRecordSpendDetailProject": "Estimation · Toutes les parties comprises · Plafond du projet",
+  "cardRecordSpendDetailTask": "Estimation · Toutes les parties comprises · Plafond de la tâche",
+  "cardRecordSpendNoLimit": "{spent} · Aucun plafond",
+  "cardRecordSpendOfLimit": "{spent} sur {limit}",
+  "cardRecordSpendUnpriced": {
+    "plural": "responses",
+    "one": "{responses} réponse sans prix",
+    "many": "{responses} réponses sans prix",
+    "other": "{responses} réponses sans prix"
+  },
   "cardRecordStillStarting": "Démarrage en cours. Vous pouvez continuer à travailler.",
   "cardRecordVerdict": "Second : {verdict}",
   "cardRecordWaitsOn": "Attend",

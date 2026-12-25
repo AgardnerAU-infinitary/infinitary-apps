@@ -1061,6 +1061,11 @@
 "cardRecordProjectRepository" = "%1$@ · %2$@";
 "cardRecordRunsOn" = "Работает на";
 "cardRecordSpend" = "Расходы";
+"cardRecordSpendDetailApp" = "Оценка · Включая все части · Лимит приложения";
+"cardRecordSpendDetailProject" = "Оценка · Включая все части · Лимит проекта";
+"cardRecordSpendDetailTask" = "Оценка · Включая все части · Лимит задачи";
+"cardRecordSpendNoLimit" = "%1$@ · Без лимита";
+"cardRecordSpendOfLimit" = "%2$@ из %1$@";
 "cardRecordStillStarting" = "Всё ещё запускается. Можно продолжать работу.";
 "cardRecordVerdict" = "Старпом: %1$@";
 "cardRecordWaitsOn" = "Ждёт";
@@ -9407,6 +9412,11 @@
 "uiTaskResourceRunUrgent" = "срочно";
 "uiTaskResourceRunWaitedUnderMinute" = "ожидание: меньше минуты";
 "uiTaskResourceUse" = "Потребление";
+"uiTaskResourceUseEmpty" = "Для этой задачи нет запущенных процессов";
+"uiTaskResourceUseGigabytes" = "%1$@ ГБ в памяти";
+"uiTaskResourceUseMegabytes" = "%1$@ МБ в памяти";
+"uiTaskResourceUseProcessorsUnavailable" = "Нагрузка на процессор недоступна";
+"uiTaskResourceUseUnavailable" = "Данные о потреблении недоступны";
 "uiVoiceAbandon" = "Отменить";
 "uiVoiceAccept" = "Принять";
 "uiVoiceHint" = "введите текст или нажмите либо удерживайте правый ⌥, чтобы говорить";

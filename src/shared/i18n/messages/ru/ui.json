@@ -205,6 +205,25 @@
   },
   "uiTaskResourceRunWaitedUnderMinute": "ожидание: меньше минуты",
   "uiTaskResourceUse": "Потребление",
+  "uiTaskResourceUseEmpty": "Для этой задачи нет запущенных процессов",
+  "uiTaskResourceUseGigabytes": "{memory} ГБ в памяти",
+  "uiTaskResourceUseMegabytes": "{memory} МБ в памяти",
+  "uiTaskResourceUseProcesses": {
+    "plural": "processes",
+    "one": "{processes} процесс",
+    "few": "{processes} процесса",
+    "many": "{processes} процессов",
+    "other": "{processes} процесса"
+  },
+  "uiTaskResourceUseProcessors": {
+    "plural": "processors",
+    "one": "{used} процессор",
+    "few": "{used} процессора",
+    "many": "{used} процессоров",
+    "other": "{used} процессора"
+  },
+  "uiTaskResourceUseProcessorsUnavailable": "Нагрузка на процессор недоступна",
+  "uiTaskResourceUseUnavailable": "Данные о потреблении недоступны",
   "uiVoiceAbandon": "Отменить",
   "uiVoiceAccept": "Принять",
   "uiVoiceHint": "введите текст или нажмите либо удерживайте правый ⌥, чтобы говорить",

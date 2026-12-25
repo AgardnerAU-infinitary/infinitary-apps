@@ -1442,6 +1442,17 @@
     <string name="cardRecordProjectRepository">%1$s · %2$s</string>
     <string name="cardRecordRunsOn">Běží na</string>
     <string name="cardRecordSpend">Náklady</string>
+    <string name="cardRecordSpendDetailApp">Odhad · Včetně všech částí · Limit aplikace</string>
+    <string name="cardRecordSpendDetailProject">Odhad · Včetně všech částí · Limit projektu</string>
+    <string name="cardRecordSpendDetailTask">Odhad · Včetně všech částí · Limit úkolu</string>
+    <string name="cardRecordSpendNoLimit">%1$s · Bez limitu</string>
+    <string name="cardRecordSpendOfLimit">%2$s z %1$s</string>
+    <plurals name="cardRecordSpendUnpriced">
+        <item quantity="one">%1$s odpověď bez ceny</item>
+        <item quantity="few">%1$s odpovědi bez ceny</item>
+        <item quantity="many">%1$s odpovědi bez ceny</item>
+        <item quantity="other">%1$s odpovědí bez ceny</item>
+    </plurals>
     <string name="cardRecordStillStarting">Stále se spouští. Můžete pracovat dál.</string>
     <string name="cardRecordVerdict">První důstojník: %1$s</string>
     <string name="cardRecordWaitsOn">Čeká na</string>
@@ -11444,6 +11455,23 @@
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">čekal méně než minutu</string>
     <string name="uiTaskResourceUse">Vytížení</string>
+    <string name="uiTaskResourceUseEmpty">Pro tento úkol neběží žádné procesy</string>
+    <string name="uiTaskResourceUseGigabytes">%1$s GB v paměti</string>
+    <string name="uiTaskResourceUseMegabytes">%1$s MB v paměti</string>
+    <plurals name="uiTaskResourceUseProcesses">
+        <item quantity="one">%1$s proces</item>
+        <item quantity="few">%1$s procesy</item>
+        <item quantity="many">%1$s procesu</item>
+        <item quantity="other">%1$s procesů</item>
+    </plurals>
+    <plurals name="uiTaskResourceUseProcessors">
+        <item quantity="one">%2$s procesor</item>
+        <item quantity="few">%2$s procesory</item>
+        <item quantity="many">%2$s procesoru</item>
+        <item quantity="other">%2$s procesorů</item>
+    </plurals>
+    <string name="uiTaskResourceUseProcessorsUnavailable">Vytížení procesoru není k dispozici</string>
+    <string name="uiTaskResourceUseUnavailable">Vytížení není k dispozici</string>
     <string name="uiVoiceAbandon">Zahodit</string>
     <string name="uiVoiceAccept">Přijmout</string>
     <string name="uiVoiceHint">pište, nebo pro mluvení stiskněte či podržte pravý ⌥</string>

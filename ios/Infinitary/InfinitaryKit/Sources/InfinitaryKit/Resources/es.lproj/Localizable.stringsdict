@@ -1137,6 +1137,24 @@
       <string>%1$ld mensajes tuyos</string>
     </dict>
   </dict>
+  <key>cardRecordSpendUnpriced</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@responses@</string>
+    <key>responses</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld respuesta sin precio</string>
+      <key>many</key>
+      <string>%1$ld respuestas sin precio</string>
+      <key>other</key>
+      <string>%1$ld respuestas sin precio</string>
+    </dict>
+  </dict>
   <key>cardRevisedPartsNew</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -6103,6 +6121,42 @@
       <string>lleva %1$ld minutos esperando</string>
       <key>other</key>
       <string>lleva %1$ld minutos esperando</string>
+    </dict>
+  </dict>
+  <key>uiTaskResourceUseProcesses</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@processes@</string>
+    <key>processes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld proceso</string>
+      <key>many</key>
+      <string>%1$ld procesos</string>
+      <key>other</key>
+      <string>%1$ld procesos</string>
+    </dict>
+  </dict>
+  <key>uiTaskResourceUseProcessors</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@processors@</string>
+    <key>processors</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@ procesador</string>
+      <key>many</key>
+      <string>%2$@ procesadores</string>
+      <key>other</key>
+      <string>%2$@ procesadores</string>
     </dict>
   </dict>
   <key>updateSourceAvailable</key>

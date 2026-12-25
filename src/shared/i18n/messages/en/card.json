@@ -573,6 +573,16 @@
   "cardRecordProjectRepository": "{project} · {repository}",
   "cardRecordRunsOn": "Runs on",
   "cardRecordSpend": "Spend",
+  "cardRecordSpendDetailApp": "Estimated · Includes all parts · App limit",
+  "cardRecordSpendDetailProject": "Estimated · Includes all parts · Project limit",
+  "cardRecordSpendDetailTask": "Estimated · Includes all parts · Task limit",
+  "cardRecordSpendNoLimit": "{spent} · No limit",
+  "cardRecordSpendOfLimit": "{spent} of {limit}",
+  "cardRecordSpendUnpriced": {
+    "plural": "responses",
+    "one": "{responses} unpriced response",
+    "other": "{responses} unpriced responses"
+  },
   "cardRecordStillStarting": "Still starting. You can keep working.",
   "cardRecordVerdict": "First mate: {verdict}",
   "cardRecordWaitsOn": "Waits on",

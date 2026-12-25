@@ -1263,6 +1263,26 @@
       <string>%1$ld zpráv od vás</string>
     </dict>
   </dict>
+  <key>cardRecordSpendUnpriced</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@responses@</string>
+    <key>responses</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld odpověď bez ceny</string>
+      <key>few</key>
+      <string>%1$ld odpovědi bez ceny</string>
+      <key>many</key>
+      <string>%1$ld odpovědi bez ceny</string>
+      <key>other</key>
+      <string>%1$ld odpovědí bez ceny</string>
+    </dict>
+  </dict>
   <key>cardRevisedPartsNew</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -6781,6 +6801,46 @@
       <string>čekal %1$ld minuty</string>
       <key>other</key>
       <string>čekal %1$ld minut</string>
+    </dict>
+  </dict>
+  <key>uiTaskResourceUseProcesses</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@processes@</string>
+    <key>processes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld proces</string>
+      <key>few</key>
+      <string>%1$ld procesy</string>
+      <key>many</key>
+      <string>%1$ld procesu</string>
+      <key>other</key>
+      <string>%1$ld procesů</string>
+    </dict>
+  </dict>
+  <key>uiTaskResourceUseProcessors</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@processors@</string>
+    <key>processors</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@ procesor</string>
+      <key>few</key>
+      <string>%2$@ procesory</string>
+      <key>many</key>
+      <string>%2$@ procesoru</string>
+      <key>other</key>
+      <string>%2$@ procesorů</string>
     </dict>
   </dict>
   <key>updateSourceAvailable</key>

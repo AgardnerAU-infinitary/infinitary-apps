@@ -603,6 +603,17 @@
   "cardRecordProjectRepository": "{project} · {repository}",
   "cardRecordRunsOn": "Roda em",
   "cardRecordSpend": "Gasto",
+  "cardRecordSpendDetailApp": "Estimado · Inclui todas as partes · Limite do app",
+  "cardRecordSpendDetailProject": "Estimado · Inclui todas as partes · Limite do projeto",
+  "cardRecordSpendDetailTask": "Estimado · Inclui todas as partes · Limite da tarefa",
+  "cardRecordSpendNoLimit": "{spent} · Sem limite",
+  "cardRecordSpendOfLimit": "{spent} de {limit}",
+  "cardRecordSpendUnpriced": {
+    "plural": "responses",
+    "one": "{responses} resposta sem preço",
+    "many": "{responses} respostas sem preço",
+    "other": "{responses} respostas sem preço"
+  },
   "cardRecordStillStarting": "Ainda começando. Você pode continuar trabalhando.",
   "cardRecordVerdict": "Imediato: {verdict}",
   "cardRecordWaitsOn": "Aguarda",

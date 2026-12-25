@@ -1920,13 +1920,11 @@
         "issues": [
           "data-record-attention-title text: Waiting for Start · wait recorded <local time>",
           "data-record-card horizontal overflow",
-          "data-record-cost text: $0 of $50",
           "data-record-title vertical overflow",
           "data-task-fact-label vertical overflow",
           "data-task-fact-label vertical overflow",
           "data-task-fact-label vertical overflow",
           "data-task-key-part text: SCR",
-          "data-task-resource-use text: Use unavailable",
           "data-task-tabs vertical overflow",
           "span text: Backlog"
         ]

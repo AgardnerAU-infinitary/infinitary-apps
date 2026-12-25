@@ -1061,6 +1061,11 @@
 "cardRecordProjectRepository" = "%1$@ · %2$@";
 "cardRecordRunsOn" = "Chạy trên";
 "cardRecordSpend" = "Chi phí";
+"cardRecordSpendDetailApp" = "Ước tính · Gồm tất cả các phần · Giới hạn của ứng dụng";
+"cardRecordSpendDetailProject" = "Ước tính · Gồm tất cả các phần · Giới hạn của dự án";
+"cardRecordSpendDetailTask" = "Ước tính · Gồm tất cả các phần · Giới hạn của tác vụ";
+"cardRecordSpendNoLimit" = "%1$@ · Không giới hạn";
+"cardRecordSpendOfLimit" = "%2$@ trên %1$@";
 "cardRecordStillStarting" = "Vẫn đang khởi chạy. Bạn có thể tiếp tục làm việc.";
 "cardRecordVerdict" = "Thuyền phó: %1$@";
 "cardRecordWaitsOn" = "Đang chờ";
@@ -9407,6 +9412,11 @@
 "uiTaskResourceRunUrgent" = "khẩn cấp";
 "uiTaskResourceRunWaitedUnderMinute" = "đã chờ dưới một phút";
 "uiTaskResourceUse" = "Mức dùng";
+"uiTaskResourceUseEmpty" = "Không có tiến trình nào đang chạy cho tác vụ này";
+"uiTaskResourceUseGigabytes" = "%1$@ GB bộ nhớ";
+"uiTaskResourceUseMegabytes" = "%1$@ MB bộ nhớ";
+"uiTaskResourceUseProcessorsUnavailable" = "Không có số liệu về bộ xử lý";
+"uiTaskResourceUseUnavailable" = "Không có số liệu về mức dùng";
 "uiVoiceAbandon" = "Hủy bỏ";
 "uiVoiceAccept" = "Chấp nhận";
 "uiVoiceHint" = "nhập chữ, hoặc nhấn giữ phím ⌥ phải để nói";

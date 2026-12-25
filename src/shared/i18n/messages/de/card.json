@@ -573,6 +573,16 @@
   "cardRecordProjectRepository": "{project} · {repository}",
   "cardRecordRunsOn": "Läuft auf",
   "cardRecordSpend": "Kosten",
+  "cardRecordSpendDetailApp": "Geschätzt · Alle Teile eingerechnet · Grenze der App",
+  "cardRecordSpendDetailProject": "Geschätzt · Alle Teile eingerechnet · Grenze des Projekts",
+  "cardRecordSpendDetailTask": "Geschätzt · Alle Teile eingerechnet · Grenze der Aufgabe",
+  "cardRecordSpendNoLimit": "{spent} · Keine Grenze",
+  "cardRecordSpendOfLimit": "{spent} von {limit}",
+  "cardRecordSpendUnpriced": {
+    "plural": "responses",
+    "one": "{responses} Antwort ohne Preis",
+    "other": "{responses} Antworten ohne Preis"
+  },
   "cardRecordStillStarting": "Startet noch. Du kannst weiterarbeiten.",
   "cardRecordVerdict": "Erster Offizier: {verdict}",
   "cardRecordWaitsOn": "Wartet auf",

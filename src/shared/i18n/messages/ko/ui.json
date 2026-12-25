@@ -178,6 +178,19 @@
   },
   "uiTaskResourceRunWaitedUnderMinute": "대기 1분 미만",
   "uiTaskResourceUse": "사용",
+  "uiTaskResourceUseEmpty": "이 작업에서 실행 중인 프로세스 없음",
+  "uiTaskResourceUseGigabytes": "메모리 {memory}GB",
+  "uiTaskResourceUseMegabytes": "메모리 {memory}MB",
+  "uiTaskResourceUseProcesses": {
+    "plural": "processes",
+    "other": "프로세스 {processes}개"
+  },
+  "uiTaskResourceUseProcessors": {
+    "plural": "processors",
+    "other": "프로세서 {used}개"
+  },
+  "uiTaskResourceUseProcessorsUnavailable": "프로세서 사용량을 알 수 없음",
+  "uiTaskResourceUseUnavailable": "사용량을 알 수 없음",
   "uiVoiceAbandon": "버리기",
   "uiVoiceAccept": "수락",
   "uiVoiceHint": "입력하거나, 오른쪽 ⌥를 누르거나 누른 채로 말하세요",

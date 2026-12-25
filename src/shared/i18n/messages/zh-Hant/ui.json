@@ -178,6 +178,19 @@
   },
   "uiTaskResourceRunWaitedUnderMinute": "已等待不到 1 分鐘",
   "uiTaskResourceUse": "使用量",
+  "uiTaskResourceUseEmpty": "這項任務沒有執行中的處理程序",
+  "uiTaskResourceUseGigabytes": "記憶體 {memory} GB",
+  "uiTaskResourceUseMegabytes": "記憶體 {memory} MB",
+  "uiTaskResourceUseProcesses": {
+    "plural": "processes",
+    "other": "{processes} 個處理程序"
+  },
+  "uiTaskResourceUseProcessors": {
+    "plural": "processors",
+    "other": "{used} 個處理器"
+  },
+  "uiTaskResourceUseProcessorsUnavailable": "無法取得處理器使用量",
+  "uiTaskResourceUseUnavailable": "無法取得使用量",
   "uiVoiceAbandon": "放棄",
   "uiVoiceAccept": "接受",
   "uiVoiceHint": "輸入文字，或按住右側 ⌥ 說話",

@@ -1379,6 +1379,16 @@
     <string name="cardRecordProjectRepository">%1$s · %2$s</string>
     <string name="cardRecordRunsOn">Roda em</string>
     <string name="cardRecordSpend">Gasto</string>
+    <string name="cardRecordSpendDetailApp">Estimado · Inclui todas as partes · Limite do app</string>
+    <string name="cardRecordSpendDetailProject">Estimado · Inclui todas as partes · Limite do projeto</string>
+    <string name="cardRecordSpendDetailTask">Estimado · Inclui todas as partes · Limite da tarefa</string>
+    <string name="cardRecordSpendNoLimit">%1$s · Sem limite</string>
+    <string name="cardRecordSpendOfLimit">%2$s de %1$s</string>
+    <plurals name="cardRecordSpendUnpriced">
+        <item quantity="one">%1$s resposta sem preço</item>
+        <item quantity="many">%1$s respostas sem preço</item>
+        <item quantity="other">%1$s respostas sem preço</item>
+    </plurals>
     <string name="cardRecordStillStarting">Ainda começando. Você pode continuar trabalhando.</string>
     <string name="cardRecordVerdict">Imediato: %1$s</string>
     <string name="cardRecordWaitsOn">Aguarda</string>
@@ -11105,6 +11115,21 @@
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">esperando há menos de um minuto</string>
     <string name="uiTaskResourceUse">Uso</string>
+    <string name="uiTaskResourceUseEmpty">Nenhum processo em execução para esta tarefa</string>
+    <string name="uiTaskResourceUseGigabytes">%1$s GB na memória</string>
+    <string name="uiTaskResourceUseMegabytes">%1$s MB na memória</string>
+    <plurals name="uiTaskResourceUseProcesses">
+        <item quantity="one">%1$s processo</item>
+        <item quantity="many">%1$s processos</item>
+        <item quantity="other">%1$s processos</item>
+    </plurals>
+    <plurals name="uiTaskResourceUseProcessors">
+        <item quantity="one">%2$s processador</item>
+        <item quantity="many">%2$s processadores</item>
+        <item quantity="other">%2$s processadores</item>
+    </plurals>
+    <string name="uiTaskResourceUseProcessorsUnavailable">Uso do processador indisponível</string>
+    <string name="uiTaskResourceUseUnavailable">Uso indisponível</string>
     <string name="uiVoiceAbandon">Abandonar</string>
     <string name="uiVoiceAccept">Aceitar</string>
     <string name="uiVoiceHint">digite, ou pressione/segure o ⌥ direito para falar</string>

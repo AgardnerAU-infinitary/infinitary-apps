@@ -1061,6 +1061,11 @@
 "cardRecordProjectRepository" = "%1$@ · %2$@";
 "cardRecordRunsOn" = "執行於";
 "cardRecordSpend" = "花費";
+"cardRecordSpendDetailApp" = "估計 · 包含所有部分 · 程式上限";
+"cardRecordSpendDetailProject" = "估計 · 包含所有部分 · 專案上限";
+"cardRecordSpendDetailTask" = "估計 · 包含所有部分 · 任務上限";
+"cardRecordSpendNoLimit" = "%1$@ · 不設上限";
+"cardRecordSpendOfLimit" = "%2$@，上限 %1$@";
 "cardRecordStillStarting" = "仍在啟動中。你可以繼續工作。";
 "cardRecordVerdict" = "大副：%1$@";
 "cardRecordWaitsOn" = "等待";
@@ -9407,6 +9412,11 @@
 "uiTaskResourceRunUrgent" = "緊急";
 "uiTaskResourceRunWaitedUnderMinute" = "已等待不到 1 分鐘";
 "uiTaskResourceUse" = "使用量";
+"uiTaskResourceUseEmpty" = "這項任務沒有執行中的處理程序";
+"uiTaskResourceUseGigabytes" = "記憶體 %1$@ GB";
+"uiTaskResourceUseMegabytes" = "記憶體 %1$@ MB";
+"uiTaskResourceUseProcessorsUnavailable" = "無法取得處理器使用量";
+"uiTaskResourceUseUnavailable" = "無法取得使用量";
 "uiVoiceAbandon" = "放棄";
 "uiVoiceAccept" = "接受";
 "uiVoiceHint" = "輸入文字，或按住右側 ⌥ 說話";

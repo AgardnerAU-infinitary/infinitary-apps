@@ -196,6 +196,23 @@
   },
   "uiTaskResourceRunWaitedUnderMinute": "attend depuis moins d’une minute",
   "uiTaskResourceUse": "Consommation",
+  "uiTaskResourceUseEmpty": "Aucun processus en cours pour cette tâche",
+  "uiTaskResourceUseGigabytes": "{memory} Go en mémoire",
+  "uiTaskResourceUseMegabytes": "{memory} Mo en mémoire",
+  "uiTaskResourceUseProcesses": {
+    "plural": "processes",
+    "one": "{processes} processus",
+    "many": "{processes} processus",
+    "other": "{processes} processus"
+  },
+  "uiTaskResourceUseProcessors": {
+    "plural": "processors",
+    "one": "{used} processeur",
+    "many": "{used} processeurs",
+    "other": "{used} processeurs"
+  },
+  "uiTaskResourceUseProcessorsUnavailable": "Consommation du processeur indisponible",
+  "uiTaskResourceUseUnavailable": "Consommation indisponible",
   "uiVoiceAbandon": "Abandonner",
   "uiVoiceAccept": "Accepter",
   "uiVoiceHint": "tapez, ou appuyez/maintenez ⌥ droite pour parler",

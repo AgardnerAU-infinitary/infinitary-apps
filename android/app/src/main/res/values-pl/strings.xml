@@ -1442,6 +1442,17 @@
     <string name="cardRecordProjectRepository">%1$s · %2$s</string>
     <string name="cardRecordRunsOn">Działa na</string>
     <string name="cardRecordSpend">Wydatki</string>
+    <string name="cardRecordSpendDetailApp">Szacunek · Obejmuje wszystkie części · Limit aplikacji</string>
+    <string name="cardRecordSpendDetailProject">Szacunek · Obejmuje wszystkie części · Limit projektu</string>
+    <string name="cardRecordSpendDetailTask">Szacunek · Obejmuje wszystkie części · Limit zadania</string>
+    <string name="cardRecordSpendNoLimit">%1$s · Bez limitu</string>
+    <string name="cardRecordSpendOfLimit">%2$s z %1$s</string>
+    <plurals name="cardRecordSpendUnpriced">
+        <item quantity="one">%1$s odpowiedź bez ceny</item>
+        <item quantity="few">%1$s odpowiedzi bez ceny</item>
+        <item quantity="many">%1$s odpowiedzi bez ceny</item>
+        <item quantity="other">%1$s odpowiedzi bez ceny</item>
+    </plurals>
     <string name="cardRecordStillStarting">Nadal się uruchamia. Możesz pracować dalej.</string>
     <string name="cardRecordVerdict">Pierwszy oficer: %1$s</string>
     <string name="cardRecordWaitsOn">Czeka na</string>
@@ -11444,6 +11455,23 @@
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">czekało niecałą minutę</string>
     <string name="uiTaskResourceUse">Użycie</string>
+    <string name="uiTaskResourceUseEmpty">Brak uruchomionych procesów tego zadania</string>
+    <string name="uiTaskResourceUseGigabytes">%1$s GB w pamięci</string>
+    <string name="uiTaskResourceUseMegabytes">%1$s MB w pamięci</string>
+    <plurals name="uiTaskResourceUseProcesses">
+        <item quantity="one">%1$s proces</item>
+        <item quantity="few">%1$s procesy</item>
+        <item quantity="many">%1$s procesów</item>
+        <item quantity="other">%1$s procesu</item>
+    </plurals>
+    <plurals name="uiTaskResourceUseProcessors">
+        <item quantity="one">%2$s procesor</item>
+        <item quantity="few">%2$s procesory</item>
+        <item quantity="many">%2$s procesorów</item>
+        <item quantity="other">%2$s procesora</item>
+    </plurals>
+    <string name="uiTaskResourceUseProcessorsUnavailable">Użycie procesora niedostępne</string>
+    <string name="uiTaskResourceUseUnavailable">Użycie niedostępne</string>
     <string name="uiVoiceAbandon">Porzuć</string>
     <string name="uiVoiceAccept">Zaakceptuj</string>
     <string name="uiVoiceHint">pisz albo naciśnij lub przytrzymaj prawy ⌥, żeby mówić</string>

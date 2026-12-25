@@ -1061,6 +1061,11 @@
 "cardRecordProjectRepository" = "%1$@ · %2$@";
 "cardRecordRunsOn" = "تعمل على";
 "cardRecordSpend" = "الإنفاق";
+"cardRecordSpendDetailApp" = "تقديري · يشمل كل الأجزاء · حد التطبيق";
+"cardRecordSpendDetailProject" = "تقديري · يشمل كل الأجزاء · حد المشروع";
+"cardRecordSpendDetailTask" = "تقديري · يشمل كل الأجزاء · حد المهمة";
+"cardRecordSpendNoLimit" = "%1$@ · بلا حد";
+"cardRecordSpendOfLimit" = "%2$@ من %1$@";
 "cardRecordStillStarting" = "لا تزال قيد البدء. يمكنك متابعة العمل.";
 "cardRecordVerdict" = "نائب القبطان: %1$@";
 "cardRecordWaitsOn" = "تنتظر";
@@ -9407,6 +9412,11 @@
 "uiTaskResourceRunUrgent" = "عاجلة";
 "uiTaskResourceRunWaitedUnderMinute" = "ينتظر منذ أقل من دقيقة";
 "uiTaskResourceUse" = "الاستهلاك";
+"uiTaskResourceUseEmpty" = "لا عمليات قيد التشغيل لهذه المهمة";
+"uiTaskResourceUseGigabytes" = "%1$@ غيغابايت في الذاكرة";
+"uiTaskResourceUseMegabytes" = "%1$@ ميغابايت في الذاكرة";
+"uiTaskResourceUseProcessorsUnavailable" = "استهلاك المعالج غير متاح";
+"uiTaskResourceUseUnavailable" = "الاستهلاك غير متاح";
 "uiVoiceAbandon" = "التخلي";
 "uiVoiceAccept" = "قبول";
 "uiVoiceHint" = "اكتب، أو اضغط على ⌥ الأيمن أو استمر بالضغط للتحدث";

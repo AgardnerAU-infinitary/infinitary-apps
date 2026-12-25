@@ -633,6 +633,18 @@
   "cardRecordProjectRepository": "{project} · {repository}",
   "cardRecordRunsOn": "Běží na",
   "cardRecordSpend": "Náklady",
+  "cardRecordSpendDetailApp": "Odhad · Včetně všech částí · Limit aplikace",
+  "cardRecordSpendDetailProject": "Odhad · Včetně všech částí · Limit projektu",
+  "cardRecordSpendDetailTask": "Odhad · Včetně všech částí · Limit úkolu",
+  "cardRecordSpendNoLimit": "{spent} · Bez limitu",
+  "cardRecordSpendOfLimit": "{spent} z {limit}",
+  "cardRecordSpendUnpriced": {
+    "plural": "responses",
+    "one": "{responses} odpověď bez ceny",
+    "few": "{responses} odpovědi bez ceny",
+    "many": "{responses} odpovědi bez ceny",
+    "other": "{responses} odpovědí bez ceny"
+  },
   "cardRecordStillStarting": "Stále se spouští. Můžete pracovat dál.",
   "cardRecordVerdict": "První důstojník: {verdict}",
   "cardRecordWaitsOn": "Čeká na",

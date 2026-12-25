@@ -205,6 +205,25 @@
   },
   "uiTaskResourceRunWaitedUnderMinute": "čekal méně než minutu",
   "uiTaskResourceUse": "Vytížení",
+  "uiTaskResourceUseEmpty": "Pro tento úkol neběží žádné procesy",
+  "uiTaskResourceUseGigabytes": "{memory} GB v paměti",
+  "uiTaskResourceUseMegabytes": "{memory} MB v paměti",
+  "uiTaskResourceUseProcesses": {
+    "plural": "processes",
+    "one": "{processes} proces",
+    "few": "{processes} procesy",
+    "many": "{processes} procesu",
+    "other": "{processes} procesů"
+  },
+  "uiTaskResourceUseProcessors": {
+    "plural": "processors",
+    "one": "{used} procesor",
+    "few": "{used} procesory",
+    "many": "{used} procesoru",
+    "other": "{used} procesorů"
+  },
+  "uiTaskResourceUseProcessorsUnavailable": "Vytížení procesoru není k dispozici",
+  "uiTaskResourceUseUnavailable": "Vytížení není k dispozici",
   "uiVoiceAbandon": "Zahodit",
   "uiVoiceAccept": "Přijmout",
   "uiVoiceHint": "pište, nebo pro mluvení stiskněte či podržte pravý ⌥",

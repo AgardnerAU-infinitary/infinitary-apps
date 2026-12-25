@@ -1061,6 +1061,11 @@
 "cardRecordProjectRepository" = "%1$@ · %2$@";
 "cardRecordRunsOn" = "运行于";
 "cardRecordSpend" = "花费";
+"cardRecordSpendDetailApp" = "估算 · 包含所有部分 · 应用上限";
+"cardRecordSpendDetailProject" = "估算 · 包含所有部分 · 项目上限";
+"cardRecordSpendDetailTask" = "估算 · 包含所有部分 · 任务上限";
+"cardRecordSpendNoLimit" = "%1$@ · 不设上限";
+"cardRecordSpendOfLimit" = "%2$@，上限 %1$@";
 "cardRecordStillStarting" = "仍在启动。你可以继续工作。";
 "cardRecordVerdict" = "大副：%1$@";
 "cardRecordWaitsOn" = "等待";
@@ -9407,6 +9412,11 @@
 "uiTaskResourceRunUrgent" = "紧急";
 "uiTaskResourceRunWaitedUnderMinute" = "已等待不到 1 分钟";
 "uiTaskResourceUse" = "占用";
+"uiTaskResourceUseEmpty" = "此任务没有正在运行的进程";
+"uiTaskResourceUseGigabytes" = "内存 %1$@ GB";
+"uiTaskResourceUseMegabytes" = "内存 %1$@ MB";
+"uiTaskResourceUseProcessorsUnavailable" = "无法获取处理器占用";
+"uiTaskResourceUseUnavailable" = "无法获取占用情况";
 "uiVoiceAbandon" = "放弃";
 "uiVoiceAccept" = "接受";
 "uiVoiceHint" = "输入文字，或按一下/按住右侧 ⌥ 说话";

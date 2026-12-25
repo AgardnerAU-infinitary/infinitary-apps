@@ -178,6 +178,19 @@
   },
   "uiTaskResourceRunWaitedUnderMinute": "已等待不到 1 分钟",
   "uiTaskResourceUse": "占用",
+  "uiTaskResourceUseEmpty": "此任务没有正在运行的进程",
+  "uiTaskResourceUseGigabytes": "内存 {memory} GB",
+  "uiTaskResourceUseMegabytes": "内存 {memory} MB",
+  "uiTaskResourceUseProcesses": {
+    "plural": "processes",
+    "other": "{processes} 个进程"
+  },
+  "uiTaskResourceUseProcessors": {
+    "plural": "processors",
+    "other": "{used} 个处理器"
+  },
+  "uiTaskResourceUseProcessorsUnavailable": "无法获取处理器占用",
+  "uiTaskResourceUseUnavailable": "无法获取占用情况",
   "uiVoiceAbandon": "放弃",
   "uiVoiceAccept": "接受",
   "uiVoiceHint": "输入文字，或按一下/按住右侧 ⌥ 说话",

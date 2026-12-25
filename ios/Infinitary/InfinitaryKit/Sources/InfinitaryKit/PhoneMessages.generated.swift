@@ -1129,6 +1129,12 @@ public enum PhoneMessages {
     public static func `cardRecordProjectRepository`(`project`: String, `repository`: String) -> String { PhoneWords.format("cardRecordProjectRepository", [`project`, `repository`]) }
     public static func `cardRecordRunsOn`() -> String { PhoneWords.format("cardRecordRunsOn", []) }
     public static func `cardRecordSpend`() -> String { PhoneWords.format("cardRecordSpend", []) }
+    public static func `cardRecordSpendDetailApp`() -> String { PhoneWords.format("cardRecordSpendDetailApp", []) }
+    public static func `cardRecordSpendDetailProject`() -> String { PhoneWords.format("cardRecordSpendDetailProject", []) }
+    public static func `cardRecordSpendDetailTask`() -> String { PhoneWords.format("cardRecordSpendDetailTask", []) }
+    public static func `cardRecordSpendNoLimit`(`spent`: String) -> String { PhoneWords.format("cardRecordSpendNoLimit", [`spent`]) }
+    public static func `cardRecordSpendOfLimit`(`limit`: String, `spent`: String) -> String { PhoneWords.format("cardRecordSpendOfLimit", [`limit`, `spent`]) }
+    public static func `cardRecordSpendUnpriced`(`responses`: Int) -> String { PhoneWords.format("cardRecordSpendUnpriced", [`responses`]) }
     public static func `cardRecordStillStarting`() -> String { PhoneWords.format("cardRecordStillStarting", []) }
     public static func `cardRecordVerdict`(`verdict`: String) -> String { PhoneWords.format("cardRecordVerdict", [`verdict`]) }
     public static func `cardRecordWaitsOn`() -> String { PhoneWords.format("cardRecordWaitsOn", []) }
@@ -9751,6 +9757,13 @@ public enum PhoneMessages {
     public static func `uiTaskResourceRunWaited`(`minutes`: Int) -> String { PhoneWords.format("uiTaskResourceRunWaited", [`minutes`]) }
     public static func `uiTaskResourceRunWaitedUnderMinute`() -> String { PhoneWords.format("uiTaskResourceRunWaitedUnderMinute", []) }
     public static func `uiTaskResourceUse`() -> String { PhoneWords.format("uiTaskResourceUse", []) }
+    public static func `uiTaskResourceUseEmpty`() -> String { PhoneWords.format("uiTaskResourceUseEmpty", []) }
+    public static func `uiTaskResourceUseGigabytes`(`memory`: String) -> String { PhoneWords.format("uiTaskResourceUseGigabytes", [`memory`]) }
+    public static func `uiTaskResourceUseMegabytes`(`memory`: String) -> String { PhoneWords.format("uiTaskResourceUseMegabytes", [`memory`]) }
+    public static func `uiTaskResourceUseProcesses`(`processes`: Int) -> String { PhoneWords.format("uiTaskResourceUseProcesses", [`processes`]) }
+    public static func `uiTaskResourceUseProcessors`(`processors`: Int, `used`: String) -> String { PhoneWords.format("uiTaskResourceUseProcessors", [`processors`, `used`]) }
+    public static func `uiTaskResourceUseProcessorsUnavailable`() -> String { PhoneWords.format("uiTaskResourceUseProcessorsUnavailable", []) }
+    public static func `uiTaskResourceUseUnavailable`() -> String { PhoneWords.format("uiTaskResourceUseUnavailable", []) }
     public static func `uiVoiceAbandon`() -> String { PhoneWords.format("uiVoiceAbandon", []) }
     public static func `uiVoiceAccept`() -> String { PhoneWords.format("uiVoiceAccept", []) }
     public static func `uiVoiceHint`() -> String { PhoneWords.format("uiVoiceHint", []) }
@@ -11076,6 +11089,12 @@ extension PhoneWords {
         "cardRecordProjectRepository": ["project", "repository"],
         "cardRecordRunsOn": [],
         "cardRecordSpend": [],
+        "cardRecordSpendDetailApp": [],
+        "cardRecordSpendDetailProject": [],
+        "cardRecordSpendDetailTask": [],
+        "cardRecordSpendNoLimit": ["spent"],
+        "cardRecordSpendOfLimit": ["limit", "spent"],
+        "cardRecordSpendUnpriced": ["responses"],
         "cardRecordStillStarting": [],
         "cardRecordVerdict": ["verdict"],
         "cardRecordWaitsOn": [],
@@ -19698,6 +19717,13 @@ extension PhoneWords {
         "uiTaskResourceRunWaited": ["minutes"],
         "uiTaskResourceRunWaitedUnderMinute": [],
         "uiTaskResourceUse": [],
+        "uiTaskResourceUseEmpty": [],
+        "uiTaskResourceUseGigabytes": ["memory"],
+        "uiTaskResourceUseMegabytes": ["memory"],
+        "uiTaskResourceUseProcesses": ["processes"],
+        "uiTaskResourceUseProcessors": ["processors", "used"],
+        "uiTaskResourceUseProcessorsUnavailable": [],
+        "uiTaskResourceUseUnavailable": [],
         "uiVoiceAbandon": [],
         "uiVoiceAccept": [],
         "uiVoiceHint": [],
@@ -19960,6 +19986,7 @@ extension PhoneWords {
         "cardNoteSend": "count",
         "cardPastPictures": "count",
         "cardRecordFoldMessages": "count",
+        "cardRecordSpendUnpriced": "responses",
         "cardRevisedPartsNew": "count",
         "cardRevisedPartsRemoved": "count",
         "cardRevisionLineMoreSections": "count",
@@ -20236,6 +20263,8 @@ extension PhoneWords {
         "uiTaskResourceRunFree": "processors",
         "uiTaskResourceRunProgramEnded": "processes",
         "uiTaskResourceRunWaited": "minutes",
+        "uiTaskResourceUseProcesses": "processes",
+        "uiTaskResourceUseProcessors": "processors",
         "updateSourceAvailable": "count",
         "updateSourceStillAvailable": "count",
         "wrappedRunUnit": "count",

@@ -1263,6 +1263,26 @@
       <string>%1$ld ваших сообщения</string>
     </dict>
   </dict>
+  <key>cardRecordSpendUnpriced</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@responses@</string>
+    <key>responses</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld ответ без цены</string>
+      <key>few</key>
+      <string>%1$ld ответа без цены</string>
+      <key>many</key>
+      <string>%1$ld ответов без цены</string>
+      <key>other</key>
+      <string>%1$ld ответа без цены</string>
+    </dict>
+  </dict>
   <key>cardRevisedPartsNew</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -6781,6 +6801,46 @@
       <string>ожидание: %1$ld минут</string>
       <key>other</key>
       <string>ожидание: %1$ld минуты</string>
+    </dict>
+  </dict>
+  <key>uiTaskResourceUseProcesses</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@processes@</string>
+    <key>processes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld процесс</string>
+      <key>few</key>
+      <string>%1$ld процесса</string>
+      <key>many</key>
+      <string>%1$ld процессов</string>
+      <key>other</key>
+      <string>%1$ld процесса</string>
+    </dict>
+  </dict>
+  <key>uiTaskResourceUseProcessors</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@processors@</string>
+    <key>processors</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@ процессор</string>
+      <key>few</key>
+      <string>%2$@ процессора</string>
+      <key>many</key>
+      <string>%2$@ процессоров</string>
+      <key>other</key>
+      <string>%2$@ процессора</string>
     </dict>
   </dict>
   <key>updateSourceAvailable</key>

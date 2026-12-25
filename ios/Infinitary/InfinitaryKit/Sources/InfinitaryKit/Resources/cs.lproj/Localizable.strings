@@ -1061,6 +1061,11 @@
 "cardRecordProjectRepository" = "%1$@ · %2$@";
 "cardRecordRunsOn" = "Běží na";
 "cardRecordSpend" = "Náklady";
+"cardRecordSpendDetailApp" = "Odhad · Včetně všech částí · Limit aplikace";
+"cardRecordSpendDetailProject" = "Odhad · Včetně všech částí · Limit projektu";
+"cardRecordSpendDetailTask" = "Odhad · Včetně všech částí · Limit úkolu";
+"cardRecordSpendNoLimit" = "%1$@ · Bez limitu";
+"cardRecordSpendOfLimit" = "%2$@ z %1$@";
 "cardRecordStillStarting" = "Stále se spouští. Můžete pracovat dál.";
 "cardRecordVerdict" = "První důstojník: %1$@";
 "cardRecordWaitsOn" = "Čeká na";
@@ -9407,6 +9412,11 @@
 "uiTaskResourceRunUrgent" = "naléhavá priorita";
 "uiTaskResourceRunWaitedUnderMinute" = "čekal méně než minutu";
 "uiTaskResourceUse" = "Vytížení";
+"uiTaskResourceUseEmpty" = "Pro tento úkol neběží žádné procesy";
+"uiTaskResourceUseGigabytes" = "%1$@ GB v paměti";
+"uiTaskResourceUseMegabytes" = "%1$@ MB v paměti";
+"uiTaskResourceUseProcessorsUnavailable" = "Vytížení procesoru není k dispozici";
+"uiTaskResourceUseUnavailable" = "Vytížení není k dispozici";
 "uiVoiceAbandon" = "Zahodit";
 "uiVoiceAccept" = "Přijmout";
 "uiVoiceHint" = "pište, nebo pro mluvení stiskněte či podržte pravý ⌥";

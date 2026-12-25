@@ -934,6 +934,11 @@ The record adds a dim mono Use cell to its row of facts, beside Runs on (`TaskRe
 It reads the raw shared computer-resource observations, not a second sampler or the personal-panel memory projection.
 Each attributed task share names its computer, measured processor equivalents, resident bytes and process count; RSS can count shared pages more than once and is not unique physical memory.
 An unavailable, stale or older reading stays explicit as Use unavailable; no matching processes in sampled computers says No processes running for this task.
+The window words each figure and state in its own language (`taskResourceWords`,
+`uiTaskResourceUse*`),
+while the memory pressure line,
+saved as English text,
+keeps the same figures in English (`englishUse` in `src/core/placed/resourcePressure.ts`).
 The row stays live while the record is open, including when a background job continues after the model turn ends, and changes no task status or idle clock.
 The cell reads as a Use cell (`resourcesForUse`), so while it is all that asks and no crew work goes on its figure refreshes every four seconds, and every two while crew work runs or anything else reads (`docs/helper.md`, "Shared live readings").
 The sampler and pressure notices are owned by `docs/helper.md`, "Running tasks’ resource use".

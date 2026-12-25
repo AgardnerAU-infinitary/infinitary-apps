@@ -543,6 +543,15 @@
   "cardRecordProjectRepository": "{project} · {repository}",
   "cardRecordRunsOn": "Chạy trên",
   "cardRecordSpend": "Chi phí",
+  "cardRecordSpendDetailApp": "Ước tính · Gồm tất cả các phần · Giới hạn của ứng dụng",
+  "cardRecordSpendDetailProject": "Ước tính · Gồm tất cả các phần · Giới hạn của dự án",
+  "cardRecordSpendDetailTask": "Ước tính · Gồm tất cả các phần · Giới hạn của tác vụ",
+  "cardRecordSpendNoLimit": "{spent} · Không giới hạn",
+  "cardRecordSpendOfLimit": "{spent} trên {limit}",
+  "cardRecordSpendUnpriced": {
+    "plural": "responses",
+    "other": "{responses} phản hồi không có giá"
+  },
   "cardRecordStillStarting": "Vẫn đang khởi chạy. Bạn có thể tiếp tục làm việc.",
   "cardRecordVerdict": "Thuyền phó: {verdict}",
   "cardRecordWaitsOn": "Đang chờ",

@@ -543,6 +543,15 @@
   "cardRecordProjectRepository": "{project} · {repository}",
   "cardRecordRunsOn": "執行於",
   "cardRecordSpend": "花費",
+  "cardRecordSpendDetailApp": "估計 · 包含所有部分 · 程式上限",
+  "cardRecordSpendDetailProject": "估計 · 包含所有部分 · 專案上限",
+  "cardRecordSpendDetailTask": "估計 · 包含所有部分 · 任務上限",
+  "cardRecordSpendNoLimit": "{spent} · 不設上限",
+  "cardRecordSpendOfLimit": "{spent}，上限 {limit}",
+  "cardRecordSpendUnpriced": {
+    "plural": "responses",
+    "other": "{responses} 則回應無價格"
+  },
   "cardRecordStillStarting": "仍在啟動中。你可以繼續工作。",
   "cardRecordVerdict": "大副：{verdict}",
   "cardRecordWaitsOn": "等待",

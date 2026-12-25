@@ -1253,6 +1253,14 @@
     <string name="cardRecordProjectRepository">%1$s · %2$s</string>
     <string name="cardRecordRunsOn">실행 위치</string>
     <string name="cardRecordSpend">사용 비용</string>
+    <string name="cardRecordSpendDetailApp">추정 · 모든 부분 포함 · 앱 한도</string>
+    <string name="cardRecordSpendDetailProject">추정 · 모든 부분 포함 · 프로젝트 한도</string>
+    <string name="cardRecordSpendDetailTask">추정 · 모든 부분 포함 · 작업 한도</string>
+    <string name="cardRecordSpendNoLimit">%1$s · 한도 없음</string>
+    <string name="cardRecordSpendOfLimit">%1$s 중 %2$s</string>
+    <plurals name="cardRecordSpendUnpriced">
+        <item quantity="other">가격 없는 응답 %1$s개</item>
+    </plurals>
     <string name="cardRecordStillStarting">아직 시작하는 중이에요. 계속 작업해도 돼요.</string>
     <string name="cardRecordVerdict">일등항해사: %1$s</string>
     <string name="cardRecordWaitsOn">기다리는 작업</string>
@@ -10427,6 +10435,17 @@
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">대기 1분 미만</string>
     <string name="uiTaskResourceUse">사용</string>
+    <string name="uiTaskResourceUseEmpty">이 작업에서 실행 중인 프로세스 없음</string>
+    <string name="uiTaskResourceUseGigabytes">메모리 %1$sGB</string>
+    <string name="uiTaskResourceUseMegabytes">메모리 %1$sMB</string>
+    <plurals name="uiTaskResourceUseProcesses">
+        <item quantity="other">프로세스 %1$s개</item>
+    </plurals>
+    <plurals name="uiTaskResourceUseProcessors">
+        <item quantity="other">프로세서 %2$s개</item>
+    </plurals>
+    <string name="uiTaskResourceUseProcessorsUnavailable">프로세서 사용량을 알 수 없음</string>
+    <string name="uiTaskResourceUseUnavailable">사용량을 알 수 없음</string>
     <string name="uiVoiceAbandon">버리기</string>
     <string name="uiVoiceAccept">수락</string>
     <string name="uiVoiceHint">입력하거나, 오른쪽 ⌥를 누르거나 누른 채로 말하세요</string>

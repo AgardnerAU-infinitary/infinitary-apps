@@ -1316,6 +1316,15 @@
     <string name="cardRecordProjectRepository">%1$s · %2$s</string>
     <string name="cardRecordRunsOn">Runs on</string>
     <string name="cardRecordSpend">Spend</string>
+    <string name="cardRecordSpendDetailApp">Estimated · Includes all parts · App limit</string>
+    <string name="cardRecordSpendDetailProject">Estimated · Includes all parts · Project limit</string>
+    <string name="cardRecordSpendDetailTask">Estimated · Includes all parts · Task limit</string>
+    <string name="cardRecordSpendNoLimit">%1$s · No limit</string>
+    <string name="cardRecordSpendOfLimit">%2$s of %1$s</string>
+    <plurals name="cardRecordSpendUnpriced">
+        <item quantity="one">%1$s unpriced response</item>
+        <item quantity="other">%1$s unpriced responses</item>
+    </plurals>
     <string name="cardRecordStillStarting">Still starting. You can keep working.</string>
     <string name="cardRecordVerdict">First mate: %1$s</string>
     <string name="cardRecordWaitsOn">Waits on</string>
@@ -10766,6 +10775,19 @@
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">waited under a minute</string>
     <string name="uiTaskResourceUse">Use</string>
+    <string name="uiTaskResourceUseEmpty">No processes running for this task</string>
+    <string name="uiTaskResourceUseGigabytes">%1$s GB resident</string>
+    <string name="uiTaskResourceUseMegabytes">%1$s MB resident</string>
+    <plurals name="uiTaskResourceUseProcesses">
+        <item quantity="one">%1$s process</item>
+        <item quantity="other">%1$s processes</item>
+    </plurals>
+    <plurals name="uiTaskResourceUseProcessors">
+        <item quantity="one">%2$s processor</item>
+        <item quantity="other">%2$s processors</item>
+    </plurals>
+    <string name="uiTaskResourceUseProcessorsUnavailable">Processor use unavailable</string>
+    <string name="uiTaskResourceUseUnavailable">Use unavailable</string>
     <string name="uiVoiceAbandon">Abandon</string>
     <string name="uiVoiceAccept">Accept</string>
     <string name="uiVoiceHint">type, or press/hold right ⌥ to talk</string>

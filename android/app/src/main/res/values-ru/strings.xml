@@ -1442,6 +1442,17 @@
     <string name="cardRecordProjectRepository">%1$s · %2$s</string>
     <string name="cardRecordRunsOn">Работает на</string>
     <string name="cardRecordSpend">Расходы</string>
+    <string name="cardRecordSpendDetailApp">Оценка · Включая все части · Лимит приложения</string>
+    <string name="cardRecordSpendDetailProject">Оценка · Включая все части · Лимит проекта</string>
+    <string name="cardRecordSpendDetailTask">Оценка · Включая все части · Лимит задачи</string>
+    <string name="cardRecordSpendNoLimit">%1$s · Без лимита</string>
+    <string name="cardRecordSpendOfLimit">%2$s из %1$s</string>
+    <plurals name="cardRecordSpendUnpriced">
+        <item quantity="one">%1$s ответ без цены</item>
+        <item quantity="few">%1$s ответа без цены</item>
+        <item quantity="many">%1$s ответов без цены</item>
+        <item quantity="other">%1$s ответа без цены</item>
+    </plurals>
     <string name="cardRecordStillStarting">Всё ещё запускается. Можно продолжать работу.</string>
     <string name="cardRecordVerdict">Старпом: %1$s</string>
     <string name="cardRecordWaitsOn">Ждёт</string>
@@ -11444,6 +11455,23 @@
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">ожидание: меньше минуты</string>
     <string name="uiTaskResourceUse">Потребление</string>
+    <string name="uiTaskResourceUseEmpty">Для этой задачи нет запущенных процессов</string>
+    <string name="uiTaskResourceUseGigabytes">%1$s ГБ в памяти</string>
+    <string name="uiTaskResourceUseMegabytes">%1$s МБ в памяти</string>
+    <plurals name="uiTaskResourceUseProcesses">
+        <item quantity="one">%1$s процесс</item>
+        <item quantity="few">%1$s процесса</item>
+        <item quantity="many">%1$s процессов</item>
+        <item quantity="other">%1$s процесса</item>
+    </plurals>
+    <plurals name="uiTaskResourceUseProcessors">
+        <item quantity="one">%2$s процессор</item>
+        <item quantity="few">%2$s процессора</item>
+        <item quantity="many">%2$s процессоров</item>
+        <item quantity="other">%2$s процессора</item>
+    </plurals>
+    <string name="uiTaskResourceUseProcessorsUnavailable">Нагрузка на процессор недоступна</string>
+    <string name="uiTaskResourceUseUnavailable">Данные о потреблении недоступны</string>
     <string name="uiVoiceAbandon">Отменить</string>
     <string name="uiVoiceAccept">Принять</string>
     <string name="uiVoiceHint">введите текст или нажмите либо удерживайте правый ⌥, чтобы говорить</string>

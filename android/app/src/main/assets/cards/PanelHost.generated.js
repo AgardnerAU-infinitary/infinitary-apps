@@ -44228,6 +44228,316 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Spend`;
   }
+  function cardRecordSpendDetailApp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تقديري · يشمل كل الأجزاء · حد التطبيق`;
+      case "cs":
+        return `Odhad · Včetně všech částí · Limit aplikace`;
+      case "de":
+        return `Geschätzt · Alle Teile eingerechnet · Grenze der App`;
+      case "es":
+        return `Estimado · Incluye todas las partes · Límite de la app`;
+      case "fr":
+        return `Estimation · Toutes les parties comprises · Plafond de l’app`;
+      case "ja":
+        return `推定 · すべてのパートを含む · アプリの上限`;
+      case "ko":
+        return `추정 · 모든 부분 포함 · 앱 한도`;
+      case "pl":
+        return `Szacunek · Obejmuje wszystkie części · Limit aplikacji`;
+      case "pt-BR":
+        return `Estimado · Inclui todas as partes · Limite do app`;
+      case "ru":
+        return `Оценка · Включая все части · Лимит приложения`;
+      case "vi":
+        return `Ước tính · Gồm tất cả các phần · Giới hạn của ứng dụng`;
+      case "zh-Hans":
+        return `估算 · 包含所有部分 · 应用上限`;
+      case "zh-Hant":
+        return `估計 · 包含所有部分 · 程式上限`;
+      case "en-XA":
+        return `[Éšţîɱáţéð · Îñçļûðéš áļļ þáŕţš · Åþþ ļîɱîţ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Estimated · Includes all parts · App limit‬`;
+    }
+    return `Estimated · Includes all parts · App limit`;
+  }
+  function cardRecordSpendDetailProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تقديري · يشمل كل الأجزاء · حد المشروع`;
+      case "cs":
+        return `Odhad · Včetně všech částí · Limit projektu`;
+      case "de":
+        return `Geschätzt · Alle Teile eingerechnet · Grenze des Projekts`;
+      case "es":
+        return `Estimado · Incluye todas las partes · Límite del proyecto`;
+      case "fr":
+        return `Estimation · Toutes les parties comprises · Plafond du projet`;
+      case "ja":
+        return `推定 · すべてのパートを含む · プロジェクトの上限`;
+      case "ko":
+        return `추정 · 모든 부분 포함 · 프로젝트 한도`;
+      case "pl":
+        return `Szacunek · Obejmuje wszystkie części · Limit projektu`;
+      case "pt-BR":
+        return `Estimado · Inclui todas as partes · Limite do projeto`;
+      case "ru":
+        return `Оценка · Включая все части · Лимит проекта`;
+      case "vi":
+        return `Ước tính · Gồm tất cả các phần · Giới hạn của dự án`;
+      case "zh-Hans":
+        return `估算 · 包含所有部分 · 项目上限`;
+      case "zh-Hant":
+        return `估計 · 包含所有部分 · 專案上限`;
+      case "en-XA":
+        return `[Éšţîɱáţéð · Îñçļûðéš áļļ þáŕţš · Þŕöĵéçţ ļîɱîţ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Estimated · Includes all parts · Project limit‬`;
+    }
+    return `Estimated · Includes all parts · Project limit`;
+  }
+  function cardRecordSpendDetailTask() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تقديري · يشمل كل الأجزاء · حد المهمة`;
+      case "cs":
+        return `Odhad · Včetně všech částí · Limit úkolu`;
+      case "de":
+        return `Geschätzt · Alle Teile eingerechnet · Grenze der Aufgabe`;
+      case "es":
+        return `Estimado · Incluye todas las partes · Límite de la tarea`;
+      case "fr":
+        return `Estimation · Toutes les parties comprises · Plafond de la tâche`;
+      case "ja":
+        return `推定 · すべてのパートを含む · タスクの上限`;
+      case "ko":
+        return `추정 · 모든 부분 포함 · 작업 한도`;
+      case "pl":
+        return `Szacunek · Obejmuje wszystkie części · Limit zadania`;
+      case "pt-BR":
+        return `Estimado · Inclui todas as partes · Limite da tarefa`;
+      case "ru":
+        return `Оценка · Включая все части · Лимит задачи`;
+      case "vi":
+        return `Ước tính · Gồm tất cả các phần · Giới hạn của tác vụ`;
+      case "zh-Hans":
+        return `估算 · 包含所有部分 · 任务上限`;
+      case "zh-Hant":
+        return `估計 · 包含所有部分 · 任務上限`;
+      case "en-XA":
+        return `[Éšţîɱáţéð · Îñçļûðéš áļļ þáŕţš · Ţášķ ļîɱîţ ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Estimated · Includes all parts · Task limit‬`;
+    }
+    return `Estimated · Includes all parts · Task limit`;
+  }
+  function cardRecordSpendNoLimit(input2) {
+    const spent = input2.spent;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${spent} · بلا حد`;
+      case "cs":
+        return `${spent} · Bez limitu`;
+      case "de":
+        return `${spent} · Keine Grenze`;
+      case "es":
+        return `${spent} · Sin límite`;
+      case "fr":
+        return `${spent} · Aucun plafond`;
+      case "ja":
+        return `${spent} · 上限なし`;
+      case "ko":
+        return `${spent} · 한도 없음`;
+      case "pl":
+        return `${spent} · Bez limitu`;
+      case "pt-BR":
+        return `${spent} · Sem limite`;
+      case "ru":
+        return `${spent} · Без лимита`;
+      case "vi":
+        return `${spent} · Không giới hạn`;
+      case "zh-Hans":
+        return `${spent} · 不设上限`;
+      case "zh-Hant":
+        return `${spent} · 不設上限`;
+      case "en-XA":
+        return `[${spent} · Ñö ļîɱîţ ~~~~]`;
+      case "ar-XB":
+        return `${spent}‮ · No limit‬`;
+    }
+    return `${spent} · No limit`;
+  }
+  function cardRecordSpendOfLimit(input2) {
+    const limit = input2.limit;
+    const spent = input2.spent;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${spent} من ${limit}`;
+      case "cs":
+        return `${spent} z ${limit}`;
+      case "de":
+        return `${spent} von ${limit}`;
+      case "es":
+        return `${spent} de ${limit}`;
+      case "fr":
+        return `${spent} sur ${limit}`;
+      case "ja":
+        return `${spent}（上限 ${limit}）`;
+      case "ko":
+        return `${limit} 중 ${spent}`;
+      case "pl":
+        return `${spent} z ${limit}`;
+      case "pt-BR":
+        return `${spent} de ${limit}`;
+      case "ru":
+        return `${spent} из ${limit}`;
+      case "vi":
+        return `${spent} trên ${limit}`;
+      case "zh-Hans":
+        return `${spent}，上限 ${limit}`;
+      case "zh-Hant":
+        return `${spent}，上限 ${limit}`;
+      case "en-XA":
+        return `[${spent} öƒ ${limit} ~~]`;
+      case "ar-XB":
+        return `${spent}‮ of ‬${limit}`;
+    }
+    return `${spent} of ${limit}`;
+  }
+  function cardRecordSpendUnpriced(input2) {
+    const responses = formatNumber(input2.responses);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.responses)) {
+          case "zero":
+            return `${responses} رد بلا سعر`;
+          case "one":
+            return `رد واحد بلا سعر`;
+          case "two":
+            return `ردّان بلا سعر`;
+          case "few":
+            return `${responses} ردود بلا سعر`;
+          case "many":
+            return `${responses} ردًّا بلا سعر`;
+          default:
+            return `${responses} رد بلا سعر`;
+        }
+      case "cs":
+        switch (pluralCategory(input2.responses)) {
+          case "one":
+            return `${responses} odpověď bez ceny`;
+          case "few":
+            return `${responses} odpovědi bez ceny`;
+          case "many":
+            return `${responses} odpovědi bez ceny`;
+          default:
+            return `${responses} odpovědí bez ceny`;
+        }
+      case "de":
+        switch (pluralCategory(input2.responses)) {
+          case "one":
+            return `${responses} Antwort ohne Preis`;
+          default:
+            return `${responses} Antworten ohne Preis`;
+        }
+      case "es":
+        switch (pluralCategory(input2.responses)) {
+          case "one":
+            return `${responses} respuesta sin precio`;
+          case "many":
+            return `${responses} respuestas sin precio`;
+          default:
+            return `${responses} respuestas sin precio`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.responses)) {
+          case "one":
+            return `${responses} réponse sans prix`;
+          case "many":
+            return `${responses} réponses sans prix`;
+          default:
+            return `${responses} réponses sans prix`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.responses)) {
+          default:
+            return `価格のない応答 ${responses} 件`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.responses)) {
+          default:
+            return `가격 없는 응답 ${responses}개`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.responses)) {
+          case "one":
+            return `${responses} odpowiedź bez ceny`;
+          case "few":
+            return `${responses} odpowiedzi bez ceny`;
+          case "many":
+            return `${responses} odpowiedzi bez ceny`;
+          default:
+            return `${responses} odpowiedzi bez ceny`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.responses)) {
+          case "one":
+            return `${responses} resposta sem preço`;
+          case "many":
+            return `${responses} respostas sem preço`;
+          default:
+            return `${responses} respostas sem preço`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.responses)) {
+          case "one":
+            return `${responses} ответ без цены`;
+          case "few":
+            return `${responses} ответа без цены`;
+          case "many":
+            return `${responses} ответов без цены`;
+          default:
+            return `${responses} ответа без цены`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.responses)) {
+          default:
+            return `${responses} phản hồi không có giá`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.responses)) {
+          default:
+            return `${responses} 条回复无价格`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.responses)) {
+          default:
+            return `${responses} 則回應無價格`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.responses, "en")) {
+          case "one":
+            return `[${responses} ûñþŕîçéð ŕéšþöñšé ~~~~~~]`;
+          default:
+            return `[${responses} ûñþŕîçéð ŕéšþöñšéš ~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.responses, "en")) {
+          case "one":
+            return `${responses}‮ unpriced response‬`;
+          default:
+            return `${responses}‮ unpriced responses‬`;
+        }
+    }
+    switch (pluralCategory(input2.responses)) {
+      case "one":
+        return `${responses} unpriced response`;
+      default:
+        return `${responses} unpriced responses`;
+    }
+  }
   function cardRecordStillStarting() {
     switch (currentLanguage()) {
       case "ar":
@@ -328047,6 +328357,448 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Use`;
   }
+  function uiTaskResourceUseEmpty() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا عمليات قيد التشغيل لهذه المهمة`;
+      case "cs":
+        return `Pro tento úkol neběží žádné procesy`;
+      case "de":
+        return `Für diese Aufgabe laufen keine Prozesse`;
+      case "es":
+        return `No hay procesos en ejecución para esta tarea`;
+      case "fr":
+        return `Aucun processus en cours pour cette tâche`;
+      case "ja":
+        return `このタスクで実行中のプロセスはありません`;
+      case "ko":
+        return `이 작업에서 실행 중인 프로세스 없음`;
+      case "pl":
+        return `Brak uruchomionych procesów tego zadania`;
+      case "pt-BR":
+        return `Nenhum processo em execução para esta tarefa`;
+      case "ru":
+        return `Для этой задачи нет запущенных процессов`;
+      case "vi":
+        return `Không có tiến trình nào đang chạy cho tác vụ này`;
+      case "zh-Hans":
+        return `此任务没有正在运行的进程`;
+      case "zh-Hant":
+        return `這項任務沒有執行中的處理程序`;
+      case "en-XA":
+        return `[Ñö þŕöçéššéš ŕûññîñĝ ƒöŕ ţĥîš ţášķ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No processes running for this task‬`;
+    }
+    return `No processes running for this task`;
+  }
+  function uiTaskResourceUseGigabytes(input2) {
+    const memory = input2.memory;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${memory} غيغابايت في الذاكرة`;
+      case "cs":
+        return `${memory} GB v paměti`;
+      case "de":
+        return `${memory} GB im Speicher`;
+      case "es":
+        return `${memory} GB en memoria`;
+      case "fr":
+        return `${memory} Go en mémoire`;
+      case "ja":
+        return `メモリ ${memory} GB`;
+      case "ko":
+        return `메모리 ${memory}GB`;
+      case "pl":
+        return `${memory} GB w pamięci`;
+      case "pt-BR":
+        return `${memory} GB na memória`;
+      case "ru":
+        return `${memory} ГБ в памяти`;
+      case "vi":
+        return `${memory} GB bộ nhớ`;
+      case "zh-Hans":
+        return `内存 ${memory} GB`;
+      case "zh-Hant":
+        return `記憶體 ${memory} GB`;
+      case "en-XA":
+        return `[${memory} ĜƁ ŕéšîðéñţ ~~~~]`;
+      case "ar-XB":
+        return `${memory}‮ GB resident‬`;
+    }
+    return `${memory} GB resident`;
+  }
+  function uiTaskResourceUseMegabytes(input2) {
+    const memory = input2.memory;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${memory} ميغابايت في الذاكرة`;
+      case "cs":
+        return `${memory} MB v paměti`;
+      case "de":
+        return `${memory} MB im Speicher`;
+      case "es":
+        return `${memory} MB en memoria`;
+      case "fr":
+        return `${memory} Mo en mémoire`;
+      case "ja":
+        return `メモリ ${memory} MB`;
+      case "ko":
+        return `메모리 ${memory}MB`;
+      case "pl":
+        return `${memory} MB w pamięci`;
+      case "pt-BR":
+        return `${memory} MB na memória`;
+      case "ru":
+        return `${memory} МБ в памяти`;
+      case "vi":
+        return `${memory} MB bộ nhớ`;
+      case "zh-Hans":
+        return `内存 ${memory} MB`;
+      case "zh-Hant":
+        return `記憶體 ${memory} MB`;
+      case "en-XA":
+        return `[${memory} ṀƁ ŕéšîðéñţ ~~~~]`;
+      case "ar-XB":
+        return `${memory}‮ MB resident‬`;
+    }
+    return `${memory} MB resident`;
+  }
+  function uiTaskResourceUseProcesses(input2) {
+    const processes = formatNumber(input2.processes);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.processes)) {
+          case "zero":
+            return `${processes} عملية`;
+          case "one":
+            return `عملية واحدة`;
+          case "two":
+            return `عمليتان`;
+          case "few":
+            return `${processes} عمليات`;
+          case "many":
+            return `${processes} عملية`;
+          default:
+            return `${processes} عملية`;
+        }
+      case "cs":
+        switch (pluralCategory(input2.processes)) {
+          case "one":
+            return `${processes} proces`;
+          case "few":
+            return `${processes} procesy`;
+          case "many":
+            return `${processes} procesu`;
+          default:
+            return `${processes} procesů`;
+        }
+      case "de":
+        switch (pluralCategory(input2.processes)) {
+          case "one":
+            return `${processes} Prozess`;
+          default:
+            return `${processes} Prozesse`;
+        }
+      case "es":
+        switch (pluralCategory(input2.processes)) {
+          case "one":
+            return `${processes} proceso`;
+          case "many":
+            return `${processes} procesos`;
+          default:
+            return `${processes} procesos`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.processes)) {
+          case "one":
+            return `${processes} processus`;
+          case "many":
+            return `${processes} processus`;
+          default:
+            return `${processes} processus`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.processes)) {
+          default:
+            return `プロセス ${processes} 個`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.processes)) {
+          default:
+            return `프로세스 ${processes}개`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.processes)) {
+          case "one":
+            return `${processes} proces`;
+          case "few":
+            return `${processes} procesy`;
+          case "many":
+            return `${processes} procesów`;
+          default:
+            return `${processes} procesu`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.processes)) {
+          case "one":
+            return `${processes} processo`;
+          case "many":
+            return `${processes} processos`;
+          default:
+            return `${processes} processos`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.processes)) {
+          case "one":
+            return `${processes} процесс`;
+          case "few":
+            return `${processes} процесса`;
+          case "many":
+            return `${processes} процессов`;
+          default:
+            return `${processes} процесса`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.processes)) {
+          default:
+            return `${processes} tiến trình`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.processes)) {
+          default:
+            return `${processes} 个进程`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.processes)) {
+          default:
+            return `${processes} 個處理程序`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.processes, "en")) {
+          case "one":
+            return `[${processes} þŕöçéšš ~~~]`;
+          default:
+            return `[${processes} þŕöçéššéš ~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.processes, "en")) {
+          case "one":
+            return `${processes}‮ process‬`;
+          default:
+            return `${processes}‮ processes‬`;
+        }
+    }
+    switch (pluralCategory(input2.processes)) {
+      case "one":
+        return `${processes} process`;
+      default:
+        return `${processes} processes`;
+    }
+  }
+  function uiTaskResourceUseProcessors(input2) {
+    formatNumber(input2.processors);
+    const used = input2.used;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.processors)) {
+          case "zero":
+            return `${used} معالج`;
+          case "one":
+            return `${used} معالج`;
+          case "two":
+            return `${used} معالج`;
+          case "few":
+            return `${used} معالجات`;
+          case "many":
+            return `${used} معالجًا`;
+          default:
+            return `${used} معالج`;
+        }
+      case "cs":
+        switch (pluralCategory(input2.processors)) {
+          case "one":
+            return `${used} procesor`;
+          case "few":
+            return `${used} procesory`;
+          case "many":
+            return `${used} procesoru`;
+          default:
+            return `${used} procesorů`;
+        }
+      case "de":
+        switch (pluralCategory(input2.processors)) {
+          case "one":
+            return `${used} Prozessor`;
+          default:
+            return `${used} Prozessoren`;
+        }
+      case "es":
+        switch (pluralCategory(input2.processors)) {
+          case "one":
+            return `${used} procesador`;
+          case "many":
+            return `${used} procesadores`;
+          default:
+            return `${used} procesadores`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.processors)) {
+          case "one":
+            return `${used} processeur`;
+          case "many":
+            return `${used} processeurs`;
+          default:
+            return `${used} processeurs`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.processors)) {
+          default:
+            return `${used} プロセッサ`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.processors)) {
+          default:
+            return `프로세서 ${used}개`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.processors)) {
+          case "one":
+            return `${used} procesor`;
+          case "few":
+            return `${used} procesory`;
+          case "many":
+            return `${used} procesorów`;
+          default:
+            return `${used} procesora`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.processors)) {
+          case "one":
+            return `${used} processador`;
+          case "many":
+            return `${used} processadores`;
+          default:
+            return `${used} processadores`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.processors)) {
+          case "one":
+            return `${used} процессор`;
+          case "few":
+            return `${used} процессора`;
+          case "many":
+            return `${used} процессоров`;
+          default:
+            return `${used} процессора`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.processors)) {
+          default:
+            return `${used} bộ xử lý`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.processors)) {
+          default:
+            return `${used} 个处理器`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.processors)) {
+          default:
+            return `${used} 個處理器`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.processors, "en")) {
+          case "one":
+            return `[${used} þŕöçéššöŕ ~~~~]`;
+          default:
+            return `[${used} þŕöçéššöŕš ~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.processors, "en")) {
+          case "one":
+            return `${used}‮ processor‬`;
+          default:
+            return `${used}‮ processors‬`;
+        }
+    }
+    switch (pluralCategory(input2.processors)) {
+      case "one":
+        return `${used} processor`;
+      default:
+        return `${used} processors`;
+    }
+  }
+  function uiTaskResourceUseProcessorsUnavailable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استهلاك المعالج غير متاح`;
+      case "cs":
+        return `Vytížení procesoru není k dispozici`;
+      case "de":
+        return `Prozessorauslastung nicht verfügbar`;
+      case "es":
+        return `Uso del procesador no disponible`;
+      case "fr":
+        return `Consommation du processeur indisponible`;
+      case "ja":
+        return `プロセッサの使用状況を取得できません`;
+      case "ko":
+        return `프로세서 사용량을 알 수 없음`;
+      case "pl":
+        return `Użycie procesora niedostępne`;
+      case "pt-BR":
+        return `Uso do processador indisponível`;
+      case "ru":
+        return `Нагрузка на процессор недоступна`;
+      case "vi":
+        return `Không có số liệu về bộ xử lý`;
+      case "zh-Hans":
+        return `无法获取处理器占用`;
+      case "zh-Hant":
+        return `無法取得處理器使用量`;
+      case "en-XA":
+        return `[Þŕöçéššöŕ ûšé ûñáṽáîļáƀļé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Processor use unavailable‬`;
+    }
+    return `Processor use unavailable`;
+  }
+  function uiTaskResourceUseUnavailable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاستهلاك غير متاح`;
+      case "cs":
+        return `Vytížení není k dispozici`;
+      case "de":
+        return `Auslastung nicht verfügbar`;
+      case "es":
+        return `Uso no disponible`;
+      case "fr":
+        return `Consommation indisponible`;
+      case "ja":
+        return `使用状況を取得できません`;
+      case "ko":
+        return `사용량을 알 수 없음`;
+      case "pl":
+        return `Użycie niedostępne`;
+      case "pt-BR":
+        return `Uso indisponível`;
+      case "ru":
+        return `Данные о потреблении недоступны`;
+      case "vi":
+        return `Không có số liệu về mức dùng`;
+      case "zh-Hans":
+        return `无法获取占用情况`;
+      case "zh-Hant":
+        return `無法取得使用量`;
+      case "en-XA":
+        return `[Ûšé ûñáṽáîļáƀļé ~~~~~]`;
+      case "ar-XB":
+        return `‮Use unavailable‬`;
+    }
+    return `Use unavailable`;
+  }
   function uiVoiceAbandon() {
     switch (currentLanguage()) {
       case "ar":
@@ -336203,6 +336955,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardRecordProjectRepository,
     cardRecordRunsOn,
     cardRecordSpend,
+    cardRecordSpendDetailApp,
+    cardRecordSpendDetailProject,
+    cardRecordSpendDetailTask,
+    cardRecordSpendNoLimit,
+    cardRecordSpendOfLimit,
+    cardRecordSpendUnpriced,
     cardRecordStillStarting,
     cardRecordVerdict,
     cardRecordWaitsOn,
@@ -343605,6 +344363,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiTaskResourceRunWaited,
     uiTaskResourceRunWaitedUnderMinute,
     uiTaskResourceUse,
+    uiTaskResourceUseEmpty,
+    uiTaskResourceUseGigabytes,
+    uiTaskResourceUseMegabytes,
+    uiTaskResourceUseProcesses,
+    uiTaskResourceUseProcessors,
+    uiTaskResourceUseProcessorsUnavailable,
+    uiTaskResourceUseUnavailable,
     uiVoiceAbandon,
     uiVoiceAccept,
     uiVoiceHint,
@@ -344747,6 +345512,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardRecordProjectRepository": ["project", "repository"],
     "cardRecordRunsOn": [],
     "cardRecordSpend": [],
+    "cardRecordSpendDetailApp": [],
+    "cardRecordSpendDetailProject": [],
+    "cardRecordSpendDetailTask": [],
+    "cardRecordSpendNoLimit": ["spent"],
+    "cardRecordSpendOfLimit": ["limit", "spent"],
+    "cardRecordSpendUnpriced": ["responses"],
     "cardRecordStillStarting": [],
     "cardRecordVerdict": ["verdict"],
     "cardRecordWaitsOn": [],
@@ -352149,6 +352920,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiTaskResourceRunWaited": ["minutes"],
     "uiTaskResourceRunWaitedUnderMinute": [],
     "uiTaskResourceUse": [],
+    "uiTaskResourceUseEmpty": [],
+    "uiTaskResourceUseGigabytes": ["memory"],
+    "uiTaskResourceUseMegabytes": ["memory"],
+    "uiTaskResourceUseProcesses": ["processes"],
+    "uiTaskResourceUseProcessors": ["processors", "used"],
+    "uiTaskResourceUseProcessorsUnavailable": [],
+    "uiTaskResourceUseUnavailable": [],
     "uiVoiceAbandon": [],
     "uiVoiceAccept": [],
     "uiVoiceHint": [],

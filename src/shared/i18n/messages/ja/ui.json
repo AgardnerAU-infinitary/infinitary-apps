@@ -178,6 +178,19 @@
   },
   "uiTaskResourceRunWaitedUnderMinute": "待機 1 分未満",
   "uiTaskResourceUse": "使用",
+  "uiTaskResourceUseEmpty": "このタスクで実行中のプロセスはありません",
+  "uiTaskResourceUseGigabytes": "メモリ {memory} GB",
+  "uiTaskResourceUseMegabytes": "メモリ {memory} MB",
+  "uiTaskResourceUseProcesses": {
+    "plural": "processes",
+    "other": "プロセス {processes} 個"
+  },
+  "uiTaskResourceUseProcessors": {
+    "plural": "processors",
+    "other": "{used} プロセッサ"
+  },
+  "uiTaskResourceUseProcessorsUnavailable": "プロセッサの使用状況を取得できません",
+  "uiTaskResourceUseUnavailable": "使用状況を取得できません",
   "uiVoiceAbandon": "破棄",
   "uiVoiceAccept": "確定",
   "uiVoiceHint": "入力するか、右 ⌥ を押す/長押しして話す",

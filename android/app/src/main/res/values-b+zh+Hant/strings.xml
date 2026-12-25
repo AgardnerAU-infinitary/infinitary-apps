@@ -1253,6 +1253,14 @@
     <string name="cardRecordProjectRepository">%1$s · %2$s</string>
     <string name="cardRecordRunsOn">執行於</string>
     <string name="cardRecordSpend">花費</string>
+    <string name="cardRecordSpendDetailApp">估計 · 包含所有部分 · 程式上限</string>
+    <string name="cardRecordSpendDetailProject">估計 · 包含所有部分 · 專案上限</string>
+    <string name="cardRecordSpendDetailTask">估計 · 包含所有部分 · 任務上限</string>
+    <string name="cardRecordSpendNoLimit">%1$s · 不設上限</string>
+    <string name="cardRecordSpendOfLimit">%2$s，上限 %1$s</string>
+    <plurals name="cardRecordSpendUnpriced">
+        <item quantity="other">%1$s 則回應無價格</item>
+    </plurals>
     <string name="cardRecordStillStarting">仍在啟動中。你可以繼續工作。</string>
     <string name="cardRecordVerdict">大副：%1$s</string>
     <string name="cardRecordWaitsOn">等待</string>
@@ -10427,6 +10435,17 @@
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">已等待不到 1 分鐘</string>
     <string name="uiTaskResourceUse">使用量</string>
+    <string name="uiTaskResourceUseEmpty">這項任務沒有執行中的處理程序</string>
+    <string name="uiTaskResourceUseGigabytes">記憶體 %1$s GB</string>
+    <string name="uiTaskResourceUseMegabytes">記憶體 %1$s MB</string>
+    <plurals name="uiTaskResourceUseProcesses">
+        <item quantity="other">%1$s 個處理程序</item>
+    </plurals>
+    <plurals name="uiTaskResourceUseProcessors">
+        <item quantity="other">%2$s 個處理器</item>
+    </plurals>
+    <string name="uiTaskResourceUseProcessorsUnavailable">無法取得處理器使用量</string>
+    <string name="uiTaskResourceUseUnavailable">無法取得使用量</string>
     <string name="uiVoiceAbandon">放棄</string>
     <string name="uiVoiceAccept">接受</string>
     <string name="uiVoiceHint">輸入文字，或按住右側 ⌥ 說話</string>

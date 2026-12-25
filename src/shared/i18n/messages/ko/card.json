@@ -543,6 +543,15 @@
   "cardRecordProjectRepository": "{project} · {repository}",
   "cardRecordRunsOn": "실행 위치",
   "cardRecordSpend": "사용 비용",
+  "cardRecordSpendDetailApp": "추정 · 모든 부분 포함 · 앱 한도",
+  "cardRecordSpendDetailProject": "추정 · 모든 부분 포함 · 프로젝트 한도",
+  "cardRecordSpendDetailTask": "추정 · 모든 부분 포함 · 작업 한도",
+  "cardRecordSpendNoLimit": "{spent} · 한도 없음",
+  "cardRecordSpendOfLimit": "{limit} 중 {spent}",
+  "cardRecordSpendUnpriced": {
+    "plural": "responses",
+    "other": "가격 없는 응답 {responses}개"
+  },
   "cardRecordStillStarting": "아직 시작하는 중이에요. 계속 작업해도 돼요.",
   "cardRecordVerdict": "일등항해사: {verdict}",
   "cardRecordWaitsOn": "기다리는 작업",

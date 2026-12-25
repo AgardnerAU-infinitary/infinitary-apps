@@ -1568,6 +1568,19 @@
     <string name="cardRecordProjectRepository">%1$s · %2$s</string>
     <string name="cardRecordRunsOn">تعمل على</string>
     <string name="cardRecordSpend">الإنفاق</string>
+    <string name="cardRecordSpendDetailApp">تقديري · يشمل كل الأجزاء · حد التطبيق</string>
+    <string name="cardRecordSpendDetailProject">تقديري · يشمل كل الأجزاء · حد المشروع</string>
+    <string name="cardRecordSpendDetailTask">تقديري · يشمل كل الأجزاء · حد المهمة</string>
+    <string name="cardRecordSpendNoLimit">%1$s · بلا حد</string>
+    <string name="cardRecordSpendOfLimit">%2$s من %1$s</string>
+    <plurals name="cardRecordSpendUnpriced">
+        <item quantity="zero">%1$s رد بلا سعر</item>
+        <item quantity="one">رد واحد بلا سعر</item>
+        <item quantity="two">ردّان بلا سعر</item>
+        <item quantity="few">%1$s ردود بلا سعر</item>
+        <item quantity="many">%1$s ردًّا بلا سعر</item>
+        <item quantity="other">%1$s رد بلا سعر</item>
+    </plurals>
     <string name="cardRecordStillStarting">لا تزال قيد البدء. يمكنك متابعة العمل.</string>
     <string name="cardRecordVerdict">نائب القبطان: %1$s</string>
     <string name="cardRecordWaitsOn">تنتظر</string>
@@ -12122,6 +12135,27 @@
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">ينتظر منذ أقل من دقيقة</string>
     <string name="uiTaskResourceUse">الاستهلاك</string>
+    <string name="uiTaskResourceUseEmpty">لا عمليات قيد التشغيل لهذه المهمة</string>
+    <string name="uiTaskResourceUseGigabytes">%1$s غيغابايت في الذاكرة</string>
+    <string name="uiTaskResourceUseMegabytes">%1$s ميغابايت في الذاكرة</string>
+    <plurals name="uiTaskResourceUseProcesses">
+        <item quantity="zero">%1$s عملية</item>
+        <item quantity="one">عملية واحدة</item>
+        <item quantity="two">عمليتان</item>
+        <item quantity="few">%1$s عمليات</item>
+        <item quantity="many">%1$s عملية</item>
+        <item quantity="other">%1$s عملية</item>
+    </plurals>
+    <plurals name="uiTaskResourceUseProcessors">
+        <item quantity="zero">%2$s معالج</item>
+        <item quantity="one">%2$s معالج</item>
+        <item quantity="two">%2$s معالج</item>
+        <item quantity="few">%2$s معالجات</item>
+        <item quantity="many">%2$s معالجًا</item>
+        <item quantity="other">%2$s معالج</item>
+    </plurals>
+    <string name="uiTaskResourceUseProcessorsUnavailable">استهلاك المعالج غير متاح</string>
+    <string name="uiTaskResourceUseUnavailable">الاستهلاك غير متاح</string>
     <string name="uiVoiceAbandon">التخلي</string>
     <string name="uiVoiceAccept">قبول</string>
     <string name="uiVoiceHint">اكتب، أو اضغط على ⌥ الأيمن أو استمر بالضغط للتحدث</string>
