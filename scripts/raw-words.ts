@@ -831,11 +831,12 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/secrets/bring.ts": 1,
   "src/core/secrets/commandWords.ts": 37,
   "src/core/secrets/programBroker.ts": 1,
-  "src/core/secrets/protected.ts": 6,
   "src/core/secrets/recoverySealing.ts": 1,
   "src/core/secrets/remoteDecisions.ts": 1,
   "src/core/secrets/requests.ts": 1,
   "src/core/secrets/settings.ts": 5,
+  // Split out of protected.ts with the words it held.
+  "src/core/secrets/useChecks.ts": 3,
   // Split out of settings.ts with the words it held.
   "src/core/secrets/useOffers.ts": 1,
   "src/core/selfSource/resolve.ts": 3,
