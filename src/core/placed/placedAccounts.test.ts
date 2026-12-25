@@ -102,6 +102,10 @@ vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 
+// Five times the slowest case's fastest run on the Linux check machine
+// (2.5 s), rounded up (docs/test-cohorts.md, "Budgets").
+vi.setConfig({ testTimeout: 15_000 });
+
 const HAIKU = "claude-haiku-4-5";
 
 const stops: (() => Promise<void> | void)[] = [];

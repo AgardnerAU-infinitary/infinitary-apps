@@ -1,4 +1,4 @@
-import { rmSync } from "node:fs";
+import { mkdirSync, rmSync } from "node:fs";
 import { basename, join } from "node:path";
 import type { TestProject } from "vitest/node";
 import {
@@ -15,6 +15,7 @@ import { FOCUSED_RUN_ENV } from "../../scripts/vitest-run";
 import { AXI_PROCESS_RUN_DIR } from "./axiProcessRunBundle";
 import { closeChromiumTemp, openChromiumTemp } from "./browserChromiumTemp";
 import { closeRun } from "./closedRun";
+import { MIGRATED_DATABASE_FILE } from "./migratedDatabaseFile";
 import { holdRunnerGitSettings } from "./runnerGitSettings";
 import { leaveRunnerSession } from "./runnerSession";
 import { closeRunTempRoot, leakReport, openRunTempRoot } from "./runTempRoot";
@@ -93,11 +94,21 @@ export default async function setup(project: TestProject): Promise<() => Promise
   const previousAxiProcessDir = process.env[AXI_PROCESS_RUN_DIR];
   const axiProcessDir = join(run.root, "axi-process");
   process.env[AXI_PROCESS_RUN_DIR] = axiProcessDir;
+  // The migrated database image the run's files share (tests/helpers/database.ts).
+  const previousDatabaseFile = process.env[MIGRATED_DATABASE_FILE];
+  const databaseDir = join(run.root, "migrated-database");
+  if (project.vitest.config.watch) delete process.env[MIGRATED_DATABASE_FILE];
+  else {
+    mkdirSync(databaseDir);
+    process.env[MIGRATED_DATABASE_FILE] = join(databaseDir, "image.db");
+  }
   return async () => {
     delete process.env[OWNED];
     reopen();
     if (previousAxiProcessDir === undefined) delete process.env[AXI_PROCESS_RUN_DIR];
     else process.env[AXI_PROCESS_RUN_DIR] = previousAxiProcessDir;
+    if (previousDatabaseFile === undefined) delete process.env[MIGRATED_DATABASE_FILE];
+    else process.env[MIGRATED_DATABASE_FILE] = previousDatabaseFile;
     try {
       // Tests have finished, but Vitest normally closes its browser after
       // global teardown. Its Chromium also holds files outside its profile.
@@ -107,8 +118,9 @@ export default async function setup(project: TestProject): Promise<() => Promise
       // What a Chromium process left in its own folder goes with its browser;
       // a program still holding a file there is still found below.
       closeChromiumTemp(run.root);
-      // The built command process belongs to the run, not a test.
+      // The built command process and the database image belong to the run, not a test.
       rmSync(axiProcessDir, { recursive: true, force: true });
+      rmSync(databaseDir, { recursive: true, force: true });
       const leaked = await closeRunTempRoot(run, 0, BROWSER_ENTRIES);
       const report = leakReport("unit", leaked);
       if (report) throw new Error(report);

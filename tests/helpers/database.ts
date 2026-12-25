@@ -1,9 +1,50 @@
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { openInMemoryDatabase } from "@core/storage/db";
 import { registerViewFunctions } from "@core/storage/views";
 import Database from "better-sqlite3";
+import { MIGRATED_DATABASE_FILE } from "./migratedDatabaseFile";
 import { watchStatements } from "./statementRuns";
 
 let migrated: Buffer | undefined;
+
+// Built while this module loads, so the first file of a run pays for the
+// migrations outside every case's time limit, as later files read the image.
+if (process.env[MIGRATED_DATABASE_FILE]) runImage(openInMemoryDatabase);
+
+/** The run's migrated image, built and left for the run's other files when none has yet. */
+function runImage(open: typeof openInMemoryDatabase): Buffer {
+  const file = process.env[MIGRATED_DATABASE_FILE];
+  if (file && existsSync(file)) return readFileSync(file);
+  const template = open();
+  try {
+    const image = template.serialize();
+    if (file) {
+      // Workers may each build the first image at once; the rename keeps a
+      // reader from ever opening a half-written one.
+      const own = `${file}.${process.pid}`;
+      writeFileSync(own, image);
+      renameSync(own, file);
+    }
+    return image;
+  } finally {
+    template.close();
+  }
+}
+
+/**
+ * The image as migrated at this file's first use, which may be on a faked
+ * clock: the scratch project's `created_at` is the only time the migrations
+ * write.
+ */
+function onThisClock(image: Buffer): Buffer {
+  const db = new Database(image);
+  try {
+    db.prepare("UPDATE projects SET created_at = ?").run(Date.now());
+    return db.serialize();
+  } finally {
+    db.close();
+  }
+}
 
 /**
  * A fresh real SQLite connection for non-migration integration tests. Only the
@@ -13,14 +54,7 @@ let migrated: Buffer | undefined;
  * `open`, since the mocked one would call back here for its image.
  */
 export function freshDatabase(open = openInMemoryDatabase): Database.Database {
-  if (!migrated) {
-    const template = open();
-    try {
-      migrated = template.serialize();
-    } finally {
-      template.close();
-    }
-  }
+  migrated ??= onThisClock(runImage(open));
   const db = new Database(migrated);
   // SQLite serialization carries schema/data, not connection-local functions.
   // Keep published views readable just as on openInMemoryDatabase's connection.

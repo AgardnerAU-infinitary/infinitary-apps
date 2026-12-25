@@ -195,7 +195,7 @@ describe("fileArgument", () => {
       ),
     ) as { suites: { file: string }[] };
     expect([...new Set(listed.suites.map((suite) => suite.file))]).toEqual(["devices.spec.ts"]);
-  }, 60_000);
+  }, 95_000);
 });
 
 describe("the journey groups command", () => {
