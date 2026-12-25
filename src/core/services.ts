@@ -50,6 +50,7 @@ import { HomeImages } from "./image/homeImages";
 import { directionYeses } from "./integrations/directionYeses";
 import { startHomeIntegrations } from "./integrations/homeIntegrations";
 import { startHomeSavedOutsideData } from "./integrations/homeSavedOutsideData";
+import { type KeysReady, keysReadyGate } from "./integrations/keysReady";
 import { startHomeKnowledge } from "./knowledge/homeKnowledge";
 import { SETTINGS_READ_GAP_TICKS } from "./models/accountStore";
 import { startHomeObserve } from "./observe/homeObserve";
@@ -144,6 +145,20 @@ export async function createServices(
   host: HostCapabilities,
   emit: CoreEventSink,
   options: CoreServiceOptions = {},
+): Promise<CoreServices> {
+  const keysReady = keysReadyGate();
+  // A start that fails answers the connection calls waiting on it, so none waits forever.
+  return buildServices(host, emit, options, keysReady).catch((caught: unknown) => {
+    keysReady.end();
+    throw caught;
+  });
+}
+
+async function buildServices(
+  host: HostCapabilities,
+  emit: CoreEventSink,
+  options: CoreServiceOptions,
+  keysReady: KeysReady,
 ): Promise<CoreServices> {
   const startTimings = new StartTimings(undefined, undefined, options.progress);
   const paths = appPathsFor(host.app.userDataDir);
@@ -669,6 +684,7 @@ export async function createServices(
     axiBinDir,
     forgeSignIns,
     keys: integrationKeys,
+    keysReady,
     gateway: githubGateway,
     tasks,
     panelOutside,
@@ -992,6 +1008,8 @@ export async function createServices(
   // store each file keeps its own token (docs/forge.md, "Where a sign-in is kept").
   if (host.secrets)
     startHomeSignIns(forgeSignIns, integrationKeys, host.secrets.standbyLock, !!options.paused);
+  // Connection calls and looks made since the panels started waited for this.
+  keysReady.open();
   taskFacts.workPosture = (record) => supervisor.postures.workPosture(record);
   taskFacts.waitFacts = (record) => supervisor.postures.workWaitFacts(record);
   const presentation = startHomeWorkPresentation({

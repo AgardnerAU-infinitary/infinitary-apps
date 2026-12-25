@@ -3370,6 +3370,11 @@
     <string name="integrationsMcpGrantUpdateView">Než schválíte místní příkaz MCP, aktualizujte aplikaci, ve které je otevřené Nastavení.</string>
     <string name="integrationsMcpHeld">Zadrženo vaší organizací</string>
     <string name="integrationsMcpHeldDetail">Podle politiky vaší organizace lze server MCP na tomto počítači používat jen na adrese localhost nebo 127.0.0.1 s portem od 1024 do 65535, takže se tento server nespustí. Odeberte ho, nebo ho přidejte znovu s takovou adresou.</string>
+    <string name="integrationsMcpKeyGoneRemove">Klíč, který potřebuje, už v Tajných údajích není. Odeberte %1$s a přidejte ho znovu i s klíči.</string>
+    <string name="integrationsMcpKeyGoneSignIn">Klíč, který potřebuje, už v Tajných údajích není. Přihlaste se k %1$s znovu.</string>
+    <string name="integrationsMcpKeyLocked">Tajné údaje jsou zamčené. Odemkněte je v Nastavení → Tajné údaje.</string>
+    <string name="integrationsMcpKeyNotReady">Infinitary se ještě nedokončil spouštění. Zkuste to znovu.</string>
+    <string name="integrationsMcpKeyUnreadable">Tajné údaje teď nešlo přečíst. Zkuste to znovu, a pokud se to opakuje, otevřete Nastavení → Tajné údaje.</string>
     <string name="integrationsMcpLoopbackRule">Podle politiky vaší organizace lze server MCP na tomto počítači používat jen na adrese localhost nebo 127.0.0.1 s portem od 1024 do 65535 uvedeným v adrese.</string>
     <string name="integrationsMcpLoopbackSignIn">Přihlášení serveru na adrese %1$s je na tomto počítači a podle politiky vaší organizace je dostupné jen na adrese localhost nebo 127.0.0.1 s portem od 1024 do 65535 uvedeným v adrese.</string>
     <string name="integrationsMcpNameTooLong">Nejvyšší počet znaků názvu: %1$s.</string>

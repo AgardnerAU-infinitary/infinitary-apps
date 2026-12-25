@@ -3264,6 +3264,11 @@
     <string name="integrationsMcpGrantUpdateView">Atualize o app que mostra os Ajustes antes de aprovar um comando MCP local.</string>
     <string name="integrationsMcpHeld">Retido pela sua organização</string>
     <string name="integrationsMcpHeldDetail">A política da sua organização só alcança um servidor MCP neste computador em localhost ou 127.0.0.1, com uma porta de 1024 a 65535, então este não inicia. Remova-o ou adicione-o de novo em um endereço assim.</string>
+    <string name="integrationsMcpKeyGoneRemove">Uma chave de que ele precisa não está mais guardada em Segredos. Remova %1$s e adicione de novo com as chaves.</string>
+    <string name="integrationsMcpKeyGoneSignIn">Uma chave de que ele precisa não está mais guardada em Segredos. Entre em %1$s de novo.</string>
+    <string name="integrationsMcpKeyLocked">Segredos está bloqueado. Desbloqueie em Ajustes → Segredos.</string>
+    <string name="integrationsMcpKeyNotReady">O Infinitary ainda não tinha terminado de iniciar. Tente de novo.</string>
+    <string name="integrationsMcpKeyUnreadable">Não foi possível ler Segredos agora. Tente de novo e, se continuar acontecendo, abra Ajustes → Segredos.</string>
     <string name="integrationsMcpLoopbackRule">A política da sua organização só alcança um servidor MCP neste computador em localhost ou 127.0.0.1, com uma porta de 1024 a 65535 escrita no endereço.</string>
     <string name="integrationsMcpLoopbackSignIn">O login do servidor em %1$s está neste computador, e a política da sua organização só o alcança em localhost ou 127.0.0.1, com uma porta de 1024 a 65535 escrita no endereço.</string>
     <string name="integrationsMcpNameTooLong">O nome pode ter no máximo %1$s caracteres.</string>

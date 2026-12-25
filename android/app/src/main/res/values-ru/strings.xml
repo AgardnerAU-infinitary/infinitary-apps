@@ -3370,6 +3370,11 @@
     <string name="integrationsMcpGrantUpdateView">Обновите приложение, в котором открыты Настройки, прежде чем одобрять локальную команду MCP.</string>
     <string name="integrationsMcpHeld">Остановлен вашей организацией</string>
     <string name="integrationsMcpHeldDetail">Политика вашей организации разрешает обращаться к MCP-серверу на этом компьютере только по адресу localhost или 127.0.0.1 с портом от 1024 до 65535, поэтому этот сервер не запускается. Удалите его или добавьте заново по такому адресу.</string>
+    <string name="integrationsMcpKeyGoneRemove">Нужный ему ключ больше не хранится в Секретах. Удалите %1$s и добавьте снова вместе с ключами.</string>
+    <string name="integrationsMcpKeyGoneSignIn">Нужный ему ключ больше не хранится в Секретах. Войдите в %1$s снова.</string>
+    <string name="integrationsMcpKeyLocked">Секреты заблокированы. Разблокируйте их в Настройки → Секреты.</string>
+    <string name="integrationsMcpKeyNotReady">Infinitary ещё не закончил запуск. Попробуйте снова.</string>
+    <string name="integrationsMcpKeyUnreadable">Сейчас не удалось прочитать Секреты. Попробуйте снова, а если это повторяется, откройте Настройки → Секреты.</string>
     <string name="integrationsMcpLoopbackRule">Политика вашей организации разрешает обращаться к MCP-серверу на этом компьютере только по адресу localhost или 127.0.0.1 с портом от 1024 до 65535, указанным в адресе.</string>
     <string name="integrationsMcpLoopbackSignIn">Вход для сервера по адресу %1$s находится на этом компьютере, а политика вашей организации разрешает обращаться к нему только по адресу localhost или 127.0.0.1 с портом от 1024 до 65535, указанным в адресе.</string>
     <string name="integrationsMcpNameTooLong">Название может содержать не более %1$s символов.</string>

@@ -2842,6 +2842,11 @@ public enum PhoneMessages {
     public static func `integrationsMcpGrantUpdateView`() -> String { PhoneWords.format("integrationsMcpGrantUpdateView", []) }
     public static func `integrationsMcpHeld`() -> String { PhoneWords.format("integrationsMcpHeld", []) }
     public static func `integrationsMcpHeldDetail`() -> String { PhoneWords.format("integrationsMcpHeldDetail", []) }
+    public static func `integrationsMcpKeyGoneRemove`(`name`: String) -> String { PhoneWords.format("integrationsMcpKeyGoneRemove", [`name`]) }
+    public static func `integrationsMcpKeyGoneSignIn`(`name`: String) -> String { PhoneWords.format("integrationsMcpKeyGoneSignIn", [`name`]) }
+    public static func `integrationsMcpKeyLocked`() -> String { PhoneWords.format("integrationsMcpKeyLocked", []) }
+    public static func `integrationsMcpKeyNotReady`() -> String { PhoneWords.format("integrationsMcpKeyNotReady", []) }
+    public static func `integrationsMcpKeyUnreadable`() -> String { PhoneWords.format("integrationsMcpKeyUnreadable", []) }
     public static func `integrationsMcpLoopbackRule`() -> String { PhoneWords.format("integrationsMcpLoopbackRule", []) }
     public static func `integrationsMcpLoopbackSignIn`(`host`: String) -> String { PhoneWords.format("integrationsMcpLoopbackSignIn", [`host`]) }
     public static func `integrationsMcpNameTooLong`(`max`: String) -> String { PhoneWords.format("integrationsMcpNameTooLong", [`max`]) }
@@ -12939,6 +12944,11 @@ extension PhoneWords {
         "integrationsMcpGrantUpdateView": [],
         "integrationsMcpHeld": [],
         "integrationsMcpHeldDetail": [],
+        "integrationsMcpKeyGoneRemove": ["name"],
+        "integrationsMcpKeyGoneSignIn": ["name"],
+        "integrationsMcpKeyLocked": [],
+        "integrationsMcpKeyNotReady": [],
+        "integrationsMcpKeyUnreadable": [],
         "integrationsMcpLoopbackRule": [],
         "integrationsMcpLoopbackSignIn": ["host"],
         "integrationsMcpNameTooLong": ["max"],

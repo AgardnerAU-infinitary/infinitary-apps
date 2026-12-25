@@ -109319,6 +109319,183 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your organization's policy reaches an MCP server on this computer only at localhost or 127.0.0.1, with a port from 1024 to 65535, so this one does not start. Remove it, or add it again at such an address.`;
   }
+  function integrationsMcpKeyGoneRemove(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد مفتاح يحتاجه محفوظًا في الأسرار. أزل ${name} وأضفه مرة أخرى مع مفاتيحه.`;
+      case "cs":
+        return `Klíč, který potřebuje, už v Tajných údajích není. Odeberte ${name} a přidejte ho znovu i s klíči.`;
+      case "de":
+        return `Ein Schlüssel, den es braucht, ist nicht mehr in Geheimnisse aufbewahrt. Entferne ${name} und füge es mit seinen Schlüsseln erneut hinzu.`;
+      case "es":
+        return `Una clave que necesita ya no está guardada en Secretos. Quita ${name} y vuelve a agregarlo con sus claves.`;
+      case "fr":
+        return `Une clé dont il a besoin n’est plus gardée dans Secrets. Retirez ${name} et ajoutez-le de nouveau avec ses clés.`;
+      case "ja":
+        return `必要なキーがシークレットに保管されていません。${name} を削除し、キーと一緒にもう一度追加してください。`;
+      case "ko":
+        return `필요한 키가 더 이상 비밀 정보에 보관되어 있지 않아요. ${name}을(를) 제거하고 키와 함께 다시 추가하세요.`;
+      case "pl":
+        return `Klucz, którego potrzebuje, nie jest już zachowany w Sekretach. Usuń ${name} i dodaj go ponownie z jego kluczami.`;
+      case "pt-BR":
+        return `Uma chave de que ele precisa não está mais guardada em Segredos. Remova ${name} e adicione de novo com as chaves.`;
+      case "ru":
+        return `Нужный ему ключ больше не хранится в Секретах. Удалите ${name} и добавьте снова вместе с ключами.`;
+      case "vi":
+        return `Một khóa cần thiết không còn được lưu trong Bí mật. Hãy xóa ${name} rồi thêm lại cùng các khóa của nó.`;
+      case "zh-Hans":
+        return `它需要的一个密钥已不在机密中。请移除 ${name}，然后连同密钥重新添加。`;
+      case "zh-Hant":
+        return `它需要的一個金鑰已不在機密中。請移除 ${name}，然後連同金鑰重新新增。`;
+      case "en-XA":
+        return `[Å ķéý îţ ñééðš îš ñö ļöñĝéŕ ķéþţ îñ Šéçŕéţš. Ŕéɱöṽé ${name} áñð áðð îţ áĝáîñ ŵîţĥ îţš ķéýš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A key it needs is no longer kept in Secrets. Remove ‬${name}‮ and add it again with its keys.‬`;
+    }
+    return `A key it needs is no longer kept in Secrets. Remove ${name} and add it again with its keys.`;
+  }
+  function integrationsMcpKeyGoneSignIn(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد مفتاح يحتاجه محفوظًا في الأسرار. سجّل الدخول إلى ${name} مرة أخرى.`;
+      case "cs":
+        return `Klíč, který potřebuje, už v Tajných údajích není. Přihlaste se k ${name} znovu.`;
+      case "de":
+        return `Ein Schlüssel, den es braucht, ist nicht mehr in Geheimnisse aufbewahrt. Melde dich erneut bei ${name} an.`;
+      case "es":
+        return `Una clave que necesita ya no está guardada en Secretos. Vuelve a iniciar sesión en ${name}.`;
+      case "fr":
+        return `Une clé dont il a besoin n’est plus gardée dans Secrets. Reconnectez-vous à ${name}.`;
+      case "ja":
+        return `必要なキーがシークレットに保管されていません。${name} にもう一度サインインしてください。`;
+      case "ko":
+        return `필요한 키가 더 이상 비밀 정보에 보관되어 있지 않아요. ${name}에 다시 로그인하세요.`;
+      case "pl":
+        return `Klucz, którego potrzebuje, nie jest już zachowany w Sekretach. Zaloguj się ponownie do ${name}.`;
+      case "pt-BR":
+        return `Uma chave de que ele precisa não está mais guardada em Segredos. Entre em ${name} de novo.`;
+      case "ru":
+        return `Нужный ему ключ больше не хранится в Секретах. Войдите в ${name} снова.`;
+      case "vi":
+        return `Một khóa cần thiết không còn được lưu trong Bí mật. Hãy đăng nhập lại vào ${name}.`;
+      case "zh-Hans":
+        return `它需要的一个密钥已不在机密中。请重新登录 ${name}。`;
+      case "zh-Hant":
+        return `它需要的一個金鑰已不在機密中。請重新登入 ${name}。`;
+      case "en-XA":
+        return `[Å ķéý îţ ñééðš îš ñö ļöñĝéŕ ķéþţ îñ Šéçŕéţš. Šîĝñ îñ ţö ${name} áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A key it needs is no longer kept in Secrets. Sign in to ‬${name}‮ again.‬`;
+    }
+    return `A key it needs is no longer kept in Secrets. Sign in to ${name} again.`;
+  }
+  function integrationsMcpKeyLocked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأسرار مقفلة. افتح قفلها من الإعدادات ← الأسرار.`;
+      case "cs":
+        return `Tajné údaje jsou zamčené. Odemkněte je v Nastavení → Tajné údaje.`;
+      case "de":
+        return `Geheimnisse ist gesperrt. Entsperre es unter Einstellungen → Geheimnisse.`;
+      case "es":
+        return `Secretos está bloqueado. Desbloquéalo en Configuración → Secretos.`;
+      case "fr":
+        return `Secrets est verrouillé. Déverrouillez-le dans Réglages → Secrets.`;
+      case "ja":
+        return `シークレットがロックされています。設定 → シークレットでロックを解除してください。`;
+      case "ko":
+        return `비밀 정보가 잠겨 있어요. 설정 → 비밀 정보에서 잠금을 해제하세요.`;
+      case "pl":
+        return `Sekrety są zablokowane. Odblokuj je w Ustawienia → Sekrety.`;
+      case "pt-BR":
+        return `Segredos está bloqueado. Desbloqueie em Ajustes → Segredos.`;
+      case "ru":
+        return `Секреты заблокированы. Разблокируйте их в Настройки → Секреты.`;
+      case "vi":
+        return `Bí mật đang bị khóa. Hãy mở khóa trong Cài đặt → Bí mật.`;
+      case "zh-Hans":
+        return `机密已锁定。请在设置 → 机密中解锁。`;
+      case "zh-Hant":
+        return `機密已鎖定。請在設定 → 機密中解鎖。`;
+      case "en-XA":
+        return `[Šéçŕéţš îš ļöçķéð. Ûñļöçķ îţ îñ Šéţţîñĝš → Šéçŕéţš. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Secrets is locked. Unlock it in Settings → Secrets.‬`;
+    }
+    return `Secrets is locked. Unlock it in Settings → Secrets.`;
+  }
+  function integrationsMcpKeyNotReady() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يكن Infinitary قد أنهى بدء التشغيل. حاول مرة أخرى.`;
+      case "cs":
+        return `Infinitary se ještě nedokončil spouštění. Zkuste to znovu.`;
+      case "de":
+        return `Infinitary war noch nicht fertig gestartet. Versuche es erneut.`;
+      case "es":
+        return `Infinitary aún no había terminado de iniciarse. Vuelve a intentarlo.`;
+      case "fr":
+        return `Infinitary n’avait pas fini de démarrer. Réessayez.`;
+      case "ja":
+        return `Infinitary の起動がまだ終わっていませんでした。もう一度お試しください。`;
+      case "ko":
+        return `Infinitary가 아직 시작을 마치지 않았어요. 다시 시도하세요.`;
+      case "pl":
+        return `Infinitary jeszcze się nie uruchomił. Spróbuj ponownie.`;
+      case "pt-BR":
+        return `O Infinitary ainda não tinha terminado de iniciar. Tente de novo.`;
+      case "ru":
+        return `Infinitary ещё не закончил запуск. Попробуйте снова.`;
+      case "vi":
+        return `Infinitary chưa khởi động xong. Hãy thử lại.`;
+      case "zh-Hans":
+        return `Infinitary 尚未完成启动。请重试。`;
+      case "zh-Hant":
+        return `Infinitary 尚未完成啟動。請再試一次。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ĥáð ñöţ ƒîñîšĥéð šţáŕţîñĝ. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary had not finished starting. Try again.‬`;
+    }
+    return `Infinitary had not finished starting. Try again.`;
+  }
+  function integrationsMcpKeyUnreadable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءة الأسرار الآن. حاول مرة أخرى، وإذا تكرر ذلك فافتح الإعدادات ← الأسرار.`;
+      case "cs":
+        return `Tajné údaje teď nešlo přečíst. Zkuste to znovu, a pokud se to opakuje, otevřete Nastavení → Tajné údaje.`;
+      case "de":
+        return `Geheimnisse konnte gerade nicht gelesen werden. Versuche es erneut, und wenn das weiter passiert, öffne Einstellungen → Geheimnisse.`;
+      case "es":
+        return `No se pudo leer Secretos ahora. Vuelve a intentarlo y, si sigue pasando, abre Configuración → Secretos.`;
+      case "fr":
+        return `Secrets n’a pas pu être lu pour l’instant. Réessayez et, si cela continue, ouvrez Réglages → Secrets.`;
+      case "ja":
+        return `今はシークレットを読み取れませんでした。もう一度お試しください。繰り返し起きる場合は、設定 → シークレットを開いてください。`;
+      case "ko":
+        return `지금은 비밀 정보를 읽지 못했어요. 다시 시도하고, 계속 이러면 설정 → 비밀 정보를 여세요.`;
+      case "pl":
+        return `Nie udało się teraz odczytać Sekretów. Spróbuj ponownie, a jeśli to się powtarza, otwórz Ustawienia → Sekrety.`;
+      case "pt-BR":
+        return `Não foi possível ler Segredos agora. Tente de novo e, se continuar acontecendo, abra Ajustes → Segredos.`;
+      case "ru":
+        return `Сейчас не удалось прочитать Секреты. Попробуйте снова, а если это повторяется, откройте Настройки → Секреты.`;
+      case "vi":
+        return `Hiện không đọc được Bí mật. Hãy thử lại, và nếu vẫn xảy ra, mở Cài đặt → Bí mật.`;
+      case "zh-Hans":
+        return `暂时无法读取机密。请重试；如果一直这样，请打开设置 → 机密。`;
+      case "zh-Hant":
+        return `暫時無法讀取機密。請再試一次；如果一直發生，請開啟設定 → 機密。`;
+      case "en-XA":
+        return `[Šéçŕéţš çöûļð ñöţ ƀé ŕéáð ĵûšţ ñöŵ. Ţŕý áĝáîñ, áñð îƒ ţĥîš ķééþš ĥáþþéñîñĝ, öþéñ Šéţţîñĝš → Šéçŕéţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Secrets could not be read just now. Try again, and if this keeps happening, open Settings → Secrets.‬`;
+    }
+    return `Secrets could not be read just now. Try again, and if this keeps happening, open Settings → Secrets.`;
+  }
   function integrationsMcpLoopbackRule() {
     switch (currentLanguage()) {
       case "ar":
@@ -344088,6 +344265,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsMcpGrantUpdateView,
     integrationsMcpHeld,
     integrationsMcpHeldDetail,
+    integrationsMcpKeyGoneRemove,
+    integrationsMcpKeyGoneSignIn,
+    integrationsMcpKeyLocked,
+    integrationsMcpKeyNotReady,
+    integrationsMcpKeyUnreadable,
     integrationsMcpLoopbackRule,
     integrationsMcpLoopbackSignIn,
     integrationsMcpNameTooLong,
@@ -352770,6 +352952,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsMcpGrantUpdateView": [],
     "integrationsMcpHeld": [],
     "integrationsMcpHeldDetail": [],
+    "integrationsMcpKeyGoneRemove": ["name"],
+    "integrationsMcpKeyGoneSignIn": ["name"],
+    "integrationsMcpKeyLocked": [],
+    "integrationsMcpKeyNotReady": [],
+    "integrationsMcpKeyUnreadable": [],
     "integrationsMcpLoopbackRule": [],
     "integrationsMcpLoopbackSignIn": ["host"],
     "integrationsMcpNameTooLong": ["max"],

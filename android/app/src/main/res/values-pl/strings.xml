@@ -3370,6 +3370,11 @@
     <string name="integrationsMcpGrantUpdateView">Zanim udzielisz zezwolenia na polecenie lokalnego serwera MCP, zaktualizuj aplikację, w której widać Ustawienia.</string>
     <string name="integrationsMcpHeld">Wstrzymane przez twoją organizację</string>
     <string name="integrationsMcpHeldDetail">Zasady twojej organizacji pozwalają łączyć się z serwerem MCP na tym komputerze tylko pod adresem localhost lub 127.0.0.1, z portem od 1024 do 65535, więc ten serwer się nie uruchamia. Usuń go albo dodaj ponownie pod takim adresem.</string>
+    <string name="integrationsMcpKeyGoneRemove">Klucz, którego potrzebuje, nie jest już zachowany w Sekretach. Usuń %1$s i dodaj go ponownie z jego kluczami.</string>
+    <string name="integrationsMcpKeyGoneSignIn">Klucz, którego potrzebuje, nie jest już zachowany w Sekretach. Zaloguj się ponownie do %1$s.</string>
+    <string name="integrationsMcpKeyLocked">Sekrety są zablokowane. Odblokuj je w Ustawienia → Sekrety.</string>
+    <string name="integrationsMcpKeyNotReady">Infinitary jeszcze się nie uruchomił. Spróbuj ponownie.</string>
+    <string name="integrationsMcpKeyUnreadable">Nie udało się teraz odczytać Sekretów. Spróbuj ponownie, a jeśli to się powtarza, otwórz Ustawienia → Sekrety.</string>
     <string name="integrationsMcpLoopbackRule">Zasady twojej organizacji pozwalają łączyć się z serwerem MCP na tym komputerze tylko pod adresem localhost lub 127.0.0.1, z portem od 1024 do 65535 zapisanym w adresie.</string>
     <string name="integrationsMcpLoopbackSignIn">Logowanie serwera pod adresem %1$s odbywa się na tym komputerze, a zasady twojej organizacji pozwalają łączyć się z nim tylko pod adresem localhost lub 127.0.0.1, z portem od 1024 do 65535 zapisanym w adresie.</string>
     <string name="integrationsMcpNameTooLong">Nazwa może mieć najwyżej %1$s znaków.</string>

@@ -3158,6 +3158,11 @@
     <string name="integrationsMcpGrantUpdateView">Aktualisiere die App, die die Einstellungen anzeigt, bevor du einen lokalen MCP-Befehl freigibst.</string>
     <string name="integrationsMcpHeld">Von deiner Organisation angehalten</string>
     <string name="integrationsMcpHeldDetail">Die Richtlinie deiner Organisation erreicht einen MCP-Server auf diesem Computer nur unter localhost oder 127.0.0.1 mit einem Port von 1024 bis 65535, deshalb startet dieser nicht. Entferne ihn oder füge ihn unter einer solchen Adresse neu hinzu.</string>
+    <string name="integrationsMcpKeyGoneRemove">Ein Schlüssel, den es braucht, ist nicht mehr in Geheimnisse aufbewahrt. Entferne %1$s und füge es mit seinen Schlüsseln erneut hinzu.</string>
+    <string name="integrationsMcpKeyGoneSignIn">Ein Schlüssel, den es braucht, ist nicht mehr in Geheimnisse aufbewahrt. Melde dich erneut bei %1$s an.</string>
+    <string name="integrationsMcpKeyLocked">Geheimnisse ist gesperrt. Entsperre es unter Einstellungen → Geheimnisse.</string>
+    <string name="integrationsMcpKeyNotReady">Infinitary war noch nicht fertig gestartet. Versuche es erneut.</string>
+    <string name="integrationsMcpKeyUnreadable">Geheimnisse konnte gerade nicht gelesen werden. Versuche es erneut, und wenn das weiter passiert, öffne Einstellungen → Geheimnisse.</string>
     <string name="integrationsMcpLoopbackRule">Die Richtlinie deiner Organisation erreicht einen MCP-Server auf diesem Computer nur unter localhost oder 127.0.0.1, mit einem Port von 1024 bis 65535 in der Adresse.</string>
     <string name="integrationsMcpLoopbackSignIn">Die Anmeldung des Servers unter %1$s liegt auf diesem Computer, und die Richtlinie deiner Organisation erreicht sie nur unter localhost oder 127.0.0.1, mit einem Port von 1024 bis 65535 in der Adresse.</string>
     <string name="integrationsMcpNameTooLong">Der Name darf höchstens %1$s Zeichen lang sein.</string>

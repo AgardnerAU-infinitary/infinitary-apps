@@ -3052,6 +3052,11 @@
     <string name="integrationsMcpGrantUpdateView">Hãy cập nhật ứng dụng đang hiển thị Cài đặt trước khi phê duyệt một lệnh MCP cục bộ.</string>
     <string name="integrationsMcpHeld">Bị tổ chức của bạn giữ lại</string>
     <string name="integrationsMcpHeldDetail">Chính sách của tổ chức bạn chỉ kết nối tới máy chủ MCP trên máy tính này qua localhost hoặc 127.0.0.1, với cổng từ 1024 đến 65535, nên máy chủ này không khởi động. Hãy gỡ nó, hoặc thêm lại ở một địa chỉ như vậy.</string>
+    <string name="integrationsMcpKeyGoneRemove">Một khóa cần thiết không còn được lưu trong Bí mật. Hãy xóa %1$s rồi thêm lại cùng các khóa của nó.</string>
+    <string name="integrationsMcpKeyGoneSignIn">Một khóa cần thiết không còn được lưu trong Bí mật. Hãy đăng nhập lại vào %1$s.</string>
+    <string name="integrationsMcpKeyLocked">Bí mật đang bị khóa. Hãy mở khóa trong Cài đặt → Bí mật.</string>
+    <string name="integrationsMcpKeyNotReady">Infinitary chưa khởi động xong. Hãy thử lại.</string>
+    <string name="integrationsMcpKeyUnreadable">Hiện không đọc được Bí mật. Hãy thử lại, và nếu vẫn xảy ra, mở Cài đặt → Bí mật.</string>
     <string name="integrationsMcpLoopbackRule">Chính sách của tổ chức bạn chỉ kết nối tới máy chủ MCP trên máy tính này qua localhost hoặc 127.0.0.1, với cổng từ 1024 đến 65535 ghi trong địa chỉ.</string>
     <string name="integrationsMcpLoopbackSignIn">Trang đăng nhập của máy chủ tại %1$s nằm trên máy tính này, và chính sách của tổ chức bạn chỉ kết nối tới nó qua localhost hoặc 127.0.0.1, với cổng từ 1024 đến 65535 ghi trong địa chỉ.</string>
     <string name="integrationsMcpNameTooLong">Tên có thể dài tối đa %1$s ký tự.</string>

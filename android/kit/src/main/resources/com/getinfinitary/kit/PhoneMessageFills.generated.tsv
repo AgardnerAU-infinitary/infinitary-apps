@@ -2836,6 +2836,11 @@ integrationsMcpGrantStale
 integrationsMcpGrantUpdateView		
 integrationsMcpHeld		
 integrationsMcpHeldDetail		
+integrationsMcpKeyGoneRemove	name	
+integrationsMcpKeyGoneSignIn	name	
+integrationsMcpKeyLocked		
+integrationsMcpKeyNotReady		
+integrationsMcpKeyUnreadable		
 integrationsMcpLoopbackRule		
 integrationsMcpLoopbackSignIn	host	
 integrationsMcpNameTooLong	max	

@@ -3158,6 +3158,11 @@
     <string name="integrationsMcpGrantUpdateView">Update the app showing Settings before granting approval for a local MCP command.</string>
     <string name="integrationsMcpHeld">Held by your organization</string>
     <string name="integrationsMcpHeldDetail">Your organization\'s policy reaches an MCP server on this computer only at localhost or 127.0.0.1, with a port from 1024 to 65535, so this one does not start. Remove it, or add it again at such an address.</string>
+    <string name="integrationsMcpKeyGoneRemove">A key it needs is no longer kept in Secrets. Remove %1$s and add it again with its keys.</string>
+    <string name="integrationsMcpKeyGoneSignIn">A key it needs is no longer kept in Secrets. Sign in to %1$s again.</string>
+    <string name="integrationsMcpKeyLocked">Secrets is locked. Unlock it in Settings → Secrets.</string>
+    <string name="integrationsMcpKeyNotReady">Infinitary had not finished starting. Try again.</string>
+    <string name="integrationsMcpKeyUnreadable">Secrets could not be read just now. Try again, and if this keeps happening, open Settings → Secrets.</string>
     <string name="integrationsMcpLoopbackRule">Your organization\'s policy reaches an MCP server on this computer only at localhost or 127.0.0.1, with a port from 1024 to 65535 written in the address.</string>
     <string name="integrationsMcpLoopbackSignIn">The server\'s sign-in at %1$s is on this computer, and your organization\'s policy reaches it only at localhost or 127.0.0.1, with a port from 1024 to 65535 written in the address.</string>
     <string name="integrationsMcpNameTooLong">A name can be at most %1$s characters long.</string>
