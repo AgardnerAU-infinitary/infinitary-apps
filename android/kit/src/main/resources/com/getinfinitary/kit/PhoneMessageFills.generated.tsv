@@ -7558,6 +7558,7 @@ settingsPolicyRemoteKindPhones
 settingsPolicyRemoteKindUsers		
 settingsPolicyRemoteKindWindows		
 settingsPolicyRemoteKindWork		
+settingsPolicyRemoteLine	allows,heading,row	
 settingsPolicyRemoteOff		
 settingsPolicyReporting		
 settingsPolicyReportingTo	host	
