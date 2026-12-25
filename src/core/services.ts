@@ -6,6 +6,7 @@ import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { runAntigravityMultiAccount, runComingSoonProviders } from "@shared/providers";
 import type { ComputerSignIns } from "@shared/signIns";
+import { BOARD_RECENT_MS } from "@shared/tasks";
 import { closeInterruptedSetups } from "./accounts/clientSetup";
 import { startHomeAccountCards } from "./accounts/homeAccountCards";
 import { startHomeAccountUpkeep } from "./accounts/homeAccountUpkeep";
@@ -117,6 +118,7 @@ import { assertSavedDataCompatible, openCheckedDatabase } from "./storage/db";
 import { DecisionStore } from "./storage/decisionStore";
 import { usageReads } from "./storage/homeUsage";
 import { readLiveTasksAhead } from "./storage/liveTasksAhead";
+import { startReadsAhead } from "./storage/startReads";
 import { startHomeTailscale } from "./tailscale/homeTailscale";
 import { CrewLiveText } from "./tasks/crewTranscript";
 import { startHomeCrewRecords } from "./tasks/homeCrewRecords";
@@ -279,6 +281,8 @@ export async function createServices(
   await readLiveTasksAhead(db).catch((error: unknown) =>
     console.warn(`[start] could not read the open tasks ahead: ${String(error)}`),
   );
+  // Read beside the rest of the start: boot recovery's idle sweep and the first board wait for theirs.
+  const startReads = startReadsAhead(db, Date.now() - BOARD_RECENT_MS);
   const gitRoute = await openHomeProjectGit(host.app, paths, forgeSignIns);
   const forgeFor = forges.forgeFor;
   knownForgeHosts = () => forgeSignIns.knownHosts();
@@ -372,6 +376,7 @@ export async function createServices(
     modelLabel,
     step,
     currentStep: () => passSteps.current(),
+    readAhead: startReads.board,
     broadcastEvent,
     emit,
   });
@@ -1351,6 +1356,7 @@ export async function createServices(
         jobs: jobEnds,
         supervisor,
         inbox,
+        sweepRead: startReads.sweep,
         now: ticker.now,
         broadcastEvent,
       });
@@ -1536,6 +1542,7 @@ export async function createServices(
       return usageRoutes.stop(() => usage.usageReporter.stop().then(() => org.telemetry.stop()));
     },
     stopWorkPresentation: () => workPresentation.dispose(),
+    stopStartReads: startReads.stop,
     stopGitRoute: () => gitRoute.close(),
     supervisor,
     tasks,

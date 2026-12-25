@@ -112,6 +112,7 @@ describe("a resting builder's lane (INF-10951)", () => {
         }),
         supervisor: h.supervisor,
         inbox: h.inbox,
+        sweepRead: Promise.resolve(),
         now: () => Date.now(),
         broadcastEvent: () => {},
       });

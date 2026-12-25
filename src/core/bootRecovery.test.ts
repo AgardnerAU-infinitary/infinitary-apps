@@ -1,6 +1,6 @@
 import type { FmEvent } from "@shared/events";
 import { describe, expect, it } from "vitest";
-import { interruptedJobNote, recoverAtBoot } from "./bootRecovery";
+import { afterDueTimers, interruptedJobNote, recoverAtBoot } from "./bootRecovery";
 import { PANELS_SAFE_MODE_NOTE } from "./personal/panelLines";
 import { openInMemoryDatabase } from "./storage/db";
 import { FIRSTMATE_RECIPIENT, InboxStore, SUPERVISION_RECIPIENT } from "./storage/inboxStore";
@@ -52,7 +52,7 @@ describe("interruptedJobNote", () => {
 });
 
 /** A boot with the crew's sweeps recorded in the order they ran. */
-function boot(options: { enteredSafeMode: boolean }) {
+function boot(options: { enteredSafeMode: boolean; sweepRead?: Promise<void> }) {
   const db = openInMemoryDatabase();
   const inbox = new InboxStore(db, { now: () => 5_000 });
   const happened: string[] = [];
@@ -72,11 +72,12 @@ function boot(options: { enteredSafeMode: boolean }) {
           watch: {
             announceCarryOn: () => void happened.push("carry-on"),
             sweepInbox: async (now) => void happened.push(`inbox sweep at ${now}`),
-            reconcileIdle: (now) => void happened.push(`idle sweep at ${now}`),
+            reconcileIdleInTurns: async (now) => void happened.push(`idle sweep at ${now()}`),
           },
           turns: { tellCrashHolds: () => void happened.push("crash holds") },
         },
         inbox,
+        sweepRead: options.sweepRead ?? Promise.resolve(),
         now: () => 5_000,
         broadcastEvent: (event) => {
           events.push(event);
@@ -149,5 +150,23 @@ describe("recoverAtBoot", () => {
     while (performance.now() < startEnds);
     await recovered;
     expect(happened.slice(-2)).toEqual(["beat", "idle sweep at 5000"]);
+  });
+
+  // INF-17647: with none of the record in the system's file cache, the sweep
+  // waited for the disk on the main thread, so the database thread reads its
+  // rows first.
+  it("waits with the idle sweep until the rows it reads are read ahead", async () => {
+    let read = () => {};
+    const sweepRead = new Promise<void>((resolve) => {
+      read = resolve;
+    });
+    const { happened, run } = boot({ enteredSafeMode: false, sweepRead });
+    const recovered = run();
+    await afterDueTimers();
+    await afterDueTimers();
+    expect(happened.at(-1)).toBe("inbox sweep at 5000");
+    read();
+    await recovered;
+    expect(happened.at(-1)).toBe("idle sweep at 5000");
   });
 });

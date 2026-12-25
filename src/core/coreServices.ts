@@ -199,6 +199,8 @@ export type CoreServices = {
    * sweep, runs none.
    */
   stopWorkPresentation: () => void;
+  /** Ends the start's reads ahead (`startReadsAhead`), settling once their copy of the record is closed. */
+  stopStartReads: () => Promise<void>;
   /** Closes the git endpoint and deletes its keys, once the crew's git has stopped (docs/forge.md, "Crew git through the app"). */
   stopGitRoute: () => void;
   corrections?: ReturnType<typeof startCorrections>;

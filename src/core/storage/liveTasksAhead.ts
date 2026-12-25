@@ -8,7 +8,7 @@ import { recordsOfTasks } from "./taskRecords";
 import { REFERENCES_OF_TASKS } from "./taskReferenceStore";
 
 /** What a list of tasks reads for its records (`TaskStore.build`), each given the ids as one JSON list. */
-const READS = [
+export const RECORDS_AHEAD = [
   recordsOfTasks("task_records"),
   REFERENCES_OF_TASKS,
   POLICIES_OF_TASKS,
@@ -37,7 +37,7 @@ export async function readLiveTasksAhead(db: AppDatabase): Promise<void> {
       "active",
     ]);
     const ids = JSON.stringify(live.map((row) => row.id));
-    for (const sql of READS) await thread.through(handle, sql, [ids]);
+    for (const sql of RECORDS_AHEAD) await thread.through(handle, sql, [ids]);
   } finally {
     await thread.close(handle);
   }

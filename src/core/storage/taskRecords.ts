@@ -205,6 +205,11 @@ export const recordsOfTasks = (table: "task_records" | "tasks") =>
   // i18n-exempt: SQL, never shown to a person
   `SELECT * FROM ${table} WHERE id IN (SELECT value FROM json_each(?))`;
 
+/** The live tasks and those closed since a time, unordered (`TaskStore.liveOrClosedSinceIds`). */
+export const LIVE_OR_CLOSED_SINCE =
+  // i18n-exempt: SQL, never shown to a person
+  "SELECT id, created_at, seq FROM tasks WHERE status IN ('open', 'active') OR closed_at >= ?";
+
 export class TaskStore {
   private taskColumns: Set<string> | undefined;
   /**
@@ -1069,10 +1074,10 @@ export class TaskStore {
    * too much for one turn of the main thread.
    */
   liveOrClosedSinceIds(since: number): string[] {
-    const rows = prepared(
-      this.db,
-      "SELECT id, created_at, seq FROM tasks WHERE status IN ('open', 'active') OR closed_at >= ?",
-    ).all(since) as Pick<Row, "id" | "created_at" | "seq">[];
+    const rows = prepared(this.db, LIVE_OR_CLOSED_SINCE).all(since) as Pick<
+      Row,
+      "id" | "created_at" | "seq"
+    >[];
     return rows
       .sort((a, b) => a.created_at - b.created_at || (a.seq ?? 0) - (b.seq ?? 0))
       .map((row) => row.id);

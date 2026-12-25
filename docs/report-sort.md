@@ -374,7 +374,8 @@ That turn stays the ladder's when it also carries a priority notice, or a policy
 A report, a chat message, a restart or a wall-clock jump does not reset it.
 
 **One reconciler, one order.**
-The tick, every idle boundary and the boot sweep call `CrewWatch.reconcileIdle` over every live idle record, with or without a runtime.
+The tick and every idle boundary call `CrewWatch.reconcileIdle` over every live idle record, with or without a runtime.
+The boot sweep runs the same pass a page of tasks per turn of the main thread (`CrewWatch.reconcileIdleInTurns`; both in `src/core/orchestrator/idlePass.ts`).
 A pass writes the idle clocks it starts in one commit as it ends, since no other task's reconcile reads them: the boot sweep after a quit starts one per idle task, and one commit each ran every task-change listener once per task (INF-15928).
 The order is the rule's own:
 
@@ -501,7 +502,12 @@ Once the ladder has acted and while the turn is nobody's, `crew_status` carries 
 **Restarts and sleeps.**
 The clock is the saved `idle_since`; a record from before the clock, or one a quit interrupted mid-turn, starts its clock at the first reconcile that sees it.
 A record overdue when the app opens acts at the boot sweep, coalesced with its siblings into one first mate turn (`WAKE_COALESCE_MS`); the rung and count survive, so there is no storm.
-The boot sweep runs on a turn of its own once the timers due as the start finishes have run (`recoverAtBoot`), and the core's start waits for it: with it, the start is one stretch of the main thread that comes near the freeze line on a slow processor (INF-15995, `docs/freeze-recorder.md`).
+The boot sweep runs on turns of its own once the timers due as the start finishes have run (`recoverAtBoot`), and the core's start waits for it.
+On one turn with the start, the two are one stretch of the main thread that comes near the freeze line on a slow processor (INF-15995, `docs/freeze-recorder.md`).
+On a turn of its own, the whole sweep still held the main thread about 0.15 s on a record of 1,600 live tasks (INF-17647).
+So it takes a few started tasks a turn, then the parts the next-move check reads, a page a turn.
+Each page reads its tasks as they stand on its turn, and the check's last turn reads again the parts whose card is up before it takes a card down.
+The rows it reads are read on the database thread first (`docs/task-record.md`, "The kept copy").
 
 **A bound on background jobs as proof of life** (the captain's Q9): a running job counts as moving for `JOB_BOUND_MS` (the turn's own two-hour bound) and no longer.
 Past it, one wake names the job's command (`rule:job-bound`), once per job even across a restart (`docs/inbox.md`, "Once per fact"), and the job stops counting, so the ladder climbs from its first rung.
@@ -565,7 +571,8 @@ The host does not parse a free-text "I am waiting on X until Y".
 
 INF-3846, the captain's ask to find why a workstream paused half way and broke continuity, and to avoid it by design.
 The ladder's rungs read started crewmates; a part of begun work that waits for a start had no reader, so a workstream whose next part was filed on request, or whose started part was parked, stopped with nobody told.
-The check (`NextMove`, `src/core/orchestrator/nextMove.ts`) is the same pass widened to those parts, run at the end of `IdleLadder.reconcileIdle` inside its projection, with no queue, timer or scheduler of its own.
+The check (`NextMove`, `src/core/orchestrator/nextMove.ts`) is the same pass widened to those parts, with no queue, timer or scheduler of its own.
+It runs at the end of `IdleLadder.reconcileIdle` inside its projection, and at the end of the boot sweep on turns of its own.
 Any write clears what the pass read ahead, even one that changes nothing, and the check would then read every open part again row by row.
 So the check reads ahead again just before it runs, which reads only what a write earlier in the pass cleared (INF-16413), and it runs before the pass writes the idle clocks it started (INF-15995).
 Each task's start go is read through an index whose rows are the go lines alone (`task_events_start_go`), never by testing every note and status line of the task.

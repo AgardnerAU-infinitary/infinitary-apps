@@ -1199,6 +1199,11 @@ export class CrewWatch {
     this.core.ladder.reconcileIdle(now);
   }
 
+  /** The start's sweep: the same pass, a page of tasks per turn of the main thread. */
+  reconcileIdleInTurns(now: () => number, nextTurn: () => Promise<void>): Promise<void> {
+    return this.core.ladder.reconcileIdleInTurns(now, nextTurn);
+  }
+
   /**
    * The ready sweep over open and active rows (docs/task-graph.md; the
    * ladder's `sweepGates`). Runs on the shared tick, after any close, after

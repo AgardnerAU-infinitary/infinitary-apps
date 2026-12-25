@@ -206,6 +206,23 @@ export const START_GO_REF = "start-go";
 // i18n-exempt: SQL, never shown to a person
 export const START_GO_LINE = `kind IN ('note', 'status') AND ref = '${START_GO_REF}'`;
 
+/** Each task's newest stop line, the ids given as one JSON list (`TaskEventStore.latestStopLines`). */
+export function stopLinesOf(db: AppDatabase): string {
+  // The inner statement is `latestStopLine`'s, unqualified as there, so the
+  // partial index's filter still matches it word for word.
+  // i18n-exempt: SQL, never shown to a person
+  return `SELECT * FROM task_events WHERE id IN (
+         SELECT (SELECT id FROM task_events ${indexedBy(db, "task_events_stop_line")}
+                 WHERE task_id = asked.value AND ${STOP_LINE} ORDER BY at DESC, id DESC LIMIT 1)
+         FROM json_each(?) AS asked)`;
+}
+
+/** The rows `newestReportWait` reads, one for each task of a JSON list. */
+// i18n-exempt: SQL, never shown to a person
+export const NEWEST_REPORTS = `SELECT (SELECT data_json FROM task_events
+                 WHERE task_id = asked.value AND kind = 'report' ORDER BY at DESC, id DESC LIMIT 1) AS data_json
+         FROM json_each(?) AS asked`;
+
 export class TaskEventStore {
   private identities: boolean | undefined;
   constructor(private readonly db: AppDatabase) {}
@@ -866,16 +883,7 @@ export class TaskEventStore {
   /** `latestStopLine` of each of these tasks in one read; a task with none is left out. */
   latestStopLines(taskIds: readonly string[]): Map<string, TaskEvent> {
     if (taskIds.length === 0) return new Map();
-    // The inner statement is `latestStopLine`'s, unqualified as there, so the
-    // partial index's filter still matches it word for word.
-    const rows = prepared(
-      this.db,
-      // i18n-exempt: SQL, never shown to a person
-      `SELECT * FROM task_events WHERE id IN (
-         SELECT (SELECT id FROM task_events ${indexedBy(this.db, "task_events_stop_line")}
-                 WHERE task_id = asked.value AND ${STOP_LINE} ORDER BY at DESC, id DESC LIMIT 1)
-         FROM json_each(?) AS asked)`,
-    ).all(JSON.stringify(taskIds)) as Row[];
+    const rows = prepared(this.db, stopLinesOf(this.db)).all(JSON.stringify(taskIds)) as Row[];
     return new Map(rows.map((row) => [row.task_id, fromRow(row)]));
   }
 
