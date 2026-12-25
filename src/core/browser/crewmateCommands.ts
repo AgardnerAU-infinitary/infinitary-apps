@@ -26,7 +26,7 @@ import { checkOpenable } from "./destinations";
 import type { DiagnosticsList } from "./diagnostics";
 import { crewmateEngineRefusal } from "./engineRefusal";
 import { captureFileName, writePicture } from "./evidenceFiles";
-import { labelledNodes } from "./keyShapes";
+import { pageKeyRule } from "./keyShapes";
 import {
   HIDDEN_VALUE_WORDS,
   keysHidden,
@@ -889,8 +889,7 @@ export class CrewmateCommands {
         `${labelOf(entry)} is not on the page now (hidden or removed); run ${browserCommand("snapshot")} to see the page as it is.`,
       );
     }
-    const labelled = options.hideKeys === true && labelledNodes(page).has(onPage.id);
-    const passage = passageOf(onPage, browser.current.refs, options, labelled);
+    const passage = passageOf(onPage, browser.current.refs, options, pageKeyRule(page));
     if (passage.hidden) {
       return answer(browser, `${labelOf(entry)} ${HIDDEN_VALUE_WORDS}.`, {
         kind: "around",

@@ -585,6 +585,7 @@ dates and short numbers read,
 and a longer number beside the codes,
 such as an order's or a phone's,
 may read hidden too.
+What names a code and what one looks like is one rule for pages and files (`src/core/browser/recoveryCodes.ts`).
 Runs a file publishes on purpose read as they are: a certificate or public key, a public SSH key, a package's integrity hash and data written into an address.
 A key store (`.p12`, `.pfx`, `.jks`, `.keystore`, `.bks`, `.kdbx`) is hidden whole.
 Only text is read, in UTF-8, or in UTF-16 that starts with its byte order mark, either way round (`FF FE` or `FE FF`); UTF-16 with no mark counts as no text.
@@ -664,13 +665,21 @@ The host reads that from typed facts - the captain returned control, the browser
   An address written in the page's words is judged piece by piece between its slashes and query marks, so a webhook's secret path or a code in its query reads hidden and the rest of the address reads.
   The page's own address, a link's and the network list's keep the address rule above (bare, and a known format hidden), since they name pages the crewmate moves between and reports, such as a document's id.
   A shape tells no key from an id shaped like one, so an id such as an OAuth client's reads hidden too and the crewmate asks the captain for it; and a key that reads like words, or a short or hexadecimal one under no label, still reads, so the shape is a floor as the formats are.
+- Recovery codes read as `[key hidden]` too, though they are far shorter than a key (`PageCodes` in `src/core/browser/recoveryCodes.ts`), in the same places as words shaped like a key.
+  Only words naming them tell a code, such as recovery, backup, emergency or one-time codes, and those words may stand anywhere on the page, its title and buttons included, before the codes or after.
+  Then a line of nothing but codes, with their numbers and bullets, reads hidden, and so does each of its codes wherever else the page shows it, as on a button that copies one.
+  A code no digit fell in counts when it has the shape of one listed beside it, so a page's other lone words read.
+  Among other words, a code reads hidden only close to the words naming it: in the same piece of text, or in the next two.
+  Dates and short numbers read; on such a page a longer number standing alone, such as an order's, or a lone name with a digit in it, may read hidden too.
+  A dialog's message and the page's title are read alone, so a code there reads hidden only when their own words name it.
+  Recovery codes that nothing on the page names in English still read, so this is a floor too.
 - A picture is taken only for a reason the crewmate gives: `infinitary-browser-axi screenshot` without `--reason` is refused in words, and with one the task's timeline gets one line naming the site and the reason.
   A page that holds hidden typed text is not photographed at all,
   since the picture would show it:
   the refusal names each such field,
   or the button or heading whose one line holds it,
   and the crewmate reads the page instead.
-  Nor is a page that shows a hidden key, in a known format or shaped like one, element pictures included.
+  Nor is a page that shows a hidden key or recovery code, element pictures included.
   The host judges a page by its accessibility tree, so a key drawn in a picture or a canvas is not found, and its picture is still taken.
 - What the page logged is counted, never quoted.
 - Every address the crewmate reads - the page's, where it moved, a link's, a refused popup's - is read without its query and fragment, where sites keep tokens and codes, and Open again starts from that bare address.
@@ -1451,7 +1460,28 @@ It also holds a listed name and a name under a listed suffix tunnelling to their
 `taskBrowsers.reading.test.ts` also holds public websites through the guard and its refusals' words, each kind of answer's lead among them, and the certificate, sign-in box and client certificate refusals.
 `taskBrowsers.view.test.ts` holds a second page opening, taking the crewmate's commands, each page's refs refused on the other, switching back and closing itself, the two-page cap and a refused popup, the captain's pick of a page and the view following the current page.
 `taskBrowsers.signIns.test.ts` holds a browser handed back keeping only what the task needs: no query, no error words, no typed text the crewmate did not type and no picture of it, while what the crewmate types itself reads back until the captain holds the page again.
-`taskBrowsers.keys.test.ts` holds a key the page shows after a handback reading as `[key hidden]` in a text line, a control's name and description, a full passage, the title and address, the pages list, a dialog, a refused choice's options, a link's address and the network list, never found by a search or a wait, refusing every picture, a link whose host looks like a key still read without its query, and a browser never handed back reading it as it is; and a console's made-up one-time keys under their labels reading hidden in the outline, Point at's names, a dialog and the title, never found or photographed, while the page's other words read, and a key the crewmate typed itself reading as its own, hidden, with a picture refused for the key alone.
+`taskBrowsers.keys.test.ts` holds a key the page shows after a handback reading as `[key hidden]` in a text line,
+a control's name and description,
+a full passage,
+the title and address,
+the pages list,
+a dialog,
+a refused choice's options,
+a link's address and the network list,
+never found by a search or a wait,
+refusing every picture,
+a link whose host looks like a key still read without its query,
+and a browser never handed back reading it as it is;
+and a console's made-up one-time keys under their labels reading hidden in the outline,
+Point at's names,
+a dialog and the title,
+never found or photographed,
+while the page's other words read,
+and a key the crewmate typed itself reading as its own,
+hidden,
+with a picture refused for the key alone;
+and a page of recovery codes the same way,
+with a button beside each that copies it.
 `taskBrowsers.downloadKeys.test.ts` holds a download with a key reaching the crewmate as a copy without it,
 whether the captain or the returned browser started it,
 the whole file on a card that names the copy,
@@ -1463,6 +1493,11 @@ which stays whole for a card;
 on made-up keys,
 and ordinary files read as they are.
 `keyShapes.test.ts` holds the shapes on made-up keys (`tests/helpers/madeUpKeys.ts`): long keys hidden anywhere, a hexadecimal secret only after a label, nearly every made-up key hidden anywhere and all but a few in thousands after a label, every hexadecimal one included, ordinary words, a token's own name and an address's other pieces reading, and how far a label reaches.
+`recoveryCodes.test.ts` holds made-up recovery codes in the shapes and page layouts sites use never reading,
+and a codes page's other words,
+dates and short numbers,
+and a page naming no codes,
+reading as they are.
 `docs/axi-commands.md` ("Tests") holds the command, its channel and its process; `crewmateTaskTools.test.ts` that no crewmate is served a browser tool, and `cardActions.browser.test.ts` that a task on this Mac gets its own browser's command and prompt line and an app without one gives none.
 `taskBrowsers.view.test.ts` also holds the captain's side: the fact and its action line, pictures to a watcher, the idle stop held while watched, Stop browser and Open again.
 It also holds a page kept with its task: a page open at the quit read as stopped by it after the restart and opened again there, a stopped page's reason kept and forgotten at the task's close; and a page nothing answers at: one wake name for each outage, ended once the address answers, and only an address the crewmate opened on this computer checked.

@@ -1,5 +1,6 @@
 import { hideKeys, KEY_HIDDEN } from "../keyFormats";
 import type { BrowserNode } from "./outline";
+import { hideCodesAmongWords, namesCodes, PageCodes } from "./recoveryCodes";
 
 /**
  * Words shaped like a key, which a signed-in task browser keeps from its
@@ -98,14 +99,20 @@ function hideRuns(text: string, labelled: boolean): string {
 
 /**
  * Words a page shows, as a signed-in browser's crewmate reads them: a key
- * in a known format, and a run shaped like a key, read as `[key hidden]`
- * in place, so the rest of the line still reads. `labelled` when the words
- * come just after a key's label; words that name a key judge their own
- * runs as labelled too, as in `API key: ...`.
+ * in a known format, a run shaped like a key, and a recovery code, read as
+ * `[key hidden]` in place, so the rest of the line still reads. `labelled`
+ * when the words come just after a key's label; words that name a key judge
+ * their own runs as labelled too, as in `API key: ...`. `codes` are those
+ * the whole page lists, and whether words naming them stand close by; words
+ * read alone, as a dialog's are, tell only their own.
  */
-export function hidePageKeys(text: string, labelled = false): string {
+export function hidePageKeys(
+  text: string,
+  labelled = false,
+  codes: { listed: PageCodes; near: boolean } = { listed: new PageCodes([text]), near: false },
+): string {
   const near = labelled || namesKey(text);
-  const known = hideKeys(text);
+  const known = codes.listed.hide(hideKeys(text));
   let out = "";
   let at = 0;
   for (const address of known.matchAll(ADDRESS)) {
@@ -113,19 +120,25 @@ export function hidePageKeys(text: string, labelled = false): string {
     out += address[0].replace(ADDRESS_PIECE, (piece) => hideRuns(piece, near));
     at = address.index + address[0].length;
   }
-  return out + hideRuns(known.slice(at), near);
+  out += hideRuns(known.slice(at), near);
+  // Last: a code hidden inside a key would leave the rest too short to read as one.
+  return codes.near || namesCodes(text) ? hideCodesAmongWords(out) : out;
 }
 
 /** How many pieces of text read before a node may hold its label: the label, and a button such as Copy between them. */
 const LABEL_REACH = 2;
 
 /**
- * The nodes whose words come just after a key's label, in the page's
- * reading order: a node read while one of the last two pieces of text
- * names a key, and what a piece of text holds inside it. A container
- * passes nothing down, so a label reaches only what follows it closely.
+ * The nodes whose words come just after a key's label, or another that
+ * `names` tells, in the page's reading order: a node read while one of the
+ * last two pieces of text is such a label, and what a piece of text holds
+ * inside it. A container passes nothing down, so a label reaches only what
+ * follows it closely.
  */
-export function labelledNodes(nodes: readonly BrowserNode[]): Set<string> {
+export function labelledNodes(
+  nodes: readonly BrowserNode[],
+  names: (text: string) => boolean = namesKey,
+): Set<string> {
   const byId = new Map(nodes.map((node) => [node.id, node]));
   const children = new Set(nodes.flatMap((node) => node.childIds));
   const labelled = new Set<string>();
@@ -135,7 +148,7 @@ export function labelledNodes(nodes: readonly BrowserNode[]): Set<string> {
     const node = byId.get(id);
     if (!node || seen.has(id)) return;
     seen.add(id);
-    const near = inherited || recent.some(namesKey);
+    const near = inherited || recent.some(names);
     if (near) labelled.add(id);
     const text = node.role === "StaticText";
     for (const child of node.childIds) visit(child, text && near);
@@ -146,4 +159,16 @@ export function labelledNodes(nodes: readonly BrowserNode[]): Set<string> {
   };
   for (const node of nodes) if (!children.has(node.id)) visit(node.id, false);
   return labelled;
+}
+
+/** How a page's words read, each judged by what the whole page says: the rule for one node's text. */
+export type PageKeyRule = (node: BrowserNode, text: string) => string;
+
+export function pageKeyRule(nodes: readonly BrowserNode[]): PageKeyRule {
+  const labelled = labelledNodes(nodes);
+  const byCodes = labelledNodes(nodes, namesCodes);
+  const texts = nodes.flatMap((node) => [node.name, String(node.value ?? "")]);
+  const listed = new PageCodes(texts);
+  return (node, text) =>
+    hidePageKeys(text, labelled.has(node.id), { listed, near: byCodes.has(node.id) });
 }

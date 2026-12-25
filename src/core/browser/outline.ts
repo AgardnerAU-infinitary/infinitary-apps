@@ -27,7 +27,7 @@
 import { cutText } from "@shared/textCut";
 import { hideKeys } from "../keyFormats";
 import { browserCommand } from "./commandWords";
-import { hidePageKeys, labelledNodes } from "./keyShapes";
+import { type PageKeyRule, pageKeyRule } from "./keyShapes";
 
 /** One accessibility node, as the host reads it off the page. */
 export type BrowserNode = {
@@ -509,18 +509,19 @@ function annotation(node: BrowserNode, marks: ReadonlyMap<string, Mark>): string
  * One node's passage in full, for a crewmate that was shown a cut line.
  * The same protection as the outline: a password, and once the captain has
  * held the page any text the crewmate did not type itself, is never read out.
- * `labelled` when the node comes just after a key's label (`labelledNodes`).
+ * `rule` is the whole page's rule for a key, since a label or a list of
+ * codes elsewhere on the page decides too.
  */
 export function passageOf(
   page: BrowserNode,
   refs: RefBook,
   options: OutlineOptions = {},
-  labelled = false,
+  rule: PageKeyRule = pageKeyRule([page]),
 ): { hidden: true } | { hidden: false; text: string; omitted: number } {
   // What the crewmate typed is matched before a key in it is hidden: hidden, it never matches.
   const typed = page.value === undefined ? "" : String(page.value);
   const own = page.target !== undefined && refs.holdsTyped(page.target, typed || page.name);
-  const node = options.hideKeys ? nodeKeysHidden(page, labelled).node : page;
+  const node = options.hideKeys ? nodeKeysHidden(page, rule).node : page;
   const value = node.value === undefined ? "" : String(node.value);
   if (HIDDEN_VALUE.test(value) || (options.typedOnly && typedInto(node) && !own)) {
     return { hidden: true };
@@ -607,36 +608,36 @@ export type OutlineOptions = {
    * A key in a format a service issues (`keyFormats.ts`) reads as
    * `[key hidden]` wherever the page's words reach the crewmate - a name,
    * a value, an address, a tooltip - and so do words shaped like a key
-   * (`keyShapes.ts`), though not in an address; a search or wait never
-   * finds either: once the captain has held the page, it may show a key
-   * he just made.
+   * (`keyShapes.ts`) and recovery codes, though not in an address; a
+   * search or wait never finds one: once the captain has held the page, it
+   * may show a key he just made.
    */
   hideKeys?: boolean;
 };
 
 /**
- * The page's nodes with every key in a known format, and every run shaped
- * like a key, hidden in their words (`OutlineOptions.hideKeys`), and
- * whether any was: then a picture would show it. A run just after a key's
- * label is judged as one more readily (`labelledNodes`).
+ * The page's nodes with every key in a known format, every run shaped like
+ * a key and every recovery code hidden in their words
+ * (`OutlineOptions.hideKeys`), and whether any was: then a picture would
+ * show it.
  */
 export function keysHidden(nodes: readonly BrowserNode[]): {
   nodes: BrowserNode[];
   hidden: boolean;
 } {
-  const labelled = labelledNodes(nodes);
-  const read = nodes.map((node) => nodeKeysHidden(node, labelled.has(node.id)));
+  const rule = pageKeyRule(nodes);
+  const read = nodes.map((node) => nodeKeysHidden(node, rule));
   return { nodes: read.map((each) => each.node), hidden: read.some((each) => each.hidden) };
 }
 
 function nodeKeysHidden(
   node: BrowserNode,
-  labelled: boolean,
+  rule: PageKeyRule,
 ): { node: BrowserNode; hidden: boolean } {
   let hidden = false;
   const hide = <T>(value: T): T => {
     if (typeof value !== "string") return value;
-    const read = hidePageKeys(value, labelled);
+    const read = rule(node, value);
     if (read !== value) hidden = true;
     return read as T;
   };

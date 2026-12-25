@@ -6,6 +6,7 @@ import { KEY_HIDDEN } from "../keyFormats";
 import { HELD_DOWNLOADS_DIR } from "../paths";
 import { sha256OfFile } from "../tasks/handoverFiles";
 import { hidePageKeys, namesKey } from "./keyShapes";
+import { hideCodes, labelWords, namesCodes, onlyCodes } from "./recoveryCodes";
 
 /**
  * The keys in a file a signed-in task browser downloads, which its crewmate
@@ -24,14 +25,6 @@ export const DOWNLOADS_DIR = "downloads";
 /** Files that are nothing but keys, in forms that are not text. */
 const KEY_STORES = new Set([".p12", ".pfx", ".jks", ".keystore", ".bks", ".kdbx"]);
 
-/**
- * Codes that let someone in without the usual second step, by the names
- * sites give them. A site writes one as 8 digits or two short groups, far
- * under the shortest run the page's rule judges.
- */
-const CODE_LABEL =
-  /\b(?:recovery|back ?up|scratch|emergency|one time|single use)(?: (?:verification|authentication|access|login|sign ?in|security|2fa))? codes?\b/i;
-
 /** What a label names: a key, or codes, whose short runs are hidden too. */
 const NONE = 0;
 const KEY = 1;
@@ -44,9 +37,8 @@ function strongest(...labels: Label[]): Label {
 
 /** The label in some words; `client_secret`, `API-KEY` and `secretAccessKey` name a key as their words do. */
 function labelIn(text: string): Label {
-  const words = text.replace(/[_-]+/g, " ").replace(/([a-z0-9])([A-Z])/g, "$1 $2");
-  if (CODE_LABEL.test(words)) return CODES;
-  return namesKey(words) ? KEY : NONE;
+  if (namesCodes(text)) return CODES;
+  return namesKey(labelWords(text)) ? KEY : NONE;
 }
 
 /**
@@ -69,45 +61,6 @@ function settingOf(cell: string): { name: string; from: number } | undefined {
 /** In a pair, `"key": "api_token"` or `name: API_TOKEN` says what the `value` after it is. */
 const PAIR_NAME = /^(?:key|name)$/i;
 const PAIR_VALUE = /^val(?:ue)?$/i;
-
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const CODE_WORD = /[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*/g;
-/** What stands beside a code in a list: its number, a ticked box, whether it was used, as `Code 1: ...` or `{"code":"...","used":false}`. */
-const BESIDE_CODE = /^(?:(?:code)?\d{0,2}|x|used|unused|true|false)$/i;
-
-function sameLength(words: string[]): boolean {
-  return words.every((word) => word.length === words[0]?.length);
-}
-
-/** Whether the text is codes and nothing else but their numbers, bullets and quotes, as a line of a code list is. */
-function onlyCodes(text: string): boolean {
-  if (/[^\w\s"'`,;|[\]{}()*#.:=•-]/.test(text)) return false;
-  const words = (text.match(CODE_WORD) ?? []).filter((word) => !BESIDE_CODE.test(word));
-  if (words.length === 0 || words.join("").length < 6) return false;
-  const evenly = sameLength(words) && words.some((word) => /\d/.test(word));
-  return words.every((word) => {
-    if (DATE.test(word)) return false;
-    if (/\d/.test(word) || evenly) return true;
-    // No digit fell in this one: two even groups, or one long word in one case.
-    const groups = word.split("-");
-    if (groups.length > 1) return word.length >= 8 && sameLength(groups);
-    return words.length === 1 && /^(?:[a-z]{8,}|[A-Z]{8,})$/.test(word);
-  });
-}
-
-/** A code among other words: spaced groups of digits, or a run with a digit that is long or in groups. */
-const CODE_AMONG_WORDS =
-  /(?<![\w@/.-])(?:\d{3,5}(?: \d{3,5})+|[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)(?![\w@-])/g;
-
-function hideCodes(text: string): string {
-  if (onlyCodes(text))
-    return text.replace(CODE_WORD, (word) => (BESIDE_CODE.test(word) ? word : KEY_HIDDEN));
-  return text.replace(CODE_AMONG_WORDS, (word) => {
-    if (DATE.test(word) || !/\d/.test(word)) return word;
-    const grouped = /[ -]/.test(word) && word.length >= 7;
-    return grouped || /^\d{6,}$/.test(word) || word.length >= 10 ? KEY_HIDDEN : word;
-  });
-}
 
 function hideLabelled(text: string, label: Label): string {
   // Codes first: the words a hidden key reads as are none.
