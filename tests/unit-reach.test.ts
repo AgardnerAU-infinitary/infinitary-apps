@@ -1336,6 +1336,49 @@ describe("the read ledger", () => {
     ]);
   });
 
+  // Intent: INF-17597. A helper tests/input-adherence.test.ts called while loading was credited
+  // with the 411 files it read for that test, so ipc.ts chose every test importing the helper.
+  describe("a helper a test called while loading", () => {
+    const HELPER = "tests/helpers/adherenceRule.ts";
+    const READ = "src/shared/ipc.ts";
+    const caller = report("tests/input-adherence.test.ts", {
+      reads: [READ],
+      calls: { [HELPER]: [READ] },
+    });
+    // Each imports the helper.
+    const importers = [
+      "tests/response-card-adherence.test.ts",
+      "tests/status-dot-adherence.test.ts",
+    ];
+    const chosen = (ledger: ReturnType<typeof ledgerFromReports>) =>
+      directUnitReach([READ], [caller.test, ...importers], root, "", ledger);
+
+    it("chooses an importer with no recorded reads, and not one whose own reads leave the file out", () => {
+      const named = report("tests/status-dot-adherence.test.ts", { reads: ["package.json"] });
+      const built = ledgerFromReports([caller, named], undefined, () => true, everyTest);
+      expect(chosen(JSON.parse(serializeLedger(built)))).toEqual([
+        "tests/input-adherence.test.ts",
+        "tests/response-card-adherence.test.ts",
+      ]);
+    });
+
+    it("drops the load an earlier ledger credited to the helper, though a test's reads are carried over", () => {
+      const earlier = ledgerFromReports(
+        [
+          report("tests/input-adherence.test.ts", { loads: { [HELPER]: [READ] } }),
+          ...importers.map((test) => report(test, { reads: ["package.json"] })),
+        ],
+        undefined,
+        () => true,
+        everyTest,
+      );
+      expect(chosen(earlier)).toEqual(expect.arrayContaining(importers));
+      expect(chosen(ledgerFromReports([caller], earlier, () => true, everyTest))).toEqual([
+        "tests/input-adherence.test.ts",
+      ]);
+    });
+  });
+
   it("chooses a test that walked the tree by a changed data file, not by a changed code file", () => {
     const walked = Array.from({ length: WIDE_READER + 1 }, (_, n) => `src/walked/file${n}.ts`);
     const ledger = ledgerFromReports(
