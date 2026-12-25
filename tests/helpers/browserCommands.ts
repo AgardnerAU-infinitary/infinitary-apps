@@ -1,6 +1,6 @@
 import { availableParallelism, loadavg } from "node:os";
 import { basename, join } from "node:path";
-import type { Frame, Page } from "@playwright/test";
+import type { CDPSession, Frame, Page } from "@playwright/test";
 import type { WriteAsk } from "@shared/writeAsk";
 import type { BrowserCommand, TestProject } from "vitest/node";
 import type { readerApprovalCard as ReaderApprovalCard } from "../../src/core/orchestrator/forgeApprovalCard";
@@ -76,11 +76,16 @@ const evaluateInFrame: BrowserCommand<
   return found.evaluate(`(${source})(${JSON.stringify(argument ?? null)})`);
 };
 
+/** The DevTools session each page's finger went down through, until that finger lifts. */
+const fingers = new WeakMap<Page, CDPSession>();
+
 /**
- * A finger held on the element `selector` finds in the frame named `frame`
- * for `holdMs`, through the browser's own touch input (the DevTools
- * protocol's touch events, which a page cannot make), as a phone's press
- * reaches a card body. It presses the element's middle and lifts there.
+ * A finger put down on the element `selector` finds in the frame named
+ * `frame` and kept there until `releaseTouch`, through the browser's own
+ * touch input (the DevTools protocol's touch events, which a page cannot
+ * make), as a phone's press reaches a card body. It presses the element's
+ * middle. A test that acts or reads while the finger is down releases it
+ * itself: a hold of a fixed time can end first on a slow computer.
  *
  * A touch that lands anywhere else - off the page, on a scrollbar beside the
  * frame, on something drawn over it - reaches no element, and the press it
@@ -89,12 +94,12 @@ const evaluateInFrame: BrowserCommand<
  * checking that a point there reaches the element or the frame holding it;
  * a press that would land elsewhere fails here, naming what it would reach.
  */
-const holdTouchInFrame: BrowserCommand<[frame: string, selector: string, holdMs: number]> = async (
+const pressTouchInFrame: BrowserCommand<[frame: string, selector: string]> = async (
   { page },
   frame,
   selector,
-  holdMs,
 ) => {
+  if (fingers.has(page)) throw new Error("The page already has a finger down");
   await page.mainFrame().evaluate("0");
   const found = page.frame({ name: frame });
   if (!found) throw new Error(`The page has no frame ${JSON.stringify(frame)}`);
@@ -140,11 +145,35 @@ const holdTouchInFrame: BrowserCommand<[frame: string, selector: string, holdMs:
       type: "touchStart",
       touchPoints: [{ x: point.x, y: point.y }],
     });
-    await new Promise((done) => setTimeout(done, holdMs));
+  } catch (error) {
+    await session.detach();
+    throw error;
+  }
+  fingers.set(page, session);
+};
+
+/** The release of the finger `pressTouchInFrame` put down, where it went down. */
+const releaseTouch: BrowserCommand<[]> = async ({ page }) => {
+  const session = fingers.get(page);
+  if (!session) throw new Error("The page has no finger down");
+  fingers.delete(page);
+  try {
     await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   } finally {
     await session.detach();
   }
+};
+
+/** A finger put down as `pressTouchInFrame` does and lifted after `holdMs`. */
+const holdTouchInFrame: BrowserCommand<[frame: string, selector: string, holdMs: number]> = async (
+  context,
+  frame,
+  selector,
+  holdMs,
+) => {
+  await pressTouchInFrame(context, frame, selector);
+  await new Promise((done) => setTimeout(done, holdMs));
+  await releaseTouch(context);
 };
 
 /**
@@ -429,6 +458,8 @@ export const browserCommands = {
   emulateReducedMotion,
   evaluateInFrame,
   holdTouchInFrame,
+  pressTouchInFrame,
+  releaseTouch,
   dragAcrossWordsInFrame,
   clickWordsInFrame,
   wordGesturesInFrame,
