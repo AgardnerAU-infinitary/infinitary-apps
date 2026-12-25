@@ -12,7 +12,8 @@ Names, computer names, user names, a user name at a computer's local name (`sam@
 - `onScreenDetails` finds what the screen hides, from `ON_SCREEN_PATTERNS`: keys, emails and numbered addresses.
   Finds that overlap are hidden as one that covers them all, named by the longest: `xai-team@example.com` is an email, though its name reads as a key.
   A shared card joins an email and a key the same way and calls the two a key, since its author can show an email again but never a key.
-  Paths are not among them, so an email inside a path is hidden while the rest of the path stays drawn.
+  It hides a file path whole when part of it reads as a key, and still calls it a path: its author can show it again, and the part that reads as a key stays hidden (`~/Projects/•••••/README.md`).
+  Paths are not among the screen's patterns, so an email inside a path is hidden while the rest of the path stays drawn.
   `ON_SCREEN_HINT` names a character run every pattern needs, so text without one is skipped unread.
 - The `/feedback` guard (`docs/feedback.md`, "The guard") refuses what `onScreenDetails` finds, a user name at a local computer (`SSH_ADDRESS`) and home-folder paths.
 - The listing check (`docs/personal-panels.md`, "Listing for others") refuses a public panel or runbook holding a key or a path `PUBLISHED_HOME_PATHS` finds, which reads code as written.

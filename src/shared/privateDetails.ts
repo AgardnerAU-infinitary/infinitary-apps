@@ -89,12 +89,13 @@ const SCREEN_EMAIL = new RegExp(
  */
 export const SSH_ADDRESS = new RegExp(`[${LETTER}._%+-]+@[${LETTER}.-]*${LOCAL_SUFFIX}`, "gu");
 
-/** One detail found. */
+/** One detail found. `keys` holds the ranges of a path that read as a key, which stay hidden when the path is shown. */
 export type FoundDetail = {
   kind: PrivateDetailKind;
   start: number;
   end: number;
   text: string;
+  keys?: readonly { start: number; end: number }[];
 };
 
 /**
@@ -122,7 +123,7 @@ function joinOverlaps<K extends string>(
   return joined.map(({ kind, start, end }) => ({ kind, start, end, text: text.slice(start, end) }));
 }
 
-/** Earlier kinds win where two finds overlap: a key inside a path is a key. */
+/** Earlier kinds win where two finds overlap; keys, emails and paths that overlap are joined first (`find`). */
 const RANK: Record<PrivateDetailKind, number> = {
   key: 0,
   path: 1,
@@ -152,7 +153,8 @@ export class PrivateDetailFinder {
   /**
    * Every private detail in `text`, earlier kinds first where two overlap, in the order they appear. An email and a
    * key that overlap are one find covering both, and always a key: the Share panel lets its author show an email
-   * again, never a key.
+   * again, never a key. A path and a key that overlap are one find too, but a path, its `keys` naming the parts that
+   * stay hidden: a folder such as `xai-demo` only looks like a key, so its author can still show the rest of the path.
    */
   find(text: string): FoundDetail[] {
     const all: FoundDetail[] = [];
@@ -170,6 +172,16 @@ export class PrivateDetailFinder {
     );
     all.splice(0, all.length, ...joined);
     for (const pattern of PATHS) add("path", pattern);
+    const secret = joined.filter((found) => found.kind === "key");
+    const pathsAndKeys = all.filter((found) => found.kind !== "email");
+    const whole = joinOverlaps(text, pathsAndKeys).map((found): FoundDetail => {
+      const inside = secret.filter((key) => key.start < found.end && found.start < key.end);
+      if (inside.length === 0) return found;
+      return inside.some((key) => key.start === found.start && key.end === found.end)
+        ? { ...found, kind: "key" }
+        : { ...found, kind: "path", keys: inside };
+    });
+    all.splice(0, all.length, ...joined.filter((found) => found.kind === "email"), ...whole);
     for (const pattern of NUMBERED_ADDRESSES) add("address", pattern);
     add("address", LOCAL_NAMES);
     if (this.computers) add("computer", this.computers);
