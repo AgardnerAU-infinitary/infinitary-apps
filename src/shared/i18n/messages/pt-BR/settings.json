@@ -926,6 +926,12 @@
   "settingsDevicesRemoveNow": "Remover agora",
   "settingsDevicesRemoveOnceUpdated": "Remover depois de atualizado",
   "settingsDevicesRemoveOtherFirstmate": "Remover {device}? Agora ele roda trabalho para outro imediato.",
+  "settingsDevicesRemovePullsClose": {
+    "plural": "count",
+    "one": "O pull request aberto dele é fechado sem ser mesclado.",
+    "many": "Os {count} pull requests abertos dele são fechados sem serem mesclados.",
+    "other": "Os {count} pull requests abertos dele são fechados sem serem mesclados."
+  },
   "settingsDevicesRemoveRunsAfter": {
     "plural": "count",
     "one": "Depois, {projects} roda neste computador.",

@@ -912,6 +912,11 @@
   "settingsDevicesRemoveNow": "Jetzt entfernen",
   "settingsDevicesRemoveOnceUpdated": "Entfernen, sobald er aktualisiert ist",
   "settingsDevicesRemoveOtherFirstmate": "{device} entfernen? Er führt jetzt Arbeit für einen anderen ersten Offizier aus.",
+  "settingsDevicesRemovePullsClose": {
+    "plural": "count",
+    "one": "Sein offener Pull Request wird ohne Zusammenführung geschlossen.",
+    "other": "Seine {count} offenen Pull Requests werden ohne Zusammenführung geschlossen."
+  },
   "settingsDevicesRemoveRunsAfter": {
     "plural": "count",
     "one": "{projects} läuft danach auf diesem Computer.",

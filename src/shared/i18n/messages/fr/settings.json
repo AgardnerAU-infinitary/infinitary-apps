@@ -926,6 +926,12 @@
   "settingsDevicesRemoveNow": "Retirer maintenant",
   "settingsDevicesRemoveOnceUpdated": "Retirer une fois mis à jour",
   "settingsDevicesRemoveOtherFirstmate": "Retirer {device} ? Il exécute maintenant le travail d’un autre second.",
+  "settingsDevicesRemovePullsClose": {
+    "plural": "count",
+    "one": "Sa demande d’ajout ouverte est fermée sans fusion.",
+    "many": "Ses {count} demandes d’ajout ouvertes sont fermées sans fusion.",
+    "other": "Ses {count} demandes d’ajout ouvertes sont fermées sans fusion."
+  },
   "settingsDevicesRemoveRunsAfter": {
     "plural": "count",
     "one": "{projects} s’exécute ensuite sur cet ordinateur.",

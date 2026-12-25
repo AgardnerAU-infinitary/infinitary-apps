@@ -758,6 +758,22 @@ describe("your devices after a task changes", () => {
 });
 
 /**
+ * Remove says how many open pull requests stopping a computer's tasks closes
+ * unmerged (`TaskService.closeOpenPullRequest`), so the count follows each
+ * live task's own pull request, read through the real delivery writer.
+ */
+describe("the pull requests a computer's live tasks hold", () => {
+  it("counts the live tasks there with a pull request, and no others", () => {
+    const { computers, tasks, deviceId } = homeAt("192.168.65.2");
+    seedTask(tasks, { id: "with-pr", title: "Fix the footer", status: "running", deviceId });
+    tasks.delivery.recordChangeEvidence("with-pr", { prNumber: 4128 });
+    seedTask(tasks, { id: "no-pr", title: "Fix the header", status: "running", deviceId });
+    const row = computers.list().find((device) => device.id === deviceId);
+    expect(row).toMatchObject({ tasks: 2, pulls: 1 });
+  });
+});
+
+/**
  * A computer that joined again under a new key (docs/devices.md, "Joined
  * again"; INF-5468's piece 1): its data folder gone, Mac mini joins as a
  * new entry while its earlier one is out of reach with a task started

@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "remove-counts-pull-requests",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Removing a computer says how many open pull requests its tasks close",
+      "body": "Remove for a computer that runs work now says how many of its tasks stop and how many open pull requests close unmerged, before you confirm.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

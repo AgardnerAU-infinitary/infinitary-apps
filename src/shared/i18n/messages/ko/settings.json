@@ -898,6 +898,10 @@
   "settingsDevicesRemoveNow": "지금 제거",
   "settingsDevicesRemoveOnceUpdated": "업데이트되면 제거",
   "settingsDevicesRemoveOtherFirstmate": "{device}을(를) 제거할까요? 지금은 다른 일등항해사의 작업을 실행하고 있어요.",
+  "settingsDevicesRemovePullsClose": {
+    "plural": "count",
+    "other": "열린 풀 리퀘스트 {count}개는 병합되지 않은 채 닫혀요."
+  },
   "settingsDevicesRemoveRunsAfter": {
     "plural": "count",
     "other": "이후 {projects}은(는) 이 컴퓨터에서 실행돼요."

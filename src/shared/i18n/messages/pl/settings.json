@@ -940,6 +940,13 @@
   "settingsDevicesRemoveNow": "Usuń teraz",
   "settingsDevicesRemoveOnceUpdated": "Usuń po aktualizacji",
   "settingsDevicesRemoveOtherFirstmate": "Usunąć urządzenie {device}? Wykonuje ono teraz pracę dla innego pierwszego oficera.",
+  "settingsDevicesRemovePullsClose": {
+    "plural": "count",
+    "one": "Jego otwarty pull request zostanie zamknięty bez scalenia.",
+    "few": "Jego {count} otwarte pull requesty zostaną zamknięte bez scalenia.",
+    "many": "Jego {count} otwartych pull requestów zostanie zamkniętych bez scalenia.",
+    "other": "Jego {count} otwartych pull requestów zostanie zamkniętych bez scalenia."
+  },
   "settingsDevicesRemoveRunsAfter": {
     "plural": "count",
     "one": "Projekt {projects} będzie potem działać na tym komputerze.",

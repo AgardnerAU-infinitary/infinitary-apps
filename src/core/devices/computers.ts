@@ -122,9 +122,19 @@ type TaskFacts = {
   reviews: ReadonlyMap<string, number>;
   /** The titles of the tasks an update stopped that have not started again. */
   resuming: ReadonlyMap<string, readonly string[]>;
+  /**
+   * The live tasks among them that hold a pull request: a stop closes it
+   * unmerged (`TaskService.closeOpenPullRequest`), so Remove says how many.
+   */
+  pulls: ReadonlyMap<string, number>;
 };
 
-const NO_TASKS: TaskFacts = { running: new Map(), reviews: new Map(), resuming: new Map() };
+const NO_TASKS: TaskFacts = {
+  running: new Map(),
+  reviews: new Map(),
+  resuming: new Map(),
+  pulls: new Map(),
+};
 
 /** `facts` as the list shows them: only for the computers on it that run work. */
 function taskFactsKey(devices: readonly DeviceView[], facts: TaskFacts): string {
@@ -136,6 +146,7 @@ function taskFactsKey(devices: readonly DeviceView[], facts: TaskFacts): string 
         facts.running.get(id) ?? 0,
         facts.reviews.get(id) ?? 0,
         facts.resuming.get(id) ?? [],
+        facts.pulls.get(id) ?? 0,
       ]),
   );
 }
@@ -288,14 +299,33 @@ export class Computers {
   private taskFacts(devices: readonly DeviceView[]): TaskFacts {
     if (!devices.some((device) => deviceRunsWork(device.kind))) return NO_TASKS;
     const { tasks } = this.options;
+    const running = tasks.activeCountsByDevice();
     return {
-      running: tasks.activeCountsByDevice(),
+      running,
       reviews: tasks.activeReviewCountsByDevice(),
       resuming: this.readResumingTasks(),
+      pulls: this.openPullsByDevice(running),
     };
   }
 
-  private compose(devices: DeviceView[], { running, reviews, resuming }: TaskFacts): DeviceView[] {
+  /**
+   * How many live tasks hold a pull request on each computer that runs work.
+   * Read only where a task runs at all, since it composes each live record.
+   */
+  private openPullsByDevice(running: ReadonlyMap<string, number>): Map<string, number> {
+    const counts = new Map<string, number>();
+    if (running.size === 0) return counts;
+    for (const record of this.options.tasks.listLive()) {
+      if (!record.deviceId || record.delivery?.prNumber === undefined) continue;
+      counts.set(record.deviceId, (counts.get(record.deviceId) ?? 0) + 1);
+    }
+    return counts;
+  }
+
+  private compose(
+    devices: DeviceView[],
+    { running, reviews, resuming, pulls }: TaskFacts,
+  ): DeviceView[] {
     if (devices.length === 0) return devices;
     const { pairing, work, repos } = this.options;
     const projects = devices.some((device) => deviceRunsWork(device.kind)) ? repos.list() : [];
@@ -379,6 +409,7 @@ export class Computers {
           ? { heldOnLocalNetwork: true }
           : {}),
         tasks: running.get(device.id) ?? 0,
+        ...((pulls.get(device.id) ?? 0) > 0 ? { pulls: pulls.get(device.id) } : {}),
         runs:
           removing?.runs ??
           projects.filter((repo) => repo.runsOn === device.id).map((repo) => repo.name),

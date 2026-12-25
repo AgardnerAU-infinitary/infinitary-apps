@@ -968,6 +968,15 @@
   "settingsDevicesRemoveNow": "الإزالة الآن",
   "settingsDevicesRemoveOnceUpdated": "الإزالة بعد تحديثه",
   "settingsDevicesRemoveOtherFirstmate": "إزالة {device}؟ إنه يشغّل الآن عملًا لنائب قبطان آخر.",
+  "settingsDevicesRemovePullsClose": {
+    "plural": "count",
+    "zero": "لا يُغلق أي طلب سحب مفتوح دون دمج.",
+    "one": "يُغلق طلب السحب المفتوح دون دمج.",
+    "two": "يُغلق طلبا السحب المفتوحان دون دمج.",
+    "few": "تُغلق {count} من طلبات السحب المفتوحة دون دمج.",
+    "many": "تُغلق {count} من طلبات السحب المفتوحة دون دمج.",
+    "other": "تُغلق {count} من طلبات السحب المفتوحة دون دمج."
+  },
   "settingsDevicesRemoveRunsAfter": {
     "plural": "count",
     "zero": "تعمل المشاريع {projects} على هذا الحاسوب بعد ذلك.",

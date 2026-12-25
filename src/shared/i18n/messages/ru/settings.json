@@ -940,6 +940,13 @@
   "settingsDevicesRemoveNow": "Удалить сейчас",
   "settingsDevicesRemoveOnceUpdated": "Удалить после обновления",
   "settingsDevicesRemoveOtherFirstmate": "Удалить {device}? Сейчас он выполняет работу для другого старпома.",
+  "settingsDevicesRemovePullsClose": {
+    "plural": "count",
+    "one": "Его открытый запрос на слияние закрывается без слияния.",
+    "few": "Его {count} открытых запроса на слияние закрываются без слияния.",
+    "many": "Его {count} открытых запросов на слияние закрываются без слияния.",
+    "other": "Его {count} открытых запросов на слияние закрываются без слияния."
+  },
   "settingsDevicesRemoveRunsAfter": {
     "plural": "count",
     "one": "После этого работа над {projects} пойдёт на этом компьютере.",

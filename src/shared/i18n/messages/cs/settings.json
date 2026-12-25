@@ -940,6 +940,13 @@
   "settingsDevicesRemoveNow": "Odebrat teď",
   "settingsDevicesRemoveOnceUpdated": "Odebrat po aktualizaci",
   "settingsDevicesRemoveOtherFirstmate": "Odebrat zařízení {device}? Teď spouští práci pro jiného prvního důstojníka.",
+  "settingsDevicesRemovePullsClose": {
+    "plural": "count",
+    "one": "Jeho otevřený požadavek na sloučení se uzavře bez sloučení.",
+    "few": "Jeho {count} otevřené požadavky na sloučení se uzavřou bez sloučení.",
+    "many": "Jeho {count} otevřeného požadavku na sloučení se uzavře bez sloučení.",
+    "other": "Jeho {count} otevřených požadavků na sloučení se uzavře bez sloučení."
+  },
   "settingsDevicesRemoveRunsAfter": {
     "plural": "count",
     "one": "{projects} pak poběží na tomto počítači.",

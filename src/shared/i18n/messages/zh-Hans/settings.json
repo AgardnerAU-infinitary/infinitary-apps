@@ -898,6 +898,10 @@
   "settingsDevicesRemoveNow": "立即移除",
   "settingsDevicesRemoveOnceUpdated": "更新后移除",
   "settingsDevicesRemoveOtherFirstmate": "移除 {device}？它现在正在为另一位大副运行工作。",
+  "settingsDevicesRemovePullsClose": {
+    "plural": "count",
+    "other": "它的 {count} 个打开的拉取请求会在未合并的情况下关闭。"
+  },
   "settingsDevicesRemoveRunsAfter": {
     "plural": "count",
     "other": "之后 {projects} 会在这台电脑上运行。"

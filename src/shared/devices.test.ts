@@ -215,6 +215,13 @@ describe("the words for a device", () => {
     expect(deviceWords.removeStops({ ...mini, tasks: 0 })).toBe(
       "Its unmerged work comes to me first.",
     );
+    // Stopping a task closes its open pull request unmerged, so Remove says how many.
+    expect(deviceWords.removeStops({ ...mini, tasks: 2, pulls: 1, runs: ["website"] })).toBe(
+      "Its 2 tasks on website stop, and its unmerged work comes to me first. Its open pull request closes unmerged.",
+    );
+    expect(deviceWords.removeStops({ ...mini, tasks: 3, pulls: 2 })).toBe(
+      "Its 3 tasks stop, and its unmerged work comes to me first. Its 2 open pull requests close unmerged.",
+    );
     expect(deviceWords.removed({ ...mini, runs: ["website", "api"] })).toBe(
       "Removed Mac mini. website and api run on this computer now.",
     );

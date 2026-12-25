@@ -235,6 +235,7 @@ export function removeLines(device: DeviceView): [string, ...string[]] {
         : m.settingsDevicesRemoveWait({ device: label }),
     ];
   const tasks = device.tasks ?? 0;
+  const pulls = device.pulls ?? 0;
   return [
     m.settingsDevicesRemoveComesFirst({ device: label }),
     tasks === 0
@@ -242,6 +243,7 @@ export function removeLines(device: DeviceView): [string, ...string[]] {
       : projects
         ? m.settingsDevicesRemoveTasksStopOn({ count: tasks, projects })
         : m.settingsDevicesRemoveTasksStop({ count: tasks }),
+    ...(pulls > 0 ? [m.settingsDevicesRemovePullsClose({ count: pulls })] : []),
     ...(projects ? [m.settingsDevicesRemoveRunsAfter({ count: runs.length, projects })] : []),
   ];
 }

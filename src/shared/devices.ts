@@ -869,6 +869,8 @@ export const deviceViewSchema = z.strictObject({
   phoneTailscale: phoneTailscaleSchema.optional(),
   /** How many tasks run there now. */
   tasks: z.number().int().nonnegative().optional(),
+  /** Of those tasks, how many hold an open pull request, which a stop closes unmerged. */
+  pulls: z.number().int().nonnegative().optional(),
   /** The projects whose Runs on names it. */
   runs: z.array(z.string()).optional(),
   /**
@@ -1325,10 +1327,15 @@ export const deviceWords = {
    */
   removeStops(device: DeviceView): string {
     const tasks = device.tasks ?? 0;
+    const pulls = device.pulls ?? 0;
     const runs = device.runs ?? [];
     if (tasks === 0) return "Its unmerged work comes to me first.";
     const which = `${tasks === 1 ? "Its task" : `Its ${tasks} tasks`}${runs.length > 0 ? ` on ${namesInWords(runs)}` : ""}`;
-    return `${which} ${tasks === 1 ? "stops" : "stop"}, and its unmerged work comes to me first.`;
+    const closes =
+      pulls === 0
+        ? ""
+        : ` ${pulls === 1 ? "Its open pull request closes unmerged." : `Its ${pulls} open pull requests close unmerged.`}`;
+    return `${which} ${tasks === 1 ? "stops" : "stop"}, and its unmerged work comes to me first.${closes}`;
   },
 
   /** The feed's line once Remove did what it does. */

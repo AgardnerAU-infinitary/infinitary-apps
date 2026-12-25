@@ -912,6 +912,11 @@
   "settingsDevicesRemoveNow": "Remove now",
   "settingsDevicesRemoveOnceUpdated": "Remove once it is updated",
   "settingsDevicesRemoveOtherFirstmate": "Remove {device}? It runs work for another first mate now.",
+  "settingsDevicesRemovePullsClose": {
+    "plural": "count",
+    "one": "Its open pull request closes unmerged.",
+    "other": "Its {count} open pull requests close unmerged."
+  },
   "settingsDevicesRemoveRunsAfter": {
     "plural": "count",
     "one": "{projects} runs on this computer after.",

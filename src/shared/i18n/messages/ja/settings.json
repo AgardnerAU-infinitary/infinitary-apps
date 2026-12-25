@@ -898,6 +898,10 @@
   "settingsDevicesRemoveNow": "今すぐ削除",
   "settingsDevicesRemoveOnceUpdated": "更新後に削除",
   "settingsDevicesRemoveOtherFirstmate": "{device} を削除しますか？現在、別の一等航海士の作業を実行しています。",
+  "settingsDevicesRemovePullsClose": {
+    "plural": "count",
+    "other": "そのオープンなプルリクエスト {count} 件は、マージされずに閉じられます。"
+  },
   "settingsDevicesRemoveRunsAfter": {
     "plural": "count",
     "other": "以降、{projects} はこのコンピューターで実行されます。"
