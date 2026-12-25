@@ -344,10 +344,18 @@ It lists them right after the first mate's reset, which drops every message sent
 A file that refuses removal leaves the rest to go, and the purge answers that refusal at its end, as for a task's folder.
 A purged task's command can still be running, so `JobManager.killForOwner` drops all its output from then on, and it writes no file again.
 A job the captain asked to keep writes in its own kept folder, never here (`docs/leftover-programs.md`, "A job the captain asked to keep").
-On a computer that runs work, a command's long output goes to `infinitary-overflow` in the system's temporary folder, which the purge does not reach.
+
+On a computer that runs work, a command's long output goes to `command-output/` in its task's own folder (`JobRowStore.outputDir`, which `PlacedTasks` answers).
+It goes with that folder when the home purges the task, at once or when the computer is next in reach, and with the task's other leftovers a week after a close.
+It is never kept apart with working files kept longer than a week.
+A folder that stays because its unmerged work has nowhere to go at home keeps its output too (`docs/helper.md`, "Leftovers").
+Earlier versions wrote it to `infinitary-overflow` in the system's temporary folder,
+under names that say no task,
+so each start of the work there removes what they left (`removeEarlierCommandOutput`).
 
 `src/core/dispatcher.purge.test.ts` runs the purge over the kinds of file,
 and `src/core/jobs/jobManager.test.ts` every kind of command that can outlive its task.
+`src/core/placed/placedJobs.test.ts` runs a purge over a task on another computer, with a command still running there.
 
 ## Words from outside
 

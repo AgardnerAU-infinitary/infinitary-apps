@@ -99,6 +99,11 @@ export type JobRowStore = {
   forget(id: string, ownerId: string): void;
   /** The stop of the computer it runs on killed it at `at`: its end, told at the next start, says so. */
   markStopped(id: string, ownerId: string, at: number): void;
+  /**
+   * The folder an owner's long command output is written to, where the store
+   * keeps one per owner; absent, it goes to the app's own overflow folder.
+   */
+  outputDir?(ownerId: string): string;
   /** Runs `run` so its row changes and whatever it tells land together or not at all, where the store can. */
   atomically?<T>(run: () => T): T;
 };

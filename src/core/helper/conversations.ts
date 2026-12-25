@@ -27,6 +27,7 @@ import { captureLoginPath, hostEnv } from "../hostEnv";
 import { PlanRefusals } from "../image/imageService";
 import { JobManager } from "../jobs/jobManager";
 import { Ticker } from "../orchestrator/ticker";
+import { removeEarlierCommandOutput } from "../overflow";
 import type { AccountVault } from "../pi/accountVault";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import { createPiSessionFactory } from "../pi/sessionFactory";
@@ -411,6 +412,10 @@ export async function startConversations(options: {
   const secretRunsDir = join(options.dataDir, "secret-runs");
   await rm(secretRunsDir, { recursive: true, force: true }).catch((error: unknown) =>
     log(`could not remove the Secrets runs an earlier start left: ${messageOf(error)}`),
+  );
+  await removeEarlierCommandOutput().catch((error: unknown) =>
+    // i18n-exempt: a line in this computer's own log, read in English like its others
+    log(`could not remove the command output an earlier version left: ${messageOf(error)}`),
   );
   const claudeFolders = claudeFoldersHere(options.dataDir, defaultClaudeConfigDir);
   const forgeStore = new ForgeSignInStore(computerForgesDir(options.dataDir));

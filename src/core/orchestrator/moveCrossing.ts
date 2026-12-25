@@ -156,7 +156,7 @@ export const MOVE_CROSSING = {
   },
   temp: {
     store: "Temporary folder and other files in the task's folder",
-    where: { taskFolder: ["temp"] },
+    where: { taskFolder: ["temp", "command-output"] },
     computer: {
       ends: "the task's folder there is removed with the old copy; only handed files cross",
       told: "the files in your temporary folder and anything else you wrote in your task's folder outside the folders that moved, removed with the task's folder there",
