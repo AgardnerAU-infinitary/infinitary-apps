@@ -26,6 +26,7 @@ import type { RepetitionNotice, ToolObservation } from "@shared/toolCompletion";
 import type { BriefPart, SpawnIntent } from "../orchestrator/intentBrief";
 import { isHostRaisedShape } from "../storage/changeStore";
 import type { AppDatabase } from "../storage/db";
+import type { GuardNoteKey } from "../storage/guardNotes";
 import { withPresentationReads } from "../storage/presentationReads";
 import type { HeldRecords } from "../storage/projectedRecords";
 import type { ProjectRecord, ProjectStore } from "../storage/projectStore";
@@ -823,7 +824,7 @@ export class TaskService {
   }
 
   /** Whether one of the task's notes holds `value` under `key` in its data, decoding none of its history. */
-  hasNoteWith(id: string, key: string, value: string | number): boolean {
+  hasNoteWith(id: string, key: GuardNoteKey, value: string | number): boolean {
     return this.writer.events.hasNoteWith(id, key, value);
   }
 

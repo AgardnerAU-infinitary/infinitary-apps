@@ -362,7 +362,12 @@ The same runner times it (`StepRunner`, `CoreServices.step`), so its stalls are 
   that turn's end reads them instead.
   Then it delivers what it queued, such as the one retry for a message left without an answer, so that does not wait for the minute's tick.
 - `message:<channel>`, tallied: every message on the app's connections, a window's, a phone's or another computer's, as the core's dispatcher starts answering it; a request queued behind others runs its handler later as `handler:<channel>`, tallied too.
-- `settle-facts` and `held-recheck`: the check watch's work once its reads came back, and `evidence-record`, a check reading's record writes (`ChangeChecks.readWatched`), each reading's in an event-loop turn of its own.
+- `settle-facts` and `held-recheck`:
+  the check watch's work once its reads came back,
+  `held-recheck` also the card stack's look at its held cards after a record change (`CardService.recheckAfterChange`),
+  and `evidence-record`,
+  a check reading's record writes (`ChangeChecks.readWatched`),
+  each reading's in an event-loop turn of its own.
 - `card-broadcast`, `card-presentation` and `card-order`: the card stack's broadcast timer, its presentation check, and its order check after a task change (`StackOrder`).
 - `devices-list`, tallied: the check whether a turn's task writes moved the Settings -> Devices list, with the list's build when they did (`Computers`).
 - `crew-task-read`,

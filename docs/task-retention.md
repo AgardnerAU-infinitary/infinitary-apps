@@ -27,8 +27,15 @@ This document is what keeps that durable record honest at scale: what is bounded
 - **Ordinary timeline history** targets `TIMELINE_CAP` (500) events.
   The write that pushes a timeline past the target folds its oldest ordinary events into one `compacted` event toward `TIMELINE_KEEP` (400) rows, inside the same transaction.
   Provenance and specification-receipt events (`decided`, `steered`, `interrupted`, `report`, `card_resolved`, `briefed`) are exempt and retain their full payloads, so an evidence-heavy timeline may exceed the target (`docs/provenance-capture.md`).
-  So are the lines a once-per-stay guard reads back: a card's `card_raised` line, which keeps the next-move card to one per stay, and a line that stopped or started the task, which holds the captain's stop (`docs/report-sort.md`, "The next-move check").
-  Once exempt lines pass the target, every other line is folded in the write that adds it, so a guard line left foldable would read as never written (#1110).
+  So are the lines a once-only guard reads back:
+  - a card's `card_raised` line, which keeps the next-move card to one per stay;
+  - a line that stopped or started the task, which holds the captain's stop (`docs/report-sort.md`, "The next-move check");
+  - the `ask` line that attached a message to the task;
+  - each note whose data holds a key of `GUARD_NOTE_KEYS` (`src/core/storage/guardNotes.ts`), such as a held merge card's `reworkHeld`.
+
+  Once exempt lines pass the target, every other line is folded in the write that adds it.
+  A guard line left foldable would then read as never written (#1110): a held merge card wrote its note again on each recheck without end (#1784).
+  `hasNoteWith` takes only those keys, so a new guard that reads through it cannot compile until its key is on the list; one that finds its note any other way adds its key there too.
   The note that saved where the task's work came from, and every note naming the automation run it came from, are exempt too (`savedOriginOf`, `savedRunOf`): written near the start, they would fold first, and a long task of an automation's run would then serve no rule, so its report's notes would be refused and the run's history would lose it (`docs/automation.md`, "A rule's notes").
   A `briefed` receipt keeps the reports it copied as references to those `report` events, which are exempt too, so it still reads back whole (`docs/task-record.md`).
   Compaction does nothing when folding would not reduce the row count.
@@ -140,7 +147,9 @@ A cancellation or a terminal failure can remove the folder without a last chance
 Removal renames the folder into `worktree-trash/` and deletes it in the background, the same way leftover files go.
 A link is not followed.
 If the task folder cannot be verified, the temporary folder is itself a link, a volume is still mounted, or the rename fails, the folder stays, the timeline says why, and a later pass tries again.
-Each reason is said once: every pass after a start or a close tries each kept folder again, so it looks for that reason among the task's notes alone and never decodes the rest of its history (`TaskService.hasNoteWith`, INF-5047).
+Each reason is said once, and compaction keeps its note ("What is bounded").
+Every pass after a start or a close tries each kept folder again.
+So it looks for that reason among the task's notes alone and never decodes the rest of its history (`TaskService.hasNoteWith`, INF-5047).
 The app never force-detaches a volume.
 The week-long leftover pass also leaves a provisioned folder that still holds a volume, so it does not fall through to a recursive delete.
 Both passes walk and delete through `src/core/plainFs.ts`, so an app's `.asar` file, such as one under `node_modules/electron`, is the file it is: Electron's own file reads show it as a folder on a device of its own, which reads as a mounted volume and stops an in-process delete.
