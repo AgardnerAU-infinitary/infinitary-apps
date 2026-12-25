@@ -744,7 +744,14 @@ and that no such hold sends a quiet-run notice or credits its task with another 
 `src/core/placed/loadCancel.integration.test.ts` runs real native wrappers through the task channel: each task's listing shows only its own runs with their commands and folders, another task's cancel is refused, its own cancel stops a waiting and a running run with the ended line each, and a real `pkill -f` prints the ended line; with a real keeper outside a run's group that never collects the processes it moves there, a run whose group holds only zombies when its program ends leaves the line with its peak, and a run whose program left a living process says so in its end line and listing and its cancel ends it.
 `tests/windows/powershellAxiCheck.ts`, from the installed Windows check, reads each PowerShell's running payload through the command door's caller check as the crew's from its run's own job, and cancels a run in each PowerShell after listing it and expects exit status 143 with the ended line, then the line saying the peak was not measured beside its declaration, since the check feeds the line readings without a process table.
 `src/core/placed/processResources.test.ts` exercises declared-group attribution, PID reuse and explicit nested roots using recorded process metadata.
-`src/core/placed/windowsProcesses.integration.test.ts` runs only on Windows: it reads the real process table, connection table and working folders, keeps a job's programs after its leader ends, runs a heavy run through the real launcher under Git Bash to its exit status, and checks that the line takes a native and a Git Bash program's launch from the real table, so a later reading lets a run beside it start.
+`src/core/placed/windowsProcesses.integration.test.ts` runs only on Windows,
+in the Windows check's tests job:
+it reads the real process table,
+connection table and working folders,
+keeps a job's programs after its leader ends,
+runs a heavy run through the real launcher under Git Bash to its exit status,
+and checks that the line takes a native and a Git Bash program's launch from the real table,
+so a later reading lets a run beside it start.
 `src/core/jobs/jobStop.integration.test.ts` runs a task's background job through the real job manager, task channel, load wrapper and line: on a Mac, its owner's `cancel` stops the job and the heavy run it placed in a group of its own, and says none of the processes it found still runs; on Windows, in the Windows check's tests job, a job whose heavy run in Git Bash starts two disposable sleepers is stopped by its id, by its task's end and by the app's quit, and Windows' own process list shows none of its programs left and the run out of the line.
 It also checks that the line refuses a program the task did not start,
 on Windows making no job for it,

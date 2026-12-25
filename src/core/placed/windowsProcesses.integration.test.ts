@@ -133,17 +133,20 @@ setInterval(()=>{},1000);
  * A stand-in for the app, built the way the app builds its code (one file,
  * its imports inlined, the native koffi left to Node): it runs the command
  * its first argument names in the folder its second names through the real
- * JobManager, prints the outcome and exits.
+ * JobManager, writes the outcome to the file its third names and exits. The
+ * outcome goes to a file because the app's own modules log to its output,
+ * such as the `[host-env]` line the search path's reading leaves.
  */
 async function bundleStandInApp(dir: string): Promise<string> {
   const root = resolve(__dirname, "../../..");
   const entry = join(dir, "standInApp.ts");
   writeFileSync(
     entry,
-    `import { JobManager } from ${JSON.stringify(resolve(__dirname, "../jobs/jobManager.ts"))};
+    `import { writeFileSync } from "node:fs";
+import { JobManager } from ${JSON.stringify(resolve(__dirname, "../jobs/jobManager.ts"))};
 const jobs = new JobManager({ onExit: () => {} });
 const outcome = await jobs.run({ ownerId: "task", command: process.argv[2] ?? "", cwd: process.argv[3] ?? "." });
-console.log(JSON.stringify(outcome));
+writeFileSync(process.argv[4] ?? "", JSON.stringify(outcome));
 process.exit(0);
 `,
   );
@@ -450,7 +453,8 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
     const node = process.execPath.replace(/\\/g, "/");
     const at = (name: string) => join(dir, name).replace(/\\/g, "/");
     const command = `"${node}" "${at("probe.js")}" "${at("left.json")}" > /dev/null 2>&1 & echo started`;
-    const child = spawn(process.execPath, [app, command, dir], {
+    const outcomeFile = join(dir, "outcome.json");
+    const child = spawn(process.execPath, [app, command, dir, outcomeFile], {
       env: hostEnv(),
       stdio: ["ignore", "pipe", "inherit"],
       windowsHide: true,
@@ -461,7 +465,9 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
       output += chunk.toString();
     });
     const [code] = await once(child, "exit");
-    expect({ code, outcome: JSON.parse(output.trim() || "null") }).toMatchObject({
+    console.info("The stand-in app's log", output.trim());
+    const outcome = existsSync(outcomeFile) ? JSON.parse(readFileSync(outcomeFile, "utf8")) : null;
+    expect({ code, outcome }).toMatchObject({
       code: 0,
       outcome: { kind: "done", exitCode: 0, output: "started" },
     });
@@ -501,8 +507,12 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
       reading.status === "checked" ? reading.holders.find((row) => row.pid === pid) : undefined;
     expect(holder?.name.toLowerCase()).toBe("node.exe");
     if (!holder) return;
+    // endHolder waits until the table no longer lists the program, by which
+    // time the child's exit has usually been reported already; a listener
+    // added after that would wait forever.
+    const exited = once(child, "exit");
     expect((await endHolder(holder, { graceMs: 2_000 })).outcome).toBe("ended");
-    await once(child, "exit");
+    await exited;
   });
 });
 
