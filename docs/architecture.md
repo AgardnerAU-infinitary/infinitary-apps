@@ -474,10 +474,33 @@ Persistence:
 - **Where speech runs** (Linux plan piece 4, FI3-1432): the main process decides once per run, at startup, from what the computer can do, never from which system it is (`recognizerPlaceFor` in `src/shared/voiceRecognizer.ts`).
   It first asks whether the computer has a graphics card its speech library can run on (`src/main/voice/graphicsCard.ts`).
   Every Mac has one (Metal); Linux reads the kernel's render nodes (`/sys/class/drm/renderD*`) and counts Intel's, AMD's and NVIDIA's drivers (`i915`, `xe`, `amdgpu`, `nvidia`, `nouveau`), never a virtual device or a processor standing in for a card.
+  Windows reads its display adapters as Chromium does (`app.getGPUInfo("basic")`) and counts any vendor but Microsoft's own (`0x1414`):
+  Microsoft Basic Render Driver,
+  the software Direct3D adapter that runs on the processor,
+  and a virtual machine's display (`windowsGraphicsCard`).
+  ONNX Runtime calls Basic Render Driver a GPU,
+  and one Whisper pass on it outlasted 20 minutes at full processor load (#1686);
+  a reading that names no vendor,
+  or none in 10 s,
+  leaves the answer to the library as before.
   With none the answer is `none`, and dictation hides as on a Mac without WebGPU: the captain's answer was hide, not a slower processor path.
   Otherwise a helper started for this one question loads the library, answers the providers it lists (`listSupportedBackends`), opens no graphics device and ends (`askSpeechAbility`); a listed graphics provider (`SPEECH_GPU_PROVIDERS`: WebGPU, on Metal for Apple silicon and Vulkan for Linux x64) puts the recognizer in the helper, and anything else puts it in the window, whose own adapter then decides.
   Today that is the helper on Apple silicon and Linux x64, and the window on an Intel Mac, where the library ships no build, and on Linux arm64, whose build carries no graphics provider.
-  Windows' build also carries DirectML (`dml`), which a Windows plan may add to `SPEECH_GPU_PROVIDERS`, with its own graphics-card check beside Linux's.
+  Windows' build also carries DirectML (`dml`), which a Windows plan may add to `SPEECH_GPU_PROVIDERS`.
+  The library's Windows build imports the Visual C++ v14 runtime,
+  which a fresh Windows 11 lacks,
+  so the Windows package carries its four files beside the library (`scripts/place-windows-vc-runtime.mjs`,
+  `docs/windows.md`,
+  "The checks");
+  without them the library failed to load and dictation hid (#1517).
+  The main process keeps the answer,
+  what it read to decide,
+  a library that failed to load,
+  the helper's unexpected exit,
+  its move to another graphics card with the error that moved it,
+  a failed warm-up pass and each failed request in the voice log (`logs/voice.log` in the app's data folder,
+  `AppPaths.voiceLogPath`),
+  never audio or words.
   A development run stands in the graphics card with `INFINITARY_GRAPHICS_CARD` (`present` or `absent`), as it does macOS's microphone answer, and the hermetic launcher says `present`.
 - **A graphics card too small for the model** (#1503): the default model asks for about 2.45 GiB of device memory, and nothing checks that against the card before loading.
   ONNX Runtime asks Dawn for a high-performance adapter, which takes a discrete card before an integrated one whatever either's memory, and `onnxruntime-node` takes no adapter choice.
@@ -515,6 +538,14 @@ Persistence:
   Status and progress are core channels, answered locally in every desktop window; the host still serves model files.
   The voice helper reads them from disk; the window's worker reads them over a privileged `app-model://` protocol, whose scoped direct file response lets Chromium stream the weights without per-chunk Node work on the main thread.
   Whichever holds the recognizer releases it after three idle minutes with no pending request - the helper process exits, the worker terminates - and the next recording starts it again without delaying microphone capture (`RecognizerClient`).
+  The recognizer answers one request at a time,
+  so only the oldest pending one runs,
+  and it alone has a time limit,
+  started when it becomes the oldest:
+  four minutes for every request (`RECOGNIZER_LIMIT_MS`),
+  which gives a slow card more room for a 120 s piece;
+  no slow card has been measured against it.
+  Past it the recognizer is ended as Dictation off ends it, so every pending request fails, the window says it could not transcribe, and the next press starts a fresh one (#1517, #1686).
 - **Quality guards**: RMS silence gate (0.006), 0.4 s minimum clip for holds (not toggled or explicitly accepted recordings), whole-transcript stock-hallucination filter (letters of every script count, so a transcript in another script is never read as empty), warm-up inference, capture-before-warm-up ordering.
 - **Graphics gate**: no graphics card or WebGPU where the model runs → the voice affordance hides entirely (the captain's answer for Linux too).
   The window asks for its own adapter only when its worker runs the model; the voice helper brings its own.

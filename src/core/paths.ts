@@ -83,6 +83,14 @@ export type AppPaths = {
    * bound.
    */
   panelLogPath: string;
+  /**
+   * The voice log (docs/architecture.md section 8, "Where speech runs"):
+   * where this computer transcribes and what it read to decide, and each
+   * failure of the speech library, the voice helper or a request. Never
+   * audio or words; appended only by the main process's `PanelLog` for it,
+   * moved aside to `voice.old.log` past its bound; never sent.
+   */
+  voiceLogPath: string;
   /** Each Claude sign-in renewal on this computer, newest last (`claudeRenewalRecord.ts`); never sent. */
   claudeRenewalRecordPath: string;
   /** Each failed try at a direct Mac copy's update on this computer, newest last (`macUpdateFailures.ts`); never sent. */
@@ -226,6 +234,7 @@ export function appPathsFor(userData: string): AppPaths {
     passRecordPath: join(userData, "minute-passes.jsonl"),
     memoryRecordPath: join(userData, "memory.jsonl"),
     panelLogPath: join(userData, "logs", "panels.log"),
+    voiceLogPath: join(userData, "logs", "voice.log"),
     claudeRenewalRecordPath: join(userData, "logs", "claude-renewals.jsonl"),
     updateFailureRecordPath: join(userData, "logs", "update-failures.jsonl"),
     callTracesDir: join(userData, "logs", "call-traces"),

@@ -896,6 +896,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       openMicSettings: () => invoke("inf:voice:open-mic-settings"),
       recognizer: () => invoke("inf:voice:recognizer"),
       warmUp: () => invoke("inf:voice:warm-up"),
+      windowFailure: (failure) => invoke("inf:voice:window-failure", failure),
       // The window's clips are never backed by shared memory, which IPC cannot carry.
       transcribe: (audio) => invoke("inf:voice:transcribe", audio as Float32Array<ArrayBuffer>),
       onProgress: (listener) => subscribe("inf:voice:progress", listener),
