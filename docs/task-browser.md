@@ -619,6 +619,34 @@ The host reads that from typed facts - the captain returned control, the browser
 - Text typed into the page is read out only while it is just what the crewmate itself typed there since the captain last handed the page back (`OutlineOptions.typedOnly`, `RefBook.noteTyped`).
   Any other - a typed field's value, the text of an editable part of the page - may be what the captain typed, such as a card number or a code, whether or not the captain sent it: the outline says the field holds something, `(value hidden)`, and never what, and a wait for words never finds it.
   A typed field is a text box, a search box, a number field, or anything the browser marks editable, read from the accessibility tree's own facts, never from the field's label; an option chosen from the site's own list reads as before.
+  The same holds for a name that repeats such text (`typedHidden` in `src/core/browser/outline.ts`).
+  The browser names a control or a heading from its label or its content, and a field in there gives its value: a radio labelled `Other: [box]` is named by what was typed in the box.
+  Such a name reads with the site's own words and `(value hidden)` in the field's place,
+  as `radio "Other: (value hidden)"`,
+  in the outline,
+  a search,
+  a wait,
+  a full passage,
+  an action's words and Point at,
+  and so does the value of a list the page draws itself,
+  which the browser takes from its content.
+  The host says which elements each name came from (`BrowserNode.namedBy`),
+  and the name is put together again from those,
+  never by looking for the typed text in it:
+  a single typed digit is in many names that hold nothing typed.
+  The browser's own rules for names have many exceptions and change with its versions,
+  so only words from parts that hold no typed text are ever used,
+  and where they do not account for the whole of a name that may take such text in,
+  they stand in its place with `(value hidden)` after them.
+  The accessibility tree leaves out some fields a name still takes its text from:
+  one on a part of the page that is not shown,
+  whose value the browser gives whole,
+  a password's included,
+  or one inside a part switched off with `inert`.
+  So the host reads from the page snapshot what holds typed text (`BrowserNode.typedInside`),
+  counting every number and date field, since one filled in part gives an empty value,
+  and what is in a naming part the tree has no node for, such as a `role="none"` one (`applyTyped`, `src/core/browser/reading.ts`).
+  A hidden label's own words are in neither, so the name is `(value hidden)` alone.
 - A key in a format a service issues reads as `[key hidden]` in place, so the rest of its line still reads (`OutlineOptions.hideKeys`, `hideKeys` in `src/core/keyFormats.ts`).
   A page the captain held may show a key just made there, such as a new access token, and copying it is the captain's.
   That holds wherever the page's words reach the crewmate: a line of text, a control's or link's name, a list's options, including those a refused choice names, a field's value, a tooltip or description, a full passage, the page's title in the facts block, the pages list and its Also open line, a dialog's message, and every address, the network list's included.
@@ -633,7 +661,11 @@ The host reads that from typed facts - the captain returned control, the browser
   The page's own address, a link's and the network list's keep the address rule above (bare, and a known format hidden), since they name pages the crewmate moves between and reports, such as a document's id.
   A shape tells no key from an id shaped like one, so an id such as an OAuth client's reads hidden too and the crewmate asks the captain for it; and a key that reads like words, or a short or hexadecimal one under no label, still reads, so the shape is a floor as the formats are.
 - A picture is taken only for a reason the crewmate gives: `infinitary-browser-axi screenshot` without `--reason` is refused in words, and with one the task's timeline gets one line naming the site and the reason.
-  A page that holds hidden typed text is not photographed at all, since the picture would show it: the refusal names each such field, and the crewmate reads the page instead.
+  A page that holds hidden typed text is not photographed at all,
+  since the picture would show it:
+  the refusal names each such field,
+  or the button or heading whose one line holds it,
+  and the crewmate reads the page instead.
   Nor is a page that shows a hidden key, in a known format or shaped like one, element pictures included.
   The host judges a page by its accessibility tree, so a key drawn in a picture or a canvas is not found, and its picture is still taken.
 - What the page logged is counted, never quoted.
@@ -777,7 +809,10 @@ The captain presses a spot, drags a box or, with the line tool, draws one freeha
 By keys, the arrows step through what the page's outline names, lighting each thing's box, Shift with an arrow makes a box of the captain's own that the arrows then move and Shift sizes, and Enter opens the note popover; Escape ends Point at.
 
 `TaskBrowsers.places` reads what the outline names once, when Point at holds the picture, through the read the crewmate's own outline takes (`pagePlaces`, `src/core/browser/places.ts`): each thing on screen by its role, its name and the box the window shows it in, at most `TASK_BROWSER_PLACES_MAX` of them.
-It reads names only: no value typed into the page and nothing inside a typed field or an editable part.
+It reads names only:
+no value typed into the page and nothing inside a typed field or an editable part,
+and where the browser may hold a sign-in a name that repeats typed text reads it as `(value hidden)`,
+whoever typed it.
 The answer also carries the page's address and title as the crewmate's own reads give them, so where the browser may hold a sign-in the address loses its query and fragment and a key in the address, a name or the title reads hidden.
 While the captain holds the browser the read hides the same, since a sign-in may be under way and the crewmate's next read comes after the return.
 Nothing is recorded by the read, and a mark waits for it, so a note never leaves without the name the read could give.
@@ -1333,7 +1368,12 @@ A download goes to its `downloads/` folder and adds one line to the timeline ("A
 `destinations.test.ts`, `outline.test.ts` and `taskBrowsers.reading.test.ts` beside the modules hold the policy, the outline and the browsers' lifecycle against a stand-in page (`tests/helpers/taskBrowserStandIn.ts`), which every `taskBrowsers.*.test.ts` file shares.
 `outline.test.ts` also holds a ref's book in every ref, kept across reads and numbered on its first, a bare control number naming nothing, and the words that refuse a ref by where it came from.
 It also holds that, once the captain has held the page, typed text reads hidden - in typed fields, a list that completes as one types and an editable part of the page - unless it is just what the crewmate typed, while a chosen option still reads, that the hidden fields are all named, and that a search never reads what is hidden.
-It also holds every line of a long page with its words and whether the window shows it, a line the host could not place read as where its parent is.
+`taskBrowsers.typedNames.test.ts` holds that no name repeats that text either,
+in every way a crewmate or Point at reads a page,
+over a page recorded from the engine (`tests/helpers/typedNamesPage.ts`),
+and `tests/e2e/task-browser-typed-names.spec.ts` holds it on the engine itself for every pairing of a control,
+a way it is named and a kind of field.
+`outline.test.ts` also holds every line of a long page with its words and whether the window shows it, a line the host could not place read as where its parent is.
 `changes.test.ts` holds unchanged outlines, additions and removals with old and current numbers, repeated lines, and bounded work and output for a wholesale replacement.
 `taskBrowsers.actions.test.ts` holds hover, drag, multi-field fill without submitting, edge scrolls, a stale destination or later field refusing before input, stopping a fill on a page move, element captures and whole-page privacy and captain-control guards.
 `outline.test.ts` also holds a frame's document read under its site's line with refs to its controls, a frame it could not read, a human check's frame named with its controls' refs carrying its site, and a value the captain typed inside a frame hidden.

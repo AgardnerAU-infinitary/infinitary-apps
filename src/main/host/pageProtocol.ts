@@ -3,6 +3,7 @@ import type { BrowserKey } from "@core/browser/keys";
 import {
   applyMarks,
   applyScreen,
+  applyTyped,
   fullPageClip,
   marksFromSnapshot,
   type PageSnapshot,
@@ -1044,10 +1045,10 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
             { computedStyles: [], includeDOMRects: false },
             sessionId,
           );
-          const marked = applyMarks(nodes, marksFromSnapshot(snapshot));
+          const marked = applyMarks(applyTyped(nodes, snapshot), marksFromSnapshot(snapshot));
           return sessionId ? marked : applyScreen(marked, screenFromSnapshot(snapshot, state.size));
         } catch {
-          return nodes;
+          return applyTyped(nodes, undefined);
         }
       });
     },

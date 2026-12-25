@@ -753,13 +753,14 @@ export class TaskBrowsers {
       const size = { width: browser.size.width, height: browser.size.height };
       // A mark made while the captain holds the browser reads as its crewmate's next read will.
       const held = browser.control === "captain";
+      const hides = held || signedIn(browser);
       return {
         ok: true,
         ...size,
         // The address and title as the crewmate's own reads give them (`shown`, `titleOf`).
         url: shown(browser, addressOf(browser, browser.current), held).slice(0, 2_048),
         title: titleOf(browser, browser.current, held).slice(0, 240),
-        places: pagePlaces(nodes, size, { hideKeys: held || signedIn(browser) }),
+        places: pagePlaces(nodes, size, { typedOnly: hides, hideKeys: hides }),
       };
     } catch {
       return { ok: false };
