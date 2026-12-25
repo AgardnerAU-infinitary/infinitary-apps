@@ -78,7 +78,30 @@ Once that boundary is established, its payload is isolated before wake parsing, 
 
 One JSONL object per orchestrator turn, shaped to stay comparable with PoC-1's dispatch corpus and its `run_gates` scoring rows:
 
-- **The turn**: `at`, `kind` (`user` / `op` / `mixed`, above), `model`, `contract` (the `{ version, prompt_sha }` the rolling session recorded before the turn in its `fm-contract` custom entry - written by `src/core/pi/session.ts` from the seat preset's stamp whenever the contract version, the served prompt, the tool set or the captain's served sequences change (the entry's `tools_sha` is not carried into the record); `null` for a turn older than contract v1.1, which is v1; since v4.6 it also carries `instructions_sha`, the sha of the sequences document served after the prompt (`docs/sequences.md`), absent on an older session), `kind_basis`, `kind_unknown`, `framing_ambiguity`, `framed_text`, `ambiguous_wakes`, the `[fm-op] context` block both raw and parsed back into `fleet` (repos with their delivery/autonomy, crew, quota line), the `ops` the turn carried, the captain's `user` words, the assistant text.
+- **The turn**:
+  `at`,
+  `kind` (`user` / `op` / `mixed`,
+  above),
+  `model`,
+  `contract` (the `{ version, prompt_sha }` the rolling session recorded before the turn in its `fm-contract` custom entry - written by `src/core/pi/rollingSession.ts` from the seat preset's stamp whenever the contract version,
+  the served prompt,
+  the tool set or the captain's served sequences change (the entry's `tools_sha` is not carried into the record);
+  `null` for a turn older than contract v1.1,
+  which is v1;
+  since v4.6 it also carries `instructions_sha`,
+  the sha of the sequences document served after the prompt (`docs/sequences.md`),
+  absent on an older session),
+  `kind_basis`,
+  `kind_unknown`,
+  `framing_ambiguity`,
+  `framed_text`,
+  `ambiguous_wakes`,
+  the `[fm-op] context` block both raw and parsed back into `fleet` (repos with their delivery/autonomy,
+  crew,
+  quota line),
+  the `ops` the turn carried,
+  the captain's `user` words,
+  the assistant text.
   A context of changes carries only what moved since the context before it, so its `fleet` lists no repos and no crew.
 - **The dispatch decision**: `names`, `calls` (name + arguments + the tool's reply), `cardKinds` / `cardTitles`, `inferred` (PoC-1's names-only `inferClass`, which leaves `answer-or-ask` ambiguous), `observed_class` (that ambiguity resolved by the card's word: `decision` → ask, `note` → answer; a recorded `kind` is kept verbatim, and a card emitted under the one card shape of cards/tasks/agents P1 is a decision when it has actions), and `classes` for a turn that legitimately composed more than one.
 - **G4 restraint** counts: tool calls, consults, spawns, steers, cards, decision cards, note cards.

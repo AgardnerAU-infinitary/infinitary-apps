@@ -748,13 +748,16 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/pi/locateTool.ts": 6,
   "src/core/pi/ollamaProfile.ts": 1,
   "src/core/pi/ollamaStream.ts": 3,
+  // Split out of session.ts with the words it held.
+  "src/core/pi/oneShotSession.ts": 1,
   "src/core/pi/openWorkTool.ts": 4,
   "src/core/pi/personalizeTool.ts": 22,
   "src/core/pi/piAccountBackend.ts": 1,
   "src/core/pi/piAuthInteraction.ts": 2,
   "src/core/pi/piResourceLoader.ts": 1,
   "src/core/pi/piResources.ts": 19,
-  "src/core/pi/session.ts": 2,
+  // Split out of session.ts with the words it held.
+  "src/core/pi/rollingSession.ts": 1,
   "src/core/pi/unansweredCalls.ts": 1,
   "src/core/pi/validationEvidence.ts": 2,
   "src/core/placed/automaticPlacement.ts": 12,

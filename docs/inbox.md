@@ -56,7 +56,12 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
   The first mate's own lane keeps its own retry.
 - A review's current assignment and the pending-requests snapshot are held the same way as the standing directions (`crewDirections.ts`): a turn sends each again only when it changed, or when its conversation never read it, started over or folded (`heldAssignment`, `heldPending`).
   A review assignment that changed after its conversation read it is sent as only what changed since that read (`heldReview`, `docs/review-handoffs.md`).
-- Before a first mate's or crewmate's Pi prompt is sent, its conversation and the prompt are measured against the model's context window, less the smaller of Pi's 16,384 and the session's compaction reserve, with Pi's own estimate (`PiRollingSession.fitsWindow`, `src/core/pi/session.ts`), as a local model's always were (`localInputFits`).
+- Before a first mate's or crewmate's Pi prompt is sent,
+  its conversation and the prompt are measured against the model's context window,
+  less the smaller of Pi's 16,384 and the session's compaction reserve,
+  with Pi's own estimate (`PiRollingSession.fitsWindow`,
+  `src/core/pi/rollingSession.ts`),
+  as a local model's always were (`localInputFits`).
   One that cannot fit is shortened by Pi's compactor first; one that still cannot fit, or whose conversation alone already passes the window, ends the turn as the context limit with no request built (`contextOverflow`), since a summary request would carry the whole conversation.
   When the provider fails the summary request itself, the turn ends with that request's own failure and no context limit, so it takes the same retry or sign-in path as any provider failure; only Pi's refusal to compact (nothing older to fold, or already folded), a summary request the provider refuses as too long (Pi's `isContextOverflow`, or a connection closed as too big, `isMessageTooBig`), a summary request Pi's output clamp trimmed for room that stopped for length (`ObservedRequest.trimmed`), and a summary request that failed once its timeout had passed (`ObservedRequest.timedOut`), whose retry would send the same request again, count as the context limit (`summaryAtLimit`, `src/core/pi/summaryLimit.ts`).
   A prompt that fits is still preceded by a summary when Pi's next summary would no longer have room to be written (`summaryCrowded`, `docs/firstmate-runaway-hardening.md`, "Conversation length"); that summary failing fails nothing, and one failing at the limit, or cut by the first mate's watched request bound, lets that prompt be answered and ends the conversation as the context limit at the next one (`SummaryGuard.early`, `src/core/pi/summaryLimit.ts`).
@@ -189,7 +194,7 @@ Whether such a report is a refusal is the first mate's judgment, and the host ac
 
 One rule for every rolling session, on both backends (the session contract's `takeUndeliveredSteers`, `src/core/session/session.ts`): a steer the session accepted but no turn took in - it landed after Pi's run made its last look at its queue, or no turn of the Claude client acknowledged it - comes back at the turn's end instead of being lost.
 What comes back is not always the newest: a conversation on another computer refuses a steer that arrives before its turn starts there, and takes the later ones.
-A stop that cuts a Pi turn first takes the steers Pi still holds out of its queue (`abort`, `src/core/pi/session.ts`), as the safe stop does.
+A stop that cuts a Pi turn first takes the steers Pi still holds out of its queue (`abort`, `src/core/pi/rollingSession.ts`), as the safe stop does.
 Otherwise Pi reads its queue once more after a running tool returns and writes them into the cut turn, where no request carries them (outside issue #1507).
 
 - **The first mate's lane.**
