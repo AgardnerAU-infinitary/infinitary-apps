@@ -746,9 +746,17 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
         const outcome = await done;
         return outcome.ok ? { ok: false, code: loadCode(answer.errorText) } : outcome;
       }
-      // A move within the document loads nothing.
-      if (!answer.loaderId) stopped();
+      // A move within the document loads nothing, yet Chrome tells of the
+      // move's own stop only after answering it, at times in a later read of
+      // the pipe; a wait ended before that stop would leave it to end the
+      // next open's wait while the old page is still there.
+      let bound: ReturnType<typeof setTimeout> | undefined;
+      if (!answer.loaderId) {
+        if (loading) bound = setTimeout(stopped, SETTLE_MS);
+        else stopped();
+      }
       const outcome = await done;
+      if (bound) clearTimeout(bound);
       if (!outcome.ok) return outcome;
       return lastStatus === undefined ? { ok: true } : { ok: true, status: lastStatus };
     },
