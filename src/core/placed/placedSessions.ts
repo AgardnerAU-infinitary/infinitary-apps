@@ -47,6 +47,7 @@ import type { TaskRecord, TaskRetentionFields } from "../storage/taskRecords";
 import { type KeptJobs, keptJobsAt } from "../tasks/keptJobs";
 import { TaskService } from "../tasks/taskService";
 import type { LandingCheck } from "../workspace/landingRehearsal";
+import type { ApprovedVersion } from "../workspace/stackedBase";
 import type { DependencyInstall } from "../workspace/workspaceService";
 import {
   type AnsweredWait,
@@ -665,7 +666,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     batchBases?: readonly string[],
     freshReading?: boolean,
     since?: string,
-    countFrom?: readonly string[],
+    countFrom?: readonly ApprovedVersion[],
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
     return this.copies.revision(
       machine,
@@ -678,6 +679,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       undefined,
       countFrom,
     );
+  }
+
+  findsReplays(machine: string): boolean {
+    return this.copies.findsReplays(machine);
   }
 
   install(machine: string, taskId: string): Promise<DependencyInstall> {

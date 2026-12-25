@@ -340,7 +340,11 @@ The read-only `inf:working-copy:revision` order reads a task's committed revisio
 It accepts optional `batchBases` for measuring the merge card's text line count; these do not change the revision's review evidence.
 Its answer names the commits under that revision that the default branch does not hold (`commitsUnder`),
 and the home sends the approved versions among them back as `countFrom`,
-which only the line count starts from (`stacked-line-count.md`).
+which only the line count leaves out (`stacked-line-count.md`).
+To a computer that lists `replayed-line-count` it also names approved versions the head does not hold,
+since a rebase gives replayed commits new ids,
+and the commit each merged version landed as (`landed`),
+since only the computer holding the change can tell whether it took that merge in.
 `inf:working-copy:prepare` takes an optional exact `base`, whose `headSha` its answer must acknowledge, so a computer that ignores the base never starts a review at another commit.
 It may answer the closed variants `preparation-failed` and `preparation-unknown`.
 

@@ -217694,6 +217694,27 @@
                     "pattern": "^[0-9a-f]{40}(?:[0-9a-f]{24})?$"
                   }
                 },
+                "landed": {
+                  "maxItems": 256,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "version": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}(?:[0-9a-f]{24})?$"
+                      },
+                      "merge": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}(?:[0-9a-f]{24})?$"
+                      }
+                    },
+                    "required": [
+                      "version",
+                      "merge"
+                    ]
+                  }
+                },
                 "fileStats": {
                   "type": "boolean",
                   "const": true
