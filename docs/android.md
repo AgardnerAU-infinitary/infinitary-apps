@@ -188,7 +188,10 @@ The count keeps its whole line beside the choices, which go on to the next line 
 From one question a person can reach, the count is a stepper as on the iPhone (`docs/keyboard.md`, "Moving between a card's questions"): a tap on it goes to the next question with no answer, from two questions an arrow before it goes to the previous question and one after it to the next, each going round past either end, and the card's scroller brings the question to the middle of its view, or to its top when the question is taller, as it does for the body's own Enter or Shift+Enter.
 A preview's staged settings, which a person cannot step to, show only the words.
 A choice, a note's button, a reply and Put aside are shown at the tap, as on the iPhone: the card leaves the row before the computer answers, and a refusal brings it back with the computer's words in the change notice.
-One tapped while the computer is out of reach comes back with the session's changes-off words, which say nothing will be sent later, as on the iPhone (`PhoneSession.shown`), never the join screen's.
+One tapped while the computer is out of reach comes back with the session's changes-off words,
+which say nothing will be sent later,
+as on the iPhone (`PhoneSessionTapChanges.shown`),
+never the join screen's.
 A scroll still in progress takes the next press to stop itself, and a swipe that moves nothing leaves one behind for a frame or two: the card's fling at its edge, then the row's pager settling the leftover speed.
 The minus hears a press its card or the row took that way as its own tap once the finger lifts where it pressed (`tapThroughScroll`), so a tap on it right after a swipe still puts the card aside or shows the refusal.
 A change runs on the session's own scope, so a card that leaves at the tap still hears its outcome.
