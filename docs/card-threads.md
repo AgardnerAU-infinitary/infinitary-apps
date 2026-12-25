@@ -866,9 +866,29 @@ A required action's words change only through `revise_required_action` (`docs/re
 The app's own cards are not prose anyone revises.
 A choice that carries an effect is checked against its own task, checks and version, so only its author's path changes it, and a saved change story belongs to its own crewmate.
 Each of those still takes a reply in its thread when it has one.
-What a card's script may read and the files it hands the captain are its author's too: a write naming `reads`, `sql` or `files`, a revision or a reply alone, from a crewmate or the first mate, is refused and writes nothing (`reachRefusal` in `cardThreads.ts`).
+What a card's script may read and the files it hands the captain are its author's too:
+a write naming `reads`,
+`sql` or `files`,
+a revision or a reply alone,
+from a crewmate or the first mate,
+is refused and writes nothing (`authorOnlyRefusal` in `cardThreads.ts`).
+So is one naming `holds_place` true or `asks_again` (INF-17157):
+`holds_place` is its author's declaration of how the card takes its place,
+and `asks_again` only passes the refusal of a question its own author repeats.
 Its words name the reads and views the card declares, which stay and which a revised body may use, and send a file for the captain to a card of the writer's own.
-`src/core/orchestrator/sharedCards.test.ts` checks it for three writer and author pairs, both writes, an open and a closed card and every subset of the three fields (96 cases).
+`src/core/orchestrator/sharedCards.test.ts` checks it for three writer and author pairs, both writes, an open and a closed card and every subset of the five fields (384 cases).
+
+A revision keeps the card's own `answering` mark,
+so one naming it on a card without the mark is refused,
+unless its `reply` names the captain's message in `answers_message` and so answers it.
+The tasks a first mate's write names in `related` link to the card's record and its receipt names them,
+as a line's without a body do ("First mate card threads (phase 2)"),
+whether the write revises the card, adds a line or finds it already says that;
+an unknown task, or any on a card with no record, is refused before anything is written.
+`src/core/orchestrator/firstmateLine.bounded.test.ts` checks both on the real host with the two marks above:
+five cards of someone else's,
+a line and each revision with or without `reply` and `answers_message`,
+and each state of the four fields (1,500 cases).
 
 The record keeps who really wrote (migration `addCardContributions`).
 A thread line written by anyone but the card's answerer carries its contributor in `card_messages.contributor_json`: the first mate, or the crewmate by its task, with the host's own label such as "the crewmate on INF-12".

@@ -609,15 +609,33 @@ export function buildFirstmateTools(
     });
     return { mutation, note: answeringOnCommentWords(open) };
   };
+  const withNote = (
+    written: CardMutation | NotedMutation,
+    words: string,
+  ): CardMutation | NotedMutation => {
+    if (!words) return written;
+    return "mutation" in written
+      ? { ...written, note: `${written.note} ${words}` }
+      : { mutation: written, note: words };
+  };
   const emitCard = createEmitCardTool(
     (card) => {
       // A write on someone else's card is a contribution
       // (docs/card-threads.md, "Shared cards"): it keeps that card's
       // author, task and answerer, files nothing and answers its typed result.
+      // The tasks it names in related link to that card's record, as a line's do.
+      const target = supervisor.cards.targetOf({ actor: "firstmate" }, card.id);
+      const others = "card" in target ? target.card : undefined;
+      const names = { relatedTaskIds: card.relatedTaskIds };
+      const refusal = others && lineNamesRefusal(host.options.tasks, others, false, names);
+      if (refusal) throw new Error(refusal);
       const contribution = supervisor.contributeAsFirstmate(card);
       if (contribution) {
         noteTyped(contribution, true);
-        return answeringNoted(contribution, card.answering);
+        const noted = answeringNoted(contribution, card.answering);
+        return others && contribution.effect !== "refused"
+          ? withNote(noted, linkLineRelated(host.options.tasks, others, names))
+          : noted;
       }
       const written: OwnCardWrite = {};
       const cardId = supervisor.addFirstmateCard(
@@ -753,7 +771,7 @@ export function buildFirstmateTools(
               )
             : written.text;
         return card && written.mutation?.effect === "reply-only"
-          ? `${text}${linkLineRelated(host.options.tasks, card, names)}`
+          ? [text, linkLineRelated(host.options.tasks, card, names)].filter(Boolean).join(" ")
           : text;
       },
     },
