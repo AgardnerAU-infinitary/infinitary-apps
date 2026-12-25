@@ -970,6 +970,20 @@
     "many": "Его {count} задач ({projects}) остановятся. Затем Infinitary удалит всё, что было там настроено, вместе со входами.",
     "other": "Его {count} задачи ({projects}) остановятся. Затем Infinitary удалит всё, что было там настроено, вместе со входами."
   },
+  "settingsDevicesRemoveTasksOnlyStop": {
+    "plural": "count",
+    "one": "Его {count} задача остановится.",
+    "few": "Его {count} задачи остановятся.",
+    "many": "Его {count} задач остановятся.",
+    "other": "Его {count} задачи остановятся."
+  },
+  "settingsDevicesRemoveTasksOnlyStopOn": {
+    "plural": "count",
+    "one": "Его {count} задача ({projects}) остановится.",
+    "few": "Его {count} задачи ({projects}) остановятся.",
+    "many": "Его {count} задач ({projects}) остановятся.",
+    "other": "Его {count} задачи ({projects}) остановятся."
+  },
   "settingsDevicesRemoveUpdateIt": "Его неслитая работа всё ещё там. Обновите его, и работа перейдёт на этот компьютер до удаления устройства {device}.",
   "settingsDevicesRemoveUpdateItOn": "Его неслитая работа над {projects} всё ещё там. Обновите его, и работа перейдёт на этот компьютер до удаления устройства {device}.",
   "settingsDevicesRemoveWait": "Его неслитая работа всё ещё там. Подождите, и она перейдёт на этот компьютер до удаления устройства {device}.",

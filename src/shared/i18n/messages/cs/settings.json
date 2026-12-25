@@ -970,6 +970,20 @@
     "many": "Jeho {count} úkolu ({projects}) se zastaví. Aplikace Infinitary pak odstraní vše, co tam nastavila, včetně svých přihlášení.",
     "other": "Jeho {count} úkolů ({projects}) se zastaví. Aplikace Infinitary pak odstraní vše, co tam nastavila, včetně svých přihlášení."
   },
+  "settingsDevicesRemoveTasksOnlyStop": {
+    "plural": "count",
+    "one": "Jeho úkol se zastaví.",
+    "few": "Jeho {count} úkoly se zastaví.",
+    "many": "Jeho {count} úkolu se zastaví.",
+    "other": "Jeho {count} úkolů se zastaví."
+  },
+  "settingsDevicesRemoveTasksOnlyStopOn": {
+    "plural": "count",
+    "one": "Jeho úkol ({projects}) se zastaví.",
+    "few": "Jeho {count} úkoly ({projects}) se zastaví.",
+    "many": "Jeho {count} úkolu ({projects}) se zastaví.",
+    "other": "Jeho {count} úkolů ({projects}) se zastaví."
+  },
   "settingsDevicesRemoveUpdateIt": "Jeho nesloučená práce tam pořád je. Aktualizujte ho a jeho práce se přesune na tento počítač dřív, než bude zařízení {device} odebráno.",
   "settingsDevicesRemoveUpdateItOn": "Jeho nesloučená práce ({projects}) tam pořád je. Aktualizujte ho a jeho práce se přesune na tento počítač dřív, než bude zařízení {device} odebráno.",
   "settingsDevicesRemoveWait": "Jeho nesloučená práce tam pořád je. Počkejte a přesune se na tento počítač dřív, než bude zařízení {device} odebráno.",

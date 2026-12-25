@@ -760,19 +760,41 @@ describe("your devices after a task changes", () => {
 /**
  * Remove says how many open pull requests stopping a computer's tasks closes
  * unmerged (`TaskClosing.closeOpenPullRequest`), so the count follows each
- * live task's own pull request: not one already merged, not one the task only
- * watches as its check target.
+ * live task's own change row: the number it opened, with no receipt yet. A
+ * task whose own pull request merged adds nothing; one that also watches
+ * another pull request counts its own.
  */
 describe("the pull requests a computer's live tasks hold", () => {
   it("counts the live tasks there with an open pull request of their own, and no others", () => {
-    const { computers, tasks, deviceId } = homeAt("192.168.65.2");
-    seedTask(tasks, { id: "with-pr", title: "Fix the footer", status: "running", deviceId });
-    tasks.delivery.recordChangeEvidence("with-pr", { prNumber: 4128 });
-    seedTask(tasks, { id: "no-pr", title: "Fix the header", status: "running", deviceId });
-    seedTask(tasks, { id: "merged-pr", title: "Fix the nav", status: "running", deviceId });
-    tasks.delivery.recordChangeEvidence("merged-pr", { prNumber: 4129, ci: "merged" });
-    seedTask(tasks, { id: "watches-pr", title: "Review the release", status: "running", deviceId });
-    tasks.delivery.recordChangeEvidence("watches-pr", { prNumber: 4130 });
+    const { computers, tasks, db, deviceId } = homeAt("192.168.65.2");
+    seedProject(db, {
+      id: "harbour",
+      name: "harbour",
+      path: "/work/harbour",
+      origin: "https://github.com/acme/harbour.git",
+      kind: "project",
+      delivery: "direct-pr",
+    });
+    const seedOn = (id: string) =>
+      seedTask(tasks, {
+        id,
+        title: "Fix the footer",
+        status: "running",
+        deviceId,
+        repoId: "harbour",
+        branch: `inf/${id}`,
+      });
+    seedOn("with-pr");
+    tasks.delivery.recordChangeEvidence("with-pr", { prNumber: 4128, changeLabel: "#4128" });
+    seedOn("no-pr");
+    seedOn("merged-pr");
+    tasks.delivery.recordChangeEvidence("merged-pr", {
+      prNumber: 4129,
+      changeLabel: "#4129",
+      ci: "merged",
+    });
+    seedOn("watches-pr");
+    tasks.delivery.recordChangeEvidence("watches-pr", { prNumber: 4130, changeLabel: "#4130" });
     tasks.delivery.recordPermissionRecords("watches-pr", {
       checkTarget: {
         id: "review-release",
@@ -790,7 +812,8 @@ describe("the pull requests a computer's live tasks hold", () => {
       },
     });
     const row = computers.list().find((device) => device.id === deviceId);
-    expect(row).toMatchObject({ tasks: 4, pulls: 1 });
+    // A task that also watches another pull request still closes its own, so it counts.
+    expect(row).toMatchObject({ tasks: 4, pulls: 2 });
   });
 });
 

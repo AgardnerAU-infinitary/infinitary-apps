@@ -338,7 +338,7 @@ There is no code to scan beside a link until the iPhone app exists (captain's pi
   Waiting adds the first strip, "It is removed when it is back.", with a small secondary "Keep it", and Remove leaves the ⋯ until it is kept.
   "Remove now" leaves that work on the other computer, and Infinitary removes what it set up there when that computer is back.
 - A computer that left your first mate: "Remove Mac mini?
-  It runs work for another first mate now." over the same task and pull request lines as a computer in reach, then "Its unmerged work on website stays there.
+  It runs work for another first mate now." over "Its task on website stops." (or "Its N tasks stop.") and, when it holds one, "Its open pull request closes unmerged." (no removal line: nothing set up there is removed), then "Its unmerged work on website stays there.
   Nothing changes there for the other first mate.", with only a danger "Remove now": it is not coming back, so nothing waits for it.
   The feed then says "Mac mini had nothing of your first mate's to remove.", never that it removed something there.
 

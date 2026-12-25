@@ -934,6 +934,16 @@
     "one": "Seine Aufgabe an {projects} stoppt. Danach entfernt Infinitary, was es dort eingerichtet hat, samt seinen Anmeldungen.",
     "other": "Seine {count} Aufgaben an {projects} stoppen. Danach entfernt Infinitary, was es dort eingerichtet hat, samt seinen Anmeldungen."
   },
+  "settingsDevicesRemoveTasksOnlyStop": {
+    "plural": "count",
+    "one": "Seine Aufgabe stoppt.",
+    "other": "Seine {count} Aufgaben stoppen."
+  },
+  "settingsDevicesRemoveTasksOnlyStopOn": {
+    "plural": "count",
+    "one": "Seine Aufgabe an {projects} stoppt.",
+    "other": "Seine {count} Aufgaben an {projects} stoppen."
+  },
   "settingsDevicesRemoveUpdateIt": "Seine nicht zusammengeführte Arbeit ist noch dort. Aktualisiere ihn, dann kommt seine Arbeit auf diesen Computer, bevor {device} entfernt wird.",
   "settingsDevicesRemoveUpdateItOn": "Seine nicht zusammengeführte Arbeit an {projects} ist noch dort. Aktualisiere ihn, dann kommt seine Arbeit auf diesen Computer, bevor {device} entfernt wird.",
   "settingsDevicesRemoveWait": "Seine nicht zusammengeführte Arbeit ist noch dort. Warte, dann kommt sie auf diesen Computer, bevor {device} entfernt wird.",

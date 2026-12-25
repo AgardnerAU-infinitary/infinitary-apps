@@ -916,6 +916,14 @@
     "plural": "count",
     "other": "{projects} の{count}件のタスクが停止します。そのあと Infinitary が、そちらで準備したものをサインインとともに削除します。"
   },
+  "settingsDevicesRemoveTasksOnlyStop": {
+    "plural": "count",
+    "other": "{count}件のタスクが停止します。"
+  },
+  "settingsDevicesRemoveTasksOnlyStopOn": {
+    "plural": "count",
+    "other": "{projects} の{count}件のタスクが停止します。"
+  },
   "settingsDevicesRemoveUpdateIt": "マージされていない作業がまだそちらにあります。更新すると、{device} が削除される前にその作業がこのコンピューターに移ります。",
   "settingsDevicesRemoveUpdateItOn": "{projects} のマージされていない作業がまだそちらにあります。更新すると、{device} が削除される前にその作業がこのコンピューターに移ります。",
   "settingsDevicesRemoveWait": "マージされていない作業がまだそちらにあります。待つと、{device} が削除される前にこのコンピューターに移ります。",

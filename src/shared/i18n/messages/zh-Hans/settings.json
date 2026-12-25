@@ -916,6 +916,14 @@
     "plural": "count",
     "other": "它在 {projects} 上的 {count} 个任务会停止。随后 Infinitary 会移除它在那里设置的内容，包括它的登录。"
   },
+  "settingsDevicesRemoveTasksOnlyStop": {
+    "plural": "count",
+    "other": "它的 {count} 个任务会停止。"
+  },
+  "settingsDevicesRemoveTasksOnlyStopOn": {
+    "plural": "count",
+    "other": "它在 {projects} 上的 {count} 个任务会停止。"
+  },
   "settingsDevicesRemoveUpdateIt": "它未合并的工作仍在那里。更新它，它的工作就会在 {device} 被移除前转到这台电脑。",
   "settingsDevicesRemoveUpdateItOn": "它在 {projects} 上未合并的工作仍在那里。更新它，它的工作就会在 {device} 被移除前转到这台电脑。",
   "settingsDevicesRemoveWait": "它未合并的工作仍在那里。稍等，这些工作会在 {device} 被移除前转到这台电脑。",

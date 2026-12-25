@@ -299,9 +299,8 @@ export class Computers {
   private taskFacts(devices: readonly DeviceView[]): TaskFacts {
     if (!devices.some((device) => deviceRunsWork(device.kind))) return NO_TASKS;
     const { tasks } = this.options;
-    const running = tasks.activeCountsByDevice();
     return {
-      running,
+      running: tasks.activeCountsByDevice(),
       reviews: tasks.activeReviewCountsByDevice(),
       resuming: this.readResumingTasks(),
       pulls: tasks.activePullCountsByDevice(),

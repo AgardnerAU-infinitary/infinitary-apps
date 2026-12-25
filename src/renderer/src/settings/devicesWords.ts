@@ -200,27 +200,33 @@ export const DEVICE_ROW_WORDS = {
   },
 } as const;
 
-/** The words of Remove's question (design skill `components/devices/DevicesTab`, "Remove"). */
 /**
  * What a Remove stops there: its tasks and the pull requests stopping them
  * closes unmerged. Every reach and version says it, since Remove now and
- * Remove when it is back both stop them (`stopTasksOn`).
+ * Remove when it is back both stop them (`stopTasksOn`). Only the other
+ * first mate's computer keeps its set-up: nothing there is removed, so its
+ * form says the tasks stop and nothing more.
  */
-function stopLines(device: DeviceView, projects: string | null): string[] {
+function stopLines(device: DeviceView, projects: string | null, cleanup = true): string[] {
   const tasks = device.tasks ?? 0;
   const pulls = device.pulls ?? 0;
   return [
     ...(tasks === 0
       ? []
       : [
-          projects
-            ? m.settingsDevicesRemoveTasksStopOn({ count: tasks, projects })
-            : m.settingsDevicesRemoveTasksStop({ count: tasks }),
+          cleanup
+            ? projects
+              ? m.settingsDevicesRemoveTasksStopOn({ count: tasks, projects })
+              : m.settingsDevicesRemoveTasksStop({ count: tasks })
+            : projects
+              ? m.settingsDevicesRemoveTasksOnlyStopOn({ count: tasks, projects })
+              : m.settingsDevicesRemoveTasksOnlyStop({ count: tasks }),
         ]),
     ...(pulls > 0 ? [m.settingsDevicesRemovePullsClose({ count: pulls })] : []),
   ];
 }
 
+/** The words of Remove's question (design skill `components/devices/DevicesTab`, "Remove"). */
 export function removeLines(device: DeviceView): [string, ...string[]] {
   const label = wordedDeviceLabel(device);
   if (!deviceRunsWork(device.kind))
@@ -231,7 +237,7 @@ export function removeLines(device: DeviceView): [string, ...string[]] {
   if (runsForAnotherFirstmate(device.ssh))
     return [
       m.settingsDevicesRemoveOtherFirstmate({ device: label }),
-      ...stopLines(device, projects),
+      ...stopLines(device, projects, false),
       projects
         ? m.settingsDevicesRemoveStaysThereOn({ projects })
         : m.settingsDevicesRemoveStaysThere(),

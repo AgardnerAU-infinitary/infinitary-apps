@@ -103,13 +103,10 @@ export const recordsOfTasks = (table: "task_records" | "tasks") =>
 export const LIVE_OR_CLOSED_SINCE =
   // i18n-exempt: SQL, never shown to a person
   "SELECT id, created_at, seq FROM tasks WHERE status IN ('open', 'active') OR closed_at >= ?";
-/** Whether a stop closes this task's pull request unmerged: its own, not merged, not one it only watches. */
+
+/** Whether a stop may close this task's pull request, for a store without the change rows (`countActivePullsByDevice`). */
 function closesOnStop(delivery: TaskDelivery | null | undefined): boolean {
-  return (
-    delivery?.prNumber !== undefined &&
-    delivery.ci !== "merged" &&
-    delivery.checkTarget === undefined
-  );
+  return delivery?.prNumber !== undefined && delivery.ci !== "merged";
 }
 
 export class TaskStore {
@@ -933,14 +930,14 @@ export class TaskStore {
   }
 
   /**
-   * How many active rows each computer that runs work holds with a pull
-   * request that a stop closes unmerged, by its device id, read without
-   * composing a record: the task's own, not one it only watches (its check
-   * target), and not one already merged. A stop closes that pull request,
-   * and Remove says how many (`Computers`).
+   * How many active rows each computer that runs work holds with an open pull
+   * request of their own, by its device id, read from the task's own change
+   * row without composing a record: the row `ChangeStore.rowForTask` picks, a
+   * number with no receipt yet. A stop closes that pull request, and Remove
+   * says how many (`Computers`).
    */
   countActivePullsByDevice(): Map<string, number> {
-    if (!this.execution.exists() || !this.delivery.exists()) {
+    if (!this.execution.exists() || !this.changes.exists()) {
       const counts = new Map<string, number>();
       for (const record of this.listByStatus("active")) {
         if (!record.deviceId || !closesOnStop(record.delivery)) continue;
@@ -952,12 +949,10 @@ export class TaskStore {
       this.db,
       // i18n-exempt: a SQL statement, read by the database and never by a person
       `SELECT x.device_id FROM tasks t CROSS JOIN task_execution x ON x.task_id = t.id
-       JOIN task_delivery_evidence e ON e.task_id = t.id
-       LEFT JOIN task_permissions p ON p.task_id = t.id
+       JOIN changes c ON c.rowid = (
+         SELECT MIN(o.rowid) FROM changes o WHERE o.task_id = t.id AND o.head_branch IS t.branch)
        WHERE t.status = 'active' AND x.device_id IS NOT NULL
-         AND json_extract(e.evidence_json, '$.prNumber') IS NOT NULL
-         AND COALESCE(json_extract(e.evidence_json, '$.ci'), '') <> 'merged'
-         AND COALESCE(json_type(p.check_target_json), 'null') = 'null'`,
+         AND c.handle_number IS NOT NULL AND c.receipt_json IS NULL`,
     )
       .pluck()
       .all() as string[];

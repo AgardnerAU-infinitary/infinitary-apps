@@ -1006,6 +1006,24 @@
     "many": "تتوقف مهامه الـ{count} في {projects}. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.",
     "other": "تتوقف مهامه الـ{count} في {projects}. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول."
   },
+  "settingsDevicesRemoveTasksOnlyStop": {
+    "plural": "count",
+    "zero": "تتوقف مهامه الـ{count}.",
+    "one": "تتوقف مهمته.",
+    "two": "تتوقف مهمتاه.",
+    "few": "تتوقف مهامه الـ{count}.",
+    "many": "تتوقف مهامه الـ{count}.",
+    "other": "تتوقف مهامه الـ{count}."
+  },
+  "settingsDevicesRemoveTasksOnlyStopOn": {
+    "plural": "count",
+    "zero": "تتوقف مهامه الـ{count} في {projects}.",
+    "one": "تتوقف مهمته في {projects}.",
+    "two": "تتوقف مهمتاه في {projects}.",
+    "few": "تتوقف مهامه الـ{count} في {projects}.",
+    "many": "تتوقف مهامه الـ{count} في {projects}.",
+    "other": "تتوقف مهامه الـ{count} في {projects}."
+  },
   "settingsDevicesRemoveUpdateIt": "لا يزال عمله غير المدموج هناك. حدّثه، فينتقل عمله إلى هذا الحاسوب قبل إزالة {device}.",
   "settingsDevicesRemoveUpdateItOn": "لا يزال عمله غير المدموج في {projects} هناك. حدّثه، فينتقل عمله إلى هذا الحاسوب قبل إزالة {device}.",
   "settingsDevicesRemoveWait": "لا يزال عمله غير المدموج هناك. انتظر، فينتقل إلى هذا الحاسوب قبل إزالة {device}.",

@@ -952,6 +952,18 @@
     "many": "Sus {count} de tareas en {projects} se detienen. Después, Infinitary quita lo que configuró allí, junto con sus inicios de sesión.",
     "other": "Sus {count} tareas en {projects} se detienen. Después, Infinitary quita lo que configuró allí, junto con sus inicios de sesión."
   },
+  "settingsDevicesRemoveTasksOnlyStop": {
+    "plural": "count",
+    "one": "Su tarea se detiene.",
+    "many": "Sus {count} de tareas se detienen.",
+    "other": "Sus {count} tareas se detienen."
+  },
+  "settingsDevicesRemoveTasksOnlyStopOn": {
+    "plural": "count",
+    "one": "Su tarea en {projects} se detiene.",
+    "many": "Sus {count} de tareas en {projects} se detienen.",
+    "other": "Sus {count} tareas en {projects} se detienen."
+  },
   "settingsDevicesRemoveUpdateIt": "Su trabajo sin fusionar sigue allí. Actualiza Infinitary allí y su trabajo vendrá a esta computadora antes de quitar {device}.",
   "settingsDevicesRemoveUpdateItOn": "Su trabajo sin fusionar en {projects} sigue allí. Actualiza Infinitary allí y su trabajo vendrá a esta computadora antes de quitar {device}.",
   "settingsDevicesRemoveWait": "Su trabajo sin fusionar sigue allí. Espera y vendrá a esta computadora antes de quitar {device}.",

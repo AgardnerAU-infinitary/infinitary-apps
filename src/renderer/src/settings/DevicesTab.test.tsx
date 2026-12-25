@@ -971,6 +971,19 @@ describe("Settings -> Devices", () => {
       "Its open pull request closes unmerged.",
       "Its unmerged work on website and api is still there. Wait, and it comes to this computer before Mac mini is removed.",
     ]);
+    // For another first mate's computer nothing set up there is removed, so no removal line.
+    const otherFirstmate = {
+      ...MINI,
+      ssh: { state: "stopped", reason: "other-home" },
+      tasks: 2,
+      pulls: 1,
+    } as const;
+    expect(removeLines(otherFirstmate)).toEqual([
+      "Remove Mac mini? It runs work for another first mate now.",
+      "Its 2 tasks on website and api stop.",
+      "Its open pull request closes unmerged.",
+      "Its unmerged work on website and api stays there. Nothing changes there for the other first mate.",
+    ]);
     const older = {
       ...MINI,
       otherVersion: { app: "0.1.12", than: "older", takesWork: false, updateBy: "command" },
