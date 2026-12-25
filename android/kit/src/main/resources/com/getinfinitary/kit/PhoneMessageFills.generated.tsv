@@ -2353,6 +2353,13 @@ feedMovedOnTier	key,tier
 feedNoChecksEnded	change,check,name	
 feedNoChecksRecorded	name,task	
 feedNoted	text	
+feedNotedMergeEndedChanged	approval,reason	
+feedNotedMergeEndedChangedDirections	approval,reason	
+feedNotedMergeEndedChangedSelf	approval,reason	
+feedNotedMergeKeptEndedApp	why	
+feedNotedMergeKeptEndedCaptain	why	
+feedNotedMergeKeptEndedDirection	why	
+feedNotedMergeQueuedEndedToo	names,why	
 feedPersonalized	text	
 feedProblem	problem	
 feedProblemFirstMateTold		
@@ -5159,7 +5166,19 @@ recordNoteMergeToldNewerOn	approved,newer,place
 recordNoteMergeTookNotIn	words	
 recordNoteMergeTookNotInPeriod	words	
 recordNoteMergeTookUnread		
+recordNoteMergeWhyCaptainInterrupted		
+recordNoteMergeWhyCaptainWithdrew		
+recordNoteMergeWhyFirstMateInterrupted		
 recordNoteMergeWhyGuidanceChangedWork		
+recordNoteMergeWhyMergedOther		
+recordNoteMergeWhyNoPullDelivery		
+recordNoteMergeWhyNotApprovedPull		
+recordNoteMergeWhyNotOwnMerge		
+recordNoteMergeWhyOtherProject		
+recordNoteMergeWhyPlaceChanged		
+recordNoteMergeWhyPolicyChanged		
+recordNoteMergeWhyPullNotTasks		
+recordNoteMergeWhySentBack	reason	
 recordNoteMergeWriteAllowed	call,place	
 recordNoteMergeWriteAllowedFor	call,place,words	
 recordNoteMergeWriteAllowedRest	action,place,words	
@@ -8592,28 +8611,56 @@ settleFollowupDeferred
 settleFollowupDeferredSentence		
 settleFollowupFilingVerdict	verdict	
 settleHoldAllowance		
+settleHoldAlreadyMerged		
+settleHoldAnswerTask		
+settleHoldApprovalEnded		
 settleHoldAsksFirst		
+settleHoldBatchBehind	task	
+settleHoldBatchChecksFailed		
+settleHoldBatchLeftOut		
+settleHoldBatchLoop	task	
+settleHoldBatchNeedsCard		
+settleHoldBatchSentBack		
+settleHoldBatchWaiting		
 settleHoldChecksFailed		
 settleHoldChecksUnfinished		
 settleHoldChecksUnread	problem	
 settleHoldClosed		
 settleHoldCommitAfterCard		
+settleHoldContribution		
 settleHoldCrewmateWaiting		
 settleHoldCrewmateWorking		
 settleHoldDecision		
+settleHoldEarlierMerge		
+settleHoldFromCard		
+settleHoldGuidance		
 settleHoldHostBehind		
 settleHoldHostComputing	place	
 settleHoldHostConflict		
 settleHoldHostDraft		
 settleHoldHostRules	place	
+settleHoldMergeQueue		
+settleHoldMergeQueueRemoved		
+settleHoldMergeWayChanged		
+settleHoldMoved		
 settleHoldNoPull		
+settleHoldNotPull		
+settleHoldNothingPushed		
 settleHoldNothingToMerge		
 settleHoldOfferChecking		
 settleHoldOpenQuestion		
+settleHoldOperationTask		
+settleHoldOtherChange		
+settleHoldOtherPull		
+settleHoldPersonalDiscard		
+settleHoldPersonalMerge		
+settleHoldPullClosed		
+settleHoldPullNotOpen		
 settleHoldReviewQuestions		
 settleHoldScheduled		
 settleHoldSettingsChanged		
 settleHoldStoryNotReady		
+settleHoldUnpushed		
 settleIntoBranch	branch	
 settleLinesGenerated	lines	
 settleLinesGeneratedRest	lines	
@@ -8621,6 +8668,19 @@ settleMerging
 settleMergingAfterTurn		
 settleMergingChange	change	
 settleMergingChangeAfterTurn	change	
+settleProblemConflict		
+settleProblemDetachedHead		
+settleProblemHostRefused		
+settleProblemHostUnreached		
+settleProblemLocalConflict		
+settleProblemMissingHere		
+settleProblemNotSignedIn		
+settleProblemProjectNotFound		
+settleProblemSignInAgain		
+settleProblemSignInRefused		
+settleProblemStopped		
+settleProblemUncommittedEdits		
+settleProblemUnknown		
 settleProjectAddressChanged		
 settleVerdictBaselineBlocked		
 settleVerdictFailsOnMain		
