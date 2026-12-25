@@ -737,6 +737,14 @@ export const FRAME_BASE_STYLE = `
   }
   textarea[data-inf-write-in-field="select"] { margin-inline-start: 0; width: 100%; }
   textarea[data-inf-write-in-field][hidden] { display: none; }
+  textarea[data-inf-write-in-field][aria-invalid="true"] { border-color: var(--warn); }
+  /* Its count from 80% of the limit, above the field at its end edge; past the limit, the warning. */
+  [data-inf-write-in-count] {
+    display: block; margin: var(--space-1) 0 0; text-align: end; line-height: var(--leading-body);
+    font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-3);
+  }
+  [data-inf-write-in-count][data-inf-band="over"] { color: var(--warn); }
+  [data-inf-write-in-count][hidden] { display: none; }
   button, [data-inf-action] {
     font-family: var(--font-ui); font-size: var(--text-sm); font-weight: 500;
     color: var(--fg-1); background: transparent; border: 1px solid var(--line-2);
