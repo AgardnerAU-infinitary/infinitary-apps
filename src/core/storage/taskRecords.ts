@@ -925,6 +925,36 @@ export class TaskStore {
   }
 
   /**
+   * How many active rows each computer that runs work holds with an open pull
+   * request, by its device id, read from the delivery evidence without
+   * composing a record: a stop closes that pull request unmerged, and Remove
+   * says how many (`Computers`).
+   */
+  countActivePullsByDevice(): Map<string, number> {
+    if (!this.execution.exists() || !this.delivery.exists()) {
+      const counts = new Map<string, number>();
+      for (const record of this.listByStatus("active")) {
+        if (!record.deviceId || record.delivery?.prNumber === undefined) continue;
+        counts.set(record.deviceId, (counts.get(record.deviceId) ?? 0) + 1);
+      }
+      return counts;
+    }
+    const devices = prepared(
+      this.db,
+      // i18n-exempt: a SQL statement, read by the database and never by a person
+      `SELECT x.device_id FROM tasks t CROSS JOIN task_execution x ON x.task_id = t.id
+       JOIN task_delivery_evidence e ON e.task_id = t.id
+       WHERE t.status = 'active' AND x.device_id IS NOT NULL
+         AND json_extract(e.evidence_json, '$.prNumber') IS NOT NULL`,
+    )
+      .pluck()
+      .all() as string[];
+    const counts = new Map<string, number>();
+    for (const device of devices) counts.set(device, (counts.get(device) ?? 0) + 1);
+    return counts;
+  }
+
+  /**
    * How many active independent reviews each computer holds, by its id,
    * counted without composing task records: a review follows its builder
    * and never moves on its own (docs/devices.md, "Joined again").

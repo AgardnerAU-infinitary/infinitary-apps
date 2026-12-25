@@ -670,6 +670,11 @@ export class TaskService {
     return this.writer.store.workingDevices();
   }
 
+  /** How many active rows each computer holds with an open pull request, counted without composing task records. */
+  activePullCountsByDevice(): Map<string, number> {
+    return this.writer.store.countActivePullsByDevice();
+  }
+
   /** How many active independent reviews each computer holds, counted without composing task records. */
   activeReviewCountsByDevice(): Map<string, number> {
     return this.writer.store.countActiveReviewsByDevice();

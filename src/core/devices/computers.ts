@@ -304,22 +304,8 @@ export class Computers {
       running,
       reviews: tasks.activeReviewCountsByDevice(),
       resuming: this.readResumingTasks(),
-      pulls: this.openPullsByDevice(running),
+      pulls: tasks.activePullCountsByDevice(),
     };
-  }
-
-  /**
-   * How many live tasks hold a pull request on each computer that runs work.
-   * Read only where a task runs at all, since it composes each live record.
-   */
-  private openPullsByDevice(running: ReadonlyMap<string, number>): Map<string, number> {
-    const counts = new Map<string, number>();
-    if (running.size === 0) return counts;
-    for (const record of this.options.tasks.listLive()) {
-      if (!record.deviceId || record.delivery?.prNumber === undefined) continue;
-      counts.set(record.deviceId, (counts.get(record.deviceId) ?? 0) + 1);
-    }
-    return counts;
   }
 
   private compose(
