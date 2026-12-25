@@ -1385,7 +1385,7 @@ export type FirstmateApi = {
      */
     callStart: (input: { cardId?: string }) => Promise<CallStarted>;
     /** A piece of the captain's speech, 16 kHz 16-bit mono as base64. */
-    callAudio: (callId: string, pcm: string) => Promise<{ ok: true }>;
+    callAudio: (callId: string, pcm: string) => Promise<{ ok: true; heardAt?: number }>;
     callCard: (callId: string, cardId: string | null) => Promise<{ ok: true }>;
     /** What this window's run of a voice move came to (`inf:call:moved`). */
     callMoved: (callId: string, moveId: string, moved: CallMoved) => Promise<{ ok: true }>;

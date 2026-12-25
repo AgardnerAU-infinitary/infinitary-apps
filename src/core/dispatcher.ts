@@ -1520,7 +1520,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     if (channel === "inf:call:audio") {
       const [callId, pcm] = parseInvokeRequest("inf:call:audio", rawArgs);
       services.calls.audio(callId, pcm);
-      return { ok: true };
+      return { ok: true, heardAt: Math.round(performance.now()) };
     }
     if (channel === "inf:call:card") {
       const [callId, cardId] = parseInvokeRequest("inf:call:card", rawArgs);
