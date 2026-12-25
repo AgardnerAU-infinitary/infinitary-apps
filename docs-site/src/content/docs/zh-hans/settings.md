@@ -37,6 +37,7 @@ description: 设置的每个分区里有什么，其中“通用”和“外观�
 | **集成** | 你的 GitHub、GitLab 和 Bitbucket 登录、你连接的 Google 等服务，以及每项服务无需询问你就可以做什么 | [集成](/zh-hans/integrations/) |
 | **机密** | 船员使用但从不会看到的值，以及你在任务浏览器中登录过的网站 | [机密](/zh-hans/secrets/) |
 | **设备** | 你的其他电脑和手机，以及它们如何找到大副所在的电脑 | [你的其他电脑](/zh-hans/your-other-computers/)、[iPhone 和 iPad](/zh-hans/iphone-and-ipad/) |
+| **社区** | 项目在 GitHub、Discord 和 X 上的页面 | [下文](#community) |
 
 在从别处控制大副的电脑上，外观、键盘和面板属于那台电脑，其他分区则属于大副所在的电脑。
 请参阅[你的其他电脑](/zh-hans/your-other-computers/)。
@@ -165,3 +166,14 @@ Infinitary 的部分地方仍显示英文。
 
 [你可以要求什么](/zh-hans/what-you-can-ask-for/)展示了一些内置操作手册所指引的工作，例如课程和供消遣的小项目。
 请参阅[操作手册](/zh-hans/runbooks/)。
+
+## 社区 {#community}
+
+“社区”列出使用 Infinitary 的人相聚的地方。
+每个按钮都会在浏览器中打开一个页面。
+
+- “**GitHub 上的 Infinitary**”会打开项目页面，由你自己在那里点星。
+  Infinitary 绝不会替你点星。
+  如果你在 Infinitary 中登录了 GitHub，它每天最多向 GitHub 询问一次你是否给项目点了星，点了之后会在这里显示。
+- “**Discord**”会打开项目 Discord 的邀请，供提问和分享大家的作品。
+- “**X**”会打开项目在 X 上的账号，查看消息和新版本。

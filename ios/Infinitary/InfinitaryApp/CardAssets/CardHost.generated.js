@@ -62538,6 +62538,76 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `schedule, scheduled, recurring, reminder, pause`;
   }
+  function commandSettingsCommunity() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح المجتمع`;
+      case "cs":
+        return `Otevřít Komunitu`;
+      case "de":
+        return `Community öffnen`;
+      case "es":
+        return `Abrir Comunidad`;
+      case "fr":
+        return `Ouvrir Communauté`;
+      case "ja":
+        return `コミュニティを開く`;
+      case "ko":
+        return `커뮤니티 열기`;
+      case "pl":
+        return `Otwórz Społeczność`;
+      case "pt-BR":
+        return `Abrir Comunidade`;
+      case "ru":
+        return `Открыть раздел «Сообщество»`;
+      case "vi":
+        return `Mở Cộng đồng`;
+      case "zh-Hans":
+        return `打开社区`;
+      case "zh-Hant":
+        return `開啟社群`;
+      case "en-XA":
+        return `[Öþéñ Çöɱɱûñîţý ~~~~~]`;
+      case "ar-XB":
+        return `‮Open Community‬`;
+    }
+    return `Open Community`;
+  }
+  function commandSettingsCommunityWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نجمة, discord, تويتر`;
+      case "cs":
+        return `hvězdička, discord, twitter`;
+      case "de":
+        return `Stern, Discord, Twitter`;
+      case "es":
+        return `estrella, discord, twitter`;
+      case "fr":
+        return `étoile, discord, twitter`;
+      case "ja":
+        return `スター, discord, twitter`;
+      case "ko":
+        return `별, discord, 디스코드, 트위터`;
+      case "pl":
+        return `gwiazdka, discord, twitter`;
+      case "pt-BR":
+        return `estrela, discord, twitter`;
+      case "ru":
+        return `звезда, discord, твиттер`;
+      case "vi":
+        return `sao, discord, twitter`;
+      case "zh-Hans":
+        return `点星, discord, twitter, 推特`;
+      case "zh-Hant":
+        return `點星, discord, twitter, 推特`;
+      case "en-XA":
+        return `[šţáŕ, ðîšçöŕð, ţŵîţţéŕ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮star, discord, twitter‬`;
+    }
+    return `star, discord, twitter`;
+  }
   function commandSettingsFind() {
     switch (currentLanguage()) {
       case "ar":
@@ -123171,6 +123241,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Automation‬`;
     }
     return `Automation`;
+  }
+  function panelSettingsCommunity() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المجتمع`;
+      case "cs":
+        return `Komunita`;
+      case "de":
+        return `Community`;
+      case "es":
+        return `Comunidad`;
+      case "fr":
+        return `Communauté`;
+      case "ja":
+        return `コミュニティ`;
+      case "ko":
+        return `커뮤니티`;
+      case "pl":
+        return `Społeczność`;
+      case "pt-BR":
+        return `Comunidade`;
+      case "ru":
+        return `Сообщество`;
+      case "vi":
+        return `Cộng đồng`;
+      case "zh-Hans":
+        return `社区`;
+      case "zh-Hant":
+        return `社群`;
+      case "en-XA":
+        return `[Çöɱɱûñîţý ~~~]`;
+      case "ar-XB":
+        return `‮Community‬`;
+    }
+    return `Community`;
   }
   function panelSettingsDevices() {
     switch (currentLanguage()) {
@@ -190385,6 +190490,426 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Stopping...`;
   }
+  function settingsCommunityDiscord() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Discord`;
+      case "cs":
+        return `Discord`;
+      case "de":
+        return `Discord`;
+      case "es":
+        return `Discord`;
+      case "fr":
+        return `Discord`;
+      case "ja":
+        return `Discord`;
+      case "ko":
+        return `Discord`;
+      case "pl":
+        return `Discord`;
+      case "pt-BR":
+        return `Discord`;
+      case "ru":
+        return `Discord`;
+      case "vi":
+        return `Discord`;
+      case "zh-Hans":
+        return `Discord`;
+      case "zh-Hant":
+        return `Discord`;
+      case "en-XA":
+        return `[Ðîšçöŕð ~~~]`;
+      case "ar-XB":
+        return `‮Discord‬`;
+    }
+    return `Discord`;
+  }
+  function settingsCommunityDiscordLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم لطرح الأسئلة ورؤية ما يبنيه الناس.`;
+      case "cs":
+        return `Připojte se, ptejte se a podívejte se, co lidé tvoří.`;
+      case "de":
+        return `Tritt bei, um Fragen zu stellen und zu sehen, was andere bauen.`;
+      case "es":
+        return `Únete para hacer preguntas y ver lo que crea la gente.`;
+      case "fr":
+        return `Rejoignez le serveur pour poser des questions et voir ce que les gens construisent.`;
+      case "ja":
+        return `参加して質問したり、みんなが作っているものを見たりできます。`;
+      case "ko":
+        return `참여해서 질문하고 사람들이 만드는 것을 구경하세요.`;
+      case "pl":
+        return `Dołącz, aby zadawać pytania i zobaczyć, co ludzie tworzą.`;
+      case "pt-BR":
+        return `Entre para fazer perguntas e ver o que as pessoas criam.`;
+      case "ru":
+        return `Присоединяйтесь, чтобы задавать вопросы и видеть, что создают люди.`;
+      case "vi":
+        return `Tham gia để đặt câu hỏi và xem những gì mọi người tạo ra.`;
+      case "zh-Hans":
+        return `加入后可以提问，看看大家在做什么。`;
+      case "zh-Hant":
+        return `加入後可以提問，看看大家在做什麼。`;
+      case "en-XA":
+        return `[Ĵöîñ ţö ášķ ǫûéšţîöñš áñð šéé ŵĥáţ þéöþļé ƀûîļð. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Join to ask questions and see what people build.‬`;
+    }
+    return `Join to ask questions and see what people build.`;
+  }
+  function settingsCommunityDiscordOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح Discord`;
+      case "cs":
+        return `Otevřít Discord`;
+      case "de":
+        return `Discord öffnen`;
+      case "es":
+        return `Abrir Discord`;
+      case "fr":
+        return `Ouvrir Discord`;
+      case "ja":
+        return `Discord を開く`;
+      case "ko":
+        return `Discord 열기`;
+      case "pl":
+        return `Otwórz Discord`;
+      case "pt-BR":
+        return `Abrir Discord`;
+      case "ru":
+        return `Открыть Discord`;
+      case "vi":
+        return `Mở Discord`;
+      case "zh-Hans":
+        return `打开 Discord`;
+      case "zh-Hant":
+        return `開啟 Discord`;
+      case "en-XA":
+        return `[Öþéñ Ðîšçöŕð ~~~~]`;
+      case "ar-XB":
+        return `‮Open Discord‬`;
+    }
+    return `Open Discord`;
+  }
+  function settingsCommunityGitHub() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Infinitary على GitHub`;
+      case "cs":
+        return `Infinitary na GitHubu`;
+      case "de":
+        return `Infinitary auf GitHub`;
+      case "es":
+        return `Infinitary en GitHub`;
+      case "fr":
+        return `Infinitary sur GitHub`;
+      case "ja":
+        return `GitHub の Infinitary`;
+      case "ko":
+        return `GitHub의 Infinitary`;
+      case "pl":
+        return `Infinitary na GitHubie`;
+      case "pt-BR":
+        return `Infinitary no GitHub`;
+      case "ru":
+        return `Infinitary на GitHub`;
+      case "vi":
+        return `Infinitary trên GitHub`;
+      case "zh-Hans":
+        return `GitHub 上的 Infinitary`;
+      case "zh-Hant":
+        return `GitHub 上的 Infinitary`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý öñ ĜîţĤûƀ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary on GitHub‬`;
+    }
+    return `Infinitary on GitHub`;
+  }
+  function settingsCommunityGitHubAsk() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ضع نجمة للمشروع لمساعدة الآخرين على العثور عليه.`;
+      case "cs":
+        return `Dejte projektu hvězdičku a pomozte ostatním ho najít.`;
+      case "de":
+        return `Markiere das Projekt mit einem Stern und hilf anderen, es zu finden.`;
+      case "es":
+        return `Dale una estrella al proyecto para ayudar a otras personas a encontrarlo.`;
+      case "fr":
+        return `Ajoutez une étoile au projet pour aider d’autres personnes à le trouver.`;
+      case "ja":
+        return `プロジェクトにスターを付けると、ほかの人が見つけやすくなります。`;
+      case "ko":
+        return `프로젝트에 별을 눌러 다른 사람이 찾도록 도와주세요.`;
+      case "pl":
+        return `Dodaj projektowi gwiazdkę, aby pomóc innym go znaleźć.`;
+      case "pt-BR":
+        return `Dê uma estrela ao projeto para ajudar outras pessoas a encontrá-lo.`;
+      case "ru":
+        return `Поставьте проекту звезду, чтобы помочь другим его найти.`;
+      case "vi":
+        return `Tặng sao cho dự án để giúp người khác tìm thấy nó.`;
+      case "zh-Hans":
+        return `给项目点一颗星，帮助其他人发现它。`;
+      case "zh-Hant":
+        return `給專案點一顆星，幫助其他人發現它。`;
+      case "en-XA":
+        return `[Šţáŕ ţĥé þŕöĵéçţ ţö ĥéļþ öţĥéŕ þéöþļé ƒîñð îţ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Star the project to help other people find it.‬`;
+    }
+    return `Star the project to help other people find it.`;
+  }
+  function settingsCommunityGitHubOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح GitHub`;
+      case "cs":
+        return `Otevřít GitHub`;
+      case "de":
+        return `GitHub öffnen`;
+      case "es":
+        return `Abrir GitHub`;
+      case "fr":
+        return `Ouvrir GitHub`;
+      case "ja":
+        return `GitHub を開く`;
+      case "ko":
+        return `GitHub 열기`;
+      case "pl":
+        return `Otwórz GitHub`;
+      case "pt-BR":
+        return `Abrir GitHub`;
+      case "ru":
+        return `Открыть GitHub`;
+      case "vi":
+        return `Mở GitHub`;
+      case "zh-Hans":
+        return `打开 GitHub`;
+      case "zh-Hant":
+        return `開啟 GitHub`;
+      case "en-XA":
+        return `[Öþéñ ĜîţĤûƀ ~~~~]`;
+      case "ar-XB":
+        return `‮Open GitHub‬`;
+    }
+    return `Open GitHub`;
+  }
+  function settingsCommunityGitHubStarred() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لقد وضعت له نجمة. شكرًا لك.`;
+      case "cs":
+        return `Hvězdička od vás už tam je. Děkujeme.`;
+      case "de":
+        return `Du hast es mit einem Stern markiert. Danke.`;
+      case "es":
+        return `Ya le diste una estrella. Gracias.`;
+      case "fr":
+        return `Vous lui avez donné une étoile. Merci.`;
+      case "ja":
+        return `スターを付けていただきました。ありがとうございます。`;
+      case "ko":
+        return `별을 눌러 주셨어요. 고마워요.`;
+      case "pl":
+        return `Gwiazdka od ciebie już tam jest. Dziękujemy.`;
+      case "pt-BR":
+        return `Você já deu uma estrela. Agradecemos.`;
+      case "ru":
+        return `Вы поставили звезду. Спасибо.`;
+      case "vi":
+        return `Bạn đã tặng sao. Cảm ơn bạn.`;
+      case "zh-Hans":
+        return `你已经点了星。谢谢你。`;
+      case "zh-Hant":
+        return `你已經點了星。謝謝你。`;
+      case "en-XA":
+        return `[Ýöû šţáŕŕéð îţ. Ţĥáñķ ýöû. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮You starred it. Thank you.‬`;
+    }
+    return `You starred it. Thank you.`;
+  }
+  function settingsCommunityGroup() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `GitHub وDiscord وX`;
+      case "cs":
+        return `GitHub, Discord a X`;
+      case "de":
+        return `GitHub, Discord und X`;
+      case "es":
+        return `GitHub, Discord y X`;
+      case "fr":
+        return `GitHub, Discord et X`;
+      case "ja":
+        return `GitHub、Discord、X`;
+      case "ko":
+        return `GitHub, Discord, X`;
+      case "pl":
+        return `GitHub, Discord i X`;
+      case "pt-BR":
+        return `GitHub, Discord e X`;
+      case "ru":
+        return `GitHub, Discord и X`;
+      case "vi":
+        return `GitHub, Discord và X`;
+      case "zh-Hans":
+        return `GitHub、Discord 和 X`;
+      case "zh-Hant":
+        return `GitHub、Discord 和 X`;
+      case "en-XA":
+        return `[ĜîţĤûƀ, Ðîšçöŕð áñð Ẋ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮GitHub, Discord and X‬`;
+    }
+    return `GitHub, Discord and X`;
+  }
+  function settingsCommunityOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح`;
+      case "cs":
+        return `Otevřít`;
+      case "de":
+        return `Öffnen`;
+      case "es":
+        return `Abrir`;
+      case "fr":
+        return `Ouvrir`;
+      case "ja":
+        return `開く`;
+      case "ko":
+        return `열기`;
+      case "pl":
+        return `Otwórz`;
+      case "pt-BR":
+        return `Abrir`;
+      case "ru":
+        return `Открыть`;
+      case "vi":
+        return `Mở`;
+      case "zh-Hans":
+        return `打开`;
+      case "zh-Hant":
+        return `開啟`;
+      case "en-XA":
+        return `[Öþéñ ~~]`;
+      case "ar-XB":
+        return `‮Open‬`;
+    }
+    return `Open`;
+  }
+  function settingsCommunityX() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `X`;
+      case "cs":
+        return `X`;
+      case "de":
+        return `X`;
+      case "es":
+        return `X`;
+      case "fr":
+        return `X`;
+      case "ja":
+        return `X`;
+      case "ko":
+        return `X`;
+      case "pl":
+        return `X`;
+      case "pt-BR":
+        return `X`;
+      case "ru":
+        return `X`;
+      case "vi":
+        return `X`;
+      case "zh-Hans":
+        return `X`;
+      case "zh-Hant":
+        return `X`;
+      case "en-XA":
+        return `[Ẋ ~]`;
+      case "ar-XB":
+        return `‮X‬`;
+    }
+    return `X`;
+  }
+  function settingsCommunityXLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تابع الحساب لمعرفة الأخبار والإصدارات الجديدة.`;
+      case "cs":
+        return `Sledujte novinky a nová vydání.`;
+      case "de":
+        return `Folge dem Konto für Neuigkeiten und neue Releases.`;
+      case "es":
+        return `Sigue la cuenta para enterarte de las novedades y las nuevas versiones.`;
+      case "fr":
+        return `Suivez le compte pour l’actualité et les nouvelles versions.`;
+      case "ja":
+        return `フォローすると、ニュースや新しいリリースがわかります。`;
+      case "ko":
+        return `팔로우하고 소식과 새 릴리스를 받아 보세요.`;
+      case "pl":
+        return `Obserwuj, aby śledzić nowości i nowe wydania.`;
+      case "pt-BR":
+        return `Siga a conta para receber novidades e novas versões.`;
+      case "ru":
+        return `Подпишитесь, чтобы следить за новостями и новыми версиями.`;
+      case "vi":
+        return `Theo dõi để nhận tin tức và các bản phát hành mới.`;
+      case "zh-Hans":
+        return `关注以获取最新消息和新版本。`;
+      case "zh-Hant":
+        return `追蹤以取得最新消息和新版本。`;
+      case "en-XA":
+        return `[Ƒöļļöŵ ƒöŕ ñéŵš áñð ñéŵ ŕéļéášéš. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Follow for news and new releases.‬`;
+    }
+    return `Follow for news and new releases.`;
+  }
+  function settingsCommunityXOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح X`;
+      case "cs":
+        return `Otevřít X`;
+      case "de":
+        return `X öffnen`;
+      case "es":
+        return `Abrir X`;
+      case "fr":
+        return `Ouvrir X`;
+      case "ja":
+        return `X を開く`;
+      case "ko":
+        return `X 열기`;
+      case "pl":
+        return `Otwórz X`;
+      case "pt-BR":
+        return `Abrir X`;
+      case "ru":
+        return `Открыть X`;
+      case "vi":
+        return `Mở X`;
+      case "zh-Hans":
+        return `打开 X`;
+      case "zh-Hant":
+        return `開啟 X`;
+      case "en-XA":
+        return `[Öþéñ Ẋ ~~]`;
+      case "ar-XB":
+        return `‮Open X‬`;
+    }
+    return `Open X`;
+  }
   function settingsControllingAway(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -240208,6 +240733,111 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Settings › ‬${section}`;
     }
     return `Settings › ${section}`;
+  }
+  function settingsPlaceWordsCommunityDiscord() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `دردشة, أسئلة, مساعدة`;
+      case "cs":
+        return `chat, otázky, pomoc`;
+      case "de":
+        return `Chat, Fragen, Hilfe`;
+      case "es":
+        return `chat, preguntas, ayuda`;
+      case "fr":
+        return `discussion, questions, aide`;
+      case "ja":
+        return `チャット, 質問, ヘルプ`;
+      case "ko":
+        return `채팅, 질문, 도움말`;
+      case "pl":
+        return `czat, pytania, pomoc`;
+      case "pt-BR":
+        return `chat, perguntas, ajuda`;
+      case "ru":
+        return `чат, вопросы, помощь`;
+      case "vi":
+        return `trò chuyện, câu hỏi, trợ giúp`;
+      case "zh-Hans":
+        return `聊天, 提问, 帮助`;
+      case "zh-Hant":
+        return `聊天, 提問, 說明`;
+      case "en-XA":
+        return `[çĥáţ, ǫûéšţîöñš, ĥéļþ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮chat, questions, help‬`;
+    }
+    return `chat, questions, help`;
+  }
+  function settingsPlaceWordsCommunityGitHub() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نجمة, مفتوح المصدر, مستودع`;
+      case "cs":
+        return `hvězdička, open source, repozitář`;
+      case "de":
+        return `Stern, Open Source, Repository`;
+      case "es":
+        return `estrella, código abierto, repositorio`;
+      case "fr":
+        return `étoile, open source, dépôt`;
+      case "ja":
+        return `スター, オープンソース, リポジトリ`;
+      case "ko":
+        return `별, 오픈 소스, 저장소`;
+      case "pl":
+        return `gwiazdka, otwarte oprogramowanie, repozytorium`;
+      case "pt-BR":
+        return `estrela, código aberto, repositório`;
+      case "ru":
+        return `звезда, открытый код, репозиторий`;
+      case "vi":
+        return `sao, mã nguồn mở, kho mã`;
+      case "zh-Hans":
+        return `点星, 开源, 仓库`;
+      case "zh-Hant":
+        return `點星, 開源, 儲存庫`;
+      case "en-XA":
+        return `[šţáŕ, öþéñ šöûŕçé, ŕéþöšîţöŕý ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮star, open source, repository‬`;
+    }
+    return `star, open source, repository`;
+  }
+  function settingsPlaceWordsCommunityX() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تويتر, أخبار, متابعة`;
+      case "cs":
+        return `twitter, novinky, sledovat`;
+      case "de":
+        return `Twitter, Neuigkeiten, folgen`;
+      case "es":
+        return `twitter, novedades, seguir`;
+      case "fr":
+        return `twitter, actualité, suivre`;
+      case "ja":
+        return `twitter, ニュース, フォロー`;
+      case "ko":
+        return `트위터, 소식, 팔로우`;
+      case "pl":
+        return `twitter, nowości, obserwuj`;
+      case "pt-BR":
+        return `twitter, novidades, seguir`;
+      case "ru":
+        return `твиттер, новости, подписаться`;
+      case "vi":
+        return `twitter, tin tức, theo dõi`;
+      case "zh-Hans":
+        return `twitter, 推特, 消息, 关注`;
+      case "zh-Hant":
+        return `twitter, 推特, 消息, 追蹤`;
+      case "en-XA":
+        return `[ţŵîţţéŕ, ñéŵš, ƒöļļöŵ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮twitter, news, follow‬`;
+    }
+    return `twitter, news, follow`;
   }
   function settingsPlaceWordsCostLimit() {
     switch (currentLanguage()) {
@@ -325755,6 +326385,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandSecretsMoveWords,
     commandSettingsAutomation,
     commandSettingsAutomationWords,
+    commandSettingsCommunity,
+    commandSettingsCommunityWords,
     commandSettingsFind,
     commandSettingsFindWords,
     commandSettingsIntegrations,
@@ -327382,6 +328014,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelSaidLineOpen,
     panelSettingsAppearance,
     panelSettingsAutomation,
+    panelSettingsCommunity,
     panelSettingsDevices,
     panelSettingsGeneral,
     panelSettingsIntegrations,
@@ -329066,6 +329699,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsCommandStopFailed,
     settingsCommandStopTitle,
     settingsCommandStopping,
+    settingsCommunityDiscord,
+    settingsCommunityDiscordLine,
+    settingsCommunityDiscordOpen,
+    settingsCommunityGitHub,
+    settingsCommunityGitHubAsk,
+    settingsCommunityGitHubOpen,
+    settingsCommunityGitHubStarred,
+    settingsCommunityGroup,
+    settingsCommunityOpen,
+    settingsCommunityX,
+    settingsCommunityXLine,
+    settingsCommunityXOpen,
     settingsControllingAway,
     settingsControllingCarriedOn,
     settingsControllingJoined,
@@ -330384,6 +331029,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPlaceMissing,
     settingsPlacePath,
     settingsPlaceSection,
+    settingsPlaceWordsCommunityDiscord,
+    settingsPlaceWordsCommunityGitHub,
+    settingsPlaceWordsCommunityX,
     settingsPlaceWordsCostLimit,
     settingsPlaceWordsCrewLabels,
     settingsPlaceWordsDiagnostics,
@@ -334015,6 +334663,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandSecretsMoveWords": [],
     "commandSettingsAutomation": [],
     "commandSettingsAutomationWords": [],
+    "commandSettingsCommunity": [],
+    "commandSettingsCommunityWords": [],
     "commandSettingsFind": [],
     "commandSettingsFindWords": [],
     "commandSettingsIntegrations": [],
@@ -335642,6 +336292,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelSaidLineOpen": ["panelTitle"],
     "panelSettingsAppearance": [],
     "panelSettingsAutomation": [],
+    "panelSettingsCommunity": [],
     "panelSettingsDevices": [],
     "panelSettingsGeneral": [],
     "panelSettingsIntegrations": [],
@@ -337326,6 +337977,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsCommandStopFailed": [],
     "settingsCommandStopTitle": [],
     "settingsCommandStopping": [],
+    "settingsCommunityDiscord": [],
+    "settingsCommunityDiscordLine": [],
+    "settingsCommunityDiscordOpen": [],
+    "settingsCommunityGitHub": [],
+    "settingsCommunityGitHubAsk": [],
+    "settingsCommunityGitHubOpen": [],
+    "settingsCommunityGitHubStarred": [],
+    "settingsCommunityGroup": [],
+    "settingsCommunityOpen": [],
+    "settingsCommunityX": [],
+    "settingsCommunityXLine": [],
+    "settingsCommunityXOpen": [],
     "settingsControllingAway": ["name"],
     "settingsControllingCarriedOn": ["name"],
     "settingsControllingJoined": ["address", "when"],
@@ -338644,6 +339307,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPlaceMissing": ["setting"],
     "settingsPlacePath": ["section", "setting"],
     "settingsPlaceSection": ["section"],
+    "settingsPlaceWordsCommunityDiscord": [],
+    "settingsPlaceWordsCommunityGitHub": [],
+    "settingsPlaceWordsCommunityX": [],
     "settingsPlaceWordsCostLimit": [],
     "settingsPlaceWordsCrewLabels": [],
     "settingsPlaceWordsDiagnostics": [],
@@ -349865,6 +350531,20 @@ ${FRAME_KEYBOARD_SCRIPT}
       keys: [],
       get searchWords() {
         return searchWords(commandRunbooksOpenFolderWords());
+      }
+    },
+    // Settings → Community, chosen by name: it has no default key.
+    "settings.community": {
+      get label() {
+        return commandSettingsCommunity();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSettingsCommunityWords());
       }
     },
     // Settings → Usage (docs/usage.md), chosen by name: it has no default key.

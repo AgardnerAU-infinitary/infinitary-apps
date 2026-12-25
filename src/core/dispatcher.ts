@@ -67,6 +67,7 @@ import { projectHandlers } from "./dispatcher/projectHandlers";
 import { moveRepositories } from "./dispatcher/repositoryMove";
 import { resetHandlers } from "./dispatcher/resetHandlers";
 import { signInActionHandlers } from "./dispatcher/signInActions";
+import { starHandlers } from "./dispatcher/starHandlers";
 import type { CoreEventSink } from "./events";
 import { SignInRequiredError, signInRefusal } from "./forge";
 import {
@@ -877,6 +878,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return { ...note, open };
     },
 
+    ...starHandlers(services),
+
     "inf:cards:seen": (cardId, offerId) => {
       services.supervisor.cards.seen(cardId, offerId);
       return { ok: true as const };
@@ -1335,8 +1338,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     // The sign-ins where projects live (git integration PR 1.2): the
     // service pushes the whole view as `inf:forges` after every change.
-    "inf:forges:projects": (host) => services.forgeProjects(host),
-    "inf:forges:projects-listed": (host) => services.forgeProjectsListed(host),
+    "inf:forges:projects": (host) => services.homeForges.projects(host),
+    "inf:forges:projects-listed": (host) => services.homeForges.projectsListed(host),
 
     "inf:forges:list": () => services.forges.view(),
 

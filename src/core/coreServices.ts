@@ -453,8 +453,11 @@ export type CoreServices = {
   computerPort: ComputerPort;
   /** The person's open proposed changes where their projects live: the `forge.changes` read. */
   forgeChanges: () => Promise<ForgeChangesView>;
-  forgeProjects: (host: string) => Promise<import("@shared/forges").ForgeProject[]>;
-  forgeProjectsListed: (host: string) => Promise<import("@shared/forges").ForgeProjectListing>;
+  /** The home's forge wiring, for its project lists and the read of the person's star on the project. */
+  homeForges: Pick<
+    import("./forge/homeForges").HomeForges,
+    "projects" | "projectsListed" | "readStar"
+  >;
   /** The code-host account a project at an origin is added with (`HomeForges.accountToAdd`). */
   forgeAccountToAdd: (origin: string) => Promise<import("./forge/homeForges").AccountToAdd>;
   /** The one event seam: feed, Observe, and the renderer. */

@@ -1282,6 +1282,20 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandRunbooksOpenFolderWords());
     },
   },
+  // Settings → Community, chosen by name: it has no default key.
+  "settings.community": {
+    get label() {
+      return m.commandSettingsCommunity();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandSettingsCommunityWords());
+    },
+  },
   // Settings → Usage (docs/usage.md), chosen by name: it has no default key.
   "settings.usage": {
     get label() {

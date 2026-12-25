@@ -2008,6 +2008,8 @@
     <string name="commandSecretsMoveWords">импорт, перенести, миграция, Automic Vault, .env, Связка ключей</string>
     <string name="commandSettingsAutomation">Открыть раздел «Автоматизация»</string>
     <string name="commandSettingsAutomationWords">расписание, по расписанию, повторяющиеся, напоминание, пауза</string>
+    <string name="commandSettingsCommunity">Открыть раздел «Сообщество»</string>
+    <string name="commandSettingsCommunityWords">звезда, discord, твиттер</string>
     <string name="commandSettingsFind">Найти настройку</string>
     <string name="commandSettingsFindWords">поиск, настройки, параметры, опции</string>
     <string name="commandSettingsIntegrations">Открыть раздел «Интеграции»</string>
@@ -4296,6 +4298,7 @@
     <string name="panelSaidLineOpen">Открыть %1$s</string>
     <string name="panelSettingsAppearance">Оформление</string>
     <string name="panelSettingsAutomation">Автоматизация</string>
+    <string name="panelSettingsCommunity">Сообщество</string>
     <string name="panelSettingsDevices">Устройства</string>
     <string name="panelSettingsGeneral">Основные</string>
     <string name="panelSettingsIntegrations">Интеграции</string>
@@ -7339,6 +7342,18 @@
     <string name="settingsCommandStopFailed">Ваш старпом уже был остановлен.</string>
     <string name="settingsCommandStopTitle">Ваш старпом работает и без этого окна</string>
     <string name="settingsCommandStopping">Остановка…</string>
+    <string name="settingsCommunityDiscord">Discord</string>
+    <string name="settingsCommunityDiscordLine">Присоединяйтесь, чтобы задавать вопросы и видеть, что создают люди.</string>
+    <string name="settingsCommunityDiscordOpen">Открыть Discord</string>
+    <string name="settingsCommunityGitHub">Infinitary на GitHub</string>
+    <string name="settingsCommunityGitHubAsk">Поставьте проекту звезду, чтобы помочь другим его найти.</string>
+    <string name="settingsCommunityGitHubOpen">Открыть GitHub</string>
+    <string name="settingsCommunityGitHubStarred">Вы поставили звезду. Спасибо.</string>
+    <string name="settingsCommunityGroup">GitHub, Discord и X</string>
+    <string name="settingsCommunityOpen">Открыть</string>
+    <string name="settingsCommunityX">X</string>
+    <string name="settingsCommunityXLine">Подпишитесь, чтобы следить за новостями и новыми версиями.</string>
+    <string name="settingsCommunityXOpen">Открыть X</string>
     <string name="settingsControllingAway">Компьютер %1$s вне досягаемости, поэтому этот компьютер останется в его списке, пока вы не удалите его там.</string>
     <string name="settingsControllingCarriedOn">Теперь на компьютере %1$s одна строка для этого компьютера — та, что выполняет его работу. Это окно продолжает работать с этой строкой, так что здесь ничего не изменилось.</string>
     <string name="settingsControllingJoined">подключён %2$s · %1$s</string>
@@ -8817,6 +8832,9 @@
     <string name="settingsPlaceMissing">На этом компьютере нет настройки «%1$s».</string>
     <string name="settingsPlacePath">Настройки › %1$s › %2$s</string>
     <string name="settingsPlaceSection">Настройки › %1$s</string>
+    <string name="settingsPlaceWordsCommunityDiscord">чат, вопросы, помощь</string>
+    <string name="settingsPlaceWordsCommunityGitHub">звезда, открытый код, репозиторий</string>
+    <string name="settingsPlaceWordsCommunityX">твиттер, новости, подписаться</string>
     <string name="settingsPlaceWordsCostLimit">расходы, бюджет, деньги, стоимость, доллары</string>
     <string name="settingsPlaceWordsCrewLabels">названия моделей, номера задач, краткие названия, анимация экипажа</string>
     <string name="settingsPlaceWordsDiagnostics">отчёты о сбоях, журналы, конфиденциальность, отправка</string>

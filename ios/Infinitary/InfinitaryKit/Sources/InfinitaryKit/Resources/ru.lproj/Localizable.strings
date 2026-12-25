@@ -1513,6 +1513,8 @@
 "commandSecretsMoveWords" = "импорт, перенести, миграция, Automic Vault, .env, Связка ключей";
 "commandSettingsAutomation" = "Открыть раздел «Автоматизация»";
 "commandSettingsAutomationWords" = "расписание, по расписанию, повторяющиеся, напоминание, пауза";
+"commandSettingsCommunity" = "Открыть раздел «Сообщество»";
+"commandSettingsCommunityWords" = "звезда, discord, твиттер";
 "commandSettingsFind" = "Найти настройку";
 "commandSettingsFindWords" = "поиск, настройки, параметры, опции";
 "commandSettingsIntegrations" = "Открыть раздел «Интеграции»";
@@ -3471,6 +3473,7 @@
 "panelSaidLineOpen" = "Открыть %1$@";
 "panelSettingsAppearance" = "Оформление";
 "panelSettingsAutomation" = "Автоматизация";
+"panelSettingsCommunity" = "Сообщество";
 "panelSettingsDevices" = "Устройства";
 "panelSettingsGeneral" = "Основные";
 "panelSettingsIntegrations" = "Интеграции";
@@ -5884,6 +5887,18 @@
 "settingsCommandStopFailed" = "Ваш старпом уже был остановлен.";
 "settingsCommandStopTitle" = "Ваш старпом работает и без этого окна";
 "settingsCommandStopping" = "Остановка…";
+"settingsCommunityDiscord" = "Discord";
+"settingsCommunityDiscordLine" = "Присоединяйтесь, чтобы задавать вопросы и видеть, что создают люди.";
+"settingsCommunityDiscordOpen" = "Открыть Discord";
+"settingsCommunityGitHub" = "Infinitary на GitHub";
+"settingsCommunityGitHubAsk" = "Поставьте проекту звезду, чтобы помочь другим его найти.";
+"settingsCommunityGitHubOpen" = "Открыть GitHub";
+"settingsCommunityGitHubStarred" = "Вы поставили звезду. Спасибо.";
+"settingsCommunityGroup" = "GitHub, Discord и X";
+"settingsCommunityOpen" = "Открыть";
+"settingsCommunityX" = "X";
+"settingsCommunityXLine" = "Подпишитесь, чтобы следить за новостями и новыми версиями.";
+"settingsCommunityXOpen" = "Открыть X";
 "settingsControllingAway" = "Компьютер %1$@ вне досягаемости, поэтому этот компьютер останется в его списке, пока вы не удалите его там.";
 "settingsControllingCarriedOn" = "Теперь на компьютере %1$@ одна строка для этого компьютера — та, что выполняет его работу. Это окно продолжает работать с этой строкой, так что здесь ничего не изменилось.";
 "settingsControllingJoined" = "подключён %2$@ · %1$@";
@@ -7170,6 +7185,9 @@
 "settingsPlaceMissing" = "На этом компьютере нет настройки «%1$@».";
 "settingsPlacePath" = "Настройки › %1$@ › %2$@";
 "settingsPlaceSection" = "Настройки › %1$@";
+"settingsPlaceWordsCommunityDiscord" = "чат, вопросы, помощь";
+"settingsPlaceWordsCommunityGitHub" = "звезда, открытый код, репозиторий";
+"settingsPlaceWordsCommunityX" = "твиттер, новости, подписаться";
 "settingsPlaceWordsCostLimit" = "расходы, бюджет, деньги, стоимость, доллары";
 "settingsPlaceWordsCrewLabels" = "названия моделей, номера задач, краткие названия, анимация экипажа";
 "settingsPlaceWordsDiagnostics" = "отчёты о сбоях, журналы, конфиденциальность, отправка";

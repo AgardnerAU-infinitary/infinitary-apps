@@ -1513,6 +1513,8 @@
 "commandSecretsMoveWords" = "importar, traer, migrar, Automic Vault, .env, Llavero";
 "commandSettingsAutomation" = "Abrir Automatización";
 "commandSettingsAutomationWords" = "programar, programada, periódica, recordatorio, pausar";
+"commandSettingsCommunity" = "Abrir Comunidad";
+"commandSettingsCommunityWords" = "estrella, discord, twitter";
 "commandSettingsFind" = "Buscar un ajuste";
 "commandSettingsFindWords" = "buscar, configuración, preferencias, opciones";
 "commandSettingsIntegrations" = "Abrir Integraciones";
@@ -3471,6 +3473,7 @@
 "panelSaidLineOpen" = "Abrir %1$@";
 "panelSettingsAppearance" = "Apariencia";
 "panelSettingsAutomation" = "Automatización";
+"panelSettingsCommunity" = "Comunidad";
 "panelSettingsDevices" = "Dispositivos";
 "panelSettingsGeneral" = "General";
 "panelSettingsIntegrations" = "Integraciones";
@@ -5884,6 +5887,18 @@
 "settingsCommandStopFailed" = "Tu primer oficial ya se había detenido.";
 "settingsCommandStopTitle" = "Tu primer oficial sigue trabajando sin esta ventana";
 "settingsCommandStopping" = "Deteniendo...";
+"settingsCommunityDiscord" = "Discord";
+"settingsCommunityDiscordLine" = "Únete para hacer preguntas y ver lo que crea la gente.";
+"settingsCommunityDiscordOpen" = "Abrir Discord";
+"settingsCommunityGitHub" = "Infinitary en GitHub";
+"settingsCommunityGitHubAsk" = "Dale una estrella al proyecto para ayudar a otras personas a encontrarlo.";
+"settingsCommunityGitHubOpen" = "Abrir GitHub";
+"settingsCommunityGitHubStarred" = "Ya le diste una estrella. Gracias.";
+"settingsCommunityGroup" = "GitHub, Discord y X";
+"settingsCommunityOpen" = "Abrir";
+"settingsCommunityX" = "X";
+"settingsCommunityXLine" = "Sigue la cuenta para enterarte de las novedades y las nuevas versiones.";
+"settingsCommunityXOpen" = "Abrir X";
 "settingsControllingAway" = "%1$@ está fuera de alcance, así que seguirá mostrando esta computadora hasta que la quites allí.";
 "settingsControllingCarriedOn" = "%1$@ tiene ahora una sola fila para esta computadora, la que hace su trabajo. Esta ventana sigue con esa fila, así que aquí no cambió nada.";
 "settingsControllingJoined" = "se unió %2$@ · %1$@";
@@ -7170,6 +7185,9 @@
 "settingsPlaceMissing" = "Esta computadora no tiene el ajuste «%1$@».";
 "settingsPlacePath" = "Configuración › %1$@ › %2$@";
 "settingsPlaceSection" = "Configuración › %1$@";
+"settingsPlaceWordsCommunityDiscord" = "chat, preguntas, ayuda";
+"settingsPlaceWordsCommunityGitHub" = "estrella, código abierto, repositorio";
+"settingsPlaceWordsCommunityX" = "twitter, novedades, seguir";
 "settingsPlaceWordsCostLimit" = "gasto, presupuesto, dinero, coste, dólares";
 "settingsPlaceWordsCrewLabels" = "nombres de modelo, claves de tarea, títulos cortos, animación de la tripulación";
 "settingsPlaceWordsDiagnostics" = "informes de fallos, registros, privacidad, compartir";
