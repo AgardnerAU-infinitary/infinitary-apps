@@ -6875,7 +6875,8 @@
 "settingsGeneralDictationDescription" = "Press or hold the key to talk. Your words are transcribed on %1$@.";
 "settingsGeneralDictationKey" = "Dictation key";
 "settingsGeneralDictationOnView" = "Press or hold the key to dictate. Your audio, key and switch stay on this computer.";
-"settingsGeneralDictationPicking" = "Press %1$@ to hold for dictation. Esc keeps %2$@.";
+"settingsGeneralDictationPicking" = "Press right %1$@, right %3$@ or right %4$@ to hold for dictation. Esc keeps right %2$@.";
+"settingsGeneralDictationPickingKey" = "press a key…";
 "settingsGeneralDictationRight" = "right";
 "settingsGeneralFirstMateModel" = "First mate model";
 "settingsGeneralFirstMateModelAccount" = "First mate model and account";

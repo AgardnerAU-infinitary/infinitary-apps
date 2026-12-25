@@ -7926,7 +7926,8 @@
     <string name="settingsGeneralDictationDescription">Drück oder halte die Taste, um zu sprechen. Deine Worte werden auf %1$s transkribiert.</string>
     <string name="settingsGeneralDictationKey">Diktiertaste</string>
     <string name="settingsGeneralDictationOnView">Drück oder halte die Taste zum Diktieren. Deine Stimme, die Taste und der Schalter bleiben auf diesem Computer.</string>
-    <string name="settingsGeneralDictationPicking">Drück %1$s als Taste, die du fürs Diktat hältst. Esc behält %2$s.</string>
+    <string name="settingsGeneralDictationPicking">Drück rechte %1$s, rechte %3$s oder rechte %4$s als Taste, die du fürs Diktat hältst. Esc behält rechte %2$s.</string>
+    <string name="settingsGeneralDictationPickingKey">Taste drücken…</string>
     <string name="settingsGeneralDictationRight">rechts</string>
     <string name="settingsGeneralFirstMateModel">Modell des ersten Offiziers</string>
     <string name="settingsGeneralFirstMateModelAccount">Modell und Konto des ersten Offiziers</string>

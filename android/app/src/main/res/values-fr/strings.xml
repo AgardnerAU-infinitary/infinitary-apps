@@ -8188,7 +8188,8 @@
     <string name="settingsGeneralDictationDescription">Appuyez sur la touche ou maintenez-la pour parler. Vos paroles sont transcrites sur %1$s.</string>
     <string name="settingsGeneralDictationKey">Touche de dictée</string>
     <string name="settingsGeneralDictationOnView">Appuyez sur la touche ou maintenez-la pour dicter. Le son, la touche et le réglage restent sur cet ordinateur.</string>
-    <string name="settingsGeneralDictationPicking">Appuyez sur %1$s pour choisir la touche à maintenir pendant la dictée. Esc conserve %2$s.</string>
+    <string name="settingsGeneralDictationPicking">Appuyez sur %1$s droite, %3$s droite ou %4$s droite pour choisir la touche à maintenir pendant la dictée. Esc conserve %2$s droite.</string>
+    <string name="settingsGeneralDictationPickingKey">appuyez sur une touche…</string>
     <string name="settingsGeneralDictationRight">droite</string>
     <string name="settingsGeneralFirstMateModel">Modèle du second</string>
     <string name="settingsGeneralFirstMateModelAccount">Modèle et compte du second</string>

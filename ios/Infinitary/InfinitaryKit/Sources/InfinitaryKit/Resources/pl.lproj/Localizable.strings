@@ -6875,7 +6875,8 @@
 "settingsGeneralDictationDescription" = "Naciśnij lub przytrzymaj klawisz, aby mówić. Mowę zamienia na tekst %1$@.";
 "settingsGeneralDictationKey" = "Klawisz dyktowania";
 "settingsGeneralDictationOnView" = "Naciśnij lub przytrzymaj klawisz, aby dyktować. Dźwięk nie opuszcza tego komputera, a ustawienia klawisza i przełącznika dotyczą tylko jego.";
-"settingsGeneralDictationPicking" = "Naciśnij %1$@ – ten klawisz będzie przytrzymywany do dyktowania. Esc zostawia %2$@.";
+"settingsGeneralDictationPicking" = "Naciśnij prawy %1$@, prawy %3$@ lub prawy %4$@ – ten klawisz będzie przytrzymywany do dyktowania. Esc zostawia prawy %2$@.";
+"settingsGeneralDictationPickingKey" = "naciśnij klawisz…";
 "settingsGeneralDictationRight" = "prawy";
 "settingsGeneralFirstMateModel" = "Model pierwszego oficera";
 "settingsGeneralFirstMateModelAccount" = "Model i konto pierwszego oficera";

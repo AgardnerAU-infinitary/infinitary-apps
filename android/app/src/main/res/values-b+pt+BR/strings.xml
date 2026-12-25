@@ -8188,7 +8188,8 @@
     <string name="settingsGeneralDictationDescription">Pressione ou segure a tecla para falar. Suas palavras são transcritas em %1$s.</string>
     <string name="settingsGeneralDictationKey">Tecla de ditado</string>
     <string name="settingsGeneralDictationOnView">Pressione ou segure a tecla para ditar. O áudio, a tecla e o ajuste do botão ficam neste computador.</string>
-    <string name="settingsGeneralDictationPicking">Pressione %1$s para escolher a tecla a segurar no ditado. Esc mantém %2$s.</string>
+    <string name="settingsGeneralDictationPicking">Pressione o %1$s direito, o %3$s direito ou o %4$s direito para escolher a tecla a segurar no ditado. Esc mantém o %2$s direito.</string>
+    <string name="settingsGeneralDictationPickingKey">pressione uma tecla…</string>
     <string name="settingsGeneralDictationRight">direita</string>
     <string name="settingsGeneralFirstMateModel">Modelo do imediato</string>
     <string name="settingsGeneralFirstMateModelAccount">Modelo e conta do imediato</string>

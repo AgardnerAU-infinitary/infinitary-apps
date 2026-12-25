@@ -6875,7 +6875,8 @@
 "settingsGeneralDictationDescription" = "Нажмите или удерживайте клавишу, чтобы говорить. Речь распознаёт %1$@.";
 "settingsGeneralDictationKey" = "Клавиша диктовки";
 "settingsGeneralDictationOnView" = "Нажмите или удерживайте клавишу, чтобы диктовать. Звук не покидает этот компьютер, а клавиша и переключатель действуют только на нём.";
-"settingsGeneralDictationPicking" = "Нажмите %1$@ — эту клавишу вы будете удерживать для диктовки. Esc оставит %2$@.";
+"settingsGeneralDictationPicking" = "Нажмите правый %1$@, правый %3$@ или правый %4$@ — эту клавишу вы будете удерживать для диктовки. Esc оставит правый %2$@.";
+"settingsGeneralDictationPickingKey" = "нажмите клавишу…";
 "settingsGeneralDictationRight" = "правый";
 "settingsGeneralFirstMateModel" = "Модель старпома";
 "settingsGeneralFirstMateModelAccount" = "Модель и аккаунт старпома";

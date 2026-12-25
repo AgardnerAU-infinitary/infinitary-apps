@@ -8450,7 +8450,8 @@
     <string name="settingsGeneralDictationDescription">Нажмите или удерживайте клавишу, чтобы говорить. Речь распознаёт %1$s.</string>
     <string name="settingsGeneralDictationKey">Клавиша диктовки</string>
     <string name="settingsGeneralDictationOnView">Нажмите или удерживайте клавишу, чтобы диктовать. Звук не покидает этот компьютер, а клавиша и переключатель действуют только на нём.</string>
-    <string name="settingsGeneralDictationPicking">Нажмите %1$s — эту клавишу вы будете удерживать для диктовки. Esc оставит %2$s.</string>
+    <string name="settingsGeneralDictationPicking">Нажмите правый %1$s, правый %3$s или правый %4$s — эту клавишу вы будете удерживать для диктовки. Esc оставит правый %2$s.</string>
+    <string name="settingsGeneralDictationPickingKey">нажмите клавишу…</string>
     <string name="settingsGeneralDictationRight">правый</string>
     <string name="settingsGeneralFirstMateModel">Модель старпома</string>
     <string name="settingsGeneralFirstMateModelAccount">Модель и аккаунт старпома</string>

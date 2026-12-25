@@ -269,7 +269,10 @@ The installed map resolves with the key system the app gives the shell (`ShellOp
 A key reads in its system's words: a Mac's glyphs (`⇧⌘L`), or the words Linux writes, joined by `+`, Ctrl, Alt, Shift and Super in that order (`Ctrl+Shift+L`, `Ctrl+,`, `Ctrl+Plus`), with Esc and Space in words and the arrows as ↑ ↓ ← → (`chordLabel(chord, system)`).
 A message field's undo keys follow too (`historyKey`): ⌘Z and ⇧⌘Z on a Mac, Ctrl+Z and Ctrl+Shift+Z or Ctrl+Y on Linux.
 A Mac's app menu holds ⌘Q and ⌘W; Linux has no menu bar, so the window takes Ctrl+Q, which quits, and Ctrl+W, which closes the window, itself (`desktopKeyAction`, run by `followWindowCommands`).
-The dictation key is right Ctrl on Linux by default, read as "right Ctrl" (`dictationKeyLabel`), because right Alt types accented letters on many keyboards there.
+The dictation key is right Ctrl on Linux by default,
+read as "right Ctrl" (the cap from `dictationKeyCap`,
+with each language's own word for right),
+because right Alt types accented letters on many keyboards there.
 
 ## Where a key is heard
 

@@ -6875,7 +6875,8 @@
 "settingsGeneralDictationDescription" = "اضغط المفتاح أو اضغط عليه مطولًا لتتحدث. يُحوَّل كلامك إلى نص على %1$@.";
 "settingsGeneralDictationKey" = "مفتاح الإملاء";
 "settingsGeneralDictationOnView" = "اضغط على المفتاح أو اضغط عليه مطولًا للإملاء. لا يغادر الصوت هذا الحاسوب، ولا يسري إعداد المفتاح وزر التشغيل إلا عليه.";
-"settingsGeneralDictationPicking" = "اضغط %1$@ ليصبح المفتاح الذي تضغط عليه مطولًا للإملاء. Esc يُبقي %2$@.";
+"settingsGeneralDictationPicking" = "اضغط %1$@ الأيمن أو %3$@ الأيمن أو %4$@ الأيمن ليصبح المفتاح الذي تضغط عليه مطولًا للإملاء. Esc يُبقي %2$@ الأيمن.";
+"settingsGeneralDictationPickingKey" = "اضغط مفتاحًا…";
 "settingsGeneralDictationRight" = "الأيمن";
 "settingsGeneralFirstMateModel" = "نموذج نائب القبطان";
 "settingsGeneralFirstMateModelAccount" = "نموذج نائب القبطان وحسابه";

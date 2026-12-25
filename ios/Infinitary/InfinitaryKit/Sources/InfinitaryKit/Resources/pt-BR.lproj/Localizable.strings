@@ -6875,7 +6875,8 @@
 "settingsGeneralDictationDescription" = "Pressione ou segure a tecla para falar. Suas palavras são transcritas em %1$@.";
 "settingsGeneralDictationKey" = "Tecla de ditado";
 "settingsGeneralDictationOnView" = "Pressione ou segure a tecla para ditar. O áudio, a tecla e o ajuste do botão ficam neste computador.";
-"settingsGeneralDictationPicking" = "Pressione %1$@ para escolher a tecla a segurar no ditado. Esc mantém %2$@.";
+"settingsGeneralDictationPicking" = "Pressione o %1$@ direito, o %3$@ direito ou o %4$@ direito para escolher a tecla a segurar no ditado. Esc mantém o %2$@ direito.";
+"settingsGeneralDictationPickingKey" = "pressione uma tecla…";
 "settingsGeneralDictationRight" = "direita";
 "settingsGeneralFirstMateModel" = "Modelo do imediato";
 "settingsGeneralFirstMateModelAccount" = "Modelo e conta do imediato";

@@ -227499,41 +227499,78 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return `Press or hold the key to dictate. Your audio, key and switch stay on this computer.`;
   }
   function settingsGeneralDictationPicking(input2) {
-    const choices = input2.choices;
+    const first = input2.first;
     const key = input2.key;
+    const second = input2.second;
+    const third = input2.third;
     switch (currentLanguage()) {
       case "ar":
-        return `اضغط ${choices} ليصبح المفتاح الذي تضغط عليه مطولًا للإملاء. Esc يُبقي ${key}.`;
+        return `اضغط ${first} الأيمن أو ${second} الأيمن أو ${third} الأيمن ليصبح المفتاح الذي تضغط عليه مطولًا للإملاء. Esc يُبقي ${key} الأيمن.`;
       case "cs":
-        return `Stiskněte klávesu, kterou budete při diktování držet: ${choices}. Esc ponechá ${key}.`;
+        return `Stiskněte klávesu, kterou budete při diktování držet: pravý ${first}, pravý ${second} nebo pravý ${third}. Esc ponechá pravý ${key}.`;
       case "de":
-        return `Drück ${choices} als Taste, die du fürs Diktat hältst. Esc behält ${key}.`;
+        return `Drück rechte ${first}, rechte ${second} oder rechte ${third} als Taste, die du fürs Diktat hältst. Esc behält rechte ${key}.`;
       case "es":
-        return `Presiona ${choices} para elegir la tecla que mantendrás para dictar. Esc conserva ${key}.`;
+        return `Presiona ${first} derecha, ${second} derecha o ${third} derecha para elegir la tecla que mantendrás para dictar. Esc conserva ${key} derecha.`;
       case "fr":
-        return `Appuyez sur ${choices} pour choisir la touche à maintenir pendant la dictée. Esc conserve ${key}.`;
+        return `Appuyez sur ${first} droite, ${second} droite ou ${third} droite pour choisir la touche à maintenir pendant la dictée. Esc conserve ${key} droite.`;
       case "ja":
-        return `${choices} を押して、音声入力で押し続けるキーにします。Esc で ${key} のままにします。`;
+        return `右 ${first}、右 ${second}、右 ${third} のいずれかを押して、音声入力で押し続けるキーにします。Esc で右 ${key} のままにします。`;
       case "ko":
-        return `받아쓰기 때 누르고 있을 키로 ${choices} 중 하나를 누르세요. Esc를 누르면 ${key} 키를 그대로 써요.`;
+        return `받아쓰기 때 누르고 있을 키로 오른쪽 ${first}, 오른쪽 ${second}, 오른쪽 ${third} 중 하나를 누르세요. Esc를 누르면 오른쪽 ${key} 키를 그대로 써요.`;
       case "pl":
-        return `Naciśnij ${choices} – ten klawisz będzie przytrzymywany do dyktowania. Esc zostawia ${key}.`;
+        return `Naciśnij prawy ${first}, prawy ${second} lub prawy ${third} – ten klawisz będzie przytrzymywany do dyktowania. Esc zostawia prawy ${key}.`;
       case "pt-BR":
-        return `Pressione ${choices} para escolher a tecla a segurar no ditado. Esc mantém ${key}.`;
+        return `Pressione o ${first} direito, o ${second} direito ou o ${third} direito para escolher a tecla a segurar no ditado. Esc mantém o ${key} direito.`;
       case "ru":
-        return `Нажмите ${choices} — эту клавишу вы будете удерживать для диктовки. Esc оставит ${key}.`;
+        return `Нажмите правый ${first}, правый ${second} или правый ${third} — эту клавишу вы будете удерживать для диктовки. Esc оставит правый ${key}.`;
       case "vi":
-        return `Nhấn ${choices} để giữ khi đọc chính tả. Esc giữ nguyên ${key}.`;
+        return `Nhấn phím ${first} phải, ${second} phải hoặc ${third} phải để giữ khi đọc chính tả. Esc giữ nguyên phím ${key} phải.`;
       case "zh-Hans":
-        return `按 ${choices} 设为按住听写的键。按 Esc 保留 ${key}。`;
+        return `按右侧 ${first}、右侧 ${second} 或右侧 ${third} 设为按住听写的键。按 Esc 保留右侧 ${key}。`;
       case "zh-Hant":
-        return `按下 ${choices} 設為按住聽寫的鍵。按 Esc 保留 ${key}。`;
+        return `按下右側 ${first}、右側 ${second} 或右側 ${third} 設為按住聽寫的鍵。按 Esc 保留右側 ${key}。`;
       case "en-XA":
-        return `[Þŕéšš ${choices} ţö ĥöļð ƒöŕ ðîçţáţîöñ. Éšç ķééþš ${key}. ~~~~~~~~~~~~~~]`;
+        return `[Þŕéšš ŕîĝĥţ ${first}, ŕîĝĥţ ${second} öŕ ŕîĝĥţ ${third} ţö ĥöļð ƒöŕ ðîçţáţîöñ. Éšç ķééþš ŕîĝĥţ ${key}. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Press ‬${choices}‮ to hold for dictation. Esc keeps ‬${key}‮.‬`;
+        return `‮Press right ‬${first}‮, right ‬${second}‮ or right ‬${third}‮ to hold for dictation. Esc keeps right ‬${key}‮.‬`;
     }
-    return `Press ${choices} to hold for dictation. Esc keeps ${key}.`;
+    return `Press right ${first}, right ${second} or right ${third} to hold for dictation. Esc keeps right ${key}.`;
+  }
+  function settingsGeneralDictationPickingKey() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اضغط مفتاحًا…`;
+      case "cs":
+        return `stiskněte klávesu…`;
+      case "de":
+        return `Taste drücken…`;
+      case "es":
+        return `presiona una tecla…`;
+      case "fr":
+        return `appuyez sur une touche…`;
+      case "ja":
+        return `キーを押してください…`;
+      case "ko":
+        return `키를 누르세요…`;
+      case "pl":
+        return `naciśnij klawisz…`;
+      case "pt-BR":
+        return `pressione uma tecla…`;
+      case "ru":
+        return `нажмите клавишу…`;
+      case "vi":
+        return `nhấn một phím…`;
+      case "zh-Hans":
+        return `请按一个键…`;
+      case "zh-Hant":
+        return `請按一個鍵…`;
+      case "en-XA":
+        return `[þŕéšš á ķéý… ~~~~]`;
+      case "ar-XB":
+        return `‮press a key…‬`;
+    }
+    return `press a key…`;
   }
   function settingsGeneralDictationRight() {
     switch (currentLanguage()) {
@@ -343593,6 +343630,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsGeneralDictationKey,
     settingsGeneralDictationOnView,
     settingsGeneralDictationPicking,
+    settingsGeneralDictationPickingKey,
     settingsGeneralDictationRight,
     settingsGeneralFirstMateModel,
     settingsGeneralFirstMateModelAccount,
@@ -352201,7 +352239,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsGeneralDictationDescription": ["place"],
     "settingsGeneralDictationKey": [],
     "settingsGeneralDictationOnView": [],
-    "settingsGeneralDictationPicking": ["choices", "key"],
+    "settingsGeneralDictationPicking": ["first", "key", "second", "third"],
+    "settingsGeneralDictationPickingKey": [],
     "settingsGeneralDictationRight": [],
     "settingsGeneralFirstMateModel": [],
     "settingsGeneralFirstMateModelAccount": [],

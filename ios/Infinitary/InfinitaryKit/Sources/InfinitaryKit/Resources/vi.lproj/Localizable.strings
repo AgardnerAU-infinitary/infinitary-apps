@@ -6875,7 +6875,8 @@
 "settingsGeneralDictationDescription" = "Nhấn hoặc giữ phím để nói. Lời bạn được chuyển thành chữ trên %1$@.";
 "settingsGeneralDictationKey" = "Phím đọc chính tả";
 "settingsGeneralDictationOnView" = "Nhấn hoặc giữ phím để đọc chính tả. Âm thanh không rời khỏi máy tính này, còn phím và công tắc chỉ áp dụng trên máy này.";
-"settingsGeneralDictationPicking" = "Nhấn %1$@ để giữ khi đọc chính tả. Esc giữ nguyên %2$@.";
+"settingsGeneralDictationPicking" = "Nhấn phím %1$@ phải, %3$@ phải hoặc %4$@ phải để giữ khi đọc chính tả. Esc giữ nguyên phím %2$@ phải.";
+"settingsGeneralDictationPickingKey" = "nhấn một phím…";
 "settingsGeneralDictationRight" = "bên phải";
 "settingsGeneralFirstMateModel" = "Mô hình của thuyền phó";
 "settingsGeneralFirstMateModelAccount" = "Mô hình và tài khoản của thuyền phó";

@@ -6875,7 +6875,8 @@
 "settingsGeneralDictationDescription" = "按下或按住这个键即可说话。你的话会在 %1$@ 上转写。";
 "settingsGeneralDictationKey" = "听写键";
 "settingsGeneralDictationOnView" = "按下或按住这个键即可听写。音频不会离开这台电脑，按键和开关设置也只对这台电脑生效。";
-"settingsGeneralDictationPicking" = "按 %1$@ 设为按住听写的键。按 Esc 保留 %2$@。";
+"settingsGeneralDictationPicking" = "按右侧 %1$@、右侧 %3$@ 或右侧 %4$@ 设为按住听写的键。按 Esc 保留右侧 %2$@。";
+"settingsGeneralDictationPickingKey" = "请按一个键…";
 "settingsGeneralDictationRight" = "右侧";
 "settingsGeneralFirstMateModel" = "大副模型";
 "settingsGeneralFirstMateModelAccount" = "大副模型和账户";

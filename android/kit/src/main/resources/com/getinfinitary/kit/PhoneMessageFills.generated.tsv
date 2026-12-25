@@ -7136,7 +7136,8 @@ settingsGeneralDictation
 settingsGeneralDictationDescription	place	
 settingsGeneralDictationKey		
 settingsGeneralDictationOnView		
-settingsGeneralDictationPicking	choices,key	
+settingsGeneralDictationPicking	first,key,second,third	
+settingsGeneralDictationPickingKey		
 settingsGeneralDictationRight		
 settingsGeneralFirstMateModel		
 settingsGeneralFirstMateModelAccount		

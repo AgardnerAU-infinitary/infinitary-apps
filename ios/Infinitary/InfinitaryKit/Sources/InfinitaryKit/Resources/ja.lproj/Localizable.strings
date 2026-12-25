@@ -6875,7 +6875,8 @@
 "settingsGeneralDictationDescription" = "キーを押すか押し続けると話せます。文字起こしは %1$@ で行われます。";
 "settingsGeneralDictationKey" = "音声入力のキー";
 "settingsGeneralDictationOnView" = "キーを押すか押し続けると音声入力できます。音声はこのコンピューターから送信されず、キーとスイッチの設定もここだけに適用されます。";
-"settingsGeneralDictationPicking" = "%1$@ を押して、音声入力で押し続けるキーにします。Esc で %2$@ のままにします。";
+"settingsGeneralDictationPicking" = "右 %1$@、右 %3$@、右 %4$@ のいずれかを押して、音声入力で押し続けるキーにします。Esc で右 %2$@ のままにします。";
+"settingsGeneralDictationPickingKey" = "キーを押してください…";
 "settingsGeneralDictationRight" = "右";
 "settingsGeneralFirstMateModel" = "一等航海士のモデル";
 "settingsGeneralFirstMateModelAccount" = "一等航海士のモデルとアカウント";

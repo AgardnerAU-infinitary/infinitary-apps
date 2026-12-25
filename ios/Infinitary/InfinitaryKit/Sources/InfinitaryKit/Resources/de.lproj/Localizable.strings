@@ -6875,7 +6875,8 @@
 "settingsGeneralDictationDescription" = "Drück oder halte die Taste, um zu sprechen. Deine Worte werden auf %1$@ transkribiert.";
 "settingsGeneralDictationKey" = "Diktiertaste";
 "settingsGeneralDictationOnView" = "Drück oder halte die Taste zum Diktieren. Deine Stimme, die Taste und der Schalter bleiben auf diesem Computer.";
-"settingsGeneralDictationPicking" = "Drück %1$@ als Taste, die du fürs Diktat hältst. Esc behält %2$@.";
+"settingsGeneralDictationPicking" = "Drück rechte %1$@, rechte %3$@ oder rechte %4$@ als Taste, die du fürs Diktat hältst. Esc behält rechte %2$@.";
+"settingsGeneralDictationPickingKey" = "Taste drücken…";
 "settingsGeneralDictationRight" = "rechts";
 "settingsGeneralFirstMateModel" = "Modell des ersten Offiziers";
 "settingsGeneralFirstMateModelAccount" = "Modell und Konto des ersten Offiziers";

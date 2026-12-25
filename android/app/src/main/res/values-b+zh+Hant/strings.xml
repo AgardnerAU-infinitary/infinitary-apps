@@ -7664,7 +7664,8 @@
     <string name="settingsGeneralDictationDescription">按下或按住這個鍵就能說話。你的話會在 %1$s 上轉成文字。</string>
     <string name="settingsGeneralDictationKey">聽寫鍵</string>
     <string name="settingsGeneralDictationOnView">按下或按住這個鍵即可聽寫。音訊不會離開這台電腦，按鍵和開關設定也只對這台電腦生效。</string>
-    <string name="settingsGeneralDictationPicking">按下 %1$s 設為按住聽寫的鍵。按 Esc 保留 %2$s。</string>
+    <string name="settingsGeneralDictationPicking">按下右側 %1$s、右側 %3$s 或右側 %4$s 設為按住聽寫的鍵。按 Esc 保留右側 %2$s。</string>
+    <string name="settingsGeneralDictationPickingKey">請按一個鍵…</string>
     <string name="settingsGeneralDictationRight">右側</string>
     <string name="settingsGeneralFirstMateModel">大副的模型</string>
     <string name="settingsGeneralFirstMateModelAccount">大副的模型和帳號</string>

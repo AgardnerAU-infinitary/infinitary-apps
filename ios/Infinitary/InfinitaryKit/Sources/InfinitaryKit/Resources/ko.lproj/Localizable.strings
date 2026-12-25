@@ -6875,7 +6875,8 @@
 "settingsGeneralDictationDescription" = "말하려면 키를 누르거나 누르고 있으세요. 받아쓰기는 %1$@에서 처리돼요.";
 "settingsGeneralDictationKey" = "받아쓰기 키";
 "settingsGeneralDictationOnView" = "키를 누르거나 길게 눌러 받아쓰세요. 음성은 이 컴퓨터 밖으로 나가지 않고 키와 스위치 설정도 이 컴퓨터에만 적용돼요.";
-"settingsGeneralDictationPicking" = "받아쓰기 때 누르고 있을 키로 %1$@ 중 하나를 누르세요. Esc를 누르면 %2$@ 키를 그대로 써요.";
+"settingsGeneralDictationPicking" = "받아쓰기 때 누르고 있을 키로 오른쪽 %1$@, 오른쪽 %3$@, 오른쪽 %4$@ 중 하나를 누르세요. Esc를 누르면 오른쪽 %2$@ 키를 그대로 써요.";
+"settingsGeneralDictationPickingKey" = "키를 누르세요…";
 "settingsGeneralDictationRight" = "오른쪽";
 "settingsGeneralFirstMateModel" = "일등항해사 모델";
 "settingsGeneralFirstMateModelAccount" = "일등항해사 모델과 계정";

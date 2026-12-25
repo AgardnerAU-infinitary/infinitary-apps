@@ -6875,7 +6875,8 @@
 "settingsGeneralDictationDescription" = "Appuyez sur la touche ou maintenez-la pour parler. Vos paroles sont transcrites sur %1$@.";
 "settingsGeneralDictationKey" = "Touche de dictée";
 "settingsGeneralDictationOnView" = "Appuyez sur la touche ou maintenez-la pour dicter. Le son, la touche et le réglage restent sur cet ordinateur.";
-"settingsGeneralDictationPicking" = "Appuyez sur %1$@ pour choisir la touche à maintenir pendant la dictée. Esc conserve %2$@.";
+"settingsGeneralDictationPicking" = "Appuyez sur %1$@ droite, %3$@ droite ou %4$@ droite pour choisir la touche à maintenir pendant la dictée. Esc conserve %2$@ droite.";
+"settingsGeneralDictationPickingKey" = "appuyez sur une touche…";
 "settingsGeneralDictationRight" = "droite";
 "settingsGeneralFirstMateModel" = "Modèle du second";
 "settingsGeneralFirstMateModelAccount" = "Modèle et compte du second";
