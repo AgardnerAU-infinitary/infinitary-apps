@@ -114,7 +114,7 @@ import { readStandIns } from "./standIns";
 import { StartTimings } from "./startTimings";
 import { ActivityStore } from "./storage/activityStore";
 import { type CardResolution, CardStore } from "./storage/cardStore";
-import { assertSavedDataCompatible, openCheckedDatabase } from "./storage/db";
+import { assertSavedDataCompatible, openDatabaseForStart } from "./storage/db";
 import { DecisionStore } from "./storage/decisionStore";
 import { usageReads } from "./storage/homeUsage";
 import { readLiveTasksAhead } from "./storage/liveTasksAhead";
@@ -219,7 +219,7 @@ export async function createServices(
   const claudeLoginFolders = () => claudeLoginFoldersOf(vault);
   // Checked at the top of this start, before anything could write to it.
   // Optional query index builds run after startCore returns (INF-9443, INF-9464).
-  const db = openCheckedDatabase(paths.userData, undefined, { deferQueryIndexes: true });
+  const db = await openDatabaseForStart(paths.userData);
   startTimings.mark("database-open");
   // The one decision ledger (P6): routing, account and whose-turn sort rows,
   // one writer.

@@ -2,7 +2,11 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
-import { repairForeignHomePaths, repairMovedTaskFolders } from "../folderMove/taskFolders";
+import {
+  repairForeignHomePaths,
+  repairMovedTaskFolders,
+  repairMovedTaskFoldersOffThread,
+} from "../folderMove/taskFolders";
 import {
   addCardAfterMerge,
   addCardAnswerer,
@@ -195,6 +199,8 @@ export type OpenDatabaseOptions = {
    * (INF-9443, INF-9464).
    */
   deferQueryIndexes?: boolean;
+  /** Leave a moved home's task folders to `openDatabaseForStart`, which repairs them off this thread. */
+  deferFolderRepair?: boolean;
 };
 
 /**
@@ -220,13 +226,28 @@ export function openCheckedDatabase(
   registerTaskSearch(db);
   migrate(db, throughVersion, options?.deferQueryIndexes === true);
   // A home that already moved still names the older folder on a task held
-  // elsewhere. The rewrite is idempotent, and a folder with no move record
+  // elsewhere. Each move is repaired once, and a folder with no move record
   // is left alone (folderMove/taskFolders.ts).
-  repairMovedTaskFolders(userDataDir, db);
+  if (!options?.deferFolderRepair) repairMovedTaskFolders(userDataDir, db);
   // A home moved from another kind of computer before the arrive read its paths in their own
   // form still names the old data folder (#1550). Idempotent (folderMove/taskFolders.ts).
   repairForeignHomePaths(userDataDir, db);
   recordPersistedFormat(userDataDir);
+  return db;
+}
+
+/**
+ * `openCheckedDatabase` for the first mate's start, whose window and phone
+ * wait on this thread: the optional query indexes are built once the core
+ * runs, and a moved home's task folders are repaired on the database thread,
+ * before the caller can read a task.
+ */
+export async function openDatabaseForStart(userDataDir: string): Promise<AppDatabase> {
+  const db = openCheckedDatabase(userDataDir, undefined, {
+    deferQueryIndexes: true,
+    deferFolderRepair: true,
+  });
+  await repairMovedTaskFoldersOffThread(userDataDir, db);
   return db;
 }
 
