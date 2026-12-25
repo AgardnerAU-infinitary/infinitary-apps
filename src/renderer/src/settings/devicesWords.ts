@@ -205,7 +205,8 @@ export const DEVICE_ROW_WORDS = {
  * closes unmerged. Every reach and version says it, since Remove now and
  * Remove when it is back both stop them (`stopTasksOn`). Only the other
  * first mate's computer keeps its set-up: nothing there is removed, so its
- * form says the tasks stop and nothing more.
+ * form gives both counts and leaves out only the sentence about removing
+ * what was set up there.
  */
 function stopLines(device: DeviceView, projects: string | null, cleanup = true): string[] {
   const tasks = device.tasks ?? 0;

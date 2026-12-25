@@ -762,7 +762,8 @@ describe("your devices after a task changes", () => {
  * unmerged (`TaskClosing.closeOpenPullRequest`), so the count follows each
  * live task's own change row: the number it opened, with no receipt yet. A
  * task whose own pull request merged adds nothing; one that also watches
- * another pull request counts its own.
+ * another pull request counts its own; one whose pull request was closed
+ * unmerged (its reading "no-pr") adds nothing until a new one is opened.
  */
 describe("the pull requests a computer's live tasks hold", () => {
   it("counts the live tasks there with an open pull request of their own, and no others", () => {
@@ -811,9 +812,63 @@ describe("the pull requests a computer's live tasks hold", () => {
         at: 7_000,
       },
     });
+    seedOn("watch-only");
+    tasks.delivery.recordPermissionRecords("watch-only", {
+      checkTarget: {
+        id: "review-release-only",
+        kind: "github",
+        host: "github.com",
+        owner: "octo",
+        name: "nimbus-api",
+        number: 8,
+        headSha: "9".repeat(40),
+        base: "main",
+        branch: "release-please--branches--main",
+        method: "squash",
+        title: "chore(main): release 1.2.0",
+        at: 7_000,
+      },
+    });
+    seedOn("closed-pr");
+    tasks.delivery.recordChangeEvidence("closed-pr", { prNumber: 4131, changeLabel: "#4131" });
+    tasks.delivery.recordChangeEvidence("closed-pr", { ci: "no-pr" });
     const row = computers.list().find((device) => device.id === deviceId);
-    // A task that also watches another pull request still closes its own, so it counts.
-    expect(row).toMatchObject({ tasks: 4, pulls: 2 });
+    // A task that also watches another pull request still closes its own, so it counts. A
+    // task that only watches one closes nothing, and one whose pull request was closed unmerged
+    // (its reading is "no-pr") closes nothing either.
+    expect(row).toMatchObject({ tasks: 6, pulls: 2 });
+  });
+
+  it("counts a task again once a pull request is opened after its branch read as no pull request", () => {
+    const { computers, tasks, db, deviceId } = homeAt("192.168.65.2");
+    seedProject(db, {
+      id: "harbour",
+      name: "harbour",
+      path: "/work/harbour",
+      origin: "https://github.com/acme/harbour.git",
+      kind: "project",
+      delivery: "direct-pr",
+    });
+    seedTask(tasks, {
+      id: "reopened-pr",
+      title: "Fix the footer",
+      status: "running",
+      deviceId,
+      repoId: "harbour",
+      branch: "inf/reopened-pr",
+    });
+    tasks.delivery.recordChangeEvidence("reopened-pr", { ci: "no-pr" });
+    const closed = computers.list().find((device) => device.id === deviceId);
+    expect(closed).toMatchObject({ tasks: 1 });
+    expect(closed).not.toHaveProperty("pulls");
+    tasks.delivery.selectOwnChange("reopened-pr", {
+      number: 4133,
+      headSha: "8".repeat(40),
+      base: "main",
+      url: "https://github.com/acme/harbour/pull/4133",
+    });
+    const reopened = computers.list().find((device) => device.id === deviceId);
+    expect(reopened).toMatchObject({ tasks: 1, pulls: 1 });
   });
 });
 

@@ -104,9 +104,14 @@ export const LIVE_OR_CLOSED_SINCE =
   // i18n-exempt: SQL, never shown to a person
   "SELECT id, created_at, seq FROM tasks WHERE status IN ('open', 'active') OR closed_at >= ?";
 
-/** Whether a stop may close this task's pull request, for a store without the change rows (`countActivePullsByDevice`). */
+/**
+ * Whether a stop may close this task's pull request, for a store without the
+ * change rows (`countActivePullsByDevice`). A reading of "no-pr" means the
+ * branch's pull request is closed or never opened, and a pull request opened
+ * since clears the reading (`selectOwnChange`).
+ */
 function closesOnStop(delivery: TaskDelivery | null | undefined): boolean {
-  return delivery?.prNumber !== undefined && delivery.ci !== "merged";
+  return delivery?.prNumber !== undefined && delivery.ci !== "merged" && delivery.ci !== "no-pr";
 }
 
 export class TaskStore {
@@ -951,8 +956,12 @@ export class TaskStore {
       `SELECT x.device_id FROM tasks t CROSS JOIN task_execution x ON x.task_id = t.id
        JOIN changes c ON c.rowid = (
          SELECT MIN(o.rowid) FROM changes o WHERE o.task_id = t.id AND o.head_branch IS t.branch)
+       LEFT JOIN task_delivery_evidence e ON e.task_id = t.id
+       LEFT JOIN task_permissions p ON p.task_id = t.id
        WHERE t.status = 'active' AND x.device_id IS NOT NULL
-         AND c.handle_number IS NOT NULL AND c.receipt_json IS NULL`,
+         AND c.handle_number IS NOT NULL AND c.receipt_json IS NULL
+         AND NOT (COALESCE(json_type(p.check_target_json), 'null') = 'null'
+           AND COALESCE(json_extract(e.evidence_json, '$.ci'), '') = 'no-pr')`,
     )
       .pluck()
       .all() as string[];
