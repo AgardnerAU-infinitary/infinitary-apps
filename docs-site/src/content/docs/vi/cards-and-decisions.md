@@ -301,6 +301,10 @@ Một dòng phản biện ở cuối thẻ, ngay trên các nút, cho biết ph�
 Sau khi kế hoạch thay đổi, nút đổi thành **Phản biện lại**.
 Tự động quyết định và vuốt không bao giờ nhấn nút này.
 
+**Phản biện** và **Rà soát kỹ** mỗi nút có một mũi tên nhỏ bên cạnh chữ để chọn mô hình làm việc rà soát.
+**Tự động**, mặc định, để ứng dụng chọn như trước; mức hoặc mô hình bạn chọn hiện trên nút, chẳng hạn **Phản biện bằng Grok 5 Heavy**, và không bắt đầu gì cho đến khi bạn nhấn nút.
+Chọn lại **Tự động**, hoặc nhấn Delete trên mũi tên, để xóa lựa chọn.
+
 ## Những việc chỉ bạn mới làm được {#things-only-you-can-do}
 
 Đôi khi một thay đổi cần một việc sau khi gộp mà chỉ bạn mới làm được, chẳng hạn cập nhật một ứng dụng trên máy tính khác.

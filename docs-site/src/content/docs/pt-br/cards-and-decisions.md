@@ -301,6 +301,10 @@ Uma linha de crítica no fim do cartão, logo acima dos botões, diz como está 
 Depois que o plano muda, o botão passa a ser **Criticar de novo**.
 Decidir automaticamente e deslizar nunca apertam esse botão.
 
+**Criticar** e **Revisar com cuidado** têm cada um uma pequena seta ao lado das palavras que escolhe o modelo que faz a revisão.
+**Auto**, o padrão, deixa o app escolher como antes; um nível ou modelo que você escolher aparece no botão, como **Criticar com Grok 5 Heavy**, e não inicia nada até você apertar o botão.
+Escolha **Auto** de novo, ou aperte Delete na seta, para limpar a escolha.
+
 ## Coisas que só você pode fazer {#things-only-you-can-do}
 
 Às vezes uma mudança precisa, depois de mesclada, de algo que só você pode fazer, como atualizar um app em outro computador.

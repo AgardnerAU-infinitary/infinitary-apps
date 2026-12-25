@@ -301,6 +301,10 @@ Una línea de crítica al final de la tarjeta, justo encima de sus botones, dice
 Después de que el plan cambie, el botón dice **Criticar de nuevo**.
 Decidir automáticamente y deslizar nunca lo pulsan.
 
+**Criticar** y **Revisar con cuidado** tienen cada uno una pequeña flecha junto a sus palabras que elige el modelo que hace la revisión.
+**Auto**, el valor por defecto, deja que la app elija como antes; un nivel o un modelo que elijas aparece en el botón, como **Criticar con Grok 5 Heavy**, y no inicia nada hasta que pulses el botón.
+Elige **Auto** otra vez, o pulsa Suprimir sobre la flecha, para borrarlo.
+
 ## Cosas que solo tú puedes hacer {#things-only-you-can-do}
 
 A veces un cambio necesita, después de fusionarse, algo que solo tú puedes hacer, como actualizar una app en otra computadora.

@@ -3791,6 +3791,10 @@
                         },
                         "name": {
                           "type": "string"
+                        },
+                        "direction": {
+                          "type": "boolean",
+                          "const": true
                         }
                       },
                       "required": [
@@ -3823,6 +3827,13 @@
                               "spent",
                               "pictures",
                               "context"
+                            ]
+                          },
+                          "tag": {
+                            "type": "string",
+                            "enum": [
+                              "planned",
+                              "built"
                             ]
                           }
                         },
@@ -47661,6 +47672,148 @@
         ]
       }
     },
+    "inf:cards:review-models": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": true
+              },
+              "levels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "level": {
+                      "type": "string",
+                      "enum": [
+                        "premium",
+                        "high",
+                        "medium",
+                        "low"
+                      ]
+                    },
+                    "auto": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "direction": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "name"
+                      ]
+                    },
+                    "models": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "provider": {
+                            "type": "string"
+                          },
+                          "miss": {
+                            "type": "string",
+                            "enum": [
+                              "provider",
+                              "unserved",
+                              "kept",
+                              "unplaced",
+                              "spent",
+                              "pictures",
+                              "context"
+                            ]
+                          },
+                          "tag": {
+                            "type": "string",
+                            "enum": [
+                              "planned",
+                              "built"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "name",
+                          "provider"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "level",
+                    "models"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "ok",
+              "levels"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": false
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "no-menu",
+                  "no-routing"
+                ]
+              }
+            },
+            "required": [
+              "ok",
+              "reason"
+            ]
+          }
+        ]
+      }
+    },
     "inf:cards:drafts": {
       "effect": "read",
       "reach": "views",
@@ -48013,6 +48166,67 @@
                   "line"
                 ]
               }
+            },
+            "reviewModel": {
+              "type": "object",
+              "properties": {
+                "actionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "pick": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "model": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        }
+                      },
+                      "required": [
+                        "model"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "level": {
+                          "type": "string",
+                          "enum": [
+                            "premium",
+                            "high",
+                            "medium",
+                            "low"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "level"
+                      ]
+                    }
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "premium",
+                    "high",
+                    "medium",
+                    "low"
+                  ]
+                }
+              },
+              "required": [
+                "actionId",
+                "pick"
+              ]
             }
           },
           "required": [
@@ -48374,6 +48588,77 @@
                     "line"
                   ]
                 }
+              },
+              "reviewModel": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "actionId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      },
+                      "pick": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "model": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256
+                              }
+                            },
+                            "required": [
+                              "model"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "level": {
+                                "type": "string",
+                                "enum": [
+                                  "premium",
+                                  "high",
+                                  "medium",
+                                  "low"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "level"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 256
+                      },
+                      "level": {
+                        "type": "string",
+                        "enum": [
+                          "premium",
+                          "high",
+                          "medium",
+                          "low"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "actionId",
+                      "pick"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
             "required": [
@@ -48733,6 +49018,67 @@
                         "line"
                       ]
                     }
+                  },
+                  "reviewModel": {
+                    "type": "object",
+                    "properties": {
+                      "actionId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      },
+                      "pick": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "model": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256
+                              }
+                            },
+                            "required": [
+                              "model"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "level": {
+                                "type": "string",
+                                "enum": [
+                                  "premium",
+                                  "high",
+                                  "medium",
+                                  "low"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "level"
+                            ]
+                          }
+                        ]
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 256
+                      },
+                      "level": {
+                        "type": "string",
+                        "enum": [
+                          "premium",
+                          "high",
+                          "medium",
+                          "low"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "actionId",
+                      "pick"
+                    ]
                   }
                 },
                 "required": [
@@ -48760,6 +49106,10 @@
                     "const": true
                   },
                   "notes": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "reviewModel": {
                     "type": "boolean",
                     "const": true
                   }
@@ -197779,6 +198129,67 @@
                 "line"
               ]
             }
+          },
+          "reviewModel": {
+            "type": "object",
+            "properties": {
+              "actionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "pick": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "model": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      }
+                    },
+                    "required": [
+                      "model"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "level": {
+                        "type": "string",
+                        "enum": [
+                          "premium",
+                          "high",
+                          "medium",
+                          "low"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "level"
+                    ]
+                  }
+                ]
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "premium",
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              }
+            },
+            "required": [
+              "actionId",
+              "pick"
+            ]
           }
         },
         "required": [

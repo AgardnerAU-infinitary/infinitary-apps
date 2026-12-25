@@ -301,6 +301,10 @@ Eine Kritik-Zeile am Ende der Karte, direkt über ihren Knöpfen, sagt, wie es u
 Nachdem sich der Plan geändert hat, heißt der Knopf **Erneut kritisieren**.
 Automatisch entscheiden und Wischen drücken ihn nie.
 
+**Kritik** und **Sorgfältig prüfen** haben neben ihren Worten je einen kleinen Pfeil, der das Modell wählt, das prüft.
+**Auto**, die Voreinstellung, lässt die App wie bisher wählen; eine Stufe oder ein Modell, das du wählst, steht im Knopf, etwa **Kritik mit Grok 5 Heavy**, und startet nichts, bis du den Knopf drückst.
+Wähl wieder **Auto** oder drück Entf auf dem Pfeil, um die Wahl zu löschen.
+
 ## Dinge, die nur du tun kannst {#things-only-you-can-do}
 
 Manchmal braucht eine Änderung nach dem Zusammenführen etwas, das nur du tun kannst, etwa eine App auf einem anderen Computer zu aktualisieren.

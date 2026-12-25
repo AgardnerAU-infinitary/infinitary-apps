@@ -301,6 +301,10 @@ Une ligne Critique en bas de la carte, juste au-dessus de ses boutons, dit où e
 Une fois le plan changé, le bouton devient **Critiquer à nouveau**.
 Décider automatiquement et le balayage ne l’appuient jamais.
 
+**Critiquer** et **Revoir minutieusement** ont chacun une petite flèche à côté de leurs mots qui choisit le modèle qui fait la revue.
+**Auto**, le réglage par défaut, laisse l’app choisir comme avant ; un niveau ou un modèle que tu choisis s’affiche dans le bouton, comme **Critiquer avec Grok 5 Heavy**, et ne lance rien tant que tu n’appuies pas sur le bouton.
+Choisis de nouveau **Auto**, ou appuie sur Suppr sur la flèche, pour l’effacer.
+
 ## Ce que vous seul pouvez faire {#things-only-you-can-do}
 
 Parfois, un changement demande après sa fusion quelque chose que vous seul pouvez faire, comme mettre à jour une app sur un autre ordinateur.
