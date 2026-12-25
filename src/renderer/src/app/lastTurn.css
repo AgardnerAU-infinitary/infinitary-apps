@@ -149,11 +149,13 @@
 }
 /* While the Firstmate works after a card round, the round's row starts with
    the spinning mark, at the line's start like a reply's, with no words, so
-   the row stays 22 px. */
+   the row stays 22 px. A full row takes the whole auto margin, so the padding
+   alone keeps the mark a reply's 8 px from the card's name. */
 [data-last-turn] .row.you .card-working {
   display: inline-flex;
   flex: none;
   margin-inline-end: auto;
+  padding-inline-end: 8px;
 }
 /* A card round (INF-6337's plan): the card's name before the captain's
    words on the one 22 px row. On a card round it is the round's button and
