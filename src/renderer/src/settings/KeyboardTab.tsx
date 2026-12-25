@@ -392,7 +392,9 @@ export function KeyboardTab() {
           }
         />
       </div>
-      <div style={{ marginBottom: ROW_GAP }}>
+      <div
+        style={{ display: "flex", flexDirection: "column", gap: ROW_GAP, marginBottom: ROW_GAP }}
+      >
         <KeyReminderRow />
         <TypingMarkRow />
       </div>
