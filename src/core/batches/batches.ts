@@ -183,6 +183,12 @@ export type BatchesOptions = {
     repo: RepoView,
   ) => boolean | "former-address" | "checking";
   /**
+   * The newer version a task's kept approval covers once an accepted repair carried it from
+   * `head` (a declared conflict repair): the line still holds `head` until that version is
+   * enqueued, so `approved` at `head` alone reads the approval as ended. Absent, none is.
+   */
+  repairedTo?: (taskId: string, head: string) => string | undefined;
+  /**
    * One reading of every change's approval, as a pass over the line and the open batch takes it:
    * what each `approved` answer reads of the records, settings and projects is read once for the
    * whole reading (`TaskService.readProjection`). Absent, each answer reads its own.

@@ -2029,6 +2029,9 @@ When the batch merges carrying each change its crewmate was told about, at those
 A rebuild instruction stays in place until the rebuilt version comes back: while the captain's merge approval covers the version still at the told version, the batch merging tells its crewmate nothing new, and the rebuilt version goes in the next batch as its own difference from the version it was built on, told again only when that difference clashes.
 A change whose entry still sits at the told version once that batch merged and no merge approval covers that version has its crewmate told once more, with the `batch-rebuild` wake's `main` words, to bring it up to date with the default branch as it now reads, and the told rebuild is replaced by that one, so its merge no longer waits for a version nobody will build (`LEFT_OUT_WORDS.rebuildOverdue`, `BatchRebuilds.wakeStanding`); the task's timeline says so (`BATCH_WORDS.rebuildMain`).
 That wake says the change is in no batch and not in line, asks for no `conflictRepair` and says the new version needs a new merge card once its checks pass.
+An approval an accepted repair carried from the told version to a newer one still covers it (`BatchesOptions.repairedTo`):
+the line holds the told version until the repaired one is enqueued,
+and that change is told nothing.
 A tell to bring the change up to date with the default branch, which carries no changes, never stands as merged and is never covered by a batch (`merged`, `practiceCovers`); it stays that version's one instruction, so a batch formed meanwhile that the version still clashes with tells it nothing more (`mainTold`).
 Once the batch ends otherwise, closed unmerged, with every change withdrawn, or merged without a change it was told about, each told left-out change's merge runs again: its entry no longer reads `rebuild`, and a clash with the default branch is steered as any other.
 Closing the task drops what it was told.

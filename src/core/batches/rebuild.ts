@@ -51,7 +51,7 @@ export type RebuildOwner = {
     | "taskNote"
     | "unmergedBase"
   > &
-    Partial<Pick<BatchesOptions, "approved" | "live" | "forgeFor">>;
+    Partial<Pick<BatchesOptions, "approved" | "live" | "forgeFor" | "repairedTo">>;
   record: (repoId: string) => BatchRecord;
   save: (repoId: string, record: BatchRecord) => BatchRecord;
   stillAt: (repo: RepoView) => boolean;
@@ -582,9 +582,18 @@ export class BatchRebuilds {
     return this.host.record(repo.id);
   }
 
-  /** Whether the captain's merge approval still covers `change` at its version. */
+  /**
+   * Whether the captain's merge approval still covers `change` at its version, or at the
+   * version an accepted repair carried it to from there: the line holds the old version until
+   * the repaired one is enqueued, and a wake in that window would call the change unapproved
+   * and ask its crewmate for a merge card the captain already gave (INF-17680).
+   */
   private kept(repo: RepoView, change: Pick<BatchChange, "taskId" | "head">): boolean {
-    return this.host.options.approved?.(change.taskId, change.head, repo) === true;
+    const approved = (head: string) =>
+      this.host.options.approved?.(change.taskId, head, repo) === true;
+    if (approved(change.head)) return true;
+    const repaired = this.host.options.repairedTo?.(change.taskId, change.head);
+    return repaired !== undefined && repaired !== change.head && approved(repaired);
   }
 
   /**

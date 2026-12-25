@@ -376,6 +376,41 @@ describe("a change that clashes with the open batch", () => {
     expect(home.heard.rebuilds).toHaveLength(2);
     expect(home.place(EXPORT)).not.toHaveProperty("rebuild");
   });
+  // Intent: INF-17680. A declared conflict repair moves the kept approval to the rebuilt version
+  // before the line holds it; the line's told version is then no unapproved change to wake.
+  it("tells nothing to a told left-out change whose approval an accepted repair carried to its rebuilt version, then carries that version", async () => {
+    const home = setup(EVERY_WAY, { rebuilding: true });
+    home.clashing.set("t-export", "t-parser");
+    home.approve(PARSER);
+    home.approve(EXPORT);
+    await home.pass();
+    const open = home.open();
+    home.host.report([passed("build")]);
+    home.host.ready("clean");
+    await home.pass();
+    expect(home.host.merges.map((merge) => merge.number)).toEqual([31]);
+    expect(home.heard.rebuilds).toHaveLength(1);
+    const settled = home.heard.settled.length;
+
+    // The repair is accepted: the approval covers the rebuilt version, which is not in line yet.
+    const rebuilt = { ...EXPORT, head: "e6f708192a3b4c5d6e7f8091a2b3c4d5e6f70819", at: 9_000 };
+    home.clashing.delete("t-export");
+    home.approvals.set("t-export", rebuilt.head);
+    home.repairs.set(`t-export:${EXPORT.head}`, rebuilt.head);
+    await home.pass();
+    await home.pass();
+    expect(home.heard.rebuilds).toHaveLength(1);
+    expect(home.heard.settled.slice(settled)).not.toContainEqual(["t-export"]);
+    expect(home.place(EXPORT)).toMatchObject({ state: "left-out", rebuild: { head: open.head } });
+
+    // Its kept merge enqueues the rebuilt version, which goes in the next batch.
+    await home.batches.enqueue(REPO, rebuilt);
+    await home.pass();
+    expect(home.members()).toEqual(["t-export"]);
+    expect(home.open().members[0]?.head).toBe(rebuilt.head);
+    expect(home.heard.rebuilds).toHaveLength(1);
+  });
+
   it("tells a new version that clashes with the batch formed after that tell to rebuild on it", async () => {
     const home = setup(EVERY_WAY, { rebuilding: true });
     home.clashing.set("t-export", "t-parser");

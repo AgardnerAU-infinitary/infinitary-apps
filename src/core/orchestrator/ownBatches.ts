@@ -164,6 +164,16 @@ export function createOwnBatches(owners: {
       const place = approvedWhere(kept, repo);
       return place === true ? covers(record, kept, head) : place;
     },
+    repairedTo: (taskId, head) => {
+      const record = tasks.get(taskId);
+      const top = standingAuthorization(record?.delivery);
+      if (!record || TaskService.isClosed(record) || !top) return undefined;
+      const carried = [top, ...(top.queued ?? [])].find(
+        (entry) =>
+          batchTakes(tasks, record, entry) && entry.lineage.some((step) => step.fromHead === head),
+      );
+      return carried ? candidateHead(carried) : undefined;
+    },
     // The captain's words hold the task's kept merge, which its standing approval keeps
     // whichever of its approvals covers this version (FI3-662).
     guidanceHolds: (taskId, head) => {

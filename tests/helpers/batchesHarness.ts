@@ -516,6 +516,8 @@ export function setup(
   /** Each task's standing merge approval: the version the captain approved. */
   const approvals = new Map<string, string>();
   const approvedOrigins = new Map<string, string | null>();
+  /** By task and version, the newer version an accepted repair carried its approval to. */
+  const repairs = new Map<string, string>();
   const closedTasks = new Set<string>();
   /** Changes whose branch no longer combines with what is ahead of it. */
   const conflicting = new Set<string>();
@@ -657,6 +659,7 @@ export function setup(
           : approvedOrigins.has(taskId) && approvedOrigins.get(taskId) !== repo.origin
             ? "former-address"
             : true,
+      repairedTo: (taskId, head) => repairs.get(`${taskId}:${head}`),
       live: (taskId) => !closedTasks.has(taskId),
       unmergedBase: (change) => {
         const version = unmergedBases.get(change.taskId);
@@ -898,6 +901,7 @@ export function setup(
     repos,
     heard,
     approvals,
+    repairs,
     closedTasks,
     conflicting,
     clashing,
