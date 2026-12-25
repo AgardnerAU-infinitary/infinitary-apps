@@ -95,6 +95,51 @@ A task with none - one saved before short titles, one whose author wrote none, a
 The helper never chooses or cuts a word, so a single word longer than the room stays whole and the surface that draws it decides what fits.
 A review's crew label reads `Review: ` before its builder's short title, while its builder is on the task board, rather than its own title's first three words, which the `Review: ` prefix spends (`docs/crew-orbits.md`, "Crew labels").
 
+## A task's markers
+
+A task may carry markers: short strings its filer chooses so later work can find it, such as `item:2065`.
+The app stores and matches them and never builds,
+splits or explains one;
+what a marker means lives in the instructions that set it,
+such as a repository's own docs,
+as a required action's `sharedId` is matched and never read (`docs/required-actions.md`).
+A crewmate sets them on a follow-up it files (`file_followup`,
+`markers`),
+and the first mate on a task it files (`create_task`) or edits (`update_task`),
+where the list given becomes exactly the task's markers and an empty list takes every one off.
+A marker is 1 to 64 printable ASCII characters with no spaces,
+and a task carries at most 20 (`markerRefusal`,
+`markersRefusal`,
+`src/core/tasks/taskMarkers.ts`);
+a list past a bound is refused whole in words that say what passes,
+and nothing is filed or changed.
+The record keeps one `task_markers` row per task and marker with who set it,
+a crewmate or the first mate (`docs/saved-data/task-markers.md`);
+`TaskService.replaceMarkers` is its one writer,
+and each change writes one quiet timeline line for the markers added and one for those taken off,
+off the feed.
+A by-key `tasks` read carries the task's own markers as `markers`.
+`tasks` with `marker` lists the tasks a whole marker finds,
+and with `marker_prefix` those any marker starting with the prefix finds,
+under the usual status,
+project and parent filters;
+each row then carries `matching_markers`,
+the markers that found it.
+A closed task carries its markers on into the task its work moved to,
+through chains of closed tasks:
+the task its `replaced-by` link names,
+and the fresh attempt whose `retry-of` names it after a stronger-model move,
+read as `TaskService.resolve` reads a name;
+so a marker finds the live task now doing the work,
+and such a marker names the key of the task it came from (`from`).
+The list walks the rule forward from the markers in the record reader (`markerSelectionClause`),
+and each page's rows walk it back from the page's own tasks,
+so their cost follows the page (`TaskMarkerStore.carriedInto`,
+`src/core/storage/taskMarkerStore.ts`);
+`src/core/tasks/taskMarkers.bounded.test.ts` checks both against the rule on every record of three tasks.
+A computer that runs work refuses markers, and a list by marker, when its home has no `task-markers` change, since an older home would drop them (`src/shared/contract-changes/task-markers.md`).
+The task export carries no markers, so an imported task carries none.
+
 ## Conversations on a task
 
 `TaskService.turns.setSessionFile` commits the current resume pointer and its `task_sessions` association together.
@@ -962,7 +1007,19 @@ An entry too long for a page keeps its short parts and names each long one with 
 Any other field, and a history read with an offset, is read from a 1-based character offset, oldest first.
 A history's `limit` beside offset 1 is the limit alone; beside a later offset it is refused, since the two count from opposite ends.
 The answer's nextOffset continues that field, and none ends it.
-A list never pages by field: its rows carry only key, status, title, waiting line, hold (a time the first mate set, `docs/task-graph.md`, "Context block") and closing reason (`taskListRow`, INF-9156).
+A list never pages by field:
+its rows carry only key,
+status,
+title,
+waiting line,
+hold (a time the first mate set,
+`docs/task-graph.md`,
+"Context block"),
+closing reason and,
+on a list by marker,
+the markers that found it (`matching_markers`) (`taskListRow`,
+`src/shared/taskListRow.ts`,
+INF-9156).
 Each page fits the same 50,000-character band, in characters and in UTF-8 bytes, so the client does not replace it with a saved file.
 The first mate's 100,000-token cap stays the outer limit and is not this band.
 Distinct historical reports and differing closing card and offer bodies remain whole, alongside every event id, answer, action and other metadata.
