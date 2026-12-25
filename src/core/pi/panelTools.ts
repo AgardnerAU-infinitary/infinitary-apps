@@ -2,7 +2,7 @@ import { Type } from "typebox";
 import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
 import { mountLine } from "../personal/panelMounts";
 import type { PanelCaptureResult, PanelPlaceResult } from "../personal/personalExtensions";
-import { crewmateTool } from "../session/tools";
+import { callWithSignal, crewmateTool } from "../session/tools";
 
 /**
  * The live-build crewmate's three checks (talk-to-personalize Step 4, design
@@ -136,8 +136,8 @@ export function capturePanelToolFor(mode?: AppToolWordsMode) {
     }),
     bind: ({ onCapturePanel }) =>
       onCapturePanel &&
-      (async (params) => {
-        const result = await onCapturePanel({ id: params.id });
+      (async (params, signal) => {
+        const result = await callWithSignal(onCapturePanel, [{ id: params.id }], signal);
         const text = renderCaptureText(result);
         return result.ok ? { text, images: result.images } : { text };
       }),

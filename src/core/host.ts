@@ -180,13 +180,17 @@ export type HostPanelShot = { png: Buffer; width: number; height: number };
  * The live window's theme is not changed. Null when the window draws no such
  * panel; `no-window` when there is no window to look in, such as a first mate
  * a command started with no window open beside it. An effect, not a policy:
- * what to capture and when is the core's.
+ * what to capture and when is the core's. The signal is the caller's stop:
+ * once it aborts, the capture rejects with its reason at once.
  */
 export type HostPanelCapture = {
-  capturePanel: (input: {
-    panelId: string;
-    theme: "dark" | "light";
-  }) => Promise<HostPanelShot | null | "no-window">;
+  capturePanel: (
+    input: {
+      panelId: string;
+      theme: "dark" | "light";
+    },
+    signal?: AbortSignal,
+  ) => Promise<HostPanelShot | null | "no-window">;
 };
 
 /**

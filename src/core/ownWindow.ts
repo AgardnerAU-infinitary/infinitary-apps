@@ -91,15 +91,19 @@ export class OwnWindow {
   /**
    * Asks the window one thing; rejects in plain words when none is open, it
    * leaves, it could not, or it gives no answer within `within` (milliseconds,
-   * with the words that say so).
+   * with the words that say so), and with the signal's reason once the
+   * signal aborts. A stopped ask is forgotten, so its late answer changes nothing.
    */
   async ask<K extends Kind>(
     ask: Extract<OwnWindowAsk, { kind: K }>,
     within?: { ms: number; words: string },
+    signal?: AbortSignal,
   ): Promise<AnswerOf<K>> {
     if (!this.window) throw new Error(OWN_WINDOW_WORDS.noWindow);
+    signal?.throwIfAborted();
     const id = randomUUID();
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let stopped: (() => void) | undefined;
     const answered = new Promise<OwnWindowAnswer>((resolve, reject) => {
       this.waiting.set(id, { kind: ask.kind, resolve, reject });
       if (within)
@@ -107,9 +111,19 @@ export class OwnWindow {
           this.waiting.delete(id);
           reject(new Error(within.words));
         }, within.ms);
+      if (signal) {
+        stopped = () => {
+          this.waiting.delete(id);
+          reject(signal.reason);
+        };
+        signal.addEventListener("abort", stopped, { once: true });
+      }
     });
     this.send({ id, ask });
-    const answer = await answered.finally(() => clearTimeout(timer));
+    const answer = await answered.finally(() => {
+      clearTimeout(timer);
+      if (stopped) signal?.removeEventListener("abort", stopped);
+    });
     if (answer.kind === "failed") throw new Error(answer.message);
     return answer as AnswerOf<K>;
   }
@@ -119,10 +133,13 @@ export class OwnWindow {
    * `no-window` when none is open to ask. A window from before this ask
    * would never answer it, so it is refused in plain words instead.
    */
-  async capturePanel(input: {
-    panelId: string;
-    theme: "dark" | "light";
-  }): Promise<HostPanelShot | null | "no-window"> {
+  async capturePanel(
+    input: {
+      panelId: string;
+      theme: "dark" | "light";
+    },
+    signal?: AbortSignal,
+  ): Promise<HostPanelShot | null | "no-window"> {
     if (!this.window) return "no-window";
     if (!this.takesPanelCaptures())
       throw new Error(
@@ -135,6 +152,7 @@ export class OwnWindow {
         // i18n-exempt: served to the crewmate's capture_panel result.
         words: `Infinitary's window on this computer gave no answer within ${PANEL_CAPTURE_ANSWER_MS / 1000} seconds`,
       },
+      signal,
     );
     if (picture === "no-window") return "no-window";
     if (picture === "no-panel") return null;

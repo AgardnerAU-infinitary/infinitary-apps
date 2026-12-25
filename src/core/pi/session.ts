@@ -974,6 +974,11 @@ class PiRollingSession implements ModelSession {
       this.failure = summaries ? SUMMARY_FAILED_TEXT : failure;
     }
     if (this.options.local) this.session.abortCompaction();
+    // Pi reads its queue once more after a running tool returns, and would
+    // write the steers it holds into the turn being cut, where no request
+    // carries them (outside issue #1507). Taken out first, they stay the
+    // owner's (`takeUndeliveredSteers`), as the safe stop's do.
+    if (this.session.isStreaming) this.keptSteers.push(...this.session.clearQueue().steering);
     return this.session.abort();
   }
 

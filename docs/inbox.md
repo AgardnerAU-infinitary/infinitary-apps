@@ -189,6 +189,8 @@ Whether such a report is a refusal is the first mate's judgment, and the host ac
 
 One rule for every rolling session, on both backends (the session contract's `takeUndeliveredSteers`, `src/core/session/session.ts`): a steer the session accepted but no turn took in - it landed after Pi's run made its last look at its queue, or no turn of the Claude client acknowledged it - comes back at the turn's end instead of being lost.
 What comes back is not always the newest: a conversation on another computer refuses a steer that arrives before its turn starts there, and takes the later ones.
+A stop that cuts a Pi turn first takes the steers Pi still holds out of its queue (`abort`, `src/core/pi/session.ts`), as the safe stop does.
+Otherwise Pi reads its queue once more after a running tool returns and writes them into the cut turn, where no request carries them (outside issue #1507).
 
 - **The first mate's lane.**
   `FirstmateSteers.redeliverUndeliveredSteers` parks the captain's words the session gave back on the lane as theirs, and the drain serves them as the next turn.
