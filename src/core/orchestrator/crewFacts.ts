@@ -361,6 +361,16 @@ export class CrewFacts {
    * back on the lane instead (`KeptApproval.strandGuidance`).
    */
   private unreadMarks(taskId: string): InboxRow[] {
+    return this.unheardRows(taskId)
+      .filter((row) => guidanceMarkOf(row.facts) !== undefined)
+      .sort((a, b) => markOf(a) - markOf(b));
+  }
+
+  /**
+   * The lane's rows the conversation has still to take: those waiting, and those in flight on a
+   * steer the session has not read yet. A row set aside went to the first mate instead.
+   */
+  unheardRows(taskId: string): InboxRow[] {
     const inbox = this.core.options.inbox;
     return [
       ...inbox.allFor(taskId).filter((row) => row.escalatedAt === null),
@@ -371,9 +381,7 @@ export class CrewFacts {
             this.core.steer.steering(row.id) ||
             this.core.tasks.get(taskId)?.turn.carriesUnread(row.id) === true,
         ),
-    ]
-      .filter((row) => guidanceMarkOf(row.facts) !== undefined)
-      .sort((a, b) => markOf(a) - markOf(b));
+    ];
   }
 
   /**
