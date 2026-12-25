@@ -254,6 +254,17 @@ export class TaskExecutionStore {
     return row ? fromRow(row) : NO_EXECUTION;
   }
 
+  /** The task's stay and the computer it is on, in those columns alone, as `stayHold` reads its state. */
+  stayOf(taskId: string): Pick<TaskExecution, "stay" | "stayOn"> {
+    if (!this.numbered()) return { stay: 0, stayOn: null };
+    const row = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      "SELECT stay, stay_on FROM task_execution WHERE task_id = ?",
+    ).get(taskId) as Pick<Row, "stay" | "stay_on"> | undefined;
+    return { stay: row?.stay ?? 0, stayOn: row?.stay_on ?? null };
+  }
+
   /** Each named task's stay and the computer it is on, in one read; a task with no row has none. */
   staysOf(taskIds: readonly string[]): Map<string, { stay: number; stayOn: string | null }> {
     const stays = new Map<string, { stay: number; stayOn: string | null }>();

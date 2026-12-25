@@ -49,7 +49,7 @@ export class TaskPlacement {
   stayOf(id: string): TaskStay {
     const execution = this.writer.store.execution;
     if (!execution.exists()) return { stay: 0, on: null };
-    const { stay, stayOn } = execution.get(id);
+    const { stay, stayOn } = execution.stayOf(id);
     return { stay, on: stayOn };
   }
 
