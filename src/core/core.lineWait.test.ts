@@ -158,7 +158,7 @@ it("serves one heavy-run wait and bounds the same hold from its admission once i
     const served = "with a heavy run waiting over 30 minutes in the line can move";
     await waitFor(() => segments(served).length === 1, 20_000);
     expect(segments(served)[0]).toContain(
-      "Call move_task only on the captain's ask, with the destination's moveTo as computer and from_card line-move-home; for each task their choice keeps here, call move_task with stay_from line-move-home.",
+      "Call infinitary-task-axi move only on the captain's ask, with the destination's moveTo as computer and from_card line-move-home; for each task their choice keeps here, call infinitary-task-axi move with stay_from line-move-home.",
     );
     const facts = JSON.parse(segments(served)[0]?.split("\nFacts: ")[1] ?? "null");
     // INF-16813 part quiet-line-wakes: the wake names what can move, never the run it rode on,
