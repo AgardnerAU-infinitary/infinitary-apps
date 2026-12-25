@@ -900,7 +900,7 @@ export class HostOps {
         !this.core.facts.laneHeld(record.id)
       )
         void this.core.sessions
-          .resumeTask(record.id)
+          .resumeTask(record.id, "lane-resume")
           .then((resumed) => this.core.turns.deliverPendingToTask(resumed))
           .catch(() => {
             // The row is durable; the tick sweep retries the resume.

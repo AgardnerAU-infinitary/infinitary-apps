@@ -5,6 +5,7 @@ import { migration as cardLinkUnlimitedStep } from "./migration-steps/card-link-
 import { migration as usageEffortStep } from "./migration-steps/usage-effort";
 import { migration as taskMarkersStep } from "./migration-steps/task-markers";
 import { migration as projectBatchAsksStep } from "./migration-steps/project-batch-asks";
+import { migration as taskStayStateStep } from "./migration-steps/task-stay-state";
 
 export const MIGRATION_STEPS: readonly Migration[] = [
   cardRowEndingsStep,
@@ -12,4 +13,5 @@ export const MIGRATION_STEPS: readonly Migration[] = [
   usageEffortStep,
   taskMarkersStep,
   projectBatchAsksStep,
+  taskStayStateStep,
 ];

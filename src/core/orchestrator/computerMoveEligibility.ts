@@ -42,22 +42,18 @@ import { describeStatus } from "./settleService";
 export const ANSWER_BOUND = 15 * 60 * 1000;
 
 /**
- * A move to another computer holds its task's lane from the moment its work
- * starts its rehearsal at the safe pause (`crossing`, set once the move's
- * look finds nothing it waits for, before the rehearsal's read) until it has moved, its new
- * conversation opened there and its dependencies installed (`restartFrom`,
- * `preparing`, `reopenMovedTask`). A move still waiting for a safe pause
- * holds nothing: what it waits for, such as the task's own review, may
- * need the crewmate's next turn (INF-7437). Read by `CrewFacts.laneHold`
- * and by the record's footer, so both say one span.
+ * A move to another computer holds its task's lane while it holds the
+ * task's stay (`taken`: from its safe pause, before its rehearsal's read,
+ * until it lands or stays; docs/helper/stay-holder.md), and in the
+ * stay it lands in until its new conversation opened there and its
+ * dependencies installed (`restartFrom`, `preparing`, `reopenMovedTask`). A
+ * move still waiting for a safe pause holds nothing: what it waits for,
+ * such as the task's own review, may need the crewmate's next turn
+ * (INF-7437). Read by `CrewFacts.laneHold` and by the record's footer, so
+ * both say one span.
  */
-export function moveHoldsLane(move: ComputerMove | undefined, crossing: boolean): boolean {
-  return (
-    crossing ||
-    move?.phase === "moving" ||
-    move?.restartFrom !== undefined ||
-    move?.preparing === true
-  );
+export function moveHoldsLane(move: ComputerMove | undefined, taken: boolean): boolean {
+  return taken || move?.restartFrom !== undefined || move?.preparing === true;
 }
 
 type EligibilityHost = {
@@ -72,7 +68,8 @@ type EligibilityHost = {
   modelName(model: { provider: string; id: string }): string;
   beingUpdated(deviceId: string): boolean;
   waitsOnAwaySource(record: TaskRecord): boolean;
-  isCrossing(taskId: string): boolean;
+  /** Whether the task's own move holds its stay (`StayHolder`). */
+  moveHoldsStay(taskId: string): boolean;
   laneHeld(taskId: string): boolean;
   /** A switch to another model runs for the task now (`TaskMoves.runMove`). */
   switchingModel(taskId: string): boolean;
@@ -172,7 +169,7 @@ export class ComputerMoveEligibility {
    * waits.
    */
   private messagesFact(taskId: string, move: ComputerMove): Pick<ComputerMoveView, "messages"> {
-    if (moveHoldsLane(move, this.host.isCrossing(taskId))) return { messages: "wait" };
+    if (moveHoldsLane(move, this.host.moveHoldsStay(taskId))) return { messages: "wait" };
     if (move.phase === "waiting" && !this.host.laneHeld(taskId) && !this.isAway(move.from, taskId))
       return { messages: "reach" };
     return {};

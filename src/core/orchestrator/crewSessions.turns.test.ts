@@ -119,6 +119,42 @@ describe("a start that finds many finished jobs", () => {
   });
 });
 
+// INF-15980's goal: only an open stay accepts work. An open that waits its turn has no crewmate yet
+// for a move to wait for, so the move may take the stay between its door and its turn.
+it("opens no conversation a move's stay overtook while it waited its turn, and opens it once when the stay is open again", async () => {
+  const h = setup(fakeCrewmate());
+  const pair = TASKS.slice(0, 2);
+  for (const id of pair)
+    seedTask(h.tasks, {
+      id,
+      title: `Run ${id}`,
+      status: "idle",
+      sessionFile: `/sessions/${id}.jsonl`,
+      worktreeDir: `/worktrees/${id}`,
+    });
+  const [first = "", second = ""] = pair;
+  const { note, tasks } = journal();
+  const fresh = reboot(h, async (spec: SessionSpec) => {
+    note("open", spec.owner);
+    return fakeCrewmate({
+      owner: spec.owner,
+      resume: { backend: "pi", sessionFile: `/sessions/${spec.owner}.jsonl` },
+    });
+  });
+
+  const opens = pair.map((id) => fresh.sessions.resumeTask(id, "lane-resume"));
+  expect(h.tasks.stays.take(second, "move")).toBe(true);
+  await opens[0];
+  for (let turn = 0; turn < 10; turn++) await new Promise((resolve) => setImmediate(resolve));
+  expect(tasks("open")).toEqual([first]);
+
+  expect(h.tasks.placement.giveStayBack(second, "move")).toBe(true);
+  await opens[1];
+  expect(tasks("open")).toEqual([first, second]);
+  await fresh.disposeAll();
+  await h.supervisor.disposeAll();
+});
+
 /** Every task's conversation on one computer that runs work, its opens answered together. */
 function workComputerWorld() {
   const events = journal();

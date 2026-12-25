@@ -14,6 +14,7 @@ import {
 } from "@shared/providers";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { isFolderRepair } from "@shared/routingPolicy";
+import { type StayActor, StayRefused } from "@shared/stayDoors";
 import { planOf, type TaskPlan } from "@shared/taskPlan";
 import { renderKeptAppToolMentions } from "../axi/appToolWords";
 import { computerBehind, contractChange } from "../connection/contractChanges";
@@ -766,18 +767,42 @@ export class CrewSessions {
    * open, and two wakes after a restart each ask. A move or a restart waits
    * for an open under way, whose crewmate it let go (`openResumed`). A switch
    * to another model a quit kept from its turn's end runs first, opening the
-   * conversation itself (docs/task-record.md).
+   * conversation itself (docs/task-record.md). Every open passes the stay's
+   * conversation door as `actor` (docs/helper/stay-holder.md): while
+   * a move holds the stay it waits behind it or is refused (`StayRefused`),
+   * as the actor's row says.
    */
-  resumeTask(taskId: string, move?: MoveTarget, restart?: CrewmateRestart): Promise<TaskRuntime> {
+  resumeTask(
+    taskId: string,
+    actor: StayActor,
+    move?: MoveTarget,
+    restart?: CrewmateRestart,
+  ): Promise<TaskRuntime> {
     const replaces = move !== undefined || restart !== undefined;
     const opening = this.resuming.get(taskId);
     if (opening && !replaces) return opening;
     const live = this.core.tasks.get(taskId);
     if (!opening && !replaces && live?.session && !live.turn.closing) return Promise.resolve(live);
     const ran = replaces || live ? undefined : this.core.moves.switchBeforeOpen(taskId);
-    if (ran) return ran.then(() => this.core.tasks.get(taskId) ?? this.resumeTask(taskId));
-    const open = () =>
-      openOnLane(this.core, taskId, { move, restart }, (m, r) => this.openResumed(taskId, m, r));
+    if (ran) return ran.then(() => this.core.tasks.get(taskId) ?? this.resumeTask(taskId, actor));
+    const stays = this.core.options.tasks.stays;
+    const open = async (): Promise<TaskRuntime> => {
+      for (;;) {
+        // An open stay passes in this turn, so a switch to a named model on the first mate's
+        // computer can register its crewmate before this returns; any other open waits on the way.
+        const met = stays.door(taskId, actor);
+        const door = met.kind === "wait" ? await stays.enter(taskId, actor) : met;
+        if (door.kind !== "pass") throw new StayRefused(door);
+        try {
+          return await openOnLane(this.core, taskId, { move, restart }, (m, r) =>
+            this.openResumed(taskId, actor, m, r),
+          );
+        } catch (caught) {
+          // A move took the stay before the crewmate was registered: wait behind it, then open.
+          if (!(caught instanceof StayRefused && caught.answer.kind === "wait")) throw caught;
+        }
+      }
+    };
     const resuming = opening ? opening.then(open, open) : open();
     this.resuming.set(taskId, resuming);
     const opened = () => {
@@ -789,6 +814,7 @@ export class CrewSessions {
 
   private async openResumed(
     taskId: string,
+    actor: StayActor,
     move?: MoveTarget,
     restart?: CrewmateRestart,
     /** The computer answered that it holds no conversation to reattach to. */
@@ -1024,6 +1050,11 @@ export class CrewSessions {
     // only reattaches to what is held there. A move's, and an older
     // computer's, which may reattach or open anew, are checked as new.
     const creation = !reattaching;
+    // Asked again with nothing awaited before the crewmate is registered: this
+    // open waited for its turn and its readings, and a move sees no crewmate
+    // to wait for until then, so it may have taken the stay meanwhile.
+    const door = this.core.options.tasks.stays.door(record.id, actor);
+    if (door.kind !== "pass") throw new StayRefused(door);
     // One opened anew on a computer that runs work is marked refused there
     // before it is asked, so a quit or a failure before it is accepted
     // leaves nothing the next open reattaches to (`refusedThere`).
@@ -1070,14 +1101,14 @@ export class CrewSessions {
         this.core.updates.waitForUpdate(record.id, behind);
       // Nothing is held there: a new conversation opens, routed first.
       if (reattaching && caught instanceof NeedsNewConversation)
-        return this.openResumed(taskId, move, restart, true);
+        return this.openResumed(taskId, actor, move, restart, true);
       // A routed open that surely opened nothing - it failed here, or its
       // computer answered that it left nothing new there - passes that model
       // and account over, and routes among the rest with no delivery spent.
       const nothing = machine === LOCAL_MACHINE_ID || caught instanceof NothingOpenedThere;
       if (rerouted && !superseded() && nothing) {
         rerouted.passOver();
-        return this.openResumed(taskId, move, restart, known);
+        return this.openResumed(taskId, actor, move, restart, known);
       }
       if (superseded()) throw caught;
       // One on a model it keeps gives its work back unspent all the same.
@@ -1145,7 +1176,7 @@ export class CrewSessions {
     }
     if (verdict !== "committed") {
       refuse();
-      if (verdict === "again") return this.openResumed(taskId, move, restart, known);
+      if (verdict === "again") return this.openResumed(taskId, actor, move, restart, known);
       if (verdict === "elsewhere") {
         throw new NotAcceptedError(
           "This task's conversation opened on another model or conversation than it asked, so it takes no words.",

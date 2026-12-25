@@ -9,6 +9,7 @@ import { AUTOMATIC_COMPUTER, type ComputerMove } from "@shared/placement";
 import { agoWords, leftBehindSaid, moveOutOfReach } from "@shared/recordBar";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { MoveDestination, MoveOptions, TaskView } from "@shared/tasks";
+import type { MoveEnding, StayHold } from "@shared/workStay";
 import { seatTool } from "../axi/appToolWords";
 import { computerBehind } from "../connection/contractChanges";
 import {
@@ -98,7 +99,7 @@ export class ComputerMoves {
       modelName: (model) => host.modelName(model),
       beingUpdated: (id) => host.beingUpdated(id),
       waitsOnAwaySource: (record) => this.waitsOnAwaySource(record),
-      isCrossing: (id) => this.computerMoving.has(id),
+      moveHoldsStay: (id) => movesHoldStay(options.tasks.stays.hold(id)),
       laneHeld: (id) => host.laneHeld(id),
       switchingModel: (id) => models.switchingModel(id),
     });
@@ -110,8 +111,14 @@ export class ComputerMoves {
       resend: (computer) => void options.moveChangedLine?.(computer),
       goesOn: (id) => this.goesOn(id),
     });
-    this.confirmations = new SourceConfirmations(options, host, look, this.eligibility, (id, end) =>
-      this.movedPlaces.moveEnded(id, end),
+    this.confirmations = new SourceConfirmations(
+      options,
+      host,
+      look,
+      this.eligibility,
+      (id, end) => {
+        if (options.tasks.placement.writeMoveEnding(id, end)) this.movedPlaces.moveEnded(id, end);
+      },
     );
   }
 
@@ -448,7 +455,12 @@ export class ComputerMoves {
     for (const record of this.options.tasks.listActive()) {
       this.confirmations.resume(record);
       const move = record.shape?.computer_move;
-      if (!move || this.computerMoving.has(record.id)) continue;
+      if (this.computerMoving.has(record.id)) continue;
+      // A stay a move took is given back by the step that ends it; one a
+      // quit left taken while the move had not begun crossing (waiting) or
+      // had nothing left (none) opens again, the same stay.
+      if (move?.phase !== "moving" && move?.phase !== "undoing") this.giveBackTaken(record.id);
+      if (!move) continue;
       if (move.phase === "waiting") void this.runComputerMove(record.id).catch(warnMove);
       else if (move.phase === "moving")
         await this.endUnfinishedMove(record.id, "Infinitary stopped while its work moved");
@@ -550,10 +562,17 @@ export class ComputerMoves {
    */
   runComputerMove(taskId: string, stays?: () => void): Promise<void> {
     return this.trackComputerMove(
-      this.runComputerMoveOperation(taskId).then((started) => {
-        if (!started) stays?.();
-      }),
+      this.options.tasks.stays
+        .asHolder(taskId, () => this.runComputerMoveOperation(taskId))
+        .then((started) => {
+          if (!started) stays?.();
+        }),
     );
+  }
+
+  /** Gives back open the stay this task's move took, when it holds one; the same stay. */
+  private giveBackTaken(taskId: string): void {
+    if (this.options.tasks.placement.giveStayBack(taskId, "move")) this.host.broadcastCrewCounts();
   }
 
   /** Resolves true once the move started carrying the work, false when it stays put for now. */
@@ -584,6 +603,11 @@ export class ComputerMoves {
     if (fresh?.phase !== "waiting" || fresh.at !== move.at || fresh.unconfirmed) return false;
     if (this.computerMoving.has(taskId) || this.host.disposed()) return false;
     this.sourceAsked.delete(taskId);
+    // The safe pause: the move takes the task's stay, so every other actor
+    // waits behind it or is refused at its door until the move gives it back
+    // (docs/helper/stay-holder.md). A stay a close or a discard took,
+    // or one that ended, is not the move's to take.
+    if (!this.options.tasks.stays.take(taskId, "move")) return false;
     // Held through its rehearsal too, so no other look starts it and no cancel lands mid-read.
     this.computerMoving.add(taskId);
     // Its rehearsal, before anything is let go: a refusal ends the move with nothing changed.
@@ -592,6 +616,7 @@ export class ComputerMoves {
       refusal = await this.eligibility.landingRefusal(record, move.to, move.from, away);
     } catch (caught) {
       this.computerMoving.delete(taskId);
+      this.giveBackTaken(taskId);
       const problem = englishOf(
         said("crewmateMoveNoAnswerWaiting", {
           computer: this.computerName(move.to),
@@ -634,7 +659,7 @@ export class ComputerMoves {
             ...move,
             problem: `the working copy it left on ${this.computerName(move.to)} could not be removed first: ${errorText(caught)}`,
           });
-          this.host.broadcastCrewCounts();
+          this.giveBackTaken(taskId);
           return true;
         }
       }
@@ -684,7 +709,7 @@ export class ComputerMoves {
           problem: `its work could not be packed: ${errorText(caught)}`,
         });
         this.packFailedThere.add(taskId);
-        this.host.broadcastCrewCounts();
+        this.giveBackTaken(taskId);
         return true;
       }
       const toName = this.computerName(move.to);
@@ -763,6 +788,7 @@ export class ComputerMoves {
                 : `${who} moved it from ${fromName} to ${toName}; it keeps its key, branch, working copy and files`,
             }),
         ...(away ? { awayCopy: { from: move.from, head: out.head, at: this.host.now() } } : {}),
+        ending: endingOf(move, "landed"),
       });
       // One that throws from here ends a committed move, never an unfinished one.
       committed = true;
@@ -787,6 +813,8 @@ export class ComputerMoves {
     } finally {
       await rm(pack, { force: true }).catch(() => {});
       this.computerMoving.delete(taskId);
+      // Whatever ended it before its commit, the stay it took opens again.
+      if (!committed) this.giveBackTaken(taskId);
       this.host.broadcastCrewCounts();
     }
     if (committed) {
@@ -810,9 +838,8 @@ export class ComputerMoves {
   private goOnAfterMove(taskId: string): void {
     // Its one word that the move ended rides this turn, its runs' places sent ahead, once
     // its conversation is open: a waiting reopen tells it then, so a place's keep starts claimable.
-    const move = this.options.tasks.get(taskId)?.shape?.computer_move;
     const runtime = this.host.runtime(taskId);
-    if (move && runtime) this.movedPlaces.moveEnded(taskId, { outcome: "moved", at: move.at });
+    if (runtime) this.tellEnding(taskId, "landed");
     if (runtime && this.goesOn(taskId)) this.host.carryOn(runtime);
     else this.host.deliverLane(taskId);
   }
@@ -853,7 +880,8 @@ export class ComputerMoves {
     // turn under way there or not, so it takes no turn of its own here.
     const handedOver = joined && before?.shape?.computer_move?.restartFrom === undefined;
     try {
-      const resumed = this.host.runtime(taskId) ?? (await this.host.resumeTask(taskId));
+      const resumed =
+        this.host.runtime(taskId) ?? (await this.host.resumeTask(taskId, "move-reopen"));
       const machine = this.host.machineOf(taskId);
       const installing = joined
         ? undefined
@@ -926,32 +954,54 @@ export class ComputerMoves {
     if (!record || !this.sameMove(taskId, move)) return;
     const from = this.computerName(move.from);
     const to = this.computerName(move.to);
-    this.options.tasks.placement.setComputerMove(taskId, null, {
-      ...saidLine(said("crewmateMoveNotStarted", { to, reason: refusal.text, from })),
-      actor: "host",
-      feed: true,
-    });
-    this.host.tellFirstmate(taskId, {
-      facts: {
-        kind: "computer-move-unfinished",
-        task: { id: record.id, key: record.key || record.id, title: record.title },
-        from,
-        to,
-        reason: refusal.text,
-        by: move.by,
-        ...(move.hours ? { hours: true as const } : {}),
-        ...(move.card ? { card: move.card } : {}),
-        at: move.at,
+    const wrote = this.options.tasks.placement.endMoveStaying(taskId, {
+      next: null,
+      ending: endingOf(move, "stayed", refusal.text),
+      line: {
+        ...saidLine(said("crewmateMoveNotStarted", { to, reason: refusal.text, from })),
+        actor: "host",
+        feed: true,
       },
     });
-    this.movedPlaces.moveEnded(taskId, {
-      outcome: "stayed",
-      at: move.at,
-      to: move.to,
-      reason: refusal.text,
-    });
+    if (wrote) this.tellEnding(taskId, "stayed");
     this.host.broadcastCrewCounts();
     this.host.deliverLane(taskId);
+  }
+
+  /**
+   * Tells the move's one ending (`TaskPlacement.moveEnding`) to those who
+   * read it, once each: the crewmate's notice and the line's places
+   * (`MovedPlaces.moveEnded`, once by the move), and, for a move that
+   * stayed with a reason, the first mate's wake. Only the step that wrote the
+   * ending tells the first mate, so it hears it at most once. A landed move
+   * with no ending of its own - one an older build committed, or one a
+   * first mate arriving here took over (`TaskPlacement.takeOverHere`) -
+   * writes it now from the move on record, so it is told all the same.
+   */
+  private tellEnding(taskId: string, expected: MoveEnding["outcome"]): void {
+    const record = this.options.tasks.get(taskId);
+    let ending = this.options.tasks.placement.moveEnding(taskId);
+    const move = record?.shape?.computer_move;
+    if (expected === "landed" && move && ending?.move !== move.at) {
+      ending = endingOf(move, "landed");
+      this.options.tasks.placement.writeMoveEnding(taskId, ending);
+    }
+    if (!record || ending?.outcome !== expected) return;
+    if (ending.outcome === "stayed" && ending.reason !== undefined && ending.by !== undefined)
+      this.host.tellFirstmate(taskId, {
+        facts: {
+          kind: "computer-move-unfinished",
+          task: { id: record.id, key: record.key || record.id, title: record.title },
+          from: this.computerName(ending.from),
+          to: this.computerName(ending.to),
+          reason: ending.reason,
+          by: ending.by,
+          ...(ending.hours ? { hours: true as const } : {}),
+          ...(ending.card ? { card: ending.card } : {}),
+          at: ending.move,
+        },
+      });
+    this.movedPlaces.moveEnded(taskId, ending);
   }
 
   /**
@@ -967,30 +1017,19 @@ export class ComputerMoves {
     if (!record || !move) return;
     const from = this.computerName(move.from);
     const to = this.computerName(move.to);
-    this.options.tasks.placement.setComputerMove(
-      taskId,
-      { ...move, phase: "undoing", problem: reason },
-      {
+    // One write: the move turns to undoing, the stay it took opens again and
+    // its one ending is written, so a quit from here on finds it ended.
+    const wrote = this.options.tasks.placement.endMoveStaying(taskId, {
+      next: { ...move, phase: "undoing", problem: reason },
+      ending: endingOf(move, "stayed", reason),
+      line: {
         text: `its move to ${to} did not finish: ${reason}. It stays on ${from}`,
         actor: "host",
         feed: true,
       },
-    );
-    this.host.tellFirstmate(taskId, {
-      facts: {
-        kind: "computer-move-unfinished",
-        task: { id: record.id, key: record.key || record.id, title: record.title },
-        from,
-        to,
-        reason,
-        by: move.by,
-        ...(move.hours ? { hours: true as const } : {}),
-        ...(move.card ? { card: move.card } : {}),
-        at: move.at,
-      },
     });
     // Told before the undo: a quit during it leaves phase undoing, whose boot path tells nothing.
-    this.movedPlaces.moveEnded(taskId, { outcome: "stayed", at: move.at, to: move.to, reason });
+    if (wrote) this.tellEnding(taskId, "stayed");
     this.host.broadcastCrewCounts();
     await this.undoMovedDestination(taskId);
     this.host.deliverLane(taskId);
@@ -1100,6 +1139,25 @@ export class ComputerMoves {
 function committedPath(move: ComputerMove): MovePath {
   if (move.away) return "away";
   return move.from === RUNS_ON_THIS_MAC ? "home" : "computer";
+}
+
+/** Whether a stay is held by its task's move (`StayHolder`). */
+export function movesHoldStay(hold: StayHold): boolean {
+  return hold.state === "ending" && hold.taker === "move";
+}
+
+/** The move's one ending (`MoveEnding`), as the step that ends it writes it. */
+function endingOf(move: ComputerMove, outcome: MoveEnding["outcome"], reason?: string): MoveEnding {
+  return {
+    move: move.at,
+    outcome,
+    from: move.from,
+    to: move.to,
+    by: move.by,
+    ...(reason !== undefined ? { reason } : {}),
+    ...(move.hours ? { hours: true as const } : {}),
+    ...(move.card ? { card: move.card } : {}),
+  };
 }
 
 /** This computer fills a saved fact's blank as its catalog part, so every language words it. */

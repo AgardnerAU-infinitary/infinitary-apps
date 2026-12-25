@@ -32,7 +32,6 @@ import {
   remoteAllowed,
   someRemoteAllowed,
 } from "@shared/remoteAccess";
-import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { ComputerResourcesView } from "@shared/resources";
 import type { SystemPackageKind } from "@shared/workUpdate";
 import { interfacesFromAddresses } from "../connection/addresses";
@@ -88,7 +87,7 @@ import { namedToKeepCopy } from "../standby/named";
 import type { StandIns } from "../standIns";
 import { keptLoadRunOf } from "../tasks/keptLoadRuns";
 import type { KeptRunning } from "../tasks/keptRunning";
-import { movingOffLine } from "../tasks/movingOffLine";
+import { homeLineLeaves, movingOffLine } from "../tasks/movingOffLine";
 import { TaskService } from "../tasks/taskService";
 import { TEMP_DIR_NAME } from "../tasks/taskTemp";
 import { linuxUpdateCommand, readLinuxInstallation } from "../update/linuxInstall";
@@ -295,6 +294,7 @@ export async function startHomeDevices(options: {
   // Every order about a task names the stay it is about (docs/helper.md, "A task's stay").
   const workDevices = new WorkDevices({
     stayFor: (deviceId, task, landing) => stayOn(tasks, task, deviceId, landing),
+    door: (task) => tasks.stays.door(task, "working-copy-order"),
   });
   const loadOverridden = (taskId: string): boolean => {
     const delivery = tasks.get(taskId)?.delivery;
@@ -340,7 +340,7 @@ export async function startHomeDevices(options: {
     crew: crewWatch.crew,
     ...(captureWatch ? { captureStops: captureWatch.reading } : {}),
     overridden: loadOverridden,
-    moving: () => new Set(movingOffLine(tasks, RUNS_ON_THIS_MAC)),
+    ...homeLineLeaves(tasks),
     // Waiting runs start by their task's priority, then join time (docs/heavy-runs.md).
     priority: (taskId) => tasks.get(taskId)?.priority,
     // A place an app restart ended goes when its task closes (docs/heavy-runs.md).

@@ -56,12 +56,15 @@ It keeps every live task's record and the most recently read closed ones, at mos
 The live lists (`listByStatus`, `listLive`, `listOpen`, `listActive`, `listChildren`, `listLiveChildren`), the ready sweep's open-work lists (`listReady`, `listAwaitingApproval`, `listDeadBlocked`) and `getMany` select ids in their usual order and build only the records the copy lacks, in one read of their rows; `getAmong` answers held records from it.
 The open-work lists select those ids from `tasks`, not the `task_records` view, which composes each candidate's shape and history before the query can sort or drop its row.
 `listByStatus` also keeps the ids it selected and answers from them again while the copy has dropped nothing since (`KeptTaskRecords.stamp`), so the first mate's context, which reads the same lists on every turn, skips the select between writes.
-`TaskService.keptUntilWrite` keeps another answer drawn from task records alone by the same stamp, such as the tasks whose move takes their runs out of a computer's line (`src/core/tasks/movingOffLine.ts`), which every held run asks for when the line moves.
+`TaskService.keptUntilWrite` keeps another answer drawn from task records and stays by the same stamp,
+such as the tasks whose move takes their runs out of a computer's line (`src/core/tasks/movingOffLine.ts`),
+which every held run asks for when the line moves.
 A record's delivery facts are still composed on first read, and the composed value stays with the kept record until a write drops it.
 
 There is one copy per database connection, shared by every `TaskStore` and `TaskWriter` on it, and these drop records from it:
 
 - `TaskWriter.write` drops, after its commit and before any listener reads, each task its change names and each task it removed.
+- A write of a stay's state (`TaskExecutionStore.setStayState`) drops its task, though it writes no task row, so an answer kept from stays goes too.
 - A row write through the writer outside any `write()`, such as a graph move called on its own, has committed already, so `TaskWriter.touch` drops its task at once.
 - A reset drops everything; a presentation republish alone wrote no row and drops nothing.
 - `interruptLeftRunning`, which writes past the writer when `TaskService` is built, drops everything, so a service starts with an empty copy.
@@ -331,7 +334,7 @@ so a close first takes them in 512 KiB at a time off its commit (`TaskService.re
 `SessionFollower.readAhead`),
 and the read inside the commit parses only the lines written since.
 The whole read then runs once before the commit, on a turn of its own (`close-ahead`), so the commit's own read finds the task's events and cards already in the database's cache.
-That wait comes before the close changes anything;
+That wait comes once the close holds the task's stay ([A stay's holder](helper/stay-holder.md)) and before it changes anything else;
 a close that must record before anything yields has it before its own last checks (`TaskClosing.readAhead`),
 and one that fails leaves the whole read to the commit.
 A close of the record alone (`TaskService.close` outside `TaskClosing`) reads whole in its commit.

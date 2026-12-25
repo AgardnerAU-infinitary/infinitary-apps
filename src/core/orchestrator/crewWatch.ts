@@ -402,7 +402,7 @@ export class CrewWatch {
       if (lane.row !== null && this.core.facts.keptToTimeline(taskId, lane.row)) return "kept";
       this.afterMoveLooks(taskId, () => {
         void this.core.sessions
-          .resumeTask(taskId)
+          .resumeTask(taskId, "lane-resume")
           .then((resumed) => this.core.turns.deliverPendingToTask(resumed))
           .catch(() => {
             // The row is durable; the tick sweep retries the resume.
@@ -691,7 +691,9 @@ export class CrewWatch {
     // `CrewSteer.handOverEnded` serves them, so a stop while it opens leaves them for Start.
     if (backlog) {
       try {
-        this.core.turns.deliverPendingToTask(await this.core.sessions.resumeTask(taskId));
+        this.core.turns.deliverPendingToTask(
+          await this.core.sessions.resumeTask(taskId, "lane-resume"),
+        );
       } catch {
         // The rows are durable; the next sweep, a send or Start delivers them.
       }
@@ -701,7 +703,7 @@ export class CrewWatch {
     if (pictures.blocked) return;
     const ids = this.core.turns.deliverRows(taskId, due);
     try {
-      const resumed = await this.core.sessions.resumeTask(taskId);
+      const resumed = await this.core.sessions.resumeTask(taskId, "lane-resume");
       const served = this.core.sessions.withStandingNow(taskId, due);
       void this.core.turns.runTurn(resumed, laneTurnText(served), ids, pictures.images, {
         rows: served,

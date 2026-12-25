@@ -3274,6 +3274,44 @@
       }
     },
     {
+      "name": "a task's stay",
+      "in": "tasks",
+      "about": "One stay of a task on one computer; only an open stay accepts work",
+      "states": ["open", "ending", "ended"],
+      "moves": [
+        {
+          "from": "open",
+          "to": "ending",
+          "why": "a move or a close takes it",
+          "by": "orchestrator"
+        },
+        {
+          "from": "ending",
+          "to": "open",
+          "why": "the move or close lets go",
+          "by": "orchestrator"
+        },
+        {
+          "from": "ending",
+          "to": "ended",
+          "why": "the task closed",
+          "by": "tasks"
+        },
+        {
+          "from": "open",
+          "to": "ended",
+          "why": "the record closes alone",
+          "by": "tasks"
+        },
+        {
+          "from": "ended",
+          "to": "open",
+          "why": "the task starts again",
+          "by": "tasks"
+        }
+      ]
+    },
+    {
       "name": "a crewmate's turn",
       "in": "orchestrator",
       "about": "Where one crewmate's conversation stands",

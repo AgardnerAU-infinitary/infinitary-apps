@@ -343,8 +343,8 @@ export class TaskStore {
   /**
    * What `read` answers, kept under `key` until any task's write or another
    * connection's commit (`KeptTaskRecords.stamp`), and read afresh inside a
-   * transaction. Only for an answer drawn from task records alone, since no
-   * other change moves the stamp.
+   * transaction. Only for an answer drawn from task records and
+   * stays (`TaskExecutionStore.setStayState`), since no other change moves the stamp.
    */
   keptUntilWrite<T>(key: string, read: () => T): T {
     const kept = this.keeping();

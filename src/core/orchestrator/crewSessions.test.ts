@@ -192,9 +192,9 @@ describe("a crewmate's session, as CrewSessions holds it", () => {
     h.supervisor.watch.deliverJobResult("t-left", "[job] the background wait ended");
     expect(await h.supervisor.steer.steerCrewmate("t-left", "carry on")).toBe("mid-turn");
     await vi.waitFor(() => expect(crewmate.promptCalls.length).toBeGreaterThan(0));
-    const again = await h.supervisor.sessions.resumeTask("t-left");
+    const again = await h.supervisor.sessions.resumeTask("t-left", "lane-resume");
     expect(again.session).toBe(crewmate);
-    expect(await h.supervisor.sessions.resumeTask("t-left")).toBe(again);
+    expect(await h.supervisor.sessions.resumeTask("t-left", "lane-resume")).toBe(again);
 
     expect(h.sessionSpecs).toHaveLength(1);
     expect(h.specs[0]).toMatchObject({ resumeToken: "/sessions/t-left.jsonl" });
@@ -225,7 +225,7 @@ describe("a crewmate's session, as CrewSessions holds it", () => {
     crewmate.abort = vi.fn(() => aborting.promise);
     const cancelling = h.supervisor.sessions.interruptCrewmate(taskId, "cancel");
 
-    await expect(h.supervisor.sessions.resumeTask(taskId)).rejects.toThrow(
+    await expect(h.supervisor.sessions.resumeTask(taskId, "lane-resume")).rejects.toThrow(
       "already has a crewmate that is stopping",
     );
     await tick();
@@ -374,7 +374,7 @@ describe("a crewmate's session, as CrewSessions holds it", () => {
       crewmate.finishPrompt();
       await tick();
       expect(await h.supervisor.sessions.releaseConversation(taskId)).toBe(true);
-      await h.supervisor.sessions.resumeTask(taskId);
+      await h.supervisor.sessions.resumeTask(taskId, "lane-resume");
       await tick();
     };
     await reopen();

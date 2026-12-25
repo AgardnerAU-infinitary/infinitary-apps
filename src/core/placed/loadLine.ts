@@ -74,8 +74,6 @@ export { PASSING_WINDOW_MS } from "./loadFront";
 export { JOURNAL_FILE, JOURNAL_MAX_BYTES } from "./loadJournal";
 export { KEPT_PLACE_MS, MOVED_PLACE_MS } from "./loadPlaces";
 
-// i18n-exempt: a journal line for reading later, never shown in the window
-const MOVING_WHY = "its task is moving to another computer";
 /**
  * How long an admission no verified claim has collected counts as running.
  * Admission saves `running` before any wrapper hears it, and a wrapper that
@@ -330,6 +328,14 @@ export class LoadLine {
        * with a hundred claims held (INF-17248).
        */
       moving?: () => ReadonlySet<string>;
+      /**
+       * The tasks that closed or are closing: their waiting runs leave the line
+       * and keep no place, and their claims are refused. A running run stays.
+       * Read once a pass, as `moving` is, and asked only whether it holds a
+       * task, since every task that ever closed is in it. A work computer's
+       * order names none.
+       */
+      closing?: () => Pick<ReadonlySet<string>, "has">;
       changed?: () => void;
       now?: () => number;
       /** Wall-clock time for journal lines and join times; admission keeps its monotonic clock. */
@@ -412,7 +418,7 @@ export class LoadLine {
       now: () => this.now(),
       wallNow: () => this.wallNow(),
       held: () => this.held,
-      commit: (next, why) => this.commit(next, why),
+      commit: (next, why, keep, ending, moving) => this.commit(next, why, keep, ending, moving),
       journal: (entry) => this.journal(entry),
       admit: () => this.admit(),
       watch: () => this.watch(),
@@ -426,7 +432,6 @@ export class LoadLine {
       keptPlace: (taskId, demand) => this.keptPlace(taskId, demand),
       priorityOf: (taskId) => this.priorityOf(taskId),
       aheadOf: (run) => this.aheadOf(run),
-      leaveForMoves: () => this.leaveForMoves(),
       listeners: this.listeners,
       left: this.left,
       used: this.used,
@@ -844,25 +849,6 @@ export class LoadLine {
     return (this.options.processes ?? readProcesses)();
   }
 
-  /** Takes every moving task's runs that no wrapper was told to start out of the line. */
-  private leaveForMoves(): void {
-    const moving = this.options.moving?.();
-    if (!moving?.size) return;
-    const leaving = this.held.filter(
-      (held) => !this.granted.has(held.id) && moving.has(held.taskId),
-    );
-    // Only a waiting run keeps its place: an admission no wrapper collected
-    // was never started, and leaves as any other uncollected admission does.
-    if (leaving.length)
-      this.commit(
-        this.held.filter((held) => !leaving.includes(held)),
-        MOVING_WHY,
-        false,
-        undefined,
-        new Set(leaving.filter((held) => held.state === "waiting").map((held) => held.id)),
-      );
-  }
-
   /**
    * Places the home gives back to this line after their task's move ended
    * with the task here (docs/heavy-runs.md, "A task that moves"): each waits
@@ -994,7 +980,7 @@ export class LoadLine {
           "refused",
         );
     }
-    this.leaveForMoves();
+    this.claims.leaveForStays();
     // Read once for the whole pass: its commits only take runs out or start them.
     const priorities = this.priorities();
     this.front.mark(priorities);

@@ -86,6 +86,7 @@ import {
   repositoryName,
   restartInRepository,
 } from "./repositoryMove";
+import { StayHolder } from "./stayHolder";
 import { TaskArchive } from "./taskArchive";
 import { TaskCapture } from "./taskCapture";
 import { type TaskCardClick, taskCardClicksSince } from "./taskCardClicks";
@@ -341,6 +342,8 @@ export class TaskService {
   readonly starts: TaskStarts;
   /** Where work runs: moves between computers, placement and the workspace (taskPlacement.ts). */
   readonly placement: TaskPlacement;
+  /** Each task's stay's holder, which every door asks (docs/helper/stay-holder.md). */
+  readonly stays: StayHolder;
   /** The change, its validation, write asks and required actions (taskDeliveries.ts). */
   readonly delivery: TaskDeliveries;
   /** The captain's yes that lets one stopped call run once (gateAllowances.ts). */
@@ -368,6 +371,8 @@ export class TaskService {
     this.moves = { writer: this.writer, graph: this.graph, repos: options.repos };
     this.capture = new TaskCapture(this.writer, this);
     this.placement = new TaskPlacement(this.writer);
+    this.stays = new StayHolder(this.placement);
+    this.placement.stayChanged = (id) => this.stays.settle(id);
     this.delivery = new TaskDeliveries(this.writer, this);
     this.gateAllowances = new GateAllowances(this.writer);
     this.turns = new TaskTurns(this.writer, this);
@@ -378,6 +383,8 @@ export class TaskService {
     // resurrected; an open row keeps waiting. The starts then return a
     // dispatch claimed before its worktree existed to the ready query.
     this.writer.store.interruptLeftRunning(this.writer.now());
+    // A stay a close or a discard took when the process stopped ends or opens again.
+    this.placement.recoverInterruptedCloses();
     this.starts = new TaskStarts(this.writer, this);
     const missing = this.writer.store.countMissingInvariants();
     if (missing > 0) {
@@ -648,7 +655,7 @@ export class TaskService {
     return this.writer.store.listWithComputerMove();
   }
 
-  /** What `read` answers from task records, kept until a write (`TaskStore.keptUntilWrite`). */
+  /** What `read` answers from task records and stays, kept until a write (`TaskStore.keptUntilWrite`). */
   keptUntilWrite<T>(key: string, read: () => T): T {
     return this.writer.store.keptUntilWrite(key, read);
   }

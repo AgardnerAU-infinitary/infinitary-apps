@@ -664,8 +664,11 @@ export class CrewFacts {
     // Its turn's words wait for the person at its computer to say yes (`waitForYes`).
     const yes = this.yesWaits.get(taskId);
     if (yes?.held) return { kind: "local-yes", computer: yes.computer };
-    if (moveHoldsLane(record?.shape?.computer_move, this.core.moves.isCrossing(taskId)))
-      return { kind: "move" };
+    // A move holds the stay: what waits on the lane stays there until the
+    // stay it lands or stays in is open (the `lane-turn` door, docs/helper/stay-holder.md).
+    const door = this.core.options.tasks.stays.door(taskId, "lane-turn");
+    const taken = door.kind === "wait" && door.hold.taker === "move";
+    if (moveHoldsLane(record?.shape?.computer_move, taken)) return { kind: "move" };
     // A cancelled move holds it until the computer it stays on confirmed the
     // cancel, so a heavy run the crewmate starts on hearing it is not refused.
     if (record?.shape?.move_cancel) return { kind: "move-cancel" };

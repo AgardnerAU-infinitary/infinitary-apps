@@ -229,18 +229,18 @@ export const MOVE_CROSSING = {
   },
   stay: {
     store: "The task's stay",
-    where: { record: ["stay", "stayOn"] },
+    where: { record: ["stay", "stayOn", "stayState", "stayTaker"] },
     computer: {
       madeAgain:
-        "the move's commit begins the task's next stay where it lands; an order, event or report of the stay that ended is refused or dropped",
+        "the move takes the stay at its pause and its commit begins the task's next open stay where it lands, or gives the same one back open when the work did not cross; an order, event or report of the stay that ended is refused or dropped",
     },
     home: {
       madeAgain:
-        "the move's commit begins the task's next stay where it lands; an order, event or report of the stay that ended is refused or dropped",
+        "the move takes the stay at its pause and its commit begins the task's next open stay where it lands, or gives the same one back open when the work did not cross; an order, event or report of the stay that ended is refused or dropped",
     },
     away: {
       madeAgain:
-        "the move's commit begins the task's next stay where it lands; an order, event or report of the stay that ended is refused or dropped",
+        "the move takes the stay at its pause and its commit begins the task's next open stay where it lands, or gives the same one back open when the work did not cross; an order, event or report of the stay that ended is refused or dropped",
     },
   },
   modelAccount: {
@@ -405,20 +405,20 @@ export const MOVE_CROSSING = {
   moveRecord: {
     store: "The move's own record",
     where: {
-      record: ["computer_move", "move_cancel", "deviceId", "placement"],
+      record: ["computer_move", "move_cancel", "moveEnding", "deviceId", "placement"],
       taskFolder: ["move"],
     },
     computer: {
       madeAgain:
-        "the commit names the destination once, and the move's record goes when the old copy is retired",
+        "the commit names the destination once, the step that ends the move writes its one ending, and the move's record goes when the old copy is retired",
     },
     home: {
       madeAgain:
-        "the commit names the destination once, and the move's record goes when the old copy is retired",
+        "the commit names the destination once, the step that ends the move writes its one ending, and the move's record goes when the old copy is retired",
     },
     away: {
       madeAgain:
-        "the commit names the destination once, and the move's record goes once the new conversation opens",
+        "the commit names the destination once, the step that ends the move writes its one ending, and the move's record goes once the new conversation opens",
     },
   },
   homeCopy: {

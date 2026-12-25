@@ -555,6 +555,10 @@ A run the line has saved as running but whose wrapper has not yet been told it m
 A run whose wrapper was told to start, including one restored as running after a restart, keeps its place, and the move still waits for it to finish.
 A claim while the process table is unreadable is refused too, also when the move arrives during that read, since a moving task's claim is never granted whatever the table says.
 Cancelling the move lets the task's claims in again.
+On the first mate's own computer the line also takes out the waiting runs of a task that closed or is closing and refuses its claims with words of their own:
+nothing ran,
+and the run keeps no place (`homeLineLeaves`,
+`src/core/tasks/movingOffLine.ts`).
 A move that waits for the task's own independent review leaves its runs in the line until the review closes, since the review may need the crewmate's next runs and each would otherwise wait on the other (`movingOffLine`, `src/core/tasks/movingOffLine.ts`); the move still waits for the turn and commands those runs belong to.
 The home's own line reads the task's move from its record; a computer that runs work reads the home's list of tasks moving off it from the `moving` field of the `inf:computer:load` order, beside the overrides.
 The home sends that order at once when a move is asked for or cancelled, beside any round already on its way, rather than at its next two-second round.

@@ -303,9 +303,10 @@ export function startPlacedHome(options: {
   const wakes: TypedWake[] = [];
   const updateCards: string[] = [];
   let cards: Card[] = [];
-  // Orders name the stay they are about, as the app wires it (`homeDevices.ts`).
+  // Orders name the stay they are about and pass its working copy door, as the app wires them (`homeDevices.ts`).
   const devices = new WorkDevices({
     stayFor: (deviceId, task, landing) => stayOn(tasks, task, deviceId, landing),
+    door: (task) => tasks.stays.door(task, "working-copy-order"),
   });
   // What a computer says of its sign-ins reaches the crew once it exists.
   let signInsChanged: (deviceId: string) => void = () => {};
