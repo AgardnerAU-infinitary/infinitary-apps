@@ -1427,10 +1427,14 @@ is never a main push),
 `docs/ios.md` "App Store releases"),
 `Requested Play upload` or `Requested Play move` (the Android app's Play release,
 `docs/android.md` "Releases on Google Play"),
-`Every four hours` (the App Store watch) `Every 30 minutes` (the intake shadow's timer,
+`Every four hours` (the App Store watch),
+`Every 30 minutes` (the timer of GitHub's side of intake,
 `docs/public-ci.md` "Intake"),
 `Hourly` (the registry's start of what waits,
-`docs/public-ci.md` "The registry") and `Agreement check` (the same start once the contributor agreement check finishes).
+`docs/public-ci.md` "The registry"),
+`Agreement check` (the same start once the contributor agreement check finishes) and `Handed over` (the list of issues that GitHub's side of intake hands the local rounds,
+which its own run starts,
+`docs/public-ci.md` "Intake").
 A called workflow takes its caller's trigger through its `trigger` input, so each level of GitHub's full name leads with it: `Main push · Desktop checks / Main push · Linux journeys / Main push · App journeys (Linux; serial group 3/4)`; a runner list that shows only the last level still says what started it.
 A workflow only a caller starts (`alpha-wait.yml`, `batch-checks.yml`, `linux-startup.yml`, `mac-installer.yml`, `mac-update.yml`) requires that input and keeps no fallback of its own, and a release says its trigger once, in its `resolve` job's `trigger` output, which every later job's name and every workflow it calls read (INF-2539).
 Workflow names and files, job ids, run titles, concurrency groups and artifact names keep their earlier names, so triggers, queues and the readers of `github.workflow` are unchanged.
