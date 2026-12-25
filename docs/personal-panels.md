@@ -513,7 +513,11 @@ The one thing that works in the workspace and not contained is `invoke`: a panel
 
 ## Listing for others
 
-A listing is one entry of the public registry: a file that points at a panel or runbook in its author's own public GitHub repository, whose schema `listingSchema` in `src/shared/listings.ts` owns.
+A listing is one entry of the public registry,
+the `registry` branch of this repository (`docs/public-ci.md`,
+"The registry"):
+a file that points at a panel or runbook in its author's own public GitHub repository,
+whose schema `listingSchema` in `src/shared/listings.ts` owns.
 It holds the id, the kind (`panel` or `runbook`), the name, a one-line description, the author's GitHub login, the repository's address and GitHub's number for it, the folder when it is not at the repository's top, the licence's SPDX name, and its versions, each a version number, a whole 40-character commit and the day it was listed.
 A listing taken back keeps its file and gains `withdrawn` with a reason: `harmful`, `author` (its author took it back) or `gone` (its repository or commit is no longer there).
 

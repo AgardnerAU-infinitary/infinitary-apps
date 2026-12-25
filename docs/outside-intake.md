@@ -144,7 +144,7 @@ It reads GitHub only through `infinitary-forge-axi read` in its shell, each read
 | `open-N` | `/repos/{owner}/{repo}/issues?state=open&sort=created&direction=asc&per_page=100&page=N`, from page 1 until a page holds fewer than 100 items | `number`, `created_at`, `updated_at`, `comments`, `user.login`, `user.type`, `author_association`, `labels.name`, `pull_request.url` |
 | `closed-1` | `/repos/{owner}/{repo}/issues?state=closed&sort=updated&direction=desc&per_page=100` | the same and `closed_at` |
 | `comments-N` | `/repos/{owner}/{repo}/issues/comments?since=SINCE&sort=created&direction=asc&per_page=100&page=N`, until a page holds fewer than 100 | `issue_url`, `created_at`, `user.login`, `user.type`, `author_association` |
-| `pulls-N` | `/repos/{owner}/{repo}/pulls?state=open&per_page=100&page=N`, until a page holds fewer than 100 | `number`, `head.sha` |
+| `pulls-N` | `/repos/{owner}/{repo}/pulls?state=open&per_page=100&page=N`, until a page holds fewer than 100 | `number`, `head.sha`, `base.ref` |
 | `pushes-N` | `/repos/{owner}/{repo}/actions/workflows/check-file-flag.yml/runs?created=%3E%3DSINCE&per_page=100&page=N`, until a page holds fewer than 100 | `workflow_runs.head_sha`, `workflow_runs.created_at` |
 | `permission-LOGIN` | `/repos/{owner}/{repo}/collaborators/{login}/permission` for each login whose author association could hold write access, once every item and comment page is saved | `permission` |
 
@@ -262,6 +262,7 @@ It never counts as an open round, so new rounds list, read and draft while its c
 
 A round lists an item only when something changed since the crew last answered it, so the same waiting pile never comes back round after round, and it lists every such item, with no cap: a large wave runs in batches instead ("A large wave").
 `scripts/intake/owed-items.mjs` decides from the list step's saved metadata ("The list"), so the same files always give the same batches.
+It never lists a listing pull request or a listing report, which carry the labels `registry listing` and `listing report`: the registry answers those itself (`docs/public-ci.md`, "The registry").
 
 The item's clock is the crew's last reply: its newest comment from an account that can write.
 An item is listed when the metadata shows one of these:

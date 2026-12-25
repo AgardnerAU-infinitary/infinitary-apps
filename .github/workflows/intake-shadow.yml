@@ -67,6 +67,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             scripts/intake
+            scripts/intake-labels.mjs
             scripts/triage-mark.mjs
             docs/outside-intake.md
           sparse-checkout-cone-mode: false
@@ -152,6 +153,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             scripts/intake
+            scripts/intake-labels.mjs
             scripts/triage-mark.mjs
             docs/outside-intake.md
           sparse-checkout-cone-mode: false

@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { loginsToRead, owedItems } from "../owed-items.mjs";
+import { DAY_ZONE, dayOf } from "./day.mjs";
 import { gitHubReader } from "./github.mjs";
 import { isOwnRun } from "./newest-artifact.mjs";
 
@@ -16,11 +17,7 @@ import { isOwnRun } from "./newest-artifact.mjs";
 export const BATCHES_PER_RUN = 25;
 /** 60 batches of 20 is 1,200 item reads a day, about eight times an ordinary day's 150 looks. */
 export const BATCHES_PER_DAY = 60;
-/** The day the cap counts in, and the day "none today" means, as the six local rounds count it. */
-export const DAY_ZONE = "America/Los_Angeles";
-
-const PACIFIC_DATE = new Intl.DateTimeFormat("en-CA", { timeZone: DAY_ZONE });
-export const dayOf = (ms) => PACIFIC_DATE.format(new Date(ms));
+export { DAY_ZONE, dayOf };
 
 /**
  * How many of `batches` this run starts: no more than one run's cap, and no more than the day's
@@ -206,7 +203,7 @@ async function main() {
     `Listed ${listing.listed} since ${listing.since ?? "none today"}, ${listing.alreadyRead} already read at the same act today; starting ${capped.start.length} batches, ${capped.waiting} waiting for a later run (${capped.usedToday} started earlier today of ${BATCHES_PER_DAY}); ${gh.calls} reads.`,
   );
   for (const [again, count] of Object.entries(started)) console.log(`Run started again: attempt ${again} started ${count} of today's batches.`);
-  if (s) console.log(`Not listed: ${s.waitingOnAuthor} waiting on author, ${s.canWrite} by accounts that can write, ${s.automation} by automation, ${s.unchanged} unchanged.`);
+  if (s) console.log(`Not listed: ${s.registry} for the registry, ${s.waitingOnAuthor} waiting on author, ${s.canWrite} by accounts that can write, ${s.automation} by automation, ${s.unchanged} unchanged.`);
   capped.start.forEach((batch, i) => console.log(`Batch ${i + 1}: ${batch.join(", ")}`));
 }
 

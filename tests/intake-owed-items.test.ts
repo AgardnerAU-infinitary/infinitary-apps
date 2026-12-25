@@ -208,6 +208,7 @@ describe("owed-items.mjs, what a round lists", () => {
     });
     expect(result.batches).toEqual([[3, 6]]);
     expect(result.skipped).toEqual({
+      registry: 0,
       waitingOnAuthor: 1,
       canWrite: 1,
       automation: 1,

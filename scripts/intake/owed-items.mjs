@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { decode } from "@toon-format/toon";
+import { LISTING_REPORT, REGISTRY_BRANCH, REGISTRY_LISTING } from "../intake-labels.mjs";
 import { inFlightFrom, readTaskAnswers } from "./in-flight.mjs";
 import { isAutomation, loginOf, WRITES } from "./outside.mjs";
 
@@ -31,7 +32,7 @@ const ITEM_FIELDS = [
   "pull_request.url",
 ];
 const COMMENT_FIELDS = ["issue_url", "created_at", "user.login", "user.type", "author_association"];
-const PULL_FIELDS = ["number", "head.sha"];
+const PULL_FIELDS = ["number", "head.sha", "base.ref"];
 const PUSH_FIELDS = ["workflow_runs.head_sha", "workflow_runs.created_at"];
 const HOUR = 3_600_000;
 
@@ -97,12 +98,15 @@ export function owedItems({
     if (first === undefined || at(push.created_at) < first) pushTimes.set(push.head_sha, at(push.created_at));
   }
   const flying = new Set(inFlight.map(Number));
-  const skipped = { waitingOnAuthor: 0, canWrite: 0, automation: 0, inFlight: 0, unchanged: 0 };
+  // The label follows a listing pull request's opening by some minutes; its base says so at once.
+  const listingPulls = new Set(pulls.filter((pull) => (pull.base?.ref ?? pull.base_ref) === REGISTRY_BRANCH).map((pull) => pull.number));
+  const skipped = { registry: 0, waitingOnAuthor: 0, canWrite: 0, automation: 0, inFlight: 0, unchanged: 0 };
 
   const fresh = [];
   const follow = [];
   const consider = (item, isClosed) => {
     const labels = labelsOf(item);
+    if (listingPulls.has(item.number) || labels.includes(REGISTRY_LISTING) || labels.includes(LISTING_REPORT)) return skipped.registry++;
     if (labels.includes(NEVER_LABEL)) return skipped.waitingOnAuthor++;
     if (isAutomation(item)) return skipped.automation++;
     if (canWrite(item) && !labels.includes(FEEDBACK_LABEL)) return skipped.canWrite++;

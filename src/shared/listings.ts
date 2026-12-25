@@ -97,3 +97,12 @@ export const listingSchema = z.strictObject({
 });
 
 export type Listing = z.infer<typeof listingSchema>;
+
+/**
+ * The registry branch's `index.json`: every listing, withdrawn ones included, so a reader learns of
+ * a withdrawal. The registry's workflow writes it (scripts/registry/rules.mjs, `indexText`).
+ */
+export const listingIndexSchema = z.strictObject({
+  version: z.literal(1),
+  listings: z.array(listingSchema),
+});

@@ -22,6 +22,11 @@ The maintainers' crew reviews an outside pull request only when it answers an is
 The project's checks run on an outside pull request only after the crew has read the change and a maintainer has approved its runs, for each new version, and every one of them runs on GitHub's machines; how an outside pull request is checked and merged is in `docs/public-ci.md`, "Outside contributors".
 A pull request adds a release note under `release-notes/changes/` when people using the app will notice the change, or an exclusion with a reason when they will not; a note for a feature, improvement or removal also names the docs site pages the pull request updated in `docsSite`, or says why none needs to in `noDocsSite`. The release-note check fails until it has them (`docs/release-notes.md`).
 
+## Sharing a panel or runbook
+
+Listing a panel or runbook for others is a pull request into the `registry` branch, not `main`: [that branch's page](https://github.com/infinitary-labs/infinitary-apps/tree/registry) says how.
+Of the rules on this page only the Contributor License Agreement above applies to it: it needs no issue first, no release note and no Careful review.
+
 ## Infinitary's Careful review
 
 Raise an outside pull request with Infinitary at the Careful rigor level: an independent review, and live validation that the review accepted, of the pull request's newest version.

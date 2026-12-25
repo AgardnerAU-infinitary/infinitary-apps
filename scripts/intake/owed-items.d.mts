@@ -23,7 +23,7 @@ export type Saved = {
   closed?: SavedItem[];
   comments?: SavedComment[];
   permissions?: Record<string, string>;
-  pulls?: { number: number; head?: { sha?: string }; head_sha?: string }[];
+  pulls?: { number: number; head?: { sha?: string }; head_sha?: string; base?: { ref?: string }; base_ref?: string }[];
   pushes?: { head_sha: string; created_at: string }[];
   /** How many items each saved page holds, by file name; a saved permission counts 1. */
   pages?: Record<string, number>;
@@ -34,7 +34,7 @@ export type OwedItems = {
   listed: number;
   noReply: number;
   batches: number[][];
-  skipped: { waitingOnAuthor: number; canWrite: number; automation: number; inFlight: number; unchanged: number };
+  skipped: { registry: number; waitingOnAuthor: number; canWrite: number; automation: number; inFlight: number; unchanged: number };
   acts: Record<number, string | null>;
 };
 export function loginsToRead(saved: Saved): string[];

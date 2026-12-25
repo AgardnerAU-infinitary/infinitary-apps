@@ -41,6 +41,8 @@ export const TRIGGERS = Object.freeze([
   "Requested Play move",
   "Every four hours",
   "Every 30 minutes",
+  "Hourly",
+  "Agreement check",
 ]);
 
 const LEAD = " · ";

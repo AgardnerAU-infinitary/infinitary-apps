@@ -19,6 +19,15 @@ export const RELEASED = "released";
 /** On an issue the maintainer's crew will not plan, whose change a pull request from anyone is welcome to make. */
 export const PR_WELCOME = "pr-welcome";
 
+/**
+ * A listing pull request targets this branch and carries REGISTRY_LISTING, and a report of a listing
+ * carries LISTING_REPORT: the registry's own workflows answer both (docs/public-ci.md, "The
+ * registry"), so the other pull request checks and outside intake leave them alone.
+ */
+export const REGISTRY_BRANCH = "registry";
+export const REGISTRY_LISTING = "registry listing";
+export const LISTING_REPORT = "listing report";
+
 /** The commit statuses main's branch rule requires of an outside pull request. */
 export const REQUIRED = Object.freeze([
   "Contributor License Agreement",
@@ -145,6 +154,7 @@ export async function syncWaiting({ github, context, pullNumber }) {
   if (!Number.isInteger(number) || number <= 0) return "no pull request";
   const pull = (await github.rest.pulls.get({ owner, repo, pull_number: number })).data;
   if (pull.head.repo?.full_name === `${owner}/${repo}`) return "own branch";
+  if (pull.base?.ref === REGISTRY_BRANCH) return "registry listing";
   if (pull.state !== "open") return "closed";
 
   const states = await requiredStates({ github, owner, repo, sha: pull.head.sha });

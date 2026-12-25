@@ -5,6 +5,10 @@ export const ACCEPTED: string;
 export const RELEASED: string;
 /** On an issue the maintainer's crew will not plan, whose change a pull request from anyone is welcome to make. */
 export const PR_WELCOME: string;
+/** The branch listing pull requests target, and the labels the registry's items carry. */
+export const REGISTRY_BRANCH: string;
+export const REGISTRY_LISTING: string;
+export const LISTING_REPORT: string;
 /** The commit statuses main's branch rule requires of an outside pull request. */
 export const REQUIRED: readonly string[];
 /** Takes a label off an item; one already off is no error. */

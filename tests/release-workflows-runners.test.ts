@@ -810,6 +810,16 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "intake-shadow.yml:check",
     "intake-shadow.yml:gate",
     "intake-shadow.yml:keep-cursor",
+    // The registry's jobs, which read strangers' submissions, some beside the
+    // review's sign-in or a write token (docs/public-ci.md, "The registry").
+    "registry.yml:check",
+    "registry.yml:reserve",
+    "registry.yml:review",
+    "registry.yml:settle",
+    "registry-upkeep.yml:report",
+    "registry-upkeep.yml:appeal",
+    "registry-upkeep.yml:sweep",
+    "registry-upkeep.yml:gone",
   ];
   // INF-9050 (arm64-build-check): ARM64 Linux package jobs always run on
   // GitHub's free ubuntu-24.04-arm runner, never on x64 LINUX_RUNNER.

@@ -579,6 +579,8 @@ describe("the issue forms", () => {
       "bug.yml": ["bug", NEEDS_TRIAGE],
       "from-app.yml": [NEEDS_TRIAGE],
       "idea.yml": ["idea", NEEDS_TRIAGE],
+      // The registry answers its own reports, so this one never waits for triage.
+      "listing-report.yml": ["listing report"],
       "question.yml": ["question", NEEDS_TRIAGE],
     });
   });
