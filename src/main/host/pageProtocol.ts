@@ -963,6 +963,8 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       if (frame === null) return null;
       if (scroll) {
         await sendTo("DOM.scrollIntoViewIfNeeded", { backendNodeId: at.node }, at.sessionId);
+      } else {
+        await frames.layOut(at.node, at.sessionId);
       }
       const { quads } = await sendTo<{ quads?: number[][] }>(
         "DOM.getContentQuads",

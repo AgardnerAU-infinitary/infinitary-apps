@@ -478,6 +478,34 @@ export class PageFrames {
   }
 
   /**
+   * Lays out an element's document as it is now. The browser answers
+   * `DOM.getBoxModel` and `DOM.getContentQuads` from the page's last layout,
+   * and a hidden page that draws once a second can keep one from before the
+   * pointer closed a menu. Reading a box from inside the page lays out its
+   * document, and those around it in the same session, without waiting for a
+   * frame. `DOM.scrollIntoViewIfNeeded` does the same, so a box measured after
+   * it needs no call of this.
+   */
+  async layOut(node: number, sessionId: string | undefined): Promise<void> {
+    const { object } = await this.send<{ object?: { objectId?: string } }>(
+      "DOM.resolveNode",
+      { backendNodeId: node },
+      sessionId,
+    );
+    if (!object?.objectId) return;
+    await this.send(
+      "Runtime.callFunctionOn",
+      {
+        objectId: object.objectId,
+        // i18n-exempt: a script the page runs
+        functionDeclaration:
+          "function () { this.ownerDocument.documentElement.getBoundingClientRect(); }",
+      },
+      sessionId,
+    );
+  }
+
+  /**
    * Where a frame's own viewport sits on the page, and the part of the page
    * it shows: its owner element's content box, in each frame above it in
    * turn. With `scroll`, each owner is scrolled into view first.
@@ -502,6 +530,8 @@ export class PageFrames {
           { backendNodeId: owner.backendNodeId },
           frame.parent,
         );
+      } else {
+        await this.layOut(owner.backendNodeId, frame.parent);
       }
       const { model } = await this.send<{ model?: { content?: number[] } }>(
         "DOM.getBoxModel",
