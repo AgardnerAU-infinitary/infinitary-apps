@@ -6,7 +6,13 @@ import type { BrowserCommand, TestProject } from "vitest/node";
 import type { readerApprovalCard as ReaderApprovalCard } from "../../src/core/orchestrator/forgeApprovalCard";
 import type * as SecretApprovalCard from "../../src/core/secrets/approvalCard";
 import type { HomePolicy, HomeRead, HomeSeed, holdLine, readHome } from "./browserFreshHome";
-import type { LoadReading, ReducedMotion, SecretUseCard, WordGesture } from "./browserProvided";
+import type {
+  LoadReading,
+  ReducedMotion,
+  ReducedTransparency,
+  SecretUseCard,
+  WordGesture,
+} from "./browserProvided";
 import { GRADES_BUDGETS } from "./budgets";
 import { firstmateIdleReadings, layoutReadings } from "./journeyHelperPages";
 import { processorShare } from "./loadClock";
@@ -19,7 +25,7 @@ import { pageGuardReads } from "./pageGuardReads";
 /**
  * What a browser test asks of the page that holds it, beyond the runner's
  * own user events (docs/testing.md, "The browser layer"): the media a
- * person's Mac sets (Reduced motion), applied to the whole page as the
+ * person's Mac sets (Reduced motion, Reduce transparency), applied to the whole page as the
  * window's Chromium applies the system setting, a reading inside a
  * sandboxed frame the page cannot script, the page's cookies cleared, its
  * garbage collected, the answers of a home seeded for the test's story, and
@@ -29,6 +35,32 @@ import { pageGuardReads } from "./pageGuardReads";
 const emulateReducedMotion: BrowserCommand<[ReducedMotion]> = async (context, reducedMotion) => {
   await context.page.emulateMedia({ reducedMotion });
 };
+
+/**
+ * Puts the page's Reduce transparency media at `value`, or back at the
+ * computer's own setting with `null`. Playwright's `emulateMedia` has no such
+ * feature, so the override goes through a CDP session of its own, kept while
+ * the override holds: Chromium keeps each session's media overrides apart and
+ * drops them when it detaches, so this leaves the motion override alone.
+ */
+const emulateReducedTransparency: BrowserCommand<[ReducedTransparency | null]> = async (
+  { page },
+  value,
+) => {
+  const held = transparencySessions.get(page);
+  if (value === null) {
+    transparencySessions.delete(page);
+    await held?.detach();
+    return;
+  }
+  const session = held ?? (await page.context().newCDPSession(page));
+  transparencySessions.set(page, session);
+  await session.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-transparency", value }],
+  });
+};
+
+const transparencySessions = new WeakMap<Page, CDPSession>();
 
 /**
  * Finds a frame of the test's page: the one named `frame`, or the one whose
@@ -456,6 +488,7 @@ const secretUseCardBody: BrowserCommand<
 
 export const browserCommands = {
   emulateReducedMotion,
+  emulateReducedTransparency,
   evaluateInFrame,
   holdTouchInFrame,
   pressTouchInFrame,

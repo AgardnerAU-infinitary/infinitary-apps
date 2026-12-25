@@ -61,6 +61,7 @@ export type CrewStory = {
 };
 
 export type ReducedMotion = "reduce" | "no-preference";
+export type ReducedTransparency = "reduce" | "no-preference";
 
 /** Where one layout probe box stands, in CSS pixels, and whether its control is gone (`layoutReadings`). */
 export type LayoutProbe = { left: number; top: number; controlRemoved?: boolean };
@@ -232,6 +233,7 @@ declare module "vitest" {
 declare module "vitest/browser" {
   interface BrowserCommands {
     emulateReducedMotion(reducedMotion: ReducedMotion): Promise<void>;
+    emulateReducedTransparency(value: ReducedTransparency | null): Promise<void>;
     evaluateInFrame(
       frame: string | { title: string },
       source: string,
