@@ -303,6 +303,9 @@ function resolverFor(root: string, missing: readonly string[]): Resolver {
   const host: ts.ModuleResolutionHost = {
     ...ts.sys,
     fileExists: (file) => deleted.has(file.slice(root.length + 1)) || ts.sys.fileExists(file),
+    // TypeScript resolves `paths` without a `baseUrl` from here; left to the process's own folder, a chooser started
+    // outside `root` resolves every alias import to another copy and silently drops the tests behind it.
+    getCurrentDirectory: () => root,
   };
   const resolved = new Map<string, string | undefined>();
   /** The project file a specifier names, ignoring a bundler query such as `?raw`. */

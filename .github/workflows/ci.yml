@@ -390,7 +390,7 @@ jobs:
       # the others (INF-5493).
       - name: Unit, integration and browser tests that read a changed file
         if: ${{ steps.base.outputs.batch == '' }}
-        run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part 1 --run
+        run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part 1 --end-history --run
         timeout-minutes: 60
 
   # The browser layer (docs/testing.md, "The browser layer"): every browser
@@ -541,7 +541,7 @@ jobs:
         if: ${{ steps.count.outputs.run == 'true' }}
         env:
           PART: ${{ matrix.part }}
-        run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part "$PART" --run
+        run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part "$PART" --end-history --run
         timeout-minutes: 60
 
   # The parts past REACH_PARTS_AT_ONCE of the tests a change reaches, when
@@ -604,7 +604,7 @@ jobs:
         if: ${{ steps.base.outputs.batch == '' }}
         env:
           PART: ${{ matrix.part }}/${{ matrix.parts }}
-        run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part "$PART" --run
+        run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part "$PART" --end-history --run
         timeout-minutes: 60
 
   # A request's `edited_rounds`: the three rounds of the test files one pushed
@@ -719,7 +719,7 @@ jobs:
       - name: Edited test files, three rounds
         env:
           PART: ${{ matrix.part }}/${{ matrix.parts }}
-        run: node "$RUNNER_TEMP/rounds/scripts/unit-repeats.ts" --owed --root "$GITHUB_WORKSPACE" --base "$CHANGE_BASE" --part "$PART" --run
+        run: node "$RUNNER_TEMP/rounds/scripts/unit-repeats.ts" --owed --root "$GITHUB_WORKSPACE" --base "$CHANGE_BASE" --part "$PART" --end-history --run
         timeout-minutes: 60
 
   # Settles the version's status whatever happened, so a cancelled or broken

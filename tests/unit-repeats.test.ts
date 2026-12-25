@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { PROBE_FILES } from "../scripts/affected-probes.ts";
@@ -42,6 +42,7 @@ import {
 } from "../scripts/unit-repeats.ts";
 import { crewCeiling } from "../src/core/crewGroups";
 import { emptyCapacity } from "../src/core/placed/resourceCapacity";
+import { scratchDir } from "./helpers/scratchDirs";
 
 /** The three local rounds, which INF-17739's ruling leaves to the edited files
  * hosted Linux cannot prove. */
@@ -464,6 +465,23 @@ describe("the pull request's direct-reader round", () => {
     expect(owed.run).toContain(["tests", "release-notes.test.ts"].join("/"));
     for (const file of owed.run) expect(PROBE_FILES).toContain(file);
     expect(whole.run.length).toBeGreaterThan(owed.run.length);
+  });
+
+  // The captain's pick "Keep one run on a Mac": read from another folder, a change's list left out
+  // tests/cask-consumers.test.ts, which reaches the edited file through a module's aliased import.
+  it("finds a Mac reader behind an import alias in a checkout other than the folder it started in", () => {
+    const words = ["src", "shared", "updateWords.ts"].join("/");
+    const macReader = ["tests", "cask-consumers.test.ts"].join("/");
+    const checkout = realpathSync(scratchDir("infinitary-other-checkout-"));
+    for (const file of [
+      "tsconfig.node.json",
+      "tsconfig.web.json",
+      words,
+      ["src", "core", "update", "updateChecker.ts"].join("/"),
+      macReader,
+    ])
+      cpSync(resolve(import.meta.dirname, "..", file), join(checkout, file));
+    expect(selectLocalUnits([words], checkout).once).toEqual([macReader]);
   });
 
   // INF-2999: two changes on main edited src/shared/cards.ts and no renderer
