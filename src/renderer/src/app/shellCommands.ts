@@ -159,6 +159,7 @@ function toTab(command: TabCommand): void {
 /**
  * Runs `then` once `ready` holds, checking each frame for about half a
  * second: a view the command just went home to draws on the next frames.
+ * With endless `frames`, `ready` ends the wait itself.
  */
 function whenReady(ready: () => boolean, then: () => void, frames = 30): void {
   if (ready()) {
@@ -940,40 +941,63 @@ export function windowCommandRefusal(
 }
 
 /**
- * How long a panel's card a command put up may take to draw before it is
- * given focus, in frames (about two seconds): a card born with the command
- * starts a page of its own, which reads and draws before the stage shows it.
+ * How long a panel's card takes focus whatever the captain pressed since it
+ * was put up, in frames (about two seconds): a key pressed right after the
+ * one that opened the board is meant for the board.
  */
-const PANEL_CARD_DRAW_FRAMES = 120;
+const PANEL_CARD_PROMPT_FRAMES = 120;
+
+/** A panel's page that did not open, or stopped: its card has no page to enter. */
+const PANEL_PAGE_STOPPED = "[data-frame-mount-failed], [data-frame-mount-unresponsive]";
 
 /**
- * A panel's card a command put up takes the keyboard's focus once the stage
- * shows it drawn, as F6 enters a card: its page, when it has one. Once the
- * captain pages away or opens command search, the pending move is forgotten,
- * even if that card comes to the front again before it draws.
+ * A panel's card a command, a reference or a task's Knowledge used row put
+ * up takes the keyboard's focus once the stage shows it drawn, as F6 enters
+ * a card: its page, when it has one. Its page starts with the press, and a
+ * slow computer draws it late: the stage itself waits up to HOLD_LIMIT_MS
+ * for it (stage/CardLayer.tsx). So the move waits for the card, not for a
+ * time, because the page's own script cannot take focus (FRAME_ALLOW).
+ *
+ * Once the captain pages away or opens command search, the pending move is
+ * forgotten, even if that card comes to the front again before it draws.
+ * Past PANEL_CARD_PROMPT_FRAMES any press begun since forgets it too, as for
+ * a card the captain pointed at (./presses.ts): by then they may be writing
+ * in the main message.
  */
 export function focusPanelCard(entryId: string): void {
   const root = () =>
     document.querySelector<HTMLElement>(
       `[data-card-layer] [data-stage-entry="shown"][data-stage-entry-id="${CSS.escape(entryId)}"]`,
     );
+  const since = pressesSoFar();
   let shown = shownEntry(useShellStore.getState())?.id === entryId;
   let forgotten = false;
+  let looks = 0;
   const ready = () => {
     const s = useShellStore.getState();
     const front = shownEntry(s)?.id === entryId;
+    const entry = root();
     shown ||= front;
+    looks += 1;
     forgotten ||= s.commandSearchOpen || (shown && !front);
+    if (looks > PANEL_CARD_PROMPT_FRAMES)
+      forgotten ||=
+        !front ||
+        s.view !== "home" ||
+        pressesSoFar() !== since ||
+        (entry !== null && entry.querySelector(PANEL_PAGE_STOPPED) !== null);
     // Finish the wait without entering a card the captain moved on from.
     if (forgotten) return true;
-    const entry = root();
     if (entry === null || !available(entry) || entry.style.opacity === "0") return false;
     // The card's view loads the first time one is shown and draws nothing
     // until it has (EntrySurface): an entry without it holds nothing to enter.
     if (entry.querySelector("[data-panel-card]") === null) return false;
-    // A card in a page of its own takes focus once that page's frame is there.
+    // A card in a page of its own takes focus once that page has drawn. The
+    // stage shows a card whose page is not there by the end of its hold, and
+    // focus given to a frame still loading stays outside the page: no control
+    // in it takes the keys.
     const page = entry.querySelector("[data-panel-card-page]");
-    return page === null || page.querySelector("iframe") !== null;
+    return page === null || page.querySelector("iframe[data-frame-drawn]") !== null;
   };
   whenReady(
     ready,
@@ -982,7 +1006,7 @@ export function focusPanelCard(entryId: string): void {
       if (!forgotten && entry && shownEntry(useShellStore.getState())?.id === entryId)
         enterCard(entry);
     },
-    PANEL_CARD_DRAW_FRAMES,
+    Number.POSITIVE_INFINITY,
   );
 }
 
