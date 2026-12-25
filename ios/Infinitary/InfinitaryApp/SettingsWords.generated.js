@@ -25794,11 +25794,14 @@ ${events}` : prompt;
     /**
      * The open batch's version this change was rebuilt on while that batch
      * ran (docs/forge.md, "A change rebuilt on an open batch"), and the
-     * changes, by task and approved version, that version carries. It goes
-     * behind those changes, carried as its own difference from `head`,
-     * never whole; once any of them is neither ahead of it at that version nor
-     * merged at it, that difference still goes while it combines, and the
-     * change is left out for its crewmate to rebuild only when it clashes.
+     * changes, by task and approved version, that version carries in commit
+     * order. It goes behind the other changes among them, carried as its own
+     * difference from `head`, never whole; once any of those is neither ahead
+     * of it at that version nor merged at it, that difference still goes while
+     * it combines, and the change is left out for its crewmate to rebuild when
+     * it clashes. This change's own earlier version may be among them: it never
+     * waits for that one, whose files in `head` go with it (`ownWork`,
+     * `src/core/batches/ownEarlier.ts`).
      */
     onBatch: object({
       head: string(),
@@ -26231,6 +26234,19 @@ ${events}` : prompt;
      * batch while a declared fix is outstanding.
      */
     repairSet: batchRepairSetSchema.optional(),
+    /**
+     * What each held version the record still names carried, in commit order: one
+     * in `repairSet.held` or verified for a fix (`heldBase`, `fixes[].base`). A fix
+     * built on it takes its own earlier version's files from there, also once that
+     * batch ended (docs/forge.md, "A held batch"). `Batches.save` alone writes it;
+     * an older app drops it on its next save.
+     */
+    heldCarried: array(
+      object({
+        head: string(),
+        members: array(object({ taskId: string(), head: string() }))
+      })
+    ).optional(),
     /** Legacy read-only field mapped into `repairSet` on read. */
     fixes: array(string()).optional(),
     /** Every send-back of an open task's change, oldest first (`BatchSendBack`). */
