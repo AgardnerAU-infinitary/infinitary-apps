@@ -165,9 +165,25 @@ The task export carries no markers, so an imported task carries none.
 `TaskService.turns.setSessionFile` commits the current resume pointer and its `task_sessions` association together.
 `CrewSessions.recordCrewSession` supplies the resume token, durable transcript file, computer and device, provider and model, account, and why the conversation opened at start, renewal, move, recovery and turn completion.
 A conversation key comes from its resume token: a Pi file name without its suffix, or a Claude conversation id, never a placed proxy's construction id.
+A Pi token is a path on the computer that runs the session,
+so every reader takes it by that computer's path rules (`src/core/session/tokenFile.ts`):
+a Windows path under a Mac or Linux home is still the session's file.
 One row belongs to one conversation on one task; reopening it updates its last observed activity and serving metadata without replacing its first observation or opening reason.
 `opened_at` is when this association was first recorded, and `last_at` is the latest recorded lifecycle boundary, not a claim about a provider's message timestamp.
 A backend that mints its id during its first turn is recorded when the resume token becomes available; until then the runtime retains why it opened.
+A task whose start finished but whose record names no conversation,
+such as one whose first turn failed before its backend gave an id,
+opens a new one (`TaskService.opensUnsaved`):
+for a message,
+a Start,
+what waits on its lane or a move to another model.
+That conversation is told it continues the task,
+with the brief,
+as an unopenable one is;
+a task still starting,
+waiting to start or closed opens none,
+one at the home whose record names no folder opens none,
+and a notice of the app's own opens none either (`CrewFacts.asksForCrewmate`).
 The current resume pointer is the task's resume binding on its execution record, and `current` is derived from that binding rather than stored on the conversation row.
 A by-key `tasks` read includes `sessions`; list reads stay compact.
 Each row names its transcript file and computer, model and provider, account, opening reason, timestamps and whether it is current.
