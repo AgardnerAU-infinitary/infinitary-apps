@@ -1525,13 +1525,30 @@ A full copy is the record as of one change: each WAL database as a read begun in
 SQLite's backup copies each database from that read into the home's `standby-stream/` folder, about 4 MB a turn (`COPY_BYTES_PER_TURN` in `src/core/standby/pinnedCopy.ts`), and the read stays open until it ends, so the home's saves meanwhile neither reach the full copy nor start the backup over.
 No database is held whole in memory: SQLite holds nothing over 2 GiB in one allocation, and a first mate's record database grows past that.
 The computer says which files it lacks; only those cross, and a file already there with the same hash is used again.
+The home names every file before any crosses, so the computer first lets go of each blob the new list does not name: a full copy given up before leaves nothing that adds up.
 They cross as a move's record does ("What crosses"), with `inf:standby:pack` under the contract change `standby-copy-packs` (`src/shared/contract-changes/standby-copy-packs.md`; `CopySender`, `src/core/standby/copyPacks.ts`): small files many to an order, up to `PLACED_COPY_CHUNK_BYTES` of bytes or `STANDBY_FILES_PER_ORDER` files, a larger file in pieces of `PLACED_COPY_CHUNK_BYTES`, each order's bytes compressed with zlib's deflate when that makes them smaller, and up to `HOME_MOVE_ORDERS_IN_FLIGHT`, 8, orders on their way at once.
-A small file is read once and a larger one crosses from its clone, so each file's size and SHA-256 are those of the bytes that crossed, which the full copy then names; a file gone since it was listed crosses empty, and the stream's next change of it says it went.
+A small file is read once and a larger one crosses from its clone (`privateCopyApart`,
+`src/core/storage/privateCopyApart.ts`),
+so each file's size and SHA-256 are those of the bytes that crossed,
+which the full copy then names;
+a file gone since it was listed crosses empty,
+and the stream's next change of it says it went.
 The computer keeps each file as a blob by its hash only once every file of the order matched its size and hash, and refuses the whole order otherwise.
 A blob that crosses in pieces is checked against its hash once its last piece is written, read in pieces, since Node reads no file over 2 GiB whole.
 A computer from before takes each file as a blob of its own with `inf:standby:piece`, several files on their way at once.
 A pack's blobs are not flushed to disk one by one, since a flush of each small file costs a Mac about as long as the round trip a pack saves; the computer trusts a blob only once it wrote it or read it whole again in this run of the app, so one a restart found cut short is asked for again and never put in the copy.
-The copy is built beside the one there and put in place at once.
+The copy is built beside the one there, in `standby/incoming/`, and put in place at once.
+On a Mac each file there is a clone of its blob, by clonefile(2), so a full copy takes the record's size once; a disk that cannot clone holds it twice until the copy is in place.
+The computer puts each file in place off its main thread,
+one after another,
+and removes what a copy replaced the same way,
+renamed `going-` first,
+so it goes on answering the home,
+which drops a computer that misses a ping,
+30 seconds apart.
+One order names at most 1 GiB of files (`FULL_PART_BYTES`, `src/core/standby/stream.ts`), but for one larger file, since a computer from before is held for a whole order.
+A full copy cut short is taken up again: the next one keeps each file already in place whose hash is still the one named, and before the swap removes what only the attempt before named.
+What an earlier run of the app put there is not trusted, and is put in place again from the blobs.
 A copy further behind than the home keeps takes a full copy again, as does one that a change does not fit.
 An order that fails is asked again after two seconds, then twice as long after each failure in a row, up to the minute between looks over the record, and a copy in sync starts the wait over.
 The whole wait holds while the home keeps saving: only the computer coming into or going out of reach, or the copy being stopped, ends it sooner.
@@ -2697,6 +2714,21 @@ A link that expires with nothing paired stops the listener.
 - `tests/e2e/home-move-devices.spec.ts`: your other devices check the computer the first mate moves to: the Ready list names a window that reached it, warns in `--warn` of a computer that runs work whose dials there have no answer, naming the address and why, names one not connected as not checked, and Move now still goes ("The Ready list").
 - `tests/e2e/standby-copy.spec.ts`: the captain names two computers to keep a copy by keys; both read in sync, Ready to take over lists the copy first, one stops while the first mate saves and reads its copy's time, starts again and catches up, the three records compare equal after a quiet moment, neither computer holds a first mate's record outside its copy, a home killed in the middle of saving leaves copies that pass SQLite's integrity check, and once the home starts again both follow it and Stop keeping a copy deletes one computer's copy while the other keeps its own (above, "Keeping a copy on another computer").
 - `src/core/standby/standby.test.ts`: the stream and two keepers over real SQLite and files: a full copy then each change of databases, a file that grows, a new and a removed file; a file that grows again and again after its full copy sending each copy only what it added, and nothing once it is touched with its bytes the same; a copy that was away catching up through logs folded back and begun again with no second full copy; one further behind than a full copy taking a full copy again; and an apply cut short finished at the keeper's start, and a copy unnamed deleted there; starting to keep a copy and a home starting with one named each listing the record and looking it over, and a full copy's size read before one was measured, with the main thread measuring none of the record's files, a look asked for while the record is still being listed sending nothing that did not change, and the next look starting a minute after the last one ended, never while one runs; a database SQLite refuses to hold whole in memory reaching the copy in one full copy, one copied over many turns while the home saves reaching it as of the change its full copy names, and a blob over 2 GiB kept once its last piece arrives; a copy turned off at each order of its full copy, with another computer named or the link cut meanwhile, asked nothing more, its drop asked only once nothing else was on its way, and nothing left there, nor a copy time kept; a computer forgotten meanwhile asked no drop; and a computer whose copy was dropped refusing pieces, packs and full parts until the next hello.
+- `src/core/standby/keeper.bounded.test.ts`:
+  a bounded check on real files that a full copy after one given up holds exactly what was listed last and keeps no blob it does not name,
+  for every pair of six small records,
+  each place an attempt is cut,
+  a copy there before or not,
+  and the app restarted between or not;
+  a file already in place left as it is;
+  one an attempt could not replace let go once the record no longer names it;
+  the computer answering between any two files it puts in place or removes;
+  a folder on its way out removed at the next start;
+  and how an order's files are bounded.
+- `src/core/standby/keeperClones.integration.test.ts`:
+  on a Mac's own disk,
+  a full copy's file,
+  a change of a whole file and the home's staging of a larger file sharing every byte with what they were made from.
 - `src/core/standby/standby.test.ts`, "a project the takeover clones again pushes where it pushed on the old home": over the home's real reading, the copy's keeper and a real takeover's arrive, a project whose `origin` the app set to push to the person's fork, and a second remote with its own push address, push to the same places in the folder cloned again from where it lives, and releasing the contribution push there puts back what it replaced.
 - `src/core/standby/lookThread.test.ts`: the record's thread over real files: it finds every file `listRecord` lists, and the same total size; after its listing a look finds only the files that appeared, changed or went, never a database whose changes cross as pages; a file the home sent as it is now is not found again, and one changed after it was sent is; every order still waiting is answered once it is closed; and a bounded check that a look finds exactly the files that differ from what was last known, for every case of two files each gone or in one of three readings at the listing and at the look, the first with or without a reading the home sent between.
 - `src/core/standby/pinnedCopy.test.ts`: a bounded check on real SQLite that a database copied from a read pinned in one turn holds exactly what it held in that turn, for every subset of the six places a save can fall in a copy of six turns, each with and without a checkpoint after the save.

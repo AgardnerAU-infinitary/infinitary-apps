@@ -2334,6 +2334,11 @@
       "why": "rewrites the record's paths for the new home"
     },
     {
+      "from": "storage",
+      "to": "workspace",
+      "why": "clones a file with the Mac's own call"
+    },
+    {
       "from": "standby",
       "to": "connection",
       "why": "sends a copy's orders to each computer that keeps one"
