@@ -254,7 +254,11 @@ The recovery files' pickers alone come from the window in both cases, since a ru
 A run outside that session, such as one typed over a remote connection or a system job an earlier version set up, reads Secrets as locked, never lost, even after the account logs in at the Mac.
 Unlock cannot help it: the window opened beside it asks the run's own process, which cannot show either dialog ([run](run.md), "The window opened beside it").
 On Linux it composes `linuxSealedCustody` over the Secret Service for both Secrets and Standby Secrets, with the session screen reading, polkit and the keyring’s own unlock.
-On Windows it composes the Credential Manager custody and Windows Hello with the password behind it ("Trusted approvals"), with no Unlock, the confirmation's dialog belonging to the app's focused window (`confirmationWindow`, `src/main/windows.ts`) or standing on its own in a run with no window.
+On Windows it composes the Credential Manager custody and Windows Hello with the password behind it ("Trusted approvals"),
+with no Unlock,
+the confirmation's dialog belonging to the app's focused window (`confirmationWindow`,
+`src/main/windows.ts`),
+which a run with no window borrows from the window opened beside it ("Trusted approvals").
 Where the Mac or Windows native store cannot load (no Security framework or no Credential Manager), the app supplies no capability rather than a tab that cannot open.
 The custody opens the login keychain by its path under the home folder the account's user record names, never the default keychain, because a run outside the logged-in session, such as a system job, can get the Mac's System Keychain as its default.
 That path ignores `HOME`, so a check that injects this composition reaches the account's real login keychain even under a throwaway home folder; only the data-folder rule above keeps end-to-end launches off it, and a check names a scratch keychain file instead.
@@ -1007,7 +1011,26 @@ The app does not acquire root privileges or grant itself action-owner authority 
 The [Linux packages](linux-packages.md#secrets-confirmation) carry the polkit policy, whose active-session default is `auth_self`, with inactive and other sessions refused.
 Where that action or a desktop authentication agent is unavailable, a human Allow cannot obtain fresh confirmation; the app offers no fallback.
 An AppImage cannot install system policy, and a Nix user-profile install alone does not register an action with the system's polkit.
-On Windows, [`../src/main/host/windowsFreshAuthentication.ts`](../src/main/host/windowsFreshAuthentication.ts) asks Windows Hello (a PIN, a fingerprint or a face) through `UserConsentVerifier` every time, its dialog belonging to the app's window through `IUserConsentVerifierInterop`, or standing on its own in a run with no window.
+On Windows,
+[`../src/main/host/windowsFreshAuthentication.ts`](../src/main/host/windowsFreshAuthentication.ts) asks Windows Hello (a PIN,
+a fingerprint or a face) through `UserConsentVerifier` every time,
+its dialog belonging to the app's window through `IUserConsentVerifierInterop`.
+An installed app's first mate runs with no window of its own ([run](run.md), "The window starts it"), and Windows opens a prompt asked from there behind the window the person pressed in.
+So as each prompt goes out,
+the run asks the window opened beside it for its native handle (`OwnWindow.confirmation`,
+`src/core/ownWindow.ts`),
+and that window first lets another program take the front from it (`letFrontGo`,
+`src/main/windowsFront.ts`),
+since Windows draws the prompt from a program of its own and keeps any other from coming in front.
+Lending the handle alone leaves the prompt behind.
+Moving the mouse or releasing a key meanwhile changes nothing, but another click in the window before the prompt shows takes the front back, and the prompt then opens behind it.
+The window only lends its handle: Windows still answers the run's own program, so a window can confirm nothing for it.
+With no window open,
+only a minimized one,
+one from before it could be asked,
+or no answer within two seconds,
+the prompt stands on its own,
+as it does where Windows shows nothing over the lent window.
 Where Hello is not set up, is turned off by policy, or has no device, it asks for the person's Windows password in Windows' own credential dialog, offering only this Windows user; Windows itself checks the password (`LogonUserW`), and only a password of this same user confirms, compared by security identifier.
 A Hello the person dismissed, failed or that is busy confirms nothing and never falls back to the password.
 An account with no password has nothing to ask for: Windows refuses an empty password typed there (its policy Accounts: Limit local account use of blank passwords to console logon only is on by default), and where that policy is off the app confirms nobody with one, since an empty password tells nobody apart.
@@ -1222,6 +1245,8 @@ These remain unproven in the app:
   which only a person at the PC can answer,
   and Windows Hello's prompt coming down when its confirmation ends unanswered:
   the checks drive `IAsyncInfo.Cancel`'s caller through a stand-in.
+  Whether Windows Hello's prompt, asked by the run over the window beside it, comes in front of that window is unproven too:
+  only the Windows password's prompt was seen there, asked by a stand-in for the run over a stand-in for the window, on a machine with no Windows Hello.
 - An Allow or signed removal from a Windows PC set up to approve, through a real Windows Hello press: the checks reach `KeyCredentialManager` on the Windows check's machine, which has no Windows Hello, and drive the signer through a stand-in holding a real RSA-2048 key; whether Windows Hello's dialog stands in front of the app's window, which no interop for `KeyCredentialManager` can name, is unproven too.
 - Copy value's writers on a real Windows PC and a real Linux desktop: their checks drive the writing and clearing rules through stand-ins of user32's calls and of Electron's clipboard, not Windows' clipboard history and cloud clipboard or a desktop's clipboard.
 - Each consumer migration in the register below.
