@@ -567,6 +567,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   "src/core/freeze/freezeTally.ts": {
+    SUMMARY_LOCATIONS_MAX: physical(
+      "the locations with the least time drop from the summary so its saved text stays small; those with the most are kept, and it gives how many dropped with their stalls and time",
+    ),
     SAMPLED_STALLS_MAX: physical(
       "the shortest sampled stalls drop so the tally on disk stays small; the unfinished and longest are kept, and the record keeps each one's line",
     ),

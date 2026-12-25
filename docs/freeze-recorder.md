@@ -412,6 +412,9 @@ then the longest.
 They are kept by stall and never by location,
 since a location's JavaScript names were read after such a wait and one location can hold many different waits,
 and the record's 500 lines can be gone in under two hours.
+The tally's thread hands the disk each location's own bytes (`replaceRecord`, `src/core/freeze/recordFile.ts`),
+because asking for one text of a tally's 13 million characters could end the app while memory was short.
+The file still reads as one JSON value.
 Each stall counts toward the version in its own build identity, so an unfinished stall recovered at the next start counts for the version that had it.
 The tally's thread writes it every minute (`TALLY_WRITE_MS`) and when the recorder stops, which waits up to 2 seconds for that last write (`STOP_WAIT_MS`); a run that is force-quit loses the completed stalls of its last minute from the tally, while its unfinished stall is recovered from the record.
 
@@ -422,7 +425,16 @@ When the app first starts on a new version,
 the record's thread first recovers the previous runs' unfinished stalls and says so (`{ recovered: true }`);
 the recorder then takes every earlier version out of the tally and hands each that had a stall to the core as that version's summary (`onVersionsEnded`).
 When one of the captain's projects lives at Infinitary's own source on GitHub (`INFINITARY_SOURCE`, matched by where the project lives, not its name), the first mate hears each summary as a `freeze-recorded` wake, at most once per installed app version through the durable inbox's once-identity.
-The wake says how many runs and minutes awake the version had, how many times the main thread stopped and about how many a minute, their time and processor time in all and any that never finished, then every location, most time first, each with its count, time, processor time, longest, first and last seen and uncertain marks, and the longest stall's identity and capture timing.
+The wake says how many runs and minutes awake the version had,
+how many times the main thread stopped and about how many a minute,
+their time and processor time in all and any that never finished,
+then its locations, most time first,
+each with its count, time, processor time, longest, first and last seen and uncertain marks,
+and the longest stall's identity and capture timing.
+A summary lists at most 200 locations (`SUMMARY_LOCATIONS_MAX`), those with the most time,
+since a saved report that listed all 6,500 of one alpha's took 13.46 million characters (INF-17426).
+For the others it keeps how many there were and their stalls, time and processor time (`otherLocations`),
+which the wake gives, so nothing of the version's totals is lost.
 When the version had sampled stalls, their native stacks follow the locations, one line each with the stall's length, start and incident; a version with none says nothing of them.
 A list of locations or of native stacks too long for one message spills whole to a file (`capWithOverflow`), and the wake names it.
 Different call paths, restart, acknowledgement or dismissal do not reset that identity; another installed version has its own allowance.

@@ -733,8 +733,13 @@ function renderFreezeSummary(
       ? `, and found ${summary.interrupted} that never finished, whose duration, processor time and location are unknown`
       : "";
   const build = ` Version build identity: ${summary.build ? JSON.stringify(summary.build) : "not recorded"}.`;
+  const others = summary.otherLocations;
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  const listed = others
+    ? `The ${summary.locations.length} captured locations with the most time, of ${summary.locations.length + others.locations}, most time first (the other ${others.locations} hold ${others.stalls} stalls, ${others.stallMs} ms in all, ${others.cpuMs} ms processor time, and are not kept one by one)`
+    : "Every captured location, most time first";
   const locations = summary.locations.length
-    ? ` Every captured location, most time first; each is one captured JavaScript call path, innermost first, not a cause or per-function timing ("waited": the main thread spent under half that stall on its own processor, so it was likely waiting outside JavaScript and the names may come from code that ran after the wait; "late": the names were read only after that stall had ended):\n${capWithOverflow(summary.locations.map((location, index) => freezeLocationLine(location, index + 1)).join("\n"), "freeze-locations")}\n`
+    ? ` ${listed}; each is one captured JavaScript call path, innermost first, not a cause or per-function timing ("waited": the main thread spent under half that stall on its own processor, so it was likely waiting outside JavaScript and the names may come from code that ran after the wait; "late": the names were read only after that stall had ended):\n${capWithOverflow(summary.locations.map((location, index) => freezeLocationLine(location, index + 1)).join("\n"), "freeze-locations")}\n`
     : " The recorder captured no completed stall, so no location is known. ";
   const example = summary.example;
   const exampleWords =
