@@ -1196,6 +1196,18 @@ describe("local direct unit reach", () => {
     expect(directUnitReach([lint, ...pins], pins, root)).toEqual([]);
   });
 
+  // INF-16309 turned commands on for one more first mate and INF-17177 added a Settings section:
+  // each passed its branch check, and merge batch #2794 failed a test that pins the changed words.
+  it.each([
+    { folder: "src/core/axi", name: "appToolSwitch.ts", broke: "src/core/core.lineWait.test.ts" },
+    { folder: "src/shared", name: "showActions.ts", broke: "src/core/pi/cardTool.test.ts" },
+  ])("routes $name to $broke, which failed in the merge batch", ({ folder, name, broke }) => {
+    const [file = ""] = inFolder(folder, name);
+    expect(directUnitReach([file], [broke], root)).toEqual([broke]);
+    expect(selectLinuxReach([file], root).run).toContain(broke);
+    expect(directUnitReach(["src/shared/voice.ts"], [broke], root)).toEqual([]);
+  });
+
   // The Dec 14 audit (INF-13327) uses each missed source path on its own, so another
   // file in the original change cannot hide a missing link.
   it.each(

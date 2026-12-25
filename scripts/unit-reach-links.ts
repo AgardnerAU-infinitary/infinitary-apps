@@ -1553,6 +1553,18 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     owns: (path) => path === "src/core/orchestrator/crewmateCards.ts",
     readers: ["src/core/orchestrator/crewmateCards.test.ts"],
   },
+  // A started core serves the words the command switch chooses, four imports away through
+  // index.ts and services.ts, and this test pins one of them (INF-16309, merge batch #2794).
+  {
+    owns: (path) => path === "src/core/axi/appToolSwitch.ts",
+    readers: ["src/core/core.lineWait.test.ts"],
+  },
+  // The card tool refuses an unknown Settings section by listing the ones this file names,
+  // three imports away through settingsPlaces.ts (INF-17177, merge batch #2794).
+  {
+    owns: (path) => path === "src/shared/showActions.ts",
+    readers: ["src/core/pi/cardTool.test.ts"],
+  },
 ];
 
 const MCP_BINDING = "src/core/integrations/providers/mcp/mcpIntegration.ts";
