@@ -189,6 +189,11 @@ from one rule both build (`homeTaskFiles.ts`,
   Every 200 files, and once at the end, the pass settles what waits there: an original a program holds, by an open or a mapped file, goes back, and so does one that was changed.
   If the version at the path was changed too, both stay, the other under a name of its own beside it.
   What can do neither yet, such as a clone a program holds or a file whose folder is gone, stays there for the next pass, and the app settles what a quit left there as it starts.
+  A trade changes no byte but makes the details git saved of the file stale,
+  and the app's own reads never save fresh ones (`docs/forge.md`,
+  "A read never blocks a commit"),
+  so what moves a copy to another commit uses a git command that reads such a file rather than one that refuses it,
+  as `git reset --keep` does (`WorkspaceService.createTaskWorktree`).
 
 A task is at rest two hours after its last turn, with no turn, background job or client work running and no program holding either folder; a check that cannot be made counts as held.
 The pass runs every ten minutes over every open task,

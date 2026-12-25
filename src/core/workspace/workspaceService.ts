@@ -780,11 +780,13 @@ export class WorkspaceService {
     if (place.refused === "other")
       throw new Error(`Worktree path ${cwd} exists but is not on ${branch}; refuse to reuse it.`);
     if (place.place === "reuse") {
-      // Back on the branch before the move: `reset` on a detached HEAD would leave the branch behind.
-      if (place.attach) await git(cwd, ["checkout", "--quiet", branch]);
-      // Only an idle copy still at its assigned base may move. --keep
-      // also refuses an edit that raced the clean check in `worktreePlace`.
-      if (place.reset) await git(cwd, ["reset", "--keep", place.reset]);
+      // Only an idle copy still at its assigned base may move. A checkout reads
+      // a file whose details git saved are stale, as a resting pass leaves every
+      // file it shares again (`shareFiles`), where `reset --keep` refuses it
+      // unread (INF-17839). It also refuses an edit that raced the clean check
+      // in `worktreePlace`, and takes the branch along from a detached HEAD.
+      if (place.moveTo) await git(cwd, ["checkout", "--quiet", "-B", branch, place.moveTo]);
+      else if (place.attach) await git(cwd, ["checkout", "--quiet", branch]);
       if (remote) await inheritWorktreeRemotes(repo, cwd, remote);
       // A quit between a warm copy's switch and the drop below leaves the pool's ref there.
       if (own) await dropHandoverMark(cwd);
