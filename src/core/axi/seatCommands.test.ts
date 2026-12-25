@@ -144,6 +144,30 @@ describe("the first mate's commands", () => {
     expect(template).toContain(`--body "<${CARD_PARAMS.firstmateBody}>"`);
   });
 
+  // Intent: INF-16711's Pi first mate round, where a first mate on commands shown only
+  // `--origin "<origin>"` named the card the captain had replied under and was refused. Each work
+  // template that offers origin names the ids it takes, origin's title in create_task's schema.
+  it("show which ids origin takes in each template that offers it", async () => {
+    const held = await firstmateTools();
+    const create = held.find((tool) => tool.name === "create_task");
+    const properties = (
+      create?.parameters as { properties?: Record<string, { title?: string }> } | undefined
+    )?.properties;
+    const title = properties?.origin?.title;
+    expect(title).toMatch(/card/);
+    const note = seatCommandsNote(held);
+    for (const name of [
+      "steer_crewmate",
+      "spawn_crewmate",
+      "create_task",
+      "settle_task",
+      "update_task",
+    ]) {
+      const line = note.split("\n").find((candidate) => candidate.startsWith(`- ${name}: \``));
+      expect(line?.slice(0, line.indexOf("` - ")), name).toContain(`--origin "<${title}>"`);
+    }
+  });
+
   // Intent: INF-16308's approved plan, part `template-words-check`: a description past
   // TEMPLATE_PLACEHOLDER_MAX showed as its bare name with no warning, and INF-16278's body words
   // reached no check on their way there. Every seat's served templates are listed in a generated

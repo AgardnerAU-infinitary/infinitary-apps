@@ -229,22 +229,25 @@ describe("appCommandLines", () => {
     ]);
   });
 
-  it("shows a field's description as its placeholder only when it fits in 64 characters and the shell keeps it", () => {
+  // A long description's title is INF-16711's: origin's 346-character rule showed as `<origin>`.
+  it("shows a field's description as its placeholder only when it fits in 64 characters and the shell keeps it, else its title that does", () => {
     const at64 = "x".repeat(63) + ".";
     const parameters = {
       type: "object",
       properties: {
         fits: { type: "string", description: at64 },
         long: { type: "string", description: `${at64}y` },
+        titled: { type: "string", title: "Short words", description: `${at64}y` },
+        longTitle: { type: "string", title: `${at64}y`, description: `${at64}y` },
         quoted: { type: "string", description: 'Say "done"' },
         bare: { type: "string" },
         count: { type: "integer", description: "How many" },
         listed: { type: "array", items: { type: "string" }, description: "One name" },
       },
-      required: ["fits", "long", "quoted", "bare", "count"],
+      required: ["fits", "long", "titled", "longTitle", "quoted", "bare", "count"],
     };
     expect(verbCallTemplate("cmd", "go", parameters, ["listed"])).toBe(
-      `cmd go --fits "<${at64}>" --long "<long>" --quoted "<quoted>" --bare "<bare>" --count <How many> --listed "<One name>" --listed "<One name>"`,
+      `cmd go --fits "<${at64}>" --long "<long>" --titled "<Short words>" --long-title "<longTitle>" --quoted "<quoted>" --bare "<bare>" --count <How many> --listed "<One name>" --listed "<One name>"`,
     );
     expect(verbCallTemplate("cmd", "go", parameters, [], ["listed"])).toContain(
       '[--listed "<One name>" --listed "<One name>"]',

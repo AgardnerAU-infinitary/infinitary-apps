@@ -451,7 +451,18 @@ A crewmate is served commands in its shell only where a task channel grants them
 The home reads that capability from `taskCommands`, falling back to the legacy `browsers` flag only when `taskCommands` is absent.
 A fenced unsafe data reader, which has no shell, and a crewmate with no task channel are served them through a command tool instead ("With no task channel" below), here and on a computer that lists `app-command-tool`; on a computer that lists neither change, both keep their tools (`servesAppCommands`, `src/core/orchestrator/crewAppCommands.ts`).
 When on, `crewmateSessionSpec` binds the tools in commands words, serves only the tools that are not bridged, hands the bridged ones to the shell as `appCommands` (granted by `homeShell` here and by `SessionHost` on a computer that runs work, which binds them from the spec's names with `appCommands: true`), and adds one prompt line per command whose verbs it holds, saying what those verbs do, with one call template beneath it for each held verb: the command, the verb and each required flag with a placeholder, a text in double quotes, a field with allowed values naming them when they fit in 64 characters, a number bare and a JSON value as `<json|@file>`, such as `infinitary-task-axi progress --text "<One line, sentence case, factual>"` (`verbCallTemplate`).
-A text or number placeholder is the field's own description, word for word, when it fits in 64 characters and holds no quote, angle bracket, `$`, backtick, backslash or line break, and otherwise the field's name (`templatePlaceholder`), so a commands session reads the short rule a tools session reads in the schema.
+A text or number placeholder is the field's own description,
+word for word,
+when it fits in 64 characters and holds no quote,
+angle bracket,
+`$`,
+backtick,
+backslash or line break,
+otherwise the field's schema `title` when that fits the same way,
+and otherwise the field's name (`templatePlaceholder`),
+so a commands session reads the short rule a tools session reads in the schema;
+`origin`'s title names the ids it takes,
+since a first mate shown `--origin "<origin>"` named the card the captain had replied under.
 A verb's entry in `APP_TOOL_COMMANDS` may name optional fields its template shows too, written as required ones are, a JSON field as its JSON flag with its shape as help writes it up to 200 characters and past them as its own flag with `<json|@file>` (`TEMPLATE_SHAPE_MAX`), or, where the entry names some of the object's fields as `field.key`, as its JSON flag with those fields and `...`, a small object as its flag per field and a switch as its bare flag, and optional fields it shows in brackets after the rest, passed only when they apply (`showsWhenNeeded`); and it may mark that its tool's description sits whole on the line under its template, as a tools session reads it, because the description says when to call the verb, which a template cannot show and a help read comes too late to tell.
 A shown list gives its flag twice, as help's flag forms say to repeat it once per item.
 Progress is the one verb with both: its template shows `--plan-json <{label: string; short: string; state: 'done'|'current'|'next'|'skipped'}[]>` and note_progress's description sits under it, since a session copying the template called progress first with no plan and never between steps.
@@ -546,7 +557,23 @@ as the crew's to the caller check,
 with the door's own inputs and with no app above it.
 `appToolCommands.integration.test.ts` holds the bridged app-tool command table: fixed-seed property round-trips over all 27 schemas written as flags (each boolean in every form), as one inline `--input` object and split between the two, and with each small object written as a flag per field, through bash and PowerShell quoting for each command a launcher runs, verbatim tool and field descriptions in each verb's `--full` help, `--input`/`-file`/`@file`/`--no-`/boolean value parsing, refusals and malformed exit codes, and repetition/transcript attribution; `appToolRefusals.test.ts` holds the forgiving calls: a lone required text as one argument and its refusals, underscore flags on the bridged commands only, a refusal's flag lines with required first, the 80-character quote, a success with no help line, the prompt's `;` line, and a small object's fields given a flag each, refused beside its JSON or with a value of the wrong kind and named in the refusal's flag list and help, and a `--<flag>-json` value written `@<file>` read from that file; `appToolHelp.test.ts` reads every flag's help back for all 27 tools as a crewmate on commands is served them, at every depth, concise and `--full`, and holds that it gives each field, required ones first, whether it is required, each allowed value and each limit, that `merge-card`'s story shape is `prepare`'s, that a command's `--help` is one usage line per verb, that `--full` gives every description whole, that concise help cuts each description at its first sentence, never at the stop of `e.g.` or `i.e.`, and names `--full` only when it cut one, that each verb's examples are calls its tool's schema check accepts, and that the 27 verbs' concise help stays within 0.6 times the typed tools' text; `appToolAnswers.test.ts` holds AXI output shaping for `tasks`, `read_workflow`, `check_change`, `github_read`, `github_write`, `download_artifact`, `knowledge`, `note_progress` and `sql`, verifying preserved facts, omitted long-field sizes and `--field` follow-ups, definitive empty-list lines, and unchanged direct tool output; `channel.test.ts` also runs all 24 bridged verbs a launcher runs through the real POSIX launchers, including forged-key refusal, `validateToolArgs` enforcement, slow-verb parking and home-only panel refusal; `appToolWords.test.ts` and `tests/served-app-tool-words.test.ts` hold the words helper in both modes and refuse bare bridged tool names in served crewmate text when commands mode is active, the Already allowed list, the standing override and the kept write's hold among it.
 `projectReads.test.ts` holds the reads: a file's numbered lines, a range, the cap, names and text found and the folders skipped, and a bounded check that no read or search under any path of up to four parts, relative or absolute, through `..` or a link out of the folder, prints a byte from outside it; `firstmateAgent.appToolWords.test.ts` holds that a first mate on commands lists both verbs and reads a real project through them, and one without commands is served neither.
-`seatCommands.test.ts` holds the first mate's command tool over its real tools: every tool is one verb or `read_more`, a line copied from each verb's template with its placeholders filled runs that verb's tool with those fields, the templates show the fields a day of its calls guessed or left out while the guessed names stay refused, each field rule a verb names sits whole, after its flag, on its own line under that verb's, emit's body and title placeholders are their reply-alone rules, the built templates match `src/core/axi/seatTemplates.generated.txt`, the list of every seat's served call templates that `node scripts/generate-seat-templates.ts` writes (the failure names each field whose description newly became its bare name, with its length; `pnpm check` runs the script's `--check`), each example sends only required fields wherever its verb has one, generated calls written four ways reach the same tool with the same arguments, and every line of up to three commands of thirteen kinds runs nothing when any part is bad and otherwise what a shell would; `commandLine.integration.test.ts` compares generated lines with the computer's own bash.
+`seatCommands.test.ts` holds the first mate's command tool over its real tools:
+every tool is one verb or `read_more`,
+a line copied from each verb's template with its placeholders filled runs that verb's tool with those fields,
+the templates show the fields a day of its calls guessed or left out while the guessed names stay refused,
+each field rule a verb names sits whole,
+after its flag,
+on its own line under that verb's,
+emit's body and title placeholders are their reply-alone rules,
+each template that offers origin shows its title,
+the built templates match `src/core/axi/seatTemplates.generated.txt`,
+the list of every seat's served call templates that `node scripts/generate-seat-templates.ts` writes (the failure names each field whose description newly became its bare name,
+with its length;
+`pnpm check` runs the script's `--check`),
+each example sends only required fields wherever its verb has one,
+generated calls written four ways reach the same tool with the same arguments,
+and every line of up to three commands of thirteen kinds runs nothing when any part is bad and otherwise what a shell would;
+`commandLine.integration.test.ts` compares generated lines with the computer's own bash.
 `firstmateAgent.appToolWords.test.ts` holds the first mate served commands exactly where its runtime's switch is on, its wakes and context naming them, and a crewmate's brief the same either way.
 `firstmateAgent.summaryPoint.test.ts` holds the first mate's Automatic point on Claude and on Pi:
 on commands it comes sooner by the start a seat served typed tools is sent more,
@@ -577,7 +604,7 @@ report's `--needs-firstmate` and check_back's flags in brackets after the rest,
 emit's action rules under its template and the hand-off's only where emit_card takes browser_handoff,
 a small object written as a flag per field,
 a switch bare and a shape past 200 characters as `<json|@file>`,
-a placeholder that is its field's description up to 64 characters and the field's name past them or where the shell would change it,
+a placeholder that is its field's description up to 64 characters, its title past them, and the field's name where neither fits or the shell would change it,
 `--full` named with `--help`,
 and no help read ordered before first use;
 `crewSessions.appCommands.test.ts` opens a crewmate on each runtime with the switch off and on,
