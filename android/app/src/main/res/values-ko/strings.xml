@@ -296,6 +296,8 @@
     <string name="accountsCustomApiPriceInvalid">각 가격을 3이나 0.25처럼 미국 달러 숫자로 입력하세요.</string>
     <string name="accountsCustomApiPriceName">표시 이름</string>
     <string name="accountsCustomApiPriceOutput">출력</string>
+    <string name="accountsCustomApiPriceProvider">제공자 이름</string>
+    <string name="accountsCustomApiPriceProviderHint">사용량 보고에서 이 모델에 붙이는 제공자 이름입니다. 예를 들어 모델을 호스팅하는 회사입니다. 비워 두면 API 프로토콜에 따라 %1$s(으)로 보고합니다. 바꿔도 모델을 다시 확인하지 않습니다.</string>
     <string name="accountsCustomApiPriceTitle">이름과 가격</string>
     <string name="accountsCustomApiProfileRefused">서버가 %1$s이(가) 보내는 설정을 거부했고, 그 설정 없이는 응답했어요.</string>
     <string name="accountsCustomApiProfileRefusedSaid">서버가 %1$s이(가) 보내는 설정을 거부했고, 그 설정 없이는 응답했어요. 서버의 답: \"%2$s\"</string>

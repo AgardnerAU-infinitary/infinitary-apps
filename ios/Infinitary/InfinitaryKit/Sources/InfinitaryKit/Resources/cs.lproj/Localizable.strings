@@ -284,6 +284,8 @@
 "accountsCustomApiPriceInvalid" = "Zapište každou cenu jako částku v amerických dolarech s desetinnou tečkou, například 3 nebo 0.25.";
 "accountsCustomApiPriceName" = "Zobrazovaný název";
 "accountsCustomApiPriceOutput" = "Výstup";
+"accountsCustomApiPriceProvider" = "Název poskytovatele";
+"accountsCustomApiPriceProviderHint" = "Hlášení využití uvádějí tento název jako poskytovatele modelu, například firmu, která model hostuje. Když pole zůstane prázdné, uvádějí %1$@, podle protokolu API. Změna model nikdy znovu neověřuje.";
 "accountsCustomApiPriceTitle" = "Název a cena";
 "accountsCustomApiProfileRefused" = "Server odmítl nastavení, která posílá profil %1$@, a odpověděl bez nich.";
 "accountsCustomApiProfileRefusedSaid" = "Server odmítl nastavení, která posílá profil %1$@, a odpověděl bez nich. Uvedl: „%2$@“";

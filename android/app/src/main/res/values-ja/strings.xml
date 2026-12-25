@@ -296,6 +296,8 @@
     <string name="accountsCustomApiPriceInvalid">各価格は 3 や 0.25 のように米ドルの数値で入力してください。</string>
     <string name="accountsCustomApiPriceName">表示名</string>
     <string name="accountsCustomApiPriceOutput">出力</string>
+    <string name="accountsCustomApiPriceProvider">プロバイダー名</string>
+    <string name="accountsCustomApiPriceProviderHint">使用量の報告がこのモデルに付けるプロバイダー名です。たとえば、モデルをホストしている会社です。空欄なら、API プロトコルから %1$s と報告します。変えてもモデルを再確認することはありません。</string>
     <string name="accountsCustomApiPriceTitle">名前と価格</string>
     <string name="accountsCustomApiProfileRefused">サーバーは %1$s が送る設定を拒否し、その設定なしでは応答しました。</string>
     <string name="accountsCustomApiProfileRefusedSaid">サーバーは %1$s が送る設定を拒否し、その設定なしでは応答しました。理由:「%2$s」</string>

@@ -70,7 +70,8 @@ import { speedRuntime } from "./crewSpeed";
 import { withoutCompactedThinking } from "./customCompactedThinking";
 import { customCompaction } from "./customCompaction";
 import { customPictureContext } from "./customPictureContext";
-import { piCardWriter, type WireEffort, wireEffort } from "./piCardWriter";
+import { piCardWriter, replyEffort, type WireEffort } from "./piCardWriter";
+import { keepSentEffort, withReportFacts } from "./sessionReportFacts";
 import { typedWordsBlocks } from "./typedWordsBlocks";
 
 export { PI_CONTROL_PROFILE } from "./controlProfile";
@@ -308,10 +309,14 @@ class PiOneShotSession implements ModelSession {
     this.markClosed = resolve;
   });
 
+  private sent: WireEffort | undefined;
+
   constructor(
     private readonly session: AgentSession,
     private readonly owner: string,
-  ) {}
+  ) {
+    if (session.agent) keepSentEffort(session.agent, (sent) => (this.sent = sent));
+  }
 
   get sessionId(): string {
     return this.session.sessionId;
@@ -346,7 +351,15 @@ class PiOneShotSession implements ModelSession {
     );
     const deliver = holdingRecoverableAttempt((event) => {
       const reported = rewriteTimedOutTurn(event, this.failure !== undefined, this.failure ?? "");
-      for (const sessionEvent of translate(reported)) listener(sessionEvent);
+      for (const sessionEvent of translate(reported))
+        listener(
+          withReportFacts(
+            sessionEvent,
+            reported,
+            (reply) => replyEffort(reply, this.session.modelRuntime, this.sent, false),
+            this.modelRef(),
+          ),
+        );
     });
     return this.session.subscribe((event) => deliver(event));
   }
@@ -447,6 +460,8 @@ class PiRollingSession implements ModelSession {
   private given: string[] = [];
   private lastAssistant: AssistantMessage | undefined;
   private writer: WritingModel | undefined;
+  /** What the newest request's payload sent as its level (`wireEffort`). */
+  private sent: WireEffort | undefined;
   private disposed = false;
   /** Includes host-side prompt preparation before Pi itself becomes busy. */
   private readonly promptFinishes = new Set<Promise<void>>();
@@ -525,19 +540,7 @@ class PiRollingSession implements ModelSession {
     // asked once the stop stands never runs and says why, and a call it
     // lets run is one the stop waits on.
     if (agent) {
-      let request: WireEffort | undefined;
-      if (options.perTurn) {
-        const payload = agent.onPayload;
-        agent.onPayload = async (body, model) => {
-          const changed = await payload?.call(agent, body, model);
-          request = {
-            provider: model.provider,
-            model: model.id,
-            level: wireEffort(changed ?? body),
-          };
-          return changed;
-        };
-      }
+      keepSentEffort(agent, (sent) => (this.sent = sent));
       const before = agent.beforeToolCall;
       agent.beforeToolCall = async (context, signal) => {
         if (this.stop) return { block: true, reason: SAFE_STOP_BLOCKED_TEXT };
@@ -549,7 +552,7 @@ class PiRollingSession implements ModelSession {
           this.writer = piCardWriter(
             context.assistantMessage,
             session.modelRuntime,
-            request,
+            this.sent,
             options.local,
           );
         this.executing.set(id, { callId: id, toolName: name });
@@ -606,7 +609,14 @@ class PiRollingSession implements ModelSession {
     const deliver = holdingRecoverableAttempt((event) => {
       const rewritten = rewriteTimedOutTurn(event, this.failure !== undefined, this.failure ?? "");
       for (const sessionEvent of translate(rewritten)) {
-        listener(sessionEvent);
+        listener(
+          withReportFacts(
+            sessionEvent,
+            rewritten,
+            (reply) => replyEffort(reply, this.session.modelRuntime, this.sent, this.options.local),
+            this.modelRef(),
+          ),
+        );
       }
     });
     this.readListeners.add(listener);

@@ -296,6 +296,8 @@
   "accountsCustomApiPriceInvalid": "請把每個價格寫成美元數字，例如 3 或 0.25。",
   "accountsCustomApiPriceName": "顯示名稱",
   "accountsCustomApiPriceOutput": "輸出",
+  "accountsCustomApiPriceProvider": "供應商名稱",
+  "accountsCustomApiPriceProviderHint": "用量回報為該模型標示的供應商，例如代管它的公司。留空時，回報會依 API 通訊協定標示為 {protocol}。修改它不會重新檢查模型。",
   "accountsCustomApiPriceTitle": "名稱和價格",
   "accountsCustomApiProfileRefused": "伺服器拒絕了 {profile} 傳送的設定，去掉這些設定後則有回覆。",
   "accountsCustomApiProfileRefusedSaid": "伺服器拒絕了 {profile} 傳送的設定，去掉這些設定後則有回覆。它的回覆：「{reason}」",

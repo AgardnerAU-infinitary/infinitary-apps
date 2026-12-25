@@ -296,6 +296,8 @@
   "accountsCustomApiPriceInvalid": "Viết mỗi mức giá dưới dạng số đô la Mỹ, chẳng hạn 3 hoặc 0,25.",
   "accountsCustomApiPriceName": "Tên hiển thị",
   "accountsCustomApiPriceOutput": "Đầu ra",
+  "accountsCustomApiPriceProvider": "Tên nhà cung cấp",
+  "accountsCustomApiPriceProviderHint": "Nhà cung cấp mà báo cáo sử dụng ghi cho mô hình này, chẳng hạn công ty lưu trữ mô hình. Để trống, báo cáo sẽ ghi {protocol} theo giao thức API. Đổi tên này sẽ không kiểm tra lại mô hình.",
   "accountsCustomApiPriceTitle": "Tên và giá",
   "accountsCustomApiProfileRefused": "Máy chủ đã từ chối các cài đặt mà {profile} gửi, và đã phản hồi khi không có chúng.",
   "accountsCustomApiProfileRefusedSaid": "Máy chủ đã từ chối các cài đặt mà {profile} gửi, và đã phản hồi khi không có chúng. Phản hồi: “{reason}”",

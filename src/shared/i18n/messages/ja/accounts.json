@@ -296,6 +296,8 @@
   "accountsCustomApiPriceInvalid": "各価格は 3 や 0.25 のように米ドルの数値で入力してください。",
   "accountsCustomApiPriceName": "表示名",
   "accountsCustomApiPriceOutput": "出力",
+  "accountsCustomApiPriceProvider": "プロバイダー名",
+  "accountsCustomApiPriceProviderHint": "使用量の報告がこのモデルに付けるプロバイダー名です。たとえば、モデルをホストしている会社です。空欄なら、API プロトコルから {protocol} と報告します。変えてもモデルを再確認することはありません。",
   "accountsCustomApiPriceTitle": "名前と価格",
   "accountsCustomApiProfileRefused": "サーバーは {profile} が送る設定を拒否し、その設定なしでは応答しました。",
   "accountsCustomApiProfileRefusedSaid": "サーバーは {profile} が送る設定を拒否し、その設定なしでは応答しました。理由:「{reason}」",

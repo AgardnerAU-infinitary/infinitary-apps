@@ -302,6 +302,8 @@
     <string name="accountsCustomApiPriceInvalid">Saisissez chaque prix comme un montant en dollars américains, par exemple 3 ou 0.25.</string>
     <string name="accountsCustomApiPriceName">Nom affiché</string>
     <string name="accountsCustomApiPriceOutput">Sortie</string>
+    <string name="accountsCustomApiPriceProvider">Nom du fournisseur</string>
+    <string name="accountsCustomApiPriceProviderHint">Le fournisseur que les rapports d’utilisation indiquent pour ce modèle, comme l’entreprise qui l’héberge. Laissé vide, ils indiquent %1$s, d’après le protocole d’API. Le modifier ne revérifie jamais le modèle.</string>
     <string name="accountsCustomApiPriceTitle">Nom et prix</string>
     <string name="accountsCustomApiProfileRefused">Le serveur a refusé les réglages qu’envoie %1$s, et a répondu sans eux.</string>
     <string name="accountsCustomApiProfileRefusedSaid">Le serveur a refusé les réglages qu’envoie %1$s, et a répondu sans eux. Il a répondu : « %2$s »</string>

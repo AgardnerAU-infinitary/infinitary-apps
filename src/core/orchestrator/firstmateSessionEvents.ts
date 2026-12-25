@@ -189,7 +189,8 @@ export class FirstmateSessionEvents {
       // `observed` is a request no accounting reader had a record for, kept for Observe.
       const usage = event.usage ?? event.observed;
       if (usage) {
-        const model = this.host.seat.session?.modelRef();
+        const session = this.host.seat.session;
+        const model = session?.modelRef();
         const wokenBy = wakeTakenBy(usage.request, this.wokenBy);
         if (wokenBy !== undefined) this.wokenBy = undefined;
         this.host.options.recordUsage?.({
@@ -198,6 +199,7 @@ export class FirstmateSessionEvents {
           usage,
           ...(wokenBy !== undefined ? { wokenBy } : {}),
           ...(event.usage ? {} : { observed: true as const }),
+          ...(session ? { sessionId: session.sessionId } : {}),
         });
       }
     }

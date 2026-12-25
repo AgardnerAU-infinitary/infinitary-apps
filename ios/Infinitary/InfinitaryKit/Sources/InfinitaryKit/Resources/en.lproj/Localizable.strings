@@ -284,6 +284,8 @@
 "accountsCustomApiPriceInvalid" = "Write each price as a number of US dollars, such as 3 or 0.25.";
 "accountsCustomApiPriceName" = "Display name";
 "accountsCustomApiPriceOutput" = "Output";
+"accountsCustomApiPriceProvider" = "Provider name";
+"accountsCustomApiPriceProviderHint" = "Usage reports name this as the model's provider, such as the company that hosts it. Left blank, they name %1$@, from the API protocol. Changing it never checks the model again.";
 "accountsCustomApiPriceTitle" = "Name and price";
 "accountsCustomApiProfileRefused" = "The server refused the settings %1$@ sends, and answered without them.";
 "accountsCustomApiProfileRefusedSaid" = "The server refused the settings %1$@ sends, and answered without them. It said: “%2$@”";
