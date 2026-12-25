@@ -316,6 +316,7 @@ It runs as a step of the `mac` lane in `.github/workflows/verify.yml` - inside e
   `firstmateModelPick.ts`,
   `firstmateContext.ts`,
   `firstmateTools.ts`,
+  `firstmateLine.ts`,
   `firstmateTaskTools.ts`,
   `firstmateTurn.ts`,
   `firstmateLane.ts`,
