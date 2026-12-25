@@ -256,7 +256,9 @@ Cuando un cambio está listo, su tripulante trae una tarjeta de fusión.
 Cuenta la historia del cambio: por qué, qué cambió y qué se comprobó.
 
 **Imágenes de Antes y Después.**
-Cada pantalla que toca el cambio muestra cómo se veía antes y cómo se ve después, una junto a otra.
+Cada pantalla que toca el cambio se muestra como una sola imagen dividida por una línea, Antes a la izquierda y Después a la derecha.
+Mueve el puntero sobre ella, o arrástrala de lado con un dedo, y la línea lo sigue; con el teclado, las flechas la mueven.
+**Lado a lado**, sobre una imagen, muestra el Antes y el Después de esa pantalla uno junto al otro.
 Una pantalla nueva solo muestra Después.
 Haz clic en una imagen para verla más grande y para [señalar un lugar en ella](#pointing-at-a-picture).
 En la vista grande, las teclas de flecha o las flechas a sus lados recorren todas las imágenes de la tarjeta, así que el Antes y el Después de una pantalla están a una tecla de distancia.

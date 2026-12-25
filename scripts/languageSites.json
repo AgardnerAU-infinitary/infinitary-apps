@@ -360,6 +360,7 @@
           "ar-XB home/stage-reveals-card-after-next",
           "ar-XB home/stage-reveals-plain-next",
           "ar-XB home/story-layout",
+          "ar-XB home/story-slider",
           "pl home/approval-card-five-actions",
           "pl home/card-close-flash",
           "pl home/card-list-keys",
@@ -387,7 +388,8 @@
           "pl home/phase4-cards",
           "pl home/stage-reveals-card-after-next",
           "pl home/stage-reveals-plain-next",
-          "pl home/story-layout"
+          "pl home/story-layout",
+          "pl home/story-slider"
         ],
         "issues": [
           "data-card-envelope horizontal overflow",
@@ -1183,7 +1185,8 @@
           "en-XA home/last-card-fidget",
           "en-XA home/stage-reveals-card-after-next",
           "en-XA home/stage-reveals-plain-next",
-          "en-XA home/story-layout"
+          "en-XA home/story-layout",
+          "en-XA home/story-slider"
         ],
         "issues": [
           "data-card-envelope horizontal overflow",
