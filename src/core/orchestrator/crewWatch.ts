@@ -594,6 +594,7 @@ export class CrewWatch {
     // Words that wait for a yes at its computer go again at this sweep;
     // after Not now they wait for a Start.
     this.core.facts.sweptYesWait(taskId);
+    this.core.reviewSwept(taskId);
     if (
       this.core.restarts.observing(taskId) &&
       this.core.facts.laneHeld(taskId) &&
@@ -603,7 +604,8 @@ export class CrewWatch {
         taskId,
         "waiting",
         this.core.updates.updateWait(taskId) ??
-          (this.core.facts.outOfReach(taskId)
+          (this.core.facts.outOfReach(taskId) ||
+          this.core.facts.laneHold(taskId)?.kind === "out-of-reach"
             ? "its computer is out of reach or still catching up"
             : this.core.updates.waitsForUpdateThere(taskId)
               ? "its computer must be updated first"

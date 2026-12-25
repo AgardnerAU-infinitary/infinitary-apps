@@ -244,6 +244,7 @@ export class CrewSupervisor {
       claimRepair: (builderId, reviewId, head) =>
         this.reviews.claimRepair(builderId, reviewId, head),
       taskDelivery: (taskId) => this.facts.taskDelivery(taskId),
+      outOfReach: (taskId) => this.facts.outOfReach(taskId),
     });
     this.storyNotes = new StoryNoteReads({
       options,
@@ -366,6 +367,8 @@ export class CrewSupervisor {
       policiesChanged: (taskId, edits, before) => this.policiesChanged(taskId, edits, before),
       refreshReview: (task, rows, held) => this.reviewReads.refreshReview(task, rows, held),
       reviewBuilderOf: (record) => this.reviewReads.reviewBuilderOf(record),
+      reviewAwaitsBuilder: (record) => this.reviewReads.awaitsBuilder(record),
+      reviewSwept: (taskId) => this.reviewReads.swept(taskId),
       reviewToReread: (builder, head) => this.reviewReads.reviewToReread(builder, head),
       routeCrewEvent: (taskId, wake, origin) => this.routeCrewEvent(taskId, wake, origin),
       watchDeclaredSteps: () => this.holdRules.watchDeclaredSteps(),
