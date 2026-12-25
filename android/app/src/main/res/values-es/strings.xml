@@ -968,6 +968,7 @@
     <string name="cardBrowserReload">Recargar</string>
     <string name="cardBrowserReport">Informar de un problema</string>
     <string name="cardBrowserReturnWordsTooLong">Las palabras del campo son demasiado largas para enviarse al devolver el control. Acórtalas primero.</string>
+    <string name="cardBrowserSignInChanged">El inicio de sesión que ofrecía esta tarjeta ya no corresponde a la página. Toma el control para iniciar sesión tú mismo o pide al tripulante que vuelva a preguntar.</string>
     <string name="cardBrowserStop">Detener el navegador</string>
     <string name="cardBrowserSurface">Navegador de la tarea</string>
     <string name="cardBrowserToldApp">%1$s intentó abrir otra app, algo que este navegador nunca hace. Inicia sesión de otra forma, como con un código.</string>

@@ -765,6 +765,7 @@
 "cardBrowserReload" = "再読み込み";
 "cardBrowserReport" = "問題を報告";
 "cardBrowserReturnWordsTooLong" = "欄の言葉が長すぎて、操作を返すときに送れません。先に短くしてください。";
+"cardBrowserSignInChanged" = "このカードが示したサインインは、今のページに合わなくなりました。操作を引き継いで自分でサインインするか、乗組員にもう一度頼ませてください。";
 "cardBrowserStop" = "ブラウザを停止";
 "cardBrowserSurface" = "タスクのブラウザ";
 "cardBrowserToldApp" = "%1$@ が別のアプリを開こうとしましたが、このブラウザーはアプリを開きません。コードなど別の方法でサインインしてください。";

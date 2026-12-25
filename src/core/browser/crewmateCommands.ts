@@ -18,6 +18,7 @@ import {
   shown,
   signedIn,
   siteOf,
+  TASK_BROWSER_COMMAND_MS,
   titleOf,
 } from "./browserRecord";
 import { changesOf } from "./changes";
@@ -52,8 +53,6 @@ import { foundWords, nextBlock, type WindowAsk, windowOf } from "./window";
  * with. `PageActions` acts on a page and answers the same way.
  */
 
-/** How long one command may take before its answer says it did not finish. */
-export const TASK_BROWSER_COMMAND_MS = 30_000;
 /** How long `wait_for` waits for its words. */
 const TASK_BROWSER_WAIT_MS = 10_000;
 export const WAIT_POLL_MS = 250;

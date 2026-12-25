@@ -928,6 +928,7 @@
     <string name="cardBrowserReload">Reload</string>
     <string name="cardBrowserReport">Report a problem</string>
     <string name="cardBrowserReturnWordsTooLong">The words in the field are too long to go with Return control. Shorten them first.</string>
+    <string name="cardBrowserSignInChanged">The sign-in this card offered no longer matches the page. Take control to sign in yourself, or have the crewmate ask again.</string>
     <string name="cardBrowserStop">Stop browser</string>
     <string name="cardBrowserSurface">Task browser</string>
     <string name="cardBrowserToldApp">%1$s tried to open another app, which this browser never does. Sign in another way, such as a code.</string>

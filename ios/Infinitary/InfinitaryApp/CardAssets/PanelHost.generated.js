@@ -30698,6 +30698,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The words in the field are too long to go with Return control. Shorten them first.`;
   }
+  function cardBrowserSignInChanged() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد تسجيل الدخول الذي عرضته هذه البطاقة يطابق الصفحة. تولَّ التحكم لتسجّل الدخول بنفسك، أو اطلب من فرد الطاقم أن يسأل مجددًا.`;
+      case "cs":
+        return `Přihlášení, které tato karta nabídla, už stránce neodpovídá. Převezměte ovládání a přihlaste se, nebo nechte člena posádky, ať se zeptá znovu.`;
+      case "de":
+        return `Die Anmeldung, die diese Karte angeboten hat, passt nicht mehr zur Seite. Übernimm die Kontrolle und melde dich selbst an, oder lass das Crewmitglied noch einmal fragen.`;
+      case "es":
+        return `El inicio de sesión que ofrecía esta tarjeta ya no corresponde a la página. Toma el control para iniciar sesión tú mismo o pide al tripulante que vuelva a preguntar.`;
+      case "fr":
+        return `La connexion proposée par cette carte ne correspond plus à la page. Prenez le contrôle pour vous connecter vous-même, ou demandez à l’équipier de reposer la question.`;
+      case "ja":
+        return `このカードが示したサインインは、今のページに合わなくなりました。操作を引き継いで自分でサインインするか、乗組員にもう一度頼ませてください。`;
+      case "ko":
+        return `이 카드가 제안한 로그인이 더 이상 페이지와 맞지 않아요. 제어를 넘겨받아 직접 로그인하거나 선원에게 다시 요청하게 하세요.`;
+      case "pl":
+        return `Logowanie zaproponowane na tej karcie nie pasuje już do strony. Przejmij sterowanie i zaloguj się samodzielnie albo poproś członka załogi o ponowne pytanie.`;
+      case "pt-BR":
+        return `O login que este cartão ofereceu não corresponde mais à página. Assuma o controle para fazer login você mesmo ou peça ao tripulante para perguntar de novo.`;
+      case "ru":
+        return `Вход, предложенный на этой карточке, больше не подходит к странице. Возьмите управление на себя и войдите сами или попросите члена экипажа спросить снова.`;
+      case "vi":
+        return `Đăng nhập mà thẻ này đề nghị không còn khớp với trang. Hãy tiếp quản để tự đăng nhập, hoặc bảo thủy thủ hỏi lại.`;
+      case "zh-Hans":
+        return `这张卡片提供的登录已与当前页面不符。请接管控制自行登录，或让船员重新询问。`;
+      case "zh-Hant":
+        return `這張卡片提供的登入已與目前頁面不符。請取得控制權自行登入，或讓船員重新詢問。`;
+      case "en-XA":
+        return `[Ţĥé šîĝñ-îñ ţĥîš çáŕð öƒƒéŕéð ñö ļöñĝéŕ ɱáţçĥéš ţĥé þáĝé. Ţáķé çöñţŕöļ ţö šîĝñ îñ ýöûŕšéļƒ, öŕ ĥáṽé ţĥé çŕéŵɱáţé ášķ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The sign-in this card offered no longer matches the page. Take control to sign in yourself, or have the crewmate ask again.‬`;
+    }
+    return `The sign-in this card offered no longer matches the page. Take control to sign in yourself, or have the crewmate ask again.`;
+  }
   function cardBrowserStop() {
     switch (currentLanguage()) {
       case "ar":
@@ -336636,6 +336671,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardBrowserReload,
     cardBrowserReport,
     cardBrowserReturnWordsTooLong,
+    cardBrowserSignInChanged,
     cardBrowserStop,
     cardBrowserSurface,
     cardBrowserToldApp,
@@ -345193,6 +345229,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardBrowserReload": [],
     "cardBrowserReport": [],
     "cardBrowserReturnWordsTooLong": [],
+    "cardBrowserSignInChanged": [],
     "cardBrowserStop": [],
     "cardBrowserSurface": [],
     "cardBrowserToldApp": ["site"],
@@ -356135,6 +356172,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     folder: literal(true).optional(),
     // A Choose folder button on projects (docs/fleet.md)
     savedSignIn: literal(true).optional(),
+    savedSite: string().min(1).max(260).optional(),
     signIn: string().min(1).max(253).optional(),
     make: deviceMakeSchema.optional(),
     remove: string().min(1).max(64).optional(),

@@ -765,6 +765,7 @@
 "cardBrowserReload" = "Recarregar";
 "cardBrowserReport" = "Relatar um problema";
 "cardBrowserReturnWordsTooLong" = "As palavras do campo são longas demais para ir quando você devolver o controle. Encurte-as primeiro.";
+"cardBrowserSignInChanged" = "O login que este cartão ofereceu não corresponde mais à página. Assuma o controle para fazer login você mesmo ou peça ao tripulante para perguntar de novo.";
 "cardBrowserStop" = "Parar o navegador";
 "cardBrowserSurface" = "Navegador da tarefa";
 "cardBrowserToldApp" = "%1$@ tentou abrir outro app, algo que este navegador nunca faz. Faça login de outro jeito, como com um código.";

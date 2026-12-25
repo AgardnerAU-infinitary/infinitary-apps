@@ -1073,7 +1073,7 @@ export class CardActions {
           // gone; what else went with the choice went to the first mate.
           const told = closedAnswer ? undefined : withoutCarried(choice);
           return effect.savedSignIn
-            ? this.browsers.grantSavedSignInFromCard(card, told)
+            ? this.browsers.grantSavedSignInFromCard(card, effect.savedSite, told)
             : this.browsers.openBrowserFromCard(card, told);
         }
         if (card.author === "firstmate" && effect.signIn) {

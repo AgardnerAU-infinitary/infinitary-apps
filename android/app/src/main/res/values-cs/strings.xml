@@ -1008,6 +1008,7 @@
     <string name="cardBrowserReload">Načíst znovu</string>
     <string name="cardBrowserReport">Nahlásit problém</string>
     <string name="cardBrowserReturnWordsTooLong">Text v poli je příliš dlouhý na to, aby se odeslal spolu s vrácením ovládání. Nejdřív ho zkraťte.</string>
+    <string name="cardBrowserSignInChanged">Přihlášení, které tato karta nabídla, už stránce neodpovídá. Převezměte ovládání a přihlaste se, nebo nechte člena posádky, ať se zeptá znovu.</string>
     <string name="cardBrowserStop">Zastavit prohlížeč</string>
     <string name="cardBrowserSurface">Prohlížeč úkolu</string>
     <string name="cardBrowserToldApp">Web %1$s se pokusil otevřít jinou aplikaci, což tento prohlížeč nikdy nedělá. Přihlaste se jinak, například pomocí kódu.</string>

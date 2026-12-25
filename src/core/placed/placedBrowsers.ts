@@ -79,6 +79,8 @@ import type { WorkDevices } from "./workDevices";
 const BROWSER_POLICY = contractChange("task-browser-policy");
 const POLICY_READER = contractChange("managed-policy");
 const KEPT_SIGN_INS = contractChange("kept-sign-ins");
+/** A computer that uses only the kept sign-in the card's button named (`saved-sign-in-offered.md`). */
+const SIGN_IN_OFFERED = contractChange("saved-sign-in-offered");
 
 /** A computer that puts a page's asks to the captain (`browser-asks.md`). */
 const BROWSER_ASKS = contractChange("browser-asks");
@@ -929,12 +931,25 @@ export class PlacedBrowsers implements PlacedBrowserSink {
   }
 
   /** The captain's click on a request card's signed-in site: the browser there uses that computer's own. */
-  grantSavedSignIn(taskId: string, handle: TaskBrowserHandle): Promise<TaskBrowserCommandResult> {
+  grantSavedSignIn(
+    taskId: string,
+    handle: TaskBrowserHandle,
+    offered: string,
+  ): Promise<TaskBrowserCommandResult> {
     if (!this.keeps(taskId)) {
       return Promise.resolve({
         ok: false,
         text: `${this.where(taskId)} keeps no sign-ins until Infinitary there is updated.`,
       });
+    }
+    const deviceId = this.options.deviceOf(taskId) as string;
+    if (listsChange(this.options.devices.version(deviceId)?.changes, SIGN_IN_OFFERED))
+      return this.command(taskId, "inf:task-browser:use-sign-in", { handle, offered });
+    // A computer without the change looks the sign-in up itself, so it is asked only while
+    // its newest fact still offers the one the button named.
+    const fact = this.fact(taskId);
+    if (fact?.state !== "open" || fact.offer?.site !== offered) {
+      return Promise.resolve({ ok: false, text: m.cardBrowserSignInChanged() });
     }
     return this.command(taskId, "inf:task-browser:use-sign-in", { handle });
   }
@@ -1483,10 +1498,14 @@ export class HomeBrowsers {
       : this.local.markSavedSignInFailed(taskId, site);
   }
 
-  grantSavedSignIn(taskId: string, handle: TaskBrowserHandle): Promise<TaskBrowserCommandResult> {
+  grantSavedSignIn(
+    taskId: string,
+    handle: TaskBrowserHandle,
+    offered: string,
+  ): Promise<TaskBrowserCommandResult> {
     return this.there.holds(taskId)
-      ? this.there.grantSavedSignIn(taskId, handle)
-      : this.local.grantSavedSignIn(taskId, handle);
+      ? this.there.grantSavedSignIn(taskId, handle, offered)
+      : this.local.grantSavedSignIn(taskId, handle, offered);
   }
 
   /** The captain's rule for a site: this Mac's, or, with `deviceId`, that computer's. */

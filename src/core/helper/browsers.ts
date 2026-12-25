@@ -627,8 +627,9 @@ export class ComputerBrowsers {
       case "inf:task-browser:sign-out":
         return { ok: true };
       case "inf:task-browser:use-sign-in": {
-        const [{ task, handle }] = request as BrowserOrderRequest<"inf:task-browser:use-sign-in">;
-        return browsers.grantSavedSignIn(task, handle);
+        const [{ task, handle, offered }] =
+          request as BrowserOrderRequest<"inf:task-browser:use-sign-in">;
+        return browsers.grantSavedSignIn(task, handle, offered);
       }
       case "inf:task-browser:sign-in-failed": {
         const [{ task, site }] = request as BrowserOrderRequest<"inf:task-browser:sign-in-failed">;

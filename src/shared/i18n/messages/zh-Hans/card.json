@@ -155,6 +155,7 @@
   "cardBrowserReload": "重新载入",
   "cardBrowserReport": "报告问题",
   "cardBrowserReturnWordsTooLong": "输入框中的文字太长，无法在交还控制时一起发送。请先缩短。",
+  "cardBrowserSignInChanged": "这张卡片提供的登录已与当前页面不符。请接管控制自行登录，或让船员重新询问。",
   "cardBrowserStop": "停止浏览器",
   "cardBrowserSurface": "任务浏览器",
   "cardBrowserToldApp": "{site} 试图打开另一个应用，而这个浏览器从不这样做。请换一种方式登录，例如使用验证码。",

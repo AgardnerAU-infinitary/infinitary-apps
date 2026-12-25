@@ -1008,6 +1008,7 @@
     <string name="cardBrowserReload">Обновить</string>
     <string name="cardBrowserReport">Сообщить о проблеме</string>
     <string name="cardBrowserReturnWordsTooLong">Текст в поле слишком длинный, чтобы отправить его вместе с «Вернуть управление». Сначала сократите его.</string>
+    <string name="cardBrowserSignInChanged">Вход, предложенный на этой карточке, больше не подходит к странице. Возьмите управление на себя и войдите сами или попросите члена экипажа спросить снова.</string>
     <string name="cardBrowserStop">Остановить браузер</string>
     <string name="cardBrowserSurface">Браузер задачи</string>
     <string name="cardBrowserToldApp">%1$s пытался открыть другое приложение, а этот браузер никогда этого не делает. Войдите иначе, например с кодом.</string>

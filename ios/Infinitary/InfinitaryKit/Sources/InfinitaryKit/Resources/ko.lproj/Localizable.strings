@@ -765,6 +765,7 @@
 "cardBrowserReload" = "새로 고침";
 "cardBrowserReport" = "문제 신고";
 "cardBrowserReturnWordsTooLong" = "입력란의 글이 너무 길어 제어 돌려주기와 함께 보낼 수 없어요. 먼저 줄여 주세요.";
+"cardBrowserSignInChanged" = "이 카드가 제안한 로그인이 더 이상 페이지와 맞지 않아요. 제어를 넘겨받아 직접 로그인하거나 선원에게 다시 요청하게 하세요.";
 "cardBrowserStop" = "브라우저 중지";
 "cardBrowserSurface" = "작업 브라우저";
 "cardBrowserToldApp" = "%1$@이(가) 다른 앱을 열려고 했지만 이 브라우저는 앱을 열지 않아요. 코드 같은 다른 방법으로 로그인하세요.";

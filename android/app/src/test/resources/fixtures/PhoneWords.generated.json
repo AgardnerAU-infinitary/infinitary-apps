@@ -679,6 +679,7 @@
   {"said":{"m":"cardBrowserReload"},"words":"Reload"},
   {"said":{"m":"cardBrowserReport"},"words":"Report a problem"},
   {"said":{"m":"cardBrowserReturnWordsTooLong"},"words":"The words in the field are too long to go with Return control. Shorten them first."},
+  {"said":{"m":"cardBrowserSignInChanged"},"words":"The sign-in this card offered no longer matches the page. Take control to sign in yourself, or have the crewmate ask again."},
   {"said":{"m":"cardBrowserStop"},"words":"Stop browser"},
   {"said":{"m":"cardBrowserSurface"},"words":"Task browser"},
   {"said":{"m":"cardBrowserToldApp","a":{"site":"‹site›"}},"words":"‹site› tried to open another app, which this browser never does. Sign in another way, such as a code."},

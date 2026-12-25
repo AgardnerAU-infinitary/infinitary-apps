@@ -1088,6 +1088,7 @@
     <string name="cardBrowserReload">إعادة التحميل</string>
     <string name="cardBrowserReport">الإبلاغ عن مشكلة</string>
     <string name="cardBrowserReturnWordsTooLong">الكلمات في الحقل أطول من أن تُرسل مع إعادة التحكم. اختصرها أولًا.</string>
+    <string name="cardBrowserSignInChanged">لم يعد تسجيل الدخول الذي عرضته هذه البطاقة يطابق الصفحة. تولَّ التحكم لتسجّل الدخول بنفسك، أو اطلب من فرد الطاقم أن يسأل مجددًا.</string>
     <string name="cardBrowserStop">إيقاف المتصفح</string>
     <string name="cardBrowserSurface">متصفح المهمة</string>
     <string name="cardBrowserToldApp">حاول ‏%1$s فتح تطبيق آخر، وهذا المتصفح لا يفعل ذلك أبدًا. سجّل الدخول بطريقة أخرى، مثل رمز.</string>

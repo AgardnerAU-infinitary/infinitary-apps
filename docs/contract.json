@@ -41009,6 +41009,11 @@
                             "type": "boolean",
                             "const": true
                           },
+                          "savedSite": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 260
+                          },
                           "signIn": {
                             "type": "string",
                             "minLength": 1,
@@ -43099,6 +43104,11 @@
                             "savedSignIn": {
                               "type": "boolean",
                               "const": true
+                            },
+                            "savedSite": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 260
                             },
                             "signIn": {
                               "type": "string",
@@ -49929,6 +49939,11 @@
                               "savedSignIn": {
                                 "type": "boolean",
                                 "const": true
+                              },
+                              "savedSite": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 260
                               },
                               "signIn": {
                                 "type": "string",
@@ -168249,6 +168264,11 @@
                                   "type": "boolean",
                                   "const": true
                                 },
+                                "savedSite": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 260
+                                },
                                 "signIn": {
                                   "type": "string",
                                   "minLength": 1,
@@ -192421,6 +192441,11 @@
                           "savedSignIn": {
                             "type": "boolean",
                             "const": true
+                          },
+                          "savedSite": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 260
                           },
                           "signIn": {
                             "type": "string",
@@ -227644,6 +227669,11 @@
                     "session",
                     "generation"
                   ]
+                },
+                "offered": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 260
                 }
               },
               "required": [

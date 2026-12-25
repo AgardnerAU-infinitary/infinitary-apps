@@ -888,6 +888,7 @@
     <string name="cardBrowserReload">再読み込み</string>
     <string name="cardBrowserReport">問題を報告</string>
     <string name="cardBrowserReturnWordsTooLong">欄の言葉が長すぎて、操作を返すときに送れません。先に短くしてください。</string>
+    <string name="cardBrowserSignInChanged">このカードが示したサインインは、今のページに合わなくなりました。操作を引き継いで自分でサインインするか、乗組員にもう一度頼ませてください。</string>
     <string name="cardBrowserStop">ブラウザを停止</string>
     <string name="cardBrowserSurface">タスクのブラウザ</string>
     <string name="cardBrowserToldApp">%1$s が別のアプリを開こうとしましたが、このブラウザーはアプリを開きません。コードなど別の方法でサインインしてください。</string>

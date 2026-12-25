@@ -155,6 +155,7 @@
   "cardBrowserReload": "Tải lại",
   "cardBrowserReport": "Báo cáo sự cố",
   "cardBrowserReturnWordsTooLong": "Nội dung trong ô quá dài để gửi cùng Trả lại quyền điều khiển. Hãy rút gọn trước.",
+  "cardBrowserSignInChanged": "Đăng nhập mà thẻ này đề nghị không còn khớp với trang. Hãy tiếp quản để tự đăng nhập, hoặc bảo thủy thủ hỏi lại.",
   "cardBrowserStop": "Dừng trình duyệt",
   "cardBrowserSurface": "Trình duyệt tác vụ",
   "cardBrowserToldApp": "{site} đã cố mở một ứng dụng khác, việc trình duyệt này không bao giờ làm. Hãy đăng nhập theo cách khác, chẳng hạn bằng mã.",

@@ -765,6 +765,7 @@
 "cardBrowserReload" = "Načíst znovu";
 "cardBrowserReport" = "Nahlásit problém";
 "cardBrowserReturnWordsTooLong" = "Text v poli je příliš dlouhý na to, aby se odeslal spolu s vrácením ovládání. Nejdřív ho zkraťte.";
+"cardBrowserSignInChanged" = "Přihlášení, které tato karta nabídla, už stránce neodpovídá. Převezměte ovládání a přihlaste se, nebo nechte člena posádky, ať se zeptá znovu.";
 "cardBrowserStop" = "Zastavit prohlížeč";
 "cardBrowserSurface" = "Prohlížeč úkolu";
 "cardBrowserToldApp" = "Web %1$@ se pokusil otevřít jinou aplikaci, což tento prohlížeč nikdy nedělá. Přihlaste se jinak, například pomocí kódu.";

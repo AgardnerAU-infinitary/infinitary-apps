@@ -41,7 +41,7 @@ import {
   bareAddress,
   browserCountWord,
   heldRefusal,
-  loadOwn,
+  loadWithinBound,
   type PageEntry,
   pageAddress,
   Queues,
@@ -899,7 +899,7 @@ export class TaskBrowsers {
     const url = `${server.origin}/${page.path}`;
     browser.firstUrl = url;
     const entry = browser.current;
-    await loadOwn(entry, entry.page.load(url));
+    await loadWithinBound(this.timer, entry, entry.page.load(url));
     if (cancelled()) return browserPolicyResult();
     if (stopped()) return stoppedResult;
     this.options.onChange?.(taskId);
@@ -927,8 +927,12 @@ export class TaskBrowsers {
   }
 
   /** The captain's click on a request card's signed-in site. */
-  grantSavedSignIn(taskId: string, handle: TaskBrowserHandle): Promise<TaskBrowserCommandResult> {
-    return this.grants.grant(taskId, handle);
+  grantSavedSignIn(
+    taskId: string,
+    handle: TaskBrowserHandle,
+    offered?: string,
+  ): Promise<TaskBrowserCommandResult> {
+    return this.grants.grant(taskId, handle, offered);
   }
 
   /** The captain's Remove in Settings: the kept profile signs the site out. */
@@ -1379,7 +1383,7 @@ export class TaskBrowsers {
         // A page that is already gone has nothing left to close.
       }
     }
-    const outcome = await loadOwn(entry, page.load(url)).catch(
+    const outcome = await loadWithinBound(this.timer, entry, page.load(url)).catch(
       (): HostLoadOutcome => ({ ok: false, code: "ERR_FAILED" }),
     );
     this.options.onChange?.(taskId);
@@ -1632,7 +1636,7 @@ export class TaskBrowsers {
     browser.notices.notice = `${why ? `Your earlier browser ${why}. ` : ""}The captain opened this task's browser again at ${check.url.href}: a fresh one, ${browser.saved.size > 0 ? "where the captain's sign-ins this task may use stay" : "with nothing signed in"}.`;
     this.touch(taskId, browser);
     const entry = browser.current;
-    const outcome = await loadOwn(entry, entry.page.load(check.url.href));
+    const outcome = await loadWithinBound(this.timer, entry, entry.page.load(check.url.href));
     if (!outcome.ok) entry.moved = undefined;
     this.options.onChange?.(taskId);
     // The captain waits at its page: whether anything answers there.

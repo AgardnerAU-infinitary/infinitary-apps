@@ -810,6 +810,7 @@ object PhoneMessages {
     fun `cardBrowserReload`(): String = PhoneWords.format("cardBrowserReload", listOf())
     fun `cardBrowserReport`(): String = PhoneWords.format("cardBrowserReport", listOf())
     fun `cardBrowserReturnWordsTooLong`(): String = PhoneWords.format("cardBrowserReturnWordsTooLong", listOf())
+    fun `cardBrowserSignInChanged`(): String = PhoneWords.format("cardBrowserSignInChanged", listOf())
     fun `cardBrowserStop`(): String = PhoneWords.format("cardBrowserStop", listOf())
     fun `cardBrowserSurface`(): String = PhoneWords.format("cardBrowserSurface", listOf())
     fun `cardBrowserToldApp`(`site`: String): String = PhoneWords.format("cardBrowserToldApp", listOf(`site`))

@@ -56,6 +56,19 @@ function setup(
   return { browsers, notes, logs, asked };
 }
 
+/** That computer's newest fact: its browser waits for the captain and offers the sign-in kept for `offered`. */
+function offers(browsers: PlacedBrowsers, offered: string): void {
+  browsers.heardFact("work-computer", "task", {
+    state: "open",
+    site,
+    url: `https://${site}/`,
+    title: "Club",
+    control: "waiting",
+    offer: { site: offered, savedAt: 1_000 },
+    ...handle,
+  });
+}
+
 describe("signed-in sites a computer that runs work keeps", () => {
   it("names that computer on its open browser's fact", () => {
     const { browsers } = setup(async () => ({ ok: true }));
@@ -87,14 +100,33 @@ describe("signed-in sites a computer that runs work keeps", () => {
 
   it("asks that computer to use its own sign-in on the captain's click, and refuses one not yet updated", async () => {
     const { browsers, asked } = setup(async () => ({ ok: true }));
-    expect(await browsers.grantSavedSignIn("task", handle)).toEqual({ ok: true });
+    offers(browsers, site);
+    expect(await browsers.grantSavedSignIn("task", handle, site)).toEqual({ ok: true });
     expect(asked).toEqual([
       ["work-computer", "inf:task-browser:use-sign-in", [{ task: "task", handle }]],
     ]);
     const older = setup(async () => ({ ok: true }), { keeps: false });
-    expect(await older.browsers.grantSavedSignIn("task", handle)).toEqual({
+    expect(await older.browsers.grantSavedSignIn("task", handle, site)).toEqual({
       ok: false,
       text: "Work computer keeps no sign-ins until Infinitary there is updated.",
+    });
+    expect(older.asked).toEqual([]);
+  });
+
+  // #1695: the click uses the sign-in its button named, or none.
+  it("names the offered sign-in to a computer that checks it, and asks an older one only while it still offers that one", async () => {
+    const { browsers, asked } = setup(async () => ({ ok: true }), {
+      changes: ["kept-sign-ins", "saved-sign-in-offered"],
+    });
+    expect(await browsers.grantSavedSignIn("task", handle, site)).toEqual({ ok: true });
+    expect(asked).toEqual([
+      ["work-computer", "inf:task-browser:use-sign-in", [{ task: "task", handle, offered: site }]],
+    ]);
+    const older = setup(async () => ({ ok: true }));
+    offers(older.browsers, "cloud.example");
+    expect(await older.browsers.grantSavedSignIn("task", handle, site)).toEqual({
+      ok: false,
+      text: "The sign-in this card offered no longer matches the page. Take control to sign in yourself, or have the crewmate ask again.",
     });
     expect(older.asked).toEqual([]);
   });

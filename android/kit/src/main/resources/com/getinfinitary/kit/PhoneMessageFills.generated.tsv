@@ -804,6 +804,7 @@ cardBrowserRecord
 cardBrowserReload		
 cardBrowserReport		
 cardBrowserReturnWordsTooLong		
+cardBrowserSignInChanged		
 cardBrowserStop		
 cardBrowserSurface		
 cardBrowserToldApp	site	

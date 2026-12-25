@@ -765,6 +765,7 @@
 "cardBrowserReload" = "重新載入";
 "cardBrowserReport" = "回報問題";
 "cardBrowserReturnWordsTooLong" = "欄位中的文字太長，無法在交還控制時一起送出。請先縮短。";
+"cardBrowserSignInChanged" = "這張卡片提供的登入已與目前頁面不符。請取得控制權自行登入，或讓船員重新詢問。";
 "cardBrowserStop" = "停止瀏覽器";
 "cardBrowserSurface" = "任務瀏覽器";
 "cardBrowserToldApp" = "%1$@ 嘗試開啟另一個 App，而這個瀏覽器從不這麼做。請換一種方式登入，例如使用驗證碼。";

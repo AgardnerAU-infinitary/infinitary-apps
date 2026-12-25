@@ -901,6 +901,14 @@ Both are core requests every view may ask (`inf:browser:take`, `inf:browser:retu
 
 `BrowserControl.takeControl` (`src/core/browser/browserControl.ts`) marks the browser `taking` at once, so every crewmate command that starts from then on refuses, including one already queued behind the command running.
 The running command finishes, or fails within its 30-second bound, and its answer goes to the crewmate as usual; then the browser is `captain`.
+The host's own steps on the task's queue hold it no longer than that for a page's load:
+a sign-in's or a kept sign-in's reopen in the kept profile,
+Open again,
+a page from the project and a page loaded again once its saved start answers (`loadWithinBound`,
+`src/core/browser/browserRecord.ts`).
+Past the bound the page stays open and goes on loading,
+and the step ends as if it had opened,
+so a page that never finishes loading never keeps the captain's next move or the crewmate's next command waiting.
 While it is `taking` the view's row reads `finishing the crewmate's current action…`.
 Nothing the captain opens or downloads while the browser is `captain` goes on the audit stream (`docs/audit-stream.md`, "The captain's hold").
 
@@ -1126,13 +1134,28 @@ A task's own empty context still ends at every stop, since the engine keeps it o
 **A later task.**
 When a crewmate asks for help on a site the computer lists and its browser may not use it yet, its fact carries the offer (`offer`), and the host adds `Use my <site> sign-in` to the request card as its default, last in the row, and relabels the crewmate's open-browser action `Sign in myself` (`CardBrowserActions.withSavedSignIn`, `offeredSignIn`).
 The offer reads the entry `WebSignIns.find` names, so a page on a sign-in page or a sibling of a kept site is offered it too.
-The crewmate never learns which sites are listed, and only the host adds that action: its effect is `{ kind: "open", target: "browser", savedSignIn: true }`, which the crewmate's tool cannot declare and the supervisor refuses from any other author.
+The crewmate never learns which sites are listed,
+and only the host adds that action:
+its effect is `{ kind: "open", target: "browser", savedSignIn: true, savedSite }`,
+whose `savedSite` is the kept site the button named,
+which the crewmate's tool cannot declare and the supervisor refuses from any other author.
 The host adds it after the card lint, so the 2 or 3 actions a decision gives are counted over the crewmate's own (`docs/card-authoring.md`, "The shape lint").
 The captain's click is the grant: `SavedSignInGrants.grant` lets the browser the card names use that one site, reopens its page at its address in the kept profile, signed in, hands the browser back to its crewmate - refusing every older ref, as a return does - and writes one line on the task's timeline, `you let it use your sign-in at <site>`.
+It uses the kept sign-in the button named (`savedSite`) while that one is still kept and still covers the page,
+even when another would now be offered first,
+and otherwise none,
+so the button,
+the grant and the timeline name one site.
+A computer that runs work gets that site with the order (`saved-sign-in-offered`);
+one without the change looks the sign-in up itself,
+so the home asks it only while its newest fact still offers the one the button named.
 The crewmate is woken once on its durable lane, the `browser-returned` wake with `saved`, named by the run, the browser and the site, so one browser is granted a site once.
 A kept site offered on a page under another name, such as the shared sign-in page it passed through, is named with that page wherever the grant speaks: the crewmate's notice, the timeline line (`you let it use your sign-in at <site> on its page at <page>`) and the wake, whose `kept` names the kept site beside the page's `site`.
 The shell opens the view, where the foot line reads `signed in on <site> · kept on this computer`; the captain never takes control and types nothing.
-A grant that cannot be made - the browser no longer waits, the site is no longer listed, or the kept profile could not open - leaves it paused for the captain, and the feed says why.
+A grant that cannot be made - the browser no longer waits,
+the sign-in the button named is no longer listed or no longer covers the page,
+or the kept profile could not open - leaves it paused for the captain,
+and the feed says why.
 A grant whose browser is gone tells its crewmate as the open-browser action's click does ("Asking for help").
 A browser using a signed-in site keeps what "A signed-in page" keeps: a picture needs the crewmate's reason.
 

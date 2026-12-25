@@ -626,6 +626,32 @@ export async function loadOwn(
   }
 }
 
+/** How long one step on a task's browser queue may take: a crewmate's command, or a host step's page load. */
+export const TASK_BROWSER_COMMAND_MS = 30_000;
+
+/**
+ * A page load a host step waits for while it holds the task's queue, such as
+ * the captain's Take control opening the kept profile. Neither engine bounds
+ * a load, and a crewmate's command has its own bound around it, so a page
+ * that never finishes would keep every later step waiting. Past the bound
+ * the page stays open and goes on loading, which reads as opened.
+ */
+export async function loadWithinBound(
+  timer: BrowsersCore["timer"],
+  entry: PageEntry,
+  load: Promise<HostLoadOutcome>,
+): Promise<HostLoadOutcome> {
+  let cancel: (() => void) | undefined;
+  const bound = new Promise<HostLoadOutcome>((resolve) => {
+    cancel = timer(TASK_BROWSER_COMMAND_MS, () => resolve({ ok: true }));
+  });
+  try {
+    return await Promise.race([loadOwn(entry, load), bound]);
+  } finally {
+    cancel?.();
+  }
+}
+
 /** Whether the captain allowed this public host and port over plain http in a browser (Open over http). */
 export function allowsHttp(browser: Browser, host: string, port: number): boolean {
   const url = URL.parse(`http://${host}:${port}`);

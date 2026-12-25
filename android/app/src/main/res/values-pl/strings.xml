@@ -1008,6 +1008,7 @@
     <string name="cardBrowserReload">Odśwież</string>
     <string name="cardBrowserReport">Zgłoś problem</string>
     <string name="cardBrowserReturnWordsTooLong">Tekst w polu jest za długi, aby wysłać go razem z „Oddaj sterowanie”. Najpierw go skróć.</string>
+    <string name="cardBrowserSignInChanged">Logowanie zaproponowane na tej karcie nie pasuje już do strony. Przejmij sterowanie i zaloguj się samodzielnie albo poproś członka załogi o ponowne pytanie.</string>
     <string name="cardBrowserStop">Zatrzymaj przeglądarkę</string>
     <string name="cardBrowserSurface">Przeglądarka zadania</string>
     <string name="cardBrowserToldApp">Strona %1$s próbowała otworzyć inną aplikację, czego ta przeglądarka nigdy nie robi. Zaloguj się w inny sposób, na przykład kodem.</string>
