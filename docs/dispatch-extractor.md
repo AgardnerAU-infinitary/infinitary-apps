@@ -29,7 +29,7 @@ The same sources of truth Observe uses (`docs/dev-observe.md`):
 |---|---|
 | The orchestrator's turns and every tool call with its **arguments** | Pi session JSONL under `userData/firstmate/sessions/`, plus the rolling file named by `settings.firstmate-session-file`; and a Claude-served seat's sessions under `userData/firstmate/claude/` (W1 S11), each read through the one session reader (below) |
 | What a spawn produced, and the repo posture behind it | `tasks` ⋈ `repos` (the task id comes back in `spawn_crewmate`'s own tool result) |
-| What the captain did with a card | `cards.resolved_at` + `cards.chosen_action`, read against the card's own `actions_json` |
+| What the captain did with a card | `cards.resolved_at` + the row's typed ending (`cards.resolved_how`, `cards.resolved_by`), or `cards.chosen_action` read against the card's own `actions_json` on a row or profile saved before it |
 | Which work a card is about, and who resolved it | `task_events` (`card_raised` / `card_resolved`, actor-labelled), the `cards.task_id` column, the host-filed `decision` record gated on the card id |
 | A card revised in place | `card_revisions` (WI-12) |
 
@@ -101,6 +101,15 @@ So the record reads the card's own `actions_json`, and a reserved-id table would
 - on a current card, the captain's click names one of the card's declared actions → **acted**, even when its free-form id is `close`; the action's effect says what it did - a `settle` is host-owned teardown, an `open` is shell navigation, and only an action with **no** effect ever reached a crewmate as a steer;
 - an unmatched `close` is the current card's captain dismissal (the X control); pre-P1 `keep` / `later` / `dismiss` controls are interpreted as dismissals before historical declared-action matching;
 - only an unmatched value is eligible for the withdrawal fallback; an emitter's `close_card`, `duplicate`, `recovered`, or a settled task retiring its cards is **retired**, while a current declared action with one of those free-form ids is still **acted** by its own effect.
+
+A row saved with its typed ending (`cards.resolved_how`, `cards.resolved_by`, `docs/saved-data/card-row-endings.md`) reads by it alone, before any spelling or event.
+The captain's `chose`, or a reply that `settled` the card, is **acted**; `note-read` or `answer-done` is **dismissed**.
+Every other ending is **retired**, a choice by the host, the first mate or a crewmate included.
+A card join carries both columns as `resolved_how` and `resolved_by`, `null` before them, where `resolved_by` falls back to the timeline's actor label.
+The supervision export and the miss candidates read endings through the same `resolutionOf`.
+The human supervision view counts a reconstructed choice only when `rowEnding` names the captain's pick of a declared action.
+The duplicate candidates carry both columns beside `chosen_action`.
+The rest of this section reads a row saved before those columns, or any row of a profile exported before them.
 
 The record's own `card_resolved` event is the authority on *who* closed a card and how.
 Its `how` names the ending (`chose`, `answer-done`, `signed-off`, `settled`, `author-withdrawal` or `duplicate`), because a declared id may be spelled like one of the app's own endings; `action` keeps the chosen id or the app's spelling, `closed` for a withdrawal or a duplicate flag.
