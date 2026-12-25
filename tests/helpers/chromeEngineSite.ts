@@ -493,8 +493,13 @@ export async function press(page: HostBrowserPage, name: string, role = "button"
   await page.click({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
 }
 
-/** The captain's press on a button, as the view sends it: the pointer moves onto it first. */
+/**
+ * The captain's press on a button, as the view sends it: the pointer moves onto it first. The
+ * captain presses what a picture showed, and Chrome drops a press that reaches a new document
+ * before its first frame, so the page is drawn before the press.
+ */
 export async function captainPress(page: HostBrowserPage, name: string): Promise<void> {
+  await page.capture({ fullPage: false });
   const box = await page.box(await targetNamed(page, name, "button"));
   if (!box) throw new Error(`${name} has no box`);
   const at = { x: box.x + box.width / 2, y: box.y + box.height / 2, modifiers: 0 };
