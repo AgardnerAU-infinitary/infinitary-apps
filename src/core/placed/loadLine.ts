@@ -63,8 +63,8 @@ import {
   type LoadReceipt,
   LoadRunCalls,
   PEAK_WAIT_MS,
-  readTable,
   type RunPeak,
+  readTable,
   shownTheTasks,
   type TableRead,
 } from "./loadRunCalls";
@@ -772,13 +772,10 @@ export class LoadLine {
   /**
    * A restored run this table shows running survived the restart, so its end is its own from
    * here on. A program seen to end while the app runs is saved as over, so a later restart
-   * that ends only what it left behind keeps no place for it. A draining run is in no table:
-   * its group ended, and one that ended while the app was away keeps its restart place.
+   * that ends only what it left behind keeps no place for it.
    */
   private markProgramEnds(): void {
-    const draining = new Set(this.held.filter((held) => held.drain).map((held) => held.id));
-    for (const id of this.restoredRunning)
-      if (!this.exited.has(id) && !draining.has(id)) this.unclaimed.delete(id);
+    for (const id of this.restoredRunning) if (!this.exited.has(id)) this.unclaimed.delete(id);
     const over = (held: Held) => this.exited.has(held.id) && !this.unclaimed.has(held.id);
     this.commit(this.held.map((held) => (over(held) ? { ...held, over: true as const } : held)));
   }
@@ -1547,19 +1544,30 @@ export class LoadLine {
    */
   private settle(stays: (held: Held) => boolean, why?: string, keep?: boolean): void {
     const draining: Held[] = [];
-    const next = this.held.flatMap((held): Held[] => {
+    const away: Held[] = [];
+    let next = this.held.flatMap((held): Held[] => {
       if (held.drain || stays(held)) return [held];
       if (!this.follow.on || held.state !== "running" || !held.cgroups?.length) return [];
+      // Its group ended while the app was away: its place is kept as the end is found, as
+      // `commit` keeps a released one's, so its task's next claim takes it back during the drain.
+      const restarted =
+        keep !== false &&
+        this.unclaimed.has(held.id) &&
+        !held.over &&
+        !this.cancelling.has(held.id);
+      if (restarted) away.push(held);
+      // Saved as over, so neither its release nor a restart before it keeps a place again.
       const drained: Held = {
         ...held,
         drain: this.cancelling.has(held.id) ? "cancelled" : "ended",
         ...(this.cancelling.get(held.id) ? { stopped: true as const } : {}),
-        // Its group ended while the app ran, so a restart before its release keeps no place for it.
-        ...(this.unclaimed.has(held.id) ? {} : { over: true as const }),
+        over: true,
       };
       draining.push(drained);
       return [drained];
     });
+    // Saved before the holds, so a quit between the writes loses no place (`RestartPlaces.add`).
+    if (away.length) next = this.places.keepRestartPlaces(next, away);
     // Saved first: a failed write keeps nothing and tells nothing.
     this.commit(next, why, keep);
     for (const held of draining) {

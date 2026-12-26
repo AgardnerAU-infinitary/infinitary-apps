@@ -718,7 +718,9 @@ A wrapper that claims a number whose earlier run the line has not yet found ende
 the earlier run leaves as at its group's end,
 so one following a control group of its own drains.
 The marks are saved with the hold, so a restart still waits for the same control groups.
-A run whose group ends while the app runs is saved as `over` as it starts to drain, so its release after a restart keeps no place for it ("A whole group's lifetime").
+A draining run is saved as `over` as it starts to drain, so its release, before or after a restart, keeps no place for it.
+One whose group ended while the app was away keeps its place as that end is found ("A whole group's lifetime"),
+so its task's next claim takes it back while the work it left still runs.
 A run's program that has exited,
 with other processes left in its group,
 also keeps its whole declaration,

@@ -250,20 +250,33 @@ describe("a run whose group ended without a cancel", () => {
   });
 
   // docs/heavy-runs.md, "A whole group's lifetime": a run whose group ended while the app was
-  // away keeps a restart place, also when a reading shows that before its control group empties.
-  it("keeps its restart place when its group ended while the app was away, through a reading before its control group empties", async () => {
-    const f = await started();
-    await moveToScope(f);
+  // away keeps its place as that end is found, and its task's next claim takes it back.
+  it("gives its place to its task's rerun claimed while the work it left still runs", async () => {
+    const f = await setup([4302, 4403]);
+    const a = await f.line.forTask("A").claim({ pid: 4302, demand: small });
+    // B joins a second after A, so only A's kept place puts A's rerun ahead of B.
+    f.wait(1000);
+    await f.line.forTask("B").claim({ pid: 4403, demand: big });
+    f.events(SCOPE, 1);
+    f.place(4302, SCOPE);
+    await f.pass();
     f.end(4302);
     f.restart();
     await f.pass();
-    expect(f.kept("A")).toEqual([f.a]);
+    expect(f.kept("A")).toEqual([a.id]);
+
+    f.add(4510, "Tue Nov  3 22:40:00 2026");
+    const rerun = await f.line.forTask("A").claim({ pid: 4510, demand: small });
+    expect(f.line.snapshot().runs.map((run) => [run.taskId, run.state])).toEqual([
+      ["A", "running"],
+      ["A", rerun.state],
+      ["B", "waiting"],
+    ]);
+    expect(restartPlaces(f)).toEqual([]);
 
     f.events(SCOPE, 0);
     await f.pass();
-
-    expect(f.line.snapshot().runs.map((run) => run.taskId)).toEqual(["B"]);
-    expect(restartPlaces(f)).toEqual(["A"]);
+    expect(restartPlaces(f)).toEqual([]);
   });
 
   it("reserves its whole declaration while its program has exited but its control group is populated", async () => {
