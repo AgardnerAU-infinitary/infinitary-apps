@@ -142,6 +142,156 @@ describe("saved request authority at a project cutover", () => {
     expect(approval).toBeUndefined();
     expect(replacement.delivery?.mergeAuthorization).toBeUndefined();
   });
+
+  // Intent: the task's change goes on at the address its publication keeps, and never
+  // at a repository of the same name on the host its project went to (docs/forge.md,
+  // "A task pinned to an unchanged publication address").
+  it("authorizes a merge card at the task's own publication address only while its project is on that host", async () => {
+    const { tasks, repos } = setup();
+    await insertDirectPrTask(tasks, repos);
+    const task = tasks.get("ab12cd34");
+    if (!task?.repoId) throw new Error("The fixture needs a managed project.");
+    const { repoId } = task;
+    const origin = "https://github.com/x/y.git";
+    const card = { cardId: "merge-card", offerId: "offer" };
+    recordPr(tasks, 23);
+    seedDelivery(tasks, task.id, {
+      headSha: "feedbeef",
+      publicationOrigin: origin,
+      completionOffers: [
+        {
+          ...card,
+          headSha: "feedbeef",
+          prNumber: 23,
+          at: 1,
+          destination: { repoId, branch: task.branch, origin },
+        },
+      ],
+    });
+    const approvedFrom = (address: string) => {
+      const project = repos.configure(repoId, { origin: address });
+      const record = tasks.get(task.id);
+      if (!record) throw new Error("The fixture needs the saved offer.");
+      return approvableOffer(record, project, "direct-pr", card);
+    };
+    expect(approvedFrom("https://github.com/x/new-home.git")).toMatchObject({
+      host: "github.com",
+      owner: "x",
+      name: "y",
+    });
+    expect(approvedFrom("https://octo.ghe.com/x/y.git")).toBeUndefined();
+  });
+
+  // Intent: evidence that a version runs no checks covers the change it names and no other
+  // (docs/forge.md, "A project with no checks"), and a wrong passed reading is always a bug.
+  // A project and the one its work moved to can hold the same request number, branch and commit.
+  it("reads a declaration that a version runs no checks only in the repository it was made for", async () => {
+    const kept = "https://github.com/octo/chart.git";
+    const branch = "inf/adopted";
+    const head = "beef0057";
+    const { tasks, repos, service, forge } = setup();
+    await insertDirectPrTask(tasks, repos);
+    const task = tasks.get("ab12cd34");
+    if (!task?.repoId) throw new Error("The fixture needs a managed project.");
+    repos.configure(task.repoId, { origin: "https://github.com/octo/chart-moved.git" });
+    const { repo: other } = await repos.setup({ kind: "init", name: "chart-next" });
+    repos.configure(other.id, {
+      origin: "https://github.com/octo/chart-next.git",
+      delivery: "direct-pr",
+    });
+    seedDelivery(tasks, task.id, { publicationOrigin: kept });
+    let headRepo = "octo/chart";
+    forge.change = null;
+    forge.states = [];
+    forge.opened = { number: 57, url: null, headSha: head, title: "fix: keep the last row" };
+    Object.assign(forge, {
+      pull: async (number: number): Promise<ForgePull> => ({
+        number,
+        state: "open",
+        merged: false,
+        headSha: head,
+        base: "main",
+        branch,
+        headRepo,
+        title: "fix: keep the last row",
+        readiness: "clean",
+      }),
+    });
+    const open = (repository?: string) =>
+      service.publication.open(task.id, {
+        title: "fix: keep the last row",
+        body: "Keeps the last row of a pasted table.",
+        branch,
+        ...(repository ? { repository } : {}),
+      });
+    const reading = async () => {
+      await service.checkTool.checkForCrew(task.id);
+      return service.checks.reading(task.id)?.overall;
+    };
+    const gate = () =>
+      service.reviews.reviewGate(task.id, tasks.get(task.id)?.delivery?.checkTarget?.id ?? "");
+
+    await open();
+    await service.checkTool.checkForCrew(task.id, {
+      pull: 57,
+      absentChecks: {
+        headSha: head,
+        evidence: "No workflow runs on this path.",
+        localGate: "The gate passed.",
+      },
+    });
+    expect(await reading()).toBe("green");
+    expect(await gate()).toBeUndefined();
+
+    // The other repository has no request from this branch yet.
+    forge.change = null;
+    headRepo = "octo/chart-next";
+    expect(await open("octo/chart-next")).toContain("in chart-next for inf/adopted");
+    expect(tasks.get(task.id)?.delivery?.checkTarget).toMatchObject({
+      repoId: other.id,
+      name: "chart-next",
+      number: 57,
+      headSha: head,
+    });
+    expect(await reading()).toBe("pending");
+    expect(await gate()).toContain("no positive absence declaration covers this version");
+    expect((await service.merges.merge(task.id)).ok).toBe(false);
+    expect(forge.calls.filter((call) => call.startsWith("putIn"))).toEqual([]);
+  });
+
+  it.each([
+    {
+      name: "dropped once its project is at another address",
+      publicationOrigin: undefined,
+      kept: false,
+    },
+    {
+      name: "kept at the task's own publication address",
+      publicationOrigin: "https://github.com/x/y.git",
+      kept: true,
+    },
+  ])(
+    "a pushed branch's declaration that it runs no checks is $name",
+    async ({ publicationOrigin, kept }) => {
+      const { tasks, repos, service } = setup();
+      await insertDirectPrTask(tasks, repos);
+      const task = tasks.get("ab12cd34");
+      if (!task?.repoId) throw new Error("The fixture needs a managed project.");
+      repos.configure(task.repoId, { origin: "https://github.com/x/y.git" });
+      seedDelivery(tasks, task.id, {
+        ...(publicationOrigin ? { publicationOrigin } : {}),
+        branchAbsence: {
+          branch: task.branch,
+          headSha: "feedbeef",
+          evidence: "No workflow runs on a pushed branch.",
+          localGate: "The gate passed.",
+        },
+      });
+      expect(service.checks.declaredAbsent(task.id, "feedbeef")).toBe(true);
+      repos.configure(task.repoId, { origin: "https://github.com/x/new-home.git" });
+      expect(service.checks.declaredAbsent(task.id, "feedbeef")).toBe(kept);
+    },
+  );
 });
 
 const formerAddress = "https://github.com/example-studio/evidence-sample.git";

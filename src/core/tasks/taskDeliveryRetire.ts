@@ -2,7 +2,10 @@ import { storyAtOrigin } from "@shared/presentationDestination";
 import { currentChange, storyLedgers } from "../storage/changeProjection";
 import type { TaskDelivery, TaskRecord } from "../storage/taskRecords";
 
-/** An address change must not resurrect an old completion offer or review boundary. */
+/**
+ * An address change must not resurrect an old completion offer or review boundary, nor
+ * carry a pushed branch's declaration that it runs no checks to another repository.
+ */
 export function deliveryRetiredAtOrigin(
   task: TaskRecord,
   repoId: string,
@@ -45,11 +48,18 @@ export function deliveryRetiredAtOrigin(
       ? { ...item, ended: true as const }
       : item,
   );
+  // It names a branch and a version but no repository, so nothing at the next address could
+  // tell it from evidence declared there.
+  const movedAbsence =
+    task.repoId === repoId &&
+    task.delivery?.branchAbsence !== undefined &&
+    task.delivery.publicationOrigin == null;
   const movedOffer = completionOffers?.some((offer, i) => offer !== offers?.[i]);
   const retireLedgers = task.repoId === repoId && (retired.length || movedOffer);
   if (
     !retireLedgers &&
     !movedOffer &&
+    !movedAbsence &&
     !carefulApprovals?.some((item, i) => item !== approvals?.[i])
   )
     return undefined;
@@ -58,6 +68,7 @@ export function deliveryRetiredAtOrigin(
       ? { presentation: undefined, presentations: kept.length ? kept : undefined }
       : {}),
     ...(movedOffer ? { completionOffers } : {}),
+    ...(movedAbsence ? { branchAbsence: undefined } : {}),
     carefulApprovals,
   };
 }

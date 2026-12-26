@@ -69,7 +69,7 @@ import { closingApprovalOn } from "./mergeAuthorization";
 import { type MergedStory, mergedStoryOf } from "./mergedStory";
 import { approvalOwner, type MergeIssuer } from "./mergeIssuerWords";
 import { ProjectRuns } from "./projectRuns";
-import { publicationRepo } from "./publicationRepo";
+import { requestAtRepo } from "./publicationRepo";
 import { told as toldOfComments } from "./pullComments";
 import { observePullReview } from "./pullReviews";
 import { ReadingTurns } from "./readingTurns";
@@ -958,24 +958,19 @@ export class ChangeChecks {
         ? [record.delivery.mergeAuthorization.review]
         : []),
     ];
-    // Each review is matched against the project it is in (INF-2510).
-    const originOf = (repoId: string | null | undefined) => {
-      const repo = repoId ? this.options.repos.get(repoId) : undefined;
-      return forgeOf(repo && publicationRepo(record, repo).origin);
-    };
-    return reviews.some((review) => {
-      const origin = originOf(review.repoId ?? record.repoId);
-      return (
+    // Two managed projects can share a request number, branch and version (a fork and
+    // its original), so a review counts only in the repository these checks were read in.
+    const { destination } = checked;
+    return reviews.some(
+      (review) =>
+        destination !== undefined &&
+        requestAtRepo(destination, review) &&
         review.kind === checked.forge.kind &&
-        review.host === origin.host &&
-        review.owner === origin.owner &&
-        review.name === origin.name &&
         review.number === change.number &&
         review.branch === change.branch &&
         review.headSha === change.headSha &&
-        review.absentChecks?.headSha === change.headSha
-      );
-    });
+        review.absentChecks?.headSha === change.headSha,
+    );
   }
 
   /**
@@ -1114,7 +1109,7 @@ export class ChangeChecks {
    * merge") - so the same write names the new change's head and drops that
    * reading; the number and the head never name two changes (INF-1884 R2).
    */
-  noteChange(taskId: string, checked: CheckedChange): void {
+  noteChange(taskId: string, checked: Pick<CheckedChange, "change" | "forge">): void {
     const task = this.options.tasks.get(taskId);
     if (!task) return;
     const { change, forge } = checked;

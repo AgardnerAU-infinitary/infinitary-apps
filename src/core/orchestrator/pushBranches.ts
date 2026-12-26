@@ -2,7 +2,7 @@ import { isRepository } from "@shared/forge";
 import type { RepoView } from "@shared/repos";
 import { openedReviews } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
-import { publicationRepo, requestAtRepo } from "./publicationRepo";
+import { publicationHostMoved, publicationRepo, requestAtRepo } from "./publicationRepo";
 
 /** The working branches of the projects at one repository, which only a merge moves. */
 export function workingBranchesAt(
@@ -34,6 +34,7 @@ export function openedBranchesAt(
     const repo = repos.find((item) => item.id === (review.repoId ?? record.repoId));
     // A project that left the address the change is at names none of its working branches there.
     return repo &&
+      !publicationHostMoved(record, repo) &&
       requestAtRepo(publicationRepo(record, repo), review) &&
       isRepository(review.openedFrom, host, repository)
       ? [review.branch]

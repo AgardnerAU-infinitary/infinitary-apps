@@ -40,7 +40,7 @@ import {
 import type { PrOutcome } from "./changeMerge";
 import { BATCH_SENT_BACK_WORDS } from "./deliveryWakes";
 import { approvalOwner, NEW_MERGE_OFFER, offerHead } from "./mergeIssuerWords";
-import { publicationRepo } from "./publicationRepo";
+import { publicationHostMoved, publicationRepo } from "./publicationRepo";
 import { type GuidanceUnfit, unfitOf, type WakeBody } from "./wakes";
 
 /**
@@ -141,6 +141,7 @@ export function approvableOffer(
   if (!card.offerId || !opensPullRequest(delivery)) return undefined;
   if (!repo || !record.repoId || !hasChangeRequests(repo.host?.kind) || !record.branch)
     return undefined;
+  if (publicationHostMoved(record, repo)) return undefined;
   const location = forgeLocationOf(publicationRepo(record, repo));
   if (!location.owner || !location.name || !location.host) return undefined;
   const baseline = record.delivery?.completionOffers?.find(

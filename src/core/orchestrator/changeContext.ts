@@ -44,7 +44,13 @@ import {
   type LineageQuestion,
   samePullTarget,
 } from "./mergeAuthorization";
-import { publicationRepo, requestAtRepo, savedRequestAtRepo } from "./publicationRepo";
+import {
+  PUBLICATION_HOST_MOVED_WORDS,
+  publicationHostMoved,
+  publicationRepo,
+  requestAtRepo,
+  savedRequestAtRepo,
+} from "./publicationRepo";
 import { reviewCoversHead, sameFilesOf } from "./reviewCarry";
 import type { TypedWake } from "./wakes";
 import { mergesInOwnBatch } from "./workShape";
@@ -195,16 +201,21 @@ export type CheckedChange = {
   change: ForgeChange;
   forge: Forge;
   project?: string;
+  /** That project as `forge` addresses it: what saved evidence must name to count here. */
+  destination: RepoView | undefined;
   /** The review the pull request read with these checks carried, when it carried one. */
   review?: PullReview;
   /** The pull request read with these checks was open and conflicting at their version (#544). */
   conflict?: true;
 };
 
-/** The managed project a located change is in, as `CheckedChange.project` names it. */
-export function projectOf(located: Located): { project?: string } {
+/** The managed project a located change is in, as `CheckedChange` names and addresses it. */
+export function projectOf(located: Located): Pick<CheckedChange, "project" | "destination"> {
   const own = located.elsewhere || !located.record.delivery?.publicationOrigin;
-  return own && located.repo ? { project: located.repo.id } : {};
+  return {
+    ...(own && located.repo ? { project: located.repo.id } : {}),
+    destination: located.destination,
+  };
 }
 
 /** The task as `ChangeContext.locate` found it: its project, branch and forge. */
@@ -405,6 +416,12 @@ export class ChangeContext {
         elsewhere: true,
       };
     }
+    if (repo && publicationHostMoved(record, repo))
+      return {
+        stop: "identity",
+        // i18n-exempt: a tool answer served to the agent, not shown to a person
+        said: `${PUBLICATION_HOST_MOVED_WORDS} Its pull request is read and opened there again once the project's address in Settings → Projects is back on that host.`,
+      };
     const destination = repo ? publicationRepo(record, repo) : repo;
     const ownHandle = this.options.tasks.changeHandleFor(record.id);
     const ownNumber = record.delivery?.checkTarget ? ownHandle?.number : record.delivery?.prNumber;

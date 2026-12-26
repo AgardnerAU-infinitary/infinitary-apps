@@ -1,4 +1,4 @@
-import { hasChangeRequests } from "@shared/forge";
+import { forgeOf, hasChangeRequests } from "@shared/forge";
 import { type ForgeRepo, requestAtRepo, requestLinkAtRepo } from "../forge";
 
 export { requestAtRepo, requestLinkAtRepo } from "../forge";
@@ -15,6 +15,27 @@ export function publicationRepo<T extends ForgeRepo>(record: TaskRecord, repo: T
       }
     : repo;
 }
+
+/**
+ * Whether the task's own publication address is at another host than its
+ * project is at now. A forge takes its host and sign-in from the project and
+ * its repository from the address, so one built across the two would ask the
+ * present host for a repository of the same name there.
+ */
+export function publicationHostMoved(record: TaskRecord, repo: ForgeRepo): boolean {
+  const destination = publicationRepo(record, repo);
+  if (destination === repo) return false;
+  const host = destination.host;
+  const where = forgeOf(
+    destination.origin,
+    host?.name ? [{ host: host.name, kind: host.kind }] : [],
+  );
+  return !host || where.host !== host.name || where.kind !== host.kind;
+}
+
+// i18n-exempt: tool words served to the agent, not shown to a person
+export const PUBLICATION_HOST_MOVED_WORDS =
+  "The task's saved project address no longer matches the project's host.";
 
 /**
  * The managed repository a kept approval pinned its pull request in

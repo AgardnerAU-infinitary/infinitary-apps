@@ -45,6 +45,7 @@ import type { ChangeChecks } from "./changeChecks";
 import {
   type ChangeContext,
   type ChangeDeliveryOptions,
+  type CheckedChange,
   numberLabel,
   projectOf,
 } from "./changeContext";
@@ -79,6 +80,7 @@ import {
 import { approveOnce } from "./outsideApproval";
 import {
   pinnedRequestRepo,
+  publicationHostMoved,
   publicationRepo,
   requestAtRepo,
   savedRequestAtRepo,
@@ -1266,7 +1268,7 @@ export class ChangeMerge {
    * (INF-2510): the one its current change, its approved review, a kept
    * review or a change record names for that number, in that order.
    * Undefined for the task's own project; null when that project is no
-   * longer managed.
+   * longer managed, or is at another host than the task's own address.
    */
   private projectOfNumber(record: TaskRecord, number: number): RepoView | undefined | null {
     const delivery = record.delivery;
@@ -1286,7 +1288,7 @@ export class ChangeMerge {
     const repoId = review ? (review.repoId ?? record.repoId) : (change?.repoId ?? record.repoId);
     if (!repoId) return undefined;
     const repo = this.options.repos.get(repoId);
-    if (!repo) return null;
+    if (!repo || publicationHostMoved(record, repo)) return null;
     const destination = publicationRepo(record, repo);
     const link =
       (delivery?.prNumber === number ? delivery.prUrl : undefined) ?? change?.handle?.url;
@@ -1391,7 +1393,7 @@ export class ChangeMerge {
     taskId: string,
     forge: Forge,
     pull: ForgePull,
-    project: { project?: string },
+    project: Pick<CheckedChange, "project" | "destination">,
   ): Promise<
     | { ok: true; rules: SkippedRule[]; failedChecks: string[]; exempt: string[] }
     | { ok: false; text: string; stop?: MergeStop }

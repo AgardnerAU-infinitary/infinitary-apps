@@ -612,7 +612,11 @@ export class CheckChangeTool {
     }
     if (!change && this.context.ownBatch(taskId)) {
       const answer = await this.declareBranchAbsence(record, branch, forge, absent);
-      const checked = { forge, change: { branch, headSha: absent.headSha, url: null } };
+      const checked = {
+        forge,
+        destination: located.destination,
+        change: { branch, headSha: absent.headSha, url: null },
+      };
       return this.declareProjectAbsence(located, checked, absent, answer);
     }
     if (!change || change.number === undefined)
@@ -622,7 +626,7 @@ export class CheckChangeTool {
     const answer = await this.reviews.prepareReview(taskId, change.number, absent, {});
     return this.declareProjectAbsence(
       located,
-      { forge, change },
+      { forge, change, destination: located.destination },
       absent,
       answer.replace(/^Merge review refused:/, "Absence declaration refused:"),
     );

@@ -18,6 +18,8 @@ const BRANCH = "inf/adopted";
 const HEAD = "beef0057";
 const CHART = "https://github.com/octo/chart.git";
 const MOVED = "https://github.com/octo/chart-next.git";
+// Another host whose repository has the same owner and name.
+const OTHER_HOST = "https://octo.ghe.com/octo/chart.git";
 const FORK: ContributionRoute = {
   upstream: { id: 101, fullName: "octo/chart", origin: CHART },
   fork: {
@@ -141,6 +143,30 @@ it("names a branch opened at the task's own publication address after its projec
   expect(await service.reviews.reviewGate(TASK, reviewed)).toBeUndefined();
   expect(await service.merges.merge(TASK)).toMatchObject({ ok: true });
   expect(forge.calls).toContain(`putIn ${BRANCH} ${HEAD}`);
+});
+
+it("opens, reads and names nothing at the task's own publication address while its project is at another host", async () => {
+  const { forge, service, open, review, at, moveTo, record } = await world(OTHER_HOST, {
+    publicationOrigin: CHART,
+  });
+  const source = { headRepo: "octo/chart", headRepoId: 101 };
+  const refusal = "The task's saved project address no longer matches the project's host.";
+  expect(await open()).toContain(refusal);
+  expect(record().delivery?.mergeReviews ?? []).toEqual([]);
+  // The same address with the project back on its host, here at a repository it moved to there.
+  moveTo(MOVED);
+  expect(await open()).toContain("Opened pull request #57");
+  expect(await review(source)).toContain("Merge review mr");
+  expect(at("octo/chart")).toEqual([BRANCH]);
+  expect(await service.merges.pullState(TASK, 57)).toMatchObject({ number: 57 });
+  moveTo(OTHER_HOST);
+  const asked = [...forge.calls];
+  expect(await open()).toContain(refusal);
+  expect(await review(source)).toContain(refusal);
+  expect(await service.checkTool.checkForCrew(TASK, {})).toContain(refusal);
+  expect(await service.merges.pullState(TASK, 57)).toBeUndefined();
+  expect(forge.calls).toEqual(asked);
+  expect(at("octo/chart")).toEqual([]);
 });
 
 it("names no branch of a pull request only reviewed whose number the project's former address used for an opened one", async () => {

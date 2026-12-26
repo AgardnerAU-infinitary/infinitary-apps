@@ -1397,6 +1397,13 @@ Every reading of a change's checks ends it: a task's reading and the merge's own
 Its checks then hold the merge again, and one Activity line names the check and the change it ran on (`noChecksSaid`, `RepoRegistry.onNoChecks`).
 A task's own pull request that adds a recorded project's first check can merge before that check registers, and a batch whose check registers more than a minute after its push can too; the record ends at the first reading that sees it.
 
+A pull request declaration counts only in the repository it names,
+since two managed projects can hold the same number,
+branch and version (`ChangeChecks.absenceDeclared`).
+One for a pushed branch names no repository,
+so a new address for the project ends it,
+unless the task keeps its own publication address (`deliveryRetiredAtOrigin`).
+
 A crewmate's declaration for its own pushed branch covers that branch alone: its merge card reads green, and the change goes in line.
 Its batch's pull request runs the project's pull request checks, which no member's branch ran, so the batch waits for them, and a reading where no check ran there stays pending unless the project is recorded as running none or its host runs no checks.
 The words a crewmate hears say so where they offer the declaration: the empty reading's and its watch's end on a pushed branch (`emptyWords`), `check_change`'s absentChecks description and the delivery runbook, each adding that `project: true` needs the project's pull requests to run none, and `open_change`'s answer once it confirms the story on the pushed branch (`BATCH_OPEN_WORDS.confirmed`).
@@ -1917,6 +1924,15 @@ A pull request such a task opens or reviews is saved,
 read and merged at that address too (`Located.destination`),
 and one with the same number at the project's new address is another pull request,
 which the task's mark that it opened the first never passes to.
+While the project is at another host than that address,
+the task opens,
+reads,
+approves and merges nothing there,
+and no computer is told of a branch it opened there (`publicationHostMoved`, `src/core/orchestrator/publicationRepo.ts`):
+the host and sign-in asked would be the project's present ones,
+for a repository of the same name on them.
+The words say so,
+and it goes on once the project is back on that host.
 Plain Git writes also refuse a separate push address that differs from the approved read route.
 A declared repair is reset with the former batch: its declaration, the versions that held and its verified base are dropped, so its whole branch goes as an ordinary change once approved again at the new address.
 A move noticed after a combine's reads or during its push leaves its result unsaved, and nothing is pushed to the former address once the move is seen.
