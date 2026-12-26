@@ -543,7 +543,8 @@ export function readWorkflowToolFor(mode?: AppToolWordsMode) {
       "Read project CI evidence via the app's sign-in. runId alone reads name, state, version, link, attempt and latest-attempt jobs/failures.",
       "A short read watches a running run (up to 3h, 5 runs/task), waking on first failure and completion; end your turn, never sleep or loop (already-read results send no wake).",
       "Over 100 jobs are read; the answer counts omissions.",
-      "jobId reads run/version, steps and numbered log lines from 1-based offset (default 1), up to limit and 20,000 chars (nextOffset continues; lines >2,000 chars clipped; logs >8 MiB refused; offset/limit need jobId).",
+      "jobId with save true saves the job's whole log as a text file in your evidence folder and answers its path, lines and bytes: search it there rather than paging.",
+      "jobId alone reads run/version, steps and numbered log lines from 1-based offset (default 1), up to limit and 20,000 chars (nextOffset continues; lines >2,000 chars clipped; offset/limit need jobId). Logs >8 MiB are refused.",
       "GitHub runId is an Actions run; GitLab is pipeline/job; Bitbucket is build number and 1-based step.",
       `Find runs via ${appTool("github_read", mode)}: GitHub GET /repos/{owner}/{repo}/actions/runs?head_sha=<full commit id> (untouched main for baseline), GitLab GET /projects/{id}/pipelines?sha=<full commit id>, Bitbucket GET /repositories/{workspace}/{repo_slug}/pipelines?sort=-created_on (match target.commit.hash).`,
       "Bitbucket DC has no runs/logs: read build status links.",
@@ -556,6 +557,9 @@ export function readWorkflowToolFor(mode?: AppToolWordsMode) {
           minimum: 1,
           description: "Job whose log to read; omit for a short run read.",
         }),
+      ),
+      save: Type.Optional(
+        Type.Boolean({ description: "Save the job's whole log to search, not page" }),
       ),
       offset: Type.Optional(Type.Integer({ minimum: 1 })),
       // The call template shows this as --limit's placeholder (64 characters at most), so a

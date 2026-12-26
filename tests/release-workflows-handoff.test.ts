@@ -18,8 +18,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hostEnv } from "../src/core/hostEnv";
 import { pathWithOwnPython } from "./helpers/ownPython";
 import {
+  envOf,
   jobStarts,
   loadYamlFile,
+  outputsOf,
   PUBLICATION_TOKEN,
   PUBLISHES,
   read,
@@ -245,9 +247,18 @@ describe("the signed channel workflow", () => {
     const fetch = uploadSteps.find((candidate) => candidate.name === "Fetch the checked files");
     expect(fetch).toMatchObject({
       uses: expect.stringMatching(/^actions\/download-artifact@[0-9a-f]{40}$/),
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
-      with: { "artifact-ids": "${{ needs.release.outputs.handoff_id }}" },
     });
+    // INF-17887's plan: the four sets the checks handed over arrive in one
+    // step, each by the immutable id its own job recorded.
+    expect(
+      workflowString(String(fetch?.with?.["artifact-ids"]), {
+        needs: {
+          release: { outputs: { handoff_id: "4710,4711" } },
+          linux: { outputs: { artifact_id: "4712", artifact_id_arm64: "4713" } },
+          windows: { outputs: { artifact_id: "4714" } },
+        },
+      }),
+    ).toBe("4710,4711,4712,4713,4714");
     expect(uploadSteps.indexOf(fetch as Step)).toBeLessThan(
       uploadSteps.indexOf(step("handoff-check")),
     );
@@ -350,7 +361,7 @@ describe("the signed channel workflow", () => {
     const readers = signingSteps.filter((candidate) =>
       JSON.stringify(candidate.env ?? {}).includes("steps.asc-key.outputs.key_path"),
     );
-    expect(readers.map(({ id }) => id)).toEqual(["notarize", "dmg"]);
+    expect(readers.map(({ id }) => id)).toEqual(["notary-start", "notarize", "dmg"]);
     for (const reader of readers)
       expect(
         workflowString(reader.env?.APPLE_API_KEY ?? "", {
@@ -419,28 +430,8 @@ describe("the signed channel workflow", () => {
         encoding: "utf8",
         env: { PATH: process.env.PATH, ...env },
       });
-    const outputsOf = (file: string) =>
-      Object.fromEntries(
-        readFileSync(file, "utf8")
-          .trim()
-          .split("\n")
-          .filter(Boolean)
-          .map((line) => [line.slice(0, line.indexOf("=")), line.slice(line.indexOf("=") + 1)]),
-      );
     const jobEnv = (id: string, resolve: Record<string, string>) =>
-      Object.fromEntries(
-        Object.entries(jobOf(release, id).env ?? {}).map(([name, value]) => [
-          name,
-          workflowString(value, { needs: { resolve: { outputs: resolve } } }),
-        ]),
-      );
-    const stepEnv = (found: Step, contexts: Record<string, unknown>) =>
-      Object.fromEntries(
-        Object.entries(found.env ?? {}).map(([name, value]) => [
-          name,
-          workflowString(value, contexts),
-        ]),
-      );
+      envOf(jobOf(release, id), { needs: { resolve: { outputs: resolve } } });
 
     const sha = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
 
@@ -470,7 +461,7 @@ describe("the signed channel workflow", () => {
         writeFileSync(output, "");
         const result = run(step("recorded").run ?? "", {
           ...env,
-          ...stepEnv(step("recorded"), { secrets }),
+          ...envOf(step("recorded"), { secrets }),
           PATH: `${record.bin}:${process.env.PATH}`,
           RUNNER_TEMP: temp,
           GITHUB_OUTPUT: output,
@@ -507,7 +498,7 @@ describe("the signed channel workflow", () => {
         const output = join(temp, `${id}-output`);
         const result = run(step(id).run ?? "", {
           ...env,
-          ...stepEnv(step(id), { ...contexts, steps: stepOutputs }),
+          ...envOf(step(id), { ...contexts, steps: stepOutputs }),
           RUNNER_TEMP: temp,
           GITHUB_OUTPUT: output,
           dist_zip: distZip,
@@ -546,9 +537,13 @@ describe("the signed channel workflow", () => {
     ) => {
       const temp = scratchDir("infinitary-handoff-publication-");
       const download = join(temp, "handoff-download");
-      // Both artifacts by id into one folder, as merge-multiple lays them out.
-      cpSync(produced.handoffZip.path ?? "", download, { recursive: true });
-      cpSync(produced.handoff.path ?? "", download, { recursive: true });
+      // Each artifact in a folder of its own name, as one fetch of several ids leaves them.
+      const arrived = join(temp, "checked-files");
+      for (const handed of [produced.handoffZip, produced.handoff])
+        cpSync(handed.path ?? "", join(arrived, handed.name ?? ""), { recursive: true });
+      const layout = uploadSteps.find(({ name }) => name === "Lay out the checked files");
+      const laidOut = run(layout?.run ?? "", { RUNNER_TEMP: temp });
+      expect(laidOut.status, laidOut.stderr).toBe(0);
       options.alter?.(download);
       const resolve = options.resolve ?? produced.resolve;
       const contexts = {
@@ -562,7 +557,7 @@ describe("the signed channel workflow", () => {
       const output = join(temp, "output");
       const result = run(step("handoff-check").run ?? "", {
         ...jobEnv("upload", resolve),
-        ...stepEnv(step("handoff-check"), contexts),
+        ...envOf(step("handoff-check"), contexts),
         RUNNER_TEMP: temp,
         GITHUB_OUTPUT: output,
       });
@@ -664,7 +659,7 @@ describe("the signed channel workflow", () => {
                 PATH: `${bin}:${process.env.PATH}`,
                 ...release.env,
                 ...env,
-                ...stepEnv(step(id), contexts),
+                ...envOf(step(id), contexts),
                 RUNNER_TEMP: temp,
                 GITHUB_OUTPUT: output,
                 dist_zip: join(temp, env.ZIP_NAME ?? ""),
@@ -866,7 +861,7 @@ describe("the signed channel workflow", () => {
         results[id] = run(candidate.run.replaceAll(".release-tooling/", '"$TOOLING"/'), {
           ...release.env,
           ...jobEnv("upload", produced.resolve),
-          ...stepEnv(candidate, contexts),
+          ...envOf(candidate, contexts),
           TOOLING: tooling,
           PATH: `${places.bin}:${process.env.PATH}`,
           RUNNER_TEMP: temp,
@@ -1041,7 +1036,7 @@ describe("the signed channel workflow", () => {
         return run(script, {
           ...release.env,
           ...jobEnv("publish", produced.resolve),
-          ...stepEnv(step(id), contexts),
+          ...envOf(step(id), contexts),
           PATH: `${places.bin}:${process.env.PATH}`,
           RUNNER_TEMP: temp,
           GITHUB_OUTPUT: join(temp, `${id}-output`),
@@ -1081,7 +1076,7 @@ describe("the signed channel workflow", () => {
               PATH: `${bin}:${places.bin}:${process.env.PATH}`,
               ...release.env,
               ...jobEnv("publish", produced.resolve),
-              ...stepEnv(step("fetch-back"), {
+              ...envOf(step("fetch-back"), {
                 needs: {
                   resolve: { outputs: produced.resolve },
                   release: { outputs: produced.job },
@@ -1356,7 +1351,7 @@ describe("the signed channel workflow", () => {
       const resolve = resolveOutputs();
       const result = run(step("recorded").run ?? "", {
         ...jobEnv("release", resolve),
-        ...stepEnv(step("recorded"), { secrets }),
+        ...envOf(step("recorded"), { secrets }),
         PATH: `${record.bin}:${process.env.PATH}`,
         RUNNER_TEMP: temp,
         GITHUB_OUTPUT: join(temp, "output"),

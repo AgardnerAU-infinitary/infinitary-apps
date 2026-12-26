@@ -582,6 +582,7 @@ export function startHomeCrew({
     readComments: (taskId) => changeDelivery.comments.readTask(taskId),
     readMainChecks: (repoId) => changeDelivery.checks.readDefaultBranchChecks(repoId),
     readRunWatch: (taskId, runId) => workflowEvidence.readWatched(taskId, runId),
+    readNewerRun: (taskId, runId) => workflowEvidence.newerRun(taskId, runId),
     stackDisposition: batches.stackDisposition.bind(batches),
     batchStanding: batches.standing.bind(batches),
     readRunBatch: (taskId, run) => runBatchFacts({ tasks, repos, batches, forgeFor }, taskId, run),

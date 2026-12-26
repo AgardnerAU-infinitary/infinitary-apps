@@ -1455,6 +1455,35 @@ jobs:
         id: packaged-notes
         run: node scripts/release-notes.ts verify-package --catalog "dist/mac-universal/$APP_NAME/Contents/Resources/release-notes.json" --version "$VERSION" --source "$SOURCE_COMMIT"
 
+      # Apple's wait overlaps the app's own checks: the archive, its upload and
+      # the wait run in the background from here, and only read the app. The
+      # ticket is written into the app, so it waits for the Notarize step,
+      # which runs once the next four checks and Apple all passed.
+      - name: Start the app's notarization beside its checks
+        id: notary-start
+        env:
+          APPLE_API_KEY: ${{ steps.asc-key.outputs.key_path }}
+          APPLE_API_KEY_ID: ${{ secrets[format('{0}APP_STORE_CONNECT_KEY_ID', needs.resolve.outputs.signing_secrets)] }}
+          APPLE_API_ISSUER: ${{ secrets[format('{0}APP_STORE_CONNECT_ISSUER_ID', needs.resolve.outputs.signing_secrets)] }}
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/notary"
+          rm -rf "$WORK" && mkdir -p "$WORK"
+          cat > "$WORK/submit.sh" <<'SH'
+          set -euo pipefail
+          ditto -c -k --sequesterRsrc --keepParent "dist/mac-universal/$APP_NAME" "$RUNNER_TEMP/notary/notarize.zip"
+          node .release-tooling/scripts/notarize.ts "$RUNNER_TEMP/notary/notarize.zip" "dist/mac-universal/$APP_NAME" "$RUNNER_TEMP/notary/app.json" --accept-only
+          SH
+          (
+            STATUS=0
+            bash --noprofile --norc "$WORK/submit.sh" </dev/null >"$WORK/log" 2>&1 || STATUS=$?
+            echo "$STATUS" > "$WORK/status"
+          ) </dev/null >/dev/null 2>&1 &
+          {
+            echo "pid=$!"
+            echo "work=$WORK"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Verify the signed app
         id: signed-app
         run: scripts/verify-app.sh "dist/mac-universal/$APP_NAME" --signed
@@ -1479,7 +1508,24 @@ jobs:
         id: work-mode
         run: scripts/check-helper.sh "dist/mac-universal/$APP_NAME"
 
-      # Notarize the exact bundle, then staple and validate its ticket. A
+      - name: Wait for Apple to accept the app
+        id: notary-wait
+        env:
+          BESIDE_PID: ${{ steps.notary-start.outputs.pid }}
+          WORK: ${{ steps.notary-start.outputs.work }}
+          WHAT: The app's notarization
+        run: &wait-beside |
+          set -euo pipefail
+          while [[ ! -s "$WORK/status" ]] && kill -0 "$BESIDE_PID" 2>/dev/null; do sleep 2; done
+          cat "$WORK/log"
+          STATUS="$(cat "$WORK/status" 2>/dev/null || true)"
+          if [[ "$STATUS" != 0 ]]; then
+            echo "::error title=$WHAT failed::$WHAT ended with status ${STATUS:-unknown}; its log is above." >&2
+            exit 1
+          fi
+
+      # The submission Apple accepted, read again from its journal, then its
+      # ticket stapled to the exact bundle that was checked and validated. A
       # dropped connection to Apple does not end the release: an upload it
       # broke off is uploaded again, and status reads and stapling are retried
       # (scripts/notarize.ts; alpha run 43170881035 lost its disk image's
@@ -1492,8 +1538,6 @@ jobs:
           APPLE_API_ISSUER: ${{ secrets[format('{0}APP_STORE_CONNECT_ISSUER_ID', needs.resolve.outputs.signing_secrets)] }}
         run: |
           set -euo pipefail
-          rm -rf "$RUNNER_TEMP/notary" && mkdir -p "$RUNNER_TEMP/notary"
-          ditto -c -k --sequesterRsrc --keepParent "dist/mac-universal/$APP_NAME" "$RUNNER_TEMP/notary/notarize.zip"
           node .release-tooling/scripts/notarize.ts "$RUNNER_TEMP/notary/notarize.zip" "dist/mac-universal/$APP_NAME" "$RUNNER_TEMP/notary/app.json"
 
       - name: Build the distribution zip
@@ -1656,17 +1700,10 @@ jobs:
         id: dmg-done
         if: ${{ steps.dmg.outcome == 'success' }}
         env:
-          DMG_PID: ${{ steps.dmg.outputs.pid }}
+          BESIDE_PID: ${{ steps.dmg.outputs.pid }}
           WORK: ${{ steps.dmg.outputs.work }}
-        run: |
-          set -euo pipefail
-          while [[ ! -s "$WORK/status" ]] && kill -0 "$DMG_PID" 2>/dev/null; do sleep 2; done
-          cat "$WORK/log"
-          STATUS="$(cat "$WORK/status" 2>/dev/null || true)"
-          if [[ "$STATUS" != 0 ]]; then
-            echo "::error title=The disk image failed::Building, signing, notarizing or checking the disk image ended with status ${STATUS:-unknown}; its log is above." >&2
-            exit 1
-          fi
+          WHAT: The disk image
+        run: *wait-beside
 
       # The disk image is the key's last reader. Runs after a failure or a
       # cancel too, and names the key's folder itself rather than the restore
@@ -1757,7 +1794,8 @@ jobs:
             build=${{ steps.build.outcome }} package=${{ steps.package.outcome }}
             packaged-notes=${{ steps.packaged-notes.outcome }} signed-app=${{ steps.signed-app.outcome }}
             launch=${{ steps.launch.outcome }} data-folder=${{ steps.data-folder.outcome }}
-            work-mode=${{ steps.work-mode.outcome }} notarize=${{ steps.notarize.outcome }}
+            work-mode=${{ steps.work-mode.outcome }} notary-start=${{ steps.notary-start.outcome }}
+            notary-wait=${{ steps.notary-wait.outcome }} notarize=${{ steps.notarize.outcome }}
             zip=${{ steps.zip.outcome }} checksum=${{ steps.checksum.outcome }}
             zip-build=${{ steps.zip-build.outcome }} read-record=${{ steps.recorded.outcome }}
             dmg=${{ steps.dmg.outcome }} dmg-done=${{ steps.dmg-done.outcome }}
@@ -2139,16 +2177,43 @@ jobs:
         with:
           node-version: 24
 
-      # By the immutable id the signing job recorded, never by a name a later
-      # attempt could reuse. The download fails on an archive whose digest
-      # differs from the one GitHub recorded at upload; the next step is
-      # still the gate, holding the files to the signing job's manifest.
-      - name: Fetch the checked files
+      # The signing job's two artifacts, both chips' Linux packages and the
+      # Windows installer, five in all, which the action fetches at once (one
+      # after another they took 3.7 minutes of run 51739517855). Each by the
+      # immutable id its own job recorded, never by a name a later attempt
+      # could reuse. The download fails on an archive whose digest differs
+      # from the one GitHub recorded at upload; the steps below are still the
+      # gates, holding each set to its own job's list.
+      - id: fetch
+        name: Fetch the checked files
+        timeout-minutes: 10
+        continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          artifact-ids: ${{ needs.release.outputs.handoff_id }}
-          path: ${{ runner.temp }}/handoff-download
-          merge-multiple: true
+        with: &checked-files
+          artifact-ids: ${{ needs.release.outputs.handoff_id }},${{ needs.linux.outputs.artifact_id }},${{ needs.linux.outputs.artifact_id_arm64 }},${{ needs.windows.outputs.artifact_id }}
+          path: ${{ runner.temp }}/checked-files
+      - id: fetch-again
+        name: Fetch the checked files again
+        if: ${{ steps.fetch.outcome == 'failure' }}
+        timeout-minutes: 10
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with: *checked-files
+
+      # Each artifact arrives in a folder of its own name; the gates below read
+      # the folders these moves make. A set that did not arrive is left for its
+      # own gate to refuse, or for the Linux packages' to fetch.
+      - name: Lay out the checked files
+        run: |
+          set -euo pipefail
+          FROM="$RUNNER_TEMP/checked-files"
+          mkdir -p "$RUNNER_TEMP/handoff-download"
+          for DIR in "$FROM"/release-handoff-*; do
+            [[ ! -d "$DIR" ]] || mv "$DIR"/* "$RUNNER_TEMP/handoff-download/"
+          done
+          place() { [[ ! -d "$FROM/$1" ]] || mv "$FROM/$1" "$RUNNER_TEMP/$2"; }
+          place linux-packages linux-packages-x64
+          place linux-packages-arm64 linux-packages-arm64
+          place windows-installer windows-download
 
       # Before any effect: the manifest is the one the signing job recorded,
       # it names this run, an attempt no later than this one, this workflow
@@ -2266,8 +2331,9 @@ jobs:
       # chip's copy is checked against the linux job's SHA256SUMS before
       # anything renders or publishes it; a damaged copy is fetched once more,
       # and a second fails the job naming each file (.github/actions/linux-packages).
-      # A fetch gets ten minutes and a slow or failed one is tried once more
-      # from the start, as a check job's is (linux-packages.yml).
+      # The first copy is the one fetched above. A fetch gets ten minutes and a
+      # slow or failed one is tried once more from the start, as a check job's
+      # is (linux-packages.yml).
       - id: packages
         name: Fetch the Linux x64 packages
         timeout-minutes: 10
@@ -2276,6 +2342,7 @@ jobs:
         with: &upload-packages
           sums: ${{ needs.linux.outputs.sums }}
           path: ${{ runner.temp }}/linux-packages-x64
+          fetched: ${{ steps.fetch.outputs.download-path || steps.fetch-again.outputs.download-path }}
       - name: Fetch the Linux x64 packages again
         if: steps.packages.outcome == 'failure'
         timeout-minutes: 10
@@ -2290,6 +2357,7 @@ jobs:
           artifact-name: linux-packages-arm64
           sums: ${{ needs.linux.outputs.sums_arm64 }}
           path: ${{ runner.temp }}/linux-packages-arm64
+          fetched: ${{ steps.fetch.outputs.download-path || steps.fetch-again.outputs.download-path }}
       - name: Fetch the Linux arm64 packages again
         if: steps.packages-arm64.outcome == 'failure'
         timeout-minutes: 10
@@ -2301,11 +2369,6 @@ jobs:
       # (docs/windows.md): checked against the build's own SHA256SUMS, carried
       # as a job output so it never trusts a list from the same download,
       # before anything publishes either file.
-      - name: Fetch the Windows installer
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          name: windows-installer
-          path: ${{ runner.temp }}/windows-download
       - name: Check the Windows installer
         id: windows-file
         env:

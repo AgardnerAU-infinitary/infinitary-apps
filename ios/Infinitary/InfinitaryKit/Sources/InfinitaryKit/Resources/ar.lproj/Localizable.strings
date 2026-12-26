@@ -9537,6 +9537,8 @@
 "uiTaskPriorityLow" = "منخفضة";
 "uiTaskPriorityNormal" = "عادية";
 "uiTaskPriorityUrgent" = "عاجلة";
+"uiTaskResourceMemoryGb" = "الذاكرة: %1$@ غيغابايت";
+"uiTaskResourceMemoryMb" = "الذاكرة: %1$@ ميغابايت";
 "uiTaskResourceRun" = "التشغيل";
 "uiTaskResourceRunAhead" = "أمامه في الدور: %1$@";
 "uiTaskResourceRunDisk" = "بانتظار مساحة على القرص · المتاح: %1$@ غيغابايت";

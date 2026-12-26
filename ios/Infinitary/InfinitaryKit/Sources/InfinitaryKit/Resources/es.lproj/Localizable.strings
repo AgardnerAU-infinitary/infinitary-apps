@@ -9537,6 +9537,8 @@
 "uiTaskPriorityLow" = "Baja";
 "uiTaskPriorityNormal" = "Normal";
 "uiTaskPriorityUrgent" = "Urgente";
+"uiTaskResourceMemoryGb" = "%1$@ GB de memoria";
+"uiTaskResourceMemoryMb" = "%1$@ MB de memoria";
 "uiTaskResourceRun" = "Ejecución";
 "uiTaskResourceRunAhead" = "%1$@ por delante";
 "uiTaskResourceRunDisk" = "esperando espacio en disco · %1$@ GB libres";

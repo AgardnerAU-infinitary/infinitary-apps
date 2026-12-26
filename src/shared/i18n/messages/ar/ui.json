@@ -188,6 +188,8 @@
   "uiTaskPriorityLow": "منخفضة",
   "uiTaskPriorityNormal": "عادية",
   "uiTaskPriorityUrgent": "عاجلة",
+  "uiTaskResourceMemoryGb": "الذاكرة: {size} غيغابايت",
+  "uiTaskResourceMemoryMb": "الذاكرة: {size} ميغابايت",
   "uiTaskResourceRun": "التشغيل",
   "uiTaskResourceRunAhead": "أمامه في الدور: {ahead}",
   "uiTaskResourceRunDeclared": {

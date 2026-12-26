@@ -9889,6 +9889,8 @@ public enum PhoneMessages {
     public static func `uiTaskPriorityLow`() -> String { PhoneWords.format("uiTaskPriorityLow", []) }
     public static func `uiTaskPriorityNormal`() -> String { PhoneWords.format("uiTaskPriorityNormal", []) }
     public static func `uiTaskPriorityUrgent`() -> String { PhoneWords.format("uiTaskPriorityUrgent", []) }
+    public static func `uiTaskResourceMemoryGb`(`size`: String) -> String { PhoneWords.format("uiTaskResourceMemoryGb", [`size`]) }
+    public static func `uiTaskResourceMemoryMb`(`size`: String) -> String { PhoneWords.format("uiTaskResourceMemoryMb", [`size`]) }
     public static func `uiTaskResourceRun`() -> String { PhoneWords.format("uiTaskResourceRun", []) }
     public static func `uiTaskResourceRunAhead`(`ahead`: String) -> String { PhoneWords.format("uiTaskResourceRunAhead", [`ahead`]) }
     public static func `uiTaskResourceRunDeclared`(`memory`: String, `processors`: Int) -> String { PhoneWords.format("uiTaskResourceRunDeclared", [`memory`, `processors`]) }
@@ -20002,6 +20004,8 @@ extension PhoneWords {
         "uiTaskPriorityLow": [],
         "uiTaskPriorityNormal": [],
         "uiTaskPriorityUrgent": [],
+        "uiTaskResourceMemoryGb": ["size"],
+        "uiTaskResourceMemoryMb": ["size"],
         "uiTaskResourceRun": [],
         "uiTaskResourceRunAhead": ["ahead"],
         "uiTaskResourceRunDeclared": ["memory", "processors"],

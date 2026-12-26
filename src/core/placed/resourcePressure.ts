@@ -10,7 +10,7 @@ import type {
   MachineShare,
   ProcessResources,
 } from "@shared/resources";
-import { FSEVENTSD_NOTICE_BYTES, taskResourceWords } from "@shared/resources";
+import { FSEVENTSD_NOTICE_BYTES, memoryHeld, taskResourceWords } from "@shared/resources";
 import type { TaskActivity, TaskStatus } from "@shared/tasks";
 import type { WorkPosture } from "@shared/workPosture";
 import type { TypedWake } from "../orchestrator/wakes";
@@ -387,11 +387,11 @@ export function pressureLine(
     return `${heading} · Leftovers recorded at close: ${names.join("; ")} · Current use unknown`;
   }
   const top = tasks.reduce<PressureTaskShare | undefined>(
-    (most, task) => (most && most.residentBytes >= task.residentBytes ? most : task),
+    (most, task) => (most && memoryHeld(most) >= memoryHeld(task) ? most : task),
     undefined,
   );
   if (!other) return `${heading} · Task use unavailable`;
-  if (!runaway && other.residentBytes > (top?.residentBytes ?? 0))
+  if (!runaway && memoryHeld(other) > (top ? memoryHeld(top) : 0))
     return `${heading} · Programs not linked to open tasks use the most: ${englishUse(other)}`;
   if (!top) return heading;
   const who = tasks.length === 1 ? top.key : `${top.key} uses the most of ${tasks.length} tasks`;

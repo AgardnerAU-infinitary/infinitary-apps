@@ -1,3 +1,5 @@
+import { RISK_WHY_MAX } from "@shared/risk";
+import { SQL_AGENT_VIEWS } from "@shared/sql";
 import { decode } from "@toon-format/toon";
 import { describe, expect, it } from "vitest";
 import { crewmateToolsFor } from "../pi/crewmateTaskTools";
@@ -413,6 +415,26 @@ describe("task command help gives back what each typed tool's schema gives", () 
       ])
         expect(story, `${verb} --story`).toContain(field);
     }
+  });
+
+  // Intent: outside issue #1521's fix: 73 stories in a week were refused for a risk reason past a
+  // length neither help stated.
+  it("states how long a story's risk reason may be in prepare's and merge-card's concise help", async () => {
+    for (const verb of ["prepare", "merge-card"]) {
+      const help = decode(await helpText("infinitary-change-axi", [verb, "--help"])) as {
+        fields?: { path: string; description: string }[];
+      };
+      expect(help.fields?.find((field) => field.path === "story.risk")?.description, verb).toBe(
+        `Each why: at most ${RISK_WHY_MAX} characters.`,
+      );
+    }
+  });
+
+  // Intent: outside issue #1521's fix: queries guessed table names, since only --full named the views.
+  it("names every view a query may read in sql's concise help", async () => {
+    const help = decode(await helpText("infinitary-task-axi", ["sql", "--help"])) as VerbHelp;
+    const query = rows(help).find((row) => row.flag === "--query")?.description ?? "";
+    expect(query.match(/v_\w+_v\d+/g)).toEqual([...SQL_AGENT_VIEWS]);
   });
 
   it("gives merge-card's story the same shape as prepare's story", async () => {

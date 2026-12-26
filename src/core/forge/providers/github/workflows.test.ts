@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, statSync, symlinkSync } from "node:fs";
+import { readdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
@@ -105,6 +105,8 @@ async function fixture(
     /** The archive storage keeps, served in parts as Azure Blob storage serves a Range. */
     archive?: Buffer;
     route?: (req: IncomingMessage, res: ServerResponse) => boolean;
+    /** The sign-in finished job logs are kept under; none are kept without one. */
+    signInStamp?: string;
   } = {},
 ) {
   const seen: { path: string; auth?: string; range?: string }[] = [];
@@ -196,12 +198,15 @@ async function fixture(
   const rejected = vi.fn();
   const forgeFor = createForgeResolver({
     github: (location) =>
-      new GitHubForge(location, {
-        apiBaseUrl: base,
-        token: async () =>
-          options.token === null ? undefined : (options.token ?? "gho_fixture_owned_by_app"),
-        onSignInRejected: rejected,
-      }),
+      Object.assign(
+        new GitHubForge(location, {
+          apiBaseUrl: base,
+          token: async () =>
+            options.token === null ? undefined : (options.token ?? "gho_fixture_owned_by_app"),
+          onSignInRejected: rejected,
+        }),
+        options.signInStamp ? { signInStamp: () => options.signInStamp } : {},
+      ),
   });
   const cwd = scratchDir("fm-workflow-evidence-");
   const db = openInMemoryDatabase();
@@ -1097,5 +1102,164 @@ describe("one workflow file streamed into task evidence", () => {
     expect(
       readdirSync(remote.folders("task-there").temp).filter((name) => name.endsWith(".part")),
     ).toEqual([]);
+  });
+});
+
+/**
+ * INF-18500's approved plan, part logs-once: "fetch each finished job log
+ * once, keep it for later pages and other tasks, and add an option to the
+ * existing command that saves the whole log". The log is a real one, as
+ * xcodebuild wrote it.
+ */
+describe("a finished job's log downloaded once", () => {
+  const LOG = readFileSync("tests/fixtures/phone-test-plan/relaunch-first-xcodebuild.log", "utf8");
+  const LINES = LOG.split("\n");
+  const LOGS = `${PREFIX}/actions/jobs/20/logs`;
+
+  const STAMP = "github.com 583231 1766700000000";
+
+  async function logged(job: { status: string; conclusion: string | null } = JOB) {
+    const f = await fixture({
+      signInStamp: STAMP,
+      route: (req, res) => {
+        if (req.url?.startsWith("/storage/log")) {
+          res.end(LOG);
+          return true;
+        }
+        if (req.url === `${PREFIX}/actions/jobs/20`) {
+          res.writeHead(200, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ ...JOB, ...job }));
+          return true;
+        }
+        return false;
+      },
+    });
+    seedTask(f.tasks, {
+      id: "task-2",
+      title: "Read the same failure",
+      status: "idle",
+      repoId: "repo-1",
+      worktreeDir: f.cwd,
+    });
+    const calls = (path: string) => f.seen.filter((entry) => entry.path === path).length;
+    return { ...f, logCalls: () => calls(LOGS), calls };
+  }
+
+  it("answers 13 pages, then a second task's read, from one log call", async () => {
+    const { service, logCalls } = await logged();
+    const limit = Math.ceil(LINES.length / 13);
+    const read: string[] = [];
+    let pages = 0;
+    for (let offset: number | null = 1; offset !== null; pages++) {
+      const page = JSON.parse(
+        await service.read("task-1", { runId: 10, jobId: 20, offset, limit }),
+      );
+      expect(page.job).toMatchObject({ id: 20, conclusion: "failure" });
+      read.push(...page.lines);
+      offset = page.nextOffset;
+    }
+    expect(pages).toBe(13);
+    expect(read).toEqual(LINES);
+    const other = JSON.parse(await service.read("task-2", { runId: 10, jobId: 20, limit }));
+    expect(other.lines).toEqual(LINES.slice(0, limit));
+    expect(logCalls()).toBe(1);
+  });
+
+  it("keeps a log read from a contribution's fork as well", async () => {
+    const { service, seen } = await fixture({
+      hostedInFork: true,
+      preparedRoute: CONTRIBUTION,
+      signInStamp: STAMP,
+    });
+    for (const offset of [1, 2]) {
+      const page = JSON.parse(await service.read("task-1", { runId: 10, jobId: 20, offset }));
+      expect(page.run.url).toBe(FORK_RUN.html_url);
+    }
+    const logs = seen.filter(({ path }) => path.endsWith("/logs")).map(({ path }) => path);
+    expect(logs).toEqual([`${FORK_PREFIX}/actions/jobs/20/logs`]);
+  });
+
+  it("shares one download between reads made at once", async () => {
+    const { service, logCalls } = await logged();
+    const answers = await Promise.all(
+      ["task-1", "task-2", "task-1"].map((task) => service.read(task, { runId: 10, jobId: 20 })),
+    );
+    for (const answer of answers) expect(JSON.parse(answer).totalLines).toBe(LINES.length);
+    expect(logCalls()).toBe(1);
+  });
+
+  it("downloads an unfinished job's log on every read", async () => {
+    const { service, logCalls } = await logged({ status: "in_progress", conclusion: null });
+    await service.read("task-1", { runId: 10, jobId: 20 });
+    await service.read("task-1", { runId: 10, jobId: 20 });
+    expect(logCalls()).toBe(2);
+  });
+
+  it("saves the whole log into task evidence once, answering its path, lines and size, and never over a changed file", async () => {
+    const { read, evidence, logCalls } = await logged();
+    await read.run({ runId: 10, jobId: 20 });
+    const save = async () => (await read.run({ runId: 10, jobId: 20, save: true })).text;
+    const saved = JSON.parse(await save());
+    expect(saved).toMatchObject({
+      run: { id: 10 },
+      job: { id: 20 },
+      bytes: Buffer.byteLength(LOG),
+      totalLines: LINES.length,
+    });
+    expect(saved.path.startsWith(join(evidence, "evidence"))).toBe(true);
+    expect(saved.path).toMatch(/\.txt$/);
+    expect(readFileSync(saved.path, "utf8")).toBe(LOG);
+    expect(JSON.parse(await save()).path).toBe(saved.path);
+    expect(readdirSync(join(evidence, "evidence"))).toHaveLength(1);
+    expect(logCalls()).toBe(1);
+    writeFileSync(saved.path, "my notes");
+    expect(await save()).toContain("was not overwritten");
+    expect(readFileSync(saved.path, "utf8")).toBe("my notes");
+  });
+
+  it("refuses save beside a page or without a job before asking GitHub", async () => {
+    const { read, seen } = await logged();
+    for (const input of [{ save: true }, { jobId: 20, save: true, offset: 5 }])
+      expect((await read.run({ runId: 10, ...input })).text).toContain("save takes jobId");
+    expect(seen).toEqual([]);
+  });
+
+  it("saves the log on the computer the task runs on, or asks GitHub nothing when that computer cannot take it", async () => {
+    const { forge, tasks, evidence, seen } = await logged();
+    const remote = new PlacedTasks(scratchDir("fm-log-receiver-"));
+    const devices = {
+      ask: async (
+        _machine: string,
+        _channel: string,
+        [input]: Parameters<PlacedTasks["sourceFile"]>,
+      ) => remote.sourceFile(input),
+    } as unknown as WorkDevices;
+    seedTask(tasks, {
+      id: "task-there",
+      title: "Inspect",
+      status: "idle",
+      repoId: "repo-1",
+      deviceId: "mini",
+    });
+    let takes = false;
+    const service = new WorkflowEvidenceService({
+      tasks,
+      repos: { get: () => ({ id: "repo-1", path: "/unused", name: "meter" }) } as never,
+      forgeFor: () => forge,
+      evidenceDir: () => join(evidence, "evidence"),
+      tempDir: () => join(evidence, "temp"),
+      filesElsewhere: () => takes,
+      fileElsewhere: (task, device, name, file) =>
+        sendSourceFile(devices, device, task, name, file, undefined, true),
+    });
+    const save = () => service.read("task-there", { runId: 10, jobId: 20, save: true });
+    expect(await save()).toContain("need an update");
+    expect(seen).toEqual([]);
+    takes = true;
+    const saved = JSON.parse(await save());
+    expect(saved.path.startsWith(remote.folders("task-there").evidence)).toBe(true);
+    expect(readFileSync(saved.path, "utf8")).toBe(LOG);
+    expect(readdirSync(join(evidence, "temp"))).toEqual([]);
+    expect(JSON.parse(await save()).path).toBe(saved.path);
   });
 });

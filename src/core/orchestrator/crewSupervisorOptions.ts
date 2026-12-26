@@ -914,6 +914,11 @@ export type CrewSupervisorOptions = {
   readMainChecks?: (repoId: string) => Promise<MainBranchReading>;
   readRunWatch?: (taskId: string, runId: number) => Promise<RunReading>;
   /**
+   * The newer run that took a cancelled run's place (`ForgeWorkflows.newerRun`).
+   * Absent means a run watch tells every cancelled run.
+   */
+  readNewerRun?: (taskId: string, runId: number) => Promise<WorkflowRun | undefined>;
+  /**
    * The batch of the captain's approved changes a watched run checks, read
    * from the project's batch record (`runBatchFacts`, INF-4574). Absent
    * means a run watch's wakes name no batch.

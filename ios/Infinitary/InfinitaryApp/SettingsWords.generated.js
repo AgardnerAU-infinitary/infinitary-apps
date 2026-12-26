@@ -25793,15 +25793,18 @@ ${events}` : prompt;
      */
     heldBase: string().optional(),
     /**
-     * The open batch's version this change was rebuilt on while that batch
-     * ran (docs/forge.md, "A change rebuilt on an open batch"), and the
-     * changes, by task and approved version, that version carries in commit
-     * order. It goes behind the other changes among them, carried as its own
-     * difference from `head`, never whole; once any of those is neither ahead
-     * of it at that version nor merged at it, that difference still goes while
-     * it combines, and the change is left out for its crewmate to rebuild when
-     * it clashes. This change's own earlier version may be among them: it never
-     * waits for that one, whose files in `head` go with it (`ownWork`,
+     * The batch or practice version this change was built on (docs/forge.md,
+     * "A change rebuilt on an open batch"): the one a pass offered it, or the
+     * nearest its branch holds of those the record names, an older or ended
+     * batch's included, as a combine read it (`readFrom`,
+     * `src/core/batches/versionsUnder.ts`); and the changes, by task and
+     * approved version, that version carries in commit order. It goes behind
+     * the other changes among them, carried as its own difference from `head`,
+     * never whole; once any of those is neither ahead of it at that version nor
+     * merged at it, that difference still goes while it combines, and the
+     * change is left out for its crewmate to rebuild when it clashes. This
+     * change's own earlier version may be among them: it never waits for that
+     * one, whose files in `head` go with it (`ownWork`,
      * `src/core/batches/ownEarlier.ts`).
      */
     onBatch: object({
@@ -26236,10 +26239,12 @@ ${events}` : prompt;
      */
     repairSet: batchRepairSetSchema.optional(),
     /**
-     * What each held version the record still names carried, in commit order: one
-     * in `repairSet.held` or verified for a fix (`heldBase`, `fixes[].base`). A fix
-     * built on it takes its own earlier version's files from there, also once that
-     * batch ended (docs/forge.md, "A held batch"). `Batches.save` alone writes it;
+     * What each version the record still names outside the open batch carried, in
+     * commit order: one that held, in `repairSet.held` or verified for a fix
+     * (`heldBase`, `fixes[].base`), and one of an ended batch that a change left
+     * unmerged (`endedVersions[].tasks`), whether it held or not. A change built
+     * on it takes its own earlier version's files from there and none of a change
+     * that left (docs/forge.md, "A held batch"). `Batches.save` alone writes it;
      * an older app drops it on its next save.
      */
     heldCarried: array(
@@ -27880,6 +27885,23 @@ ${events}` : prompt;
     memoryBytes: number().int().positive().max(Number.MAX_SAFE_INTEGER)
   });
   const loadPrioritySchema = number().int().min(0).max(3);
+  const wholeSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const loadOverAskSchema = object({
+    /** Its programs held that level's memory for a whole minute or longer. */
+    memory: object({
+      times: number().int().positive(),
+      heldBytes: wholeSchema,
+      /** The reading counts graphics and compressed memory, as a Mac's does. */
+      footprint: literal(true).optional(),
+      overMs: wholeSchema
+    }).optional(),
+    /** Its programs averaged that level's processors over the last `overMs`, five minutes or a little more. */
+    processors: object({
+      times: number().int().positive(),
+      used: number().finite().nonnegative(),
+      overMs: wholeSchema
+    }).optional()
+  });
   const loadRunSchema = object({
     id: string().uuid(),
     taskId: string().min(1),
@@ -27920,7 +27942,9 @@ ${events}` : prompt;
      * reservation is then only what they use, and its task's cancel stops them.
      * Absent while its program runs, and from an older computer (`load-processes-left.md`).
      */
-    processesLeft: number().int().positive().optional()
+    processesLeft: number().int().positive().optional(),
+    /** Absent while the run is inside its ask, and from an older computer (`heavy-run-over-ask.md`). */
+    overAsk: loadOverAskSchema.optional()
   });
   const crewBytesSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
   const crewMemoryEventSchema = object({
@@ -27981,14 +28005,15 @@ ${events}` : prompt;
     status: _enum(["fresh", "unknown"])
   });
   const LOAD_ENDINGS = ["released", "cancelled", "left", "lapsed", "refused"];
-  const wholeSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const peakFootprintSchema = literal(true).optional();
   const loadEndedRunSchema = object({
     id: string().uuid(),
     taskId: string().min(1),
     how: _enum(LOAD_ENDINGS),
     demand: loadDemandSchema,
-    /** The highest summed resident memory its readings measured while it ran; absent when none did. */
+    /** The most memory its programs held together in any reading while it ran; absent when none measured it. */
     peakBytes: wholeSchema.optional(),
+    peakFootprint: peakFootprintSchema,
     /** How many readings measured it running; 0 when none did. */
     readings: number().int().nonnegative(),
     /**
@@ -28447,9 +28472,11 @@ ${events}` : prompt;
   ]);
   const FSEVENTSD_AUTO_OFF_ORDER = "inf:computer:fseventsd-auto-off";
   _enum(["off", "cancelled", "failed"]);
+  const heldBytesSchema = bytes.optional();
   const processShareSchema = object({
     processCount: number().int().nonnegative(),
     residentBytes: bytes,
+    heldBytes: heldBytesSchema,
     /** Processor equivalents from cumulative process-time deltas; omitted for new/unreadable processes. */
     cpuCores: number().nonnegative().optional()
   });
@@ -28460,7 +28487,8 @@ ${events}` : prompt;
     name: string().min(1).max(256).optional(),
     taskIds: array(string().min(1)).min(1).max(64),
     processCount: number().int().nonnegative(),
-    residentBytes: bytes
+    residentBytes: bytes,
+    heldBytes: heldBytesSchema
   });
   const processResourcesSchema = discriminatedUnion("status", [
     object({

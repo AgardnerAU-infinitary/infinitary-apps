@@ -2,13 +2,14 @@ import { randomUUID } from "node:crypto";
 import {
   type AuthProvider,
   type CallToolResult,
-  Client,
+  type Client,
   extractWWWAuthenticateParams,
   type McpSubscription,
   SdkError,
   SdkErrorCode,
   SdkHttpError,
   StreamableHTTPClientTransport,
+  type Tool,
   type Transport,
   UnauthorizedError,
 } from "@modelcontextprotocol/client";
@@ -66,7 +67,6 @@ import {
   MCP_RESOURCE_EVENT,
   offeredTools,
   resourceAnswer,
-  savedLists,
   titleOf,
   toolAnswer,
 } from "./mcpActions";
@@ -94,6 +94,14 @@ import {
 } from "./signIn";
 import { rateWaits, SLACK_ABOUT } from "./slack";
 import { type McpSavedServer, type McpSavedSignIn, McpServerStore, McpSignInStore } from "./store";
+import {
+  callListedTool,
+  declaresSame,
+  HeadersRefusedError,
+  newMcpClient,
+  notingCallStatus,
+  takeLists,
+} from "./toolCall";
 import { X_ABOUT } from "./x";
 import { X_KEPT, xAccountOf, xCredits } from "./xRow";
 
@@ -176,6 +184,11 @@ type PendingSignIn = { record: McpSavedSignIn; token: string };
 /** A server's program or connection while it runs. */
 type Link = {
   client: Client;
+  /**
+   * The tools of its latest list, by name. A call hands its own to the
+   * library, which otherwise builds the output check of every tool listed.
+   */
+  tools: ReadonlyMap<string, Tool>;
   /** A new one each time the server starts, or its change stream drops: a cursor from another missed changes. */
   generation: string;
   seq: number;
@@ -397,7 +410,7 @@ export function mcpIntegration(
         server.network ?? "public",
         restrict(),
       );
-      const reached = guardedMcpFetch(destination, options.resolve);
+      const reached = notingCallStatus(guardedMcpFetch(destination, options.resolve));
       if (isSlackAddress(runs.url)) link.slack = true;
       if (isXAddress(runs.url)) link.x = true;
       const watched = link.slack
@@ -435,12 +448,10 @@ export function mcpIntegration(
   };
 
   const newLink = (): Link => {
-    const client = new Client(
-      { name: "infinitary", version: options.version },
-      { versionNegotiation: { mode: "auto" } },
-    );
+    const client = newMcpClient(options.version);
     const link: Link = {
       client,
+      tools: new Map(),
       generation: randomUUID().slice(0, 8),
       seq: 0,
       changes: [],
@@ -1109,7 +1120,7 @@ export function mcpIntegration(
           currentLink(id, starting, link);
           const lists = await listed(link.client);
           currentLink(id, starting, link);
-          update(id, { ...savedLists(lists, serverOf(id)), health: "ok" });
+          update(id, { ...takeLists(link, lists, serverOf(id)), health: "ok" });
           return link;
         } catch (error) {
           if (links.get(id) === starting) {
@@ -1161,7 +1172,8 @@ export function mcpIntegration(
     const active = links.get(id);
     if ((await active) !== link || links.get(id) !== active) return;
     const lists = await listed(link.client);
-    if (links.get(id) === active) update(id, { ...savedLists(lists, serverOf(id)), health: "ok" });
+    if (links.get(id) === active)
+      update(id, { ...takeLists(link, lists, serverOf(id)), health: "ok" });
   };
 
   /** Ask the server to tell about every resource it listed, once for each start. */
@@ -1337,7 +1349,7 @@ export function mcpIntegration(
           }
         }
         try {
-          const lists = savedLists(discovered);
+          const lists = takeLists(link, discovered);
           if (address && pendingSignIns.has(id)) await noteWho(id, address, link);
           // A sign-in its wait ended (cancelled, replaced or past its time
           // limit) while the server answered is never saved.
@@ -1415,7 +1427,7 @@ export function mcpIntegration(
         const current = serverOf(id);
         if (current.runs !== before.runs || editing.get(id) !== candidateId)
           throw new McpConnectError(m.integrationsMcpEditChanged());
-        const lists = savedLists(discovered, current);
+        const lists = takeLists(link, discovered, current);
         commit(() =>
           save(
             servers.map((entry) =>
@@ -1562,14 +1574,24 @@ export function mcpIntegration(
       // The service checked this tool's current declaration and either a
       // persistent grant or the captain's once-only choice before reaching it.
       const linked = await linkOf(id);
-      const link = linked();
+      const ready = () => {
+        const { client, tools } = linked();
+        const definition = tools.get(tool.tool);
+        if (!definition || !declaresSame(server, serverOf(id), tool.tool))
+          throw new McpConnectError(
+            // i18n-exempt: words served to the crew, which stay English
+            `its ${action} changed as it was called, so nothing ran. Call it again with a reason.`,
+          );
+        return { client, definition };
+      };
       let result: CallToolResult;
       try {
-        result = (await link.client.callTool({
-          name: tool.tool,
-          arguments: input as Record<string, unknown>,
-        })) as CallToolResult;
-      } catch (error) {
+        result = await callListedTool(input as Record<string, unknown>, ready, async () =>
+          refresh(id, linked()),
+        );
+      } catch (thrown) {
+        const refusedUnrun = thrown instanceof HeadersRefusedError;
+        const error = refusedUnrun ? thrown.cause : thrown;
         // A key the server refused, or one that could not be renewed, never reached the tool.
         const out = signedOutBy(id, error);
         if (out) throw out;
@@ -1583,8 +1605,12 @@ export function mcpIntegration(
         // X refused the call because the person's credits ran out: nothing ran.
         if (service === "x" && SdkHttpError.isInstance(error) && error.status === 402)
           return credits.ranOut(id, server.name);
+        const why = error instanceof Error ? error.message : String(error);
+        if (refusedUnrun)
+          // i18n-exempt: words served to the crew, which stay English
+          throw new McpConnectError(`it refused the headers, so nothing ran: ${why}`);
         // The call left for the server: whether its tool acted is not known.
-        throw new IntegrationOutcomeUnknown(error instanceof Error ? error.message : String(error));
+        throw new IntegrationOutcomeUnknown(why);
       }
       // X passes its API's 402 on in the tool's own failed answer.
       return service === "x"

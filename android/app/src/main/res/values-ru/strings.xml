@@ -11622,6 +11622,8 @@
     <string name="uiTaskPriorityLow">Низкий</string>
     <string name="uiTaskPriorityNormal">Обычный</string>
     <string name="uiTaskPriorityUrgent">Срочно</string>
+    <string name="uiTaskResourceMemoryGb">%1$s ГБ памяти</string>
+    <string name="uiTaskResourceMemoryMb">%1$s МБ памяти</string>
     <string name="uiTaskResourceRun">Запуск</string>
     <string name="uiTaskResourceRunAhead">впереди: %1$s</string>
     <plurals name="uiTaskResourceRunDeclared">

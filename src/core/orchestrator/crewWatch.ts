@@ -126,6 +126,7 @@ export class CrewWatch {
           tasks: options.tasks,
           inbox: options.inbox,
           read: readRunWatch,
+          ...(options.readNewerRun ? { newerRun: options.readNewerRun } : {}),
           ...(options.othersRunning ? { othersRunning: options.othersRunning } : {}),
           ...(options.readingTurns ? { turns: options.readingTurns } : {}),
           steer: (taskId, wake) => this.core.steer.steerInternal(taskId, wake, SUPERVISOR_STEER),

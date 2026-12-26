@@ -265,6 +265,10 @@ const TAGS_PARAM = Type.Array(Type.String(), {
     "Its project's tag names (project-tags): exactly these, an empty list none. Set only as the captain asks.",
 });
 
+/** A short title's room, which a call template shows where the whole description does not fit. */
+// i18n-exempt: served to the crew in English
+export const SHORT_TITLE_ROOM = `Max ${SHORT_TITLE_WORDS} words, ${SHORT_TITLE_MAX} chars`;
+
 /** A task's short title as every tool that writes a title asks for it (docs/task-record.md). */
 export const SHORT_TITLE_DESCRIPTION = `Its name in at most ${SHORT_TITLE_WORDS} words and ${SHORT_TITLE_MAX} chars, in the title's language, where a label holds only a few words, such as "Bridge alpha". Write one with every title.`;
 

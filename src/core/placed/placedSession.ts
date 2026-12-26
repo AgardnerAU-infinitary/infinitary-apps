@@ -77,6 +77,8 @@ export type PlacedSessionLink = {
   takesIdleLetGo(): boolean;
   /** The computer lists the steer order's `first` (`steer-first.md`). */
   takesFirstSteer(): boolean;
+  /** The computer lists the order that moves waiting commands (`background-commands.md`). */
+  takesBackgroundCommands(): boolean;
   /** Brings the record's copy home up to the computer's. */
   copy(): Promise<void>;
   /** What a turn the computer quit in the middle of failed with, in the person's words. */
@@ -353,6 +355,20 @@ export class PlacedSession implements ModelSession {
     } finally {
       this.steering.delete(asked);
     }
+  }
+
+  /**
+   * Its own order rather than a part of the steer's: the wake says whether a
+   * command moved, and its words are recorded before they are sent.
+   */
+  async backgroundCommands(): Promise<boolean> {
+    if (this.disposed || !this.link.inReach() || !this.link.takesBackgroundCommands()) return false;
+    const answer = await this.link
+      .order("inf:session:background", [
+        { orderId: `background:${randomUUID()}`, task: this.link.task },
+      ])
+      .catch(() => undefined);
+    return answer?.moved === true;
   }
 
   hasUnreadPrompt(): boolean {

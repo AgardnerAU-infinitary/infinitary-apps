@@ -189,7 +189,7 @@ export function biomeStep(files: string[]): Step | undefined {
   };
 }
 
-function run(
+export function runStep(
   step: Step,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<{ step: Step; ok: boolean; output: string }> {
@@ -381,7 +381,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       CHANGE_BASE: base,
       ...(place.hold ? passHold(place.hold) : {}),
     };
-    const results = await sideBySide(steps, lanes, (step) => run(step, childEnv));
+    const results = await sideBySide(steps, lanes, (step) => runStep(step, childEnv));
     for (const { step, ok, output } of results) {
       process.stdout.write(output);
       if (!ok) console.error(`check:changed: ${step.label} failed`);

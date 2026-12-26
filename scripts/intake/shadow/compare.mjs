@@ -60,6 +60,12 @@ export function compareItem(decision, replies) {
   return { ...row, outcome: local.disposition === shadowDisposition ? "agree" : "differ", shadow, local: local.disposition };
 }
 
+/**
+ * One gate file's decisions. A batch a step failed in decided nothing, though its gate stored each
+ * item as held for the missing answers, and a later run reads the same acts again.
+ */
+const decidedIn = ({ finished, decisions }) => (finished === false ? decisions.map((decision) => ({ ...decision, decision: "unread" })) : decisions);
+
 /** What says nothing of whether GitHub's side would have answered the act. */
 const UNDECIDED = new Set(["unread", "skip", "refused"]);
 
@@ -93,7 +99,7 @@ export function usageReport(usages) {
   }
   const perItem = Object.fromEntries(Object.entries(total).map(([key, value]) => [key, reads ? Math.round(value / reads) : 0]));
   const limited = usages.filter((u) => u.limited).sort((a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt))[0] ?? null;
-  // An item ran when its checker, the last agent of its batch, finished after starting before the
+  // An item ran when its checker, the last agent every batch has, finished after starting before the
   // first stop; a checker started later shows the plan's window opened again, not how far it went.
   const ran = new Set();
   for (const usage of usages) {
@@ -124,7 +130,7 @@ export const heldUndecided = (decisions, held) => distinct(held.filter((each) =>
 
 /** The whole report: agreement over the acts the local round answered, per-act rows and usage. */
 export function compareShadow({ gates, usages, replies, held = null }) {
-  const decisions = gates.flatMap((gate) => gate.decisions);
+  const decisions = gates.flatMap(decidedIn);
   const rows = oneDecisionPerAct(decisions).map((decision) => compareItem(decision, replies));
   const count = (outcome) => rows.filter((row) => row.outcome === outcome).length;
   const comparable = rows.filter((row) => row.outcome !== "not-comparable");

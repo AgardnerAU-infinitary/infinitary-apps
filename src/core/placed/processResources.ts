@@ -4,7 +4,9 @@ import { RESOURCE_READ_TIMEOUT_MS } from "@shared/resourceReadTimeout";
 import type { ProcessResources } from "@shared/resources";
 import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
+import { addProgram, type MemorySize } from "./heldMemory";
 import { readProcTable } from "./linuxProcesses";
+import { addMacFootprints } from "./macFootprints";
 import type { ProcessGroupOwner } from "./processRoots";
 import { SharedPass } from "./sharedPass";
 import { readWindowsProcesses } from "./windowsProcesses";
@@ -33,6 +35,8 @@ export type ProcessReading = {
   bornMs?: number;
   cpuMs?: number;
   residentBytes: number;
+  /** On a Mac, the kernel's physical footprint (`addMacFootprints`); absent elsewhere or when refused. */
+  footprintBytes?: number;
   /** A zombie retains its identity but cannot witness a living payload launch. */
   exited?: boolean;
   stopped?: boolean;
@@ -330,7 +334,9 @@ async function psPass(): Promise<ProcessReading[] | null> {
         maxBuffer: 16 * 1024 * 1024,
       },
     );
-    return processesFromPs(stdout);
+    const rows = processesFromPs(stdout);
+    if (rows) addMacFootprints(rows);
+    return rows;
   } catch {
     return null;
   }
@@ -451,7 +457,7 @@ function bornInWindow(row: ProcessReading, firstAt: number | undefined): boolean
 }
 
 /**
- * Every process contributes once; RSS is resident bytes, not unique physical memory.
+ * Every process contributes once (`addProgram`); neither memory figure is unique physical memory.
  * A process born at or after the first reading (`firstAt`, wall-clock ms) did all its
  * work inside the window, so its whole processor time counts. One missing from the first
  * reading that was born earlier, or with no readable birth, leaves its task's use unknown.
@@ -464,16 +470,13 @@ export function processResources(
   firstAt?: number,
 ): ProcessResources {
   const before = new Map(first.map((row) => [row.pid, row]));
-  const groups = new Map<
-    string,
-    { processCount: number; residentBytes: number; cpuCores?: number }
-  >();
+  const groups = new Map<string, MemorySize & { processCount: number; cpuCores?: number }>();
   const unknown = new Set<string>();
   for (const row of last) {
     const owner = owners.get(row.pid) ?? "";
     const group = groups.get(owner) ?? { processCount: 0, residentBytes: 0, cpuCores: 0 };
     group.processCount++;
-    group.residentBytes += row.residentBytes;
+    addProgram(group, row);
     const previous = before.get(row.pid);
     const delta =
       row.cpuMs === undefined

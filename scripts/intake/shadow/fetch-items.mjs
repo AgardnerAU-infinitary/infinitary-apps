@@ -1,7 +1,7 @@
 /**
  * Reads one batch's items for the shadow's reader, with no model (docs/outside-intake.md, "What a
- * round reads"). Only the reader ever sees this file: the drafter and the checker run in other jobs
- * that never download it.
+ * round reads"). Only the reader ever sees this file: the drafter, the judge and the checker run in
+ * other jobs that never download it.
  */
 
 import { writeFileSync } from "node:fs";

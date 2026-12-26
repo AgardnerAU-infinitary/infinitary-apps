@@ -17,6 +17,8 @@ GitHub's side of intake has no task record. So draft a reply only when every cla
 
 Leave an item out, under `skipped` with the reason `task-record`, when its reply would rest on the crew's tasks: a reproduce step's result, a fix under way, a plan, a waiting task, a thank-you, or anything the crew did. Leave it out with the reason `pull-review` when it is a pull request whose reply needs the review, and with `nothing-owed` when it needs no reply.
 
+Before you draft an issue's reply, name in `fits` every answer that fits the issue, by "Every answer that fits" below, and open the files that could hold a second answer first. Then draft the reply for the one that fits best, however many you named: a script holds an issue two answers fit, so never skip it and never leave the second answer out. A pull request needs no `fits`.
+
 Each reply follows "What a round answers" below: the crewmate line first, alone on the first line and exactly as
 
 _Written by an Infinitary crewmate, an AI agent working for this project's maintainer._
@@ -32,6 +34,7 @@ Answer with one JSON object and nothing else, in this shape:
   "noMark": false, "disposition": "duplicate" | "needs-info" | "accepted" | "declined" | "answered" | "changes-requested" | "released" | "pr-welcome" | null,
   "offer": "reproduce" | "plan" | null,
   "why": "one line on why it plainly follows the method",
+  "fits": [{"answer": "bug-first" | "measure-first" | a disposition, "why": "one line", "where": "the file and line, the release tag or the item's own number that it rests on"}],
   "claims": [{"text": "each thing the reply says the crew found", "restsOn": "item" | "file" | "release", "ref": "#12, docs/x.md or v0.8.19"}],
   "release": "the tag the reply names" | null,
   "odd": ["each sign from 'What is odd' you see, except one account on several items, which the digest carries"]

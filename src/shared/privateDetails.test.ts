@@ -44,6 +44,47 @@ describe("private details in a card's words", () => {
       ["path", "file:///Users/sam/plan.md"],
     ]);
   });
+
+  /**
+   * The ask: "a path whose folder holds a character such as = or (, a computer's name cut by a path, and a local
+   * network name holding a key's form are each hidden whole". Its four examples, then folder names from real cards.
+   */
+  it.each([
+    ["path", "~/keys/a=b/notes.md"],
+    ["path", "~/Projects/shop (old)/sam/notes.md"],
+    ["path", "/Volumes/Studio Mac"],
+    ["address", "studio.xai-lab.local"],
+    ["path", "~/keys/ATATT3xFf=Tq9wE8/notes.md"],
+    ["path", "C:\\Program Files (x86)\\Shop\\sam\\notes.md"],
+    ["path", "~/Library/Application\\ Support/shop/run.log"],
+    ["path", "~/Library/Caches/…/shop-v2.zip"],
+    ["path", "/Users/sam/runners/*/logs/{first,second}.log"],
+    ["path", "/private/tmp/shop-build/node_modules/print@1.62.1_patch_hash=2252/print"],
+    ["path", "~/Projects/shop (old)/"],
+    ["path", "/Volumes/Backups of Sam’s Mac/notes.md"],
+  ])("finds a %s whole: %s", (kind, detail) => {
+    expect(found(`It is at ${detail}, as before.`)).toEqual([[kind, detail]]);
+    expect(found(`(${detail})`)).toEqual([[kind, detail]]);
+  });
+
+  // The ask's open question: which characters a path may hold "without taking ordinary words after it, such as a
+  // closing bracket or a second sentence". Shapes from real cards.
+  it.each([
+    ["Copy ~/shop, then read docs/plan.md.", ["~/shop"]],
+    ["Copy ~/shop (see docs/plan.md).", ["~/shop"]],
+    ["(It is in ~/shop) and in docs/plan.md.", ["~/shop"]],
+    ["It moved from ~/shop → src/shop.", ["~/shop"]],
+    ["Run cd ~/shop && node scripts/build.ts.", ["~/shop"]],
+    ["Read ~/shop's plan.", ["~/shop"]],
+    ["Open **~/shop/plan.md**:42.", ["~/shop/plan.md"]],
+    ["Move ~/a.md,~/b.md (or /Users/sam/c.md).", ["~/a.md", "~/b.md", "/Users/sam/c.md"]],
+    ["node ~/run.js --in=/tmp/a --out=~/b/c", ["~/run.js", "/tmp/a", "~/b/c"]],
+    ["Set C:\\shop\\a;C:\\shop\\b.", ["C:\\shop\\a", "C:\\shop\\b"]],
+    ["(Open file:///Users/sam/plan.md)", ["file:///Users/sam/plan.md"]],
+    ["Call f(x)/g(x)/h(x) or match /[a-z]+/g at 20°/s and 14°/s.", []],
+  ])("ends a path before the words after it: %s", (text, paths) => {
+    expect(found(text)).toEqual(paths.map((path) => ["path", path]));
+  });
 });
 
 /**

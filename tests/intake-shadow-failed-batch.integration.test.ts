@@ -87,8 +87,14 @@ const NOT_HERE = /npm install|install-claude\.sh|start-check\.mjs/;
 /** The jobs a run finished, what its list started, and why each failed job failed. */
 type Ran = { results: Record<string, string>; batches: string[]; said: string };
 
-/** Runs the workflow whole at `now`; `kept` holds the artifacts earlier runs left, by name. */
-function runWorkflow(kept: Map<string, string>, { now, bad }: { now: string; bad: string | null }) {
+/**
+ * Runs the workflow whole at `now`; `kept` holds the artifacts earlier runs left, by name. The job
+ * `stopped` fails before it leaves anything, as at its time limit.
+ */
+function runWorkflow(
+  kept: Map<string, string>,
+  { now, bad, stopped }: { now: string; bad: string | null; stopped?: string },
+) {
   const run = scratchDir("intake-run-");
   const artifacts = new Map<string, string>();
   const github = join(run, "github.mjs");
@@ -198,6 +204,10 @@ function runWorkflow(kept: Map<string, string>, { now, bad }: { now: string; bad
       done[id] = { result: "skipped", outputs: {} };
       continue;
     }
+    if (id === stopped) {
+      done[id] = { result: "failure", outputs: {} };
+      continue;
+    }
     const batches = job.strategy
       ? (workflowValue(job.strategy.matrix.batch, contexts) as object[])
       : [null];
@@ -228,6 +238,7 @@ describe("an intake shadow run whose reader gives one batch no usable answer", {
       read: "failure",
       draft: "success",
       check: "success",
+      judge: "success",
       gate: "success",
       post: "skipped",
       "hand-off": "skipped",
@@ -251,9 +262,23 @@ describe("an intake shadow run whose reader gives one batch no usable answer", {
     const { post, "hand-off": handOff, ...ran } = second.results;
     // GitHub's side does not send, so nothing is posted or handed over.
     expect([post, handOff]).toEqual(["skipped", "skipped"]);
-    expect(Object.values(ran)).toEqual(Array(6).fill("success"));
+    expect(Object.values(ran)).toEqual(Array(7).fill("success"));
     const third = runWorkflow(kept, { now: "2026-12-25T08:33:32Z", bad: null });
     expect(third.batches).toEqual([]);
+  });
+
+  // INF-17917: without the judges' readings the gate holds every issue, which decides nothing.
+  it("reads a batch again whose judge was stopped", () => {
+    const kept = new Map<string, string>();
+    const first = runWorkflow(kept, {
+      now: "2026-12-25T08:02:52Z",
+      bad: null,
+      stopped: "judge",
+    });
+    expect(first.results).toMatchObject({ judge: "failure", gate: "success" });
+    const second = runWorkflow(kept, { now: "2026-12-25T08:09:08Z", bad: null });
+    expect(second.batches).toEqual(first.batches);
+    expect(second.batches).toHaveLength(2);
   });
 });
 

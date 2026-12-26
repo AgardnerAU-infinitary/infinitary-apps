@@ -210,8 +210,29 @@ The first mate's explicit button choice closes the card's row and takes its ask 
 Putting that card aside leaves its row and ask open and sends no outcome wake.
 Grants live in `action-approvals.json` beside the older strict `settings.json`, keyed by connection reference and action, and bound to the action's description, effect and destructive mark.
 A missing or unreadable grant file asks again; an existing connection has no grant until the captain chooses one.
-Settings changes, removing or replacing a connection, signing in as another account, or changing an MCP tool's description, read-only mark or destructive mark end Always allow; what an action `offers` now, such as a server's resource addresses, is not part of it ("MCP servers").
-MCP refreshes its declarations before the grant check, including on a restarted server; invalidated grants are forgotten, so changing a tool back cannot revive them.
+Settings changes,
+removing or replacing a connection,
+signing in as another account,
+or changing an MCP tool's signature (`actionSignature`:
+its description,
+its effect and its destructive mark,
+as the server marks them or as Slack's and X's own tables say) end Always allow,
+except that a reworded tool following its group's standing rule keeps following it ("Group rules");
+what an action `offers` now,
+such as a server's resource addresses,
+is not part of it ("MCP servers").
+MCP refreshes its declarations before the grant check,
+from the server itself even while the server marks its last list fresh,
+including on a restarted server;
+invalidated grants are forgotten,
+so changing a tool back cannot revive them.
+A call builds the output check of its own tool alone, from that list, since building every listed tool's held the app for about 175 ms on a server of 85 tools.
+Before each send the binding holds the tool's signature to the one the call started with, so a tool that changed or went on a reconnect does not run.
+When a 2026-protocol server refuses a call's mirrored headers with HTTP 400 on the call's own request,
+before its tool runs,
+the binding reads the list again and sends the call once more;
+the same error number in any other answer may follow a tool that ran,
+so it is an unknown outcome.
 A connection only signed out, or missing from one read, as GitHub is on a moved first mate until the captain signs in there again, keeps its Always allow and its places (`reconcileRows`): its reference stays in `connections.json`, and its actions are checked against them once it is back.
 Always allow here's places live apart, in `place-approvals.json`, keyed by connection reference and action, at most `PLACES_PER_ACTION` per action, each bound to the action's signature and rule mark as a task's allowance is (`IntegrationPlaceGrant`, `IntegrationYeses`); `IntegrationsService` is their one writer.
 Remove in Settings, turning the action off, changing its rule, removing or replacing the connection, signing in again or changing the action ends a place, and an ended place is forgotten.
@@ -1020,6 +1041,9 @@ only a yes under Full access runs it here instead ("The rules").
   No Settings rule, Always allow here, Allow for this task or yes in words lets it go, a click of a lasting choice is refused, a change or send asked ahead is refused on its row, and an allowance given on another card never runs it.
 - Under Automatic review the action gate's reviewer reads the call before any yes, named `infinitary-integrations-axi call` with its integration, action, input and reason (`ActionGate.reviewWrite`).
   Its allow leaves the yeses to decide as under Full access, its block asks on the ordinary card, and its `hard-deny` refuses with nothing kept.
+  Once it has answered, the connection and action are read again (`sameAction`, `src/core/integrations/connectionRows.ts`), as "Inside a job you allowed" does before it sends.
+  When either was removed, replaced or turned off meanwhile, or the action's signature or input changed, nothing runs and nothing is kept.
+  The crewmate is told to read the actions again and call anew.
   Each verdict is a line on the task's timeline ([action gate](action-gate.md), "The record").
   A row asked ahead runs nothing, so it is checked as if the reviewer allowed: a row a yes covers is answered allowed, and its later call still meets the reviewer.
 - Full access is unchanged.
@@ -1027,6 +1051,7 @@ only a yes under Full access runs it here instead ("The rules").
 A `github_write` gets the same answer: under Ask first a yes in words passes nothing, and under Automatic review the reviewer reads the write once before a yes in words lets it go, an answer the connection's call it then asks through reuses.
 The first mate and a panel work under no mode.
 `mode.bounded.test.ts` checks these rules over every caller, mode, reviewer answer and held yes, and `oneCard.bounded.test.ts` checks that both tools give one write the same answer in every mode.
+`reviewedCall.bounded.test.ts` checks the reading after the reviewer's answer over each kept yes, reviewer answer and thing that can change meanwhile.
 
 ## Asking ahead
 

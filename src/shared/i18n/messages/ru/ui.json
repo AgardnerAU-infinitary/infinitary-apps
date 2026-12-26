@@ -176,6 +176,8 @@
   "uiTaskPriorityLow": "Низкий",
   "uiTaskPriorityNormal": "Обычный",
   "uiTaskPriorityUrgent": "Срочно",
+  "uiTaskResourceMemoryGb": "{size} ГБ памяти",
+  "uiTaskResourceMemoryMb": "{size} МБ памяти",
   "uiTaskResourceRun": "Запуск",
   "uiTaskResourceRunAhead": "впереди: {ahead}",
   "uiTaskResourceRunDeclared": {

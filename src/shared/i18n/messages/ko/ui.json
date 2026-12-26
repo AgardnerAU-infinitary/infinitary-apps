@@ -158,6 +158,8 @@
   "uiTaskPriorityLow": "낮음",
   "uiTaskPriorityNormal": "보통",
   "uiTaskPriorityUrgent": "긴급",
+  "uiTaskResourceMemoryGb": "메모리 {size}GB",
+  "uiTaskResourceMemoryMb": "메모리 {size}MB",
   "uiTaskResourceRun": "실행",
   "uiTaskResourceRunAhead": "앞에 {ahead}개",
   "uiTaskResourceRunDeclared": {

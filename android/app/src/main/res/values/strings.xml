@@ -10928,6 +10928,8 @@
     <string name="uiTaskPriorityLow">Low</string>
     <string name="uiTaskPriorityNormal">Normal</string>
     <string name="uiTaskPriorityUrgent">Urgent</string>
+    <string name="uiTaskResourceMemoryGb">%1$s GB memory</string>
+    <string name="uiTaskResourceMemoryMb">%1$s MB memory</string>
     <string name="uiTaskResourceRun">Run</string>
     <string name="uiTaskResourceRunAhead">%1$s ahead</string>
     <plurals name="uiTaskResourceRunDeclared">

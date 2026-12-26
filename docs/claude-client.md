@@ -360,6 +360,16 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   The client counts a command's limit from its start, so a heavy run waiting in its computer's line ([heavy runs](heavy-runs.md)) spends its limit while it waits, and left to its default the client stops a background command after 2 hours at most.
   The client honors a command's own limit up to that ceiling, so a heavy run started with a 3-day limit outlives its wait; one started without a limit still gets the 30-minute background default.
   `BASH_DEFAULT_TIMEOUT_MS` stays the client's own, since it is also the 2-minute limit of every ordinary command started without one.
+  A foreground command the app moves to the client's background (`ClaudeRollingSession.backgroundCommands`,
+  the SDK's `backgroundTasks` for that one call;
+  [heavy runs](heavy-runs.md),
+  "A run past its ask") outlives its own limit and the ceiling:
+  measured on 2.1.234 and 2.1.358,
+  a 12-second command with a 6-second limit,
+  moved after 4 seconds,
+  ran to its end,
+  and so it did on 2.1.358 with the ceiling at 8 seconds,
+  where a command started in the background stopped at its 6.
   `claudeCommandTimeLimit.integration.test.ts` holds it on the client the product would run: the Bash tool the client serves states a 3-day ceiling, for background commands too where the client has a background limit, beside the client's own background default, and a control serves the client's own ceilings once the setting is taken out.
   Of the client's own tools a crewmate is sent only a kept list whole: Bash, Read, Edit, Write, Skill, ToolSearch and Agent (`claudeClientTools.ts`).
   Workflow, ScheduleWakeup, ReportFindings and ListAgents are removed through the query's `disallowedTools`, and so is WebSearch when the session's spec sets `providerSearch: false` (Claude's row of the Web search list off, `docs/web-search.md`): the app's programs replace Workflow, the report tool's check-back replaces ScheduleWakeup, the app has no review view for ReportFindings, and ListAgents' messages between sessions would bypass the task record.

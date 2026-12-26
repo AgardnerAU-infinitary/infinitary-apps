@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import type { ReviewVerdict } from "@shared/actionGate";
 import type { ApprovalMode } from "@shared/approvalMode";
 import * as m from "@shared/i18n/messages.generated";
@@ -21,7 +20,6 @@ import {
   integrationNoticeRefusal,
   integrationRenameWords,
   integrationRule,
-  SIGN_IN_WAIT_MS,
 } from "@shared/integrations";
 import { type McpPolicy, NO_MCP_POLICY } from "@shared/mcpPolicy";
 import { type Fence, fencedAnswer } from "@shared/outsideData";
@@ -39,7 +37,7 @@ import {
   signatureHolds,
   type YesRow,
 } from "../yeses/integrationYeses";
-import { coverReviewed, MODE_WORDS, modeKeepOf, type OutsideCaller } from "../yeses/outsideYeses";
+import { coverReviewed, MODE_WORDS, modeKeepOf } from "../yeses/outsideYeses";
 import { markShared, SEVERAL_WORDS, sharedServiceRefusal } from "./accounts";
 import { ANSWER_CHANGED } from "./answerWatch";
 import { APP_EVENTS, appEventSource } from "./appEvents";
@@ -52,10 +50,10 @@ import {
   type IntegrationConfirmed,
   type IntegrationLook,
   IntegrationOutcomeUnknown,
-  type IntegrationSignInPage,
   type PanelCaller,
   requiredInputs,
 } from "./binding";
+import { BrowserSignInWait } from "./browserSignInWait";
 import {
   type CallApproval,
   type CallAt,
@@ -67,10 +65,12 @@ import {
 import { CallConsent } from "./callConsent";
 import { IntegrationConnectionNames, type IntegrationRow as Row } from "./connectionNames";
 import {
+  actionChanged,
   checkGrant,
   commandRevision,
   reconcileRows,
   replaceCommand,
+  sameAction,
   sendingRef,
 } from "./connectionRows";
 import { answerWithMedia, saveDeliveredFile } from "./deliveredFile";
@@ -86,12 +86,12 @@ import { PanelGrants } from "./panelGrants";
 import { panelReach } from "./panelReach";
 import { chooseAsks, placeAsks, placeAsksWords, reasonRefusal } from "./placeAsks";
 import { IntegrationPlaceKeeps } from "./placeKeeps";
+import { readerIntegrations } from "./readerIntegrations";
 import {
   READER_INTEGRATION_ANSWER_MAX,
   READER_INTEGRATION_FENCE,
   READER_REFUSED_KINDS,
   READER_WORDS,
-  type ReaderRule,
 } from "./readerReach";
 import { fenceLook, freshFence, keptLabelOf } from "./rowFence";
 import { grantRule, pressGroup } from "./rulePresses";
@@ -101,7 +101,6 @@ import {
   type IntegrationListen,
   IntegrationRefusal,
   type IntegrationsServiceOptions,
-  isIntegrationAnswer,
   type PanelIntegrationsReach,
   type TaskIntegrations,
 } from "./serviceTypes";
@@ -146,24 +145,7 @@ function listedAction(spec: IntegrationActionSpec, rule: string): Record<string,
 }
 
 export class IntegrationsService {
-  /** The sign-in waiting for the person's browser, at most one at a time. */
-  private signingIn: AbortController | undefined;
-  /**
-   * That sign-in's attempt, which Cancel and Open the page again may name so
-   * they act on it alone: the window's own for an MCP server it adds, since
-   * another window or a retry may start one for the same name meanwhile.
-   */
-  private signingInAttempt: string | undefined;
-  /** The page that sign-in opened, when its kind says (an MCP server's), and how to open it again. */
-  private signInPage:
-    | {
-        name: string;
-        attempt: string;
-        page: string;
-        tokenHost?: string;
-        again: () => Promise<void>;
-      }
-    | undefined;
+  private readonly browserSignIn = new BrowserSignInWait(() => this.changed());
   private readonly yeses: IntegrationYeses;
   private readonly names: IntegrationConnectionNames;
   /** Use on (docs/integrations.md, "Use on"), read before any rule or yes. */
@@ -220,16 +202,7 @@ export class IntegrationsService {
         events: source.events.map(eventView),
       })),
       ...otherAccountOf(this.options.bindings),
-      ...(this.signInPage
-        ? {
-            signingIn: {
-              name: this.signInPage.name,
-              attempt: this.signInPage.attempt,
-              page: this.signInPage.page,
-              ...(this.signInPage.tokenHost ? { tokenHost: this.signInPage.tokenHost } : {}),
-            },
-          }
-        : {}),
+      ...this.browserSignIn.view(),
     };
   }
 
@@ -471,6 +444,9 @@ export class IntegrationsService {
     );
     if ("refused" in covered)
       return audit({ text: MODE_WORDS.refused, refused: "refused" }, checked, "none", "refused");
+    // The reviewer takes seconds, in which another call may list the place's tools again.
+    if (spec.effect !== "reads" && !sameAction(this.rows(), checked, parsed))
+      return audit(actionChanged(view.name, spec.name), checked, "none", "refused");
     const mode = modeKeepOf(covered);
     const asks = () =>
       keepAsk(
@@ -560,18 +536,13 @@ export class IntegrationsService {
     if (!jobs) return undefined;
     const host = { models: jobs.models, asks: this.options.asks, yeses: this.yeses };
     const placed = await screenCall(host, taskId, row.ref, name, spec, input, reason);
-    const now = this.rows().find((entry) => entry.connection.id === row.connection.id);
-    if (!placed || !now || now.ref !== row.ref || now.settings.paused) return undefined;
-    const nowSpec = now.connection.actions.find((entry) => entry.name === spec.name);
-    if (!nowSpec || now.settings.off?.includes(nowSpec.name) || nowSpec.unavailable)
-      return undefined;
-    if (actionSignature(nowSpec) !== actionSignature(spec)) return undefined;
-    const view = this.viewOf(now);
+    const now = sameAction(this.rows(), { row, spec }, input);
+    if (!placed || !now) return undefined;
+    const view = this.viewOf(now.row);
     const caller: IntegrationCaller = { kind: "task", taskId };
-    const fits = nowSpec.input.safeParse(input).success && !this.consent.isReader(caller);
-    if (!fits || this.fileRefusal(caller, view.name, nowSpec)) return undefined;
-    return stillHeld(host, taskId, now.ref, nowSpec, placed.yes)
-      ? { ...placed, row: now, view, spec: nowSpec }
+    const barred = this.consent.isReader(caller) || this.fileRefusal(caller, view.name, now.spec);
+    return !barred && stillHeld(host, taskId, now.row.ref, now.spec, placed.yes)
+      ? { ...placed, ...now, view }
       : undefined;
   }
 
@@ -1147,75 +1118,19 @@ Do not repeat this call; read ${name} to check what happened first.`
     };
   }
 
-  /**
-   * What an unsafe data reader reaches (docs/agents-reach.md, "An unsafe
-   * data reader"): every integration but those where projects live, under
-   * its task's rules (`call`), with each action's rule as it holds for the
-   * reader: allow only where the call would run without the captain's click.
-   * Neither its list nor a show names the account a connection signed in as.
-   */
+  /** An unsafe data reader's reach (`readerIntegrations`, docs/integrations.md, "A reader's integrations"). */
   forReader(taskId: string): TaskIntegrations {
-    const caller: IntegrationCaller = { kind: "task", taskId };
-    const reach = (name: string): Row | IntegrationAnswer => {
-      const row = this.find(name, undefined, false, caller);
-      if ("connection" in row && READER_REFUSED_KINDS.has(row.binding.kind))
-        return { text: READER_WORDS.forge, refused: "refused" };
-      if ("connection" in row) return this.useOn.refused(caller, row) ?? row;
-      return row;
-    };
-    return {
-      list: async () =>
-        this.rows()
-          .filter(
-            (row) =>
-              !READER_REFUSED_KINDS.has(row.binding.kind) && !this.useOn.refused(caller, row),
-          )
-          .map((row) => {
-            // The signed-in account is the captain's own, which a reader could carry off.
-            const { account: _account, ...entry } = this.rosterEntry(row);
-            return {
-              ...entry,
-              actions: row.connection.actions.map((spec) =>
-                listedAction(spec, this.readerRule(taskId, row, spec)),
-              ),
-            };
-          }),
-      show: async (name) => {
-        const row = reach(name);
-        if (!("connection" in row)) return row;
-        const whole = this.show(name);
-        if (isIntegrationAnswer(whole)) return whole;
-        const { account: _account, ...shown } = whole;
-        const rules = new Map(
-          row.connection.actions.map((spec) => [spec.name, this.readerRule(taskId, row, spec)]),
-        );
-        return {
-          ...shown,
-          actions: (shown.actions as Record<string, unknown>[]).map((action) => ({
-            ...action,
-            rule: rules.get(String(action.name)) ?? action.rule,
-          })),
-        };
-      },
-      call: (name, action, input, _signal, reason) =>
-        this.call({ kind: "task", taskId }, name, action, input, reason),
-      // A reader's task is refused there: its calls wait one at a time.
+    return readerIntegrations(taskId, {
+      rows: () => this.rows(),
+      find: (name, caller) => this.find(name, undefined, false, caller),
+      useOn: this.useOn,
+      consent: this.consent,
+      rosterEntry: (row) => this.rosterEntry(row),
+      listedAction,
+      show: (name) => this.show(name),
+      call: (caller, name, action, input, reason) => this.call(caller, name, action, input, reason),
       ahead: (rows) => this.ahead(taskId, rows),
-    };
-  }
-
-  /** An action's rule as it holds for an unsafe data reader, as the one check answers a reader's call. */
-  private readerRule(taskId: string, row: Row, spec: IntegrationActionSpec): ReaderRule {
-    // A file-saving action is refused for a reader (`fileRefusal`) whatever the captain set.
-    if (spec.delivers === "file") return "closed";
-    if (row.settings.off?.includes(spec.name)) return integrationRule(false, false);
-    const reader: OutsideCaller = {
-      kind: "task",
-      taskId,
-      reader: true,
-      mode: this.consent.mode(taskId),
-    };
-    return integrationRule("goes" in this.consent.cover(reader, row, spec, undefined), true);
+    });
   }
 
   /**
@@ -1247,7 +1162,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     // Only Settings' own form signs in, in the person's browser; the first
     // mate's addition of a server that asks for one is refused with words.
     const waiting = signIn
-      ? this.waitForSignIn(input.name ?? INTEGRATION_KIND_NAMES[kind], attempt)
+      ? this.browserSignIn.start(input.name ?? INTEGRATION_KIND_NAMES[kind], attempt)
       : undefined;
     let id: string;
     try {
@@ -1281,7 +1196,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     const row = this.byId(id);
     if (!row.binding.signInAgain || !row.connection.signIn)
       throw new IntegrationRefusal(m.integrationsSignInNoneAgain({ name: this.viewOf(row).name }));
-    const waiting = this.waitForSignIn(this.viewOf(row).name);
+    const waiting = this.browserSignIn.start(this.viewOf(row).name);
     try {
       await row.binding.signInAgain(row.connection.id, waiting.handle);
     } catch (error) {
@@ -1302,70 +1217,10 @@ Do not repeat this call; read ${name} to check what happened first.`
     return view;
   }
 
-  /**
-   * Open the page the waiting sign-in opened once more, as when the person
-   * closed it; with `attempt`, only that attempt's page.
-   */
+  /** Open the waiting sign-in's page once more (`BrowserSignInWait.openPage`). */
   async openSignInPage(attempt?: string): Promise<IntegrationsView> {
-    const page = this.signInPage;
-    if (!page || (attempt !== undefined && page.attempt !== attempt))
-      throw new IntegrationRefusal(m.integrationsSignInNoneWaiting());
-    await page.again();
+    await this.browserSignIn.openPage(attempt);
     return this.view();
-  }
-
-  /**
-   * One sign-in waiting for the person's browser, ending any before it;
-   * the page it opens shows in the view until `done`.
-   */
-  private waitForSignIn(name: string, attempt: string = randomUUID()) {
-    this.signingIn?.abort();
-    this.signInPage = undefined;
-    const controller = new AbortController();
-    this.signingIn = controller;
-    this.signingInAttempt = attempt;
-    // A page that shows an error and never comes back would otherwise hold
-    // the wait, and the form's Connect, until the person cancels.
-    let timedOut = false;
-    const limit = setTimeout(() => {
-      if (this.signingIn !== controller) return;
-      timedOut = true;
-      this.cancelSignIn();
-    }, SIGN_IN_WAIT_MS);
-    limit.unref?.();
-    controller.signal.addEventListener("abort", () => clearTimeout(limit), { once: true });
-    // The wait stops being this sign-in's to end: Cancel, the limit or
-    // another sign-in no longer reach it. False when one already had.
-    const settle = () => {
-      clearTimeout(limit);
-      if (this.signingIn !== controller || controller.signal.aborted) return false;
-      this.signingIn = undefined;
-      this.signingInAttempt = undefined;
-      if (this.signInPage) {
-        this.signInPage = undefined;
-        this.changed();
-      }
-      return true;
-    };
-    return {
-      /** The words an ended wait refuses with, or undefined while it was not ended. */
-      ended: () =>
-        controller.signal.aborted
-          ? timedOut
-            ? m.integrationsSignInTimedOut({ name })
-            : m.integrationsSignInCancelled()
-          : undefined,
-      handle: {
-        signal: controller.signal,
-        opened: (page: IntegrationSignInPage) => {
-          if (this.signingIn !== controller) return;
-          this.signInPage = { name, attempt, ...page };
-          this.changed();
-        },
-      },
-      settle,
-      done: () => void settle(),
-    };
   }
 
   /**
@@ -1410,7 +1265,7 @@ Do not repeat this call; read ${name} to check what happened first.`
             ? `${name} names the app's own ${holder.app} events, so ${kindName} cannot be added under it.`
             : `${name} belongs to your ${holder.reserved} connection, so ${kindName} cannot be added under it.`,
       );
-    const waiting = this.waitForSignIn(name);
+    const waiting = this.browserSignIn.start(name);
     // The name is held while the browser is open; a sign-in this one ends lets go of its own.
     const by = Symbol(kind);
     this.names.claim(name, kind, by);
@@ -1448,20 +1303,9 @@ Do not repeat this call; read ${name} to check what happened first.`
     return { ...(id ? { id } : {}), view: this.changed() };
   }
 
-  /**
-   * End the waiting sign-in. With `attempt`, only that attempt ends: a form
-   * replacing its own server's attempt never ends one another window or a
-   * retry started since, under any name.
-   */
+  /** End the waiting sign-in, or only the attempt named (`BrowserSignInWait.cancel`). */
   cancelSignIn(attempt?: string): void {
-    if (attempt !== undefined && this.signingInAttempt !== attempt) return;
-    this.signingIn?.abort();
-    this.signingIn = undefined;
-    this.signingInAttempt = undefined;
-    if (this.signInPage) {
-      this.signInPage = undefined;
-      this.changed();
-    }
+    this.browserSignIn.cancel(attempt);
   }
 
   /**

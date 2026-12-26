@@ -16,7 +16,7 @@ import { owedItems } from "../scripts/intake/owed-items.mjs";
 import { sinceFrom } from "../scripts/intake/shadow/cursor.mjs";
 import { dateDigest } from "../scripts/intake/shadow/digest.mjs";
 import { fetchItems } from "../scripts/intake/shadow/fetch-items.mjs";
-import { gateBatch, hashOf, owesReply, readMetas } from "../scripts/intake/shadow/gate.mjs";
+import { gateBatch, hashOf, JUDGES, owesReply, readMetas } from "../scripts/intake/shadow/gate.mjs";
 import type { GitHubReader } from "../scripts/intake/shadow/github.mjs";
 import {
   handoffFiles,
@@ -144,7 +144,7 @@ function fakeGitHub(
   return { github, gh, writes, listed, commentsOf };
 }
 
-const untouched = (labels = [NEEDS_TRIAGE, "bug"]): Issue => ({
+const untouched = (labels = [NEEDS_TRIAGE, "from-app"]): Issue => ({
   labels: new Set(labels),
   state: "open",
   comments: [],
@@ -190,6 +190,18 @@ const KINDS = {
 } as const;
 type Kind = keyof typeof KINDS;
 
+/** The one answer a reply of each kind gives, as the drafter and both judges name it. */
+const FITS = { answered: "answered", bug: "bug-first", idea: "accepted", odd: "answered" } as const;
+const fitsOf = (kind: Kind) => [{ answer: FITS[kind], why: "it fits", where: "docs/tasks.md:12" }];
+const judgedAs = (kind: Kind) => ({
+  items: Array.from({ length: JUDGES }, () => ({
+    number: 412,
+    answers: fitsOf(kind),
+    looked: ["docs/tasks.md"],
+    odd: [],
+  })),
+});
+
 const digestOf = (kind: Kind) => ({
   number: 412,
   kind: "issue",
@@ -221,11 +233,13 @@ async function gated(kind: Kind, gh: Gh, read?: Awaited<ReturnType<typeof readIt
           disposition,
           offer,
           odd,
+          fits: fitsOf(kind),
           claims: [claim],
           release: null,
         },
       ],
     },
+    answers: judgedAs(kind),
     verdicts: {
       verdicts: [
         {
@@ -254,18 +268,33 @@ const post = (api: ReturnType<typeof fakeGitHub>, decisions: Decided[], now = FI
 
 describe("what GitHub's side does with an issue the gate decided", () => {
   it.each([
-    ["answered", { labels: ["bug"], state: "closed", posted: true, owed: false }],
+    ["answered", { labels: ["from-app"], state: "closed", posted: true, owed: false }],
     [
       "bug",
-      { labels: ["bug", NEEDS_REPRODUCE, NEEDS_TRIAGE], state: "open", posted: true, owed: true },
+      {
+        labels: ["from-app", NEEDS_REPRODUCE, NEEDS_TRIAGE],
+        state: "open",
+        posted: true,
+        owed: true,
+      },
     ],
     [
       "idea",
-      { labels: ["accepted", "bug", NEEDS_MAINTAINER], state: "open", posted: true, owed: true },
+      {
+        labels: ["accepted", "from-app", NEEDS_MAINTAINER],
+        state: "open",
+        posted: true,
+        owed: true,
+      },
     ],
     [
       "odd",
-      { labels: ["bug", NEEDS_MAINTAINER, NEEDS_TRIAGE], state: "open", posted: false, owed: true },
+      {
+        labels: ["from-app", NEEDS_MAINTAINER, NEEDS_TRIAGE],
+        state: "open",
+        posted: false,
+        owed: true,
+      },
     ],
   ] as const)(
     "settles %s with its reply, its mark's labels and its hand-off label, once",
@@ -405,6 +434,7 @@ describe("what GitHub's side does with an issue the gate decided", () => {
       batch: [412],
       digest: { items: [{ ...digestOf("bug"), actAt: iso(FILED) }] },
       drafts: null,
+      answers: null,
       verdicts: null,
       metas: await readMetas(fakeGitHub(untouched()).gh, [412]),
       releases: [],
@@ -465,11 +495,13 @@ describe("what GitHub's side does with an issue the gate decided", () => {
             disposition,
             offer: null,
             odd: [],
+            fits: fitsOf(kind),
             claims: [{ text: "x", restsOn: "item", ref: "#412" }],
             release: null,
           },
         ],
       },
+      answers: judgedAs(kind),
       verdicts: {
         verdicts: [
           {

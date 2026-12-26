@@ -44,7 +44,7 @@ import { READER_USE_INTEGRATION_TOOL, readerIntegrationsToolFor } from "./integr
 import { capturePanelToolFor, LINT_PANEL_TOOL, placePanelToolFor } from "./panelTools";
 import { SQL_TOOL } from "./sqlTool";
 import { MARKERS_PARAM } from "./taskMarkerTools";
-import { SHORT_TITLE_DESCRIPTION, TASKS_QUERY_TOOL } from "./taskTools";
+import { SHORT_TITLE_DESCRIPTION, SHORT_TITLE_ROOM, TASKS_QUERY_TOOL } from "./taskTools";
 import { keepValidationEvidence } from "./validationEvidence";
 import { WEB_READ_TOOL } from "./webReadTool";
 import { WEB_SEARCH_TOOL } from "./webSearchTool";
@@ -196,7 +196,13 @@ export function fileFollowupToolFor(mode?: AppToolWordsMode) {
     description: fileFollowupToolDescription(mode),
     parameters: Type.Object({
       title: Type.String({ description: "Short sentence-case title (max 64 chars)" }),
-      short_title: Type.Optional(Type.String({ description: SHORT_TITLE_DESCRIPTION })),
+      short_title: Type.Optional(
+        Type.String({
+          // Only a call template reads a title, so typed tools carry none.
+          ...((mode ?? appToolWordsMode()) === "commands" ? { title: SHORT_TITLE_ROOM } : {}),
+          description: SHORT_TITLE_DESCRIPTION,
+        }),
+      ),
       goal: Type.String({
         description:
           "What done looks like: one sentence, then any lines a procedure you follow puts in the goal",

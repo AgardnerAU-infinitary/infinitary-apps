@@ -38,6 +38,11 @@ export class ClaudeSafeStop {
         }
       : {};
 
+  /** The session's own calls the client began that have no result yet. */
+  get running(): readonly RunningCall[] {
+    return [...this.executing.values()];
+  }
+
   /** A safe stop stands: the turn takes nothing more. */
   get stopping(): boolean {
     return this.stop !== undefined;
@@ -120,7 +125,7 @@ export class ClaudeSafeStop {
   private check(): void {
     const stop = this.stop;
     if (!stop || stop.cut) return;
-    const calls = [...this.executing.values()];
+    const calls = this.running;
     if (calls.length > 0) {
       stop.options.waiting?.(calls);
       return;

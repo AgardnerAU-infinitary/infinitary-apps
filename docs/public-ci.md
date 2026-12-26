@@ -191,8 +191,19 @@ GitHub sorts each new outside issue and pull request with no model, and a mainta
   and posts nothing while `GITHUB_SENDS` in `scripts/intake/sending.mjs` is false (`docs/outside-intake.md`,
   "On GitHub").
   It starts on a new issue, a new comment, every 30 minutes and by hand, never on a pull request event, and checks out only the default branch.
-  A list with no model reads metadata; a reader, a drafter and a checker run Claude Code with no shell, web or write tool, signed in by a dedicated Claude plan's token, which is a secret of the `intake-agents` environment that admits only `main`; a gate with no model stores each decision as a run artifact.
-  Before a run starts a batch, its list checks with no token that Claude Code starts, and a batch whose read failed is neither drafted nor checked, and is read once more by a later run that day.
+  A list with no model reads metadata;
+  a reader,
+  a drafter,
+  a checker and a judge run Claude Code with no shell,
+  web or write tool,
+  signed in by a dedicated Claude plan's token,
+  which is a secret of the `intake-agents` environment that admits only `main`;
+  a gate with no model stores each decision as a run artifact.
+  Before a run starts a batch,
+  its list checks with no token that Claude Code starts,
+  and a batch whose read failed is neither drafted,
+  judged nor checked,
+  and is read once more by a later run that day.
   While `GITHUB_SENDS` is true,
   a job with no model on `main` posts each first reply the gate passed,
   as the workflow's bot,

@@ -86,7 +86,7 @@ export const APP_TOOL_COMMANDS = [
         tool: "tasks",
         does: "query the task record",
         shows: ["key"],
-        showsWhenNeeded: ["field", "limit"],
+        showsWhenNeeded: ["field", "text", "limit"],
       },
       {
         verb: "conversation",
@@ -174,7 +174,7 @@ export const APP_TOOL_COMMANDS = [
         verb: "workflow",
         tool: "read_workflow",
         does: "inspect CI workflow runs and logs",
-        showsWhenNeeded: ["jobId", "limit"],
+        showsWhenNeeded: ["jobId", "save", "limit"],
       },
       {
         verb: "artifact",

@@ -30,14 +30,24 @@ The waiting wrapper prints line facts on standard error, leaving the admitted pr
 They include `waitedMinutes`, the whole minutes since the run joined the line; the wrapper prints the whole answer again only when the rest of it changes, and otherwise one `waitedMinutes` line at each fifth minute, so a long quiet wait still says how long it has waited.
 When a run that waited starts, the wrapper prints one `state: running` line naming the whole minutes it waited, counted to its admission, before the program starts, so a crewmate reading the last line never takes a started run for one still waiting; a run admitted at its first claim prints no start line.
 When a run's program has started and then ends, however it ends, the outer wrapper prints one last line on standard error after everything the program printed: the run's peak memory as the line measured it beside its declaration, such as `peak memory 3994 MiB measured of 2048 MiB declared (summed resident memory of the run's processes, highest of 41 readings, one every 2 seconds)`.
-The line keeps each running hold's highest summed resident memory from every reading that lists its group, the same figure measured Use counts, and how many readings measured it; the figure is in memory only, so after a restart a run counts from its first reading, and its release entry and ended record say so (`countedSinceRestart`, "The journal").
+On a Mac the line reads what the run's programs hold instead, and says so: `(summed memory, graphics and compressed memory included, of the run's processes, …)` ("What a program holds").
+The line keeps the most memory each running hold's programs held together from every reading that lists its group,
+the same figure measured Use counts,
+and how many readings measured it;
+the figure is in memory only,
+so after a restart a run counts from its first reading,
+and its release entry and ended record say so (`countedSinceRestart`,
+"The journal").
 A run that ended before any reading measured it says `peak memory not measured`, naming its declaration, and never prints a made-up figure.
 The wrapper asks with `peak --caller` and its own process number, the run's recorded caller (on Windows the number it named in its claims), the app answers it without a command process, as it answers claims ([AXI commands](axi-commands.md), "The command process"), and the line answers only the asking task's run.
 A cancelled run's release keeps the cancel as its reason whichever request or pass sees its group end first.
 When the cancel found the run's program still running, the answer's first line is `cancelled: true`, which the wrapper reads and does not print, whichever request or pass sees the group end first ("Cancelling a run").
 A run whose group the line finds ended leaves the line in that request rather than at the next pass, so the line prints the figure its release entry writes ("The journal"); a group whose program left processes running is waited for up to `PEAK_WAIT_MS` (5 seconds), then answered with its peak so far, saying the peak may still rise, that the run stays in the line until those processes end, and that `cancel` stops them.
 A run that left the line stays readable for `ENDED_KEPT_MS` (2 minutes); a failed request prints nothing, and a nested run prints none, since its outer run's end line covers it.
-The line only reports: it never resizes, warns about or refuses a declaration by its peak; the served load words say a later declaration of the same work may use it.
+The line only reports:
+it never resizes or refuses a declaration by its peak,
+and a running run far past its ask is told to its crewmate ("A run past its ask");
+the served load words say a later declaration of the same work may use it.
 Claim requests bypass the shell's kept-answer mechanism; the waiting wrapper is itself the shell job.
 Waiting is cheap, so a long line leaves the processors it waits for (INF-8835): the app answers a claim itself, with no command process ([AXI commands](axi-commands.md), "The command process").
 A run's first claim answers at once, so the wrapper shows where it waits.
@@ -126,7 +136,7 @@ It keeps no ended run, since its task never waited for it or ran it, so the task
 A hold saved by a version before `owned` counts as shown once its own wrapper's launch receipt was verified ("Launch receipts").
 A launch the line read from the process table, as every Windows one is, shows nothing about whose program it is.
 A hold with neither keeps its reservation until its group ends, since it may be a real run that outlived the update.
-Until then the line refuses to cancel it, sends no quiet-run notice about it and counts no program's use as its task's.
+Until then the line refuses to cancel it, sends no quiet-run or over-ask notice about it and counts no program's use as its task's.
 So on Windows a run that outlived the update to this version cannot be cancelled by its id until it ends.
 
 ## A listed command
@@ -171,7 +181,15 @@ Each computer that runs work has a switch, System resource scheduler, on its row
 It is off unless someone turned it on: many people found a line that held their crew's runs, on by default, confusing.
 The first mate's computer keeps every computer's switch, its own included, in `load/scheduler.json` beside its saved holds (`SchedulerSwitches`, `src/core/placed/schedulerSwitches.ts`), and sends a work computer's in each `inf:computer:load` order as `scheduler`; a work computer whose home sends none keeps its line on.
 With it off, the line admits every claim at its first claim, journals the admission with the basis `scheduler-off`, and runs no capacity, pressure, disk-floor or too-big check, so no run waits, no claim is refused as too big and no large-ask warning comes; the line's answer and a task's read say `scheduler: "off"`.
-A run still keeps its id, its cancel, its peak line, its release entry and its kept record, so the task's Timeline still counts it as Checks, and a quiet run's or a waiting run's wake never comes, since none waits.
+A run still keeps its id,
+its cancel,
+its peak line,
+its release entry and its kept record,
+so the task's Timeline still counts it as Checks,
+and a quiet run's or a waiting run's wake never comes,
+since none waits;
+a run past its ask still wakes its crewmate,
+which needs no waiting run.
 The crew's memory warnings, the Mac's disk-floor pause of a whole computer's work, Linux and Windows crew memory ceilings and placement are not the line, and stay as they are.
 Turning it off while runs wait there asks first, naming how many ([Devices](devices.md), "While it works"); each waiting run then starts at its next claim, and every running run keeps going.
 The first mate's card for it says the same count, and its press answers the question (`device-scheduler`).
@@ -211,7 +229,11 @@ Memory counts each admitted run once (INF-2165).
 The available-memory reading already lacks a running group's resident memory, so the line adds that measured resident memory back to the headroom and then reserves the larger of the run's declared and resident memory.
 Resident memory comes from the same process-table reading and needs no processor window.
 A run with no measured memory reserves its declaration with nothing added back.
-Memory a run uses outside its own processes' resident memory, such as a local model server running in another process group or GPU-only buffers, is in the reading but not in the group's measurement (INF-7518).
+This arithmetic keeps resident memory where the line reads what programs hold too, since resident memory is the figure the available-memory reading lacks.
+Memory a run uses outside its own processes' resident memory,
+such as a local model server running in another process group,
+compressed memory or memory the graphics chip filled,
+is in the reading but not in the group's measurement (INF-7518).
 So the line remembers, when it first sees each run running with a readable process table, the memory counted as used outside every held group, and credits growth in that figure back to running runs, each up to its declaration less its resident memory.
 Runs take that credit newest first, each only from growth since its own start that newer runs did not take, so no growth is credited twice; without a process table there is no credit.
 Growth from programs outside the line can be taken for a run's declared memory, but never beyond the declarations of the runs running.
@@ -221,7 +243,11 @@ So while the line holds a run, the one memory figure (`memoryUsedBytes`) counts 
 A reading that has the machine's working set but not yet Linux's figures, such as the first one after the line fills, takes no baseline and gives no credit, so a baseline never keeps the machine's cache as used; growth before the first reading with Linux's figures is not credited.
 This is admission accounting, not a prediction or a promise of physical isolation.
 Waiting runs start by their task's priority, then the run whose task holds the least memory, then in arrival order (INF-10591, INF-11418): 0 urgent, 1 high, 2 normal, 3 low, as the task record keeps it ([Task graph](task-graph.md)).
-A task holds, for each of its running runs, the larger of the run's declaration and the 90th percentile of the resident memory readings the line took since the run started, and nothing for a run whose program exited (INF-11418, the captain's "P90 of all memory usage reads so far").
+A task holds,
+for each of its running runs,
+the larger of the run's declaration and the 90th percentile of the memory readings ("What a program holds") the line took since the run started,
+and nothing for a run whose program exited (INF-11418,
+the captain's "P90 of all memory usage reads so far").
 A reading with no process table adds nothing; before a run's tenth reading its highest reading counts, and from then until its twentieth its second highest, so once it has ten readings no single high reading sets its holding; the readings live in memory, so after a restart a run counts its declaration until its first reading.
 So among runs of one priority, a task with nothing running goes ahead of a task already running runs, and a task alone in the line still takes all the free room (INF-11418).
 The line reads each task's priority on every pass, from the home's task record on the home and from the home's `inf:computer:load` order on a computer that runs work, and a task it knows nothing about is normal (2).
@@ -241,7 +267,7 @@ A restored line knows declarations but not the measured memory or exited program
 A computer that runs work reads priorities only from its home's order, so until the first order after it starts every run there ranks as normal; that first order applies the same restart rule again with the priorities it names, picking among the saved runs even if they have started or left since, so a run that only became first after the restart keeps its window.
 A macOS warning or critical pressure reading suspends new admissions, passing ones included; normal pressure and fresh capacity allow the same line to advance.
 A disk under the floor holds a task's new runs too ("A disk filling", "The line holds new runs on a low disk").
-The resource-pressure Activity and first-mate wake carry the [file change service footprint](fseventsd.md) separately from resident memory when the Mac reports it.
+The resource-pressure Activity and first-mate wake carry the [file change service footprint](fseventsd.md) separately from what tasks hold when the Mac reports it.
 Each memory warning is one thing with an ID: memory, the computer, and when the warning began on the home's clock (`memory-warning:<computer or home>:<began, ms>`).
 A warning opens only on sustained pressure, the captain's numbers (INF-8213): a computer with no open warning opens one at a fresh warning or critical reading that comes at least 2 minutes after the first high reading of its stretch, or at a fresh critical reading at least 1 minute after the stretch's first critical one.
 A stretch is the fresh warning and critical readings since the last fresh normal one; missing or stale readings neither end nor extend it.
@@ -423,6 +449,89 @@ The stretch lives in memory, so a restart starts it again, and it rides the run 
 The home reads it from the resource feed (`QuietRun`, `src/core/placed/quietRun.ts`): once a fresh line reading shows a running run quiet for `QUIET_RUN_BOUND_MS` (10 minutes) and at least one run waiting there, the run's open or active task hears a `heavy-run-quiet` wake through its own lane, once per run, remembered across restarts by `heavy-run-quiet:<computer or home>:<hold>`.
 It names the computer, the run's hold, its declaration, how long it has been quiet and has run, and how many runs wait, and tells the crewmate to cancel the run with its own command if its program is stuck, or leave it if it is still working.
 It only informs: the line never ends, pauses or slows a run, and a run waiting on the network is told the same.
+
+## What a program holds
+
+On a Mac,
+each row of the process table also carries the program's physical footprint,
+the kernel's own figure that Activity Monitor shows as Memory (`addMacFootprints`,
+`src/core/placed/macFootprints.ts`;
+`proc_pid_rusage` through Koffi,
+starting no program).
+Resident memory leaves out compressed memory and memory the graphics chip filled,
+shared buffers included:
+1,024 MiB filled by the chip read 13 MiB resident and 1,030 MiB as footprint,
+and one voice run that held 36 GB read 4.6 GB (INF-17878).
+A program that ended or that the kernel refuses to describe, as another account's, keeps its resident figure.
+One rule says what a group holds: each program's footprint where there is one, else its resident memory (`addProgram`, `src/core/placed/heldMemory.ts`; `memoryHeld`, `src/shared/resources.ts`).
+Every reader that tells or ranks memory uses it: a run's peak, its end line and kept record, the 90th-percentile ranking, a task's Use line, the memory warning's shares and a tied machine's size.
+Only the line's room arithmetic keeps resident memory ("Capacity and pressure").
+Linux and Windows read resident memory alone.
+A share that has the figure carries it as `heldBytes` beside `residentBytes`,
+and a journal entry,
+ended record or kept run whose peak is of footprints says `peakFootprint: true`,
+so a peak from before,
+or from another system,
+is never compared with one as the same reading (`held-memory.md`).
+
+## A run past its ask
+
+A running run that uses at least twice what it declared wakes its task's crewmate,
+whether or not another run waits,
+whatever the memory pressure,
+and with the scheduler on or off (INF-17878,
+the captain's "Twice its ask:
+small overruns too,
+eight times the nudges" and "Memory,
+graphics and processors,
+like asking for 2 and using 8").
+Memory counts once the run has held at least twice its ask for a whole minute (`OVER_MEMORY_MS`),
+and processors once its processes averaged at least twice its ask,
+and at least 2 more,
+over five minutes (`OVER_CPU_WINDOW_MS`).
+Each is told again at 2,
+4 and 8 times that threshold,
+so a 9,000 MiB ask is told at 17.6,
+35.2,
+70.3 and 140.6 GB;
+a level is told once per run,
+and a run that jumps past a level hears only the highest.
+The rule is `src/core/placed/overAsk.ts`.
+A memory level's minute adds up the time between readings that both held it,
+one straight after the other:
+one reading under it starts the minute again,
+and a reading that could not measure the run,
+or a gap longer than a reading stays fresh,
+such as a sleep,
+neither adds nor starts again.
+The processor average starts at the newest reading at least five minutes old, and counts what the processes spent across a reading that could not be taken.
+A run whose program has ended while processes it left live on still counts, since they hold the memory and the run's cancel stops them.
+Both live in memory, so a restart starts the minute and the five minutes again.
+The computer that owns the line measures it and carries it on the run as `overAsk` (`heavy-run-over-ask.md`): the level, what the run uses now, and for how long.
+The home reads it from the resource feed (`OverAskNotice`,
+`src/core/placed/overAskNotice.ts`) and sends the run's open or active task a `heavy-run-over-ask` wake through its own lane,
+remembered across restarts by `heavy-run-over-ask:<computer or home>:<hold>:<memory or processors>:<level>`.
+The wake names the computer,
+the run's hold,
+what it uses and what it declared,
+and tells the crewmate to cancel the run and start it again with a limit of its own if it was not meant to grow,
+or to leave it and declare more next time,
+and to say which in its next report.
+On a Mac it names `taskpolicy -m`, which ends a program that passes a memory limit, as the crewmate's own choice.
+The app only informs: it never stops, pauses, limits or re-queues the run (INF-1621).
+Memory outside the run's own process group, such as a simulator's, a container's or a separate model server's, is not counted.
+
+A Claude crewmate that waits on a command in its shell reads nothing until the command ends,
+so for this wake alone the app first moves each shell command its turn waits on to the client's background,
+where it goes on and is announced when it ends (`backgroundCommands`,
+[Claude client](claude-client.md)).
+It never moves a subagent, and a subagent's own command stays with it.
+The client has three seconds to answer (`MOVE_ANSWER_MS`),
+so on a computer that runs work a silent one never holds the task's later orders,
+and the home waits five for that answer,
+the way there and back included (`MOVE_COMMANDS_MS`).
+When a command moved, the wake says so; when the client refuses, has nothing to move or does not answer in time, the wake goes as any other.
+On a computer that runs work the home asks with the order `inf:session:background` first, only where that computer lists `background-commands`.
 
 ## A whole group's lifetime
 
@@ -844,6 +953,13 @@ and that no such hold sends a quiet-run notice or credits its task with another 
 `src/core/placed/loadPeak.test.ts` checks on the real line that the peak a wrapper reads is the one its release entry writes, in every order of readings, the program's end, the request and the group's end, that a run no reading measured says so, that a cancelled run's release keeps the cancel as its reason when the request sees its group end first, and a bounded check that the answer says the task cancelled the run exactly when the cancel found its program running, for a program running or already ended at the cancel and every order of the group's end, the request, a sampler's pass and a second passing; `src/core/placed/loadPeak.integration.test.ts` runs real native wrappers through the task channel with real process readings and checks the end line after the program's output and its release entry.
 `src/core/placed/loadCancel.integration.test.ts` runs real native wrappers through the task channel: each task's listing shows only its own runs with their commands and folders, another task's cancel is refused, its own cancel stops a waiting and a running run with the ended line each, and a real `pkill -f` prints the ended line; with a real keeper outside a run's group that never collects the processes it moves there, a run whose group holds only zombies when its program ends leaves the line with its peak, and a run whose program left a living process says so in its end line and listing and its cancel ends it.
 `tests/windows/powershellAxiCheck.ts`, from the installed Windows check, reads each PowerShell's running payload through the command door's caller check as the crew's from its run's own job, and cancels a run in each PowerShell after listing it and expects exit status 143 with the ended line, then the line saying the peak was not measured beside its declaration, since the check feeds the line readings without a process table.
+`src/core/placed/overAsk.bounded.test.ts` checks the rule of "A run past its ask" over every order of six stretches of memory readings and of seven processor readings,
+a missing reading and a restart among them,
+and on the real line that telling signals,
+pauses and re-queues nothing;
+`overAskNotice.test.ts` runs the voice run's own figures through the line and the notice,
+and holds that the room a waiting run gets does not change with the footprint.
+`src/core/placed/heldMemory.test.ts` holds what a task's share, its words and a tied machine count.
 `src/core/placed/processResources.test.ts` exercises declared-group attribution, PID reuse and explicit nested roots using recorded process metadata.
 `src/core/placed/windowsProcesses.integration.test.ts` runs only on Windows,
 in the Windows check's tests job:

@@ -15,6 +15,7 @@ import { detailsIn, hideIn } from "./privateDetails";
 
 const MARK = "•••••";
 const finder = new PrivateDetailFinder([]);
+const namedFinder = new PrivateDetailFinder(["Studio Mac"]);
 
 /** Words of a text, as the copy reads with every detail hidden and with every detail the author can show shown. */
 type Words = { text: string; hidden: string; shown: string };
@@ -38,8 +39,29 @@ function generator(seed: number) {
     ])();
   const folder = () =>
     pick(["Projects", "print-shop", "src", "notes_2", "Zürich", "東京", ".config"]);
+  /** A folder's name that holds a sign: beside or between letters, or only between them where a sentence would end. */
+  const signedFolder = (windows: boolean) => {
+    const beside = pick([..."=#$^&~+@%", ...(windows ? "" : "*")]);
+    const between = pick([..."()[]{}（）,;'’·–—!…", ...(windows ? "" : ":")]);
+    const [one, two] = [letters(1, 6), letters(1, 6)];
+    return pick([
+      `${one}${beside}${two}`,
+      `${beside}${one}`,
+      `${one}${beside}`,
+      `${one}${between}${two}`,
+      `${one} ${two}${between}${one}`,
+      `${one} ${beside}${two}`,
+      `${one} (${two})`,
+      `(${one}, ${two}) ${one}`,
+      `${one} [${two} ${one}] ${two}`,
+      `${one} & ${two}`,
+      `${one} = ${two}`,
+      `📁 ${one}`,
+      ...(windows ? [] : [`${one}\\ ${two}`, `${one}\\ \\(${two}\\)`]),
+    ]);
+  };
   /** A path of one to five parts under its root, `keys` of them holding a key's form at any place, the last included. */
-  const path = (keys: number): Words => {
+  const path = (keys: number, signed = false): Words => {
     const [root, slash, between] = pick([
       ["/Users/sam/", "/", "Application Support"],
       ["~/", "/", "Application Support"],
@@ -60,7 +82,11 @@ function generator(seed: number) {
         text += before + secret + after;
         shown += before + MARK + after;
       } else {
-        const name = last ? pick(["README.md", "notes"]) : pick([folder(), between]);
+        const name = last
+          ? pick(["README.md", "notes"])
+          : signed
+            ? pick([folder(), signedFolder(slash === "\\"), signedFolder(slash === "\\")])
+            : pick([folder(), between]);
         text += name;
         shown += name;
       }
@@ -81,7 +107,62 @@ function generator(seed: number) {
       () => ({ text: key(), hidden: MARK, shown: "" }),
       () => plain(pick(["the invoice", "Zürich", "version 1.4.2", "std::fs"])),
     ])();
-  return { pick, piece, plain };
+  /** Words of a sentence that hold a slash themselves, right after a path. */
+  const wordsAfter = () =>
+    pick([
+      "",
+      ", then docs/plan",
+      " (see docs/plan)",
+      ") and docs/plan",
+      "; docs/plan",
+      ": see docs/plan",
+      "! Then docs/plan",
+      " → docs/plan",
+      " — see docs/plan",
+      "'s notes, docs/plan",
+      " && node scripts/run",
+      ", --out=docs/plan",
+    ]);
+  const signedPiece = (): Words => {
+    const cut = pick(["/Volumes/Studio Mac", "~/Backups/Studio Mac", "C:\\Backups\\Studio Mac"]);
+    const found = pick([
+      () => path(0, true),
+      () => path(0, true),
+      () => path(1, true),
+      () => ({ text: cut, hidden: MARK, shown: cut }),
+      () => {
+        const host = letters(1, 8);
+        const secret = pick(["xai-", "glpat-", "xoxb-", "ghp_"]) + letters(1, 8);
+        const [before, after] = pick([
+          [`${host}.`, ".local"],
+          ["", ".lan"],
+          [`${host}.`, `.${host}.home.arpa`],
+        ] as const);
+        return {
+          text: before + secret + after,
+          hidden: MARK,
+          shown: before + MARK + after,
+        };
+      },
+    ])();
+    const words = wordsAfter();
+    return { text: found.text + words, hidden: MARK + words, shown: found.shown + words };
+  };
+  return { pick, piece, signedPiece, plain };
+}
+
+/** Reads `pieces` as one text: the copy hides each detail whole, and shows it again without any key. */
+function check(finder: PrivateDetailFinder, pieces: readonly Words[]) {
+  const text = pieces.map((each) => each.text).join("");
+  expect(hideIn(finder, text, new Set(), []), JSON.stringify(text)).toBe(
+    pieces.map((each) => each.hidden).join(""),
+  );
+  const details = detailsIn(finder, [text], new Set());
+  expect(hideIn(finder, text, new Set(details.map(({ id }) => id)), []), JSON.stringify(text)).toBe(
+    // A key alone has nothing to show, so it reads as the mark in both copies.
+    pieces.map((each) => each.shown || each.hidden).join(""),
+  );
+  return { text, details };
 }
 
 describe("a path holding a key's form in a shared copy", () => {
@@ -95,17 +176,7 @@ describe("a path holding a key's form in a shared copy", () => {
       for (let left = pick([1, 2, 3, 4]); left > 0; left--)
         pieces.push(plain(pick([" ", ", ", "\n", " (", ": ", ". "])), piece());
       pieces.push(plain(pick(["", ".", ", then", "\n"])));
-      const text = pieces.map((each) => each.text).join("");
-      const hidden = pieces.map((each) => each.hidden).join("");
-      // A key alone has nothing to show, so it reads as the mark in both copies.
-      const shown = pieces.map((each) => each.shown || each.hidden).join("");
-
-      expect(hideIn(finder, text, new Set(), []), JSON.stringify(text)).toBe(hidden);
-      const details = detailsIn(finder, [text], new Set());
-      expect(
-        hideIn(finder, text, new Set(details.map(({ id }) => id)), []),
-        JSON.stringify(text),
-      ).toBe(shown);
+      const { text, details } = check(finder, pieces);
       const listed = details.flatMap((detail) => (detail.kind === "path" ? [detail.text] : []));
       const paths = pieces.flatMap((each) =>
         each.hidden === MARK && each.shown ? [each.shown] : [],
@@ -126,5 +197,34 @@ describe("a path holding a key's form in a shared copy", () => {
     expect(hideIn(finder, text, new Set(), [])).toBe(`It wrote ${MARK} today.`);
     const ids = detailsIn(finder, [text], new Set()).map(({ id }) => id);
     expect(hideIn(finder, text, new Set(ids), [])).toBe(`It wrote ${shown} today.`);
+  });
+});
+
+/**
+ * The ask: "In a shared card, a path whose folder holds a character such as = or (, a computer's name cut by a path, and
+ * a local network name holding a key's form are each hidden whole", without taking the ordinary words after a path.
+ *
+ * Formal verification, property test. The rule: a path whose folders' names hold signs, a computer's name a path runs
+ * into and a local network name holding a key's form are each hidden whole, the words after them stay readable, and
+ * showing one shows every part but a key.
+ */
+describe("a path with signs, a cut computer name and a key-like network name in a shared copy", () => {
+  const SEED = 18535;
+  const CASES = 4000;
+
+  it(`are each hidden whole, and no word after them, for ${CASES} texts, seed ${SEED}`, () => {
+    const { pick, piece, signedPiece, plain } = generator(SEED);
+    for (let round = 0; round < CASES; round++) {
+      const pieces: Words[] = [];
+      // A bracket opens only before the first path: words in brackets after a path, up to a later slash, read as the
+      // rest of its folder's name, as plain words there do.
+      pieces.push(plain(pick(["", "Look in ", "("])), signedPiece());
+      for (let left = pick([0, 1, 2]); left > 0; left--)
+        pieces.push(
+          plain(pick([" ", ", ", "\n", ": ", ". "])),
+          pick([signedPiece, signedPiece, piece])(),
+        );
+      check(namedFinder, pieces);
+    }
   });
 });

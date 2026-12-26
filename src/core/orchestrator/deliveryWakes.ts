@@ -281,6 +281,8 @@ export type DeliveryFacts =
       branch?: true;
       /** timed-out on a version waiting in the project's batch: what the app knows of that batch. */
       batch?: string;
+      /** timed-out while the version's own checks run on: the quiet refresh still reads them (`ciToldRunning`). */
+      stillRead?: true;
       /** failed at the retired CI round cap, on a row an older build queued: its rounds and cap. */
       cap?: { rounds: number; cap: number };
       /** unreadable: why, in words the crewmate can act on. */
@@ -499,6 +501,8 @@ export type DeliveryFacts =
       problem?: string;
       /** The run checks a batch of the captain's approved changes the watcher is not part of (INF-4574). */
       batch?: RunBatchFacts;
+      /** The cancelled run the crewmate asked about, whose place this run took. */
+      replaced?: number;
       /** timed-out: how long the app watched the run. */
       watchedMs?: number;
       /** timed-out: how much of that the run waited in its CI's queue, by the app's reads. */
@@ -810,8 +814,15 @@ function runBatchOwnerWords(batch: RunBatchFacts): string {
   return `This run checks ${at}, a batch of the captain's approved changes: ${members}. When its checks fail, the app holds the batch and the first mate starts one task to repair it, which owns this failure. Unless your own task is that repair, do not diagnose it yourself and put up no card about it: find the repair in the task record by the batch's pull request, then ${name}`;
 }
 
+/** How a crewmate's words name the cancelled run it asked about beside the newer run that took its place. */
+export function replacedRunWords(runId: number): string {
+  // i18n-exempt: served to the crewmate's model
+  return `watched in place of run ${runId}, which was cancelled after a newer run of its workflow started on its branch`;
+}
+
 function renderRunWatch(facts: Extract<WakeFacts, { kind: "run-watch" }>): string {
-  const run = `${facts.name} (run ${facts.runId}${facts.attempt ? `, attempt ${facts.attempt}` : ""})`;
+  const from = facts.replaced === undefined ? "" : `, ${replacedRunWords(facts.replaced)}`;
+  const run = `${facts.name} (run ${facts.runId}${facts.attempt ? `, attempt ${facts.attempt}` : ""}${from})`;
   const jobs = (facts.jobs ?? [])
     .map((job) => `${job.id} ${job.name}${job.failedAt ? ` — failed at "${job.failedAt}"` : ""}`)
     .join("; ");
@@ -899,6 +910,24 @@ export function manualHoldWords(checks: readonly { name: string; expected?: bool
 /** The check watch's steer, in the crewmate's words (docs/forge.md, "The check watch"). */
 export const CHECK_OBSERVATIONS_LEAD = "New check observations for";
 
+/**
+ * What the app still does for checks running past their watch's bound: a
+ * pull request's news wakes at once, a pushed branch's starts a watch.
+ */
+export function stillReadWords(branch: boolean, who: "you" | "the crewmate"): string {
+  return branch
+    ? // i18n-exempt: served to the crew in a wake and a check reading
+      `The app still reads them every few minutes and wakes ${who} when they finish. While they only run on it sends nothing. A new check or a changed result starts its two-hour watch again, which wakes ${who} when a check fails, when they finish or when it ends.`
+    : // i18n-exempt: served to the crew in a wake and a check reading
+      `The app still reads them every few minutes and wakes ${who} when a check is new, a result changes or they finish. While they only run on it sends nothing.`;
+}
+
+/** A plain report on a task whose checks the app follows wakes nobody, a blocker included. */
+export function neverFinishWords(): string {
+  // i18n-exempt: served to the crewmate in a wake and a check reading
+  return `If they will never finish, say so with ${appTool("report")} needs_firstmate: a plain report wakes nobody while they run.`;
+}
+
 function renderChecksSettled(facts: ChecksSettledFacts): string {
   const change = facts.change ?? "your pull request";
   const head = facts.head ? ` at ${facts.head.slice(0, 7)}` : "";
@@ -926,8 +955,9 @@ function renderChecksSettled(facts: ChecksSettledFacts): string {
         return `No check started on ${change}${head} in ${formatDurationShort(facts.waitedMs ?? 0)}, and nothing declares that it has none.${facts.batch ? ` ${facts.batch}` : ""} The app stopped watching it. If this pull request runs no checks, declare that with ${appTool("check_change")} absentChecks (its version, the evidence and the local gate run at it), adding project true when the project's default branch runs none; if you have no such evidence, report that it has no checks and nothing to declare.`;
       if (facts.notStarted)
         // i18n-exempt: a wake served to the crewmate, never shown to a person
-        return `The checks on ${change}${head} have not started after ${formatDurationShort(facts.waitedMs ?? 0)}: ${queueWords(facts.waitedMs ?? 0, facts.queuedMs ?? 0)}${named ? `; ${named}` : ""}.${facts.batch ? ` ${facts.batch}` : ""} The app stopped watching them: read the project's runs and runners with ${appTool("read_workflow")}, and report a blocker if no machine takes them.`;
-      return `The checks on ${change}${head} are still running after ${formatDurationShort(facts.waitedMs ?? 0)}${facts.queuedMs ? ` (${queueWords(facts.waitedMs ?? 0, facts.queuedMs)})` : ""}${named ? `: ${named}` : ""}.${facts.batch ? ` ${facts.batch}` : ""} The app stopped watching them: read them with ${appTool("check_change")}, and report a blocker if they never finish.`;
+        return `The checks on ${change}${head} have not started after ${formatDurationShort(facts.waitedMs ?? 0)}: ${queueWords(facts.waitedMs ?? 0, facts.queuedMs ?? 0)}${named ? `; ${named}` : ""}.${facts.batch ? ` ${facts.batch}` : ""} ${facts.stillRead ? `${stillReadWords(facts.branch === true, "you")} Read the project's runs and runners with ${appTool("read_workflow")}. ${neverFinishWords()}` : `The app stopped watching them: read the project's runs and runners with ${appTool("read_workflow")}, and report a blocker if no machine takes them.`}`;
+      // i18n-exempt: a wake served to the crewmate, never shown to a person
+      return `The checks on ${change}${head} are still running after ${formatDurationShort(facts.waitedMs ?? 0)}${facts.queuedMs ? ` (${queueWords(facts.waitedMs ?? 0, facts.queuedMs)})` : ""}${named ? `: ${named}` : ""}.${facts.batch ? ` ${facts.batch}` : ""} ${facts.stillRead ? `${stillReadWords(facts.branch === true, "you")} ${neverFinishWords()}` : `The app stopped watching them: read them with ${appTool("check_change")}, and report a blocker if they never finish.`}`;
     case "conflict":
       // i18n-exempt: a wake served to the crewmate, never shown to a person
       return `${change.charAt(0).toUpperCase()}${change.slice(1)} conflicts with its base${head}, so it cannot merge, and its checks do not read passed${named ? ` (${named})` : "; no check started"}. On GitHub a pull request gets no pull_request workflow while it conflicts, so the missing checks will not start. The app stopped watching it. Bring the branch up to date with its base, resolve the conflict and push; the app watches the new version's checks. Offer no merge card before a pushed version reads as mergeable, with its checks passed.`;

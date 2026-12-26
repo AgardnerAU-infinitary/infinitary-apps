@@ -73,6 +73,7 @@ const JOINED_CREW_PROMPT = contractChange("joined-crew-prompt");
 const IDLE_LET_GO = contractChange("idle-let-go");
 /** The steer order's `first` (`steer-first.md`). */
 const STEER_FIRST = contractChange("steer-first");
+const BACKGROUND_COMMANDS = contractChange("background-commands");
 
 /** What asking opens reads of the home's side (`PlacedSessions`). */
 export type OpensReach = {
@@ -282,6 +283,7 @@ export class PlacedOpens {
         inReach: () => this.options.devices.inReach(deviceId),
         takesIdleLetGo: () => this.reach.listsChange(deviceId, IDLE_LET_GO),
         takesFirstSteer: () => this.reach.listsChange(deviceId, STEER_FIRST),
+        takesBackgroundCommands: () => this.reach.listsChange(deviceId, BACKGROUND_COMMANDS),
         copy: () => placed.record.copy(),
         interrupted: () =>
           `${this.reach.nameOf(deviceId)} quit before this turn finished, so its messages go again.`,

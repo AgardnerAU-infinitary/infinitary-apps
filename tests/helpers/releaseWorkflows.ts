@@ -642,6 +642,27 @@ export function signedChannel(release: ChannelWorkflow, verify: ChannelWorkflow)
   return { jobOf, signingSteps, uploadSteps, publishSteps, steps, step, lane, lanes };
 }
 
+/** A job's or a step's own `env`, interpolated as GitHub Actions does. */
+export function envOf(
+  owner: { env?: Record<string, string> },
+  contexts: Record<string, unknown>,
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(owner.env ?? {}).map(([name, value]) => [name, workflowString(value, contexts)]),
+  );
+}
+
+/** What a step wrote to its GITHUB_OUTPUT file, one `name=value` a line. */
+export function outputsOf(file: string): Record<string, string> {
+  return Object.fromEntries(
+    readFileSync(file, "utf8")
+      .trim()
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => [line.slice(0, line.indexOf("=")), line.slice(line.indexOf("=") + 1)]),
+  );
+}
+
 /** What publishes a release's files or switches a cask or feed to them. */
 export const PUBLISHES =
   /gh release (create|upload)|publish-release-asset\.sh|publish-(?:tap|feeds)\.sh live|publish-downloads\.ts|git push/;

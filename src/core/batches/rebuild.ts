@@ -3,6 +3,7 @@ import type { RepoView } from "@shared/repos";
 import { resolvedWorkBranch } from "@shared/workingBranch";
 import type { Forge } from "../forge";
 import type { BatchesOptions } from "./batches";
+import { recordedVersions } from "./branchVersions";
 import {
   batchVersionIn,
   clashesWithBatch,
@@ -251,6 +252,14 @@ export class BatchRebuilds {
         head: change.head,
         batch: open.head,
         ...(merged ? { merged } : {}),
+        unmarked: {
+          taskId: change.taskId,
+          ...(change.after ? { after: change.after } : {}),
+          versions: recordedVersions(record),
+          stands: (carried) => practiceStands(record, [carried], []),
+          practiceJudges: ({ head, members }) =>
+            this.practiceJudges(record, { ...change, onBatch: { head, members } }),
+        },
         ...(record.regenerated !== undefined ? { regenerates: true } : {}),
       });
       // One that cannot be read at this version, as a moved branch, is tried again only once
@@ -414,6 +423,7 @@ export class BatchRebuilds {
             mergedBase: () => before.mergedBase,
             unmergedBase: () => before.unmergedBase,
             mergedWith: (taskId) => mergedWith(record, taskId, options.merged),
+            versions: recordedVersions(record),
             ...(record.regenerated !== undefined ? { regenerates: true } : {}),
           }).catch(() => undefined)
         : undefined;

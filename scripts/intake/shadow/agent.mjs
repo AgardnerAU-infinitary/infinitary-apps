@@ -1,9 +1,9 @@
 /**
- * Runs one of the intake shadow's three agents with Claude Code (docs/outside-intake.md, "On
- * GitHub"): the reader with no tools, and the drafter and the checker with file reads inside the
- * checkout alone. No role has a shell, a web tool or a write tool. The answer is refused before it
- * is stored when it holds anything token-shaped, so a steered agent cannot carry the plan's
- * sign-in out through its answer.
+ * Runs one of the intake shadow's four agents with Claude Code (docs/outside-intake.md, "On
+ * GitHub"): the reader with no tools, and the drafter, the judge and the checker with file reads
+ * inside the checkout alone. No role has a shell, a web tool or a write tool. The answer is refused
+ * before it is stored when it holds anything token-shaped, so a steered agent cannot carry the
+ * plan's sign-in out through its answer.
  */
 
 import { spawn } from "node:child_process";
@@ -31,7 +31,12 @@ export const ROLES = {
   drafter: {
     model: "claude-sonnet-5-5",
     tools: ["Read", "Glob", "Grep"],
-    sections: ["What a round answers", "Reproduce first", "Measure first", "Standing answers", "What is odd"],
+    sections: ["What a round answers", "Reproduce first", "Measure first", "Standing answers", "What is odd", "Every answer that fits"],
+  },
+  judge: {
+    model: "claude-opus-5-5",
+    tools: ["Read", "Glob", "Grep"],
+    sections: ["What a round answers", "Reproduce first", "Measure first", "Which pull requests reach the review", "What is odd", "Every answer that fits"],
   },
   checker: {
     model: "claude-opus-5-5",
@@ -276,7 +281,7 @@ async function main() {
   });
   const role = values.role;
   if (!ROLES[role] || !values.input || !values.cwd || !values.out || !values.usage || !values.home) {
-    console.error("Usage: agent.mjs --role reader|drafter|checker --input FILE --cwd DIR --home DIR --out FILE --usage FILE [--batch 1,2] [--claude PATH]");
+    console.error("Usage: agent.mjs --role reader|drafter|judge|checker --input FILE --cwd DIR --home DIR --out FILE --usage FILE [--batch 1,2] [--claude PATH]");
     process.exit(2);
   }
   const uncounted = uncountedAttempt({ listAttempt: process.env.LIST_ATTEMPT, runAttempt: process.env.GITHUB_RUN_ATTEMPT });

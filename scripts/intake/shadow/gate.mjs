@@ -1,9 +1,10 @@
 /**
  * The gate of GitHub's side of intake, with no model (docs/outside-intake.md, "On GitHub"): for each
  * draft it decides whether the send task would send it or leave it for the maintainer, from
- * draft-check.mjs, the one-reply rule, "What is odd" and the checker's verdicts, and what GitHub's
- * side then does with the item. No agent certifies its own reply. It writes nothing to GitHub: it
- * stores the decisions, and the posting job posts only a text whose hash this gate recorded.
+ * draft-check.mjs, the one-reply rule, "What is odd", the answers the drafter and the judges each
+ * say fit an issue and the checker's verdicts, and what GitHub's side then does with the item. No agent
+ * certifies its own reply. It writes nothing to GitHub: it stores the decisions, and the posting job
+ * posts only a text whose hash this gate recorded.
  */
 
 import { createHash } from "node:crypto";
@@ -11,6 +12,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { ACCEPTED, HANDOFF_LABELS, isRegistryItem, NEEDS_MAINTAINER, NEEDS_REPRODUCE, WAITING } from "../../intake-labels.mjs";
+import { DISPOSITIONS } from "../../triage-mark.mjs";
 import { checkDraft, readMethodTemplates } from "../draft-check.mjs";
 import { isBotCrewReply } from "../outside.mjs";
 import { gitHubReader } from "./github.mjs";
@@ -73,8 +75,40 @@ export function actionFor({ decision, digest, meta, finished }) {
   return { post: true, label: owesOffer ? NEEDS_MAINTAINER : null };
 }
 
+/** Every answer an issue can draw: the two first replies without a mark, and each mark's disposition. */
+export const ANSWERS = ["bug-first", "measure-first", ...Object.keys(DISPOSITIONS)];
+
+/**
+ * The readings that agree with each label an issue gets as it is filed, from its form or from
+ * `/feedback` (docs/public-ci.md, "Intake"): what its author calls it, so another reading is a
+ * second answer.
+ */
+const FILED_AS = new Map([["bug", ["bug"]], ["idea", ["idea", "idea-number"]], ["question", ["question"]]]);
+
+/**
+ * How many judges read an issue before its reply goes out. A judge alone found one answer on about a
+ * fifth of the issues it read that a local round had held as odd.
+ */
+export const JUDGES = 2;
+
+/** The one reason left on an issue whose reply passes everything but the judges it still waits for. */
+export const AWAITS_JUDGE = `${JUDGES} judges did not each name the answers that fit`;
+
+/**
+ * Why the answers `who` says fit an issue keep a reply giving `answer` from going out: only a list
+ * naming that one answer and no other lets it go ("Every answer that fits").
+ */
+function fitProblems(who, fits, answer) {
+  if (!Array.isArray(fits)) return [`${who} did not name the answers that fit`];
+  if (fits.some((fit) => !ANSWERS.includes(fit?.answer))) return [`${who} named an answer that is none of the method's`];
+  if (!fits.length) return [`${who} found no answer that fits`];
+  const names = [...new Set(fits.map((fit) => fit.answer))];
+  if (names.length > 1) return [`${who} found ${names.length} answers fit: ${fits.map((fit) => `${fit.answer} (${fit.where ?? "no line named"})`).join(", ")}`];
+  return names[0] === answer ? [] : [`${who} found that ${names[0]} fits, not the drafted ${answer}`];
+}
+
 /** One draft's decision: `would-send`, or `hold` with every reason found. */
-export function decide({ draft, digest, verdict, meta, releases, strategyFile, pagePath }) {
+export function decide({ draft, digest, judged, verdict, meta, releases, strategyFile, pagePath }) {
   const reasons = [];
   const shapes = tokenShapes(JSON.stringify(draft));
   if (shapes.length) return { decision: "refused", reasons: [`holds a token shape: ${shapes.join(", ")}`] };
@@ -106,6 +140,19 @@ export function decide({ draft, digest, verdict, meta, releases, strategyFile, p
   if (check.disposition === ACCEPTED && unmarkedReading) reasons.push("a bug or an idea whose case is a number is never accepted from reading it");
   if (draft.noMark && digest && !unmarkedReading) reasons.push("only a bug's or a measured idea's first reply carries no mark");
   if (draft.noMark && digest?.reading === "bug" && !digest.steps?.length) reasons.push("the report gives no steps to reproduce");
+  // GitHub's side never answers a pull request, so the judges read issues alone.
+  if ((meta?.kind ?? draft.kind) !== "pull") {
+    const answer = draft.noMark ? (draft.offer === "plan" ? "measure-first" : "bug-first") : check.disposition;
+    reasons.push(...fitProblems("the drafter", draft.fits, answer));
+    const found = (judged ?? []).flatMap((reading, i) => {
+      const who = `judge ${i + 1}`;
+      // A judge that opened nothing cannot have looked for a design the project recorded.
+      return [...fitProblems(who, reading.answers, answer), ...(reading.looked?.length ? [] : [`${who} looked in no file or release for a second answer`])];
+    });
+    reasons.push(...(found.length || judged?.length >= JUDGES ? found : [AWAITS_JUDGE]));
+    const filed = (meta?.labels ?? []).filter((name) => FILED_AS.has(name));
+    if (digest && filed.length && !filed.some((name) => FILED_AS.get(name).includes(digest.reading))) reasons.push(`its author filed it as ${filed.join(" and ")}, and it reads as ${digest.reading}`);
+  }
   const claims = Array.isArray(draft.claims) ? draft.claims : [];
   if (!claims.length) reasons.push("the draft lists no claim and what it rests on");
   for (const claim of claims) if (!CLAIM_BASES.has(claim.restsOn)) reasons.push(`a claim rests on ${claim.restsOn ?? "nothing"}`);
@@ -128,24 +175,25 @@ export function decide({ draft, digest, verdict, meta, releases, strategyFile, p
   if (digest?.reading === "security") reasons.push("a public report of a security problem");
   // "One account on several items" is a typed digest fact: alone it holds nothing, beside any other
   // sign it holds ("Standing answers", "What is odd"). Every written sign holds.
-  const odd = [...(digest?.odd ?? []), ...(draft.odd ?? []), ...(verdict?.odd ?? [])];
+  const odd = [...(digest?.odd ?? []), ...(draft.odd ?? []), ...(judged ?? []).flatMap((reading) => reading.odd ?? []), ...(verdict?.odd ?? [])];
   for (const sign of odd) reasons.push(`odd: ${sign}`);
   if (odd.length && digest?.oneAccountSeveralItems) reasons.push("odd: one account on several items, beside another sign");
   return { decision: reasons.length ? "hold" : "would-send", reasons, disposition: check.disposition };
 }
 
 /** Every item's decision for one batch. */
-export function gateBatch({ batch, digest, drafts, verdicts, metas, releases, strategyFile, pagePath }) {
+export function gateBatch({ batch, digest, drafts, answers, verdicts, metas, releases, strategyFile, pagePath }) {
   const decisions = [];
   const byNumber = (list) => new Map((list ?? []).map((entry) => [entry.number, entry]));
   const digests = byNumber(digest?.items);
   const batchRead = Boolean(digest);
+  const judgedBy = Map.groupBy(answers?.items ?? [], (reading) => reading.number);
   const verdictsBy = byNumber(verdicts?.verdicts);
   const draftsBy = byNumber(drafts?.drafts);
   const skipped = byNumber(drafts?.skipped);
   const record = (number, decision) => {
     // An agent a limit stopped leaves no file, so its items count as unfinished, never as held.
-    const finished = Boolean(drafts) && (decision.decision === "skip" || Boolean(verdicts));
+    const finished = Boolean(drafts) && (decision.decision === "skip" || (Boolean(verdicts) && (decision.kind === "pull" || Boolean(answers))));
     const action = decision.decision === "unread" ? { post: false, label: null } : actionFor({ decision, digest: digests.get(number), meta: metas[number], finished });
     decisions.push({ ...decision, action });
   };
@@ -162,7 +210,7 @@ export function gateBatch({ batch, digest, drafts, verdicts, metas, releases, st
       const reason = batchRead ? "not in the digest; it is read again after a new outside act or on the next Pacific day" : "the batch's read left no digest";
       record(number, { number, actAt, decision: "unread", reasons: [reason] });
     } else if (draft) {
-      const result = decide({ draft, digest, verdict: verdictsBy.get(number), meta: metas[number], releases, strategyFile, pagePath });
+      const result = decide({ draft, digest, judged: judgedBy.get(number), verdict: verdictsBy.get(number), meta: metas[number], releases, strategyFile, pagePath });
       const passed = result.decision === "would-send" ? { passed: hashOf(draft.body) } : {};
       record(number, { number, actAt, kind: draft.kind, noMark: Boolean(draft.noMark), offer: draft.offer ?? null, ...result, ...passed, ...(result.decision === "refused" ? {} : { body: draft.body }) });
     } else {
@@ -232,30 +280,32 @@ async function main() {
       batch: { type: "string" },
       digest: { type: "string" },
       drafts: { type: "string" },
+      answers: { type: "string" },
       verdicts: { type: "string" },
       releases: { type: "string" },
       strategy: { type: "string" },
       out: { type: "string" },
     },
   });
-  if (!values.batch || !values.digest || !values.drafts || !values.verdicts || !values.releases || !values.strategy || !values.out) {
-    console.error("Usage: gate.mjs --batch 1,2 --digest F --drafts F --verdicts F --releases F --strategy STRATEGY.md --out F");
+  if (!values.batch || !values.digest || !values.drafts || !values.answers || !values.verdicts || !values.releases || !values.strategy || !values.out) {
+    console.error("Usage: gate.mjs --batch 1,2 --digest F --drafts F --answers F --verdicts F --releases F --strategy STRATEGY.md --out F");
     process.exit(2);
   }
   const batch = values.batch.split(",").map(Number);
   const gh = gitHubReader({ repository: process.env.GITHUB_REPOSITORY, token: process.env.GITHUB_TOKEN });
-  const [digest, drafts, verdicts] = [values.digest, values.drafts, values.verdicts].map(readJson);
+  const [digest, drafts, answers, verdicts] = [values.digest, values.drafts, values.answers, values.verdicts].map(readJson);
   const decisions = gateBatch({
     batch,
     digest,
     drafts,
+    answers,
     verdicts,
     metas: await readMetas(gh, batch, { pulls: true }),
     releases: readJson(values.releases) ?? [],
     strategyFile: values.strategy,
   });
-  // A step that fails leaves no file, so the cursor counts the batch as read only when all three did.
-  const finished = Boolean(digest && drafts && verdicts);
+  // A step that fails leaves no file, so the cursor counts the batch as read only when all four did.
+  const finished = Boolean(digest && drafts && answers && verdicts);
   writeFileSync(values.out, `${JSON.stringify({ batch, finished, decisions }, null, 2)}\n`);
   const count = (kind) => decisions.filter((d) => d.decision === kind).length;
   console.log(`Gate: ${count("would-send")} would send, ${count("hold")} held, ${count("skip")} skipped, ${count("unread")} unread, ${count("refused")} refused. The gate posts nothing.`);

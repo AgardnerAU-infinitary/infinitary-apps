@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import type { ServerResponse } from "node:http";
 import { join } from "node:path";
 import { query } from "@anthropic-ai/claude-agent-sdk";
@@ -260,6 +260,69 @@ describe("the client's own turns, measured on the real client", () => {
     // finished command.
     expect(api.requests.length - first).toBe(3);
     expect(latestUserTurn(api.requests[first + 2])).toContain("background");
+  });
+
+  // INF-17878's approved plan: a crewmate waiting on its own run hears a wake at once, and the
+  // run goes on to its own end.
+  it("reads a steer while its foreground command still runs, once the command moves to the background", async () => {
+    const b = box();
+    const first = api.requests.length;
+    const release = join(b.cwd, "release");
+    const finished = join(b.cwd, "finished");
+    const steer = "Your heavy run is past its ask.";
+    const heard: { finished: boolean }[] = [];
+    let ended!: () => void;
+    const announced = new Promise<void>((resolve) => {
+      ended = resolve;
+    });
+    api.answer((request, res) => {
+      if (request.n - first === 1) {
+        beginAnthropicStream(res, 42, request.n);
+        writeAnthropicToolUse(res, 0, {
+          id: `toolu_${request.n}`,
+          name: "Bash",
+          args: {
+            command: `until [ -e '${release}' ]; do sleep 0.1; done; echo ok > '${finished}'`,
+            description: "Run the checks",
+          },
+        });
+        finishAnthropicStream(res, "tool_use", 7);
+        return;
+      }
+      const latest = latestUserTurn(request);
+      if (latest.includes(steer)) heard.push({ finished: existsSync(finished) });
+      if (existsSync(finished)) ended();
+      answerText(request, res, "Heard.");
+    });
+    const session = await b.factory.open(b.spec);
+    let moved = false;
+    session.subscribe((event) => {
+      if (event.type !== "tool_start") return;
+      // The client has the command as a waiting one only a moment after it says it began.
+      void vi
+        .waitUntil(async () => await session.backgroundCommands?.(), { timeout: 10_000 })
+        .then(() => {
+          moved = true;
+          return session.steer(steer);
+        });
+    });
+    try {
+      const turn = session.prompt("Run the checks.");
+      // Closing the session after a failed wait rejects this too; a good case awaits it below.
+      turn.catch(() => {});
+      await vi.waitUntil(() => heard.length > 0, { timeout: 10_000 });
+      expect(moved).toBe(true);
+      expect(heard).toEqual([{ finished: false }]);
+      writeFileSync(release, "");
+      await announced;
+      await turn;
+      expect(readFileSync(finished, "utf8")).toBe("ok\n");
+    } finally {
+      // Its shell loops until this file is there, so a failed case ends it too.
+      writeFileSync(release, "");
+      session.dispose();
+      await session.closed();
+    }
   });
 
   it("reports that turn as a continuation, which a steer joins", async () => {

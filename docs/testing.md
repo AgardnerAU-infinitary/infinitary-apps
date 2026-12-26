@@ -872,7 +872,11 @@ A value other than `ci` or `local` refuses rather than guess.
 
 ### A push's proof
 
-A push's proof is its branch check's code checks on GitHub, the `Branch push · Code checks (Linux)` job read at the pushed version, never a local run (INF-16644's answer, the captain's pick "Start the move" with "The branch check's code checks on GitHub", which replaces INF-2588 fix 1's lint before every push).
+A push's proof is its branch check's code checks on GitHub, the `Branch push · Code checks (Linux)` job read at the pushed version, never a local run,
+though `pnpm check:quick` runs before each push ([what it settles](testing/check-quick.md);
+INF-16644's answer,
+the captain's pick "Start the move" with "The branch check's code checks on GitHub",
+which replaces INF-2588 fix 1's lint before every push).
 That job runs every step of `pnpm check:changed` that can fail: the release notes check, the size headroom, the phone contract flag, the typecheck and `pnpm check`, which holds Biome and every node script, with the language checks on `main` besides ("A pushed branch").
 Why: a local `pnpm check:changed` waits in the heavy-run line ("A local heavy run's place"); on the Mac mini, runs of its size waited a median 21 minutes for about 2 minutes of work, 86 crew-hours over nine hours of one day, while the code checks start within seconds on GitHub's hosted Linux and take a median 4.6 minutes.
 The trade: a lint, type or release notes error shows in the code checks about 5 minutes after the push instead of before it, and takes one more push.
@@ -1009,7 +1013,7 @@ Local repo checks ask for at most 4 processors (INF-9271 part 1, the captain's `
   a run that holds a file that starts the whole core,
   or whose filter names no file,
   asks more (`docs/testing/whole-core-tests.md`).
-  That follows what runs of files that start no whole core measured on the Mac mini as the line counts it,
+  That follows what runs of files that start no whole core measured on the Mac mini while the line still counted resident memory there,
   leaning to the heavier runs:
   2 to 4.3 GiB for one file on one worker,
   one file 4.8 GiB,
@@ -2181,7 +2185,10 @@ The fallback table beside the existing selector unions these files into its resu
 | `src/core/devices/` | `devices.spec.ts`, `devices-links.spec.ts`, `devices-command.spec.ts`, `devices-address.spec.ts`, `devices-ssh.spec.ts` |
 | `src/core/routing/placementEngine.ts`, `src/main/host/resourceMemory.ts`, or `automaticPlacement.ts`, `placementFacts.ts`, `resourceSampler.ts`, `computerResources.ts` or `computerResourceFeed.ts` in `src/core/placed/` | `automatic-placement.spec.ts` |
 
-Rows marked `request` also run on a task branch's request; these name journeys that broke in the swept batch through a flow no import, hook or word rule reaches, or that would lose their request when their file was split:
+Rows marked `request` also run on a task branch's request;
+these name journeys that broke in the swept batch through a flow no import,
+hook or word rule reaches,
+or that would lose their request when their file was split (`docs/testing/browser-sign-in-journey.md`):
 
 | Changed path | Requested files under `tests/e2e/` |
 | --- | --- |
@@ -2191,7 +2198,7 @@ Rows marked `request` also run on a task branch's request; these name journeys t
 | `src/core/orchestrator/heldWords.ts` or `crewSteer.ts` | `claude-account-switch.spec.ts` |
 | `patches/@earendil-works__pi-*`, renamed by every Pi upgrade since the patches carry its version | `decision-models.spec.ts`, `bedrock-provider.spec.ts` |
 | `src/core/orchestrator/sourceFactsRead.ts` | `bedrock-provider.spec.ts` |
-| `src/core/integrations/service.ts` | `reader-integrations.spec.ts` |
+| `src/core/integrations/service.ts` or `src/core/integrations/readerIntegrations.ts` | `reader-integrations.spec.ts` |
 | `src/core/orchestrator/firstmateTools.ts` or `src/core/orchestrator/firstmateTaskTools.ts` | `custom-context-compaction.spec.ts` |
 | `src/core/orchestrator/promptContext.ts`, whose prompt the stand-in reads | `dependency-wait.spec.ts` |
 | `src/core/tasks/taskDetail.ts`, which the journey reads through the running app | `card-action-feedback.spec.ts` |

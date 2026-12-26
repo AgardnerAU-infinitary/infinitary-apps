@@ -948,7 +948,15 @@ Files is a record view too, drawn by the window itself (`TaskFilesView`) under t
 
 The record adds a dim mono Use cell to its row of facts, beside Runs on (`TaskResourceUse`; INF-2261, the captain's pick: "A Use cell beside Runs on, dim mono").
 It reads the raw shared computer-resource observations, not a second sampler or the personal-panel memory projection.
-Each attributed task share names its computer, measured processor equivalents, resident bytes and process count; RSS can count shared pages more than once and is not unique physical memory.
+Each attributed task share names its computer,
+measured processor equivalents,
+memory and process count;
+on a Mac the memory is what its programs hold,
+graphics and compressed memory included ([Heavy runs](heavy-runs.md),
+"What a program holds"),
+and elsewhere resident memory,
+which it names;
+RSS can count shared pages more than once and is not unique physical memory.
 An unavailable, stale or older reading stays explicit as Use unavailable; no matching processes in sampled computers says No processes running for this task.
 The window words each figure and state in its own language (`taskResourceWords`,
 `uiTaskResourceUse*`),

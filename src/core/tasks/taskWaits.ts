@@ -5,6 +5,7 @@ import type { CrewStop } from "@shared/tasks";
 import type { TaskWait } from "@shared/taskWaits";
 import type { AccountHold, WorkPosture } from "@shared/workPosture";
 import type { TaskRecord } from "../storage/taskRecords";
+import { checksFollowed } from "./checksFollowed";
 import { askingDecision, liveGates } from "./taskHolds";
 
 /** The posture owner supplies these from the same snapshot, including simultaneous jobs and holds. */
@@ -88,14 +89,16 @@ export function taskWaitsOf(input: {
   }));
   const delivery = record.delivery;
   if (record.status === "active") {
-    const watch = delivery?.ciWatch;
+    const watch = checksFollowed(delivery);
     if (watch && watch.head === delivery?.headSha)
       waits.push({
         id: `checks:${watch.head}`,
         kind: "checks",
         label: "Checks",
         since: watch.since,
-        next: { kind: "next-read", at: watch.nextAt },
+        ...(watch.nextAt !== undefined
+          ? { next: { kind: "next-read" as const, at: watch.nextAt } }
+          : {}),
       });
     for (const run of delivery?.runWatches ?? [])
       waits.push({

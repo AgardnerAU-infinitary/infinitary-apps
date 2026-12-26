@@ -9539,6 +9539,8 @@
 "uiTaskPriorityLow" = "낮음";
 "uiTaskPriorityNormal" = "보통";
 "uiTaskPriorityUrgent" = "긴급";
+"uiTaskResourceMemoryGb" = "메모리 %1$@GB";
+"uiTaskResourceMemoryMb" = "메모리 %1$@MB";
 "uiTaskResourceRun" = "실행";
 "uiTaskResourceRunAhead" = "앞에 %1$@개";
 "uiTaskResourceRunDisk" = "디스크 공간 대기 중 · %1$@GB 여유";

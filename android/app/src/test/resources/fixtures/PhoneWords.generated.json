@@ -9269,6 +9269,8 @@
   {"said":{"m":"uiTaskPriorityLow"},"words":"Low"},
   {"said":{"m":"uiTaskPriorityNormal"},"words":"Normal"},
   {"said":{"m":"uiTaskPriorityUrgent"},"words":"Urgent"},
+  {"said":{"m":"uiTaskResourceMemoryGb","a":{"size":"‹size›"}},"words":"‹size› GB memory"},
+  {"said":{"m":"uiTaskResourceMemoryMb","a":{"size":"‹size›"}},"words":"‹size› MB memory"},
   {"said":{"m":"uiTaskResourceRun"},"words":"Run"},
   {"said":{"m":"uiTaskResourceRunAhead","a":{"ahead":"‹ahead›"}},"words":"‹ahead› ahead"},
   {"said":{"m":"uiTaskResourceRunDeclared","a":{"memory":"‹memory›","processors":0}},"words":"0 processors · ‹memory› GB declared"},

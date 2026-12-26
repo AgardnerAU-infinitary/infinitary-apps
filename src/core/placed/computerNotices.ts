@@ -22,6 +22,7 @@ import { type DiskComputerSample, DiskWarning } from "./diskWarning";
 import { finishedTask, LineBlocked, leftBehindReader } from "./leftBehindNotices";
 import { LineStoppedNotice } from "./lineStoppedNotice";
 import { type LineReach, LineWait } from "./lineWait";
+import { type OverAskFacts, OverAskNotice } from "./overAskNotice";
 import { recordedPressureLeftovers, resolveClearedLeftovers } from "./pressureLeftovers";
 import { QuietRun } from "./quietRun";
 import { ResourcePressure } from "./resourcePressure";
@@ -64,6 +65,8 @@ export function attachComputerNotices(
     steer: (taskId: string, wake: TypedWake) => unknown;
     /** Tells a task's crewmate its program was held or stopped (`CrewMemoryNotices`, `CaptureStopNotices`). */
     steerProgram?: (taskId: string, wake: TypedWake) => unknown;
+    /** Tells a task's crewmate its run is past its ask, reaching one that waits on the run (`OverAskNotice`). */
+    steerOverAsk: (taskId: string, wake: TypedWake & { facts: OverAskFacts }) => unknown;
     inbox: Pick<InboxStore, "wokenNames" | "recordOnce" | "woken">;
     broadcast: (event: FmEvent) => void;
     observeDaemon?: (view: ComputerResourcesView) => void;
@@ -201,31 +204,24 @@ export function attachComputerNotices(
     notify: options.notify,
     heard,
   });
-  const quietRun = new QuietRun({
-    open: (id) => {
-      const status = tasks.get(id)?.status;
-      return status === "open" || status === "active";
-    },
-    woken: (taskId, once) => inbox.woken(taskId, once),
-    steer: options.steer,
-  });
+  const open = (id: string) => {
+    const status = tasks.get(id)?.status;
+    return status === "open" || status === "active";
+  };
+  const woken = (taskId: string, once: string) => inbox.woken(taskId, once);
+  const quietRun = new QuietRun({ open, woken, steer: options.steer });
+  const overAsk = new OverAskNotice({ open, woken, steer: options.steerOverAsk });
   const steerProgram = options.steerProgram;
   const crewMemory = steerProgram
     ? new CrewMemoryNotices({
-        open: (id) => {
-          const status = tasks.get(id)?.status;
-          return status === "open" || status === "active";
-        },
+        open,
         recordOnce: (taskId, once) => inbox.recordOnce(taskId, once),
         activity: (taskId, facts) => crewMemoryActivity(tasks, taskId, facts),
         steer: steerProgram,
       })
     : undefined;
   const captureStops = new CaptureStopNotices({
-    open: (id) => {
-      const status = tasks.get(id)?.status;
-      return status === "open" || status === "active";
-    },
+    open,
     recordOnce: (taskId, once) => inbox.recordOnce(taskId, once),
     activity: (taskId, line) =>
       tasks.note(taskId, line.text, { news: true, feed: true, data: { ...line, feedLine: true } }),
@@ -272,6 +268,7 @@ export function attachComputerNotices(
       console.warn("[load] waiting work could not be moved yet:", caught);
     });
     quietRun.observe(view);
+    overAsk.observe(view);
     crewMemory?.observe(view);
     captureStops.observe(view);
     diskWarning.observe(view);
