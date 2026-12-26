@@ -817,8 +817,8 @@ export class LoadLine {
       const working = running.filter((held) => !this.exitCounted(held));
       this.stretches.readQuiet(working, groups, at);
     }
-    // A run that left what its program started still counts as over its ask: those
-    // processes hold the memory, and its cancel stops them.
+    // A run that left what its program started in its own group still counts as over its
+    // ask: those processes hold the memory, and its cancel stops them.
     this.stretches.readOver(
       running.filter((held) => !this.uncollected.has(held.id)),
       groups && { groups, memory: this.measuredMemory },

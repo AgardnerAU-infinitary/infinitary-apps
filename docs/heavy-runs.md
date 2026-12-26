@@ -515,7 +515,11 @@ or a gap longer than a reading stays fresh,
 such as a sleep,
 neither adds nor starts again.
 The processor average starts at the newest reading at least five minutes old, and counts what the processes spent across a reading that could not be taken.
-A run whose program has ended while processes it left live on still counts, since they hold the memory and the run's cancel stops them.
+A run whose program has ended while processes it left in its own process group live on still counts,
+since they hold the memory and the run's cancel stops them;
+work it moved out of that group,
+such as into a control group of its own ("A control group of the run's own"),
+is neither counted here nor reached by its cancel.
 Both live in memory, so a restart starts the minute and the five minutes again.
 The computer that owns the line measures it and carries it on the run as `overAsk` (`heavy-run-over-ask.md`): the level, what the run uses now, and for how long.
 The home reads it from the resource feed (`OverAskNotice`,
