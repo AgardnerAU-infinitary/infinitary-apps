@@ -75,7 +75,11 @@ export async function listed(client: Client): Promise<{
   if (capabilities.tools) {
     let cursor: string | undefined;
     do {
-      const page = await client.listTools(cursor ? { cursor } : undefined);
+      // The library answers from its own copy while the server's `ttlMs` calls
+      // that fresh, so a tool changed meanwhile would run on its old yes.
+      const page = await client.listTools(cursor ? { cursor } : undefined, {
+        cacheMode: "refresh",
+      });
       tools.push(...page.tools);
       cursor = page.nextCursor;
     } while (cursor);
