@@ -94,6 +94,7 @@ export function startHomePlacedSessions({
     workingBranch: (repoId, taskId) =>
       branchWorkGoesInto(taskId ? tasks.get(taskId) : undefined, repos.get(repoId)),
     projects: () => repos.list().map((repo) => repo.id),
+    projectViews: () => repos.list(),
     // A task there is routed among that computer's own sign-ins, with the
     // models they say they serve, as this Mac's catalog describes them.
     signIns: (deviceId) => deviceSignIns.signInsOf(deviceId),

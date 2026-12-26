@@ -3,6 +3,7 @@ import type { InvokeRequest, InvokeResponse, WorkInvokeChannel } from "@shared/i
 import { browserRuleValues, NO_POLICY } from "@shared/managedPolicy";
 import type { PlacedEventRecord } from "@shared/work";
 import { StaleStay } from "@shared/workStay";
+import { openedBranchesAt, workingBranchesAt } from "../orchestrator/pushBranches";
 import { errorText } from "../personal/errorText";
 import type { SecretUsesElsewhere } from "../session/tools";
 import { TaskService } from "../tasks/taskService";
@@ -63,7 +64,7 @@ export class PlacedRequests {
   constructor(
     private readonly options: Pick<
       PlacedSessionsOptions,
-      "tasks" | "devices" | "browsers" | "refreshSignIns" | "beforeKept" | "now"
+      "tasks" | "devices" | "browsers" | "projectViews" | "refreshSignIns" | "beforeKept" | "now"
     >,
     private readonly reach: RequestsReach,
   ) {}
@@ -178,7 +179,12 @@ export class PlacedRequests {
     }
     // Never the ledger's kept answer: a task declares branches as it works.
     if (channel === "inf:work:declared-branches") {
-      return { branches: this.options.tasks.declaredBranches(asked.task) } as InvokeResponse<C>;
+      const { host, repository } = request as InvokeRequest<"inf:work:declared-branches">[0];
+      const projects = this.options.projectViews?.() ?? [];
+      return {
+        branches: openedBranchesAt(record, projects, host, repository),
+        workingBranches: workingBranchesAt(projects, host, repository),
+      } as InvokeResponse<C>;
     }
     if (channel === "inf:work:private-sites") {
       return {

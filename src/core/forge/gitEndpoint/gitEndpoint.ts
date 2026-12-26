@@ -61,6 +61,12 @@ import { branchToDeclare, type PushRights, pushVerdicts, type RepositoryFacts } 
 /** A sign-in the endpoint sends with; `key` names it (`@shared/forgeAccounts`) when one of several on its host. */
 export type GitSignIn = { user: string; token: string; key?: string };
 
+/** What another computer's record says of one repository, for a task's push here. */
+export type DeclaredElsewhere = {
+  branches: readonly string[];
+  workingBranches: readonly string[];
+};
+
 export type GitEndpointOptions = {
   /** The app's own folder for the keys; emptied at open and close. */
   keysDir: string;
@@ -81,12 +87,17 @@ export type GitEndpointOptions = {
   /** The branches a task owns anywhere on a host: its recorded branch and the ones it declared through the app. */
   ownedBranches: (taskId: string) => readonly string[] | Promise<readonly string[]>;
   /**
-   * The branches a task declared through the app where another computer
-   * keeps that record. Asked only for a push that names a branch nothing
-   * here holds as the task's, so its other pushes never wait on that
-   * computer; a rejection is one that did not answer.
+   * The branches of this repository a task declared through the app where
+   * another computer keeps that record, with the working branches it knows
+   * here. Asked only for a push that names a branch nothing here holds as
+   * the task's, so its other pushes never wait on that computer; a
+   * rejection is one that did not answer.
    */
-  declaredElsewhere?: (taskId: string) => Promise<readonly string[]>;
+  declaredElsewhere?: (
+    taskId: string,
+    host: string,
+    repository: string,
+  ) => Promise<DeclaredElsewhere>;
   /** The working branches of the app's projects in this repository, which only a merge moves. */
   workingBranches?: (
     host: string,
@@ -862,9 +873,9 @@ export class GitEndpoint {
     host: string,
     repository: string,
     commands: readonly RefCommand[],
-  ): Promise<PushRights> {
-    if (owner.kind === "fetch") return { kind: "fetch" };
-    if (owner.kind === "app") return { kind: "app", refs: owner.refs };
+  ): Promise<{ rights: PushRights; working?: readonly string[] }> {
+    if (owner.kind === "fetch") return { rights: { kind: "fetch" } };
+    if (owner.kind === "app") return { rights: { kind: "app", refs: owner.refs } };
     const known = {
       kind: "task" as const,
       owned: new Set(await this.options.ownedBranches(owner.taskId)),
@@ -872,16 +883,19 @@ export class GitEndpoint {
     };
     const { declaredElsewhere } = this.options;
     if (!declaredElsewhere || !commands.some((command) => branchToDeclare(command, known)))
-      return known;
+      return { rights: known };
     try {
-      const declared = await declaredElsewhere(owner.taskId);
-      return { ...known, owned: new Set([...known.owned, ...declared]) };
+      const said = await declaredElsewhere(owner.taskId, host, repository);
+      return {
+        rights: { ...known, owned: new Set([...known.owned, ...said.branches]) },
+        working: said.workingBranches,
+      };
     } catch (error) {
       // i18n-exempt: git's own replies and the health log, read by crewmates and in English
       this.options.log(
         `git endpoint: the branches task ${owner.taskId} declared could not be read: ${error instanceof Error ? error.message : String(error)}`,
       );
-      return { ...known, declaredUnread: true };
+      return { rights: { ...known, declaredUnread: true } };
     }
   }
 
@@ -1000,17 +1014,18 @@ export class GitEndpoint {
     const working = await Promise.resolve(this.options.workingBranches?.(host, repository) ?? [])
       .then((names) => new Set(names))
       .catch(() => undefined);
-    const rights: PushRights = working
-      ? await this.rightsOf(owner, host, repository, opening.commands).catch(
-          (): PushRights => ({ kind: "fetch" }),
-        )
-      : { kind: "fetch" };
+    const { rights, working: workingElsewhere = [] }: Awaited<ReturnType<typeof this.rightsOf>> =
+      working
+        ? await this.rightsOf(owner, host, repository, opening.commands).catch(() => ({
+            rights: { kind: "fetch" as const },
+          }))
+        : { rights: { kind: "fetch" } };
     const facts: RepositoryFacts = {
       defaultBranch:
         rights.kind === "task" && opening.commands.length > 0
           ? await this.defaultBranch(host, signIn, repository)
           : "",
-      workingBranches: working ?? new Set(),
+      workingBranches: new Set([...(working ?? []), ...workingElsewhere]),
     };
     const verdicts = pushVerdicts(opening.commands, rights, facts);
     if (verdicts.some((verdict) => !verdict.allowed)) {

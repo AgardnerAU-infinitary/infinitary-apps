@@ -7,16 +7,20 @@ import { calledTool, providerMessages } from "../providerRequest";
  * A crewmate that takes over an open pull request (docs/forge.md, "Crew git
  * through the app"): a brief carrying this marker checks out the pull
  * request's branch, pushes a commit to it, opens its change from that branch
- * and pushes again, then pushes to a branch it never declared and to `main`.
+ * and pushes again, then pushes to a branch it never declared, to the same
+ * name in another repository and to `main`.
  * It then waits for the test to take the home away (`home-away`), pushes its
  * own branch and the pull request's, waits for the home (`home-back`) and
- * pushes the pull request's once more. Git's words for each push go to
- * `pushes.txt` in `dir`, where the test's two signals are files too.
+ * pushes the pull request's once more, then again once that branch is the
+ * project's working branch (`now-working`). Git's words for each push go to
+ * `pushes.txt` in `dir`, where the test's signals are files too.
  */
 export const DECLARED_BRANCH_MARKER = "carry on the open pull request";
 export const DECLARED_BRANCH_REPORT = "The pull request's branch has the new commits";
 export const PULL_BRANCH = "inf/open-pull";
 export const OTHER_BRANCH = "inf/someone-elses";
+/** Another project on the same host, whose pull request has a branch of the same name. */
+export const OTHER_REPOSITORY = "https://github.com/octo/other.git";
 
 const commit = "git -c user.name=Crew -c user.email=crew@localhost commit -q --allow-empty -m";
 
@@ -40,6 +44,7 @@ export function declaredBranchPush(dir: string): Scenario {
     push("never declared", `"$next":refs/heads/${OTHER_BRANCH}`),
     'top=$(git -c user.name=Crew -c user.email=crew@localhost commit-tree -p origin/main -m "on top" "origin/main^{tree}")',
     push("main", '"$top":refs/heads/main'),
+    `{ echo "== same name elsewhere"; git push --force ${OTHER_REPOSITORY} HEAD:refs/heads/${PULL_BRANCH}; } >> '${dir}/pushes.txt' 2>&1`,
     `echo done > '${dir}/declared'`,
     until("home-away"),
     `${commit} "fix: the second repair"`,
@@ -48,6 +53,10 @@ export function declaredBranchPush(dir: string): Scenario {
     `echo done > '${dir}/away-pushed'`,
     until("home-back"),
     push("declared, home back", PULL_BRANCH),
+    `echo done > '${dir}/back-pushed'`,
+    until("now-working"),
+    `${commit} "fix: the third repair"`,
+    push("declared, now a working branch", PULL_BRANCH),
     `echo "== end" >> '${dir}/pushes.txt'`,
     "echo pushed every branch",
   ].join("\n");

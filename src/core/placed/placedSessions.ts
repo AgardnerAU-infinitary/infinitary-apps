@@ -11,6 +11,7 @@ import type { FmEvent } from "@shared/events";
 import { said, saidLine } from "@shared/i18n/said";
 import type { InvokeRequest, InvokeResponse, WorkInvokeChannel } from "@shared/ipc";
 import type { KeptFilesKeep } from "@shared/keptFiles";
+import type { RepoView } from "@shared/repos";
 import { type ComputerSignIns, signInPlace } from "@shared/signIns";
 import {
   type PlacedRosterTask,
@@ -187,6 +188,8 @@ export type PlacedSessionsOptions = {
   projectAccount?: PlacedCopiesOptions["projectAccount"];
   /** Every project's id, to find the one a leftover working copy there was cloned from. */
   projects?: () => readonly string[];
+  /** Every project, to say which branches a task's push there may move; absent, none is declared. */
+  projectViews?: () => readonly RepoView[];
   /**
    * Asks a computer its sign-ins again and resolves once it answered or
    * could not (`DeviceSignIns.refresh`): before a turn there that met a

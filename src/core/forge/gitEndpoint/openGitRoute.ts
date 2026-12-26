@@ -100,7 +100,11 @@ export async function openGitRoute(options: {
     signInFor: (owner, host, repository) =>
       signInServing(signIns, (...asked) => reads.accountFor?.(...asked), owner, host, repository),
     ownedBranches: (taskId) => reads.ownedBranches(taskId),
-    declaredElsewhere: async (taskId) => (await reads.declaredElsewhere?.(taskId)) ?? [],
+    declaredElsewhere: async (taskId, host, repository) =>
+      (await reads.declaredElsewhere?.(taskId, host, repository)) ?? {
+        branches: [],
+        workingBranches: [],
+      },
     workingBranches: (host, repository) => reads.workingBranches?.(host, repository) ?? [],
     log: (line) => signIns.noteGit(line),
     onRejected: (host) => signIns.rejected(host),

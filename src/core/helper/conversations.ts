@@ -355,8 +355,11 @@ export async function startConversations(options: {
       const branch = await copies.branchOf(task).catch(() => null);
       return branch ? [branch] : [];
     },
-    declaredElsewhere: (task) =>
-      declaredAtHome(task, { tell: options.tell, changes: options.homeChanges?.() ?? null }),
+    declaredElsewhere: (task, host, repository) =>
+      declaredAtHome(
+        { task, host, repository },
+        { tell: options.tell, changes: options.homeChanges?.() ?? null },
+      ),
     workingBranches: (forgeHost, repository) => copies.workingBranchesOf(forgeHost, repository),
     accountFor: (owner, forgeHost, repository) => copies.accountFor(owner, forgeHost, repository),
   });

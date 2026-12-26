@@ -408,8 +408,15 @@ No crewmate holds a code host's sign-in: every child the app starts, a crewmate'
   The branches the task declared there are in the home's record alone,
   so for a push that names an existing branch the task neither has as its recorded branch nor created,
   that computer's endpoint asks the home for them (`inf:work:declared-branches`,
-  `src/core/helper/declaredBranches.ts`),
-  by the same rule the home's own endpoint reads (`TaskService.declaredBranches`).
+  `src/core/helper/declaredBranches.ts`).
+  The home names only a branch the task's own open change opened a pull request from,
+  or answered one already open for (`MergeReview.opened`),
+  and only for a push to the repository that branch is in,
+  the contribution's fork included (`openedBranchesAt`, `src/core/orchestrator/pushBranches.ts`):
+  a pull request the task only reviewed or selected,
+  and a branch of the same name in another repository, stay refused there.
+  Its answer carries the working branches of its projects at that repository too,
+  so one no working copy there was told of still moves only through a merge.
   Any other push asks nothing, so the task's own branch and new branches push with the home out of reach.
   A home that does not answer within 15 seconds refuses the push,
   which says so and to push again once it answers;

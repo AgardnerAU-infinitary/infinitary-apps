@@ -395,6 +395,7 @@ export function startPlacedHome(options: {
     projectOrigin: (repoId) => repos.get(repoId)?.origin,
     ...(options.workingBranch ? { workingBranch: options.workingBranch } : {}),
     projects: () => repos.list().map((repo) => repo.id),
+    projectViews: () => repos.list(),
     signIns: (deviceId) => signIns.signInsOf(deviceId),
     saidSignIns: (deviceId) => signIns.lastSaid(deviceId),
     refreshSignIns: (deviceId) => signIns.refresh(deviceId),

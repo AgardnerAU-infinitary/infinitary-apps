@@ -568,7 +568,10 @@ test("a crewmate on a computer that runs work pushes to the open pull request it
   }
   inGit(seed, "checkout", "-q", "main");
   execFileSync("git", ["clone", "-q", "--bare", seed, bare], { env: cleanGitEnv() });
-  const at = (branch: string) => inGit(bare, "rev-parse", `refs/heads/${branch}`);
+  const elsewhere = join(root, "octo", "other.git");
+  execFileSync("git", ["clone", "-q", "--bare", seed, elsewhere], { env: cleanGitEnv() });
+  const at = (branch: string, repository = bare) =>
+    inGit(repository, "rev-parse", `refs/heads/${branch}`);
   const first = { pull: at(PULL_BRANCH), other: at(OTHER_BRANCH), main: at("main") };
 
   const host = await startGitHttpHost((authorization) =>
@@ -578,7 +581,7 @@ test("a crewmate on a computer that runs work pushes to the open pull request it
   );
   host.setRoot(root);
   const github = await startGitHubStub();
-  github.headOf(at);
+  github.headOf((branch) => at(branch));
   github.serveNumbered({
     number: 7,
     branch: PULL_BRANCH,
@@ -671,6 +674,13 @@ test("a crewmate on a computer that runs work pushes to the open pull request it
       expect([at(OTHER_BRANCH), at("main")]).toEqual([first.other, first.main]);
     });
 
+    await test.step("a branch of the same name in another repository stays where it was", async () => {
+      expect(push("same name elsewhere")).toContain(
+        `refused: this task did not create or declare ${PULL_BRANCH}`,
+      );
+      expect(at(PULL_BRANCH, elsewhere)).toBe(first.pull);
+    });
+
     await test.step("with the home away its own branch moves, and the declared one waits for the home", async () => {
       const declared = at(PULL_BRANCH);
       const ownBefore = at(own);
@@ -690,10 +700,23 @@ test("a crewmate on a computer that runs work pushes to the open pull request it
       await expect.poll(() => home.devices.inReach(deviceId), { timeout: 30_000 }).toBe(true);
       signal("home-back");
       await expect
-        .poll(() => home.tasks.get("t-adopts")?.outcome, { timeout: 60_000 })
-        .toBe(`${DECLARED_BRANCH_REPORT}.`);
+        .poll(() => existsSync(join(said, "back-pushed")), { timeout: 60_000 })
+        .toBe(true);
       expect(push("declared, home back")).not.toContain("rejected");
       expect(at(PULL_BRANCH)).toBe(at(own));
+    });
+
+    await test.step("once the home works on that branch, only a merge moves it", async () => {
+      const declared = at(PULL_BRANCH);
+      home.repos.configure(repo.id, { workingBranch: PULL_BRANCH });
+      signal("now-working");
+      await expect
+        .poll(() => home.tasks.get("t-adopts")?.outcome, { timeout: 60_000 })
+        .toBe(`${DECLARED_BRANCH_REPORT}.`);
+      expect(push("declared, now a working branch")).toContain(
+        `refused: ${PULL_BRANCH} is a working branch`,
+      );
+      expect(at(PULL_BRANCH)).toBe(declared);
     });
   } finally {
     for (const name of ["pushes.txt", "open-change.txt"])
@@ -702,8 +725,7 @@ test("a crewmate on a computer that runs work pushes to the open pull request it
           body: readFileSync(join(said, name)),
           contentType: "text/plain",
         });
-    signal("home-away");
-    signal("home-back");
+    for (const name of ["home-away", "home-back", "now-working"]) signal(name);
     await github.close();
     await host.close();
   }

@@ -760,12 +760,14 @@ export function openedByTask(
   number: number,
   repoId: string | null = record.repoId,
 ): boolean {
-  return (record.delivery ? reviewsOf(record.delivery) : []).some(
-    (review) =>
-      review.opened === true &&
-      review.number === number &&
-      (review.repoId ?? record.repoId) === repoId,
+  return openedReviews(record).some(
+    (review) => review.number === number && (review.repoId ?? record.repoId) === repoId,
   );
+}
+
+/** The reviews the slot keeps of pull requests the task opened, as `openedByTask` reads them. */
+export function openedReviews(record: TaskRecord): MergeReview[] {
+  return (record.delivery ? reviewsOf(record.delivery) : []).filter((review) => review.opened);
 }
 
 /**

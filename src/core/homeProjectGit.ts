@@ -5,6 +5,7 @@ import { homeCopyKeeper } from "./computers/computers";
 import { type GitRouteHandle, isRepository, openGitRoute } from "./forge/gitEndpoint/openGitRoute";
 import type { ForgeSignIns } from "./forge/signIns";
 import type { HostAppInfo } from "./host";
+import { workingBranchesAt } from "./orchestrator/pushBranches";
 import type { AppPaths } from "./paths";
 import type { TaskService } from "./tasks/taskService";
 import type { RepoRegistry } from "./workspace/repoRegistry";
@@ -51,16 +52,14 @@ export function attachHomeProjectGit(
   gitRoute.attach({
     ownedBranches: (taskId) => {
       const task = tasks.get(taskId);
-      return [...(task?.branch ? [task.branch] : []), ...tasks.declaredBranches(taskId)];
+      const declared = tasks
+        .changesFor(taskId)
+        .filter((change) => change.raisedBy.task === taskId)
+        .map((change) => change.head.branch);
+      return [...(task?.branch ? [task.branch] : []), ...declared];
     },
     workingBranches: (forgeHost, repository) =>
-      repos
-        .list()
-        .flatMap((repo) =>
-          repo.workingBranch && isRepository(repo.origin ?? undefined, forgeHost, repository)
-            ? [repo.workingBranch]
-            : [],
-        ),
+      workingBranchesAt(repos.list(), forgeHost, repository),
     // A task's project, its fork included, else the project at this
     // repository: its requests use that project's account alone.
     accountFor: (owner, forgeHost, repository) => {

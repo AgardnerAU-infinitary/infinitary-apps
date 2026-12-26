@@ -20,8 +20,8 @@ import { scratchDir } from "../../../../tests/helpers/scratchDirs";
 import { gitOperationKey, gitRouteEnv, gitRouteParameters } from "../../hostEnv";
 import { packWork, unpackWork } from "../../workspace/workMove";
 import { operationRefs } from "./appOperation";
-import { GitEndpoint } from "./gitEndpoint";
-import { type GitRouteHandle, openGitRoute } from "./openGitRoute";
+import { GitEndpoint, type GitEndpointOptions } from "./gitEndpoint";
+import { type GitRouteHandle, isRepository, openGitRoute } from "./openGitRoute";
 
 /**
  * The app's git endpoint with real git and Git LFS (`docs/forge.md`, "Crew
@@ -151,7 +151,8 @@ let template: string;
 const logs: string[] = [];
 let owned: string[] = [OWNED];
 /** The branches another computer's record says the task declared, and how often it was asked. */
-let declaredElsewhere: () => Promise<readonly string[]> = async () => [];
+const NONE_DECLARED = async () => ({ branches: [], workingBranches: [] });
+let declaredElsewhere: NonNullable<GitEndpointOptions["declaredElsewhere"]> = NONE_DECLARED;
 let declaredAsks = 0;
 
 function git(args: string[], cwd: string, env: NodeJS.ProcessEnv) {
@@ -399,9 +400,9 @@ beforeAll(async () => {
   });
   route.attach({
     ownedBranches: () => owned,
-    declaredElsewhere: () => {
+    declaredElsewhere: (...asked) => {
       declaredAsks += 1;
-      return declaredElsewhere();
+      return declaredElsewhere(...asked);
     },
     workingBranches: () => ["release"],
     accountFor: (_owner, _host, repository) =>
@@ -482,7 +483,7 @@ afterAll(async () => {
 beforeEach(() => {
   logs.length = 0;
   owned = [OWNED];
-  declaredElsewhere = async () => [];
+  declaredElsewhere = NONE_DECLARED;
   declaredAsks = 0;
 });
 
@@ -752,16 +753,39 @@ describe("a branch the task declared where another computer keeps the record", (
   const branchAt = (run: ReturnType<typeof prepare>, branch: string) =>
     gitSync(["rev-parse", branch], join(run.dir, "host", "o", "r.git"), run.env);
 
-  it("is refused until that record holds it, then moves", async () => {
+  it("is refused until that record holds it in this repository, then moves", async () => {
     const run = prepare("declared elsewhere", "endpoint");
     const before = branchAt(run, "someone-else");
+    const declaredIn = (name: string) => {
+      declaredElsewhere = async (_task, host, repository) => ({
+        branches: isRepository(`https://${HOST}/${name}.git`, host, repository)
+          ? ["someone-else"]
+          : [],
+        workingBranches: [],
+      });
+    };
+    declaredIn("o/another");
     const refused = await inClient(run, push);
     expect(refused.stderr).toContain("this task did not create or declare someone-else");
     expect(branchAt(run, "someone-else")).toBe(before);
-    declaredElsewhere = async () => ["someone-else"];
+    declaredIn("o/r");
     const pushed = await inClient(run, push);
     expect(pushed.code, pushed.stderr).toBe(0);
     expect(branchAt(run, "someone-else")).toBe(gitSync(["rev-parse", "HEAD"], run.client, run.env));
+  });
+
+  // The forge rule: a crewmate's push never moves a project's working branch,
+  // which here only the computer that keeps the projects knows.
+  it("stays where it is when that record holds it as a working branch too", async () => {
+    const run = prepare("declared working", "endpoint");
+    const before = branchAt(run, "someone-else");
+    declaredElsewhere = async () => ({
+      branches: ["someone-else"],
+      workingBranches: ["someone-else"],
+    });
+    const refused = await inClient(run, push);
+    expect(refused.stderr).toContain("refused: someone-else is a working branch");
+    expect(branchAt(run, "someone-else")).toBe(before);
   });
 
   it("stays where it is while that computer does not answer, and the task's own branch still moves", async () => {

@@ -1113,21 +1113,32 @@ describe("a task that runs on a computer that runs work", () => {
   // declared by opening its change from it, as it can on the home computer.
   // Its git endpoint reads the declared branches here (docs/forge.md, "Crew
   // git through the app"), each time as the record stands.
-  it("tells a computer each branch its task declared, as soon as the task declares it", async () => {
+  it("tells a computer each branch its task opened its change from, never one it only reviewed", async () => {
     const project = await gitProject();
     const at = await world();
     const home = at.home();
     const { repo } = await adoptHere(home.repos, project.home);
     model([{ text: "Looking." }]);
     await at.start("t-adopts", "Take over the open pull request.", repo.id);
-    const declared = () =>
-      home.placed.answer(at.deviceId, "inf:work:declared-branches", { task: "t-adopts" });
-    expect((await declared()).branches).not.toContain("inf/review-repair");
+    home.repos.configure(repo.id, {
+      origin: "https://github.com/octo/chart.git",
+      workingBranch: "develop",
+    });
+    const asked = { task: "t-adopts", host: "github.com", repository: "octo/chart.git" };
+    const declared = (repository = asked.repository) =>
+      home.placed.answer(at.deviceId, "inf:work:declared-branches", { ...asked, repository });
     const review = { ...KEPT_REVIEW, branch: "inf/review-repair" };
     seedDelivery(home.tasks, "t-adopts", { checkTarget: review, mergeReviews: [review] });
-    expect((await declared()).branches).toContain("inf/review-repair");
+    expect(await declared()).toEqual({ branches: [], workingBranches: ["develop"] });
+    const opened = { ...review, opened: true as const };
+    seedDelivery(home.tasks, "t-adopts", { checkTarget: opened, mergeReviews: [] });
+    expect(await declared()).toEqual({
+      branches: ["inf/review-repair"],
+      workingBranches: ["develop"],
+    });
+    expect(await declared("octo/other.git")).toEqual({ branches: [], workingBranches: [] });
     await expect(
-      home.placed.answer("another-mac", "inf:work:declared-branches", { task: "t-adopts" }),
+      home.placed.answer("another-mac", "inf:work:declared-branches", asked),
     ).rejects.toThrow(NO_PLACED_TASK);
   });
 

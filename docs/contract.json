@@ -191708,10 +191708,22 @@
               "task": {
                 "type": "string",
                 "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              },
+              "host": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "repository": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
               }
             },
             "required": [
-              "task"
+              "task",
+              "host",
+              "repository"
             ],
             "additionalProperties": false
           }
@@ -191728,10 +191740,17 @@
             "items": {
               "type": "string"
             }
+          },
+          "workingBranches": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
-          "branches"
+          "branches",
+          "workingBranches"
         ]
       }
     },
