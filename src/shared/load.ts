@@ -400,10 +400,10 @@ function loadRunPlace(run: LoadRun, label: string): string {
     return run.memoryKept
       ? m.uiTaskResourceRunMemoryKeptHere()
       : run.state === "waiting"
-      ? m.uiTaskResourceRunWaitingHere()
-      : run.processesLeft
-        ? m.uiTaskResourceRunProgramEndedHere({ processes: run.processesLeft })
-        : m.uiTaskResourceRunRunningHere();
+        ? m.uiTaskResourceRunWaitingHere()
+        : run.processesLeft
+          ? m.uiTaskResourceRunProgramEndedHere({ processes: run.processesLeft })
+          : m.uiTaskResourceRunRunningHere();
   // First-strong isolates, or in a right-to-left language a Latin name takes the
   // figures after it into its own run and the line reads out of order.
   const computer = `\u2068${label}\u2069`;
