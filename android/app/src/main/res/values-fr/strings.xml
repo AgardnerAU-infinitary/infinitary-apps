@@ -7318,6 +7318,10 @@
     <string name="settingsAppearanceCrewNotGrouped">Animation de l’équipage sans groupes</string>
     <string name="settingsAppearanceKeepMaximized">Garder les cartes agrandies</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Après avoir agrandi une carte, toutes les cartes restent agrandies jusqu’à ce que vous en restauriez une.</string>
+    <string name="settingsAppearanceLayout">Disposition des Réglages</string>
+    <string name="settingsAppearanceLayoutDescription">Deux colonnes dans Général et Apparence dans les fenêtres larges.</string>
+    <string name="settingsAppearanceLayoutSingle">Une colonne</string>
+    <string name="settingsAppearanceLayoutTwo">Deux colonnes</string>
     <string name="settingsAppearanceOwnLook">Réglé sur %2$s seulement. %1$s garde le sien.</string>
     <string name="settingsAppearanceSideBySide">Afficher les vues côte à côte dans les fenêtres larges</string>
     <string name="settingsAppearanceSideBySideDescription">Dans une fenêtre large, la liste, la carte et la conversation s’affichent en colonnes.</string>
@@ -9230,6 +9234,7 @@
     <string name="settingsPlaceWordsDictation">voix, parole, micro, parler</string>
     <string name="settingsPlaceWordsInbox">boîte de réception, notes, ligne de commande, terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, raccourcis, touches</string>
+    <string name="settingsPlaceWordsLayout">colonnes, deux volets, large, disposition</string>
     <string name="settingsPlaceWordsNotifications">notifications, alertes, bannières</string>
     <string name="settingsPlaceWordsPrivateDetails">confidentialité, e-mail, adresse IP, clé, partage d’écran, streaming, enregistrement, masquer</string>
     <string name="settingsPlaceWordsPurge">supprimer, effacer, nettoyer, espace disque</string>

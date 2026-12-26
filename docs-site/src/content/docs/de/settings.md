@@ -99,6 +99,7 @@ Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in *
 ## Erscheinungsbild {#appearance}
 
 - **Größe** macht Text und alles um ihn herum größer oder kleiner, bei 80, 90, 100, 110, 125 oder 150 %.
+- **Layout der Einstellungen** wählt **Eine Spalte** (Standard) oder **Zwei Spalten** für Allgemein und Erscheinungsbild, wenn das Fenster breit genug ist (mindestens 1.320 CSS-Pixel verfügbare Breite); schmalere Fenster fallen auf eine Spalte zurück, ohne deine Wahl zu ändern.
 - **Standardgröße der Karten** legt fest, wie Karten sich öffnen: **Normal**, **Breit**, **Voll** oder **Maximiert**.
   Du kannst jede Karte trotzdem in der Größe ändern.
 - **Karten maximiert lassen** hält jede Karte maximiert, nachdem du eine maximiert hast, bis du eine wiederherstellst.

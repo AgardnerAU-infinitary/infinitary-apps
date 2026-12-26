@@ -684,120 +684,124 @@ export function GeneralTab() {
   };
 
   return (
-    <div>
-      <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
-        {byCommand && <StopCommandRow />}
-        {remote && thisMac.homeSettings && <HomeLoginRow computer={thisMac.name} />}
-        {!remote && (
+    <div data-settings-panes-grid="">
+      <div data-settings-pane="primary">
+        <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
+          {byCommand && <StopCommandRow />}
+          {remote && thisMac.homeSettings && <HomeLoginRow computer={thisMac.name} />}
+          {!remote && (
+            <SettingRow
+              id="start-at-login"
+              error={presenceField === "startAtLogin" ? presenceSave.error : null}
+              title={m.settingsGeneralStartAtLogin()}
+              description={byCommand ? m.settingsCommandStartAtLogin() : null}
+              control={
+                <Switch
+                  checked={presence?.startAtLogin ?? false}
+                  disabled={!presence || presenceSave.saving}
+                  onChange={(checked) =>
+                    presence && savePresence({ ...presence, startAtLogin: checked }, "startAtLogin")
+                  }
+                />
+              }
+            />
+          )}
+          {/* Only a Mac has a Dock (design skill readme, "Linux desktop conventions"). */}
+          {!remote && thisDesktop().dock && (
+            <SettingRow
+              id="show-in-dock"
+              error={presenceField === "showInDock" ? presenceSave.error : null}
+              title={m.settingsGeneralShowInDock()}
+              description={null}
+              control={
+                <Switch
+                  checked={presence?.showInDock ?? true}
+                  disabled={!presence || presenceSave.saving}
+                  onChange={(checked) =>
+                    presence && savePresence({ ...presence, showInDock: checked }, "showInDock")
+                  }
+                />
+              }
+            />
+          )}
           <SettingRow
-            id="start-at-login"
-            error={presenceField === "startAtLogin" ? presenceSave.error : null}
-            title={m.settingsGeneralStartAtLogin()}
-            description={byCommand ? m.settingsCommandStartAtLogin() : null}
-            control={
-              <Switch
-                checked={presence?.startAtLogin ?? false}
-                disabled={!presence || presenceSave.saving}
-                onChange={(checked) =>
-                  presence && savePresence({ ...presence, startAtLogin: checked }, "startAtLogin")
-                }
-              />
-            }
-          />
-        )}
-        {/* Only a Mac has a Dock (design skill readme, "Linux desktop conventions"). */}
-        {!remote && thisDesktop().dock && (
-          <SettingRow
-            id="show-in-dock"
-            error={presenceField === "showInDock" ? presenceSave.error : null}
-            title={m.settingsGeneralShowInDock()}
+            id="notifications"
+            error={notificationSave.error}
+            title={m.settingsGeneralNotify()}
+            titleTag={<InfoMark words={m.settingsGeneralNotifyDescription()} />}
             description={null}
             control={
               <Switch
-                checked={presence?.showInDock ?? true}
-                disabled={!presence || presenceSave.saving}
-                onChange={(checked) =>
-                  presence && savePresence({ ...presence, showInDock: checked }, "showInDock")
-                }
+                checked={notifications ?? true}
+                disabled={notifications === null || notificationSave.saving}
+                onChange={saveNotifications}
               />
             }
           />
-        )}
-        <SettingRow
-          id="notifications"
-          error={notificationSave.error}
-          title={m.settingsGeneralNotify()}
-          titleTag={<InfoMark words={m.settingsGeneralNotifyDescription()} />}
-          description={null}
-          control={
-            <Switch
-              checked={notifications ?? true}
-              disabled={notifications === null || notificationSave.saving}
-              onChange={saveNotifications}
-            />
-          }
-        />
-        <PrivateDetailsRow />
-        <DictationRow remote={remote} />
-        <SettingGroup>
-          <CrewActionsRow />
-          <HooksRow />
-          {(!remote || thisMac.homeSettings) && <YourPanelsRow />}
-          <KeptFilesRow remote={remote} purges={purges} />
-        </SettingGroup>
-        <SettingRow
-          id="purge-task-data"
-          title={m.settingsGeneralPurge()}
-          description={
-            purgedNote ??
-            (purgesKnowledge
-              ? m.settingsGeneralPurgeDescriptionKnowledge()
-              : m.settingsGeneralPurgeDescription())
-          }
-          control={
-            // Only the armed press starts a purge, so only Confirm purge keeps
-            // room for Purging...: at rest that hidden room would centre
-            // Purge left of every other row's control on the right edge.
-            <Button
-              variant={purgeArmed ? "danger" : "ghost"}
-              size="sm"
-              onClick={purge}
-              pending={purgeArmed ? purging : undefined}
-              pendingLabel={m.settingsGeneralPurging()}
-            >
-              {purgeArmed ? m.settingsGeneralPurgeConfirm() : m.settingsGeneralPurgeButton()}
-            </Button>
-          }
-        />
-        {/* On a computer that controls another's first mate, the row resets both (docs/reset.md). */}
-        {!remote ? <ResetRow /> : thisMac.homeResets && <ResetRow home={thisMac.name} />}
+          <PrivateDetailsRow />
+          <DictationRow remote={remote} />
+          <SettingGroup>
+            <CrewActionsRow />
+            <HooksRow />
+            {(!remote || thisMac.homeSettings) && <YourPanelsRow />}
+            <KeptFilesRow remote={remote} purges={purges} />
+          </SettingGroup>
+          <SettingRow
+            id="purge-task-data"
+            title={m.settingsGeneralPurge()}
+            description={
+              purgedNote ??
+              (purgesKnowledge
+                ? m.settingsGeneralPurgeDescriptionKnowledge()
+                : m.settingsGeneralPurgeDescription())
+            }
+            control={
+              // Only the armed press starts a purge, so only Confirm purge keeps
+              // room for Purging...: at rest that hidden room would centre
+              // Purge left of every other row's control on the right edge.
+              <Button
+                variant={purgeArmed ? "danger" : "ghost"}
+                size="sm"
+                onClick={purge}
+                pending={purgeArmed ? purging : undefined}
+                pendingLabel={m.settingsGeneralPurging()}
+              >
+                {purgeArmed ? m.settingsGeneralPurgeConfirm() : m.settingsGeneralPurgeButton()}
+              </Button>
+            }
+          />
+          {/* On a computer that controls another's first mate, the row resets both (docs/reset.md). */}
+          {!remote ? <ResetRow /> : thisMac.homeResets && <ResetRow home={thisMac.name} />}
+        </div>
+        <OrganizationSection />
+        <ClaudePolicySection />
       </div>
-      <OrganizationSection />
-      <ClaudePolicySection />
-      <SharingSection />
-      {/* Open card links, under Sharing (docs/card-links.md, "Open links"). */}
-      <CardLinksSection />
-      <LocalSeatSection />
-      <div style={{ marginTop: SECTION_GAP, display: "grid", gap: ROW_GAP }}>
-        {/* On a computer that controls another, the first mate's computer's update
-            leads, and this computer only follows its version (INF-14651's plan). */}
-        {remote && thisMac.homeUpdates ? (
-          <>
-            <HomeUpdateRow mac={thisMac} checks={thisMac.homeUpdateChecks === true} />
-            <HomeChannelRow
-              mac={thisMac}
-              changes={thisMac.homeUpdateChecks === true && thisMac.readOnly === null}
-            />
-            {/* A first mate's computer from before followers were named: this
-                computer's own row says how it follows, never past that computer. */}
-            {thisMac.homeUpdateChecks !== true && <VersionRow />}
-          </>
-        ) : (
-          <>
-            <VersionRow />
-            <UpdateChannelRow />
-          </>
-        )}
+      <div data-settings-pane="secondary">
+        <SharingSection />
+        {/* Open card links, under Sharing (docs/card-links.md, "Open links"). */}
+        <CardLinksSection />
+        <LocalSeatSection />
+        <div style={{ marginTop: SECTION_GAP, display: "grid", gap: ROW_GAP }}>
+          {/* On a computer that controls another, the first mate's computer's update
+              leads, and this computer only follows its version (INF-14651's plan). */}
+          {remote && thisMac.homeUpdates ? (
+            <>
+              <HomeUpdateRow mac={thisMac} checks={thisMac.homeUpdateChecks === true} />
+              <HomeChannelRow
+                mac={thisMac}
+                changes={thisMac.homeUpdateChecks === true && thisMac.readOnly === null}
+              />
+              {/* A first mate's computer from before followers were named: this
+                  computer's own row says how it follows, never past that computer. */}
+              {thisMac.homeUpdateChecks !== true && <VersionRow />}
+            </>
+          ) : (
+            <>
+              <VersionRow />
+              <UpdateChannelRow />
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

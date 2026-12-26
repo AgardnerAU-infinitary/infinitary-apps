@@ -4,6 +4,9 @@ Settings' tabs: one vertical column on the left of the Settings page, the shown 
 The page is one centred column the width of the widest section plus the tab column, and it stays the same width whichever tab is shown, so the tabs never move when the section changes.
 The page keeps a scroll bar's room whether or not the shown section scrolls, so a scroll bar that takes room neither moves the column nor narrows the section when it comes and goes.
 The tab column is 168 px wide at the column's left gutter, then 32 px of room, then the section, left-aligned and no wider than its own width (760 px standard, 1080 px wide).
+When **Settings layout** is set to **Two columns** (opt-in in Appearance; **Single column** is the default) and Settings has at least 1,320 CSS px of available width after scrollbar reservation and UI zoom, the centred shell widens up to 1,560 CSS px across every tab so the tab column stays at the same leading edge.
+General and Appearance split into two equal content panes separated by a 24 px gap (at least 520 px per pane) within the one scroll region and one tab panel, keeping left-then-right reading and keyboard order; below 1,320 CSS px they fall back to the single centred column without changing the saved choice.
+Other sections keep their own widths and internal layouts beside the tabs.
 A narrow window shrinks the section, never the tab column; at the smallest window the section still has 700 px.
 The sharing ask, when it shows, spans both above them.
 

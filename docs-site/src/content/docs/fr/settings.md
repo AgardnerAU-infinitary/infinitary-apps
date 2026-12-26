@@ -99,6 +99,7 @@ Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur
 ## Apparence {#appearance}
 
 - **Taille** agrandit ou réduit le texte et tout ce qui l’entoure, à 80, 90, 100, 110, 125 ou 150 %.
+- **Disposition des Réglages** choisit **Une colonne** (par défaut) ou **Deux colonnes** pour Général et Apparence lorsque la fenêtre est assez large (au moins 1 320 px CSS de largeur disponible) ; les fenêtres plus étroites reviennent à une colonne sans modifier votre choix.
 - **Taille des cartes par défaut** choisit comment les cartes s’ouvrent : **Habituelle**, **Large**, **Pleine** ou **Agrandie**.
   Vous pouvez toujours redimensionner chaque carte.
 - **Garder les cartes agrandies** garde chaque carte agrandie après que vous en avez agrandi une, jusqu’à ce que vous en restauriez une.

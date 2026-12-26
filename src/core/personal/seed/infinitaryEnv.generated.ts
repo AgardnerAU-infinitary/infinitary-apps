@@ -1652,6 +1652,7 @@ declare module "@infinitary/contracts" {
     | "release-page"
     | "runbook"
     | "runbook-copy"
+    | "settings-layout"
     | "show-in-dock"
     | "show-whats-new"
     | "side-by-side-views"

@@ -99,6 +99,7 @@ Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Aj
 ## Apariencia {#appearance}
 
 - **Tamaño** agranda o reduce el texto y todo lo que lo rodea, al 80, 90, 100, 110, 125 o 150 %.
+- **Diseño de Configuración** elige **Una columna** (predeterminado) o **Dos columnas** para General y Apariencia cuando la ventana es lo bastante ancha (al menos 1.320 px CSS de ancho disponible); las ventanas más estrechas vuelven a una columna sin cambiar tu elección.
 - **Tamaño predeterminado de las tarjetas** elige cómo se abren las tarjetas: **Habitual**, **Ancha**, **Completa** o **Maximizada**.
   Aun así puedes cambiar el tamaño de cada tarjeta.
 - **Mantener las tarjetas maximizadas** mantiene maximizada cada tarjeta después de que maximizas una, hasta que restauras una.

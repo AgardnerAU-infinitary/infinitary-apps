@@ -97,6 +97,7 @@ Nothing there can be changed in the app; see [Manage Infinitary in your organiza
 ## Appearance
 
 - **Size** makes text and everything around it larger or smaller, at 80, 90, 100, 110, 125 or 150%.
+- **Settings layout** chooses **Single column** (the default) or **Two columns** for General and Appearance when the window is wide enough (at least 1,320 CSS px of available width); narrower windows fall back to one column without changing your choice.
 - **Default card size** chooses how cards open: **Usual**, **Wide**, **Full** or **Maximized**.
   You can still resize each card.
 - **Keep cards maximized** keeps every card maximized after you maximize one, until you restore one.

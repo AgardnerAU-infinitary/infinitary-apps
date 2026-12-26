@@ -97,6 +97,7 @@ Không có gì ở đó có thể thay đổi trong ứng dụng; xem [Quản l�
 ## Giao diện {#appearance}
 
 - **Kích thước** làm chữ và mọi thứ xung quanh lớn hơn hoặc nhỏ hơn, ở mức 80, 90, 100, 110, 125 hoặc 150%.
+- **Bố cục Cài đặt** chọn **Một cột** (mặc định) hoặc **Hai cột** cho Chung và Giao diện khi cửa sổ đủ rộng (ít nhất 1.320 CSS px chiều rộng khả dụng); cửa sổ hẹp hơn tự chuyển về một cột mà không thay đổi lựa chọn của bạn.
 - **Kích thước thẻ mặc định** chọn cách thẻ mở ra: **Thường**, **Rộng**, **Đầy đủ** hoặc **Phóng to hết cỡ**.
   Bạn vẫn có thể đổi kích thước từng thẻ.
 - **Giữ thẻ ở trạng thái phóng to** giữ mọi thẻ ở trạng thái phóng to sau khi bạn phóng to một thẻ, cho đến khi bạn thu nhỏ lại một thẻ.

@@ -128786,6 +128786,13 @@
           "sideBySideViews": {
             "type": "boolean"
           },
+          "settingsLayout": {
+            "type": "string",
+            "enum": [
+              "single",
+              "two"
+            ]
+          },
           "privateDetailsShown": {
             "type": "boolean"
           },
@@ -141649,6 +141656,13 @@
               "sideBySideViews": {
                 "type": "boolean"
               },
+              "settingsLayout": {
+                "type": "string",
+                "enum": [
+                  "single",
+                  "two"
+                ]
+              },
               "privateDetailsShown": {
                 "type": "boolean"
               },
@@ -143649,6 +143663,13 @@
           },
           "sideBySideViews": {
             "type": "boolean"
+          },
+          "settingsLayout": {
+            "type": "string",
+            "enum": [
+              "single",
+              "two"
+            ]
           },
           "privateDetailsShown": {
             "type": "boolean"
@@ -146305,6 +146326,13 @@
               },
               "sideBySideViews": {
                 "type": "boolean"
+              },
+              "settingsLayout": {
+                "type": "string",
+                "enum": [
+                  "single",
+                  "two"
+                ]
               },
               "privateDetailsShown": {
                 "type": "boolean"
@@ -169906,6 +169934,7 @@
                       "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
+                      "settings-layout",
                       "card-view",
                       "ambient-music",
                       "ambient-own-style",
@@ -170623,6 +170652,7 @@
                       "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
+                      "settings-layout",
                       "card-view",
                       "ambient-music",
                       "ambient-own-style",
@@ -171556,6 +171586,7 @@
                       "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
+                      "settings-layout",
                       "card-view",
                       "ambient-music",
                       "ambient-own-style",
@@ -207906,6 +207937,7 @@
                       "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
+                      "settings-layout",
                       "card-view",
                       "ambient-music",
                       "ambient-own-style",
@@ -208623,6 +208655,7 @@
                       "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
+                      "settings-layout",
                       "card-view",
                       "ambient-music",
                       "ambient-own-style",
@@ -209416,6 +209449,7 @@
                       "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
+                      "settings-layout",
                       "card-view",
                       "ambient-music",
                       "ambient-own-style",
@@ -209798,6 +209832,13 @@
               },
               "sideBySideViews": {
                 "type": "boolean"
+              },
+              "settingsLayout": {
+                "type": "string",
+                "enum": [
+                  "single",
+                  "two"
+                ]
               },
               "privateDetailsShown": {
                 "type": "boolean"

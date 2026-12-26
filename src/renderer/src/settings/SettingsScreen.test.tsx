@@ -4,10 +4,15 @@ import { registerBuiltinPlugin } from "../plugins/builtin";
 import { orderSettingsSections, pluginHost } from "../plugins/host";
 import {
   SETTINGS_COLUMN_PX,
+  SETTINGS_TWO_PANE_COLUMN_PX,
+  SETTINGS_TWO_PANE_MIN_WIDTH_PX,
+  SETTINGS_TWO_PANE_SECTIONS,
   SettingsScreen,
+  sectionMaxWidth,
   sectionsFor,
   settingsColumnStyle,
   tabStep,
+  usesTwoPaneSettings,
 } from "./SettingsScreen";
 
 describe("Settings column", () => {
@@ -16,6 +21,20 @@ describe("Settings column", () => {
     expect(style.width).toBe(SETTINGS_COLUMN_PX);
     expect(style.maxWidth).toBe("100%");
     expect(style.boxSizing).toBe("border-box");
+  });
+
+  // INA-242: optional two-pane Settings layout from 1,320 CSS px, capped at 1,560 CSS px,
+  // scoped to General and Appearance with >= 520 px per pane and 24 px gap.
+  it("activates two-pane layout only when opted in and available width is at least 1,320 CSS px", () => {
+    expect(SETTINGS_TWO_PANE_MIN_WIDTH_PX).toBe(1320);
+    expect(SETTINGS_TWO_PANE_COLUMN_PX).toBe(1560);
+    expect(usesTwoPaneSettings("single", 1440)).toBe(false);
+    expect(usesTwoPaneSettings("two", 1319)).toBe(false);
+    expect(usesTwoPaneSettings("two", 1320)).toBe(true);
+    expect(usesTwoPaneSettings("two", 1600)).toBe(true);
+    expect(settingsColumnStyle(true).width).toBe(1560);
+    expect(sectionMaxWidth("standard", true)).toBe(1320);
+    expect([...SETTINGS_TWO_PANE_SECTIONS].sort()).toEqual(["appearance", "general"]);
   });
 
   it("offers a computer that controls another every section but Observe", () => {

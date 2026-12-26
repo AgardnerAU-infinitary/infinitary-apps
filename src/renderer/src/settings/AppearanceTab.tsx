@@ -156,6 +156,8 @@ export function AppearanceTab() {
   const smallerKeys = useCommandKeys("size.smaller");
   const size = useShellStore((s) => s.size);
   const setSize = useShellStore((s) => s.setSize);
+  const settingsLayout = useShellStore((s) => s.settingsLayout);
+  const setSettingsLayout = useShellStore((s) => s.setSettingsLayout);
   const defaultCardSize = useShellStore((s) => s.defaultCardSize);
   const setDefaultCardSize = useShellStore((s) => s.setDefaultCardSize);
   const keepCardsMaximized = useShellStore((s) => s.keepCardsMaximized);
@@ -199,158 +201,186 @@ export function AppearanceTab() {
           {m.settingsAppearanceOwnLook({ place: HERE.this, computer: thisMac.name })}
         </p>
       )}
-      <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
-        {themeRow}
-        <SettingRow
-          id="size"
-          error={errorFor("size")}
-          title={m.settingsAppearanceSize()}
-          description={sizeDescription(largerKeys.keys, smallerKeys.keys)}
-          control={
-            <GroupedPills
-              name={m.settingsAppearanceSize()}
-              htmlName="appearance-size"
-              value={String(size)}
-              options={UI_SIZES.map((value) => ({
-                value: String(value),
-                label: <span style={{ fontFamily: "var(--font-mono)" }}>{value}%</span>,
-              }))}
-              onChange={(value) => setSize(Number(value) as UiSize)}
-            />
-          }
-        />
-        <SettingRow
-          id="default-card-size"
-          error={errorFor("defaultCardSize")}
-          title={m.settingsAppearanceCardSize()}
-          description={m.settingsAppearanceCardSizeDescription()}
-          control={
-            <GroupedPills
-              name={m.settingsAppearanceCardSize()}
-              htmlName="default-card-size"
-              value={defaultCardSize}
-              options={[
-                { value: "usual", label: m.settingsAppearanceCardUsual() },
-                { value: "wide", label: m.settingsAppearanceCardWide() },
-                { value: "full", label: m.settingsAppearanceCardFull() },
-                { value: "maximized", label: m.settingsAppearanceCardMaximized() },
-              ]}
-              onChange={setDefaultCardSize}
-            />
-          }
-        />
-        <SettingRow
-          id="keep-cards-maximized"
-          error={errorFor("keepCardsMaximized")}
-          title={m.settingsAppearanceKeepMaximized()}
-          description={m.settingsAppearanceKeepMaximizedDescription()}
-          control={
-            <Switch
-              checked={keepCardsMaximized}
-              aria-label={m.settingsAppearanceKeepMaximized()}
-              onChange={setKeepCardsMaximized}
-            />
-          }
-        />
-        <SettingRow
-          id="side-by-side-views"
-          error={errorFor("sideBySideViews")}
-          title={m.settingsAppearanceSideBySide()}
-          description={m.settingsAppearanceSideBySideDescription()}
-          control={
-            <Switch
-              checked={sideBySideViews}
-              aria-label={m.settingsAppearanceSideBySide()}
-              onChange={setSideBySideViews}
-            />
-          }
-        />
-        <SettingRow
-          id="crew-labels"
-          error={errorFor("crewLabels")}
-          title={m.settingsAppearanceCrewLabels()}
-          description={m.settingsAppearanceCrewLabelsDescription({
-            count: formatNumber(CREW_NAMES_UP_TO),
-          })}
-          control={
-            <GroupedPills
-              name={m.settingsAppearanceCrewLabels()}
-              htmlName="crew-labels"
-              value={crewLabels}
-              options={[
-                { value: "model", label: m.settingsAppearanceCrewLabelsModel() },
-                { value: "key", label: m.settingsAppearanceCrewLabelsKey() },
-                { value: "short", label: m.settingsAppearanceCrewLabelsShort() },
-                { value: "off", label: m.settingsAppearanceCrewLabelsOff() },
-              ]}
-              onChange={setCrewLabels}
-            />
-          }
-        />
-        {groupingShown && (
-          <SettingRow
-            id="crew-grouping"
-            error={errorFor("crewGrouping")}
-            title={m.settingsAppearanceCrewGrouping()}
-            description={m.settingsAppearanceCrewGroupingDescription()}
-            control={
-              <GroupedPills
-                name={m.settingsAppearanceCrewGrouping()}
-                htmlName="crew-grouping"
-                value={crewGrouping}
-                options={[
-                  { value: "computer", label: m.settingsAppearanceCrewGroupingComputer() },
-                  { value: "project", label: m.settingsAppearanceCrewGroupingProject() },
-                  { value: "none", label: m.settingsAppearanceCrewGroupingNone() },
-                ]}
-                onChange={setCrewGrouping}
-              />
-            }
-          />
-        )}
-        {/* Only a window over the system's material has a wash (docs/translucent-window.md);
-            it takes the theme's color (docs/themes.md), so it sits just above the tiles. */}
-        {desktop.material && (
-          <SettingRow
-            id="window-wash"
-            error={errorFor("washStrength")}
-            title={m.settingsAppearanceWash()}
-            description={m.settingsAppearanceWashDescription()}
-            control={
-              <label
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "var(--space-2)",
-                  color: "var(--fg-2)",
-                  fontFamily: "var(--font-ui)",
-                  fontSize: "var(--text-sm)",
-                }}
-              >
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  step={1}
-                  value={washStrength}
-                  aria-label={m.settingsAppearanceWash()}
-                  aria-valuetext={m.settingsAppearanceWashValue({ percent: String(washStrength) })}
-                  onChange={(event) => setWashStrength(Number(event.target.value))}
-                  style={{ accentColor: "var(--accent)" }}
+      <div data-settings-panes-grid="">
+        <div data-settings-pane="primary">
+          <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
+            {themeRow}
+            <SettingRow
+              id="size"
+              error={errorFor("size")}
+              title={m.settingsAppearanceSize()}
+              description={sizeDescription(largerKeys.keys, smallerKeys.keys)}
+              control={
+                <GroupedPills
+                  name={m.settingsAppearanceSize()}
+                  htmlName="appearance-size"
+                  value={String(size)}
+                  options={UI_SIZES.map((value) => ({
+                    value: String(value),
+                    label: <span style={{ fontFamily: "var(--font-mono)" }}>{value}%</span>,
+                  }))}
+                  onChange={(value) => setSize(Number(value) as UiSize)}
                 />
-                <span style={{ minWidth: "3ch", textAlign: "end", fontFamily: "var(--font-mono)" }}>
-                  {washStrength}%
-                </span>
-              </label>
-            }
-          />
-        )}
-        {/* Below the rows above, so they stay on screen in the smallest window. */}
-        <FontRows />
-        {/* Last, so the rows above stay on screen in the smallest window. */}
-        <LanguageRow computer={windowDefaultLanguage()} view={isView(thisMac)} />
+              }
+            />
+            <SettingRow
+              id="settings-layout"
+              error={errorFor("settingsLayout")}
+              title={m.settingsAppearanceLayout()}
+              description={m.settingsAppearanceLayoutDescription()}
+              control={
+                <GroupedPills
+                  name={m.settingsAppearanceLayout()}
+                  htmlName="settings-layout"
+                  value={settingsLayout}
+                  options={[
+                    { value: "single", label: m.settingsAppearanceLayoutSingle() },
+                    { value: "two", label: m.settingsAppearanceLayoutTwo() },
+                  ]}
+                  onChange={setSettingsLayout}
+                />
+              }
+            />
+            <SettingRow
+              id="default-card-size"
+              error={errorFor("defaultCardSize")}
+              title={m.settingsAppearanceCardSize()}
+              description={m.settingsAppearanceCardSizeDescription()}
+              control={
+                <GroupedPills
+                  name={m.settingsAppearanceCardSize()}
+                  htmlName="default-card-size"
+                  value={defaultCardSize}
+                  options={[
+                    { value: "usual", label: m.settingsAppearanceCardUsual() },
+                    { value: "wide", label: m.settingsAppearanceCardWide() },
+                    { value: "full", label: m.settingsAppearanceCardFull() },
+                    { value: "maximized", label: m.settingsAppearanceCardMaximized() },
+                  ]}
+                  onChange={setDefaultCardSize}
+                />
+              }
+            />
+            <SettingRow
+              id="keep-cards-maximized"
+              error={errorFor("keepCardsMaximized")}
+              title={m.settingsAppearanceKeepMaximized()}
+              description={m.settingsAppearanceKeepMaximizedDescription()}
+              control={
+                <Switch
+                  checked={keepCardsMaximized}
+                  aria-label={m.settingsAppearanceKeepMaximized()}
+                  onChange={setKeepCardsMaximized}
+                />
+              }
+            />
+            <SettingRow
+              id="side-by-side-views"
+              error={errorFor("sideBySideViews")}
+              title={m.settingsAppearanceSideBySide()}
+              description={m.settingsAppearanceSideBySideDescription()}
+              control={
+                <Switch
+                  checked={sideBySideViews}
+                  aria-label={m.settingsAppearanceSideBySide()}
+                  onChange={setSideBySideViews}
+                />
+              }
+            />
+            <SettingRow
+              id="crew-labels"
+              error={errorFor("crewLabels")}
+              title={m.settingsAppearanceCrewLabels()}
+              description={m.settingsAppearanceCrewLabelsDescription({
+                count: formatNumber(CREW_NAMES_UP_TO),
+              })}
+              control={
+                <GroupedPills
+                  name={m.settingsAppearanceCrewLabels()}
+                  htmlName="crew-labels"
+                  value={crewLabels}
+                  options={[
+                    { value: "model", label: m.settingsAppearanceCrewLabelsModel() },
+                    { value: "key", label: m.settingsAppearanceCrewLabelsKey() },
+                    { value: "short", label: m.settingsAppearanceCrewLabelsShort() },
+                    { value: "off", label: m.settingsAppearanceCrewLabelsOff() },
+                  ]}
+                  onChange={setCrewLabels}
+                />
+              }
+            />
+            {groupingShown && (
+              <SettingRow
+                id="crew-grouping"
+                error={errorFor("crewGrouping")}
+                title={m.settingsAppearanceCrewGrouping()}
+                description={m.settingsAppearanceCrewGroupingDescription()}
+                control={
+                  <GroupedPills
+                    name={m.settingsAppearanceCrewGrouping()}
+                    htmlName="crew-grouping"
+                    value={crewGrouping}
+                    options={[
+                      { value: "computer", label: m.settingsAppearanceCrewGroupingComputer() },
+                      { value: "project", label: m.settingsAppearanceCrewGroupingProject() },
+                      { value: "none", label: m.settingsAppearanceCrewGroupingNone() },
+                    ]}
+                    onChange={setCrewGrouping}
+                  />
+                }
+              />
+            )}
+            {/* Only a window over the system's material has a wash (docs/translucent-window.md);
+            it takes the theme's color (docs/themes.md), so it sits just above the tiles. */}
+            {desktop.material && (
+              <SettingRow
+                id="window-wash"
+                error={errorFor("washStrength")}
+                title={m.settingsAppearanceWash()}
+                description={m.settingsAppearanceWashDescription()}
+                control={
+                  <label
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "var(--space-2)",
+                      color: "var(--fg-2)",
+                      fontFamily: "var(--font-ui)",
+                      fontSize: "var(--text-sm)",
+                    }}
+                  >
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={washStrength}
+                      aria-label={m.settingsAppearanceWash()}
+                      aria-valuetext={m.settingsAppearanceWashValue({
+                        percent: String(washStrength),
+                      })}
+                      onChange={(event) => setWashStrength(Number(event.target.value))}
+                      style={{ accentColor: "var(--accent)" }}
+                    />
+                    <span
+                      style={{ minWidth: "3ch", textAlign: "end", fontFamily: "var(--font-mono)" }}
+                    >
+                      {washStrength}%
+                    </span>
+                  </label>
+                }
+              />
+            )}
+            {/* Below the rows above, so they stay on screen in the smallest window. */}
+            <FontRows />
+            {/* Last, so the rows above stay on screen in the smallest window. */}
+            <LanguageRow computer={windowDefaultLanguage()} view={isView(thisMac)} />
+          </div>
+        </div>
+        <div data-settings-pane="secondary">
+          <SoundRows />
+        </div>
       </div>
-      <SoundRows />
     </div>
   );
 }
@@ -382,7 +412,7 @@ function SoundRows() {
   const errorFor = (choice: AppearanceChoice) =>
     appearanceError?.choice === choice ? appearanceError.message : null;
   return (
-    <div style={{ marginTop: SECTION_GAP }}>
+    <div>
       <SectionLabel>{m.settingsSoundHeading()}</SectionLabel>
       <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
         <SettingRow

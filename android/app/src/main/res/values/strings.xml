@@ -7073,6 +7073,10 @@
     <string name="settingsAppearanceCrewNotGrouped">Crew animation not grouped</string>
     <string name="settingsAppearanceKeepMaximized">Keep cards maximized</string>
     <string name="settingsAppearanceKeepMaximizedDescription">After you maximize a card, every card stays maximized until you restore one.</string>
+    <string name="settingsAppearanceLayout">Settings layout</string>
+    <string name="settingsAppearanceLayoutDescription">Two columns in General and Appearance on wide windows.</string>
+    <string name="settingsAppearanceLayoutSingle">Single column</string>
+    <string name="settingsAppearanceLayoutTwo">Two columns</string>
     <string name="settingsAppearanceOwnLook">Set on %2$s only. %1$s keeps its own.</string>
     <string name="settingsAppearanceSideBySide">Show views side by side on wide windows</string>
     <string name="settingsAppearanceSideBySideDescription">On a wide window, the list, the card and the conversation show as columns.</string>
@@ -8944,6 +8948,7 @@
     <string name="settingsPlaceWordsDictation">voice, speech, microphone, talk</string>
     <string name="settingsPlaceWordsInbox">inbox, notes, command line, terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, shortcuts, keys</string>
+    <string name="settingsPlaceWordsLayout">columns, two pane, two-pane, wide, layout</string>
     <string name="settingsPlaceWordsNotifications">notifications, alerts, banners</string>
     <string name="settingsPlaceWordsPrivateDetails">privacy, email, IP address, key, screen sharing, streaming, recording, hide</string>
     <string name="settingsPlaceWordsPurge">delete, erase, clean up, disk space</string>

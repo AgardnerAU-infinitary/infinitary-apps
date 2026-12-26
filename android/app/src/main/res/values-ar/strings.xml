@@ -8053,6 +8053,10 @@
     <string name="settingsAppearanceCrewNotGrouped">رسوم الطاقم المتحركة بلا تجميع</string>
     <string name="settingsAppearanceKeepMaximized">إبقاء البطاقات مكبّرة</string>
     <string name="settingsAppearanceKeepMaximizedDescription">بعد تكبير بطاقة، تبقى كل البطاقات مكبّرة حتى تعيد إحداها إلى حجمها.</string>
+    <string name="settingsAppearanceLayout">تخطيط الإعدادات</string>
+    <string name="settingsAppearanceLayoutDescription">عمودان في عام والمظهر في النوافذ العريضة.</string>
+    <string name="settingsAppearanceLayoutSingle">عمود واحد</string>
+    <string name="settingsAppearanceLayoutTwo">عمودان</string>
     <string name="settingsAppearanceOwnLook">مضبوط على %2$s فقط. يحتفظ %1$s بإعداده الخاص.</string>
     <string name="settingsAppearanceSideBySide">عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة</string>
     <string name="settingsAppearanceSideBySideDescription">في نافذة عريضة، تظهر القائمة والبطاقة والمحادثة كأعمدة.</string>
@@ -10088,6 +10092,7 @@
     <string name="settingsPlaceWordsDictation">صوت, كلام, ميكروفون, تحدث</string>
     <string name="settingsPlaceWordsInbox">صندوق الوارد, ملاحظات, سطر الأوامر, الطرفية</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, اختصارات, مفاتيح</string>
+    <string name="settingsPlaceWordsLayout">أعمدة, عمودان, لوحان, عريض, تخطيط</string>
     <string name="settingsPlaceWordsNotifications">إشعارات, تنبيهات, لافتات</string>
     <string name="settingsPlaceWordsPrivateDetails">الخصوصية, بريد إلكتروني, عنوان IP, مفتاح, مشاركة الشاشة, بث, تسجيل, إخفاء</string>
     <string name="settingsPlaceWordsPurge">حذف, مسح, تنظيف, مساحة القرص</string>

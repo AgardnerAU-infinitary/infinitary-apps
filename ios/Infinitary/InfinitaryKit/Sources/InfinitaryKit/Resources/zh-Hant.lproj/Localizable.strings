@@ -6090,6 +6090,10 @@
 "settingsAppearanceCrewNotGrouped" = "船員動畫未分組";
 "settingsAppearanceKeepMaximized" = "讓卡片保持最大化";
 "settingsAppearanceKeepMaximizedDescription" = "最大化一張卡片後，所有卡片都會保持最大化，直到你還原其中一張。";
+"settingsAppearanceLayout" = "設定版面配置";
+"settingsAppearanceLayoutDescription" = "在寬視窗中以兩欄顯示一般和外觀。";
+"settingsAppearanceLayoutSingle" = "單欄";
+"settingsAppearanceLayoutTwo" = "兩欄";
 "settingsAppearanceOwnLook" = "只在 %2$@ 上設定。%1$@ 保留自己的設定。";
 "settingsAppearanceSideBySide" = "在寬視窗中並排顯示檢視";
 "settingsAppearanceSideBySideDescription" = "在寬視窗中，清單、卡片和對話會以欄的形式並排顯示。";
@@ -7797,6 +7801,7 @@
 "settingsPlaceWordsDictation" = "語音, 說話, 麥克風, 聽寫";
 "settingsPlaceWordsInbox" = "收件匣, 筆記, 命令列, 終端機";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, 快捷鍵, 按鍵";
+"settingsPlaceWordsLayout" = "欄, 雙欄, 兩欄, 寬視窗, 版面配置";
 "settingsPlaceWordsNotifications" = "通知, 提醒, 橫幅";
 "settingsPlaceWordsPrivateDetails" = "隱私, 電子郵件, IP 位址, 金鑰, 螢幕分享, 直播, 錄影, 隱藏";
 "settingsPlaceWordsPurge" = "刪除, 清除, 清理, 磁碟空間";

@@ -6613,6 +6613,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crew-labels": true,
     "crew-grouping": true,
     "side-by-side-views": true,
+    "settings-layout": true,
     "card-view": true,
     "ambient-music": true,
     // Saves only: panelChange.ts refuses a panel's `remove`, since a panel never deletes.
@@ -198033,6 +198034,146 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `After you maximize a card, every card stays maximized until you restore one.`;
   }
+  function settingsAppearanceLayout() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تخطيط الإعدادات`;
+      case "cs":
+        return `Rozvržení Nastavení`;
+      case "de":
+        return `Layout der Einstellungen`;
+      case "es":
+        return `Diseño de Configuración`;
+      case "fr":
+        return `Disposition des Réglages`;
+      case "ja":
+        return `設定のレイアウト`;
+      case "ko":
+        return `설정 레이아웃`;
+      case "pl":
+        return `Układ Ustawień`;
+      case "pt-BR":
+        return `Layout dos Ajustes`;
+      case "ru":
+        return `Макет Настроек`;
+      case "vi":
+        return `Bố cục Cài đặt`;
+      case "zh-Hans":
+        return `设置布局`;
+      case "zh-Hant":
+        return `設定版面配置`;
+      case "en-XA":
+        return `[Šéţţîñĝš ļáýöûţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Settings layout‬`;
+    }
+    return `Settings layout`;
+  }
+  function settingsAppearanceLayoutDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عمودان في عام والمظهر في النوافذ العريضة.`;
+      case "cs":
+        return `Dva sloupce v sekcích Obecné a Vzhled v širokých oknech.`;
+      case "de":
+        return `Zwei Spalten unter Allgemein und Erscheinungsbild in breiten Fenstern.`;
+      case "es":
+        return `Dos columnas en General y Apariencia en ventanas anchas.`;
+      case "fr":
+        return `Deux colonnes dans Général et Apparence dans les fenêtres larges.`;
+      case "ja":
+        return `広いウィンドウで一般と外観を2列で表示します。`;
+      case "ko":
+        return `넓은 창에서 일반과 모양을 두 열로 표시합니다.`;
+      case "pl":
+        return `Dwie kolumny w sekcjach Ogólne i Wygląd w szerokich oknach.`;
+      case "pt-BR":
+        return `Duas colunas em Geral e Aparência em janelas largas.`;
+      case "ru":
+        return `Две колонки в разделах Основные и Оформление в широких окнах.`;
+      case "vi":
+        return `Hai cột trong Chung và Giao diện trên cửa sổ rộng.`;
+      case "zh-Hans":
+        return `在宽窗口中以两列显示通用和外观。`;
+      case "zh-Hant":
+        return `在寬視窗中以兩欄顯示一般和外觀。`;
+      case "en-XA":
+        return `[Ţŵö çöļûɱñš îñ Ĝéñéŕáļ áñð Åþþéáŕáñçé öñ ŵîðé ŵîñðöŵš. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Two columns in General and Appearance on wide windows.‬`;
+    }
+    return `Two columns in General and Appearance on wide windows.`;
+  }
+  function settingsAppearanceLayoutSingle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عمود واحد`;
+      case "cs":
+        return `Jeden sloupec`;
+      case "de":
+        return `Eine Spalte`;
+      case "es":
+        return `Una columna`;
+      case "fr":
+        return `Une colonne`;
+      case "ja":
+        return `1列`;
+      case "ko":
+        return `한 열`;
+      case "pl":
+        return `Jedna kolumna`;
+      case "pt-BR":
+        return `Uma coluna`;
+      case "ru":
+        return `Одна колонка`;
+      case "vi":
+        return `Một cột`;
+      case "zh-Hans":
+        return `单列`;
+      case "zh-Hant":
+        return `單欄`;
+      case "en-XA":
+        return `[Šîñĝļé çöļûɱñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Single column‬`;
+    }
+    return `Single column`;
+  }
+  function settingsAppearanceLayoutTwo() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عمودان`;
+      case "cs":
+        return `Dva sloupce`;
+      case "de":
+        return `Zwei Spalten`;
+      case "es":
+        return `Dos columnas`;
+      case "fr":
+        return `Deux colonnes`;
+      case "ja":
+        return `2列`;
+      case "ko":
+        return `두 열`;
+      case "pl":
+        return `Dwie kolumny`;
+      case "pt-BR":
+        return `Duas colunas`;
+      case "ru":
+        return `Две колонки`;
+      case "vi":
+        return `Hai cột`;
+      case "zh-Hans":
+        return `两列`;
+      case "zh-Hant":
+        return `兩欄`;
+      case "en-XA":
+        return `[Ţŵö çöļûɱñš ~~~~]`;
+      case "ar-XB":
+        return `‮Two columns‬`;
+    }
+    return `Two columns`;
+  }
   function settingsAppearanceOwnLook(input2) {
     const computer = input2.computer;
     const place = input2.place;
@@ -263893,6 +264034,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮vim, emacs, tmux, shortcuts, keys‬`;
     }
     return `vim, emacs, tmux, shortcuts, keys`;
+  }
+  function settingsPlaceWordsLayout() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أعمدة, عمودان, لوحان, عريض, تخطيط`;
+      case "cs":
+        return `sloupce, dva sloupce, dva panely, široké, rozvržení`;
+      case "de":
+        return `Spalten, zweispaltig, breit, Layout`;
+      case "es":
+        return `columnas, dos paneles, ancho, diseño`;
+      case "fr":
+        return `colonnes, deux volets, large, disposition`;
+      case "ja":
+        return `列, 2ペイン, 2列, 広い, レイアウト`;
+      case "ko":
+        return `열, 두 패널, 두 열, 넓은 창, 레이아웃`;
+      case "pl":
+        return `kolumny, dwa panele, szerokie, układ`;
+      case "pt-BR":
+        return `colunas, dois painéis, largo, layout`;
+      case "ru":
+        return `колонки, две панели, широкий, макет`;
+      case "vi":
+        return `cột, hai khung, hai cột, rộng, bố cục`;
+      case "zh-Hans":
+        return `列, 双栏, 两列, 宽窗口, 布局`;
+      case "zh-Hant":
+        return `欄, 雙欄, 兩欄, 寬視窗, 版面配置`;
+      case "en-XA":
+        return `[çöļûɱñš, ţŵö þáñé, ţŵö-þáñé, ŵîðé, ļáýöûţ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮columns, two pane, two-pane, wide, layout‬`;
+    }
+    return `columns, two pane, two-pane, wide, layout`;
   }
   function settingsPlaceWordsNotifications() {
     switch (currentLanguage()) {
@@ -361309,6 +361485,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceCrewNotGrouped,
     settingsAppearanceKeepMaximized,
     settingsAppearanceKeepMaximizedDescription,
+    settingsAppearanceLayout,
+    settingsAppearanceLayoutDescription,
+    settingsAppearanceLayoutSingle,
+    settingsAppearanceLayoutTwo,
     settingsAppearanceOwnLook,
     settingsAppearanceSideBySide,
     settingsAppearanceSideBySideDescription,
@@ -363057,6 +363237,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPlaceWordsDictation,
     settingsPlaceWordsInbox,
     settingsPlaceWordsKeyboardPreset,
+    settingsPlaceWordsLayout,
     settingsPlaceWordsNotifications,
     settingsPlaceWordsPrivateDetails,
     settingsPlaceWordsPurge,
@@ -370393,6 +370574,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceCrewNotGrouped": [],
     "settingsAppearanceKeepMaximized": [],
     "settingsAppearanceKeepMaximizedDescription": [],
+    "settingsAppearanceLayout": [],
+    "settingsAppearanceLayoutDescription": [],
+    "settingsAppearanceLayoutSingle": [],
+    "settingsAppearanceLayoutTwo": [],
     "settingsAppearanceOwnLook": ["computer", "place"],
     "settingsAppearanceSideBySide": [],
     "settingsAppearanceSideBySideDescription": [],
@@ -372141,6 +372326,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPlaceWordsDictation": [],
     "settingsPlaceWordsInbox": [],
     "settingsPlaceWordsKeyboardPreset": [],
+    "settingsPlaceWordsLayout": [],
     "settingsPlaceWordsNotifications": [],
     "settingsPlaceWordsPrivateDetails": [],
     "settingsPlaceWordsPurge": [],

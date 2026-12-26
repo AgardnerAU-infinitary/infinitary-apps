@@ -7073,6 +7073,10 @@
     <string name="settingsAppearanceCrewNotGrouped">Crew-Animation nicht gruppiert</string>
     <string name="settingsAppearanceKeepMaximized">Karten maximiert lassen</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Nachdem du eine Karte maximiert hast, bleibt jede Karte maximiert, bis du eine wiederherstellst.</string>
+    <string name="settingsAppearanceLayout">Layout der Einstellungen</string>
+    <string name="settingsAppearanceLayoutDescription">Zwei Spalten unter Allgemein und Erscheinungsbild in breiten Fenstern.</string>
+    <string name="settingsAppearanceLayoutSingle">Eine Spalte</string>
+    <string name="settingsAppearanceLayoutTwo">Zwei Spalten</string>
     <string name="settingsAppearanceOwnLook">Nur auf %2$s eingestellt. %1$s behält seine eigene Einstellung.</string>
     <string name="settingsAppearanceSideBySide">Ansichten in breiten Fenstern nebeneinander zeigen</string>
     <string name="settingsAppearanceSideBySideDescription">In einem breiten Fenster erscheinen die Liste, die Karte und die Unterhaltung als Spalten.</string>
@@ -8944,6 +8948,7 @@
     <string name="settingsPlaceWordsDictation">Stimme, Sprache, Mikrofon, sprechen</string>
     <string name="settingsPlaceWordsInbox">Posteingang, Notizen, Befehlszeile, Terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, Tastenkürzel, Tasten</string>
+    <string name="settingsPlaceWordsLayout">Spalten, zweispaltig, breit, Layout</string>
     <string name="settingsPlaceWordsNotifications">Mitteilungen, Benachrichtigungen, Hinweise</string>
     <string name="settingsPlaceWordsPrivateDetails">Datenschutz, E-Mail, IP-Adresse, Schlüssel, Bildschirm teilen, Streaming, Aufnahme, verbergen</string>
     <string name="settingsPlaceWordsPurge">löschen, entfernen, aufräumen, Speicherplatz</string>

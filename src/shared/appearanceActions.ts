@@ -13,6 +13,7 @@ import {
   crewLabelsSchema,
   DEFAULT_CREW_LABELS,
   defaultCardSizeSchema,
+  settingsLayoutSchema,
   uiSizeSchema,
   washStrengthSchema,
 } from "./preferences";
@@ -21,6 +22,7 @@ import {
   crewGroupingValue,
   crewLabelsValue,
   crewModelNamesValue,
+  settingsLayoutValue,
   sideBySideValue,
   sizeValue,
   washValue,
@@ -148,6 +150,20 @@ export const appearanceLines = {
     toRequest: (v, current) => [{ ...(current as Appearance), sideBySideViews: v.on }],
     readValue: sideBySideValue,
     done: (v) => `side-by-side views ${v.on ? "on" : "off"}`,
+  },
+  "settings-layout": {
+    fields: ["settingsLayout"],
+    area: "appearance",
+    tier: "asked",
+    change: "inf:settings:appearance:set",
+    current: "inf:settings:appearance:get",
+    value: z.strictObject({ layout: settingsLayoutSchema }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "How Settings lays out General and Appearance on wide windows, when asked: single (the default) keeps one centred column; two puts two content panes beside the tabs once the window has at least 1,320 CSS px of available width. It changes only how this window lays out Settings, never any setting's behavior.",
+    toRequest: (v, current) => [{ ...(current as Appearance), settingsLayout: v.layout }],
+    readValue: settingsLayoutValue,
+    done: (v) =>
+      v.layout === "two" ? m.settingsAppearanceLayoutTwo() : m.settingsAppearanceLayoutSingle(),
   },
   "crew-grouping": {
     fields: ["crewGrouping"],

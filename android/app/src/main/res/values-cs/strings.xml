@@ -7563,6 +7563,10 @@
     <string name="settingsAppearanceCrewNotGrouped">Animace posádky bez seskupení</string>
     <string name="settingsAppearanceKeepMaximized">Ponechat karty maximalizované</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Když maximalizujete kartu, zůstane každá karta maximalizovaná, dokud některou neobnovíte.</string>
+    <string name="settingsAppearanceLayout">Rozvržení Nastavení</string>
+    <string name="settingsAppearanceLayoutDescription">Dva sloupce v sekcích Obecné a Vzhled v širokých oknech.</string>
+    <string name="settingsAppearanceLayoutSingle">Jeden sloupec</string>
+    <string name="settingsAppearanceLayoutTwo">Dva sloupce</string>
     <string name="settingsAppearanceOwnLook">Nastaveno jen pro %2$s. %1$s má vlastní nastavení.</string>
     <string name="settingsAppearanceSideBySide">Zobrazení vedle sebe v širokých oknech</string>
     <string name="settingsAppearanceSideBySideDescription">V širokém okně se seznam, karta a konverzace zobrazují ve sloupcích.</string>
@@ -9516,6 +9520,7 @@
     <string name="settingsPlaceWordsDictation">hlas, řeč, mikrofon, mluvit</string>
     <string name="settingsPlaceWordsInbox">doručená pošta, inbox, poznámky, příkazový řádek, terminál</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, zkratky, klávesy</string>
+    <string name="settingsPlaceWordsLayout">sloupce, dva sloupce, dva panely, široké, rozvržení</string>
     <string name="settingsPlaceWordsNotifications">upozornění, oznámení, výstrahy, bannery</string>
     <string name="settingsPlaceWordsPrivateDetails">soukromí, e-mail, IP adresa, klíč, sdílení obrazovky, streamování, nahrávání, skrýt</string>
     <string name="settingsPlaceWordsPurge">smazat, vymazat, uklidit, místo na disku</string>

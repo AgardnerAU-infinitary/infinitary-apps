@@ -14,6 +14,7 @@ import {
   DEFAULT_APPEARANCE,
   DEFAULT_CREW_LABELS,
   type DefaultCardSize,
+  type SettingsLayout,
   type Theme,
   type UiSize,
 } from "@shared/preferences";
@@ -68,6 +69,8 @@ export type AppearanceSlice = {
   cardView: CardView;
   /** Whether a wide window shows the views side by side as columns (docs/renderer.md, "Side-by-side views"). */
   sideBySideViews: boolean;
+  /** How Settings lays out General and Appearance on wide windows: single (default) or two. */
+  settingsLayout: SettingsLayout;
   /**
    * Whether the window draws emails, network addresses and keys in the open,
    * rather than hidden until pressed (docs/private-details.md).
@@ -121,6 +124,7 @@ export type AppearanceSlice = {
   setCrewGrouping: (grouping: CrewGrouping) => void;
   setCardView: (view: CardView) => void;
   setSideBySideViews: (on: boolean) => void;
+  setSettingsLayout: (layout: SettingsLayout) => void;
   setPrivateDetailsShown: (shown: boolean) => void;
   setAmbientMusic: (on: boolean) => void;
   setAmbientPlaysWhenAway: (plays: boolean) => void;
@@ -153,6 +157,7 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     // disk, never from these, so the overlay leaves the window's look as it is.
     cardView: overlay ? "stack" : (appearance.cardView ?? "stack"),
     sideBySideViews: overlay ? false : (appearance.sideBySideViews ?? true),
+    settingsLayout: appearance.settingsLayout ?? "single",
     privateDetailsShown: appearance.privateDetailsShown ?? false,
     ambientMusic: appearance.ambientMusic ?? false,
     ambientPlaysWhenAway: appearance.ambientPlaysWhenAway ?? false,
@@ -279,6 +284,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         crewGrouping: s.crewGrouping,
         cardView: s.cardView,
         sideBySideViews: s.sideBySideViews,
+        settingsLayout: s.settingsLayout,
         ...(s.privateDetailsShown ? { privateDetailsShown: true } : {}),
         ambientMusic: s.ambientMusic,
         ambientPlaysWhenAway: s.ambientPlaysWhenAway,
@@ -310,6 +316,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     crewGrouping: "computer",
     cardView: "stack",
     sideBySideViews: true,
+    settingsLayout: "single",
     privateDetailsShown: false,
     ambientMusic: false,
     ambientPlaysWhenAway: false,
@@ -389,6 +396,10 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     setSideBySideViews: (sideBySideViews) => {
       set({ sideBySideViews });
       saveAppearance("sideBySideViews", { sideBySideViews });
+    },
+    setSettingsLayout: (settingsLayout) => {
+      set({ settingsLayout });
+      saveAppearance("settingsLayout", { settingsLayout });
     },
     setPrivateDetailsShown: (privateDetailsShown) => {
       set({ privateDetailsShown });

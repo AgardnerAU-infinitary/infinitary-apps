@@ -204,6 +204,12 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
     title: m.settingsAppearanceSize,
     words: m.settingsPlaceWordsSize,
   },
+  {
+    section: "appearance",
+    item: "settings-layout",
+    title: m.settingsAppearanceLayout,
+    words: m.settingsPlaceWordsLayout,
+  },
   { section: "appearance", item: "default-card-size", title: m.settingsAppearanceCardSize },
   {
     section: "appearance",

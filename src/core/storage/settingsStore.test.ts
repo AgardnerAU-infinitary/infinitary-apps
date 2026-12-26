@@ -185,6 +185,26 @@ describe("SettingsStore preferences", () => {
     expect(new SettingsStore(db).getAppearance().sideBySideViews).toBeUndefined();
   });
 
+  // Two-pane Settings layout (INA-242): single column is the default, and two columns is kept
+  // in its own row only while chosen so an older build's strict appearance read never meets it.
+  it("keeps two-pane settingsLayout only in its own row, and reads single without one", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const readRow = (key: string) =>
+      db.prepare("SELECT value FROM settings WHERE key = ?").get(key);
+    expect(settings.getAppearance().settingsLayout).toBeUndefined();
+    settings.setAppearance({ theme: "dark", settingsLayout: "two" });
+    expect(readRow("settings-layout")).toBeDefined();
+    expect(String((readRow("appearance") as { value: string }).value)).not.toContain(
+      "settingsLayout",
+    );
+    settings.setAppearance({ theme: "light", washStrength: 30 });
+    expect(new SettingsStore(db).getAppearance().settingsLayout).toBe("two");
+    settings.setAppearance({ theme: "light", settingsLayout: "single" });
+    expect(readRow("settings-layout")).toBeUndefined();
+    expect(new SettingsStore(db).getAppearance().settingsLayout).toBeUndefined();
+  });
+
   // Hiding personal details on screen is on from the start (docs/private-details.md); showing them is kept in its own
   // row only while on, so an older build's strict read of the appearance row never meets it.
   it("keeps personal details shown only in their own row, and hides them without one", () => {

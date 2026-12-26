@@ -66,6 +66,30 @@
   text-overflow: ellipsis;
 }
 
+/* Optional two-pane layout for General and Appearance on wide windows
+   (>= 1,320 CSS px available width, design skill SettingsTabs.prompt.md).
+   The same pane containers stay mounted in both modes so resizing or
+   toggling never remounts controls or loses focus. */
+[data-settings-panes-grid] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+[data-settings-panes="two"] [data-settings-panes-grid] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+  row-gap: var(--space-6);
+}
+[data-settings-pane] {
+  min-width: 0;
+}
+/* Grid gap owns the spacing between primary and secondary panes in single-column
+   mode, and the secondary pane starts flush with the primary pane in two columns. */
+[data-settings-pane="secondary"] > :first-child {
+  margin-block-start: 0 !important;
+}
+
 /* Settings → Panels (design skill components/core/PanelsSettings.prompt.md):
    one column a rail wide or wider for each rail, side by side while both
    fit; each group a list in a hairline box, its rows parted by hairlines. */

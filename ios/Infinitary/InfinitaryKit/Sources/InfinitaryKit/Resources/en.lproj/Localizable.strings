@@ -6090,6 +6090,10 @@
 "settingsAppearanceCrewNotGrouped" = "Crew animation not grouped";
 "settingsAppearanceKeepMaximized" = "Keep cards maximized";
 "settingsAppearanceKeepMaximizedDescription" = "After you maximize a card, every card stays maximized until you restore one.";
+"settingsAppearanceLayout" = "Settings layout";
+"settingsAppearanceLayoutDescription" = "Two columns in General and Appearance on wide windows.";
+"settingsAppearanceLayoutSingle" = "Single column";
+"settingsAppearanceLayoutTwo" = "Two columns";
 "settingsAppearanceOwnLook" = "Set on %2$@ only. %1$@ keeps its own.";
 "settingsAppearanceSideBySide" = "Show views side by side on wide windows";
 "settingsAppearanceSideBySideDescription" = "On a wide window, the list, the card and the conversation show as columns.";
@@ -7797,6 +7801,7 @@
 "settingsPlaceWordsDictation" = "voice, speech, microphone, talk";
 "settingsPlaceWordsInbox" = "inbox, notes, command line, terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, shortcuts, keys";
+"settingsPlaceWordsLayout" = "columns, two pane, two-pane, wide, layout";
 "settingsPlaceWordsNotifications" = "notifications, alerts, banners";
 "settingsPlaceWordsPrivateDetails" = "privacy, email, IP address, key, screen sharing, streaming, recording, hide";
 "settingsPlaceWordsPurge" = "delete, erase, clean up, disk space";

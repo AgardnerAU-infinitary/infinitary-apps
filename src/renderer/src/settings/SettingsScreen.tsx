@@ -1,7 +1,8 @@
 import type { ThisMac } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import type { CommandId } from "@shared/keyboard";
-import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import type { SettingsLayout } from "@shared/preferences";
+import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
 import { useRestLabel } from "../design";
@@ -42,6 +43,18 @@ const TAB_GAP_PX = 32;
 /** The column's side gutters, each. */
 const GUTTER_PX = 20;
 
+/** Minimum available CSS width (after scrollbar reservation and UI zoom) for two-pane Settings. */
+export const SETTINGS_TWO_PANE_MIN_WIDTH_PX = 1320;
+/** Expanded Settings shell cap when two-pane layout is active. */
+export const SETTINGS_TWO_PANE_COLUMN_PX = 1560;
+/** Settings sections that split into two content panes when opted in and wide enough. */
+export const SETTINGS_TWO_PANE_SECTIONS: ReadonlySet<string> = new Set(["general", "appearance"]);
+
+/** Whether the Settings shell uses the expanded two-pane width for this choice and available width. */
+export function usesTwoPaneSettings(layout: SettingsLayout, availableWidth: number): boolean {
+  return layout === "two" && availableWidth >= SETTINGS_TWO_PANE_MIN_WIDTH_PX;
+}
+
 /**
  * The page's column: the tab column, the room after it and the widest
  * section, the same width whichever tab is shown, so the tabs never move
@@ -49,9 +62,9 @@ const GUTTER_PX = 20;
  */
 export const SETTINGS_COLUMN_PX = TAB_COLUMN_PX + TAB_GAP_PX + SECTION_WIDTH.wide;
 
-export function settingsColumnStyle() {
+export function settingsColumnStyle(twoPane = false) {
   return {
-    width: SETTINGS_COLUMN_PX,
+    width: twoPane ? SETTINGS_TWO_PANE_COLUMN_PX : SETTINGS_COLUMN_PX,
     maxWidth: "100%" as const,
     // Include the side gutters in the width cap, even when a section's
     // intrinsic size keeps this flex item from shrinking further.
@@ -61,9 +74,15 @@ export function settingsColumnStyle() {
 }
 
 /** The most a section takes beside the tabs: its own width less the gutters it no longer has. */
-export function sectionMaxWidth(width: SettingsSectionContribution["width"] = "wide"): number {
+export function sectionMaxWidth(
+  width: SettingsSectionContribution["width"] = "wide",
+  twoPane = false,
+): number {
+  if (twoPane) return SETTINGS_TWO_PANE_COLUMN_PX - GUTTER_PX * 2 - TAB_COLUMN_PX - TAB_GAP_PX;
   return SECTION_WIDTH[width] - GUTTER_PX * 2;
 }
+
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 function useOfferedSections(sections: readonly SettingsSectionContribution[]) {
   const [gates, setGates] = useState<Record<string, boolean>>({});
@@ -118,6 +137,32 @@ export function SettingsScreen() {
   const ids = useId();
   const tabDomId = (id: string) => `${ids}-tab-${id}`;
   const panelDomId = `${ids}-panel`;
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const settingsLayout = useShellStore((s) => s.settingsLayout);
+  const [availableWidth, setAvailableWidth] = useState(0);
+  useIsoLayoutEffect(() => {
+    const element = scrollRef.current;
+    if (!element) return;
+    const measure = () => {
+      const next = element.clientWidth;
+      setAvailableWidth((prev) => (prev === next ? prev : next));
+    };
+    measure();
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
+    observer?.observe(element);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+  const twoPaneShell = usesTwoPaneSettings(settingsLayout, availableWidth);
+  const sectionTwoPanes =
+    tab !== undefined &&
+    twoPaneShell &&
+    SETTINGS_TWO_PANE_SECTIONS.has(tab.id) &&
+    !tab.frame &&
+    !sectionWaitsForUpdate(thisMac, tab);
   const tabList = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   // A row a card, show-settings or a panel named, landed on once drawn.
@@ -141,6 +186,7 @@ export function SettingsScreen() {
   };
   return (
     <div
+      ref={scrollRef}
       data-screen-label="Settings"
       style={{
         // The scroll region starts where the top bar ends (52px), so a row
@@ -163,7 +209,11 @@ export function SettingsScreen() {
         scrollbarGutter: "stable",
       }}
     >
-      <div data-settings-column style={settingsColumnStyle()}>
+      <div
+        data-settings-column
+        data-settings-layout={twoPaneShell ? "two" : "single"}
+        style={settingsColumnStyle(twoPaneShell)}
+      >
         <SharingAsk />
         <div style={{ display: "flex", alignItems: "flex-start", gap: TAB_GAP_PX }}>
           <div
@@ -203,10 +253,15 @@ export function SettingsScreen() {
               aria-labelledby={tabDomId(tab.id)}
               tabIndex={-1}
               data-settings-section={tab.id}
+              data-settings-panes={sectionTwoPanes ? "two" : "single"}
               // One of the window's parts F6 moves between (app/regions.ts).
               data-window-region="settings-section"
               data-in-place-reveal={changed.current ? "fade" : undefined}
-              style={{ flex: "1 1 0", minWidth: 0, maxWidth: sectionMaxWidth(tab.width) }}
+              style={{
+                flex: "1 1 0",
+                minWidth: 0,
+                maxWidth: sectionMaxWidth(tab.width, sectionTwoPanes),
+              }}
             >
               {missing && (
                 <p role="status" data-setting-missing={missing.item}>

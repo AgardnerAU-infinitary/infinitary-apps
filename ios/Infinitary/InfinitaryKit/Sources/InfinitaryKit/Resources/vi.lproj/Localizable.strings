@@ -6090,6 +6090,10 @@
 "settingsAppearanceCrewNotGrouped" = "Hình động thủy thủ đoàn không nhóm";
 "settingsAppearanceKeepMaximized" = "Giữ thẻ ở trạng thái phóng to";
 "settingsAppearanceKeepMaximizedDescription" = "Sau khi bạn phóng to một thẻ, mọi thẻ đều giữ nguyên trạng thái phóng to cho đến khi bạn thu nhỏ lại một thẻ.";
+"settingsAppearanceLayout" = "Bố cục Cài đặt";
+"settingsAppearanceLayoutDescription" = "Hai cột trong Chung và Giao diện trên cửa sổ rộng.";
+"settingsAppearanceLayoutSingle" = "Một cột";
+"settingsAppearanceLayoutTwo" = "Hai cột";
 "settingsAppearanceOwnLook" = "Chỉ đặt trên %2$@. %1$@ giữ cài đặt riêng.";
 "settingsAppearanceSideBySide" = "Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng";
 "settingsAppearanceSideBySideDescription" = "Trên cửa sổ rộng, danh sách, thẻ và cuộc trò chuyện hiển thị thành các cột.";
@@ -7797,6 +7801,7 @@
 "settingsPlaceWordsDictation" = "giọng nói, lời nói, micrô, nói";
 "settingsPlaceWordsInbox" = "hộp thư đến, ghi chú, dòng lệnh, terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, phím tắt, phím";
+"settingsPlaceWordsLayout" = "cột, hai khung, hai cột, rộng, bố cục";
 "settingsPlaceWordsNotifications" = "thông báo, cảnh báo, biểu ngữ";
 "settingsPlaceWordsPrivateDetails" = "quyền riêng tư, email, địa chỉ IP, khóa, chia sẻ màn hình, phát trực tiếp, ghi màn hình, ẩn";
 "settingsPlaceWordsPurge" = "xóa, xóa sạch, dọn dẹp, dung lượng ổ đĩa";

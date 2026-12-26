@@ -734,6 +734,7 @@ export class SettingsStore {
       ...labels,
       ...(this.get("card-view") === "list" ? { cardView: "list" as const } : {}),
       ...(this.get("side-by-side-views") === false ? { sideBySideViews: false } : {}),
+      ...(this.get("settings-layout") === "two" ? { settingsLayout: "two" as const } : {}),
       ...(this.get("private-details-shown") === true ? { privateDetailsShown: true } : {}),
       ...(ambient.success
         ? { ambientMusic: ambient.data.on, ambientVolume: ambient.data.volume }
@@ -810,6 +811,7 @@ export class SettingsStore {
       crewLabels: _crewLabels,
       cardView,
       sideBySideViews,
+      settingsLayout,
       privateDetailsShown,
       usageWrapped,
       usageWrappedOpened,
@@ -847,6 +849,8 @@ export class SettingsStore {
     else this.remove("card-view");
     if (sideBySideViews === false) this.set("side-by-side-views", false);
     else this.remove("side-by-side-views");
+    if (settingsLayout === "two") this.set("settings-layout", "two");
+    else this.remove("settings-layout");
     if (privateDetailsShown) this.set("private-details-shown", true);
     else this.remove("private-details-shown");
     if (colorTheme === undefined) this.remove("color-theme");

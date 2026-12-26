@@ -6090,6 +6090,10 @@
 "settingsAppearanceCrewNotGrouped" = "Animation de l’équipage sans groupes";
 "settingsAppearanceKeepMaximized" = "Garder les cartes agrandies";
 "settingsAppearanceKeepMaximizedDescription" = "Après avoir agrandi une carte, toutes les cartes restent agrandies jusqu’à ce que vous en restauriez une.";
+"settingsAppearanceLayout" = "Disposition des Réglages";
+"settingsAppearanceLayoutDescription" = "Deux colonnes dans Général et Apparence dans les fenêtres larges.";
+"settingsAppearanceLayoutSingle" = "Une colonne";
+"settingsAppearanceLayoutTwo" = "Deux colonnes";
 "settingsAppearanceOwnLook" = "Réglé sur %2$@ seulement. %1$@ garde le sien.";
 "settingsAppearanceSideBySide" = "Afficher les vues côte à côte dans les fenêtres larges";
 "settingsAppearanceSideBySideDescription" = "Dans une fenêtre large, la liste, la carte et la conversation s’affichent en colonnes.";
@@ -7797,6 +7801,7 @@
 "settingsPlaceWordsDictation" = "voix, parole, micro, parler";
 "settingsPlaceWordsInbox" = "boîte de réception, notes, ligne de commande, terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, raccourcis, touches";
+"settingsPlaceWordsLayout" = "colonnes, deux volets, large, disposition";
 "settingsPlaceWordsNotifications" = "notifications, alertes, bannières";
 "settingsPlaceWordsPrivateDetails" = "confidentialité, e-mail, adresse IP, clé, partage d’écran, streaming, enregistrement, masquer";
 "settingsPlaceWordsPurge" = "supprimer, effacer, nettoyer, espace disque";

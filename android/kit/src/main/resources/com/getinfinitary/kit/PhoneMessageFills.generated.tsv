@@ -6334,6 +6334,10 @@ settingsAppearanceCrewLabelsShort
 settingsAppearanceCrewNotGrouped		
 settingsAppearanceKeepMaximized		
 settingsAppearanceKeepMaximizedDescription		
+settingsAppearanceLayout		
+settingsAppearanceLayoutDescription		
+settingsAppearanceLayoutSingle		
+settingsAppearanceLayoutTwo		
 settingsAppearanceOwnLook	computer,place	
 settingsAppearanceSideBySide		
 settingsAppearanceSideBySideDescription		
@@ -8082,6 +8086,7 @@ settingsPlaceWordsDiagnostics
 settingsPlaceWordsDictation		
 settingsPlaceWordsInbox		
 settingsPlaceWordsKeyboardPreset		
+settingsPlaceWordsLayout		
 settingsPlaceWordsNotifications		
 settingsPlaceWordsPrivateDetails		
 settingsPlaceWordsPurge		

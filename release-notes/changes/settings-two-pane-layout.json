@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "settings-two-pane-layout",
+      "kind": "feature",
+      "title": "Optional two-column Settings layout on wide windows",
+      "body": "Settings → Appearance now includes Settings layout near Size: Single column (the default) or Two columns. When you choose Two columns on a wide window, General places Sharing, Card links and version/update controls beside startup, crew and data controls, and Appearance places Sound beside the appearance controls. Narrower windows automatically fall back to one column without changing your saved choice.",
+      "area": "settings",
+      "noPicture": "A release review takes the two-column Settings General view in dark and light themes if this becomes a highlight.",
+      "docsSite": [
+        "settings"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

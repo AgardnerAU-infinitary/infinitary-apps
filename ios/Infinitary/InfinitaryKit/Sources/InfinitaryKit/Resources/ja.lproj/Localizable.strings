@@ -6090,6 +6090,10 @@
 "settingsAppearanceCrewNotGrouped" = "乗組員のアニメーションをまとめないようにしました";
 "settingsAppearanceKeepMaximized" = "カードを最大化したままにする";
 "settingsAppearanceKeepMaximizedDescription" = "カードを最大化すると、どれかを元に戻すまで、すべてのカードが最大化されたままになります。";
+"settingsAppearanceLayout" = "設定のレイアウト";
+"settingsAppearanceLayoutDescription" = "広いウィンドウで一般と外観を2列で表示します。";
+"settingsAppearanceLayoutSingle" = "1列";
+"settingsAppearanceLayoutTwo" = "2列";
 "settingsAppearanceOwnLook" = "%2$@ だけの設定です。%1$@ は独自の設定を保ちます。";
 "settingsAppearanceSideBySide" = "広いウィンドウでビューを並べて表示";
 "settingsAppearanceSideBySideDescription" = "広いウィンドウでは、リスト、カード、会話が列として並びます。";
@@ -7797,6 +7801,7 @@
 "settingsPlaceWordsDictation" = "音声, 声, マイク, 話す";
 "settingsPlaceWordsInbox" = "受信箱, メモ, コマンドライン, ターミナル";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, ショートカット, キー";
+"settingsPlaceWordsLayout" = "列, 2ペイン, 2列, 広い, レイアウト";
 "settingsPlaceWordsNotifications" = "通知, アラート, バナー";
 "settingsPlaceWordsPrivateDetails" = "プライバシー, メール, IP アドレス, キー, 画面共有, 配信, 録画, 隠す";
 "settingsPlaceWordsPurge" = "削除, 消去, 片付け, ディスク容量";

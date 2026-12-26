@@ -6340,6 +6340,10 @@ public enum PhoneMessages {
     public static func `settingsAppearanceCrewNotGrouped`() -> String { PhoneWords.format("settingsAppearanceCrewNotGrouped", []) }
     public static func `settingsAppearanceKeepMaximized`() -> String { PhoneWords.format("settingsAppearanceKeepMaximized", []) }
     public static func `settingsAppearanceKeepMaximizedDescription`() -> String { PhoneWords.format("settingsAppearanceKeepMaximizedDescription", []) }
+    public static func `settingsAppearanceLayout`() -> String { PhoneWords.format("settingsAppearanceLayout", []) }
+    public static func `settingsAppearanceLayoutDescription`() -> String { PhoneWords.format("settingsAppearanceLayoutDescription", []) }
+    public static func `settingsAppearanceLayoutSingle`() -> String { PhoneWords.format("settingsAppearanceLayoutSingle", []) }
+    public static func `settingsAppearanceLayoutTwo`() -> String { PhoneWords.format("settingsAppearanceLayoutTwo", []) }
     public static func `settingsAppearanceOwnLook`(`computer`: String, `place`: String) -> String { PhoneWords.format("settingsAppearanceOwnLook", [`computer`, `place`]) }
     public static func `settingsAppearanceSideBySide`() -> String { PhoneWords.format("settingsAppearanceSideBySide", []) }
     public static func `settingsAppearanceSideBySideDescription`() -> String { PhoneWords.format("settingsAppearanceSideBySideDescription", []) }
@@ -8088,6 +8092,7 @@ public enum PhoneMessages {
     public static func `settingsPlaceWordsDictation`() -> String { PhoneWords.format("settingsPlaceWordsDictation", []) }
     public static func `settingsPlaceWordsInbox`() -> String { PhoneWords.format("settingsPlaceWordsInbox", []) }
     public static func `settingsPlaceWordsKeyboardPreset`() -> String { PhoneWords.format("settingsPlaceWordsKeyboardPreset", []) }
+    public static func `settingsPlaceWordsLayout`() -> String { PhoneWords.format("settingsPlaceWordsLayout", []) }
     public static func `settingsPlaceWordsNotifications`() -> String { PhoneWords.format("settingsPlaceWordsNotifications", []) }
     public static func `settingsPlaceWordsPrivateDetails`() -> String { PhoneWords.format("settingsPlaceWordsPrivateDetails", []) }
     public static func `settingsPlaceWordsPurge`() -> String { PhoneWords.format("settingsPlaceWordsPurge", []) }
@@ -16835,6 +16840,10 @@ extension PhoneWords {
         "settingsAppearanceCrewNotGrouped": [],
         "settingsAppearanceKeepMaximized": [],
         "settingsAppearanceKeepMaximizedDescription": [],
+        "settingsAppearanceLayout": [],
+        "settingsAppearanceLayoutDescription": [],
+        "settingsAppearanceLayoutSingle": [],
+        "settingsAppearanceLayoutTwo": [],
         "settingsAppearanceOwnLook": ["computer", "place"],
         "settingsAppearanceSideBySide": [],
         "settingsAppearanceSideBySideDescription": [],
@@ -18583,6 +18592,7 @@ extension PhoneWords {
         "settingsPlaceWordsDictation": [],
         "settingsPlaceWordsInbox": [],
         "settingsPlaceWordsKeyboardPreset": [],
+        "settingsPlaceWordsLayout": [],
         "settingsPlaceWordsNotifications": [],
         "settingsPlaceWordsPrivateDetails": [],
         "settingsPlaceWordsPurge": [],

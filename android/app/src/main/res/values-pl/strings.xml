@@ -7563,6 +7563,10 @@
     <string name="settingsAppearanceCrewNotGrouped">Animacja załogi bez grupowania</string>
     <string name="settingsAppearanceKeepMaximized">Utrzymuj karty zmaksymalizowane</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Po zmaksymalizowaniu karty każda karta pozostaje zmaksymalizowana, dopóki którejś nie przywrócisz.</string>
+    <string name="settingsAppearanceLayout">Układ Ustawień</string>
+    <string name="settingsAppearanceLayoutDescription">Dwie kolumny w sekcjach Ogólne i Wygląd w szerokich oknach.</string>
+    <string name="settingsAppearanceLayoutSingle">Jedna kolumna</string>
+    <string name="settingsAppearanceLayoutTwo">Dwie kolumny</string>
     <string name="settingsAppearanceOwnLook">Ustawione tylko dla jednego komputera: %2$s. Komputer %1$s zachowuje własny wygląd.</string>
     <string name="settingsAppearanceSideBySide">Pokazuj widoki obok siebie w szerokich oknach</string>
     <string name="settingsAppearanceSideBySideDescription">W szerokim oknie lista, karta i rozmowa są pokazywane jako kolumny.</string>
@@ -9516,6 +9520,7 @@
     <string name="settingsPlaceWordsDictation">głos, mowa, mikrofon, dyktowanie, mówienie</string>
     <string name="settingsPlaceWordsInbox">skrzynka odbiorcza, notatki, wiersz poleceń, terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, skróty, klawisze</string>
+    <string name="settingsPlaceWordsLayout">kolumny, dwa panele, szerokie, układ</string>
     <string name="settingsPlaceWordsNotifications">powiadomienia, alerty, banery</string>
     <string name="settingsPlaceWordsPrivateDetails">prywatność, e-mail, adres IP, klucz, udostępnianie ekranu, transmisja, nagrywanie, ukryj</string>
     <string name="settingsPlaceWordsPurge">usuń, wymaż, wyczyść, miejsce na dysku</string>

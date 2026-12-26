@@ -7318,6 +7318,10 @@
     <string name="settingsAppearanceCrewNotGrouped">Animação da tripulação sem agrupar</string>
     <string name="settingsAppearanceKeepMaximized">Manter os cartões maximizados</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Depois que você maximiza um cartão, todos ficam maximizados até você restaurar um.</string>
+    <string name="settingsAppearanceLayout">Layout dos Ajustes</string>
+    <string name="settingsAppearanceLayoutDescription">Duas colunas em Geral e Aparência em janelas largas.</string>
+    <string name="settingsAppearanceLayoutSingle">Uma coluna</string>
+    <string name="settingsAppearanceLayoutTwo">Duas colunas</string>
     <string name="settingsAppearanceOwnLook">Definido só em %2$s. %1$s mantém o próprio.</string>
     <string name="settingsAppearanceSideBySide">Mostrar as visualizações lado a lado em janelas largas</string>
     <string name="settingsAppearanceSideBySideDescription">Em uma janela larga, a lista, o cartão e a conversa aparecem como colunas.</string>
@@ -9230,6 +9234,7 @@
     <string name="settingsPlaceWordsDictation">voz, fala, microfone, falar</string>
     <string name="settingsPlaceWordsInbox">caixa de entrada, notas, linha de comando, terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, atalhos, teclas</string>
+    <string name="settingsPlaceWordsLayout">colunas, dois painéis, largo, layout</string>
     <string name="settingsPlaceWordsNotifications">notificações, alertas, avisos</string>
     <string name="settingsPlaceWordsPrivateDetails">privacidade, e-mail, endereço IP, chave, compartilhar tela, transmissão, gravação, ocultar</string>
     <string name="settingsPlaceWordsPurge">apagar, excluir, limpar, espaço em disco</string>

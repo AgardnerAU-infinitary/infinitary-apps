@@ -80,6 +80,21 @@ describe("a look sent to a view that may not know sizes below 100", () => {
   });
 });
 
+// INA-242: settingsLayout is only sent to views whose hello lists settings-layout.
+describe("a look sent to a view that may not know settingsLayout", () => {
+  const older = { protocolVersion: "16.0.0", system: "macos", changes: ["side-by-side-views"] };
+  const newer = { ...older, changes: ["side-by-side-views", "settings-layout"] };
+
+  it("omits settingsLayout for an older view and keeps it for a newer view", () => {
+    const look = { theme: "dark", size: 100, settingsLayout: "two" };
+    expect(lookFor("inf:settings:appearance:get", look, unreadLook(older))).toEqual({
+      theme: "dark",
+      size: 100,
+    });
+    expect(lookFor("inf:settings:appearance:get", look, unreadLook(newer))).toEqual(look);
+  });
+});
+
 // INF-14053's plan: a computer or phone whose hello does not list
 // `crew-grouping-none` is never sent none and reads By computer, on every way
 // the first mate's computer hands it the grouping; one that lists it reads

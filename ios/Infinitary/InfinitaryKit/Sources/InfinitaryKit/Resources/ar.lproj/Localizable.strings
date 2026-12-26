@@ -6090,6 +6090,10 @@
 "settingsAppearanceCrewNotGrouped" = "رسوم الطاقم المتحركة بلا تجميع";
 "settingsAppearanceKeepMaximized" = "إبقاء البطاقات مكبّرة";
 "settingsAppearanceKeepMaximizedDescription" = "بعد تكبير بطاقة، تبقى كل البطاقات مكبّرة حتى تعيد إحداها إلى حجمها.";
+"settingsAppearanceLayout" = "تخطيط الإعدادات";
+"settingsAppearanceLayoutDescription" = "عمودان في عام والمظهر في النوافذ العريضة.";
+"settingsAppearanceLayoutSingle" = "عمود واحد";
+"settingsAppearanceLayoutTwo" = "عمودان";
 "settingsAppearanceOwnLook" = "مضبوط على %2$@ فقط. يحتفظ %1$@ بإعداده الخاص.";
 "settingsAppearanceSideBySide" = "عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة";
 "settingsAppearanceSideBySideDescription" = "في نافذة عريضة، تظهر القائمة والبطاقة والمحادثة كأعمدة.";
@@ -7797,6 +7801,7 @@
 "settingsPlaceWordsDictation" = "صوت, كلام, ميكروفون, تحدث";
 "settingsPlaceWordsInbox" = "صندوق الوارد, ملاحظات, سطر الأوامر, الطرفية";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, اختصارات, مفاتيح";
+"settingsPlaceWordsLayout" = "أعمدة, عمودان, لوحان, عريض, تخطيط";
 "settingsPlaceWordsNotifications" = "إشعارات, تنبيهات, لافتات";
 "settingsPlaceWordsPrivateDetails" = "الخصوصية, بريد إلكتروني, عنوان IP, مفتاح, مشاركة الشاشة, بث, تسجيل, إخفاء";
 "settingsPlaceWordsPurge" = "حذف, مسح, تنظيف, مساحة القرص";

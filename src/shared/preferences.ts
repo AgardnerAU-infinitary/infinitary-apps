@@ -165,6 +165,10 @@ export function crewLabelsOf(
 export const cardViewSchema = z.enum(["stack", "list"]);
 export type CardView = z.infer<typeof cardViewSchema>;
 
+/** How Settings lays out General and Appearance on wide windows: one centred column (the default) or two panes. */
+export const settingsLayoutSchema = z.enum(["single", "two"]);
+export type SettingsLayout = z.infer<typeof settingsLayoutSchema>;
+
 /** How the app looks. The default handles records written before the wash control existed. */
 export const appearanceSchema = z.strictObject({
   /** Dark or Light; with a color theme chosen, that theme's base (docs/themes.md). */
@@ -237,6 +241,13 @@ export const appearanceSchema = z.strictObject({
    * own, written only while off, so an older build never meets it.
    */
   sideBySideViews: z.boolean().optional(),
+  /**
+   * How Settings lays out General and Appearance on wide windows: single (the
+   * default) keeps one centred column, and two puts two content panes beside
+   * the tab column from 1,320 CSS px of available width. The core keeps it in
+   * a row of its own, written only while two, so an older build never meets it.
+   */
+  settingsLayout: settingsLayoutSchema.optional(),
   /**
    * Whether this window draws emails, network addresses and keys in the open
    * (docs/private-details.md); missing means they are hidden until pressed, as

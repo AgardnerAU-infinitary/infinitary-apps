@@ -99,6 +99,7 @@ Com **Seus painéis** desativado, a lista aparece abaixo do interruptor em **Aju
 ## Aparência {#appearance}
 
 - **Tamanho** deixa o texto e tudo em volta maiores ou menores, em 80, 90, 100, 110, 125 ou 150%.
+- **Layout dos Ajustes** escolhe **Uma coluna** (padrão) ou **Duas colunas** em Geral e Aparência quando a janela é larga o bastante (pelo menos 1.320 px CSS de largura disponível); janelas mais estreitas voltam para uma coluna sem mudar sua escolha.
 - **Tamanho padrão dos cartões** escolhe como os cartões se abrem: **Normal**, **Largo**, **Completo** ou **Maximizado**.
   Você ainda pode redimensionar cada cartão.
 - **Manter os cartões maximizados** mantém todos os cartões maximizados depois que você maximiza um, até você restaurar um.
