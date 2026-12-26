@@ -1,10 +1,11 @@
 import type { UsageWrapped, UsageWrappedModel } from "@shared/usageWrapped";
 import { WRAPPED_COLORS, type WrappedColors } from "@shared/wrappedPicture";
-import { beforeAll, expect, test } from "vitest";
+import { afterEach, beforeAll, expect, test } from "vitest";
 import "../../src/renderer/src/design/styles.css";
 import { drawWrapped } from "../../src/renderer/src/settings/wrappedDraw";
 import { inLanguage } from "../../src/shared/i18n/current";
 import { formatNumber } from "../../src/shared/i18n/format";
+import { textDirection } from "../../src/shared/i18n/languages";
 import * as m from "../../src/shared/i18n/messages.generated";
 
 /**
@@ -12,8 +13,8 @@ import * as m from "../../src/shared/i18n/messages.generated";
  * bug: a person's picture drew 37% of the bar in gray with no name, since the
  * legend stopped after two lines and dropped Others, its last part.
  *
- * Drawn by the real painter on a real canvas in the app's own typefaces,
- * reading what the canvas was told to draw.
+ * Drawn by the real painter on a canvas in the page, in each language's own
+ * typefaces and direction, reading what the canvas was told to draw.
  */
 
 function model(name: string, share: number): UsageWrappedModel {
@@ -31,13 +32,28 @@ const REPORTED = [
   model("Claude Fable 5", 12),
 ];
 
-/** Model ids as a custom provider lists them, too long for two of them to share a full-size line. */
+/**
+ * Model ids as a local server lists them, a repository and its file: each needs
+ * a line of its own even at the legend's smallest size, five lines in all.
+ */
 const LONG_IDS = [
-  model("meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8", 30),
-  model("deepseek-ai/DeepSeek-R1-Distill-Llama-70B", 25),
-  model("nvidia/Llama-3.1-Nemotron-Ultra-253B-v1", 20),
-  model("Qwen/Qwen3-235B-A22B-Thinking-2507", 15),
-  model("mistralai/Mistral-Small-3.2-24B-Instruct-2506", 10),
+  model(
+    "hf.co/bartowski/nvidia_Llama-3.1-Nemotron-Ultra-253B-v1-GGUF/nvidia_Llama-3.1-Nemotron-Ultra-253B-v1-Q4_K_M.gguf",
+    30,
+  ),
+  model(
+    "hf.co/unsloth/DeepSeek-R1-Distill-Llama-70B-GGUF/UD-Q4_K_XL/DeepSeek-R1-Distill-Llama-70B-UD-Q4_K_XL.gguf",
+    25,
+  ),
+  model(
+    "hf.co/unsloth/Qwen3-235B-A22B-Thinking-2507-GGUF/UD-Q4_K_XL/Qwen3-235B-A22B-Thinking-2507-UD-Q4_K_XL.gguf",
+    20,
+  ),
+  model(
+    "hf.co/unsloth/Llama-4-Maverick-17B-128E-Instruct-GGUF/UD-Q4_K_XL/Llama-4-Maverick-17B-128E-Instruct-UD-Q4_K_XL.gguf",
+    15,
+  ),
+  model("GPT-6 Luna", 10),
 ];
 
 /** A month whose first day finished the most, so a day bar stands at its tallest under the legend. */
@@ -54,6 +70,14 @@ beforeAll(async () => {
   );
 });
 
+const root = document.documentElement;
+const { lang: pageLang, dir: pageDir } = root;
+afterEach(() => {
+  document.body.replaceChildren();
+  root.lang = pageLang;
+  root.dir = pageDir;
+});
+
 type Box = { color: string; x: number; y: number; w: number; h: number };
 type Words = { words: string; left: number; right: number; bottom: number };
 
@@ -68,7 +92,13 @@ function drawLegend(models: UsageWrappedModel[], lang: string, colors: WrappedCo
     models,
     days: DAYS,
   };
+  // The page speaks the language as the window does (src/renderer/src/app/language.ts):
+  // its lang picks the script's typefaces, and a canvas in it takes its direction.
+  root.lang = lang;
+  root.dir = textDirection(lang);
   const canvas = document.createElement("canvas");
+  document.body.replaceChildren(canvas);
+  const type = getComputedStyle(root);
   const c = canvas.getContext("2d");
   if (!c) throw new Error("No 2D canvas");
   const parts: Box[] = [];
@@ -101,7 +131,10 @@ function drawLegend(models: UsageWrappedModel[], lang: string, colors: WrappedCo
       read,
       figures: [],
       name: "",
-      fonts: { ui: '"Space Grotesk", sans-serif', mono: '"JetBrains Mono", monospace' },
+      fonts: {
+        ui: type.getPropertyValue("--font-ui"),
+        mono: type.getPropertyValue("--font-mono"),
+      },
       lang,
     }),
   );
