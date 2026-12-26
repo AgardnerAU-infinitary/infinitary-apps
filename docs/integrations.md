@@ -1041,6 +1041,9 @@ only a yes under Full access runs it here instead ("The rules").
   No Settings rule, Always allow here, Allow for this task or yes in words lets it go, a click of a lasting choice is refused, a change or send asked ahead is refused on its row, and an allowance given on another card never runs it.
 - Under Automatic review the action gate's reviewer reads the call before any yes, named `infinitary-integrations-axi call` with its integration, action, input and reason (`ActionGate.reviewWrite`).
   Its allow leaves the yeses to decide as under Full access, its block asks on the ordinary card, and its `hard-deny` refuses with nothing kept.
+  Once it has answered, the connection and action are read again (`sameAction`, `src/core/integrations/connectionRows.ts`), as "Inside a job you allowed" does before it sends.
+  When either was removed, replaced or turned off meanwhile, or the action's signature or input changed, nothing runs and nothing is kept.
+  The crewmate is told to read the actions again and call anew.
   Each verdict is a line on the task's timeline ([action gate](action-gate.md), "The record").
   A row asked ahead runs nothing, so it is checked as if the reviewer allowed: a row a yes covers is answered allowed, and its later call still meets the reviewer.
 - Full access is unchanged.
@@ -1048,6 +1051,7 @@ only a yes under Full access runs it here instead ("The rules").
 A `github_write` gets the same answer: under Ask first a yes in words passes nothing, and under Automatic review the reviewer reads the write once before a yes in words lets it go, an answer the connection's call it then asks through reuses.
 The first mate and a panel work under no mode.
 `mode.bounded.test.ts` checks these rules over every caller, mode, reviewer answer and held yes, and `oneCard.bounded.test.ts` checks that both tools give one write the same answer in every mode.
+`reviewedCall.bounded.test.ts` checks the reading after the reviewer's answer over each kept yes, reviewer answer and thing that can change meanwhile.
 
 ## Asking ahead
 

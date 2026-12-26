@@ -65,10 +65,12 @@ import {
 import { CallConsent } from "./callConsent";
 import { IntegrationConnectionNames, type IntegrationRow as Row } from "./connectionNames";
 import {
+  actionChanged,
   checkGrant,
   commandRevision,
   reconcileRows,
   replaceCommand,
+  sameAction,
   sendingRef,
 } from "./connectionRows";
 import { answerWithMedia, saveDeliveredFile } from "./deliveredFile";
@@ -442,6 +444,9 @@ export class IntegrationsService {
     );
     if ("refused" in covered)
       return audit({ text: MODE_WORDS.refused, refused: "refused" }, checked, "none", "refused");
+    // The reviewer takes seconds, in which another call may list the place's tools again.
+    if (spec.effect !== "reads" && !sameAction(this.rows(), checked, parsed))
+      return audit(actionChanged(view.name, spec.name), checked, "none", "refused");
     const mode = modeKeepOf(covered);
     const asks = () =>
       keepAsk(
@@ -531,18 +536,13 @@ export class IntegrationsService {
     if (!jobs) return undefined;
     const host = { models: jobs.models, asks: this.options.asks, yeses: this.yeses };
     const placed = await screenCall(host, taskId, row.ref, name, spec, input, reason);
-    const now = this.rows().find((entry) => entry.connection.id === row.connection.id);
-    if (!placed || !now || now.ref !== row.ref || now.settings.paused) return undefined;
-    const nowSpec = now.connection.actions.find((entry) => entry.name === spec.name);
-    if (!nowSpec || now.settings.off?.includes(nowSpec.name) || nowSpec.unavailable)
-      return undefined;
-    if (actionSignature(nowSpec) !== actionSignature(spec)) return undefined;
-    const view = this.viewOf(now);
+    const now = sameAction(this.rows(), { row, spec }, input);
+    if (!placed || !now) return undefined;
+    const view = this.viewOf(now.row);
     const caller: IntegrationCaller = { kind: "task", taskId };
-    const fits = nowSpec.input.safeParse(input).success && !this.consent.isReader(caller);
-    if (!fits || this.fileRefusal(caller, view.name, nowSpec)) return undefined;
-    return stillHeld(host, taskId, now.ref, nowSpec, placed.yes)
-      ? { ...placed, row: now, view, spec: nowSpec }
+    const barred = this.consent.isReader(caller) || this.fileRefusal(caller, view.name, now.spec);
+    return !barred && stillHeld(host, taskId, now.row.ref, now.spec, placed.yes)
+      ? { ...placed, ...now, view }
       : undefined;
   }
 
