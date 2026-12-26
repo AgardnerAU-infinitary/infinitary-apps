@@ -266,7 +266,7 @@ export type Witnesses = {
   /** A timed wait on the task's gate (`at-time`): the sweep clears it into a steer. */
   timedWait: boolean;
   /**
-   * The host is watching checks or a named run (`ciWatch` / `runWatches`):
+   * The host is watching checks or a named run (`checksFollowed` / `runWatches`):
    * its next named wake is the crewmate's next turn (docs/forge.md).
    */
   checksWatched: boolean;

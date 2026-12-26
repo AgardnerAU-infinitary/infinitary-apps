@@ -228,6 +228,11 @@ export class SentWrites {
     }
     if (route.rerun) {
       this.spendRerun(taskId, known ? (runId as number) : undefined);
+      // A rerun of a check still unfinished at its watch's bound, such as a
+      // stuck one cancelled first, reads as the same check running: it is a
+      // new run, so the notice about the old one no longer covers it.
+      if (this.options.tasks.get(taskId)?.delivery?.ciToldRunning)
+        this.options.tasks.delivery.recordChangeEvidence(taskId, { ciToldRunning: undefined });
       // Non-PR reruns have no check reading to make; preserve the PR seam when a change exists.
       if (this.options.tasks.get(taskId)?.delivery?.prNumber || !this.options.watchRun)
         notes.push(await this.armWatch(taskId));

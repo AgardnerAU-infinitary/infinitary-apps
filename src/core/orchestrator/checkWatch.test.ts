@@ -218,6 +218,29 @@ describe("CheckWatcher", () => {
     expect(reads).toHaveLength(2);
   });
 
+  // Outside request #1748's plan: a watch on a conflicting pull request ends at its first read, so
+  // one armed at a recorded version would wake the crewmate again after each of its answers.
+  it("arms no watch on checks running at a recorded version that conflicts with its base", async () => {
+    const { tasks, start, answer, at, steers, watch } = setup();
+    seedDelivery(tasks, "t1", {
+      ciWatch: undefined,
+      prNumber: 7,
+      headSha: HEAD,
+      ci: "pending",
+      ciAt: start,
+    });
+    answer({
+      kind: "pending",
+      head: HEAD,
+      change: "PR #7",
+      conflict: true,
+      pending: [{ name: "linux-checks", state: "pending" }],
+    });
+    await at(CHECK_REFRESH_MS);
+    expect(watch()).toBeUndefined();
+    expect(steers).toEqual([]);
+  });
+
   // The merge batch's check-refresh journey (tests/e2e/check-refresh.spec.ts)
   // aged a reading the turn-end read had just recorded, and the quiet refresh
   // waited five more minutes: that pass's own mark outlived the reading.

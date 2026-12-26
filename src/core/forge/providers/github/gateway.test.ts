@@ -931,6 +931,25 @@ describe("the GitHub gateway through crewmate tools and the app's sign-in", () =
     expect(tasks.get("task-1")?.delivery?.ciRepair).toEqual(delivery);
   });
 
+  // Outside request #1748's plan: checks that only run on past the two-hour notice start no watch,
+  // but the rerun of a stuck one is a new run whose end the crewmate waits for.
+  it("lets an accepted rerun be watched again after the notice that its checks still ran", async () => {
+    const { write, tasks } = await fixture();
+    seedDelivery(tasks, "task-1", {
+      ciToldRunning: {
+        head: "a".repeat(40),
+        since: 0,
+        at: 1,
+        checks: [{ name: "linux", state: "pending" }],
+      },
+    });
+    await write.run({
+      method: "POST",
+      path: "/repos/octo/meter/actions/runs/9/rerun-failed-jobs",
+    });
+    expect(tasks.get("task-1")?.delivery?.ciToldRunning).toBeUndefined();
+  });
+
   it("allows a rerun without a reservation and does not invent repair history", async () => {
     const { write, tasks, seen, readChecks } = await fixture();
     expect(

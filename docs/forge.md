@@ -2864,7 +2864,10 @@ It wakes the crewmate once when the first check fails and others are still runni
 Before it, a crewmate re-read `check_change` until its checks settled - up to 40 full-context model turns on one task.
 The design follows the firstmate repo's PR poll: a watcher that is not a model, bound to the change and its head, never doubled.
 
-- **Armed** by a reading that finds a check still queued or running (`ChangeChecks.record`), on a forge whose `hasChecks` is true: the crewmate's `check_change` or the merge card's CI gate.
+- **Armed** by a reading that finds a check still queued or running (`ChangeChecks.record`),
+  on a forge whose `hasChecks` is true:
+  the crewmate's `check_change`,
+  the merge card's CI gate or a quiet read.
   A reading that is only held back by a check waiting for a person to start it arms nothing: nothing is left to finish.
   A plain Git host or a project kept on this Mac has no checks, so nothing is watched and `check_change` says no wake will come; a new forge kind with checks implements `checks()`, sets `hasChecks`, and is watched with no change here.
   A project recorded as running no checks arms nothing for a reading where no check ran, and `check_change` says no wake will come ("A project with no checks").
@@ -2911,13 +2914,53 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
   A working copy on an unreachable computer remains recorded as present until `PlacedSessions` and `PlacedCopies` save its unmerged work and retire it on reconnection; the task itself is already done.
   It skips a task idle behind another task, the work posture the Tasks dot shows as blocked by another task (`CheckWatcherHost.idleBehindOtherWork`): the host does not read that task's checks while it waits, and its crewmate reads them itself on resuming.
   A settled result or same-head rerun updates displays without a diagnosis wake; a new head whose checks are running arms the ordinary bounded watch.
-- **A branch-only change** (INF-6241), the pushed branch of a project that merges in batches of its own, once a reading has named its version (`readsBranch`), has no quiet refresh: it is read on the first tick after the crewmate's turn ends, when a run watch starts on it, and every minute while its merge card waits under a captain's reply or is held for its new version (`versionAwaited`).
+- **Running at a version already recorded** (INF-18094 for a pushed branch,
+  outside issue #1748 for a pull request):
+  a quiet read that finds a check of the version's own running or queued there arms the watch too,
+  instead of forwarding the reading.
+  A notice that checks still run makes the crewmate answer, and the read after that answer brought the next one: one seven-minute run on a pull request sent seven.
+  The app's batch check alone, a reading with no check started and a pull request read as conflicting arm none.
+  A watch armed on failures the crewmate already heard sends no early wake for them.
+- **Told once at the bound** (outside issue #1748):
+  a watch that ends at its bound while the version's own checks run,
+  as `timed-out` or,
+  when that read failed,
+  `unreadable`,
+  records what the crewmate was told as `ciToldRunning` (`src/core/orchestrator/checksToldRunning.ts`):
+  the version and each check's name and result.
+  While a reading at that version holds nothing else,
+  a check leaving its CI's queue included,
+  no reading arms a watch - the quiet refresh,
+  the crewmate's own `check_change`,
+  the merge card's gate - and nothing is sent;
+  `check_change` says so.
+  The quiet refresh keeps reading every five minutes, a pushed branch's too.
+  A new check or a changed result is news:
+  on a pull request it is forwarded as an observation and added to what was told,
+  on a pushed branch it arms a watch,
+  and a crewmate that reads it itself gets a watch either way.
+  A new version, a finished run or an accepted rerun drops the record.
+  While a good reading since then says they run on,
+  the task still waits on its checks (`checksFollowed`,
+  `src/core/tasks/checksFollowed.ts`):
+  every reader of a watched check asks there,
+  so the idle ladder nudges nobody and shows no stall card,
+  the task reads Waiting for checks,
+  a reworked merge card stays aside and the quiet look goes on.
+  A read refused then, such as after a lost sign-in, tells the crewmate once with the `unreadable` wake, and the task stops waiting on its checks until a reading comes back.
+  The wait ends 24 hours after the watch began, as every watch does, so a run that never ends is heard of again.
+  A plain report wakes nobody meanwhile, so the bound's wake and `check_change` ask for `needs_firstmate` when the checks will never finish, and both say what the app still sends (`stillReadWords`).
+- **A branch-only change** (INF-6241),
+  the pushed branch of a project that merges in batches of its own,
+  once a reading has named its version (`readsBranch`),
+  has no quiet refresh but the one after a watch's bound ("Told once at the bound"):
+  it is read on the first tick after the crewmate's turn ends,
+  when a run watch starts on it,
+  and every minute while its merge card waits under a captain's reply or is held for its new version (`versionAwaited`).
   A merge card held for the read after the turn starts it at once (`CheckWatcher.readAfterTurn`), and a failed read counts as done (`afterTurnReadOwed`).
   A read that starts while the crewmate's turn or one of its background jobs runs (`working`) can miss a push that work still makes, so the read after that work ends is owed again.
   A reading at a new version arms a watch only when a check there is running or queued: none started, or only checks a person starts, arms none.
-  A reading at a version already recorded arms one too while a check of the version's own is running or queued,
-  since nothing else would read its end (INF-18094);
-  the app's batch check alone arms none.
+  A reading at a version already recorded arms one as a pull request's does ("Running at a version already recorded").
 - **A local-only change** (#483), once a merge card offered it (`readsLocal`), has nothing where a project lives to read: on the same ticks as a branch-only change, the watch reads the commit its working copy has checked out (`recordLocalTip`) and records it with the time of the reading as `TaskDelivery.localTip`, writing nothing when that commit is unchanged.
   A failed read holds nothing; what the reading holds back or takes off a merge card is in `docs/card-threads.md`, "A reworked merge card", and `docs/delivery-rigor.md`, "A card behind its change".
 - **Never stuck on one read** (INF-7527 part B): a read of a task that has not settled after five minutes (`REQUEST_QUIET_MS`) is let go and counts as a failed read, so a later pass reads the task again; its GitHub fetches that join the request signal are aborted then, and its late end clears no newer read's mark.
@@ -2938,7 +2981,12 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
   A wake recorded before the early wake existed, named `check-watch:<head>:<since>`, still counts as the end wake.
   The watch relays failure states without deciding readiness; the fact reader retains any explicit allowed-to-fail metadata.
   The early wake spends no repair round and does not change how a pull request goes green.
-- **The idle ladder** reads a standing watch as the task moving (`Witnesses.checksWatched`, `docs/report-sort.md`): the crewmate that ends its turn to wait is neither nudged nor reported stuck, and its report wakes nobody until the checks finish.
+- **The idle ladder** reads a standing watch,
+  or checks running on past its bound,
+  as the task moving (`Witnesses.checksWatched`,
+  `docs/report-sort.md`):
+  the crewmate that ends its turn to wait is neither nudged nor reported stuck,
+  and its report wakes nobody until the checks finish.
   The early wake does not clear the watch, so the task still reads Waiting for checks.
 
 ## Comments on a pull request

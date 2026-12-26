@@ -2,6 +2,7 @@ import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { InboxStore } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { CacheReading } from "../storage/usageStore";
+import { checksFollowed } from "../tasks/checksFollowed";
 import { liveGates } from "../tasks/taskHolds";
 import { COLD_CACHE_SHARE, cacheShare, inLookWindow, LOOK_UNTIL_MINUTES } from "./cacheHour";
 import { replacedRunWords } from "./deliveryWakes";
@@ -34,7 +35,7 @@ export const LOOK_READINGS = 40;
 
 /** The wake a crewmate waits for that the app times, read off its record. */
 export type QuietLookWait =
-  /** Its change's checks, which the check watch reads (`delivery.ciWatch`). */
+  /** Its change's checks, which the check watch reads (`checksFollowed`). */
   | { kind: "checks" }
   /** A workflow run the app watches for it (`delivery.runWatches`). */
   | { kind: "run"; name: string; runId: number; replaced?: number }
@@ -123,7 +124,7 @@ function lookRun(readings: readonly CacheReading[]): "rest" | "go" {
 export function quietLookWait(record: TaskRecord): QuietLookWait | undefined {
   if (record.status !== "active") return undefined;
   const delivery = record.delivery;
-  const watch = delivery?.ciWatch;
+  const watch = checksFollowed(delivery);
   if (watch && watch.head === delivery?.headSha) return { kind: "checks" };
   const run = delivery?.runWatches?.[0];
   if (run)

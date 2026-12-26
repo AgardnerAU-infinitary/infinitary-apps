@@ -30,6 +30,7 @@ import type { DuplicateResult } from "../storage/cardStore";
 import { currentChange } from "../storage/changeProjection";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { CompletionOffer, TaskRecord } from "../storage/taskRecords";
+import { checksFollowed } from "../tasks/checksFollowed";
 import { TaskService } from "../tasks/taskService";
 import { type AskEnding, askEndingOf } from "./askEnding";
 import { BuildRows } from "./buildRows";
@@ -941,7 +942,7 @@ export class CrewSupervisor {
       ...(options.readCheckWatch || options.readRunWatch
         ? {
             checksWatched: (record: TaskRecord) =>
-              record.delivery?.ciWatch !== undefined ||
+              checksFollowed(record.delivery) !== undefined ||
               (record.delivery?.runWatches?.length ?? 0) > 0 ||
               waitingForMaintainers(record.delivery),
           }

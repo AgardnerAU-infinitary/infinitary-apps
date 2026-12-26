@@ -201,6 +201,41 @@ const CASES: WordsCases<CrewmateChecksWakeKind> = {
         "The checks on PR #1061 at 4be7c1d are still running after 3h: critical-path (in_progress). The app stopped watching them: read them with check_change, and report a blocker if they never finish.",
     },
     {
+      // Outside request #1748's plan: the two-hour wake and check_change say the same of what the app still does.
+      name: "timed out on a pull request whose checks the app still reads",
+      wake: {
+        facts: {
+          kind: "checks-settled",
+          outcome: "timed-out",
+          change: "PR #1061",
+          head: "4be7c1d90a2f",
+          checks: [{ name: "critical-path", state: "pending" }],
+          waitedMs: 7_200_000,
+          stillRead: true,
+        },
+      },
+      words:
+        "The checks on PR #1061 at 4be7c1d are still running after 2h: critical-path (pending). The app still reads them every few minutes and wakes you when a check is new, a result changes or they finish. While they only run on it sends nothing. If they will never finish, say so with report needs_firstmate: a plain report wakes nobody while they run.",
+    },
+    {
+      // Outside request #1748's plan: the two-hour wake and check_change say the same of what the app still does.
+      name: "timed out on a pushed branch whose checks the app still reads",
+      wake: {
+        facts: {
+          kind: "checks-settled",
+          outcome: "timed-out",
+          change: "the pushed branch inf/meter",
+          head: "4be7c1d90a2f",
+          checks: [{ name: "critical-path", state: "pending" }],
+          waitedMs: 7_200_000,
+          stillRead: true,
+          branch: true,
+        },
+      },
+      words:
+        "The checks on the pushed branch inf/meter at 4be7c1d are still running after 2h: critical-path (pending). The app still reads them every few minutes and wakes you when they finish. While they only run on it sends nothing. A new check or a changed result starts its two-hour watch again, which wakes you when a check fails, when they finish or when it ends. If they will never finish, say so with report needs_firstmate: a plain report wakes nobody while they run.",
+    },
+    {
       // The two-hour wake on a change waiting in this person's batch says
       // whose wait it is (docs/forge.md, "Batches of your own").
       name: "timed out waiting in a batch",

@@ -54,13 +54,14 @@ import {
   type SignInFact,
 } from "./changeContext";
 import { observeCheckRepair } from "./checkRepair";
+import { endsToldRunning, onlyStillRunning } from "./checksToldRunning";
 import {
   armWatch,
   CHECK_WATCH_FAST_READS,
   type WatchedCheck,
   type WatchedReading,
 } from "./checkWatch";
-import { manualHoldWords } from "./deliveryWakes";
+import { manualHoldWords, neverFinishWords, stillReadWords } from "./deliveryWakes";
 import { atPublishedHead, observeHandoff } from "./draftHandoff";
 import type { DraftReadiness } from "./draftReadiness";
 import type { MainBranchReading } from "./mainCheckWake";
@@ -237,7 +238,7 @@ export class ChangeChecks {
         if (change) this.missingOnce.delete(taskId);
         else if (
           current.number === undefined &&
-          record.delivery?.ciWatch &&
+          (record.delivery?.ciWatch || record.delivery?.ciToldRunning) &&
           !this.missingOnce.has(taskId)
         ) {
           this.missingOnce.add(taskId);
@@ -791,7 +792,9 @@ export class ChangeChecks {
             : []),
           ...(empty
             ? emptyWords(audience, change.number === undefined)
-            : watchWords(forge, audience, watched, earlyOwed)),
+            : stillRunning && !watched && after?.ciToldRunning?.head === change.headSha
+              ? [pastWatchWords(audience, change.number === undefined)]
+              : watchWords(forge, audience, watched, earlyOwed)),
           ...(audience === "crewmate" && !stillRunning && checksWaitingToStart(checks.items).length
             ? [manualHoldWords(checks.items.filter(waitsToStart))]
             : []),
@@ -1059,6 +1062,8 @@ export class ChangeChecks {
 
     // The head the reading saw rides beside it: a reviewer is briefed at
     // that head, and a review verdict names the head it read.
+    const told = task.delivery?.ciToldRunning;
+    const dropsTold = told !== undefined && !!snapshot && endsToldRunning(told, snapshot);
     const watch = watchAfter(
       task.delivery?.ciWatch,
       checked,
@@ -1066,6 +1071,7 @@ export class ChangeChecks {
       stillRunning,
       at,
       checks.some((check) => isRedCheckState(check.state)),
+      !dropsTold && !!snapshot && onlyStillRunning(told, snapshot),
     );
     this.options.tasks.delivery.recordChangeEvidence(
       taskId,
@@ -1078,6 +1084,7 @@ export class ChangeChecks {
         ...(change?.base ? { prBase: change.base } : {}),
         mainChecks: main,
         ...round,
+        ...(dropsTold ? { ciToldRunning: undefined } : {}),
         ...watch,
       },
       changesCheckState(
@@ -1313,7 +1320,8 @@ function named(
  * watch"): checks still running on a host that has them arm it at the head
  * read; the crewmate's own reading of anything else ends it, since the
  * crewmate already knows; every other reading - the Firstmate's, the
- * watch's own - leaves it, so the crewmate is still woken.
+ * watch's own - leaves it, so the crewmate is still woken. `told`: these
+ * checks only run on past a watch that ended at its bound, which arms none.
  */
 function watchAfter(
   existing: CiWatch | undefined,
@@ -1322,9 +1330,12 @@ function watchAfter(
   stillRunning: boolean,
   at: number,
   sawRed = false,
+  told = false,
 ): { ciWatch?: CiWatch } {
   if (!checked || audience === "watch") return {};
   if (stillRunning && checked.forge.hasChecks) {
+    if (told && existing?.head !== checked.change.headSha)
+      return existing ? { ciWatch: undefined } : {};
     const armed = armWatch(existing, checked.change.headSha, at);
     // The crewmate already read the red check, so the early wake is dropped.
     if (audience === "crewmate" && sawRed) return { ciWatch: { ...armed, failureSeen: true } };
@@ -1439,6 +1450,15 @@ function watchWords(
     : [
         `The app is watching these checks and will wake you once when they finish. You already read a failed check, so that early wake will not come. End your turn now and wait; do not call ${appTool("check_change")} again until it comes.`,
       ];
+}
+
+/** A reading whose checks only run on past the two-hour watch the crewmate was told ended. */
+function pastWatchWords(audience: Audience, branch: boolean): string {
+  return audience === "crewmate"
+    ? // i18n-exempt: served to the crewmate in check_change's answer
+      `These checks still run past the app's two-hour watch of this version, which it told you of. ${stillReadWords(branch, "you")} Report that you wait for them and end your turn. ${neverFinishWords()}`
+    : // i18n-exempt: served to the first mate in a check reading
+      `These checks still run past the app's two-hour watch of this version, and the crewmate was told once. ${stillReadWords(branch, "the crewmate")}`;
 }
 
 const MERGED_FOR_FIRSTMATE =
