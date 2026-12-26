@@ -9,6 +9,11 @@ export type RunMembersHost = {
   /** When a check first found each running hold's group number gone (`LoadTables.goneAt`). */
   goneAt: ReadonlyMap<string, number>;
   follow: CgroupFollow;
+  /**
+   * Whether the hold's group was shown to be its task's (`shownTheTasks`): the
+   * line attributes no process to any other, so it follows none of its control groups.
+   */
+  shown: (held: Held) => boolean;
 };
 
 const identity = (row: { pid: number; started: string }) => `${row.pid}:${row.started}`;
@@ -78,7 +83,7 @@ export class RunMembers {
     const groups = new Map<number, string>();
     const shown: ProcessReading[] = [];
     for (const each of held) {
-      if (each.state !== "running" || each.drain) continue;
+      if (each.state !== "running" || each.drain || !this.host.shown(each)) continue;
       if ((this.host.asked.get(each.id) ?? -Infinity) > at || !lives(each)) continue;
       const own = index.byGroup.get(each.pid) ?? [];
       groups.set(each.pid, each.id);
@@ -99,7 +104,7 @@ export class RunMembers {
    * which read the number after the group ended.
    */
   direct(rows: readonly ProcessReading[], held: Held, began: number): void {
-    if (!this.host.follow.on) return;
+    if (!this.host.follow.on || !this.host.shown(held)) return;
     const end = this.host.goneAt.get(held.id);
     if (end !== undefined && end < began) return;
     const index = indexOf(rows);

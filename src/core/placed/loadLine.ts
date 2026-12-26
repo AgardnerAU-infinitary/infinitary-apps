@@ -468,6 +468,7 @@ export class LoadLine {
       asked: this.asked,
       goneAt: this.tables.goneAt,
       follow: this.follow,
+      shown: (held) => shownTheTasks(held, this.options.owners),
     });
     this.runCalls = new LoadRunCalls({
       check: () => this.check(),
@@ -1538,6 +1539,8 @@ export class LoadLine {
         ...held,
         drain: this.cancelling.has(held.id) ? "cancelled" : "ended",
         ...(this.cancelling.get(held.id) ? { stopped: true as const } : {}),
+        // Its group ended while the app ran, so a restart before its release keeps no place for it.
+        ...(this.unclaimed.has(held.id) ? {} : { over: true as const }),
       };
       draining.push(drained);
       return [drained];

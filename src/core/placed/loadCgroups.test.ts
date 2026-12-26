@@ -1,6 +1,7 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import type { CpuInfo } from "node:os";
 import { dirname, join } from "node:path";
+import { HERE } from "@shared/deviceNames";
 import { loadRunWords } from "@shared/load";
 import {
   RESOURCE_MAX_AGE_MS,
@@ -8,10 +9,12 @@ import {
   type ResourceObservation,
 } from "@shared/resources";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { readLoadJournal } from "../../../tests/helpers/loadJournal";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { runTaskAxiCli } from "../axi/cli";
 import { loadAxi, peakLine } from "../axi/loadCommands";
-import { JOURNAL_FILE, LoadLine } from "./loadLine";
+import { LoadLine } from "./loadLine";
+import { RESTART_PLACES_FILE } from "./loadRestartPlaces";
 import { CANCEL_GRACE_MS, PEAK_WAIT_MS } from "./loadRunCalls";
 import { type ProcessPass, type ProcessReading, processesFromPs } from "./processResources";
 import { ResourceSampler } from "./resourceSampler";
@@ -244,11 +247,7 @@ async function setup(pids: number[]) {
         .forTask(taskId)
         .read()
         .kept?.map((run) => run.id) ?? [],
-    journal: () =>
-      readFileSync(join(dirname(stateFile), JOURNAL_FILE), "utf8")
-        .trim()
-        .split("\n")
-        .map((line) => JSON.parse(line) as { event: string; taskId: string; why?: string }),
+    journal: () => readLoadJournal(dirname(stateFile)),
   };
   await f.pass();
   return f;
@@ -298,15 +297,13 @@ describe("a cancelled run whose own control group still holds a process", () => 
 
     expect(f.states()).toEqual({ B: "running" });
     expect(f.line.endedRuns().map((run) => [run.id, run.how])).toEqual([[f.a, "cancelled"]]);
+    const journal = await f.journal();
     expect(
-      f
-        .journal()
+      journal
         .filter((entry) => entry.taskId === "A" && ["kept", "release"].includes(entry.event))
         .map((entry) => entry.event),
     ).toEqual(["kept", "release"]);
-    expect(f.journal().find((entry) => entry.event === "release")?.why).toBe(
-      "its task cancelled it",
-    );
+    expect(journal.find((entry) => entry.event === "release")?.why).toBe("its task cancelled it");
   });
 
   // The captain's choice on this change's review: a kept claim shows as held memory, never
@@ -321,7 +318,10 @@ describe("a cancelled run whose own control group still holds a process", () => 
     const row = f.line.snapshot().runs.find((run) => run.id === f.a);
     expect(row).toMatchObject({ state: "running", memoryKept: true });
     expect(row && loadRunWords(row, "Linux box")).toBe(
-      "Run ended on Linux box · memory held for work it left · 4 processors · 1.00 GB declared",
+      "Run ended on \u2068Linux box\u2069 · memory held for work it left · 4 processors · 1.00 GB declared",
+    );
+    expect(row && loadRunWords(row, HERE.this)).toBe(
+      "Run ended on this computer · memory held for work it left · 4 processors · 1.00 GB declared",
     );
     expect(f.line.taskIds()).toEqual(["B"]);
   });
@@ -446,6 +446,31 @@ describe("a run whose group ended without a cancel", () => {
     expect(f.kept("A")).toEqual([]);
     expect(f.line.snapshot().runs.map((run) => run.taskId)).toEqual(["B", "C"]);
     expect(f.line.endedRuns().map((run) => [run.id, run.how])).toEqual([[f.a, "released"]]);
+  });
+
+  // docs/heavy-runs.md, "A whole group's lifetime": a run that ended while the app ran keeps no
+  // place, even when a restart's line releases it, at a two-second pass before any reading.
+  it("keeps no restart place when its control group empties after a restart, before any reading", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const f = await started();
+    await moveToScope(f);
+    f.end(4302);
+    await f.pass();
+    expect(f.kept("A")).toEqual([f.a]);
+
+    f.restart();
+    f.events(SCOPE, 0);
+    for (let pass = 0; pass < 2; pass++) {
+      vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
+      await f.line.cgroupsSettled();
+    }
+
+    expect(f.line.snapshot().runs.map((run) => run.taskId)).toEqual(["B"]);
+    const file = join(dirname(f.stateFile), RESTART_PLACES_FILE);
+    const places = existsSync(file)
+      ? (JSON.parse(readFileSync(file, "utf8")) as { taskId: string }[])
+      : [];
+    expect(places.map((place) => place.taskId)).toEqual([]);
   });
 
   it("reserves its whole declaration while its program has exited but its control group is populated", async () => {
