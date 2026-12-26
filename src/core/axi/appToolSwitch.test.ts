@@ -1,3 +1,4 @@
+import { SHORT_TITLE_MAX, SHORT_TITLE_WORDS } from "@shared/taskTitle";
 import { describe, expect, it } from "vitest";
 import {
   CREWMATE_TOOLS,
@@ -184,7 +185,7 @@ describe("appCommandLines", () => {
         "  - `infinitary-task-axi progress --text \"<One line, sentence case, factual>\" --plan-json <{label: string; short: string; state: 'done'|'current'|'next'|'skipped'}[]>`",
         `    ${NOTE_PROGRESS_TOOL_DESCRIPTION}`,
         "  - `infinitary-task-axi program`",
-        '  - `infinitary-task-axi tasks --key "<One task by key or id>" [--field "<field>"] [--limit <1-100 list rows (default 30) or history entries>]`',
+        '  - `infinitary-task-axi tasks --key "<One task by key or id>" [--field "<field>"] [--text "<Substring over title and goal>"] [--limit <1-100 list rows (default 30) or history entries>]`',
       ].join("\n"),
       [
         "- `infinitary-card-axi`: Show cards to the captain.",
@@ -299,6 +300,20 @@ describe("appCommandLines", () => {
     ).properties;
     const plain = { ...emit, parameters: { ...emit.parameters, properties } };
     expect(rules(appCommandLines([plain]))).toEqual([decision]);
+  });
+
+  // Intent: outside issue #1521's fix: crewmates learned these from refusals, 18 short titles past
+  // their room and 61 task searches by a guessed flag in one week.
+  it("shows the short title's room and the task search", () => {
+    const lines = appCommandLines(
+      crewmateToolsFor("commands").filter((tool) => ["file_followup", "tasks"].includes(tool.name)),
+    );
+    const template = (verb: string) =>
+      lines.find((line) => line.includes(`infinitary-task-axi ${verb} `)) ?? "";
+    expect(template("followup")).toContain(
+      `--short-title "<Max ${SHORT_TITLE_WORDS} words, ${SHORT_TITLE_MAX} chars>"`,
+    );
+    expect(template("tasks")).toContain('[--text "<Substring over title and goal>"]');
   });
 
   // INF-13683's baseline: 58 of Claude's 81 failed commands lines were `tasks --key <key> --full`,

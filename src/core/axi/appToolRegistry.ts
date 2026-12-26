@@ -86,7 +86,7 @@ export const APP_TOOL_COMMANDS = [
         tool: "tasks",
         does: "query the task record",
         shows: ["key"],
-        showsWhenNeeded: ["field", "limit"],
+        showsWhenNeeded: ["field", "text", "limit"],
       },
       {
         verb: "conversation",

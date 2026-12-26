@@ -7,7 +7,7 @@ import {
   savedCardSectionSchema,
   stagedCardSectionSchema,
 } from "./cardSections";
-import { cardPictureSchema, riskDeclarationSchema } from "./cards";
+import { cardPictureSchema, RISK_WHY_MAX, riskDeclarationSchema } from "./cards";
 import { liveValidationSummarySchema } from "./liveValidationSummary";
 import {
   type HostedPresentationDestination,
@@ -183,7 +183,9 @@ export const changePresentationDraftSchema = z
     /** Public words only; the host fills results from the validation record. */
     validationRows: validationRows.optional(),
     verification: z.array(words).max(20),
-    risk: riskDeclarationSchema,
+    // The served shape leaves every length out (`zodParameter`), so the one a writer plans around is said.
+    // i18n-exempt: served to the crew in English
+    risk: riskDeclarationSchema.describe(`Each why: at most ${RISK_WHY_MAX} characters.`),
     requiredActions: newRequiredActionsSchema,
     /** Work the crew starts once the merge goes through (INF-2796); optional, never published. */
     afterMerge: afterMergeStepsSchema.optional(),

@@ -147,6 +147,23 @@ describe("the agents' name proof", () => {
     for (const view of AGENT_VIEWS) expect(message).toContain(view);
     expect(message).not.toContain("v_feed_v1,");
   });
+
+  // Intent: outside issue #1521's fix, under docs/principles.md, "A refusal carries what passes".
+  it("names the columns of each view the query reads when it refuses a column", async () => {
+    const TAGS = "v_task_tags_v1 has task_id, key, tag, state, at";
+    const VERSION = "v_version_v1 has version, major, minor";
+    const refused = async (query: string) => {
+      const answer = await agentSql().query({ query });
+      return "refused" in answer ? answer.message : "answered";
+    };
+    expect(await refused("SELECT label FROM v_task_tags_v1")).toBe(
+      `no such column: label; ${TAGS}`,
+    );
+    expect(
+      await refused("SELECT t.label FROM V_TASK_TAGS_V1 t JOIN v_version_v1 v ON v.major = 1"),
+    ).toBe(`no such column: t.label; ${TAGS}; ${VERSION}`);
+    expect(await refused("SELECT nope")).toBe("no such column: nope");
+  });
 });
 
 /** Every character of a reader's words is Greek: the rest of the record is ASCII. */
