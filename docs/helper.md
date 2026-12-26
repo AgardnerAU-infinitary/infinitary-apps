@@ -855,10 +855,16 @@ A process missing from the first reading that was born earlier, or whose birth c
 Processes that ended between the two readings are not counted.
 Resident bytes sum RSS, so shared pages can appear in more than one process; neither they nor held bytes are unique physical memory or the placement memory figure.
 A Mac reads its table with `ps` and each program's footprint from the kernel (`src/core/placed/macFootprints.ts`), and Windows with its own process list (`src/core/placed/windowsProcesses.ts`).
-Linux starts no ps: one synchronous pass over `/proc` on a thread of its own reads each process's `stat`, `statm`, `cgroup` and `cwd` link (`src/core/placed/linuxProcesses.ts`), so the pass takes as long as the files do, whatever the helper's main thread is doing; a read on the main thread would wait for a turn of that thread at every file, which on a busy helper stretches a listing of 800 processes to tens of seconds.
+Linux starts no ps:
+one synchronous pass over `/proc` on a thread of its own reads each process's `stat`,
+`statm`,
+`cgroup` and `cwd` link (`src/core/placed/linuxProcesses.ts`),
+so the pass takes as long as the files do,
+whatever the helper's main thread is doing;
+a read on the main thread would wait for a turn of that thread at every file,
+which on a busy helper stretches a listing of 800 processes to tens of seconds.
 It reads one file at a time, so a large process table cannot exhaust open file descriptors, and leaves out a process that exits during the pass or whose `stat` it cannot parse.
 Each row keeps ps's meanings: parent, group and state from `stat`, resident pages from `statm` (as ps reads them) at the host's `PAGESIZE`, and cumulative processor ticks and the birth tick from `stat`, using the host's `CLK_TCK`, rather than the whole-second TIME that Linux ps reports; without `CLK_TCK` processor use and birth time are unknown, and without `PAGESIZE` the reading is.
-Each row also carries the process's unified (version 2) control-group path from `cgroup`, which the heavy-run line follows; `stat` is read again after `cgroup`, and the path is kept only when the birth tick is the same, so a program that took the number between the reads never lends its control group (`docs/heavy-runs.md`, "A control group of the run's own").
 The birth tick reaches the wall clock through `/proc/uptime`, read as the pass begins.
 A pass that has not ended within the 5-second read limit is an unreadable table, and the next pass starts on a new thread.
 

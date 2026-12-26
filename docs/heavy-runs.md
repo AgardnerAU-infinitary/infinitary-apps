@@ -41,7 +41,13 @@ and its release entry and ended record say so (`countedSinceRestart`,
 A run that ended before any reading measured it says `peak memory not measured`, naming its declaration, and never prints a made-up figure.
 The wrapper asks with `peak --caller` and its own process number, the run's recorded caller (on Windows the number it named in its claims), the app answers it without a command process, as it answers claims ([AXI commands](axi-commands.md), "The command process"), and the line answers only the asking task's run.
 A cancelled run's release keeps the cancel as its reason whichever request or pass sees its group end first.
-When the cancel found the run's program still running, the answer's first line is `cancelled: true`, which the wrapper reads and does not print, whichever request or pass sees the group end first, and while the line keeps a claim for a control group the run moved into and after it releases it ("Cancelling a run", "A control group of the run's own"); a run whose program had already exited when the cancel came is not marked.
+When the cancel found the run's program still running,
+the answer's first line is `cancelled: true`,
+which the wrapper reads and does not print,
+whichever request or pass sees the group end first,
+and while the line keeps a claim for a control group the run moved into and after it releases it ("Cancelling a run",
+"A control group of the run's own");
+a run whose program had already exited when the cancel came is not marked.
 A run whose group the line finds ended leaves the line in that request rather than at the next pass, so the line prints the figure its release entry writes ("The journal"); a group whose program left processes running is waited for up to `PEAK_WAIT_MS` (5 seconds), then answered with its peak so far, saying the peak may still rise, that the run stays in the line until those processes end, and that `cancel` stops them.
 A run that left the line stays readable for `ENDED_KEPT_MS` (2 minutes); a failed request prints nothing, and a nested run prints none, since its outer run's end line covers it.
 The line only reports:
@@ -443,7 +449,10 @@ It deletes only the captain's explicit picks, after reading each owner's status 
 
 A running run whose processes use almost no processor for 10 minutes while another run waits in its line wakes its task's crewmate once (INF-11418, the captain's "the stuck-run wake").
 The line measures each running run's quiet stretch from its group's processor time in each process table: the stretch goes on while the group's processes together used at most `QUIET_CPU` (5 percent of one processor, `src/core/placed/quietStretch.ts`) on average since it began, and begins again at the reading where they used more.
-A process new since the last table counts all the processor time it ever used, a run whose program exited has no stretch unless a control group of its own still holds its work ("A control group of the run's own"), and a group with a process whose processor time could not be read has none, since not knowing is not quiet.
+A process new since the last table counts all the processor time it ever used,
+a run whose program exited has no stretch unless a control group of its own still holds its work ("A control group of the run's own"),
+and a group with a process whose processor time could not be read has none,
+since not knowing is not quiet.
 A stretch begins only once the group has been seen working: its processes had used at least `WORKED_TOTAL_MS` (5 seconds) in all at the first table the line reads them in, as after a restart, or used more than `QUIET_CPU` between two tables.
 A run that holds its place with a placeholder program while its work runs in another process group, as a listed command may ("A listed command"), never works in its own group and so is never quiet; nor is a run that used under 5 seconds before the line first read it and nothing since.
 The stretch lives in memory, so a restart starts it again, and it rides the run as `quietMs`.
@@ -584,44 +593,150 @@ The crew's load words say a restart ends a waiting run but keeps its place, so t
 
 ### A control group of the run's own
 
-On Linux a run can move its work into a control group of its own, as `systemd-run --scope` does, and a process there that starts a session of its own leaves the run's process group while it stays in that control group.
+On Linux a run can move its work into a control group of its own,
+as `systemd-run --scope` does,
+and a process there that starts a session of its own leaves the run's process group while it stays in that control group.
 A signal to the group, a cancel's included, never reaches such a process, and its memory is in no group's measurement.
 So the line follows the control groups a run moves into (`src/core/placed/runCgroups.ts` reads their state, `src/core/placed/loadCgroupFollow.ts` keeps what the table and the reads found).
-The home's line and each work computer's line read their own computer's control groups (`hostCgroups`); a line built over a stood-in process table, as in a unit test, reads none unless it is given a reader.
-Linux's process table carries each process's control group, read from `/proc/<pid>/cgroup` in the table's own pass between two reads of the process's birth and kept only when both give the same birth, so the path belongs to that process and never to a later one on the same number ("Running tasks’ resource use" in `docs/helper.md`).
+The home's line and each work computer's line read their own computer's control groups (`hostCgroups`);
+a line built over a stood-in process table,
+as in a unit test,
+reads none unless it is given a reader.
+Linux's process table carries each process's control group,
+read from `/proc/<pid>/cgroup` in the table's own pass between two reads of the process's birth and kept only when both give the same birth,
+so the path belongs to that process and never to a later one on the same number (`docs/helper/linux-process-control-groups.md`).
 At a run's first claim the line records the control group its waiting wrapper is in, from the wrapper's row (`home`); nothing of the run's has started then, so that one is its caller's.
 When the table the claim checks names none for the wrapper, the claim reads a fresh table and checks its caller in that one, and a computer whose tables name none follows none.
-At each process table it records, for each running run the table verifies, the control group of every living process in its group that is neither `home` nor above it (`cgroups`), up to `RUN_CGROUPS_MAX` (128) for a run, saved at once; a read drops one that no longer exists.
-The sampler hands each pass of a reading to the line as that pass returns, before the reading's memory read and attribution, so the line records the control groups of both of the reading's passes at once, and records none again from the reading itself.
+At each process table it records,
+for each running run the table verifies,
+the control group of every living process in its group that is neither `home` nor above it (`cgroups`),
+up to `RUN_CGROUPS_MAX` (128) for a run,
+saved at once;
+a read drops one that no longer exists.
+The sampler hands each pass of a reading to the line as that pass returns,
+before the reading's memory read and attribution,
+so the line records the control groups of both of the reading's passes at once,
+and records none again from the reading itself.
 Past `RUN_CGROUPS_TRIM` (64), a new one takes the place of one a read found empty, if there is one, since any other may still hold the run's work; every one in the list is read and keeps the claim.
-A cancel records them from its own table before each signal, since a process the signal ends takes its `/proc` entry with it, and before the kill it reads a fresh table and signals only a run still in the line, not draining, whose leader that table shows with the birth it registered, or, once its leader has gone, with a living process of the group that the cancel's first table listed, by number and birth; a table it cannot read, or one listing none of those processes while the group still answers, sends no kill.
+A cancel records them from its own table before each signal,
+since a process the signal ends takes its `/proc` entry with it,
+and before the kill it reads a fresh table and signals only a run still in the line,
+not draining,
+whose leader that table shows with the birth it registered,
+or,
+once its leader has gone,
+with a living process of the group that the cancel's first table listed,
+by number and birth;
+a table it cannot read,
+or one listing none of those processes while the group still answers,
+sends no kill.
 The control group the caller shares, and any above it, are never followed: they hold the caller, so they would never read empty.
 Nor are a run's control groups followed when its group was not shown to be its task's ("Whose group it is"), since the line attributes no process to such a group.
-A control group is read through the kernel alone, from `cgroup.events` under `/sys/fs/cgroup`: `populated 1` while any process lives in its subtree and `populated 0` when none does; a control group missing under a parent that can be listed is gone, and any other failed read tells nothing.
-A table begun before a run's group ended may still show its work's first control group, so when the two-second pass or the wrapper's end line finds the group's number gone, a run that may follow one waits for a readable table begun after that, which tells its end; it waits at most `RESOURCE_MAX_AGE_MS` (10 seconds), by which a table begun earlier has arrived or been given up, and the sampler reads one table at a time (`src/core/placed/loadTables.ts`).
-The line keeps that finding while the run stays, even once the number answers again: only another group can have taken it, so no table begun since verifies the run, and a cancel or end line that sees the finding, however early its own table began, signals nothing.
-A table begun before the finding may have read the number's processes after another group took it, so for a run without its registered leader in that table, the sampler's or a cancel's or end line's own, it records the control groups only of the processes, by number and birth, the newest sampler's table that verified the run before the finding listed in its group, and of processes the table shows started in the same group by those or by the leader, parent by parent; a parent outside the group links nothing, since a process that left the group may have started a later group on its number (`src/core/placed/loadMembers.ts`).
-A cancel's or end line's own table whose pass began after the finding read the number after the group ended, so the line records no control group from it; the line dates each such table by when its pass began, not when it asked, since the shared process reader may queue a request behind a pass under way.
-The wrapper's end line records control groups only from a table it read itself: the sampler's table, which it may reuse to find its caller, was taken as it arrived, and taking it again could undo a later read that found a control group empty; the line marks that table as the sampler's when it chooses it, so a reading that replaces or clears the sampler's table meanwhile changes nothing.
+A control group is read through the kernel alone,
+from `cgroup.events` under `/sys/fs/cgroup`:
+`populated 1` while any process lives in its subtree and `populated 0` when none does;
+a control group missing under a parent that can be listed is gone,
+and any other failed read tells nothing.
+A table begun before a run's group ended may still show its work's first control group,
+so when the two-second pass or the wrapper's end line finds the group's number gone,
+a run that may follow one waits for a readable table begun after that,
+which tells its end;
+it waits at most `RESOURCE_MAX_AGE_MS` (10 seconds),
+by which a table begun earlier has arrived or been given up,
+and the sampler reads one table at a time (`src/core/placed/loadTables.ts`).
+The line keeps that finding while the run stays,
+even once the number answers again:
+only another group can have taken it,
+so no table begun since verifies the run,
+and a cancel or end line that sees the finding,
+however early its own table began,
+signals nothing.
+A table begun before the finding may have read the number's processes after another group took it,
+so for a run without its registered leader in that table,
+the sampler's or a cancel's or end line's own,
+it records the control groups only of the processes,
+by number and birth,
+the newest sampler's table that verified the run before the finding listed in its group,
+and of processes the table shows started in the same group by those or by the leader,
+parent by parent;
+a parent outside the group links nothing,
+since a process that left the group may have started a later group on its number (`src/core/placed/loadMembers.ts`).
+A cancel's or end line's own table whose pass began after the finding read the number after the group ended,
+so the line records no control group from it;
+the line dates each such table by when its pass began,
+not when it asked,
+since the shared process reader may queue a request behind a pass under way.
+The wrapper's end line records control groups only from a table it read itself:
+the sampler's table,
+which it may reuse to find its caller,
+was taken as it arrived,
+and taking it again could undo a later read that found a control group empty;
+the line marks that table as the sampler's when it chooses it,
+so a reading that replaces or clears the sampler's table meanwhile changes nothing.
 A cancel of a started run whose end was found before it, or whose first table shows its group ended, marks no cancel: the run ended on its own, and leaves the line as such.
 The end line also records the control groups its own table shows.
-A cancel whose run's group has ended waits, before it releases the run, for a process pass of the sampler's under way to return, at most `RESOURCE_MAX_AGE_MS` after it began, since that pass may show the run's work in a control group of its own; with no pass under way it waits on nothing.
-When a started run's group ends, by its task's cancel, by another program's signal or by its own exit, a run that follows a control group of its own stays in the line, marked `drain`: it keeps its whole memory declaration and its count as an admitted run, and holds no processor charge.
+A cancel whose run's group has ended waits,
+before it releases the run,
+for a process pass of the sampler's under way to return,
+at most `RESOURCE_MAX_AGE_MS` after it began,
+since that pass may show the run's work in a control group of its own;
+with no pass under way it waits on nothing.
+When a started run's group ends,
+by its task's cancel,
+by another program's signal or by its own exit,
+a run that follows a control group of its own stays in the line,
+marked `drain`:
+it keeps its whole memory declaration and its count as an admitted run,
+and holds no processor charge.
 The next run first in line is therefore judged against the measured room less that claim, never against installed memory alone.
-Each reading and each two-second pass starts another read of whether those control groups hold a process, asynchronously so the main thread never waits on a file, one read at a time with at most `RUN_CGROUP_READS` (16) files open at once, and at most one read waiting behind it.
-The run leaves only at a read that began after its group ended and finds every control group of its own empty or gone, since an earlier read may predate work moving back in; a control group not read yet counts as unreadable, one that holds a process or cannot be read keeps the claim, and a read begun before the group ended drops none of its control groups.
+Each reading and each two-second pass starts another read of whether those control groups hold a process,
+asynchronously so the main thread never waits on a file,
+one read at a time with at most `RUN_CGROUP_READS` (16) files open at once,
+and at most one read waiting behind it.
+The run leaves only at a read that began after its group ended and finds every control group of its own empty or gone,
+since an earlier read may predate work moving back in;
+a control group not read yet counts as unreadable,
+one that holds a process or cannot be read keeps the claim,
+and a read begun before the group ended drops none of its control groups.
 Its release keeps how it ended, cancelled or not, and whether the cancel found its program still running (`stopped`), which its wrapper reads as `cancelled: true`.
-The line only waits: it never signals, kills or stops a control group, since one a run moved into may hold other work, so the run's task ends those processes itself, such as by stopping the unit that holds them.
-The cancel's answer, the wrapper's end line and the bare command name the control groups that keep the claim, every one of them until a read begun after the group ended has answered; the cancel's answer and the end line of a draining run wait up to `PEAK_WAIT_MS` for such a read, and any other run's answer waits on no read.
-A draining run's group number may be another group's by then, so the line never signals it, attributes no process to it and lists no group leader for it, and a new run whose wrapper takes that number joins the line beside it.
-A wrapper that claims a number whose earlier run the line has not yet found ended proves that run's group ended: the earlier run leaves as at its group's end, so one following a control group of its own drains.
+The line only waits:
+it never signals,
+kills or stops a control group,
+since one a run moved into may hold other work,
+so the run's task ends those processes itself,
+such as by stopping the unit that holds them.
+The cancel's answer,
+the wrapper's end line and the bare command name the control groups that keep the claim,
+every one of them until a read begun after the group ended has answered;
+the cancel's answer and the end line of a draining run wait up to `PEAK_WAIT_MS` for such a read,
+and any other run's answer waits on no read.
+A draining run's group number may be another group's by then,
+so the line never signals it,
+attributes no process to it and lists no group leader for it,
+and a new run whose wrapper takes that number joins the line beside it.
+A wrapper that claims a number whose earlier run the line has not yet found ended proves that run's group ended:
+the earlier run leaves as at its group's end,
+so one following a control group of its own drains.
 The marks are saved with the hold, so a restart still waits for the same control groups.
 A run whose group ends while the app runs is saved as `over` as it starts to drain, so its release after a restart keeps no place for it ("A whole group's lifetime").
-A run's program that has exited, with other processes left in its group, also keeps its whole declaration, and its quiet stretch, while a control group of its own holds a process or has not been read yet; a control group a table shows one of the group's processes in holds a process, whatever a read begun before that table finds.
+A run's program that has exited,
+with other processes left in its group,
+also keeps its whole declaration,
+and its quiet stretch,
+while a control group of its own holds a process or has not been read yet;
+a control group a table shows one of the group's processes in holds a process,
+whatever a read begun before that table finds.
 It drops to its leftovers' use once a read finds each empty, and until then its task counts it as held when the line orders waiting runs of one priority.
-The line follows only a control group one of the group's processes was listed in: one the run's work entered and left the group in between two tables is not seen, nor is work a system service starts for the run.
+The line follows only a control group one of the group's processes was listed in:
+one the run's work entered and left the group in between two tables is not seen,
+nor is work a system service starts for the run.
 A Mac and Windows have no control groups, and a computer whose `/proc/<pid>/cgroup` names no unified (version 2) path follows none; there a run's hold ends with its group as before.
-The line's runs list a draining run as held memory, marked `memoryKept` (`load-memory-kept.md`), so the window and the phones' Run row say its run ended and its memory is held for work it left, the line facts sent home carry it, the left-behind list names it once its task has closed, and the line-blocked notice tells the first mate when it holds a waiting run.
+The line's runs list a draining run as held memory,
+marked `memoryKept` (`load-memory-kept.md`),
+so the window and the phones' Run row say its run ended and its memory is held for work it left,
+the line facts sent home carry it,
+the left-behind list names it once its task has closed,
+and the line-blocked notice tells the first mate when it holds a waiting run.
 It is no longer one of its task's commands (`isTaskCommand`, `src/shared/load.ts`): its task's close, move and idle steps do not wait for it, as once its group ended.
 Only its own computer's task channel names the control groups that keep it.
 
@@ -662,7 +777,10 @@ Restored verified launches retain their startup charge until a current-lifetime 
 Older code ignores the additive launch field and restores the full declaration conservatively.
 Disposal ends observation, not running work, and leaves the saved reservations for restart reconciliation.
 
-Processes that escape the group, including work a system service starts, cannot be contained or attributed by a process-group reservation; on Linux the line keeps the run's claim while they stay in a control group the run moved into ("A control group of the run's own").
+Processes that escape the group,
+including work a system service starts,
+cannot be contained or attributed by a process-group reservation;
+on Linux the line keeps the run's claim while they stay in a control group the run moved into ("A control group of the run's own").
 The caller includes that work's needs in its declaration and keeps the wrapped run alive until it finishes.
 This project's local virtual Macs borrow a virtual place through `borrow-virtual-mac` instead (`docs/testing.md`, "A virtual Mac as a runner").
 Their phone and journey gates reuse `BORROWED_PLACE` and do not ask this load line; the virtual Mac appears here only as measured load.
@@ -678,7 +796,12 @@ The app finds the hold only among the asking task's runs: a hold of another task
 A run whose group was never shown to be the task's is refused, with no signal sent and its hold left as it was ("Whose group it is").
 It reads the process table first and never signals a group whose leader carries another birth stamp than the saved one, a reused process number; a group whose leader has ended but whose other processes live on still takes the signals, since its number cannot have been reused while the group exists, and a group that already ended just leaves the line.
 A group the table lists with exited processes alone has already ended and takes no signal (#1139).
-The whole group takes a termination signal, and a kill if a process in it still lives after `CANCEL_GRACE_MS` (5 seconds) and a fresh process table shows the group is still the run's: its leader with the saved birth, or, with no leader, a living process the cancel's first table listed in the group.
+The whole group takes a termination signal,
+and a kill if a process in it still lives after `CANCEL_GRACE_MS` (5 seconds) and a fresh process table shows the group is still the run's:
+its leader with the saved birth,
+or,
+with no leader,
+a living process the cancel's first table listed in the group.
 A cancel whose fresh table cannot be read, or lists none of those processes while the group still answers, sends no kill and keeps the run in the line, and its answer asks the task to cancel again.
 Signals cannot tell a group of zombies alone from a living one: a Mac refuses any signal to it with EPERM, as it does for a group holding another user's process, and Linux answers signal zero for it as for a living group.
 So a cancel whose signal is refused, or whose group still answers when a wait ends, reads the process table again, and a group with no living process there has ended.
@@ -690,7 +813,11 @@ A program that ended on its own before the cancel, leaving processes the cancel 
 The termination spares the leader because Git Bash starts the wrapper from a stand-in program outside the job, which reports a wrapper ended from outside as exiting 0: ending it at once would leave the outer wrapper unable to say a waiting run was cancelled, since only a run whose program started asks for its peak.
 A waiting wrapper has no program: one the termination catches between requests asks the line again, prints the refusal saying its task cancelled the run and its program never started, and exits with that refusal's status, so its outer wrapper prints no ended line; one caught during a request exits with that request's status 143, and its outer wrapper prints the ended line for a run that waited.
 The cancelled run leaves the line and keeps no place in it, and the answer says whether its program had started and which signal ended it.
-On Linux a cancelled run whose own control group still holds a process, or cannot be read, stays in the line with its memory claim until that control group reads empty, and the answer names it (`kept`, "A control group of the run's own").
+On Linux a cancelled run whose own control group still holds a process,
+or cannot be read,
+stays in the line with its memory claim until that control group reads empty,
+and the answer names it (`kept`,
+"A control group of the run's own").
 While its task is open this is the only path by which the app stops a run: the line itself never kills, pauses or slows running work.
 
 The same `cancel` takes one of the task's own background jobs, by the eight-character id its shell answered when the command became a job; a run's id is a whole UUID, so the two never meet (`JOB_ID`, `src/core/jobs/jobManager.ts`).
@@ -876,7 +1003,22 @@ A failed or slow read, or a `MemTotal` not below installed memory (a WSL 1 distr
 
 Beside its saved holds the line appends one JSON line per event to `load/journal.jsonl`, with the wall-clock time, task id, hold and declaration.
 Each line about a run whose task priority is not normal names it (`priority`).
-It records a run joining the line and how many runs wait ahead of it, each admission with the capacity it compared against and its basis (measured capacity, installed memory for a lone run, or a recorded override) and, for a run that passed the first in line, that run's hold, a blocked front with that capacity and which passing rule applied (`window` while smaller runs may pass, `closed` after `PASSING_WINDOW_MS`) or a null capacity and the pressure level, an admission that lapsed uncollected, a claim kept after its group ended with the control groups that keep it (`kept`), a program that exited with its leftovers' resident memory and its peak so far, each release and why, a running run's release with its peak (`peakBytes` and `readings`, or `readings: 0` when no reading measured it), each refused claim and its words, and the line stopping and resuming ("When the holds cannot be kept").
+It records a run joining the line and how many runs wait ahead of it,
+each admission with the capacity it compared against and its basis (measured capacity,
+installed memory for a lone run,
+or a recorded override) and,
+for a run that passed the first in line,
+that run's hold,
+a blocked front with that capacity and which passing rule applied (`window` while smaller runs may pass,
+`closed` after `PASSING_WINDOW_MS`) or a null capacity and the pressure level,
+an admission that lapsed uncollected,
+a claim kept after its group ended with the control groups that keep it (`kept`),
+a program that exited with its leftovers' resident memory and its peak so far,
+each release and why,
+a running run's release with its peak (`peakBytes` and `readings`,
+or `readings: 0` when no reading measured it),
+each refused claim and its words,
+and the line stopping and resuming ("When the holds cannot be kept").
 A running run's exit and release entries add `countedSinceRestart: true` when the app restarted while it ran: its peak and readings then count only the readings since, so `readings: 0` there means the restart came after its last reading, not that nothing ever measured it.
 A blocked front is written when the front, its reason or its passing rule changes, not on every two-second pass.
 A run the disk holds is written once when its hold begins, with its disk's free bytes (`diskFreeBytes`).
@@ -997,7 +1139,68 @@ and that no such hold sends a quiet-run notice or credits its task with another 
 `src/core/placed/computerLoads.test.ts` covers the priorities the home sends a computer, those of its placed tasks not at normal, the order sent again when one changes, a low task's first run there never passing a normal first in line, no new window after a restart once the home's order arrives, a priority written to the task record reordering the home's own line at once, and a work computer's line ranking by them while an order without them keeps arrival order, and the scheduler switch the order carries, absent until the computer's first answer decides it, starting a claim there at once.
 `src/core/placed/uncollectedAdmissions.test.ts` covers an admission no claim collected: it lapses at two minutes and the run behind it starts, and it rejoins in its place on its wrapper's verified claim; it checks every order of five events (a reading, a timer pass, a verified claim, a claim on an unreadable table, two minutes passing and a restart) on the real line against three rules: a run its wrapper may have been told to start stays running, an uncollected admission stops counting at a pass two minutes after it, and a lapsed run waits until its wrapper's verified claim.
 `src/core/placed/loadCancel.test.ts` checks on the real line that only a run's own task can cancel or list it, every asking task against every hold, and that a cancelled waiting run keeps no place and its wrapper cannot join again, in every order of the sampler's pass and a held claim; it also covers the kill after the grace, a group that outlives the kill, a run that ends while its cancel reads the table, a reused process number, which is never signalled, and a bounded check that a cancel signals a group only while a process in it lives and the run leaves, in every leader and group state up to two other processes, with Mac and Linux signal answers, and a Mac refusal over another user's living process still refusing.
-`src/core/placed/loadCgroups.test.ts` checks on the real line and the real control-group reader, over a folder tree laid out as Linux lays out its process and control-group files, that a cancelled run whose own control group holds a process or cannot be read keeps its claim and the next run waits for measured room, that it leaves once the control group reads empty or is gone, that a run whose processes stayed in its caller's control group leaves at once, that a second cancel signals nothing, that a kept claim is listed as held memory and is no command of its task, that the wrapper's end line and the two-second pass keep the claim, that a kept claim survives a restart beside a new run that took its group's number, and, with reads held back as on a slow file system, that a claim is kept while the read of its control group's state is under way, that a control group read empty while the run lived is read again before the run leaves, that a program's exit in the table that first shows its control group keeps the whole declaration, that a control group found in a table goes to the run that table verified, that a cancel records its run's control groups from its own table before its signal and sends none once the run's group ended while it read the process table, that a read begun before the group ended drops none of its control groups, that a program that exited keeps its declaration when its work enters a control group, even one an earlier read found empty, that a claim survives a restart before a read told its control group's state, that the cancel of a run with no control group of its own waits on no other run's read, that many control groups are read a bounded number at a time with a cancel's read beside a reading's, that a run already following 64 control groups takes the newest table's control groups in the places of ones read empty or gone and keeps those that hold a process or cannot be read, that the two-second pass and the wrapper's end line leave a run's end to a table under way that first shows its work in a control group, with fresh or stale earlier tables, that the real sampler hands the line each pass as it returns, so a run keeps the control group only the reading's first pass showed, or one its passes showed while the reading still waits on its memory read, that a group taking an ended run's number after the two-second pass found it gone is never the run's and takes no signal from its cancel, even when the pass found it while the cancel read its table, and that such a cancel keeps the claim for a scope only its table showed, as a run that ended on its own, that a table begun before the finding gives the run the control group of a process an earlier table listed in its group, or one that process started, and none of a later group's process, even one a process the run left outside its group started, nor any from a cancel's table whose pass began after the finding, even one asked for before it, that a cancel whose first table shows another program leading its group's number releases the run as ended on its own, that a cancel waits for a process pass under way, begun before it or in its grace, that shows its run's work in a control group, even when it sends no signal, that a wrapper taking an ended run's number before a reading tells the end drains that run, that a reading whose passes the line already took, or the wrapper's end line reusing the sampler's table, even one a newer or unreadable reading replaced meanwhile, does not undo what a later read found, that the end line follows a control group its own table shows, that a table showing a new control group just before the group ended keeps it while the followed list is full of ones not yet read gone, that a later run on an ended run's group number follows its own control group in either saved order, that a claim whose sampled table named no control group for its wrapper reads a fresh table and checks its caller there, holding nothing when that table shows another program on its number, that a run whose program exited while a control group holds its work counts its quiet stretch, that a cancel's answer reports the claim kept while no read begun after the group ended has answered, that a cancel sends no kill once its run left the line or its group's number went to another group in its grace, or when its process table cannot be read again or shows only processes it never saw, and then keeps the run, and that it kills a group whose leader exited while a process of it the cancel saw lives on, that a task whose exited program a read has not told counts as holding when waiting runs of one priority are ordered, and that a run its cancel stopped tells its wrapper `cancelled` while kept and after it leaves; `src/core/placed/computerLoads.test.ts` checks that the home lists a work computer's kept claim and counts it as no command of its task.
+`src/core/placed/loadCgroups.test.ts` checks on the real line and the real control-group reader,
+over a folder tree laid out as Linux lays out its process and control-group files,
+that a cancelled run whose own control group holds a process or cannot be read keeps its claim and the next run waits for measured room,
+that it leaves once the control group reads empty or is gone,
+that a run whose processes stayed in its caller's control group leaves at once,
+that a second cancel signals nothing,
+that a kept claim is listed as held memory and is no command of its task,
+that the wrapper's end line and the two-second pass keep the claim,
+that a kept claim survives a restart beside a new run that took its group's number,
+and,
+with reads held back as on a slow file system,
+that a claim is kept while the read of its control group's state is under way,
+that a control group read empty while the run lived is read again before the run leaves,
+that a program's exit in the table that first shows its control group keeps the whole declaration,
+that a control group found in a table goes to the run that table verified,
+that a cancel records its run's control groups from its own table before its signal and sends none once the run's group ended while it read the process table,
+that a read begun before the group ended drops none of its control groups,
+that a program that exited keeps its declaration when its work enters a control group,
+even one an earlier read found empty,
+that a claim survives a restart before a read told its control group's state,
+that the cancel of a run with no control group of its own waits on no other run's read,
+that many control groups are read a bounded number at a time with a cancel's read beside a reading's,
+that a run already following 64 control groups takes the newest table's control groups in the places of ones read empty or gone and keeps those that hold a process or cannot be read,
+that the two-second pass and the wrapper's end line leave a run's end to a table under way that first shows its work in a control group,
+with fresh or stale earlier tables,
+that the real sampler hands the line each pass as it returns,
+so a run keeps the control group only the reading's first pass showed,
+or one its passes showed while the reading still waits on its memory read,
+that a group taking an ended run's number after the two-second pass found it gone is never the run's and takes no signal from its cancel,
+even when the pass found it while the cancel read its table,
+and that such a cancel keeps the claim for a scope only its table showed,
+as a run that ended on its own,
+that a table begun before the finding gives the run the control group of a process an earlier table listed in its group,
+or one that process started,
+and none of a later group's process,
+even one a process the run left outside its group started,
+nor any from a cancel's table whose pass began after the finding,
+even one asked for before it,
+that a cancel whose first table shows another program leading its group's number releases the run as ended on its own,
+that a cancel waits for a process pass under way,
+begun before it or in its grace,
+that shows its run's work in a control group,
+even when it sends no signal,
+that a wrapper taking an ended run's number before a reading tells the end drains that run,
+that a reading whose passes the line already took,
+or the wrapper's end line reusing the sampler's table,
+even one a newer or unreadable reading replaced meanwhile,
+does not undo what a later read found,
+that the end line follows a control group its own table shows,
+that a table showing a new control group just before the group ended keeps it while the followed list is full of ones not yet read gone,
+that a later run on an ended run's group number follows its own control group in either saved order,
+that a claim whose sampled table named no control group for its wrapper reads a fresh table and checks its caller there,
+holding nothing when that table shows another program on its number,
+that a run whose program exited while a control group holds its work counts its quiet stretch,
+that a cancel's answer reports the claim kept while no read begun after the group ended has answered,
+that a cancel sends no kill once its run left the line or its group's number went to another group in its grace,
+or when its process table cannot be read again or shows only processes it never saw,
+and then keeps the run,
+and that it kills a group whose leader exited while a process of it the cancel saw lives on,
+that a task whose exited program a read has not told counts as holding when waiting runs of one priority are ordered,
+and that a run its cancel stopped tells its wrapper `cancelled` while kept and after it leaves;
+`src/core/placed/computerLoads.test.ts` checks that the home lists a work computer's kept claim and counts it as no command of its task.
 `src/core/placed/loadOwnPlace.integration.test.ts` runs the real wrapper through the task channel in a working copy whose settings file lists one of its scripts, and checks that the listed script starts at once from a folder inside it with no hold or journal entry, keeping its output and exit status, while an unlisted program and a project listing none still take a hold.
 `src/core/placed/loadPeak.test.ts` checks on the real line that the peak a wrapper reads is the one its release entry writes, in every order of readings, the program's end, the request and the group's end, that a run no reading measured says so, that a cancelled run's release keeps the cancel as its reason when the request sees its group end first, and a bounded check that the answer says the task cancelled the run exactly when the cancel found its program running, for a program running or already ended at the cancel and every order of the group's end, the request, a sampler's pass and a second passing; `src/core/placed/loadPeak.integration.test.ts` runs real native wrappers through the task channel with real process readings and checks the end line after the program's output and its release entry.
 `src/core/placed/loadCancel.integration.test.ts` runs real native wrappers through the task channel: each task's listing shows only its own runs with their commands and folders, another task's cancel is refused, its own cancel stops a waiting and a running run with the ended line each, and a real `pkill -f` prints the ended line; with a real keeper outside a run's group that never collects the processes it moves there, a run whose group holds only zombies when its program ends leaves the line with its peak, and a run whose program left a living process says so in its end line and listing and its cancel ends it.
@@ -1009,7 +1212,9 @@ pauses and re-queues nothing;
 `overAskNotice.test.ts` runs the voice run's own figures through the line and the notice,
 and holds that the room a waiting run gets does not change with the footprint.
 `src/core/placed/heldMemory.test.ts` holds what a task's share, its words and a tied machine count.
-`src/core/placed/processResources.test.ts` exercises declared-group attribution, PID reuse and explicit nested roots using recorded process metadata, and that the Linux pass keeps a process's control group only when its birth reads the same after the `cgroup` file.
+`src/core/placed/processResources.test.ts` exercises declared-group attribution,
+PID reuse and explicit nested roots using recorded process metadata,
+and that the Linux pass keeps a process's control group only when its birth reads the same after the `cgroup` file.
 `src/core/placed/windowsProcesses.integration.test.ts` runs only on Windows,
 in the Windows check's tests job:
 it reads the real process table,
