@@ -137,7 +137,6 @@ infinitary-app-axi install-plugin spec: description 105 characters
 infinitary-app-axi say-on-call words: description 77 characters
 infinitary-app-axi web-read url: description 66 characters
 infinitary-card-axi emit answers_message: description 182 characters
-infinitary-card-axi emit ask_id: description 109 characters
 infinitary-card-axi emit body_file: description 393 characters
 infinitary-card-axi emit reply: description 67 characters
 infinitary-crew-axi spawn ask_id: description 109 characters
@@ -145,12 +144,10 @@ infinitary-crew-axi spawn goal: description 116 characters
 infinitary-crew-axi spawn short_title: description 156 characters
 infinitary-crew-axi spawn title: description 116 characters
 infinitary-crew-axi spawn user_words: description 118 characters
-infinitary-crew-axi steer ask_id: description 109 characters
 infinitary-forge-axi read fields: description 172 characters
 infinitary-forge-axi read path: description 92 characters
 infinitary-forge-axi write allowance: description 450 characters
 infinitary-task-axi conversation since: description 65 characters
-infinitary-task-axi create ask_id: description 109 characters
 infinitary-task-axi create basis: description 164 characters
 infinitary-task-axi create blocked_by: description 65 characters
 infinitary-task-axi create goal: description 116 characters

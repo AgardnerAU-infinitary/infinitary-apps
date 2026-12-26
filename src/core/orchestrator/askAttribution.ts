@@ -57,13 +57,10 @@ const WORK_ASK_IDS = Type.Optional(
   }),
 );
 
-// The answering tool and the other work tools take the same list, said once on
-// spawn_crewmate's.
-// i18n-exempt: a tool description served to the first mate
-const ASK_IDS_AS_SPAWN = Type.Optional(
-  Type.Union([Type.String(), Type.Array(Type.String(), { minItems: 1 })], {
-    description: "As spawn_crewmate's ask_id.",
-  }),
+// The answering tool and the other work tools take the same list. It is served
+// bare: the core's ask_id line holds the rule for every tool.
+const WORK_ASK_IDS_BARE = Type.Optional(
+  Type.Union([Type.String(), Type.Array(Type.String(), { minItems: 1 })]),
 );
 
 // i18n-exempt: served to the first mate as a refusal, never shown to a person
@@ -218,12 +215,9 @@ function unknownOriginRefusal(
 const BOTH_NAMED =
   "Name one source this work answers: ask_id for a captain's message, or origin for an automation run, not both.";
 
-// Every other tool's points at create_task's, so the rule is said once: any
-// action may name the run, click or report whose authority it acts on.
-// i18n-exempt: a tool description served to the first mate
-const ORIGIN_AS_CREATE_TASK = Type.Optional(
-  Type.String({ title: ORIGIN_IDS, description: "As create_task's origin." }),
-);
+// Every other tool's is served bare: the core's ask_id line says when to name
+// origin, create_task's says which ids, and the refusal names each held run.
+const ORIGIN_BARE = Type.Optional(Type.String({ title: ORIGIN_IDS }));
 
 // Distribute over the tool union so each name keeps its own argument schema.
 type AttributedTool<Tool> =
@@ -270,9 +264,9 @@ export function withAskAttribution<Tool extends BoundTool>(
         tool.name === "spawn_crewmate"
           ? WORK_ASK_IDS
           : tool.name === ANSWERING_TOOL || WORK_TOOLS.has(tool.name)
-            ? ASK_IDS_AS_SPAWN
+            ? WORK_ASK_IDS_BARE
             : ASK_ID,
-      origin: tool.name === "create_task" ? ORIGIN : ORIGIN_AS_CREATE_TASK,
+      origin: tool.name === "create_task" ? ORIGIN : ORIGIN_BARE,
     },
   };
   return {

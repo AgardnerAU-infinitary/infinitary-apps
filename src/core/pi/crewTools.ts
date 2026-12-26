@@ -481,7 +481,7 @@ const START_AFTER_FIELD_RULES = {
 
 /** What spawn_crewmate's `shape` group holds (contract v4.12, primitives P7; its fields' rules since v4.13). */
 export const SHAPE_GROUP_DESCRIPTION = groupDescription(
-  "Facts the host routes and ships work by. Set each only as its rule says and omit the rest.",
+  "Facts the host routes and ships work by.",
   SHAPE_FIELD_RULES,
 );
 
