@@ -6093,7 +6093,9 @@
 "settingsAppearanceLayout" = "Układ Ustawień";
 "settingsAppearanceLayoutDescription" = "Dwie kolumny w sekcjach Ogólne i Wygląd w szerokich oknach.";
 "settingsAppearanceLayoutSingle" = "Jedna kolumna";
+"settingsAppearanceLayoutSingleDone" = "Układ Ustawień ustawiono na jedną kolumnę";
 "settingsAppearanceLayoutTwo" = "Dwie kolumny";
+"settingsAppearanceLayoutTwoDone" = "Układ Ustawień ustawiono na dwie kolumny";
 "settingsAppearanceOwnLook" = "Ustawione tylko dla jednego komputera: %2$@. Komputer %1$@ zachowuje własny wygląd.";
 "settingsAppearanceSideBySide" = "Pokazuj widoki obok siebie w szerokich oknach";
 "settingsAppearanceSideBySideDescription" = "W szerokim oknie lista, karta i rozmowa są pokazywane jako kolumny.";

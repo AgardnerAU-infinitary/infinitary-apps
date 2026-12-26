@@ -163,7 +163,9 @@ export const appearanceLines = {
     toRequest: (v, current) => [{ ...(current as Appearance), settingsLayout: v.layout }],
     readValue: settingsLayoutValue,
     done: (v) =>
-      v.layout === "two" ? m.settingsAppearanceLayoutTwo() : m.settingsAppearanceLayoutSingle(),
+      v.layout === "two"
+        ? m.settingsAppearanceLayoutTwoDone()
+        : m.settingsAppearanceLayoutSingleDone(),
   },
   "crew-grouping": {
     fields: ["crewGrouping"],

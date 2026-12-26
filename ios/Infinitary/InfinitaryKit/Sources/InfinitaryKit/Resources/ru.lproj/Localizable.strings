@@ -6093,7 +6093,9 @@
 "settingsAppearanceLayout" = "Макет Настроек";
 "settingsAppearanceLayoutDescription" = "Две колонки в разделах Основные и Оформление в широких окнах.";
 "settingsAppearanceLayoutSingle" = "Одна колонка";
+"settingsAppearanceLayoutSingleDone" = "Макет Настроек установлен в одну колонку";
 "settingsAppearanceLayoutTwo" = "Две колонки";
+"settingsAppearanceLayoutTwoDone" = "Макет Настроек установлен в две колонки";
 "settingsAppearanceOwnLook" = "Задано только для одного компьютера: %2$@. У компьютера %1$@ своё оформление.";
 "settingsAppearanceSideBySide" = "Показывать виды рядом в широких окнах";
 "settingsAppearanceSideBySideDescription" = "В широком окне список, карточка и разговор показываются колонками.";

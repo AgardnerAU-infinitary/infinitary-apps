@@ -6831,7 +6831,9 @@
     <string name="settingsAppearanceLayout">설정 레이아웃</string>
     <string name="settingsAppearanceLayoutDescription">넓은 창에서 일반과 모양을 두 열로 표시합니다.</string>
     <string name="settingsAppearanceLayoutSingle">한 열</string>
+    <string name="settingsAppearanceLayoutSingleDone">설정 레이아웃을 한 열로 설정함</string>
     <string name="settingsAppearanceLayoutTwo">두 열</string>
+    <string name="settingsAppearanceLayoutTwoDone">설정 레이아웃을 두 열로 설정함</string>
     <string name="settingsAppearanceOwnLook">%2$s에만 적용돼요. %1$s의 설정은 그대로예요.</string>
     <string name="settingsAppearanceSideBySide">넓은 창에서 보기를 나란히 표시</string>
     <string name="settingsAppearanceSideBySideDescription">넓은 창에서는 목록, 카드, 대화가 열로 나란히 보여요.</string>

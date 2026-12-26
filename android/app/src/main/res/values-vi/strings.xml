@@ -6831,7 +6831,9 @@
     <string name="settingsAppearanceLayout">Bố cục Cài đặt</string>
     <string name="settingsAppearanceLayoutDescription">Hai cột trong Chung và Giao diện trên cửa sổ rộng.</string>
     <string name="settingsAppearanceLayoutSingle">Một cột</string>
+    <string name="settingsAppearanceLayoutSingleDone">Đã đặt bố cục Cài đặt thành một cột</string>
     <string name="settingsAppearanceLayoutTwo">Hai cột</string>
+    <string name="settingsAppearanceLayoutTwoDone">Đã đặt bố cục Cài đặt thành hai cột</string>
     <string name="settingsAppearanceOwnLook">Chỉ đặt trên %2$s. %1$s giữ cài đặt riêng.</string>
     <string name="settingsAppearanceSideBySide">Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng</string>
     <string name="settingsAppearanceSideBySideDescription">Trên cửa sổ rộng, danh sách, thẻ và cuộc trò chuyện hiển thị thành các cột.</string>

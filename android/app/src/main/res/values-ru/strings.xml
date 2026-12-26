@@ -7566,7 +7566,9 @@
     <string name="settingsAppearanceLayout">Макет Настроек</string>
     <string name="settingsAppearanceLayoutDescription">Две колонки в разделах Основные и Оформление в широких окнах.</string>
     <string name="settingsAppearanceLayoutSingle">Одна колонка</string>
+    <string name="settingsAppearanceLayoutSingleDone">Макет Настроек установлен в одну колонку</string>
     <string name="settingsAppearanceLayoutTwo">Две колонки</string>
+    <string name="settingsAppearanceLayoutTwoDone">Макет Настроек установлен в две колонки</string>
     <string name="settingsAppearanceOwnLook">Задано только для одного компьютера: %2$s. У компьютера %1$s своё оформление.</string>
     <string name="settingsAppearanceSideBySide">Показывать виды рядом в широких окнах</string>
     <string name="settingsAppearanceSideBySideDescription">В широком окне список, карточка и разговор показываются колонками.</string>

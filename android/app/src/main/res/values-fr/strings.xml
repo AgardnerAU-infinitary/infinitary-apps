@@ -7321,7 +7321,9 @@
     <string name="settingsAppearanceLayout">Disposition des Réglages</string>
     <string name="settingsAppearanceLayoutDescription">Deux colonnes dans Général et Apparence dans les fenêtres larges.</string>
     <string name="settingsAppearanceLayoutSingle">Une colonne</string>
+    <string name="settingsAppearanceLayoutSingleDone">Disposition des Réglages définie sur une colonne</string>
     <string name="settingsAppearanceLayoutTwo">Deux colonnes</string>
+    <string name="settingsAppearanceLayoutTwoDone">Disposition des Réglages définie sur deux colonnes</string>
     <string name="settingsAppearanceOwnLook">Réglé sur %2$s seulement. %1$s garde le sien.</string>
     <string name="settingsAppearanceSideBySide">Afficher les vues côte à côte dans les fenêtres larges</string>
     <string name="settingsAppearanceSideBySideDescription">Dans une fenêtre large, la liste, la carte et la conversation s’affichent en colonnes.</string>

@@ -6831,7 +6831,9 @@
     <string name="settingsAppearanceLayout">設定のレイアウト</string>
     <string name="settingsAppearanceLayoutDescription">広いウィンドウで一般と外観を2列で表示します。</string>
     <string name="settingsAppearanceLayoutSingle">1列</string>
+    <string name="settingsAppearanceLayoutSingleDone">設定のレイアウトを1列に設定しました</string>
     <string name="settingsAppearanceLayoutTwo">2列</string>
+    <string name="settingsAppearanceLayoutTwoDone">設定のレイアウトを2列に設定しました</string>
     <string name="settingsAppearanceOwnLook">%2$s だけの設定です。%1$s は独自の設定を保ちます。</string>
     <string name="settingsAppearanceSideBySide">広いウィンドウでビューを並べて表示</string>
     <string name="settingsAppearanceSideBySideDescription">広いウィンドウでは、リスト、カード、会話が列として並びます。</string>

@@ -7076,7 +7076,9 @@
     <string name="settingsAppearanceLayout">Settings layout</string>
     <string name="settingsAppearanceLayoutDescription">Two columns in General and Appearance on wide windows.</string>
     <string name="settingsAppearanceLayoutSingle">Single column</string>
+    <string name="settingsAppearanceLayoutSingleDone">Settings layout set to single column</string>
     <string name="settingsAppearanceLayoutTwo">Two columns</string>
+    <string name="settingsAppearanceLayoutTwoDone">Settings layout set to two columns</string>
     <string name="settingsAppearanceOwnLook">Set on %2$s only. %1$s keeps its own.</string>
     <string name="settingsAppearanceSideBySide">Show views side by side on wide windows</string>
     <string name="settingsAppearanceSideBySideDescription">On a wide window, the list, the card and the conversation show as columns.</string>

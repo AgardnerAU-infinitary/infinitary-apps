@@ -148,13 +148,10 @@ export function SettingsScreen() {
       setAvailableWidth((prev) => (prev === next ? prev : next));
     };
     measure();
-    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
-    observer?.observe(element);
-    window.addEventListener("resize", measure);
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener("resize", measure);
-    };
+    if (typeof ResizeObserver !== "function") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
   }, []);
   const twoPaneShell = usesTwoPaneSettings(settingsLayout, availableWidth);
   const sectionTwoPanes =

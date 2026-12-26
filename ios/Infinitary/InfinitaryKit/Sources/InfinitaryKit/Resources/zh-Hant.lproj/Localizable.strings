@@ -6093,7 +6093,9 @@
 "settingsAppearanceLayout" = "設定版面配置";
 "settingsAppearanceLayoutDescription" = "在寬視窗中以兩欄顯示一般和外觀。";
 "settingsAppearanceLayoutSingle" = "單欄";
+"settingsAppearanceLayoutSingleDone" = "設定版面配置已設為單欄";
 "settingsAppearanceLayoutTwo" = "兩欄";
+"settingsAppearanceLayoutTwoDone" = "設定版面配置已設為兩欄";
 "settingsAppearanceOwnLook" = "只在 %2$@ 上設定。%1$@ 保留自己的設定。";
 "settingsAppearanceSideBySide" = "在寬視窗中並排顯示檢視";
 "settingsAppearanceSideBySideDescription" = "在寬視窗中，清單、卡片和對話會以欄的形式並排顯示。";

@@ -772,7 +772,8 @@ export class SettingsStore {
    * and the look keeps `showCrewModelNames` false for Off and true for every
    * other choice, which an older build reads (`crewLabelsOf`), as the list view is
    * `card-view`, side-by-side views are `side-by-side-views`, kept only
-   * while off, and personal details drawn in the open are
+   * while off, two-pane Settings layout is `settings-layout`, kept only
+   * while `two`, and personal details drawn in the open are
    * `private-details-shown`, kept only while on. A look saved paused, by this
    * build's read of the old `ambient-paused` row or by an older view, is
    * saved off and the row removed (`foldAmbientPause`). The person's own

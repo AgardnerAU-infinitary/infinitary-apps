@@ -197868,6 +197868,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Single column`;
   }
+  function settingsAppearanceLayoutSingleDone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم ضبط تخطيط الإعدادات على عمود واحد`;
+      case "cs":
+        return `Rozvržení Nastavení nastaveno na jeden sloupec`;
+      case "de":
+        return `Layout der Einstellungen auf eine Spalte gesetzt`;
+      case "es":
+        return `Diseño de Configuración establecido en una columna`;
+      case "fr":
+        return `Disposition des Réglages définie sur une colonne`;
+      case "ja":
+        return `設定のレイアウトを1列に設定しました`;
+      case "ko":
+        return `설정 레이아웃을 한 열로 설정함`;
+      case "pl":
+        return `Układ Ustawień ustawiono na jedną kolumnę`;
+      case "pt-BR":
+        return `Layout dos Ajustes definido para uma coluna`;
+      case "ru":
+        return `Макет Настроек установлен в одну колонку`;
+      case "vi":
+        return `Đã đặt bố cục Cài đặt thành một cột`;
+      case "zh-Hans":
+        return `设置布局已设为单列`;
+      case "zh-Hant":
+        return `設定版面配置已設為單欄`;
+      case "en-XA":
+        return `[Šéţţîñĝš ļáýöûţ šéţ ţö šîñĝļé çöļûɱñ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Settings layout set to single column‬`;
+    }
+    return `Settings layout set to single column`;
+  }
   function settingsAppearanceLayoutTwo() {
     switch (currentLanguage()) {
       case "ar":
@@ -197902,6 +197937,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Two columns‬`;
     }
     return `Two columns`;
+  }
+  function settingsAppearanceLayoutTwoDone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم ضبط تخطيط الإعدادات على عمودين`;
+      case "cs":
+        return `Rozvržení Nastavení nastaveno na dva sloupce`;
+      case "de":
+        return `Layout der Einstellungen auf zwei Spalten gesetzt`;
+      case "es":
+        return `Diseño de Configuración establecido en dos columnas`;
+      case "fr":
+        return `Disposition des Réglages définie sur deux colonnes`;
+      case "ja":
+        return `設定のレイアウトを2列に設定しました`;
+      case "ko":
+        return `설정 레이아웃을 두 열로 설정함`;
+      case "pl":
+        return `Układ Ustawień ustawiono na dwie kolumny`;
+      case "pt-BR":
+        return `Layout dos Ajustes definido para duas colunas`;
+      case "ru":
+        return `Макет Настроек установлен в две колонки`;
+      case "vi":
+        return `Đã đặt bố cục Cài đặt thành hai cột`;
+      case "zh-Hans":
+        return `设置布局已设为两列`;
+      case "zh-Hant":
+        return `設定版面配置已設為兩欄`;
+      case "en-XA":
+        return `[Šéţţîñĝš ļáýöûţ šéţ ţö ţŵö çöļûɱñš ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Settings layout set to two columns‬`;
+    }
+    return `Settings layout set to two columns`;
   }
   function settingsAppearanceOwnLook(input2) {
     const computer = input2.computer;
@@ -361217,7 +361287,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceLayout,
     settingsAppearanceLayoutDescription,
     settingsAppearanceLayoutSingle,
+    settingsAppearanceLayoutSingleDone,
     settingsAppearanceLayoutTwo,
+    settingsAppearanceLayoutTwoDone,
     settingsAppearanceOwnLook,
     settingsAppearanceSideBySide,
     settingsAppearanceSideBySideDescription,
@@ -370306,7 +370378,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceLayout": [],
     "settingsAppearanceLayoutDescription": [],
     "settingsAppearanceLayoutSingle": [],
+    "settingsAppearanceLayoutSingleDone": [],
     "settingsAppearanceLayoutTwo": [],
+    "settingsAppearanceLayoutTwoDone": [],
     "settingsAppearanceOwnLook": ["computer", "place"],
     "settingsAppearanceSideBySide": [],
     "settingsAppearanceSideBySideDescription": [],

@@ -90,6 +90,30 @@
   margin-block-start: 0 !important;
 }
 
+/* Computers that follow the first mate's version (HomeUpdateRow.tsx, VersionRow.tsx):
+   one line when the row has room, and the status wraps onto a full-width second line
+   in narrower containers such as General's right pane so status text is never crushed. */
+[data-home-followers] {
+  container-type: inline-size;
+}
+[data-home-follower] {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 18rem) minmax(0, 9rem) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+@container (max-width: 620px) {
+  [data-home-follower] {
+    grid-template-columns: 8px minmax(0, 1fr) auto auto;
+  }
+  [data-home-follower] > [data-home-follower-status] {
+    grid-column: 2 / -1;
+    grid-row: 2;
+  }
+}
+
 /* Settings → Panels (design skill components/core/PanelsSettings.prompt.md):
    one column a rail wide or wider for each rail, side by side while both
    fit; each group a list in a hairline box, its rows parted by hairlines. */

@@ -7076,7 +7076,9 @@
     <string name="settingsAppearanceLayout">Layout der Einstellungen</string>
     <string name="settingsAppearanceLayoutDescription">Zwei Spalten unter Allgemein und Erscheinungsbild in breiten Fenstern.</string>
     <string name="settingsAppearanceLayoutSingle">Eine Spalte</string>
+    <string name="settingsAppearanceLayoutSingleDone">Layout der Einstellungen auf eine Spalte gesetzt</string>
     <string name="settingsAppearanceLayoutTwo">Zwei Spalten</string>
+    <string name="settingsAppearanceLayoutTwoDone">Layout der Einstellungen auf zwei Spalten gesetzt</string>
     <string name="settingsAppearanceOwnLook">Nur auf %2$s eingestellt. %1$s behält seine eigene Einstellung.</string>
     <string name="settingsAppearanceSideBySide">Ansichten in breiten Fenstern nebeneinander zeigen</string>
     <string name="settingsAppearanceSideBySideDescription">In einem breiten Fenster erscheinen die Liste, die Karte und die Unterhaltung als Spalten.</string>

@@ -6343,7 +6343,9 @@ public enum PhoneMessages {
     public static func `settingsAppearanceLayout`() -> String { PhoneWords.format("settingsAppearanceLayout", []) }
     public static func `settingsAppearanceLayoutDescription`() -> String { PhoneWords.format("settingsAppearanceLayoutDescription", []) }
     public static func `settingsAppearanceLayoutSingle`() -> String { PhoneWords.format("settingsAppearanceLayoutSingle", []) }
+    public static func `settingsAppearanceLayoutSingleDone`() -> String { PhoneWords.format("settingsAppearanceLayoutSingleDone", []) }
     public static func `settingsAppearanceLayoutTwo`() -> String { PhoneWords.format("settingsAppearanceLayoutTwo", []) }
+    public static func `settingsAppearanceLayoutTwoDone`() -> String { PhoneWords.format("settingsAppearanceLayoutTwoDone", []) }
     public static func `settingsAppearanceOwnLook`(`computer`: String, `place`: String) -> String { PhoneWords.format("settingsAppearanceOwnLook", [`computer`, `place`]) }
     public static func `settingsAppearanceSideBySide`() -> String { PhoneWords.format("settingsAppearanceSideBySide", []) }
     public static func `settingsAppearanceSideBySideDescription`() -> String { PhoneWords.format("settingsAppearanceSideBySideDescription", []) }
@@ -16843,7 +16845,9 @@ extension PhoneWords {
         "settingsAppearanceLayout": [],
         "settingsAppearanceLayoutDescription": [],
         "settingsAppearanceLayoutSingle": [],
+        "settingsAppearanceLayoutSingleDone": [],
         "settingsAppearanceLayoutTwo": [],
+        "settingsAppearanceLayoutTwoDone": [],
         "settingsAppearanceOwnLook": ["computer", "place"],
         "settingsAppearanceSideBySide": [],
         "settingsAppearanceSideBySideDescription": [],

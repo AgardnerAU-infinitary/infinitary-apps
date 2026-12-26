@@ -371,13 +371,6 @@ export function HomeFollowers({
             key={follower.id}
             data-home-follower={follower.step}
             {...(follower.asker ? { "data-home-follower-here": "" } : {})}
-            style={{
-              display: "grid",
-              gridTemplateColumns: "8px minmax(0, 18rem) minmax(0, 9rem) minmax(0, 1fr) auto",
-              alignItems: "center",
-              columnGap: "var(--space-3)",
-              fontSize: "var(--text-sm)",
-            }}
           >
             <span
               aria-hidden="true"
@@ -418,7 +411,7 @@ export function HomeFollowers({
             >
               {follower.version ?? ""}
             </span>
-            <span style={{ color: SETTINGS_QUIET_TEXT, minWidth: 0 }}>
+            <span data-home-follower-status="" style={{ color: SETTINGS_QUIET_TEXT, minWidth: 0 }}>
               {said.line}
               {said.percent !== undefined && (
                 <progress

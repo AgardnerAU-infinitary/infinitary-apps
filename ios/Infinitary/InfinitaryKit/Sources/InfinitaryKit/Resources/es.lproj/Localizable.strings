@@ -6093,7 +6093,9 @@
 "settingsAppearanceLayout" = "Diseño de Configuración";
 "settingsAppearanceLayoutDescription" = "Dos columnas en General y Apariencia en ventanas anchas.";
 "settingsAppearanceLayoutSingle" = "Una columna";
+"settingsAppearanceLayoutSingleDone" = "Diseño de Configuración establecido en una columna";
 "settingsAppearanceLayoutTwo" = "Dos columnas";
+"settingsAppearanceLayoutTwoDone" = "Diseño de Configuración establecido en dos columnas";
 "settingsAppearanceOwnLook" = "Solo se aplica en %2$@. %1$@ conserva el suyo.";
 "settingsAppearanceSideBySide" = "Mostrar las vistas lado a lado en ventanas anchas";
 "settingsAppearanceSideBySideDescription" = "En una ventana ancha, la lista, la tarjeta y la conversación se muestran como columnas.";

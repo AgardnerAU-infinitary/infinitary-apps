@@ -122,7 +122,11 @@ Two panes, one job.
   Empty state: "Select a session."
   A selected session is never a blank pane: when no transcript can be read the pane says why (`transcriptNote` - no session yet, Claude has not written the file yet, the account was removed or its provider is no longer offered, the file is gone) and shows the brief from the task row; a transcript with no turns yet says "No turns recorded yet."
 
-The Settings column is the Intelligence wide shell (up to 1080px, including side padding) on every tab, including Observe, so the split is readable.
+The Settings column width and layout are owned by `.claude/skills/infinitary-design/components/core/SettingsTabs.prompt.md`:
+the standard shell fits the Intelligence wide section (up to 1080px,
+including side padding) on every tab,
+Observe included,
+and widens up to 1,560 CSS px when Two columns is active on wide windows while Observe keeps its own internal width.
 Its width cap includes both side gutters and fits the scroll region at the app's minimum window width, including when a vertical scrollbar takes space.
 
 ### Session row (scan)

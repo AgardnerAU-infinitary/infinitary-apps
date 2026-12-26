@@ -7321,7 +7321,9 @@
     <string name="settingsAppearanceLayout">Layout dos Ajustes</string>
     <string name="settingsAppearanceLayoutDescription">Duas colunas em Geral e Aparência em janelas largas.</string>
     <string name="settingsAppearanceLayoutSingle">Uma coluna</string>
+    <string name="settingsAppearanceLayoutSingleDone">Layout dos Ajustes definido para uma coluna</string>
     <string name="settingsAppearanceLayoutTwo">Duas colunas</string>
+    <string name="settingsAppearanceLayoutTwoDone">Layout dos Ajustes definido para duas colunas</string>
     <string name="settingsAppearanceOwnLook">Definido só em %2$s. %1$s mantém o próprio.</string>
     <string name="settingsAppearanceSideBySide">Mostrar as visualizações lado a lado em janelas largas</string>
     <string name="settingsAppearanceSideBySideDescription">Em uma janela larga, a lista, o cartão e a conversa aparecem como colunas.</string>

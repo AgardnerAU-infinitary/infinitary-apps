@@ -1,16 +1,99 @@
-import { expect, test } from "@playwright/test";
-import { launchApp } from "./launch";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { expect, type Page, test } from "@playwright/test";
+import { CardStore } from "../../src/core/storage/cardStore";
+import { openDatabase } from "../../src/core/storage/db";
+import { buildUpdateTarget } from "../../src/core/update/updateChannels";
+import { scratchDir } from "../helpers/scratchDirs";
+import { type LaunchedApp, launchApp } from "./launch";
 import { minimumWindowSize, resizeWindow } from "./layout";
+import { writeInstallerMarker } from "./savedDataFixtures";
+import { shownCard } from "./stack";
 import { focusOn, pressKey, typeInto } from "./windowKeys";
 
+async function startUpdateStandIn() {
+  const target = buildUpdateTarget({
+    version: "0.9.0",
+    channel: "stable",
+    tag: "v0.9.0",
+    releaseUrl: "https://example.invalid/releases/v0.9.0",
+    publishedAt: "2026-12-20T00:00:00Z",
+    artifacts: [],
+  });
+  const server = createServer((req, res) => {
+    res.writeHead(200, { "content-type": "application/json" });
+    if (req.url === "/targets") {
+      res.end(JSON.stringify({ schemaVersion: 1, stable: target, alpha: target }));
+      return;
+    }
+    res.end("[]");
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  return {
+    env: {
+      INFINITARY_SIMULATE_UPDATE: "0",
+      INFINITARY_UPDATE_TARGETS_URL: `${base}/targets`,
+      INFINITARY_UPDATE_RELEASES_URL: `${base}/releases`,
+      INFINITARY_UPDATE_BUILDS_URL: `${base}/builds`,
+    },
+    close: () => new Promise<void>((resolve) => server.close(() => resolve())),
+  };
+}
+
+/** Resizes the window so Settings' scroll container has the exact CSS clientWidth requested. */
+async function resizeToSettingsAvailableWidth(
+  app: LaunchedApp["app"],
+  page: Page,
+  targetClientWidth: number,
+  height = 900,
+) {
+  await resizeWindow(app, page, { width: targetClientWidth, height });
+  const actual = await page.evaluate(
+    () => document.querySelector<HTMLElement>('[data-screen-label="Settings"]')?.clientWidth ?? 0,
+  );
+  const delta = targetClientWidth - actual;
+  if (delta !== 0) {
+    await resizeWindow(app, page, { width: targetClientWidth + delta, height });
+  }
+}
+
 // INA-242 / issue #2996: optional two-pane Settings layout for General and Appearance on wide windows.
-test("Settings two-pane layout opt-in, threshold, persistence, tab stability, search, and fallbacks", async () => {
-  const app = await launchApp({ withMockProvider: true });
+test("Settings two-pane layout opt-in, exact 1320/1319 threshold, persistence, keyboard, search, card link, themes, RTL, and fallbacks", async () => {
+  test.setTimeout(180_000);
+  const tap = await startUpdateStandIn();
+  const userDataDir = scratchDir("infinitary-settings-layout-");
+  writeInstallerMarker(userDataDir, "stable");
+  // Seed a card whose button opens Settings → General → Diagnostics (a right-pane row).
+  const db = openDatabase(userDataDir);
+  new CardStore(db).upsert({
+    id: "open-diagnostics",
+    title: "Review sharing settings",
+    author: "firstmate",
+    meta: "firstmate",
+    createdAt: 1,
+    priority: 50,
+    status: "ready",
+    body: "<p>Open Diagnostics in Settings.</p>",
+    actions: [
+      {
+        id: "open",
+        label: "Open Diagnostics",
+        default: true,
+        effect: { kind: "open", target: "settings", section: "general", item: "diagnostics" },
+      },
+      { id: "dismiss", label: "Dismiss" },
+    ],
+  });
+  db.close();
+
+  const app = await launchApp({ userDataDir, withMockProvider: true, env: tap.env });
   try {
     const { page } = app;
     await page.emulateMedia({ reducedMotion: "reduce" });
     await resizeWindow(app.app, page, { width: 1440, height: 900 });
 
+    // Trigger card link to right-pane Diagnostics before opting in, then opt in and verify again.
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     const generalTab = page.getByRole("tab", { name: "General", exact: true });
     const appearanceTab = page.getByRole("tab", { name: "Appearance", exact: true });
@@ -24,7 +107,7 @@ test("Settings two-pane layout opt-in, threshold, persistence, tab stability, se
     await expect(column).toHaveAttribute("data-settings-layout", "single");
     await expect(section).toHaveAttribute("data-settings-panes", "single");
 
-    // In single-column baseline at 1,440x900, Version is below the fold.
+    // In single-column baseline at 1,440x900, Version and Update channel are below the fold.
     const baselineVersionInView = await page
       .locator('[data-setting="version"]')
       .evaluate((el) => el.getBoundingClientRect().bottom <= window.innerHeight);
@@ -65,10 +148,16 @@ test("Settings two-pane layout opt-in, threshold, persistence, tab stability, se
       });
     await sideBySide.click();
 
-    // General at 1,440x900 shows Start at login, Crew actions, Diagnostics, and Version together without scrolling.
+    // General at 1,440x900 shows Start at login, Crew actions, Diagnostics, Version, and Update channel together without scrolling.
     await generalTab.click();
     await expect(section).toHaveAttribute("data-settings-panes", "two");
-    for (const id of ["start-at-login", "crew-actions", "diagnostics", "version"]) {
+    for (const id of [
+      "start-at-login",
+      "crew-actions",
+      "diagnostics",
+      "version",
+      "update-channel",
+    ]) {
       const row = page.locator(`[data-setting="${id}"]`);
       await expect(row).toBeVisible();
       const inView = await row.evaluate((el) => {
@@ -78,8 +167,16 @@ test("Settings two-pane layout opt-in, threshold, persistence, tab stability, se
       expect(inView, `${id} should be visible without scrolling at 1,440x900`).toBe(true);
     }
 
+    // Purge and Reset keep their two-step confirmations unchanged.
+    const purgeButton = page.locator('[data-setting="purge-task-data"]').getByRole("button");
+    await purgeButton.click();
+    await expect(purgeButton).toHaveText("Confirm purge");
+    const resetButton = page.locator('[data-setting="reset-infinitary"]').getByRole("button");
+    await resetButton.click();
+    await expect(resetButton).toHaveText("Reset Infinitary");
+
     // Tab rail leading edge and shell width stay stable across General, Appearance, and Panels,
-    // and the shell caps at 1,560 CSS px on wider windows.
+    // and the shell caps narrower than a 1,720 px window.
     await resizeWindow(app.app, page, { width: 1720, height: 900 });
     const measureShell = () =>
       page.evaluate(() => {
@@ -100,18 +197,43 @@ test("Settings two-pane layout opt-in, threshold, persistence, tab stability, se
     await expect(section).toHaveAttribute("data-settings-panes", "single");
     expect(await measureShell()).toEqual(generalShell);
 
-    // Persistence across reload.
+    // Persistence across reload and card link to right-pane Diagnostics.
     await page.reload();
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    const card = shownCard(page, "Review sharing settings");
+    await card.getByRole("button", { name: "Open Diagnostics", exact: true }).click();
+    await expect(generalTab).toHaveAttribute("aria-selected", "true");
     await expect(column).toHaveAttribute("data-settings-layout", "two");
     await expect(section).toHaveAttribute("data-settings-panes", "two");
+    await expect(page.locator('[data-setting="diagnostics"]')).toHaveAttribute(
+      "data-setting-landed",
+      "on",
+    );
 
-    // Threshold 1,320 / 1,319 CSS px: resize below threshold falls back without changing saved choice,
-    // and keeps focused control mounted.
+    // Keyboard: F6 moves between settings-tabs and settings-section; Tab order visits primary before secondary.
+    await focusOn(generalTab);
+    await pressKey(generalTab, "F6");
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          document.activeElement
+            ?.closest("[data-window-region]")
+            ?.getAttribute("data-window-region"),
+        ),
+      )
+      .toBe("settings-section");
+    const domOrderPrimaryBeforeSecondary = await page.evaluate(() => {
+      const primary = document.querySelector('[data-settings-pane="primary"]')!;
+      const secondary = document.querySelector('[data-settings-pane="secondary"]')!;
+      return Boolean(primary.compareDocumentPosition(secondary) & Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+    expect(domOrderPrimaryBeforeSecondary).toBe(true);
+
+    // Exact 1,320 / 1,319 CSS px boundary: below 1,320 falls back without changing saved choice,
+    // keeps focused control mounted, and returns at 1,320.
     const startSwitch = page.locator('[data-setting="start-at-login"]').getByRole("switch");
     await focusOn(startSwitch);
     await expect(startSwitch).toBeFocused();
-    await resizeWindow(app.app, page, { width: 1300, height: 900 });
+    await resizeToSettingsAvailableWidth(app.app, page, 1319);
     await expect(column).toHaveAttribute("data-settings-layout", "single");
     await expect(section).toHaveAttribute("data-settings-panes", "single");
     await expect(startSwitch).toBeFocused();
@@ -121,10 +243,13 @@ test("Settings two-pane layout opt-in, threshold, persistence, tab stability, se
       ),
     ).toBe("two");
 
-    await resizeWindow(app.app, page, { width: 1440, height: 900 });
+    await resizeToSettingsAvailableWidth(app.app, page, 1320);
     await expect(column).toHaveAttribute("data-settings-layout", "two");
     await expect(section).toHaveAttribute("data-settings-panes", "two");
     await expect(startSwitch).toBeFocused();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
 
     // Find a setting locates Settings layout and right-pane Diagnostics.
     const findField = page.getByRole("textbox", { name: "Find a setting" });
@@ -143,6 +268,58 @@ test("Settings two-pane layout opt-in, threshold, persistence, tab stability, se
       "data-setting-landed",
       "on",
     );
+
+    // Dark and light themes render without horizontal overflow.
+    await appearanceTab.click();
+    await page.getByRole("radio", { name: "Light", exact: true }).check();
+    await expect.poll(() => page.evaluate(() => document.body.dataset.theme)).toBe("light");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    await page.getByRole("radio", { name: "Dark", exact: true }).check();
+    await expect.poll(() => page.evaluate(() => document.body.dataset.theme)).toBe("dark");
+
+    // Long translation (German) at 1,320 px and RTL (Arabic) at 1,440 px have no overflow,
+    // and Arabic places the primary pane to the right of the secondary pane.
+    await page.evaluate(async () => {
+      const current = await window.infinitary.settings.getAppearance();
+      await window.infinitary.settings.setAppearance({ ...current, language: "de" });
+    });
+    await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("de");
+    await resizeToSettingsAvailableWidth(app.app, page, 1320);
+    await expect(column).toHaveAttribute("data-settings-layout", "two");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+
+    await page.evaluate(async () => {
+      const current = await window.infinitary.settings.getAppearance();
+      await window.infinitary.settings.setAppearance({ ...current, language: "ar" });
+    });
+    await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("rtl");
+    await resizeWindow(app.app, page, { width: 1440, height: 900 });
+    await expect(column).toHaveAttribute("data-settings-layout", "two");
+    const rtlPanes = await page.evaluate(() => {
+      const primary = document
+        .querySelector('[data-settings-pane="primary"]')!
+        .getBoundingClientRect();
+      const secondary = document
+        .querySelector('[data-settings-pane="secondary"]')!
+        .getBoundingClientRect();
+      return { primaryLeft: primary.left, secondaryRight: secondary.right };
+    });
+    expect(rtlPanes.primaryLeft).toBeGreaterThan(rtlPanes.secondaryRight);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+
+    // Restore English.
+    await page.evaluate(async () => {
+      const current = await window.infinitary.settings.getAppearance();
+      const { language: _lang, ...rest } = current;
+      await window.infinitary.settings.setAppearance(rest);
+    });
+    await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("ltr");
 
     // Narrow minimum window 960x640 has no horizontal overflow.
     await resizeWindow(app.app, page, await minimumWindowSize(app.app));
@@ -176,5 +353,71 @@ test("Settings two-pane layout opt-in, threshold, persistence, tab stability, se
     await expect(column).toHaveAttribute("data-settings-layout", "single");
   } finally {
     await app.close();
+    await tap.close();
+  }
+});
+
+// INA-242 / INA-252 review: controlling window with update followers keeps follower status legible
+// in General's right pane at 1,320 px and 1,440 px without crushing status text.
+test("controlling window with update followers keeps follower status legible in General's right pane", async () => {
+  test.setTimeout(180_000);
+  const opened: LaunchedApp[] = [];
+  try {
+    const home = await launchApp({
+      withMockProvider: true,
+      env: { INFINITARY_DEVICE_NAME: "Home Mac" },
+    });
+    opened.push(home);
+    const invite = await home.page.evaluate(() =>
+      window.infinitary.devices.invite({ kind: "mac" }),
+    );
+    const view = await launchApp({ env: { INFINITARY_DEVICE_NAME: "Laptop" } });
+    opened.push(view);
+    await view.page.evaluate((link) => {
+      void window.infinitary.devices.join(link);
+    }, invite.link);
+    await expect(view.page.locator("[data-remote-control]")).toHaveAttribute(
+      "data-remote-control",
+      "in-reach",
+    );
+
+    await view.page.emulateMedia({ reducedMotion: "reduce" });
+    await resizeWindow(view.app, view.page, { width: 1440, height: 900 });
+    await view.page.evaluate(async () => {
+      const current = await window.infinitary.settings.getAppearance();
+      await window.infinitary.settings.setAppearance({ ...current, settingsLayout: "two" });
+    });
+    await view.page.getByRole("button", { name: "Settings", exact: true }).click();
+    await expect(view.page.locator("[data-settings-section]")).toHaveAttribute(
+      "data-settings-panes",
+      "two",
+    );
+
+    const follower = view.page.locator("[data-home-follower]").first();
+    const status = follower.locator("[data-home-follower-status]");
+    await expect(status).toBeVisible();
+
+    for (const width of [1320, 1440]) {
+      await resizeToSettingsAvailableWidth(view.app, view.page, width);
+      await expect(view.page.locator("[data-settings-section]")).toHaveAttribute(
+        "data-settings-panes",
+        "two",
+      );
+      const layout = await follower.evaluate((row) => {
+        const statusEl = row.querySelector<HTMLElement>("[data-home-follower-status]")!;
+        const rowRect = row.getBoundingClientRect();
+        const statusRect = statusEl.getBoundingClientRect();
+        return {
+          statusWidth: statusRect.width,
+          rowWidth: rowRect.width,
+          overflowX: document.documentElement.scrollWidth > window.innerWidth,
+        };
+      });
+      expect(layout.overflowX).toBe(false);
+      // Status wraps onto the second line spanning from col 2 to end, taking most of the row width.
+      expect(layout.statusWidth).toBeGreaterThan(layout.rowWidth * 0.5);
+    }
+  } finally {
+    for (const app of opened) await app.close();
   }
 });

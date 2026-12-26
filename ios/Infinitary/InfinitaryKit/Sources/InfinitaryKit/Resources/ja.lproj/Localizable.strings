@@ -6093,7 +6093,9 @@
 "settingsAppearanceLayout" = "設定のレイアウト";
 "settingsAppearanceLayoutDescription" = "広いウィンドウで一般と外観を2列で表示します。";
 "settingsAppearanceLayoutSingle" = "1列";
+"settingsAppearanceLayoutSingleDone" = "設定のレイアウトを1列に設定しました";
 "settingsAppearanceLayoutTwo" = "2列";
+"settingsAppearanceLayoutTwoDone" = "設定のレイアウトを2列に設定しました";
 "settingsAppearanceOwnLook" = "%2$@ だけの設定です。%1$@ は独自の設定を保ちます。";
 "settingsAppearanceSideBySide" = "広いウィンドウでビューを並べて表示";
 "settingsAppearanceSideBySideDescription" = "広いウィンドウでは、リスト、カード、会話が列として並びます。";

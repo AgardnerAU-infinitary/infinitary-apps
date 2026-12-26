@@ -7566,7 +7566,9 @@
     <string name="settingsAppearanceLayout">Układ Ustawień</string>
     <string name="settingsAppearanceLayoutDescription">Dwie kolumny w sekcjach Ogólne i Wygląd w szerokich oknach.</string>
     <string name="settingsAppearanceLayoutSingle">Jedna kolumna</string>
+    <string name="settingsAppearanceLayoutSingleDone">Układ Ustawień ustawiono na jedną kolumnę</string>
     <string name="settingsAppearanceLayoutTwo">Dwie kolumny</string>
+    <string name="settingsAppearanceLayoutTwoDone">Układ Ustawień ustawiono na dwie kolumny</string>
     <string name="settingsAppearanceOwnLook">Ustawione tylko dla jednego komputera: %2$s. Komputer %1$s zachowuje własny wygląd.</string>
     <string name="settingsAppearanceSideBySide">Pokazuj widoki obok siebie w szerokich oknach</string>
     <string name="settingsAppearanceSideBySideDescription">W szerokim oknie lista, karta i rozmowa są pokazywane jako kolumny.</string>

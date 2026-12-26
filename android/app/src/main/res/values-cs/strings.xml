@@ -7566,7 +7566,9 @@
     <string name="settingsAppearanceLayout">Rozvržení Nastavení</string>
     <string name="settingsAppearanceLayoutDescription">Dva sloupce v sekcích Obecné a Vzhled v širokých oknech.</string>
     <string name="settingsAppearanceLayoutSingle">Jeden sloupec</string>
+    <string name="settingsAppearanceLayoutSingleDone">Rozvržení Nastavení nastaveno na jeden sloupec</string>
     <string name="settingsAppearanceLayoutTwo">Dva sloupce</string>
+    <string name="settingsAppearanceLayoutTwoDone">Rozvržení Nastavení nastaveno na dva sloupce</string>
     <string name="settingsAppearanceOwnLook">Nastaveno jen pro %2$s. %1$s má vlastní nastavení.</string>
     <string name="settingsAppearanceSideBySide">Zobrazení vedle sebe v širokých oknech</string>
     <string name="settingsAppearanceSideBySideDescription">V širokém okně se seznam, karta a konverzace zobrazují ve sloupcích.</string>

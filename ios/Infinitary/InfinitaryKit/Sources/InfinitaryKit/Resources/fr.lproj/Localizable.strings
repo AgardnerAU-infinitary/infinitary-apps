@@ -6093,7 +6093,9 @@
 "settingsAppearanceLayout" = "Disposition des Réglages";
 "settingsAppearanceLayoutDescription" = "Deux colonnes dans Général et Apparence dans les fenêtres larges.";
 "settingsAppearanceLayoutSingle" = "Une colonne";
+"settingsAppearanceLayoutSingleDone" = "Disposition des Réglages définie sur une colonne";
 "settingsAppearanceLayoutTwo" = "Deux colonnes";
+"settingsAppearanceLayoutTwoDone" = "Disposition des Réglages définie sur deux colonnes";
 "settingsAppearanceOwnLook" = "Réglé sur %2$@ seulement. %1$@ garde le sien.";
 "settingsAppearanceSideBySide" = "Afficher les vues côte à côte dans les fenêtres larges";
 "settingsAppearanceSideBySideDescription" = "Dans une fenêtre large, la liste, la carte et la conversation s’affichent en colonnes.";

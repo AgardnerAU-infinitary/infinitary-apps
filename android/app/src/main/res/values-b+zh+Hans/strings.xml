@@ -6831,7 +6831,9 @@
     <string name="settingsAppearanceLayout">设置布局</string>
     <string name="settingsAppearanceLayoutDescription">在宽窗口中以两列显示通用和外观。</string>
     <string name="settingsAppearanceLayoutSingle">单列</string>
+    <string name="settingsAppearanceLayoutSingleDone">设置布局已设为单列</string>
     <string name="settingsAppearanceLayoutTwo">两列</string>
+    <string name="settingsAppearanceLayoutTwoDone">设置布局已设为两列</string>
     <string name="settingsAppearanceOwnLook">仅在 %2$s 上设置。%1$s 保留自己的设置。</string>
     <string name="settingsAppearanceSideBySide">在宽窗口中并排显示视图</string>
     <string name="settingsAppearanceSideBySideDescription">在宽窗口中，列表、卡片和对话以列的形式并排显示。</string>
