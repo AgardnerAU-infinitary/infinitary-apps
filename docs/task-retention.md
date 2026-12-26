@@ -421,6 +421,12 @@ Words a crewmate read inside such a file are not fenced, so no pass finds them; 
 A passage is one fenced span with the reminder lines before and after it that name its fence; a span a shell cut short goes from its opening mark to the end of that text, or from its start to its closing mark (`src/core/storage/outsideDataScrub.ts`).
 Each span is dated by the moment in its own opening mark, so an older answer goes and a newer one beside it stays.
 An answer saved before the fence existed carries no marks: a delete finds it by the call that fetched it, the first mate's `use_integration` or a crewmate's `infinitary-integrations-axi call` naming that integration, and replaces the whole answer.
+An answer an earlier pass cleaned is left as it is,
+so a later delete neither lets go of its conversation nor counts it:
+one that is empty, that is a note and nothing else, or that holds a note on a line of its own for each time its command called the integration (`JsonLineScrub.cleaned`).
+With fewer notes than calls the whole answer goes in the same pass,
+since a command can strip the marks from an answer it filters.
+`src/core/storage/outsideDataAgain.bounded.test.ts` holds that a second delete finds nothing and that the first leaves none of Google's words.
 A kept conversation is rewritten line by line, keeping every other line byte for byte, through a temporary file and one rename, and keeps its file times: the live copy of a Claude conversation left in several login folders is the one written last (`docs/claude-client.md`), so a rewrite never dates a frozen copy now.
 A pass lists each Claude login folder's `projects/` once, the first time a conversation on this computer needs it, a folder at a time with the app's other work let in between reads, and asks whether a conversation is working before it lists anything (`ClaudeFiles.list`).
 A pass reads each file of a conversation 1 MiB at a time into one buffer,

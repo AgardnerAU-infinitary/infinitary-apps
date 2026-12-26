@@ -7,6 +7,7 @@ import {
   mkdirSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import { appendFile, open, readFile } from "node:fs/promises";
@@ -715,6 +716,26 @@ describe("words from outside in saved conversations", () => {
 
   // INF-7012's approved plan, piece 1: "Removing the row deletes the kept
   // Google content (clause 2(d))".
+  // INF-17560: "a conversation already cleaned is neither let go of, written again nor counted".
+  it("leave a conversation the last delete cleaned open, unwritten and uncounted when the captain deletes again", async () => {
+    const w = await world();
+    w.append(w.piFile, w.piTurn("call-1", await w.crewReads("task-1")));
+    expect((await w.saved.deleteNow()).conversations).toBe(1);
+    const cleaned = readFileSync(w.piFile, "utf8");
+    const { ino } = statSync(w.piFile);
+    expect(cleaned).toContain(NOTE);
+
+    expect(await w.saved.deleteNow()).toEqual({ conversations: 0, waiting: 0 });
+    expect(w.released).toEqual(["task-1"]);
+    expect(readFileSync(w.piFile, "utf8")).toBe(cleaned);
+    expect(statSync(w.piFile).ino).toBe(ino);
+
+    // Words read since still go.
+    w.append(w.piFile, w.piTurn("call-2", await w.crewReads("task-1")));
+    expect((await w.saved.deleteNow()).conversations).toBe(1);
+    expect(readFileSync(w.piFile, "utf8")).not.toContain("Lena");
+  });
+
   it("go when the captain removes Google, as the captain's delete does", async () => {
     const w = await world();
     const path = await w.crewSaves("task-1", randomBytes(1_024));
