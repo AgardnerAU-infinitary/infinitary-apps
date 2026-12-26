@@ -1,5 +1,6 @@
 import type { PrivateDetailKind } from "./cardLinks";
 import { KEY_FORMATS } from "./keyFormats";
+import { plainQuotes } from "./searchText";
 
 /**
  * The one list of private details the app finds in words (docs/private-details.md): file paths, computer names,
@@ -201,17 +202,31 @@ function escaped(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** The finder for one first mate's computers: their names as it knows them, each as a whole word in any case. */
+/** The pattern for a name in `plainQuotes` form. A script writes a straight apostrophe as `\'` inside its own quotes. */
+function writtenName(name: string): string {
+  return escaped(name).replaceAll("'", String.raw`\\?'`);
+}
+
+/**
+ * The finder for one first mate's computers: their names as it knows them, each as a whole word in any case and with
+ * its apostrophes and quotes written either way, curly or straight. macOS names a computer with a curly apostrophe,
+ * and a keyboard types a straight one.
+ */
 export class PrivateDetailFinder {
   private readonly computers: RegExp | undefined;
 
   constructor(computerNames: readonly string[]) {
     const names = [
-      ...new Set(computerNames.map((name) => name.trim()).filter((name) => name.length >= 3)),
+      ...new Set(
+        computerNames.map((name) => plainQuotes(name.trim())).filter((name) => name.length >= 3),
+      ),
     ].sort((a, b) => b.length - a.length);
     this.computers =
       names.length > 0
-        ? new RegExp(`(?<![${LETTER}])(?:${names.map(escaped).join("|")})(?![${LETTER}])`, "giu")
+        ? new RegExp(
+            `(?<![${LETTER}])(?:${names.map(writtenName).join("|")})(?![${LETTER}])`,
+            "giu",
+          )
         : undefined;
   }
 
@@ -233,7 +248,9 @@ export class PrivateDetailFinder {
       ...keysAndEmails,
       ...findAll<PrivateDetailKind>(text, "path", PATHS),
       ...findAll<PrivateDetailKind>(text, "address", [...NUMBERED_ADDRESSES, LOCAL_NAMES]),
-      ...findAll<PrivateDetailKind>(text, "computer", this.computers ? [this.computers] : []),
+      ...(this.computers
+        ? findAll<PrivateDetailKind>(plainQuotes(text), "computer", [this.computers])
+        : []),
     ]).map(({ start, end, finds }) => {
       const found = { start, end, text: text.slice(start, end) };
       const keys = finds.filter(({ kind }) => kind === "key");

@@ -9,6 +9,9 @@ Names, computer names, user names, a user name at a computer's local name (`sam@
 `src/shared/privateDetails.ts` is the one list of private details the app finds, read by every part that needs one:
 
 - `PrivateDetailFinder` finds what a shared card's page hides (`docs/card-links.md`, "The Share panel"): paths, emails, network addresses, local network names and the first mate's computers' names, and keys by `KEY_FORMATS` (`src/shared/keyFormats.ts`).
+  A computer's name is found however its apostrophe is written: macOS names a computer `Sam’s MacBook Pro`, a keyboard types `Sam's MacBook Pro`, and a card's script may write `Sam\'s MacBook Pro`.
+  Task search and the `/feedback` guard read apostrophes and quotes by the same rule (`plainQuotes`, `src/shared/searchText.ts`).
+  The Share panel lists the name once however often and whichever way the card writes it, and showing it shows each place as written.
 - `onScreenDetails` finds what the screen hides, from `ON_SCREEN_PATTERNS`: keys, emails and numbered addresses.
   Finds that overlap are hidden as one that covers them all, named by the longest: `xai-team@example.com` is an email, though its name reads as a key.
   A shared card joins an email and a key the same way and calls the two a key, since its author can show an email again but never a key.

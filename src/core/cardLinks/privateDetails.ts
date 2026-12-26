@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { PrivateDetail, PrivateDetailKind } from "@shared/cardLinks";
 import type { FoundDetail, PrivateDetailFinder } from "@shared/privateDetails";
+import { plainQuotes } from "@shared/searchText";
 
 /**
  * The private details the Share panel finds in a card's words (docs/card-links.md, "The Share panel"), every kind
@@ -15,9 +16,14 @@ function escaped(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** A detail's id: its kind and a digest of its words, the same in every preview of them. */
+/**
+ * A detail's id: its kind and a digest of its words, the same in every preview of them. A computer's name is one detail
+ * however its apostrophe is written, or the panel would list it twice in rows that look the same. Its id is that of the
+ * curly writing, macOS's own, which saved links hold for a name their author showed.
+ */
 export function detailId(kind: PrivateDetailKind, text: string): string {
-  return `${kind}-${createHash("sha256").update(text).digest("hex").slice(0, 16)}`;
+  const words = kind === "computer" ? plainQuotes(text).replace(/\\?'/g, "’") : text;
+  return `${kind}-${createHash("sha256").update(words).digest("hex").slice(0, 16)}`;
 }
 
 /** A detail's words as the panel lists them and the copy shows them again: any key inside stays hidden. */
@@ -31,7 +37,7 @@ function showable(found: FoundDetail): string {
   return out + found.text.slice(at);
 }
 
-/** The details found across texts, one entry per kind and words, with how often each appears. */
+/** The details found across texts, one entry per `detailId`, with how often each appears. */
 export function detailsIn(
   finder: PrivateDetailFinder,
   texts: Iterable<string>,
