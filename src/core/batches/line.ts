@@ -1333,7 +1333,11 @@ export function offeredRebuildBases(record: BatchRecord, taskId: string): string
   );
 }
 
-/** A tell with no carried changes is an instruction to update from default, not a batch mark. */
+/**
+ * The versions a pass offers a waiting change as the one it was rebuilt on; the combine reads
+ * every other version the record names (`recordedVersions`, `./branchVersions`). A tell with no
+ * carried changes is an instruction to update from default, not a batch mark.
+ */
 export function rebuildVersions(record: BatchRecord, taskId: string): string[] {
   return recordedRebuildVersions(record, taskId, (entry) => entry.members.length > 0);
 }

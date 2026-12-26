@@ -566,7 +566,9 @@ export class BatchPractice {
         (change.after
           ? await mergedBaseIn(repo.path, change.head, merged?.(change.after))
           : undefined);
-      const entry = { change, carried: left.stackFrom ?? change.onBatch?.head ?? from };
+      // The combine marks a change built on a version no pass offered it.
+      const { onBatch } = left.change;
+      const entry = { change, carried: left.stackFrom ?? onBatch?.head ?? from };
       const earlier = [...clashing];
       clashing.push(entry);
       const rebuilding = () =>
@@ -584,7 +586,7 @@ export class BatchPractice {
       const mainClash =
         !left.stackFrom &&
         !open &&
-        !change.onBatch &&
+        !onBatch &&
         (await this.clash(repo.path, main, change.head, from, regenerates));
       // A kept instruction stands while each change it settles a clash with is merged, in the open
       // batch or still fits in line: the batch ahead merging is no reason to tell the crewmate
@@ -662,13 +664,15 @@ export class BatchPractice {
       }
       const on = ahead.at(-1)?.commit ?? onto;
       if (open && !open.hold && on === open.head) {
-        this.host.tellOpen(repo.id, change, LEFT_OUT_WORDS.clashesBatch);
+        const reason = left.holdsVersion ? left.reason : LEFT_OUT_WORDS.clashesBatch;
+        this.host.tellOpen(repo.id, change, reason);
         if (left.stackFrom) outcomes.set(change.taskId, "rebuild");
         rebuilding();
         continue;
       }
       let reason = mainOnly ? LEFT_OUT_WORDS.conflict : left.reason;
-      if (!mainOnly && left.ahead)
+      if (left.holdsVersion) reason = left.reason;
+      else if (!mainOnly && left.ahead)
         reason = LEFT_OUT_WORDS.aheadInLine(
           result.members.find((m) => m.taskId === left.ahead)?.title ?? "",
         );
@@ -680,10 +684,10 @@ export class BatchPractice {
       // the crewmate already resolved; with none, what it no longer combines with beneath them:
       // the open batch's changes, or the branch work goes into.
       else if (!mainOnly) {
-        if (change.onBatch && on !== open?.head)
+        if (onBatch && on !== open?.head)
           reason = open ? LEFT_OUT_WORDS.clashesBatch : LEFT_OUT_WORDS.conflict;
         for (const member of ahead) {
-          const inVersion = change.onBatch?.members.some(
+          const inVersion = onBatch?.members.some(
             (built) => built.taskId === member.taskId && built.head === member.head,
           );
           if (!inVersion && settles.includes(member.taskId)) {
