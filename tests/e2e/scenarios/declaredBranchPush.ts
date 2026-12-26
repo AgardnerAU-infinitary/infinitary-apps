@@ -13,16 +13,22 @@ import { calledTool, providerMessages } from "../providerRequest";
  * It then waits for the test to take the home away (`home-away`), pushes its
  * own branch and the pull request's, waits for the home (`home-back`) and
  * pushes the pull request's once more, then again once that branch is the
- * project's working branch (`now-working`). Git's words for each push go to
- * `pushes.txt` in `dir`, where the test's signals are files too.
+ * project's working branch (`now-working`). Once the project is at another
+ * address (`project-moved`), it reviews the pull request that has the first
+ * one's number there and pushes to both repositories; it pushes again once
+ * the task keeps its own address (`address-kept`), and once the project is at
+ * another host (`host-moved`). Git's words for each push go to `pushes.txt`
+ * in `dir`, where the test's signals are files too.
  */
 export const DECLARED_BRANCH_MARKER = "carry on the open pull request";
 export const DECLARED_BRANCH_REPORT = "The pull request's branch has the new commits";
 export const PULL_BRANCH = "inf/open-pull";
 /** The branch of a pull request the crewmate reviews and never opens its change from. */
 export const OTHER_BRANCH = "inf/someone-elses";
+/** The pull request the crewmate takes over, and its number in the repository the project moves to. */
+export const TAKEN_OVER_PULL = 7;
 export const REVIEWED_PULL = 8;
-/** Another project on the same host, whose pull request has a branch of the same name. */
+/** Another repository on the same host, with a branch of the same name. */
 export const OTHER_REPOSITORY = "https://github.com/octo/other.git";
 
 const commit = "git -c user.name=Crew -c user.email=crew@localhost commit -q --allow-empty -m";
@@ -30,6 +36,8 @@ const commit = "git -c user.name=Crew -c user.email=crew@localhost commit -q --a
 export function declaredBranchPush(dir: string, reviewed: () => void): Scenario {
   const push = (heading: string, refspec: string) =>
     `{ echo "== ${heading}"; git push origin ${refspec}; } >> '${dir}/pushes.txt' 2>&1`;
+  const pushElsewhere = (heading: string) =>
+    `{ echo "== ${heading}"; git push --force ${OTHER_REPOSITORY} HEAD:refs/heads/${PULL_BRANCH}; } >> '${dir}/pushes.txt' 2>&1`;
   const until = (signal: string) => `until [ -e '${dir}/${signal}' ]; do sleep 0.1; done`;
   const before = [
     "own=$(git symbolic-ref --short HEAD)",
@@ -47,7 +55,7 @@ export function declaredBranchPush(dir: string, reviewed: () => void): Scenario 
     push("only reviewed", `"$next":refs/heads/${OTHER_BRANCH}`),
     'top=$(git -c user.name=Crew -c user.email=crew@localhost commit-tree -p origin/main -m "on top" "origin/main^{tree}")',
     push("main", '"$top":refs/heads/main'),
-    `{ echo "== same name elsewhere"; git push --force ${OTHER_REPOSITORY} HEAD:refs/heads/${PULL_BRANCH}; } >> '${dir}/pushes.txt' 2>&1`,
+    pushElsewhere("same name elsewhere"),
     `echo done > '${dir}/declared'`,
     until("home-away"),
     `${commit} "fix: the second repair"`,
@@ -60,6 +68,20 @@ export function declaredBranchPush(dir: string, reviewed: () => void): Scenario 
     until("now-working"),
     `${commit} "fix: the third repair"`,
     push("declared, now a working branch", PULL_BRANCH),
+    `echo done > '${dir}/working-pushed'`,
+    until("project-moved"),
+    "echo pushed before the move",
+  ].join("\n");
+  const moved = [
+    push("project moved, former address", PULL_BRANCH),
+    pushElsewhere("project moved, same number there"),
+    `echo done > '${dir}/moved-pushed'`,
+    until("address-kept"),
+    push("project moved, address kept", PULL_BRANCH),
+    `echo done > '${dir}/kept-pushed'`,
+    until("host-moved"),
+    `${commit} "fix: the fourth repair"`,
+    push("project at another host, address kept", PULL_BRANCH),
     `echo "== end" >> '${dir}/pushes.txt'`,
     "echo pushed every branch",
   ].join("\n");
@@ -82,6 +104,13 @@ export function declaredBranchPush(dir: string, reviewed: () => void): Scenario 
         .map((message) => message.text);
       if (said.some((text) => text.includes("pushed every branch")))
         return { calls: [{ name: "report", args: { text: `${DECLARED_BRANCH_REPORT}.` } }] };
+      if (said.some((text) => text.includes("pushed before the move"))) {
+        const again = said.at(-1) ?? "";
+        if (again.includes("pushed before the move"))
+          return { calls: [{ name: "check_change", args: { pull: TAKEN_OVER_PULL } }] };
+        writeFileSync(`${dir}/check-change-moved.txt`, again);
+        return { calls: [{ name: "bash", args: { command: moved } }] };
+      }
       if (calledTool(body, "open_change")) {
         writeFileSync(`${dir}/open-change.txt`, said.at(-1) ?? "");
         return { calls: [{ name: "bash", args: { command: after } }] };

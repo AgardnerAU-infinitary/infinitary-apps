@@ -49,8 +49,10 @@ import {
   DECLARED_BRANCH_REPORT,
   declaredBranchPush,
   OTHER_BRANCH,
+  OTHER_REPOSITORY,
   PULL_BRANCH,
   REVIEWED_PULL,
+  TAKEN_OVER_PULL,
 } from "./scenarios/declaredBranchPush";
 import { GIT_STATUS_PROMPT_MARKER, gitStatus, MOCK_GIT_REPORT_PREFIX } from "./scenarios/gitStatus";
 import { MAC_ONLY_TAG } from "./tags";
@@ -584,7 +586,7 @@ test("a crewmate on a computer that runs work pushes to the open pull request it
   const github = await startGitHubStub();
   github.headOf((branch) => at(branch));
   const takenOver = {
-    number: 7,
+    number: TAKEN_OVER_PULL,
     branch: PULL_BRANCH,
     title: "fix: the open pull request",
     headSha: first.pull,
@@ -626,9 +628,15 @@ test("a crewmate on a computer that runs work pushes to the open pull request it
     now: Date.now,
     binding: { backend: "claude", accountId: "claude" },
     profiles: { pi: PI_CONTROL_PROFILE, claude: CLAUDE_CONTROL_PROFILE },
-    forgeFor: () =>
+    forgeFor: (at) =>
       new GitHubForge(
-        { kind: "github", host: "github.com", owner: "octo", name: "journey", dir: project },
+        {
+          kind: "github",
+          host: "github.com",
+          owner: "octo",
+          name: at?.origin === OTHER_REPOSITORY ? "other" : "journey",
+          dir: project,
+        },
         { apiBaseUrl: github.url, token: async () => GITHUB_STUB_KEY },
       ),
   });
@@ -722,21 +730,72 @@ test("a crewmate on a computer that runs work pushes to the open pull request it
       home.repos.configure(repo.id, { workingBranch: PULL_BRANCH });
       signal("now-working");
       await expect
-        .poll(() => home.tasks.get("t-adopts")?.outcome, { timeout: 60_000 })
-        .toBe(`${DECLARED_BRANCH_REPORT}.`);
+        .poll(() => existsSync(join(said, "working-pushed")), { timeout: 60_000 })
+        .toBe(true);
       expect(push("declared, now a working branch")).toContain(
         `refused: ${PULL_BRANCH} is a working branch`,
       );
       expect(at(PULL_BRANCH)).toBe(declared);
     });
+
+    const undeclared = `refused: this task did not create or declare ${PULL_BRANCH}`;
+
+    await test.step("once the project moves, neither its former repository nor the same number at the new one opens a push", async () => {
+      const declared = at(PULL_BRANCH);
+      home.repos.configure(repo.id, { workingBranch: null, origin: OTHER_REPOSITORY });
+      signal("project-moved");
+      await expect
+        .poll(() => existsSync(join(said, "moved-pushed")), { timeout: 60_000 })
+        .toBe(true);
+      expect(home.tasks.get("t-adopts")?.delivery?.mergeReviews?.[0]).toMatchObject({
+        name: "other",
+        number: TAKEN_OVER_PULL,
+        branch: PULL_BRANCH,
+      });
+      expect(push("project moved, former address")).toContain(undeclared);
+      expect(push("project moved, same number there")).toContain(undeclared);
+      expect([at(PULL_BRANCH), at(PULL_BRANCH, elsewhere)]).toEqual([declared, first.pull]);
+    });
+
+    await test.step("the address the task keeps opens a push only while the project is on that host", async () => {
+      const before = at(PULL_BRANCH);
+      home.tasks.delivery.recordChangeEvidence("t-adopts", { publicationOrigin: origin });
+      signal("address-kept");
+      await expect
+        .poll(() => existsSync(join(said, "kept-pushed")), { timeout: 60_000 })
+        .toBe(true);
+      expect(push("project moved, address kept")).not.toContain("rejected");
+      const pushed = at(PULL_BRANCH);
+      expect(pushed).not.toBe(before);
+      home.repos.configure(repo.id, { origin: "https://octo.ghe.com/octo/journey.git" });
+      signal("host-moved");
+      await expect
+        .poll(() => home.tasks.get("t-adopts")?.outcome, { timeout: 60_000 })
+        .toBe(`${DECLARED_BRANCH_REPORT}.`);
+      expect(push("project at another host, address kept")).toContain(undeclared);
+      expect(at(PULL_BRANCH)).toBe(pushed);
+    });
   } finally {
-    for (const name of ["pushes.txt", "check-change.txt", "open-change.txt"])
+    for (const name of [
+      "pushes.txt",
+      "check-change.txt",
+      "open-change.txt",
+      "check-change-moved.txt",
+    ])
       if (existsSync(join(said, name)))
         await test.info().attach(name, {
           body: readFileSync(join(said, name)),
           contentType: "text/plain",
         });
-    for (const name of ["home-away", "home-back", "now-working"]) signal(name);
+    for (const name of [
+      "home-away",
+      "home-back",
+      "now-working",
+      "project-moved",
+      "address-kept",
+      "host-moved",
+    ])
+      signal(name);
     await github.close();
     await host.close();
   }
