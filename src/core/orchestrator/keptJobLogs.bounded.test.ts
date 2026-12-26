@@ -49,6 +49,7 @@ function world(rerunKeepsJobIds: boolean) {
         text: logNow(reader),
       };
     },
+    newerRun: () => Promise.reject(new Error("not read here")),
     jobs: () => Promise.reject(new Error("not read here")),
     download: () => Promise.reject(new Error("not read here")),
   });
