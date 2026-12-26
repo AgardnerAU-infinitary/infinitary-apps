@@ -350,8 +350,18 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
   },
   {
     // The unsafe reader calls integrations through the running app (INF-10422).
-    paths: ["src/core/integrations/service.ts"],
+    paths: [
+      "src/core/integrations/service.ts",
+      "src/core/integrations/readerIntegrations.ts",
+    ],
     specs: ["reader-integrations.spec.ts"],
+    request: true,
+  },
+  {
+    // The Google journey waits on and cancels a sign-in through the running app;
+    // an edit to the service requests it by import, one step short of this file (INF-18626).
+    paths: ["src/core/integrations/browserSignInWait.ts"],
+    specs: ["integrations-google.spec.ts"],
     request: true,
   },
   {

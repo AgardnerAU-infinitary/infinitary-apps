@@ -2185,7 +2185,10 @@ The fallback table beside the existing selector unions these files into its resu
 | `src/core/devices/` | `devices.spec.ts`, `devices-links.spec.ts`, `devices-command.spec.ts`, `devices-address.spec.ts`, `devices-ssh.spec.ts` |
 | `src/core/routing/placementEngine.ts`, `src/main/host/resourceMemory.ts`, or `automaticPlacement.ts`, `placementFacts.ts`, `resourceSampler.ts`, `computerResources.ts` or `computerResourceFeed.ts` in `src/core/placed/` | `automatic-placement.spec.ts` |
 
-Rows marked `request` also run on a task branch's request; these name journeys that broke in the swept batch through a flow no import, hook or word rule reaches, or that would lose their request when their file was split:
+Rows marked `request` also run on a task branch's request;
+these name journeys that broke in the swept batch through a flow no import,
+hook or word rule reaches,
+or that would lose their request when their file was split (`docs/testing/browser-sign-in-journey.md`):
 
 | Changed path | Requested files under `tests/e2e/` |
 | --- | --- |
@@ -2195,7 +2198,7 @@ Rows marked `request` also run on a task branch's request; these name journeys t
 | `src/core/orchestrator/heldWords.ts` or `crewSteer.ts` | `claude-account-switch.spec.ts` |
 | `patches/@earendil-works__pi-*`, renamed by every Pi upgrade since the patches carry its version | `decision-models.spec.ts`, `bedrock-provider.spec.ts` |
 | `src/core/orchestrator/sourceFactsRead.ts` | `bedrock-provider.spec.ts` |
-| `src/core/integrations/service.ts` | `reader-integrations.spec.ts` |
+| `src/core/integrations/service.ts` or `src/core/integrations/readerIntegrations.ts` | `reader-integrations.spec.ts` |
 | `src/core/orchestrator/firstmateTools.ts` or `src/core/orchestrator/firstmateTaskTools.ts` | `custom-context-compaction.spec.ts` |
 | `src/core/orchestrator/promptContext.ts`, whose prompt the stand-in reads | `dependency-wait.spec.ts` |
 | `src/core/tasks/taskDetail.ts`, which the journey reads through the running app | `card-action-feedback.spec.ts` |

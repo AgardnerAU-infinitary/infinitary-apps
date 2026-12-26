@@ -1387,6 +1387,8 @@ describe("complete journey selection", () => {
   it.each([
     ["INF-10101", "src/core/orchestrator/sourceFactsRead.ts", "bedrock-provider.spec.ts"],
     ["INF-10422", "src/core/integrations/service.ts", "reader-integrations.spec.ts"],
+    ["INF-10422", "src/core/integrations/readerIntegrations.ts", "reader-integrations.spec.ts"],
+    ["INF-18626", "src/core/integrations/browserSignInWait.ts", "integrations-google.spec.ts"],
     ["INF-10419", "src/core/orchestrator/firstmateTools.ts", "custom-context-compaction.spec.ts"],
     [
       "INF-10419",
