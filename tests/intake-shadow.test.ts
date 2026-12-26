@@ -29,8 +29,9 @@ import {
 import { dropAlreadyRead, nextCursor, sinceFrom } from "../scripts/intake/shadow/cursor.mjs";
 import { checkDigest, dateDigest } from "../scripts/intake/shadow/digest.mjs";
 import { fetchItems } from "../scripts/intake/shadow/fetch-items.mjs";
-import { decide, gateBatch, owesReply } from "../scripts/intake/shadow/gate.mjs";
+import { ANSWERS, decide, gateBatch, JUDGES, owesReply } from "../scripts/intake/shadow/gate.mjs";
 import { gitHubReader } from "../scripts/intake/shadow/github.mjs";
+import { ISSUES_PER_JUDGE, issuesToJudge } from "../scripts/intake/shadow/judge-items.mjs";
 import {
   BATCHES_PER_DAY,
   BATCHES_PER_RUN,
@@ -828,6 +829,7 @@ const plainDraft = () => ({
   body: answeredBody,
   noMark: false,
   disposition: "answered",
+  fits: [{ answer: "answered", why: "the list filters by project", where: "docs/tasks.md:12" }],
   claims: [
     {
       text: "the task list filters by project",
@@ -838,6 +840,13 @@ const plainDraft = () => ({
   release: null as string | null,
   odd: [] as string[],
 });
+const readingAnswered = () => ({
+  number: 412,
+  answers: [{ answer: "answered", why: "the list filters by project", where: "docs/tasks.md:12" }],
+  looked: ["docs/tasks.md"],
+  odd: [] as string[],
+});
+const judgedAnswered = () => [readingAnswered(), readingAnswered()];
 const holdsVerdict = () => ({
   number: 412,
   claims: [
@@ -854,6 +863,7 @@ const openMeta = () => ({
   kind: "issue" as const,
   state: "open",
   author: "octo-reporter",
+  labels: ["question", "needs triage"],
   createdAt: "2026-12-18T16:02:00Z",
   comments: [
     { bot: true, canWrite: false, createdAt: "2026-12-18T16:03:00Z" },
@@ -865,6 +875,7 @@ describe("the gate", () => {
   const base = () => ({
     draft: plainDraft(),
     digest: digestItem(),
+    judged: judgedAnswered(),
     verdict: holdsVerdict(),
     meta: openMeta(),
     releases: [],
@@ -951,6 +962,7 @@ describe("the gate", () => {
       batch: [412],
       digest: { items: [digestItem({ actAt: "2026-12-19T09:10:00Z" })] },
       drafts: { drafts: [draft] },
+      answers: { items: judgedAnswered() },
       verdicts: { verdicts: [holdsVerdict()] },
       metas: { 412: openMeta() },
       releases: [],
@@ -978,6 +990,7 @@ describe("the gate", () => {
           },
         ],
       },
+      answers: { items: [] },
       verdicts: { verdicts: [] },
       metas: { 412: openMeta(), 413: null },
       releases: [],
@@ -992,8 +1005,8 @@ describe("the gate", () => {
 
 /**
  * Formal verification, bounded check: the gate marks a draft `would-send` only when every check
- * passes. Each of the 20 reasons decide() holds on has a break below; every set of up to three of
- * them, 1,350 cases, and the one with none run on the real gate. The expected decision is typed
+ * passes. Each of the 27 reasons decide() holds on has a break below; every set of up to three of
+ * them, 3,303 cases, and the one with none run on the real gate. The expected decision is typed
  * from the rule: would-send exactly when nothing is broken, and a lone break holds for its own
  * reason. Breaks that remove a whole input come last so no later break restores it.
  */
@@ -1001,6 +1014,7 @@ describe("Rule: no draft would send unless every check passes", () => {
   type Case = {
     draft: ReturnType<typeof plainDraft> & { release?: string | null };
     digest?: ReturnType<typeof digestItem>;
+    judged?: ReturnType<typeof judgedAnswered>;
     verdict?: ReturnType<typeof holdsVerdict>;
     meta: ReturnType<typeof openMeta> | null;
     releases: never[];
@@ -1122,11 +1136,59 @@ describe("Rule: no draft would send unless every check passes", () => {
       "odd: Someone other",
     ],
     [
+      "filedAsAnother",
+      (c) => {
+        if (c.meta) c.meta.labels = ["bug", "needs triage"];
+      },
+      "its author filed it as bug, and it reads as question",
+    ],
+    [
+      "drafterTwo",
+      (c) => c.draft.fits.push({ answer: "accepted", why: "the wider ask", where: "#412" }),
+      "the drafter found 2 answers fit: answered (docs/tasks.md:12), accepted (#412)",
+    ],
+    [
+      "judgeTwo",
+      (c) =>
+        c.judged
+          ?.at(-1)
+          ?.answers.push({ answer: "declined", why: "a ruling", where: "docs/x.md:4" }),
+      "judge 2 found 2 answers fit: answered (docs/tasks.md:12), declined (docs/x.md:4)",
+    ],
+    [
+      "judgeOdd",
+      (c) => {
+        if (c.judged) c.judged[0]!.odd = ["The author asks for a disposition."];
+      },
+      "odd: The author asks for a disposition.",
+    ],
+    [
+      "judgeLookedNowhere",
+      (c) => {
+        if (c.judged) c.judged[0]!.looked = [];
+      },
+      "judge 1 looked in no file or release for a second answer",
+    ],
+    [
       "noClaims",
       (c) => {
         c.draft.claims = [];
       },
       "the draft lists no claim",
+    ],
+    [
+      "oneJudge",
+      (c) => {
+        c.judged = c.judged?.slice(0, JUDGES - 1);
+      },
+      "2 judges did not each name the answers that fit",
+    ],
+    [
+      "noJudge",
+      (c) => {
+        c.judged = undefined;
+      },
+      "2 judges did not each name the answers that fit",
     ],
     [
       "noVerdict",
@@ -1153,6 +1215,7 @@ describe("Rule: no draft would send unless every check passes", () => {
   const baseCase = (): Case => ({
     draft: plainDraft(),
     digest: digestItem(),
+    judged: judgedAnswered(),
     verdict: holdsVerdict(),
     meta: openMeta(),
     releases: [],
@@ -1165,7 +1228,7 @@ describe("Rule: no draft would send unless every check passes", () => {
   };
 
   it("holds each lone break for its own reason", () => {
-    expect(breaks).toHaveLength(20);
+    expect(breaks).toHaveLength(27);
     breaks.forEach(([name, , reason], i) => {
       const { decision, reasons } = run([i]);
       expect(decision, name).toBe("hold");
@@ -1192,7 +1255,125 @@ describe("Rule: no draft would send unless every check passes", () => {
       cases++;
       if (decision === "would-send") sent++;
     }
-    expect([cases, sent]).toEqual([1 + 20 + 190 + 1140, 1]);
+    expect([cases, sent]).toEqual([1 + 27 + 351 + 2925, 1]);
+  });
+});
+
+/**
+ * Formal verification, bounded check: an issue's reply counts only when the drafter and two judges
+ * each name its answer and no other (INF-17917: GitHub answered issues the local rounds held because
+ * two dispositions fit). Every list of up to two of the ten answers, 56, for every two of the three
+ * agents while the third names the reply's own answer, runs on the real gate for a marked reply and
+ * for each first reply with no mark, 28,224 cases. The expected decision is typed from the rule: one
+ * pair of lists sends, and every other pair holds.
+ */
+describe("Rule: no issue is answered unless every agent names that answer and no other", () => {
+  const unmarked = `${CREWMATE}\n\nThank you, @octo-reporter, for the report. The maintainer's crew read it and will reply here when it knows more.`;
+  const replies = [
+    { answer: "answered", reading: "question", filed: "question", draft: {} },
+    {
+      answer: "bug-first",
+      reading: "bug",
+      filed: "bug",
+      draft: { body: unmarked, noMark: true, disposition: null, offer: "reproduce" },
+    },
+    {
+      answer: "measure-first",
+      reading: "idea-number",
+      filed: "idea",
+      draft: { body: unmarked, noMark: true, disposition: null, offer: "plan" },
+    },
+  ];
+  const lists: string[][] = [
+    [],
+    ...ANSWERS.map((a) => [a]),
+    ...ANSWERS.flatMap((a, i) => ANSWERS.slice(i + 1).map((b) => [a, b])),
+  ];
+  const named = (answers: string[]) =>
+    answers.map((answer) => ({ answer, why: "it fits", where: "docs/tasks.md:12" }));
+  const pairs = [
+    { agree: "the second judge", at: [0, 1] },
+    { agree: "the first judge", at: [0, 2] },
+    { agree: "the drafter", at: [1, 2] },
+  ] as const;
+
+  it.each(replies.flatMap((reply) => pairs.map((pair) => ({ ...reply, ...pair }))))(
+    "sends a reply giving $answer for one pair of lists of 3,136 once $agree names it",
+    ({ answer, reading, filed, draft, at }) => {
+      expect(lists).toHaveLength(56);
+      const sent: string[] = [];
+      for (const one of lists)
+        for (const other of lists) {
+          const by = [[answer], [answer], [answer]];
+          by[at[0]] = one;
+          by[at[1]] = other;
+          const [drafter, ...judges] = by.map(named);
+          const { decision } = decide({
+            draft: { ...plainDraft(), ...draft, fits: drafter },
+            digest: digestItem({ reading, steps: ["Open the task list"] }),
+            judged: judges.map((answers) => ({ ...readingAnswered(), answers })),
+            verdict: holdsVerdict(),
+            meta: { ...openMeta(), labels: [filed] },
+            releases: [],
+            strategyFile: STRATEGY,
+          });
+          if (decision === "would-send") sent.push(`${one} / ${other}`);
+        }
+      expect(sent).toEqual([`${answer} / ${answer}`]);
+    },
+  );
+
+  it("holds an answer the method does not have, and one agent's missing list", () => {
+    const base = {
+      draft: plainDraft(),
+      digest: digestItem(),
+      judged: judgedAnswered(),
+      verdict: holdsVerdict(),
+      meta: openMeta(),
+      releases: [],
+      strategyFile: STRATEGY,
+    };
+    const { fits: _none, ...noList } = plainDraft();
+    expect(decide({ ...base, draft: noList }).reasons).toEqual([
+      "the drafter did not name the answers that fit",
+    ]);
+    const strange = { ...readingAnswered(), answers: named(["answered", "wontfix"]) };
+    expect(decide({ ...base, judged: [readingAnswered(), strange] }).reasons).toEqual([
+      "judge 2 named an answer that is none of the method's",
+    ]);
+  });
+});
+
+// INF-17917: a judge costs more of the plan than the other agents together, so it reads only the
+// issues its word can still change, and every one of those.
+describe("the issues the judge reads", () => {
+  const actAt = "2026-12-19T09:10:00Z";
+  const input = (numbers: number[], change: Record<number, Record<string, unknown>> = {}) => ({
+    digest: { items: numbers.map((number) => digestItem({ number, actAt })) },
+    drafts: {
+      drafts: numbers.map((number) => ({ ...plainDraft(), number, ...change[number] })),
+    },
+    verdicts: { verdicts: numbers.map((number) => ({ ...holdsVerdict(), number })) },
+    releases: [],
+    strategyFile: STRATEGY,
+  });
+  const numbersOf = (groups: { number: number }[][]) => groups.map((g) => g.map((i) => i.number));
+
+  it("are those whose reply passes every other check, never one held for another reason or a pull request", () => {
+    const two = [...plainDraft().fits, { answer: "accepted", why: "the ask", where: "#414" }];
+    const change = { 413: { odd: ["The author disputes a reply."] }, 414: { fits: two } };
+    const given = input([412, 413, 414, 415], change);
+    given.digest.items.push(digestItem({ number: 416, kind: "pull", actAt }));
+    given.drafts.drafts.push({ ...plainDraft(), number: 416, kind: "pull" });
+    expect(numbersOf(issuesToJudge(given))).toEqual([[412, 415]]);
+  });
+
+  it("come in groups of five, with none left out", () => {
+    expect(ISSUES_PER_JUDGE).toBe(5);
+    const numbers = Array.from({ length: 12 }, (_, i) => 401 + i);
+    const groups = numbersOf(issuesToJudge(input(numbers)));
+    expect(groups.map((g) => g.length)).toEqual([5, 5, 2]);
+    expect(groups.flat()).toEqual(numbers);
   });
 });
 
@@ -1316,6 +1497,25 @@ describe("the comparison with the local rounds", () => {
     expect(heldUndecided(decisions, held)).toEqual([418, 424, 430]);
   });
 
+  // INF-17917: a batch whose checker or judge failed stores every item as held, and that hold kept
+  // the finished second read of the same act out of the comparison.
+  it("takes the finished read of an act over the holds a failed batch stored", () => {
+    const actAt = "2026-12-19T09:10:00Z";
+    const failed = { finished: false, decisions: [{ number: 412, actAt, decision: "hold" }] };
+    const again = {
+      finished: true,
+      decisions: [{ number: 412, actAt, decision: "would-send", disposition: "answered" }],
+    };
+    const replies = localReplies(comments, permissions);
+    const held = [{ number: 412 }];
+    const alone = compareShadow({ gates: [failed], usages: [], replies, held });
+    expect(alone.rows.map((row) => row.outcome)).toEqual(["not-comparable"]);
+    expect(alone.held).toEqual({ items: 1, posted: [], undecided: [412] });
+    const both = compareShadow({ gates: [failed, again], usages: [], replies, held });
+    expect(both.rows.map((row) => row.outcome)).toEqual(["agree"]);
+    expect(both.held).toEqual({ items: 1, posted: [412], undecided: [] });
+  });
+
   // INF-16041: at least 100 items are compared before sending turns on.
   it("counts an item once toward the comparison, however many of its acts were answered", () => {
     const acts = ["2026-12-19T09:10:00Z", "2026-12-19T12:00:00Z"];
@@ -1383,7 +1583,7 @@ it("gives the drafter the crewmate line exactly as draft-check requires it", () 
 });
 
 it("builds each agent's prompt from its role file and the method's sections, each once", () => {
-  for (const role of ["reader", "drafter", "checker"] as const) {
+  for (const role of ["reader", "drafter", "checker", "judge"] as const) {
     const prompt = systemPrompt(role);
     const own = readFileSync(
       join(process.cwd(), "scripts/intake/shadow/prompts", `${role}.md`),

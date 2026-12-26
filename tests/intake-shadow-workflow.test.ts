@@ -54,7 +54,7 @@ const jobs = Object.entries(workflow.jobs);
 const handoff = loadYamlFile(".github/workflows/intake-handoff.yml") as typeof workflow;
 const allJobs = [...jobs, ...Object.entries(handoff.jobs)];
 const TOKEN = "secrets.CLAUDE_CODE_OAUTH_TOKEN";
-const AGENT_JOBS = ["read", "draft", "check"];
+const AGENT_JOBS = ["read", "draft", "check", "judge"];
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -124,7 +124,7 @@ describe("the intake shadow's workflow", () => {
         expect(job.environment, id).toBe("intake-agents");
         expect(naming, id).toHaveLength(1);
         expect(naming[0]!.run, id).toMatch(
-          /node scripts\/intake\/shadow\/agent\.mjs --role (reader|drafter|checker)\b/,
+          /node scripts\/intake\/shadow\/(agent\.mjs --role (reader|drafter|checker)|judge\.mjs --groups)\b/,
         );
         expect(Object.keys(naming[0]!.env ?? {}), id).toEqual(["CLAUDE_CODE_OAUTH_TOKEN"]);
       } else {
@@ -134,6 +134,32 @@ describe("the intake shadow's workflow", () => {
     }
     expect(JSON.stringify(workflow).split(TOKEN)).toHaveLength(AGENT_JOBS.length + 1);
     expect(JSON.stringify(handoff)).not.toContain("secrets.");
+  });
+
+  // INF-17917: the judge names the answers that fit an issue before any draft can lead it.
+  it("gives the judge's job no draft: it downloads the picked digests alone", () => {
+    const downloads = workflow.jobs.judge!.steps.filter((s) =>
+      s.uses?.startsWith("actions/download-artifact@"),
+    );
+    expect(downloads.map((s) => s.with?.pattern)).toEqual([
+      "intake-to-judge-${{ matrix.batch.index }}",
+    ]);
+    const picks = workflow.jobs.check!.steps.find(
+      (s) => s.with?.name === "intake-to-judge-${{ matrix.batch.index }}",
+    );
+    expect(picks?.with?.path).toBe("${{ runner.temp }}/judge");
+    const commands = workflow.jobs
+      .check!.steps.filter((s) => s.run?.includes("$RUNNER_TEMP/judge"))
+      .flatMap((s) =>
+        s
+          .run!.replace(/\\\n\s*/g, "")
+          .trim()
+          .split(/\n|;|&&/),
+      );
+    expect(commands.map((c) => c.trim().split(" ").slice(0, 2).join(" "))).toEqual([
+      "mkdir -p",
+      "node scripts/intake/shadow/judge-items.mjs",
+    ]);
   });
 
   // The review of the shadow part: the gate's sparse checkout once left out a file its scripts
@@ -178,7 +204,7 @@ describe("the intake shadow's workflow", () => {
   // kept again by Re-run failed jobs, would replace a newer run's.
   it("keeps the list's cursor after its own attempt's list ran, whichever batch failed", () => {
     const keep = workflow.jobs["keep-cursor"] as Job & { needs: string[]; if: string };
-    expect(keep.needs).toEqual(["list", "read", "draft", "check", "gate", "post"]);
+    expect(keep.needs).toEqual(["list", "read", "draft", "check", "judge", "gate", "post"]);
     const starts = (
       results: Record<string, string>,
       { listed = 1, now = 1, cancelled = false } = {},
@@ -195,7 +221,7 @@ describe("the intake shadow's workflow", () => {
       );
     };
     expect(starts({})).toBe(true);
-    for (const id of ["read", "draft", "check", "gate", "post"]) {
+    for (const id of ["read", "draft", "check", "judge", "gate", "post"]) {
       expect(starts({ [id]: "failure" }), id).toBe(true);
       expect(starts({ [id]: "cancelled" }), id).toBe(true);
     }
@@ -203,6 +229,7 @@ describe("the intake shadow's workflow", () => {
       read: "skipped",
       draft: "skipped",
       check: "skipped",
+      judge: "skipped",
       gate: "skipped",
       post: "skipped",
     };
@@ -248,7 +275,7 @@ describe("the intake shadow's workflow", () => {
     expect(check).toBeGreaterThan(install);
     expect(at("list/ledger.json")).toBeGreaterThan(check);
     expect(steps[check]!.env).toBeUndefined();
-    for (const id of ["draft", "check", "gate"])
+    for (const id of ["draft", "check", "judge", "gate"])
       expect((workflow.jobs[id] as Job & { if: string }).if, id).toContain(
         "needs.list.result == 'success'",
       );
@@ -265,23 +292,24 @@ describe("the intake shadow's workflow", () => {
   });
 
   it("reads at most 25 batches at once, and runs one list at a time", () => {
-    for (const id of ["read", "draft", "check", "gate"])
+    for (const id of ["read", "draft", "check", "judge", "gate"])
       expect(workflow.jobs[id]!.strategy?.["max-parallel"], id).toBe(BATCHES_PER_RUN);
     expect(workflow.concurrency).toEqual({ group: "intake-shadow", "cancel-in-progress": false });
   });
 });
 
 describe("the shadow's agents", () => {
-  it("give the reader no tool and the drafter and checker file reads alone", () => {
+  it("give the reader no tool and the drafter, judge and checker file reads alone", () => {
     expect(ROLES.reader.tools).toEqual([]);
     expect(ROLES.drafter.tools).toEqual(["Read", "Glob", "Grep"]);
+    expect(ROLES.judge.tools).toEqual(["Read", "Glob", "Grep"]);
     expect(ROLES.checker.tools).toEqual(["Read", "Glob", "Grep"]);
     for (const tool of ["Bash", "WebFetch", "WebSearch", "Write", "Edit", "Task"])
       expect(FORBIDDEN_TOOLS).toContain(tool);
   });
 
   it("start Claude Code with only the role's tools, refusing every other and loading no project settings", () => {
-    for (const role of ["reader", "drafter", "checker"] as const) {
+    for (const role of ["reader", "drafter", "judge", "checker"] as const) {
       const args = claudeArgs(role, { settingsFile: "/s.json", promptFile: "/p.md" });
       const flag = (name: string) => args[args.indexOf(name) + 1];
       expect(flag("--tools"), role).toBe(ROLES[role].tools.join(","));

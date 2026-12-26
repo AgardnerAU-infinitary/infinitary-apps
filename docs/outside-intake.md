@@ -998,7 +998,7 @@ It starts on a new issue, a new comment, every 30 minutes and on a manual start 
    An item GitHub left unanswered stays owed: it is read once a Pacific day for each outside act, and again only after a new one or when its batch did not finish.
    It starts at most 25 batches of 20 in one run and 60 in a day, counted in a run artifact that names each attempt it counts; the rest wait for a later run.
    When it has batches to start, it installs Claude Code and checks that it starts with each role's settings, holding no token (`start-check.mjs`); a failed check fails the run there, before any batch is counted or read.
-   The run's last job, which starts even when a batch failed, keeps the window and the items read in a run artifact (`cursor.mjs`): an item counts as read once its batch went through steps 2 to 5.
+   The run's last job, which starts even when a batch failed, keeps the window and the items read in a run artifact (`cursor.mjs`): an item counts as read once its batch went through steps 2 to 6.
    When a step of a batch fails, gives no usable answer or is stopped at its time limit, the batch's items are read once more by a later run the same day, and no other batch is read again with them.
    A post job that failed or was stopped counts as every batch of the run not finishing, and an issue it already answered or labeled is owed nothing more.
    After a second failure at the same outside act they are left unread until a new one or the next Pacific day, so a batch that always fails cannot use up the day's batches.
@@ -1014,9 +1014,23 @@ It starts on a new issue, a new comment, every 30 minutes and on a manual start 
    which is read again after a new outside act or on the next Pacific day.
    The scripts, never the reader, store with each digest when the author or another outside account last acted on the item as it was read; every later step decides about that act.
 3. **Draft**: a drafter sees the digest, the project's files on `main` and its published releases, never an item's words, and drafts only replies whose claims rest on the item, a file or a release; a reply resting on the crew's tasks is left to the local round.
+   Beside each issue's draft it names every answer that fits the issue ("Every answer that fits").
    A batch whose read left no digest is skipped here with a notice, as the check skips one with no drafts, so a failed read spends no more of the plan.
 4. **Check**: a checker rechecks each claim against the files and releases, as "The send task" does.
-5. **Gate**, with no model: `gate.mjs` decides each draft as the send task would, from `draft-check.mjs` with the item's kind as GitHub gives it, the one-reply rule, "What is odd" and the checker's verdicts, and stores the decision; no agent certifies its own reply.
+   A script with no model then picks the issues whose reply passes everything but the judges (`judge-items.mjs`), since their word changes nothing about the rest and costs the most.
+5. **Judge**: a judge names every answer that fits each picked issue, from its digest, the project's files and its releases, 5 issues at a time (`judge.mjs`).
+   A second judge then reads each issue the first found one answer for.
+   Their job holds no draft, so none leads them.
+6. **Gate**,
+   with no model:
+   `gate.mjs` decides each draft as the send task would,
+   from `draft-check.mjs` with the item's kind as GitHub gives it,
+   the one-reply rule,
+   "What is odd",
+   the answers the drafter and the judges name and the checker's verdicts,
+   and stores the decision;
+   no agent certifies its own reply.
+   An issue's reply passes only when the drafter and both judges each name its answer and no other, and each judge names a file or release it looked in.
    Each claim the draft lists needs the checker's passing verdict: a claim resting on a file or a release holds only when reread, and one resting on the item passes as the reader's reading.
    Every odd sign an agent writes holds the draft; one account on several items is a field of the digest, which holds only beside another sign ("Standing answers").
    An issue someone wrote on after it was read gets no reply and no label: the next run reads it again.
@@ -1026,7 +1040,7 @@ It starts on a new issue, a new comment, every 30 minutes and on a manual start 
    #2",
    so any mention holds it.
    Beside each decision it stores what happens to the issue, and for a reply it passed, the hash of that exact text.
-6. **Post**,
+7. **Post**,
    with no model and only while GitHub posts,
    on `main` alone:
    `post.mjs` reads each issue again just before its writes and leaves it alone when it closed,
@@ -1039,11 +1053,22 @@ It starts on a new issue, a new comment, every 30 minutes and on a manual start 
    The hand-off label goes on before the comment, so a job that stops between the two leaves the issue with the local rounds; a reply GitHub refused or whose mark failed is handed over too.
    When GitHub limits a write or refuses it as forbidden, the job tries at most that issue's hand-over label, writes nothing on any later issue and fails.
 
-The three agents run Claude Code signed in by a Claude plan bought only for this, through its token from `claude setup-token`; the reader and drafter use Claude Sonnet 5.5 and the checker Claude Opus 5.5, as the local reader, proposer and send task do, and a request the model's checks flag ends its turn rather than going on with another model.
-The token is a secret of the `intake-agents` environment, which admits only `main`, and only the agent step of the read, draft and check jobs names it; `scripts/intake/shadow/agent.mjs` hands Claude Code that token and a scratch home and nothing of the job's own variables.
+The four agents run Claude Code signed in by a Claude plan bought only for this,
+through its token from `claude setup-token`;
+the reader and drafter use Claude Sonnet 5.5 and the checker Claude Opus 5.5,
+as the local reader,
+proposer and send task do,
+the judge uses Claude Opus 5.5 too,
+and a request the model's checks flag ends its turn rather than going on with another model.
+The token is a secret of the `intake-agents` environment,
+which admits only `main`,
+and only the agent step of the read,
+draft,
+check and judge jobs names it;
+`scripts/intake/shadow/agent.mjs` hands Claude Code that token and a scratch home and nothing of the job's own variables.
 Its setting that keeps the sign-in out of child processes (`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`) makes Claude Code on Linux refuse to start without bubblewrap, so `install-claude.sh` installs both.
 When Claude Code gives no result, the job prints one of a few fixed reasons, never Claude Code's own words, which can echo what it read.
-The reader has no tool; the drafter and the checker have Read, Glob and Grep, allowed only inside the checkout, and no role has a shell, a web tool or a write tool.
+The reader has no tool; the drafter, the judge and the checker have Read, Glob and Grep, allowed only inside the checkout, and no role has a shell, a web tool or a write tool.
 An agent's answer that holds anything shaped like a sign-in or key is refused before it is stored or printed (`token-shape.mjs`).
 Only the post job holds an issue write and only the job that starts the hand-off holds an Actions write; neither runs an agent or holds the plan's token.
 When the plan's limit stops an agent, its job fails, so its batch is read once more like any other that failed.
@@ -1077,6 +1102,7 @@ one row for each item and outside act however often the shadow read it,
 whether the shadow would have sent the same disposition;
 how many tokens each item read cost;
 and how many items ran before a plan limit stopped runs.
+A batch a step failed in counts as unread there, since its gate stores its items as held for the missing answers.
 With `--held FILE`, the items the local rounds held as odd, it also names each one whose draft the gate passed and each one GitHub's side never decided.
 `GITHUB_SENDS` turns on only once at least 100 items are compared and no draft the local rounds held as odd passed.
 
@@ -1085,6 +1111,7 @@ their prompts or the sections they read replays the replay set's GitHub fixtures
 each agent on its own model and on the same plan token:
 `node scripts/evals/intake-shadow-replay.ts --out DIR` runs the workflow's own scripts against a stand-in GitHub built from each case and writes each case's digest,
 drafts,
+answers,
 verdicts and gate decisions beside what the case expects of the local round.
 
 ### The hand-off
@@ -1139,6 +1166,41 @@ so an issue keeps its digest while it waits;
 one with none is listed without a file and a round reads it itself.
 A successful run is the event the Outside intake hand-off rule waits for ("The rule"); a run that handed nothing over starts none.
 A round that is already open takes no new start, and the next one lists every labeled issue still waiting.
+
+### Every answer that fits
+
+An issue two answers fit waits for the maintainer ("What is odd"), and its words rarely show the second one: the project's own files do.
+So on GitHub the drafter and two judges each name every answer that fits an issue, none seeing another's list, and a reply counts only when all three name that reply's answer and no other.
+One judge alone is not enough: it finds a single answer for about a fifth of the issues it reads that a local round held as odd.
+What its author filed it as is an answer too: the gate holds an issue whose label calls it a bug, an idea or a question (`docs/public-ci.md`, "Intake") when the reader read it as another of them.
+An answer is `bug-first` (a bug's first reply, which carries no mark), `measure-first` (the first reply to an idea whose author measured it, which carries no mark) or a disposition.
+It fits when the maintainer could send it as the whole first reply and a line, a release or the issue itself shows why; a mere possibility with nothing to show for it does not.
+
+Start from what the issue says, whatever its author or its labels call it:
+
+- **It reports that something goes wrong**: `bug-first`, with any fix or wish the reporter adds for that same problem.
+  Then look for a page, a comment in the code or a test that says the app works the way the report complains of.
+  When one does, the report is a bug that is not one: `declined` fits, and `accepted` fits the problem behind it.
+  When a release newer than the reporter's version fixed it, `answered` fits.
+- **It asks for a change**: `accepted`.
+  A page that only says how the app works today is what the reply tells the author, not a second answer.
+  `declined` fits beside it when a line of `STRATEGY.md` or `docs/principles.md` speaks against the ask or a part of it.
+  It fits too when a page rules the ask out,
+  whatever those two files say:
+  the page names the maintainer's choice,
+  says the app never does it,
+  or keeps what the author asks for to one person,
+  part or place alone.
+  `answered` fits beside it when a release or `main` already meets the need the author gives for the ask,
+  even in another form or behind a setting that is off;
+  what meets only a part of that need the reply tells the author.
+- **Its case is a number** ("Measure first"): `measure-first` alone once its author measured the gap, whatever they only estimate beside it.
+  With estimates alone, `needs-info`, and `accepted` beside it when a part of the ask stands without the number.
+- **It asks a question**: `answered`, and `accepted` beside it when it also asks for a change.
+- **It holds separate things**: the answer of each, such as a bug and an idea that has nothing to do with it.
+- **It leaves open who builds it**: its author or a commenter asks whether a pull request would be welcome, or builds only on `accepted` or `pr-welcome`, so `pr-welcome` fits beside `accepted`.
+
+An issue no answer fits gets none.
 
 ## What a round never does
 

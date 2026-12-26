@@ -105,6 +105,8 @@ export const SECTION_TO_STEPS: Readonly<Record<string, readonly IntakeStep[]>> =
   // It describes GitHub's side, whose own agents intake-shadow-replay.ts replays.
   "On GitHub": [],
   "The hand-off": ["list", "proposer"],
+  // Only GitHub's drafter and judge read it; intake-shadow-replay.ts replays them.
+  "Every answer that fits": [],
   "Before a method change merges": [],
 };
 
