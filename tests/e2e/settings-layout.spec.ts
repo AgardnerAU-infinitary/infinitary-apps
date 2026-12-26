@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
+import * as m from "@shared/i18n/messages.generated";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { buildUpdateTarget } from "../../src/core/update/updateChannels";
@@ -269,10 +270,21 @@ test("Settings two-pane layout opt-in, exact 1320/1319 threshold, persistence, k
     await expectNoSettingsOverflow(page);
 
     // Find a setting locates Settings layout and right-pane Diagnostics.
-    const findField = page.getByRole("textbox", { name: "Find a setting" });
+    const findField = page.getByRole("searchbox", { name: m.commandSettingsFind(), exact: true });
+    const searchDialog = page.getByRole("dialog", {
+      name: m.shellSettingSearchLabel(),
+      exact: true,
+    });
+    const searchInput = searchDialog.getByRole("combobox");
+    const searchRow = (item: string) =>
+      searchDialog.locator(`[role="option"][data-command-setting="${item}"]`);
+
     await focusOn(findField);
     await typeInto(findField, "Settings layout");
-    await pressKey(findField, "Enter");
+    await expect(searchInput).toHaveValue("Settings layout");
+    await expect(searchRow("settings-layout")).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("Enter");
+    await expect(searchDialog).toHaveCount(0);
     await expect(appearanceTab).toHaveAttribute("aria-selected", "true");
     await expect(page.locator('[data-setting="settings-layout"]')).toHaveAttribute(
       "data-setting-landed",
@@ -281,7 +293,10 @@ test("Settings two-pane layout opt-in, exact 1320/1319 threshold, persistence, k
 
     await focusOn(findField);
     await typeInto(findField, "Diagnostics");
-    await pressKey(findField, "Enter");
+    await expect(searchInput).toHaveValue("Diagnostics");
+    await expect(searchRow("diagnostics")).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("Enter");
+    await expect(searchDialog).toHaveCount(0);
     await expect(generalTab).toHaveAttribute("aria-selected", "true");
     await expect(page.locator('[data-setting="diagnostics"]')).toHaveAttribute(
       "data-setting-landed",
