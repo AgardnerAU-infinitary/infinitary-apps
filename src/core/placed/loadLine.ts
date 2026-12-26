@@ -421,9 +421,7 @@ export class LoadLine {
       held: () => this.held,
       commit: (next) => this.commit(next),
       idle: () => this.stopped || !!this.failure,
-      fail: (error) => {
-        this.failure = error;
-      },
+      fail: (error) => this.fail(error),
       kept: (held, cgroups) =>
         this.journal({
           event: "kept",
@@ -746,7 +744,7 @@ export class LoadLine {
       try {
         this.members.adopt(pass.rows, pass.began);
       } catch (error) {
-        this.failure = error;
+        this.fail(error);
         return;
       }
     }
