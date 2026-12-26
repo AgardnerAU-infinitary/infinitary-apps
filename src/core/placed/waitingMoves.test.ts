@@ -46,6 +46,21 @@ describe("the room a move takes where it goes", () => {
   });
 });
 
+describe("a task whose earlier run's memory the line still holds", () => {
+  // docs/heavy-runs.md, "A control group of the run's own": a task's move steps do not wait
+  // for its kept memory claim.
+  it("moves its waiting run as it would with no claim kept", async () => {
+    const w = waitingWorld({ start: NOW });
+    const demand = { cpu: 2, memoryBytes: GIB };
+    w.waits({ taskId: "ledger", demand, joined: waited(70), kept: true });
+    w.waits({ taskId: "ledger", demand, joined: waited(40) });
+    await w.look();
+    expect(w.asked.map((move) => [move.taskId, move.to, move.minutes])).toEqual([
+      ["ledger", OTHER, 40],
+    ]);
+  });
+});
+
 describe("a task the captain placed", () => {
   it("is never moved for a wait off a computer the captain moved it to", async () => {
     const w = waitingWorld({ start: waited(120) });

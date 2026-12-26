@@ -42,7 +42,14 @@ export const ROOM = {
 
 export type Asked = { taskId: string; to: string | null; minutes: number; at: number };
 
-export type WaitingRow = { taskId: string; demand: LoadDemand; joined: number; priority?: number };
+/** `kept`: an earlier run of the task whose memory the line still holds, listed as held memory. */
+export type WaitingRow = {
+  taskId: string;
+  demand: LoadDemand;
+  joined: number;
+  priority?: number;
+  kept?: true;
+};
 
 /** Opening a database takes about a second and 60 MiB, so a check of many worlds shares one record and gives each its own task ids. */
 export function worldRecord() {
@@ -82,7 +89,9 @@ export function waitingWorld(options: {
         id: idOf(row),
         taskId: row.taskId,
         demand: row.demand,
-        state: "waiting",
+        ...(row.kept
+          ? { state: "running" as const, memoryKept: true as const }
+          : { state: "waiting" as const }),
         ahead,
         ageMs: clock.now - row.joined,
       }),

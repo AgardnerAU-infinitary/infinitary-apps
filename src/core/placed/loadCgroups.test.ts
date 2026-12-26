@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import type { CpuInfo } from "node:os";
 import { dirname, join } from "node:path";
 import { HERE } from "@shared/deviceNames";
@@ -69,10 +69,34 @@ const SCOPE =
   "/user.slice/user-1000.slice/user@1000.service/trials.slice/trials-a.slice/trial-a.scope";
 
 const lines: LoadLine[] = [];
+const restores: (() => void)[] = [];
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
+  for (const restore of restores.splice(0)) restore();
   for (const line of lines.splice(0)) line.dispose();
 });
+
+/**
+ * The line's load folder, once the journal has its file: `refuse` makes it refuse every save,
+ * as a folder the app cannot write does, and `allow` makes it writable again.
+ */
+async function store(f: { line: LoadLine; stateFile: string }) {
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  await f.line.journalLog.written();
+  const folder = dirname(f.stateFile);
+  const allow = () => chmodSync(folder, 0o700);
+  restores.push(allow);
+  return { refuse: () => chmodSync(folder, 0o500), allow };
+}
+
+/** The tasks the line keeps a restart place for. */
+function restartPlaces(f: { stateFile: string }): string[] {
+  const file = join(dirname(f.stateFile), RESTART_PLACES_FILE);
+  return existsSync(file)
+    ? (JSON.parse(readFileSync(file, "utf8")) as { taskId: string }[]).map((place) => place.taskId)
+    : [];
+}
 
 /** A line over the given groups, each wrapper asking from the app's service, with a signal ending its group at once. */
 async function setup(pids: number[]) {
@@ -326,6 +350,19 @@ describe("a cancelled run whose own control group still holds a process", () => 
     expect(f.line.taskIds()).toEqual(["B"]);
   });
 
+  it("takes its termination signal when the line cannot save the control group its cancel's table shows", async () => {
+    const f = await started();
+    engineInScope(f);
+    (await store(f)).refuse();
+
+    await f.line
+      .forTask("A")
+      .cancel(f.a)
+      .catch(() => undefined);
+
+    expect(f.signals).toEqual([4302]);
+  });
+
   it("tells the crewmate, in the cancel's answer and the bare listing, which control group keeps the claim", async () => {
     const f = await started();
     await moveToScope(f);
@@ -466,11 +503,24 @@ describe("a run whose group ended without a cancel", () => {
     }
 
     expect(f.line.snapshot().runs.map((run) => run.taskId)).toEqual(["B"]);
-    const file = join(dirname(f.stateFile), RESTART_PLACES_FILE);
-    const places = existsSync(file)
-      ? (JSON.parse(readFileSync(file, "utf8")) as { taskId: string }[])
-      : [];
-    expect(places.map((place) => place.taskId)).toEqual([]);
+    expect(restartPlaces(f)).toEqual([]);
+  });
+
+  // docs/heavy-runs.md, "A whole group's lifetime": a run whose group ended while the app was
+  // away keeps a restart place, also when a reading shows that before its control group empties.
+  it("keeps its restart place when its group ended while the app was away, through a reading before its control group empties", async () => {
+    const f = await started();
+    await moveToScope(f);
+    f.end(4302);
+    f.restart();
+    await f.pass();
+    expect(f.kept("A")).toEqual([f.a]);
+
+    f.events(SCOPE, 0);
+    await f.pass();
+
+    expect(f.line.snapshot().runs.map((run) => run.taskId)).toEqual(["B"]);
+    expect(restartPlaces(f)).toEqual(["A"]);
   });
 
   it("reserves its whole declaration while its program has exited but its control group is populated", async () => {
@@ -826,6 +876,35 @@ describe("a reading whose process pass shows the run's work in a scope before it
     open();
     await reading;
     await f.line.cgroupsSettled();
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+  });
+
+  it("keeps the claim when the line could not save the scope its last pass showed, and saved again before the reading ended", async () => {
+    const f = await started();
+    const saves = await store(f);
+    let open = () => {};
+    const memory = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    // The engine enters the scope between the reading's passes, as saves start to fail.
+    const between = () => {
+      engineInScope(f);
+      saves.refuse();
+    };
+    const sampler = samplerOver(f, { memory, between });
+    const reading = sampler.read();
+    await sampler.memoryAsked;
+    saves.allow();
+    open();
+    await reading;
+    await f.line.cgroupsSettled();
+
+    f.end(4302);
+    await f.pass();
+
+    expect(f.line.forTask("A").read().kept).toEqual([
+      { id: f.a, cgroups: [SCOPE], cancelled: false },
+    ]);
     expect(f.states()).toEqual({ A: "running", B: "waiting" });
   });
 

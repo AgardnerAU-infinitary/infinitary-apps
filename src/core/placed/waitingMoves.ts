@@ -1,5 +1,5 @@
 import { englishOf, type Said, said } from "@shared/i18n/said";
-import type { LoadDemand, LoadRun } from "@shared/load";
+import { isTaskCommand, type LoadDemand, type LoadRun } from "@shared/load";
 import type { ComputerMove } from "@shared/placement";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { ComputerResourcesView } from "@shared/resources";
@@ -214,11 +214,12 @@ export class WaitingMoves implements WaitingMovesFeed {
   private note(view: ComputerResourcesView, now: number): void {
     for (const { computerId, load } of view.computers) {
       if (load?.status !== "fresh") continue;
-      const here = new Set(load.runs.map((run) => placeKey(computerId, run.id)));
+      const commands = load.runs.filter(isTaskCommand);
+      const here = new Set(commands.map((run) => placeKey(computerId, run.id)));
       const prefix = placeKey(computerId, "");
       for (const key of this.firstSeen.keys())
         if (key.startsWith(prefix) && !here.has(key)) this.firstSeen.delete(key);
-      for (const run of load.runs) {
+      for (const run of commands) {
         const key = placeKey(computerId, run.id);
         if (!this.firstSeen.has(key)) this.firstSeen.set(key, now);
         this.lastIn.set(placeKey(computerId, run.taskId), now);
@@ -273,7 +274,9 @@ export class WaitingMoves implements WaitingMovesFeed {
     for (const { computerId, load } of view.computers) {
       if (load?.status !== "fresh") continue;
       const byTask = new Map<string, LoadRun[]>();
-      for (const run of load.runs) byTask.set(run.taskId, [...(byTask.get(run.taskId) ?? []), run]);
+      // A kept memory claim is no command of its task, so its move does not wait for it.
+      for (const run of load.runs.filter(isTaskCommand))
+        byTask.set(run.taskId, [...(byTask.get(run.taskId) ?? []), run]);
       for (const [taskId, runs] of byTask) {
         // Read from the line first: a line can hold a hundred runs, and most are younger.
         if (!runs.some((run) => (run.ageMs ?? 0) >= LINE_WAIT_BOUND_MS)) continue;

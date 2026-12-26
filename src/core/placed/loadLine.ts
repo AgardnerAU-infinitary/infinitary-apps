@@ -315,7 +315,7 @@ export class LoadLine {
   private table: { rows: ProcessReading[]; at: number } | undefined;
   private readonly tables: LoadTables;
   /** The newest process pass the sampler handed over as it returned (`passed`), and when it began. */
-  private lastPass: { rows: ProcessReading[]; began: number } | undefined;
+  private lastPass: { rows: ProcessReading[]; began: number; adopted: boolean } | undefined;
   /** Held claims, each told when the line changes so it can see whether its run did. */
   private readonly listeners = new Set<LoadListener>();
   /** Runs that left the line, oldest first, until the home keeps them (`loadEnded.ts`). */
@@ -479,7 +479,16 @@ export class LoadLine {
       keptFor: (held) => this.follow.keptFor(held),
       answeredFor: (id) => this.follow.answeredFor(id),
       tableTold: (held) => this.tables.told(held),
-      adopt: (rows, held, began) => this.members.direct(rows, held, began),
+      adopt: (rows, held, began) => {
+        try {
+          this.members.direct(rows, held, began);
+        } catch (error) {
+          // A line that cannot save must still let its task stop the run and its wrapper end,
+          // as the over mark's save before the signal does; a control group lost this way is
+          // followed again only if a later pass still shows it, whose save stops the line.
+          if (!(error instanceof LoadStoreFailure)) throw error;
+        }
+      },
       endFound: (held) => this.tables.goneAt.has(held.id),
       passReturned: (held) => this.tables.passReturned(held),
       processes: () => readTable(options.processes, this.now()),
@@ -662,7 +671,9 @@ export class LoadLine {
         const lives = this.members.lives(processes, tableAt);
         // The pass the sampler handed over was adopted then; a later adoption could
         // mark a control group a read has since found empty as holding a process.
-        if (this.lastPass?.rows !== processes) this.members.adopt(processes, tableAt);
+        // One whose save failed is adopted here, once the line has saved again.
+        if (this.lastPass?.rows !== processes || !this.lastPass.adopted)
+          this.members.adopt(processes, tableAt);
         this.settle((held) => predates(held) || lives(held));
         // A waiter whose caller ended would start a run nobody reads (INF-2570).
         const orphaned = this.held.filter((held) => callerGone(held, byPid));
@@ -741,13 +752,14 @@ export class LoadLine {
     this.tables.passEnded();
     if (this.stopped || this.failure) return;
     if (pass.rows) {
-      this.lastPass = { rows: pass.rows, began: pass.began };
+      this.lastPass = { rows: pass.rows, began: pass.began, adopted: false };
       try {
         this.members.adopt(pass.rows, pass.began);
       } catch (error) {
         this.fail(error);
         return;
       }
+      this.lastPass.adopted = true;
     }
     this.tables.arrived(pass.rows ? pass.began : undefined);
   }
@@ -760,10 +772,13 @@ export class LoadLine {
   /**
    * A restored run this table shows running survived the restart, so its end is its own from
    * here on. A program seen to end while the app runs is saved as over, so a later restart
-   * that ends only what it left behind keeps no place for it.
+   * that ends only what it left behind keeps no place for it. A draining run is in no table:
+   * its group ended, and one that ended while the app was away keeps its restart place.
    */
   private markProgramEnds(): void {
-    for (const id of this.restoredRunning) if (!this.exited.has(id)) this.unclaimed.delete(id);
+    const draining = new Set(this.held.filter((held) => held.drain).map((held) => held.id));
+    for (const id of this.restoredRunning)
+      if (!this.exited.has(id) && !draining.has(id)) this.unclaimed.delete(id);
     const over = (held: Held) => this.exited.has(held.id) && !this.unclaimed.has(held.id);
     this.commit(this.held.map((held) => (over(held) ? { ...held, over: true as const } : held)));
   }
