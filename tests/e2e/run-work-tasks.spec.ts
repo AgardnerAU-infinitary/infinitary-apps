@@ -50,6 +50,7 @@ import {
   declaredBranchPush,
   OTHER_BRANCH,
   PULL_BRANCH,
+  REVIEWED_PULL,
 } from "./scenarios/declaredBranchPush";
 import { GIT_STATUS_PROMPT_MARKER, gitStatus, MOCK_GIT_REPORT_PREFIX } from "./scenarios/gitStatus";
 import { MAC_ONLY_TAG } from "./tags";
@@ -582,11 +583,17 @@ test("a crewmate on a computer that runs work pushes to the open pull request it
   host.setRoot(root);
   const github = await startGitHubStub();
   github.headOf((branch) => at(branch));
-  github.serveNumbered({
+  const takenOver = {
     number: 7,
     branch: PULL_BRANCH,
     title: "fix: the open pull request",
     headSha: first.pull,
+  };
+  github.serveNumbered({
+    number: REVIEWED_PULL,
+    branch: OTHER_BRANCH,
+    title: "feat: someone else's",
+    headSha: first.other,
   });
 
   // The home's own clone reads the host's folder; the work computer's goes
@@ -599,7 +606,9 @@ test("a crewmate on a computer that runs work pushes to the open pull request it
 
   const said = scratchDir("infinitary-declared-push-said-");
   const signal = (name: string) => writeFileSync(join(said, name), "");
-  const model = await startMockProvider({ scenarios: [declaredBranchPush(said)] });
+  const model = await startMockProvider({
+    scenarios: [declaredBranchPush(said, () => github.serveNumbered(takenOver))],
+  });
   providers.push(model);
   const me = user(model);
   const userData = scratchDir("infinitary-run-work-home-");
@@ -666,8 +675,10 @@ test("a crewmate on a computer that runs work pushes to the open pull request it
       expect(at(PULL_BRANCH)).not.toBe(first.pull);
     });
 
-    await test.step("a branch it never declared and main stay where they were", async () => {
-      expect(push("never declared")).toContain(
+    await test.step("a branch it only reviewed and main stay where they were", async () => {
+      const reviews = home.tasks.get("t-adopts")?.delivery?.mergeReviews ?? [];
+      expect(reviews.find((review) => review.number === REVIEWED_PULL)?.branch).toBe(OTHER_BRANCH);
+      expect(push("only reviewed")).toContain(
         `refused: this task did not create or declare ${OTHER_BRANCH}`,
       );
       expect(push("main")).toContain("refused: main is the default branch");
@@ -719,7 +730,7 @@ test("a crewmate on a computer that runs work pushes to the open pull request it
       expect(at(PULL_BRANCH)).toBe(declared);
     });
   } finally {
-    for (const name of ["pushes.txt", "open-change.txt"])
+    for (const name of ["pushes.txt", "check-change.txt", "open-change.txt"])
       if (existsSync(join(said, name)))
         await test.info().attach(name, {
           body: readFileSync(join(said, name)),

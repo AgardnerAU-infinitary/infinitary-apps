@@ -5,10 +5,11 @@ import { calledTool, providerMessages } from "../providerRequest";
 
 /**
  * A crewmate that takes over an open pull request (docs/forge.md, "Crew git
- * through the app"): a brief carrying this marker checks out the pull
- * request's branch, pushes a commit to it, opens its change from that branch
- * and pushes again, then pushes to a branch it never declared, to the same
- * name in another repository and to `main`.
+ * through the app"): a brief carrying this marker first reviews someone
+ * else's pull request (`REVIEWED_PULL`, after which `reviewed` runs), then
+ * checks out the branch of the one it takes over, pushes a commit to it,
+ * opens its change from that branch and pushes again. It pushes to the branch
+ * it only reviewed, to the same name in another repository and to `main`.
  * It then waits for the test to take the home away (`home-away`), pushes its
  * own branch and the pull request's, waits for the home (`home-back`) and
  * pushes the pull request's once more, then again once that branch is the
@@ -18,13 +19,15 @@ import { calledTool, providerMessages } from "../providerRequest";
 export const DECLARED_BRANCH_MARKER = "carry on the open pull request";
 export const DECLARED_BRANCH_REPORT = "The pull request's branch has the new commits";
 export const PULL_BRANCH = "inf/open-pull";
+/** The branch of a pull request the crewmate reviews and never opens its change from. */
 export const OTHER_BRANCH = "inf/someone-elses";
+export const REVIEWED_PULL = 8;
 /** Another project on the same host, whose pull request has a branch of the same name. */
 export const OTHER_REPOSITORY = "https://github.com/octo/other.git";
 
 const commit = "git -c user.name=Crew -c user.email=crew@localhost commit -q --allow-empty -m";
 
-export function declaredBranchPush(dir: string): Scenario {
+export function declaredBranchPush(dir: string, reviewed: () => void): Scenario {
   const push = (heading: string, refspec: string) =>
     `{ echo "== ${heading}"; git push origin ${refspec}; } >> '${dir}/pushes.txt' 2>&1`;
   const until = (signal: string) => `until [ -e '${dir}/${signal}' ]; do sleep 0.1; done`;
@@ -41,7 +44,7 @@ export function declaredBranchPush(dir: string): Scenario {
   const after = [
     push("declared", PULL_BRANCH),
     `next=$(git -c user.name=Crew -c user.email=crew@localhost commit-tree -p origin/${OTHER_BRANCH} -m "on top" "origin/${OTHER_BRANCH}^{tree}")`,
-    push("never declared", `"$next":refs/heads/${OTHER_BRANCH}`),
+    push("only reviewed", `"$next":refs/heads/${OTHER_BRANCH}`),
     'top=$(git -c user.name=Crew -c user.email=crew@localhost commit-tree -p origin/main -m "on top" "origin/main^{tree}")',
     push("main", '"$top":refs/heads/main'),
     `{ echo "== same name elsewhere"; git push --force ${OTHER_REPOSITORY} HEAD:refs/heads/${PULL_BRANCH}; } >> '${dir}/pushes.txt' 2>&1`,
@@ -92,6 +95,10 @@ export function declaredBranchPush(dir: string): Scenario {
             },
           ],
         };
+      if (!calledTool(body, "check_change"))
+        return { calls: [{ name: "check_change", args: { pull: REVIEWED_PULL } }] };
+      writeFileSync(`${dir}/check-change.txt`, said.at(-1) ?? "");
+      reviewed();
       return { calls: [{ name: "bash", args: { command: before } }] };
     };
 }
