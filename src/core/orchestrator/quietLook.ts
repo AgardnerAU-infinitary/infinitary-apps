@@ -4,6 +4,7 @@ import type { TaskRecord } from "../storage/taskRecords";
 import type { CacheReading } from "../storage/usageStore";
 import { liveGates } from "../tasks/taskHolds";
 import { COLD_CACHE_SHARE, cacheShare, inLookWindow, LOOK_UNTIL_MINUTES } from "./cacheHour";
+import { replacedRunWords } from "./deliveryWakes";
 import type { KindWords, TypedWake } from "./wakes";
 
 /**
@@ -36,7 +37,7 @@ export type QuietLookWait =
   /** Its change's checks, which the check watch reads (`delivery.ciWatch`). */
   | { kind: "checks" }
   /** A workflow run the app watches for it (`delivery.runWatches`). */
-  | { kind: "run"; name: string; runId: number }
+  | { kind: "run"; name: string; runId: number; replaced?: number }
   /** Its own check-back, whose time the at-time gate keeps. */
   | { kind: "check-back"; waitingFor: string; until: number }
   /** The first mate's hold on it until a time. */
@@ -125,7 +126,13 @@ export function quietLookWait(record: TaskRecord): QuietLookWait | undefined {
   const watch = delivery?.ciWatch;
   if (watch && watch.head === delivery?.headSha) return { kind: "checks" };
   const run = delivery?.runWatches?.[0];
-  if (run) return { kind: "run", name: run.name, runId: run.runId };
+  if (run)
+    return {
+      kind: "run",
+      name: run.name,
+      runId: run.runId,
+      ...(run.replaced ? { replaced: run.replaced.runId } : {}),
+    };
   const gate = liveGates(record).continuation;
   if (!gate || gate.until === undefined) return undefined;
   const back = delivery?.checkBack;
@@ -176,7 +183,7 @@ function lookFills(facts: QuietLookFactsKind): { what: string; when: string } {
       return { what: "the checks on your change, which the app watches", when: "when they finish" };
     case "run":
       return {
-        what: `${wait.name} (run ${wait.runId}), which the app watches`,
+        what: `${wait.name} (run ${wait.runId}${wait.replaced === undefined ? "" : `, ${replacedRunWords(wait.replaced)}`}), which the app watches`,
         when: "when that run ends",
       };
     case "check-back":

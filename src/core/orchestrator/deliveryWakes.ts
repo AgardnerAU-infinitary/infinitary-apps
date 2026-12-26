@@ -499,6 +499,8 @@ export type DeliveryFacts =
       problem?: string;
       /** The run checks a batch of the captain's approved changes the watcher is not part of (INF-4574). */
       batch?: RunBatchFacts;
+      /** The cancelled run the crewmate asked about, whose place this run took. */
+      replaced?: number;
       /** timed-out: how long the app watched the run. */
       watchedMs?: number;
       /** timed-out: how much of that the run waited in its CI's queue, by the app's reads. */
@@ -810,8 +812,15 @@ function runBatchOwnerWords(batch: RunBatchFacts): string {
   return `This run checks ${at}, a batch of the captain's approved changes: ${members}. When its checks fail, the app holds the batch and the first mate starts one task to repair it, which owns this failure. Unless your own task is that repair, do not diagnose it yourself and put up no card about it: find the repair in the task record by the batch's pull request, then ${name}`;
 }
 
+/** How a crewmate's words name the cancelled run it asked about beside the newer run that took its place. */
+export function replacedRunWords(runId: number): string {
+  // i18n-exempt: served to the crewmate's model
+  return `watched in place of run ${runId}, which was cancelled after a newer run of its workflow started on its branch`;
+}
+
 function renderRunWatch(facts: Extract<WakeFacts, { kind: "run-watch" }>): string {
-  const run = `${facts.name} (run ${facts.runId}${facts.attempt ? `, attempt ${facts.attempt}` : ""})`;
+  const from = facts.replaced === undefined ? "" : `, ${replacedRunWords(facts.replaced)}`;
+  const run = `${facts.name} (run ${facts.runId}${facts.attempt ? `, attempt ${facts.attempt}` : ""}${from})`;
   const jobs = (facts.jobs ?? [])
     .map((job) => `${job.id} ${job.name}${job.failedAt ? ` — failed at "${job.failedAt}"` : ""}`)
     .join("; ");

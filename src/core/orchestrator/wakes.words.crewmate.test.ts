@@ -1162,6 +1162,18 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       words:
         "Nothing new has arrived; this message only keeps your conversation ready. You still wait for Release (run 4211), which the app watches, and the app wakes you when that run ends. End this turn now with no tool call.",
     },
+    // The review of the captain's pick on INF-18127: a look names the run the crewmate asked about.
+    {
+      name: "a look while a newer run goes in place of a cancelled one",
+      wake: {
+        facts: {
+          kind: "quiet-look",
+          wait: { kind: "run", name: "Release", runId: 4212, replaced: 4211 },
+        },
+      },
+      words:
+        "Nothing new has arrived; this message only keeps your conversation ready. You still wait for Release (run 4212, watched in place of run 4211, which was cancelled after a newer run of its workflow started on its branch), which the app watches, and the app wakes you when that run ends. End this turn now with no tool call.",
+    },
     {
       name: "a look under the first mate's hold names its reason",
       wake: {

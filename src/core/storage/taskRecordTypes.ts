@@ -999,6 +999,11 @@ export type RunWatch = {
   reading?: RunWatchReading;
   /** The queue's account of this watch (`WatchQueue`); absent on a watch saved before the app kept it. */
   queue?: WatchQueue;
+  /**
+   * The cancelled run the crewmate asked about, which this run took the place
+   * of, through any runs between them, and when the app first moved on from it.
+   */
+  replaced?: { runId: number; at: number };
 };
 
 /**

@@ -3021,15 +3021,43 @@ A typed transient host failure reads again within the bound; a sign-in or other 
 A refusal for the host's rate limit, a spent hourly allowance or GitHub's secondary limit, is a wait within the bound, never an unreadable run: the next read goes no sooner than the time the host named and than a wait that starts at a minute and doubles each time the read is refused again, up to an hour (`hostWaitAfter`, INF-16087), as GitHub's rate-limit page asks.
 Each watch keeps its own doubling while the app runs, and a read that answers ends it; a restart starts again at a minute, and the saved next read still keeps the time the host named.
 An incomplete jobs list is named on a failure wake rather than claiming every failed job was seen.
+
+A cancelled run whose place a newer run took wakes nobody:
+the watch moves to the newer run without a word,
+and that run's first failure and end wake the crewmate as usual (`ForgeWorkflows.newerRun`,
+`RunWatcher.moveOn`).
+The newer run is the newest one of the same workflow on the same branch that started no earlier than ten minutes before the cancelled one ended (`replacementOf`, `REPLACED_WITHIN_MS`).
+A newer run cancels an older one as it starts: in 28 real cancelled GitHub runs the older one ended within 71 seconds of that, so a run that had gone on beside it for longer did not replace it.
+One workflow is GitHub's workflow,
+in the same repository so a fork's branch of the same name never counts;
+GitLab's pipelines of one ref and one `source`,
+child pipelines left out;
+and Bitbucket's pipelines of one target and selector.
+Who cancelled the run is not asked, so a run a person cancelled beside such a newer one moves on too, and the newer run's wake names it.
+A cancelled run with no such newer run, or whose newer run the host does not name for any reason, wakes the crewmate once as cancelled.
+Every wake about the newer run, and a quiet look while the app watches it, names the run the crewmate asked about, through any runs between them (`RunWatch.replaced`).
+The reading that finds a run replaced sends nothing whatever jobs it shows failed,
+since a gate job that always runs fails because of the cancel itself;
+those jobs still go on the repair ledger,
+and a failure the work still has fails the newer run too.
+A newer run that is watched already keeps its own watch, and one whose end the crewmate already heard starts none.
+Each newer run gets its own three hours.
+Once runs have replaced each other for three hours, the next cancel wakes the crewmate, so a branch whose runs never finish, such as a busy default branch, does not leave it waiting.
+
 A run of the open batch's branch, read by a task that is not one of the batch's changes, carries the batch on its failure and end wakes (`runBatchFacts`, `src/core/orchestrator/ownBatches.ts`; INF-4574).
 For a batch of several the wake says the app holds the batch and the first mate starts one repair that owns the failure, so the crewmate finds that repair by the batch's pull request and names or waits on it, unless its own task is the repair; for a batch of one it names the change's own task as the owner.
-A run of an earlier version of the batch that ended cancelled says the app replaced it with a newer version, naming the batch's pull request and current version, so the crewmate watches that run instead.
+A cancelled run of an earlier version of the batch that no newer run took the place of says the app replaced it with a newer version,
+naming the batch's pull request and current version,
+so the crewmate watches that run instead.
 
 Wakes use `run-watch:<runId>:<since>:failure|end`, recorded by the durable inbox's ordinary once mechanism.
 A restart preserves each watch and each sent name, so neither wake goes twice.
 A closed task receives no wake; an overlapping crewmate read or close supersedes an outstanding poll.
 A crewmate's own short read of failures suppresses the early wake it already knows, and its short read of an ended run clears the watch without a wake.
-Starting and ending a watch each writes one task timeline line.
+Starting and ending a watch each writes one task timeline line, and so does each half of a move to a newer run.
+Evidence:
+`src/core/orchestrator/runWatch.replaced.bounded.test.ts` runs every chain of up to three runs through the watcher and holds which wakes go;
+`src/core/forge/newerRun.test.ts` holds which run each host names.
 While a watch stands, `checksWatched` keeps the idle ladder from nudging or reporting the task stuck, and its existing posture reads Waiting for checks.
 Each reading also keeps the run's state and host times for the checks cell ("The checks cell's time").
 An ordinary reading saves that checks cell with its own time, any newly failed jobs and the watch's next read in one write; a reading that wakes the crewmate saves its checks cell and failed jobs before the wake goes out (INF-2220).

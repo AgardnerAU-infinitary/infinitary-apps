@@ -362,6 +362,23 @@ const CASES: WordsCases<CrewmateChecksWakeKind> = {
       words:
         "journeys (run 19022431877) was cancelled. The app stopped watching it; read the run and report what stopped your work.",
     },
+    // The captain's pick on INF-18127: the app moves on from a run a newer one
+    // replaced without a word, so the newer run's wake names the run it was asked about.
+    {
+      name: "passed in place of a cancelled run",
+      wake: {
+        facts: {
+          kind: "run-watch",
+          outcome: "passed",
+          runId: 51_861_163_027,
+          name: "ci",
+          attempt: 1,
+          replaced: 51_860_129_237,
+        },
+      },
+      words:
+        "ci (run 51861163027, attempt 1, watched in place of run 51860129237, which was cancelled after a newer run of its workflow started on its branch) passed. Carry on from where you stopped. This is a run outcome, not a pull request check reading or merge approval.",
+    },
     // INF-4574 change 3, from INF-4558: a task watching a batch's run was
     // told to diagnose a failure the app holds and the batch's repair owns.
     {
