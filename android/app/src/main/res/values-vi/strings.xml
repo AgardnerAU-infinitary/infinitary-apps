@@ -10581,6 +10581,8 @@
     <string name="uiTaskPriorityLow">Thấp</string>
     <string name="uiTaskPriorityNormal">Bình thường</string>
     <string name="uiTaskPriorityUrgent">Khẩn cấp</string>
+    <string name="uiTaskResourceMemoryGb">%1$s GB bộ nhớ</string>
+    <string name="uiTaskResourceMemoryMb">%1$s MB bộ nhớ</string>
     <string name="uiTaskResourceRun">Lượt chạy</string>
     <string name="uiTaskResourceRunAhead">%1$s lượt phía trước</string>
     <plurals name="uiTaskResourceRunDeclared">

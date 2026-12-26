@@ -12316,6 +12316,8 @@
     <string name="uiTaskPriorityLow">منخفضة</string>
     <string name="uiTaskPriorityNormal">عادية</string>
     <string name="uiTaskPriorityUrgent">عاجلة</string>
+    <string name="uiTaskResourceMemoryGb">الذاكرة: %1$s غيغابايت</string>
+    <string name="uiTaskResourceMemoryMb">الذاكرة: %1$s ميغابايت</string>
     <string name="uiTaskResourceRun">التشغيل</string>
     <string name="uiTaskResourceRunAhead">أمامه في الدور: %1$s</string>
     <plurals name="uiTaskResourceRunDeclared">

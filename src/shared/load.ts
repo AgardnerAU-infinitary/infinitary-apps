@@ -24,6 +24,34 @@ export function loadPriority(value: unknown): number {
   return loadPrioritySchema.safeParse(value).success ? (value as number) : NORMAL_PRIORITY;
 }
 
+const wholeSchema = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+/**
+ * A running run over its ask, as the computer that owns the line measured it
+ * (docs/heavy-runs.md, "A run past its ask"). `times` is 1 at twice the ask
+ * (for processors also at least 2 more) and 2, 4 or 8 at that many times it.
+ */
+export const loadOverAskSchema = z.object({
+  /** Its programs held that level's memory for a whole minute or longer. */
+  memory: z
+    .object({
+      times: z.number().int().positive(),
+      heldBytes: wholeSchema,
+      /** The reading counts graphics and compressed memory, as a Mac's does. */
+      footprint: z.literal(true).optional(),
+      overMs: wholeSchema,
+    })
+    .optional(),
+  /** Its programs averaged that level's processors over the last `overMs`, five minutes or a little more. */
+  processors: z
+    .object({
+      times: z.number().int().positive(),
+      used: z.number().finite().nonnegative(),
+      overMs: wholeSchema,
+    })
+    .optional(),
+});
+export type LoadOverAsk = z.infer<typeof loadOverAskSchema>;
+
 export const loadRunSchema = z.object({
   id: z.string().uuid(),
   taskId: z.string().min(1),
@@ -67,6 +95,8 @@ export const loadRunSchema = z.object({
    * Absent while its program runs, and from an older computer (`load-processes-left.md`).
    */
   processesLeft: z.number().int().positive().optional(),
+  /** Absent while the run is inside its ask, and from an older computer (`heavy-run-over-ask.md`). */
+  overAsk: loadOverAskSchema.optional(),
 });
 export type LoadRun = z.infer<typeof loadRunSchema>;
 const crewBytesSchema = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
@@ -150,7 +180,7 @@ export const loadSnapshotSchema = z.object({
 export type LoadSnapshot = z.infer<typeof loadSnapshotSchema>;
 /**
  * What tells one snapshot's runs from another's, leaving out each run's age,
- * quiet stretch, the room its line last compared and how much its held disk has free,
+ * quiet stretch, how far it is over its ask, the room its line last compared and how much its held disk has free,
  * keeping only that the disk holds it: they move on every reading, so a change here
  * means the runs moved. The room and free disk still reach the task record through
  * the two-second resource feed, which sends every reading.
@@ -162,6 +192,7 @@ export function loadRunsKey(runs: readonly LoadRun[]): string {
         ageMs: _age,
         runningMs: _running,
         quietMs: _quiet,
+        overAsk: _over,
         free: _free,
         diskFreeBytes,
         ...run
@@ -187,7 +218,13 @@ export type ComputerLoadReading = z.infer<typeof computerLoadReadingSchema>;
 export const LOAD_ENDINGS = ["released", "cancelled", "left", "lapsed", "refused"] as const;
 export type LoadEnding = (typeof LOAD_ENDINGS)[number];
 
-const wholeSchema = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+/**
+ * The peak counts graphics and compressed memory, by the kernel's physical
+ * footprint, as a Mac reads it. Absent where the peak is summed resident memory,
+ * as on Linux and Windows and in every record from before (`held-memory.md`),
+ * so peaks of the two readings are never compared as one.
+ */
+export const peakFootprintSchema = z.literal(true).optional();
 
 /**
  * A run that left its line, as the computer that owns the line answers it to
@@ -201,8 +238,9 @@ export const loadEndedRunSchema = z.object({
   taskId: z.string().min(1),
   how: z.enum(LOAD_ENDINGS),
   demand: loadDemandSchema,
-  /** The highest summed resident memory its readings measured while it ran; absent when none did. */
+  /** The most memory its programs held together in any reading while it ran; absent when none measured it. */
   peakBytes: wholeSchema.optional(),
+  peakFootprint: peakFootprintSchema,
   /** How many readings measured it running; 0 when none did. */
   readings: z.number().int().nonnegative(),
   /**

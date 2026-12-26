@@ -102,7 +102,12 @@ export type NoticeFacts =
       /** Close outcomes only: neither liveness nor current memory use was measured. */
       recordedLeftovers?: PressureLeftover[];
       leftoverUse?: "unknown";
-      other?: { cpuCores?: number; residentBytes: number; processCount: number };
+      other?: {
+        cpuCores?: number;
+        residentBytes: number;
+        heldBytes?: number;
+        processCount: number;
+      };
       processCount?: number;
       swapUsedBytes?: number;
       fseventsd?: FseventsdReading;
@@ -1021,8 +1026,19 @@ function renderDirectionsToConfirm(
 }
 
 // i18n-exempt: typed operational guidance served to the first mate.
+const HELD_BYTES_WORDS =
+  " Where a share or machine has heldBytes, that is the memory it holds, graphics and compressed memory included: name it, not residentBytes.";
+
+/** Whether the computer read what programs hold beyond resident memory, as a Mac does. */
+function holdsMore(facts: Extract<NoticeFacts, { kind: "resource-pressure" }>): boolean {
+  return [...(facts.tasks ?? []), ...(facts.other ? [facts.other] : [])].some(
+    (share) => "heldBytes" in share,
+  );
+}
+
+// i18n-exempt: typed operational guidance served to the first mate.
 const FSEVENTSD_PRESSURE_WORDS =
-  " Name the measured fseventsd footprint separately from task and unattributed resident memory; these figures are not additive.";
+  " Name the measured fseventsd footprint separately from task and unattributed memory; these figures are not additive.";
 
 // i18n-exempt: typed operational guidance served to the first mate.
 const pressureIdleAskWords = () =>
@@ -1061,7 +1077,7 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
   "fseventsd-high-footprint": (facts) =>
     `[fm-op] fseventsd is using more than 1 GB on ${facts.label}. Its measured footprint includes compressed memory, and its CPU is reported as a percent of one core. This notice is sent once per daemon instance. Nothing has been stopped. Facts: ${JSON.stringify(facts)}.`,
   "resource-pressure": (facts) =>
-    `[fm-op] ${facts.label} reports ${facts.pressure} memory pressure. Nothing was killed, paused or slowed. In response to this notice, do not kill, pause or slow running work; judge these facts and steer future work instead. Current resource facts: ${JSON.stringify(facts)}. Task use is attributed only to known process trees, programs working in a task's folders, and container or virtual machines, simulators and emulators one task's folder, registered stop or name ties, with the programs they started; everything else is unclaimed, resident bytes may count shared pages more than once, and missing facts are unknown.${facts.fseventsd ? FSEVENTSD_PRESSURE_WORDS : ""}${facts.warning ? ` This is memory warning ${facts.warning.id}: the computer has read warning or critical since ${facts.warning.since} without a normal reading. It is told once: while it lasts, only a first turn to critical is told again, and its end is told when the computer reads normal after a quiet stretch. Offer the captain at most one card for this warning ID; after their answer, offer again only for a new warning ID.${pressureIdleAskWords()}` : ""}`,
+    `[fm-op] ${facts.label} reports ${facts.pressure} memory pressure. Nothing was killed, paused or slowed. In response to this notice, do not kill, pause or slow running work; judge these facts and steer future work instead. Current resource facts: ${JSON.stringify(facts)}. Task use is attributed only to known process trees, programs working in a task's folders, and container or virtual machines, simulators and emulators one task's folder, registered stop or name ties, with the programs they started; everything else is unclaimed, resident bytes may count shared pages more than once, and missing facts are unknown.${holdsMore(facts) ? HELD_BYTES_WORDS : ""}${facts.fseventsd ? FSEVENTSD_PRESSURE_WORDS : ""}${facts.warning ? ` This is memory warning ${facts.warning.id}: the computer has read warning or critical since ${facts.warning.since} without a normal reading. It is told once: while it lasts, only a first turn to critical is told again, and its end is told when the computer reads normal after a quiet stretch. Offer the captain at most one card for this warning ID; after their answer, offer again only for a new warning ID.${pressureIdleAskWords()}` : ""}`,
   "memory-warning-ended": (facts) =>
     `[fm-op] Memory warning ${facts.warning.id} on ${facts.label}, begun ${facts.warning.since}, ended at ${facts.endedAt}: the computer read normal after ${facts.clearMinutes} minutes without warning or critical. Show no card for this. Take down an offer about this warning that nobody answered. Facts: ${JSON.stringify(facts)}.`,
   "disk-filling": (facts) =>

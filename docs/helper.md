@@ -831,7 +831,13 @@ These readings are observations only, never a scheduling commitment, a physical-
 
 ### Running tasks’ resource use
 
-The optional `processes` observation carries the process count and each task’s processor equivalents, resident bytes and process count, plus everything else as `other`.
+The optional `processes` observation carries the process count and each task’s processor equivalents,
+resident bytes and process count,
+plus everything else as `other`;
+on a Mac each also carries `heldBytes`,
+what its programs hold with graphics and compressed memory included,
+which every reader takes over resident bytes ([Heavy runs](heavy-runs.md),
+"What a program holds").
 An absent field is an older computer; `unknown` is a failed process-table read, never zero use.
 Process identifiers, arguments, paths, usernames and environments never cross the connection.
 `ProcessRoots` owns explicit process roots registered by every shell job, including a synchronous one, every coding Claude client and every Antigravity crewmate's program.
@@ -847,8 +853,8 @@ A process missing from the first reading, or reborn under the same number, count
 Wait loops start new processes in most two-second windows, so without this the whole task's figure went blank in most readings.
 A process missing from the first reading that was born earlier, or whose birth cannot be read, leaves its task's processor use unknown for that sample, while its resident bytes still show.
 Processes that ended between the two readings are not counted.
-Resident bytes sum RSS, so shared pages can appear in more than one process; they are not unique physical memory or the placement memory figure.
-A Mac reads its table with `ps`, and Windows with its own process list (`src/core/placed/windowsProcesses.ts`).
+Resident bytes sum RSS, so shared pages can appear in more than one process; neither they nor held bytes are unique physical memory or the placement memory figure.
+A Mac reads its table with `ps` and each program's footprint from the kernel (`src/core/placed/macFootprints.ts`), and Windows with its own process list (`src/core/placed/windowsProcesses.ts`).
 Linux starts no ps: one synchronous pass over `/proc` on a thread of its own reads each process's `stat`, `statm` and `cwd` link (`src/core/placed/linuxProcesses.ts`), so the pass takes as long as the files do, whatever the helper's main thread is doing; a read on the main thread would wait for a turn of that thread at every file, which on a busy helper stretches a listing of 800 processes to tens of seconds.
 It reads one file at a time, so a large process table cannot exhaust open file descriptors, and leaves out a process that exits during the pass or whose `stat` it cannot parse.
 Each row keeps ps's meanings: parent, group and state from `stat`, resident pages from `statm` (as ps reads them) at the host's `PAGESIZE`, and cumulative processor ticks and the birth tick from `stat`, using the host's `CLK_TCK`, rather than the whole-second TIME that Linux ps reports; without `CLK_TCK` processor use and birth time are unknown, and without `PAGESIZE` the reading is.
@@ -874,7 +880,17 @@ An Android emulator is its QEMU program, named by the `<name>.avd` folder that h
 A machine exactly one open task ties counts as that task's.
 So are the programs a tied machine started that no other owner holds (`src/core/placed/machineTrees.ts`): a simulator's memory sits in the hundreds of programs its `launchd_sim` starts.
 One that two or more tasks tie is shared and counts as no task's, as a program several tasks use does; one that none ties, such as Docker Desktop's single machine or the container tool's image builder, stays in everything else.
-The process reading lists each machine one or more tasks tie under `machines`, including one a tying task's own tree or folder already holds, such as an emulator started from its shell: its runtime (`ios-simulator`, `android-avd`, `lima` and so on, or `machine` when no runtime's folder names it), its name in that folder, the tasks that tie it, and the programs and resident memory of its tree, so a memory warning names what each task holds and what several share.
+The process reading lists each machine one or more tasks tie under `machines`,
+including one a tying task's own tree or folder already holds,
+such as an emulator started from its shell:
+its runtime (`ios-simulator`,
+`android-avd`,
+`lima` and so on,
+or `machine` when no runtime's folder names it),
+its name in that folder,
+the tasks that tie it,
+and the programs and memory of its tree,
+so a memory warning names what each task holds and what several share.
 A registered root, group or folder decides first, and the ties count only in the memory reading: a disk reading's writers, and the disk floor's pauses, never count a machine by them.
 Windows reads no machines: WSL 2 runs every distribution in one machine they share, and Hyper-V runs its machines in the system account's worker programs, whose files this user cannot list.
 

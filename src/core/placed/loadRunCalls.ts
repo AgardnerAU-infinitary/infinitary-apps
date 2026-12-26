@@ -41,8 +41,8 @@ export type Held = z.infer<typeof heldSchema>;
  * `owned` saved, by a launch its own wrapper sent. A Windows launch is no such proof: the line
  * takes it from the process table (`tableLaunch`), whoever's program the hold names. Without
  * `owners` nothing is judged. A hold not shown so keeps its reservation, but the app never
- * signals its group, not even to ask whether it exists, sends a quiet-run notice about it, or
- * counts its programs as the task's.
+ * signals its group, not even to ask whether it exists, sends a quiet-run or over-ask notice
+ * about it, or counts its programs as the task's.
  */
 export function shownTheTasks(held: Held, owners: GroupOwners | undefined): boolean {
   if (!owners || held.owned) return true;
@@ -107,8 +107,8 @@ export type LoadCancel = {
 };
 /**
  * What a run's wrapper prints when its program ends: the declaration beside the
- * highest summed resident memory the line's readings measured while it ran, absent
- * when no reading measured it. `ended` is false while processes of its group still run.
+ * most memory its programs held together in any of the line's readings, absent
+ * when no reading measured it (`peakFootprint` says which count it is). `ended` is false while processes of its group still run.
  * `cancelled` says its task's cancel ended the run while its program still ran: on
  * Windows the cancel ends that program with status 143, which Git Bash reads as 0
  * for one of its own programs, so the wrapper learns the cancel from here.
@@ -117,6 +117,7 @@ export type LoadPeak = {
   id: string;
   demand: LoadDemand;
   peakBytes?: number;
+  peakFootprint?: true;
   readings: number;
   ended: boolean;
   cancelled?: true;
@@ -131,6 +132,9 @@ const CANCEL_KILL_MS = 2_000;
 const CANCEL_POLL_MS = 100;
 // i18n-exempt: the cancelled run's journal and release reason, never shown in the window
 export const CANCELLED_WHY = "its task cancelled it";
+
+/** A running hold's highest reading, whether it is a footprint, how many readings measured it, and those sorted. */
+export type RunPeak = { bytes: number; footprint?: true; readings: number; reads: number[] };
 
 /**
  * What the line's run calls (cancel, peak, receipt) read and change of it.
@@ -150,7 +154,7 @@ export type LoadRunHost = {
   /** Holds their task is cancelling, each with whether its program still ran when the cancel read the table. */
   cancelling: Map<string, boolean>;
   left: Map<string, string>;
-  peaks: Map<string, { bytes: number; readings: number; reads: number[] }>;
+  peaks: Map<string, RunPeak>;
   verified: Map<string, number>;
   leftRuns: () => (LoadPeak & {
     taskId: string;
@@ -299,18 +303,24 @@ export class LoadRunCalls {
       demand: run.demand,
       readings: run.readings,
       ...(run.peakBytes === undefined ? {} : { peakBytes: run.peakBytes }),
+      ...(run.peakFootprint ? { peakFootprint: true } : {}),
       ended: true,
       ...(run.cancelled ? { cancelled: true as const } : {}),
     };
   }
 
-  private peakOf(held: Held): { peakBytes?: number; readings: number } {
+  private peakOf(held: Held): Pick<LoadPeak, "peakBytes" | "peakFootprint" | "readings"> {
     const peak = this.host.peaks.get(held.id);
-    return peak ? { peakBytes: peak.bytes, readings: peak.readings } : { readings: 0 };
+    if (!peak) return { readings: 0 };
+    return {
+      peakBytes: peak.bytes,
+      ...(peak.footprint ? { peakFootprint: true } : {}),
+      readings: peak.readings,
+    };
   }
 
   /** A running hold's peak for its journal entries; a waiting hold has none. */
-  peakFields(held: Held): { peakBytes?: number; readings?: number } {
+  peakFields(held: Held): Partial<Pick<LoadPeak, "peakBytes" | "peakFootprint" | "readings">> {
     return held.state === "running" ? this.peakOf(held) : {};
   }
 

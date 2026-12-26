@@ -1171,6 +1171,17 @@ export const workOrders = {
     }),
     response: z.object({ delivered: z.boolean() }),
   },
+  /**
+   * Moves the shell commands the running turn waits on to its client's
+   * background, so the steer that follows is read at once
+   * (`background-commands.md`): `moved` is false when none waited, none could
+   * move or no conversation is open there.
+   */
+  "inf:session:background": {
+    effect: "change",
+    request: ordered({}),
+    response: z.object({ moved: z.boolean() }),
+  },
   "inf:session:abort": {
     effect: "change",
     request: ordered({

@@ -158,6 +158,8 @@
   "uiTaskPriorityLow": "Thấp",
   "uiTaskPriorityNormal": "Bình thường",
   "uiTaskPriorityUrgent": "Khẩn cấp",
+  "uiTaskResourceMemoryGb": "{size} GB bộ nhớ",
+  "uiTaskResourceMemoryMb": "{size} MB bộ nhớ",
   "uiTaskResourceRun": "Lượt chạy",
   "uiTaskResourceRunAhead": "{ahead} lượt phía trước",
   "uiTaskResourceRunDeclared": {

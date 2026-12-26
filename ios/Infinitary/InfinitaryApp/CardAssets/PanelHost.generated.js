@@ -333089,6 +333089,78 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Urgent`;
   }
+  function uiTaskResourceMemoryGb(input2) {
+    const size = input2.size;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الذاكرة: ${size} غيغابايت`;
+      case "cs":
+        return `${size} GB paměti`;
+      case "de":
+        return `${size} GB Arbeitsspeicher`;
+      case "es":
+        return `${size} GB de memoria`;
+      case "fr":
+        return `${size} Go de mémoire`;
+      case "ja":
+        return `メモリ ${size} GB`;
+      case "ko":
+        return `메모리 ${size}GB`;
+      case "pl":
+        return `${size} GB pamięci`;
+      case "pt-BR":
+        return `${size} GB de memória`;
+      case "ru":
+        return `${size} ГБ памяти`;
+      case "vi":
+        return `${size} GB bộ nhớ`;
+      case "zh-Hans":
+        return `${size} GB 内存`;
+      case "zh-Hant":
+        return `${size} GB 記憶體`;
+      case "en-XA":
+        return `[${size} ĜƁ ɱéɱöŕý ~~~~]`;
+      case "ar-XB":
+        return `${size}‮ GB memory‬`;
+    }
+    return `${size} GB memory`;
+  }
+  function uiTaskResourceMemoryMb(input2) {
+    const size = input2.size;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الذاكرة: ${size} ميغابايت`;
+      case "cs":
+        return `${size} MB paměti`;
+      case "de":
+        return `${size} MB Arbeitsspeicher`;
+      case "es":
+        return `${size} MB de memoria`;
+      case "fr":
+        return `${size} Mo de mémoire`;
+      case "ja":
+        return `メモリ ${size} MB`;
+      case "ko":
+        return `메모리 ${size}MB`;
+      case "pl":
+        return `${size} MB pamięci`;
+      case "pt-BR":
+        return `${size} MB de memória`;
+      case "ru":
+        return `${size} МБ памяти`;
+      case "vi":
+        return `${size} MB bộ nhớ`;
+      case "zh-Hans":
+        return `${size} MB 内存`;
+      case "zh-Hant":
+        return `${size} MB 記憶體`;
+      case "en-XA":
+        return `[${size} ṀƁ ɱéɱöŕý ~~~~]`;
+      case "ar-XB":
+        return `${size}‮ MB memory‬`;
+    }
+    return `${size} MB memory`;
+  }
   function uiTaskResourceRun() {
     switch (currentLanguage()) {
       case "ar":
@@ -350442,6 +350514,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiTaskPriorityLow,
     uiTaskPriorityNormal,
     uiTaskPriorityUrgent,
+    uiTaskResourceMemoryGb,
+    uiTaskResourceMemoryMb,
     uiTaskResourceRun,
     uiTaskResourceRunAhead,
     uiTaskResourceRunDeclared,
@@ -359139,6 +359213,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiTaskPriorityLow": [],
     "uiTaskPriorityNormal": [],
     "uiTaskPriorityUrgent": [],
+    "uiTaskResourceMemoryGb": ["size"],
+    "uiTaskResourceMemoryMb": ["size"],
     "uiTaskResourceRun": [],
     "uiTaskResourceRunAhead": ["ahead"],
     "uiTaskResourceRunDeclared": ["memory", "processors"],
@@ -372608,6 +372684,23 @@ ${FRAME_KEYBOARD_SCRIPT}
     memoryBytes: number().int().positive().max(Number.MAX_SAFE_INTEGER)
   });
   const loadPrioritySchema = number().int().min(0).max(3);
+  const wholeSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const loadOverAskSchema = object({
+    /** Its programs held that level's memory for a whole minute or longer. */
+    memory: object({
+      times: number().int().positive(),
+      heldBytes: wholeSchema,
+      /** The reading counts graphics and compressed memory, as a Mac's does. */
+      footprint: literal(true).optional(),
+      overMs: wholeSchema
+    }).optional(),
+    /** Its programs averaged that level's processors over the last `overMs`, five minutes or a little more. */
+    processors: object({
+      times: number().int().positive(),
+      used: number().finite().nonnegative(),
+      overMs: wholeSchema
+    }).optional()
+  });
   const loadRunSchema = object({
     id: string().uuid(),
     taskId: string().min(1),
@@ -372648,7 +372741,9 @@ ${FRAME_KEYBOARD_SCRIPT}
      * reservation is then only what they use, and its task's cancel stops them.
      * Absent while its program runs, and from an older computer (`load-processes-left.md`).
      */
-    processesLeft: number().int().positive().optional()
+    processesLeft: number().int().positive().optional(),
+    /** Absent while the run is inside its ask, and from an older computer (`heavy-run-over-ask.md`). */
+    overAsk: loadOverAskSchema.optional()
   });
   const crewBytesSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
   const crewMemoryEventSchema = object({
@@ -372709,14 +372804,15 @@ ${FRAME_KEYBOARD_SCRIPT}
     status: _enum(["fresh", "unknown"])
   });
   const LOAD_ENDINGS = ["released", "cancelled", "left", "lapsed", "refused"];
-  const wholeSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const peakFootprintSchema = literal(true).optional();
   const loadEndedRunSchema = object({
     id: string().uuid(),
     taskId: string().min(1),
     how: _enum(LOAD_ENDINGS),
     demand: loadDemandSchema,
-    /** The highest summed resident memory its readings measured while it ran; absent when none did. */
+    /** The most memory its programs held together in any reading while it ran; absent when none measured it. */
     peakBytes: wholeSchema.optional(),
+    peakFootprint: peakFootprintSchema,
     /** How many readings measured it running; 0 when none did. */
     readings: number().int().nonnegative(),
     /**
@@ -373175,9 +373271,11 @@ ${FRAME_KEYBOARD_SCRIPT}
   ]);
   const FSEVENTSD_AUTO_OFF_ORDER = "inf:computer:fseventsd-auto-off";
   _enum(["off", "cancelled", "failed"]);
+  const heldBytesSchema = bytes.optional();
   const processShareSchema = object({
     processCount: number().int().nonnegative(),
     residentBytes: bytes,
+    heldBytes: heldBytesSchema,
     /** Processor equivalents from cumulative process-time deltas; omitted for new/unreadable processes. */
     cpuCores: number().nonnegative().optional()
   });
@@ -373188,7 +373286,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     name: string().min(1).max(256).optional(),
     taskIds: array(string().min(1)).min(1).max(64),
     processCount: number().int().nonnegative(),
-    residentBytes: bytes
+    residentBytes: bytes,
+    heldBytes: heldBytesSchema
   });
   const processResourcesSchema = discriminatedUnion("status", [
     object({

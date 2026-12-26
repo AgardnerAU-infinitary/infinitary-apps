@@ -208,6 +208,59 @@ const CASES: WordsCases<CrewmateJobWakeKind> = {
         "Your heavy run 32bfca7f-d888-459c-89b7-fe6e0e183810 on This computer has used almost no processor for 11m while 1 other run waits in its line. It holds 4 processors and 8.00 GB declared. If its program is stuck or waiting on something that will not come, end it with `infinitary-load-axi cancel 32bfca7f-d888-459c-89b7-fe6e0e183810` and say so in your next report; if it is still making progress, leave it running. The app stopped nothing.",
     },
   ],
+  // INF-17878: the voice run of SCR-3109 past four times its ask, and the captain's "like asking
+  // for 2 and using 8".
+  "heavy-run-over-ask": [
+    {
+      name: "a Mac run whose crewmate waited on it",
+      wake: {
+        facts: {
+          kind: "heavy-run-over-ask",
+          label: "MacBook Pro",
+          hold: "a6e8e1e1-dbb5-4011-91a1-3c13579224e0",
+          demand: { cpu: 4, memoryBytes: 9_437_184_000 },
+          use: {
+            resource: "memory",
+            times: 2,
+            heldBytes: 36 * 1024 ** 3,
+            footprint: true,
+            overMs: 60_000,
+          },
+          moved: true,
+        },
+      },
+      words:
+        "Your heavy run a6e8e1e1-dbb5-4011-91a1-3c13579224e0 on MacBook Pro has held at least 35.16 GB for 1m and holds 36.00 GB now, graphics and compressed memory included. You declared 8.79 GB. That is at least 4 times your ask, so other work there can run short of memory. If the run was not meant to grow this far, such as a cache with no limit or more workers than you planned, stop it with `infinitary-load-axi cancel a6e8e1e1-dbb5-4011-91a1-3c13579224e0` and start it again with a limit of its own; on a Mac, `taskpolicy -m <MiB>` before the program ends that program if it passes the limit. If the work needs this much, leave it running and declare that next time. Say which in your next report. The app stopped nothing. To reach you now, the app moved the command you were waiting on to the background: it keeps running, and your client tells you when it ends.",
+    },
+    {
+      name: "a run on a computer that reads resident memory",
+      wake: {
+        facts: {
+          kind: "heavy-run-over-ask",
+          label: "Studio",
+          hold: "32bfca7f-d888-459c-89b7-fe6e0e183810",
+          demand: { cpu: 1, memoryBytes: 2 * 1024 ** 3 },
+          use: { resource: "memory", times: 1, heldBytes: 5 * 1024 ** 3, overMs: 62_000 },
+        },
+      },
+      words:
+        "Your heavy run 32bfca7f-d888-459c-89b7-fe6e0e183810 on Studio has held at least 4.00 GB for 1m and holds 5.00 GB now. You declared 2.00 GB. That is at least 2 times your ask, so other work there can run short of memory. If the run was not meant to grow this far, such as a cache with no limit or more workers than you planned, stop it with `infinitary-load-axi cancel 32bfca7f-d888-459c-89b7-fe6e0e183810` and start it again with a limit of its own. If the work needs this much, leave it running and declare that next time. Say which in your next report. The app stopped nothing.",
+    },
+    {
+      name: "a run averaging 8 processors on an ask of 2",
+      wake: {
+        facts: {
+          kind: "heavy-run-over-ask",
+          label: "Mac mini",
+          hold: "32bfca7f-d888-459c-89b7-fe6e0e183810",
+          demand: { cpu: 2, memoryBytes: 2 * 1024 ** 3 },
+          use: { resource: "processors", times: 2, used: 8.04, overMs: 300_000 },
+        },
+      },
+      words:
+        "Your heavy run 32bfca7f-d888-459c-89b7-fe6e0e183810 on Mac mini has used 8.0 processors on average over the last 5m. You declared 2. That is at least 4 times your ask, so other work there slows. If the run was not meant to spread this far, such as more workers than you planned, stop it with `infinitary-load-axi cancel 32bfca7f-d888-459c-89b7-fe6e0e183810` and start it again with a limit of its own. If the work needs this many, leave it running and declare that next time. Say which in your next report. The app stopped nothing.",
+    },
+  ],
   // #480 (INF-11789's plan, part 2): the lab VM's 2,960,756 kB of memory gives a
   // 1,421,201,408-byte ceiling (less the 1.5 GiB reserve); a 400 MiB holder was stopped.
   "crew-memory": [

@@ -1009,7 +1009,7 @@ Local repo checks ask for at most 4 processors (INF-9271 part 1, the captain's `
   a run that holds a file that starts the whole core,
   or whose filter names no file,
   asks more (`docs/testing/whole-core-tests.md`).
-  That follows what runs of files that start no whole core measured on the Mac mini as the line counts it,
+  That follows what runs of files that start no whole core measured on the Mac mini while the line still counted resident memory there,
   leaning to the heavier runs:
   2 to 4.3 GiB for one file on one worker,
   one file 4.8 GiB,

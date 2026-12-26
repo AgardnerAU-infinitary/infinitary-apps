@@ -701,6 +701,44 @@ describe("the Claude crewmate's coding session", () => {
     session.dispose();
   });
 
+  // INF-17878: "for each shell command in flight, never a subagent".
+  it("asks the client to move its own waiting shell commands to the background, and nothing else", async () => {
+    const { factory, harness } = scriptedQuery({
+      onInput: (message, emit) => {
+        opens(emit, message);
+        emit(says.toolCall("ended", "Bash"));
+        emit(says.toolResult("ended"));
+        emit(says.toolCall("waiting", "Bash"));
+        emit(says.toolCall("subagent", "Agent"));
+        emit({ ...says.toolCall("the-subagents-own", "Bash"), parent_tool_use_id: "subagent" });
+        emit(says.toolCall("windows", "PowerShell"));
+      },
+    });
+    const session = await createClaudeSession(baseSpec, factory);
+    const started = new Set<string>();
+    session.subscribe((event) => {
+      if (event.type === "tool_start") started.add(event.callId);
+    });
+    expect(await session.backgroundCommands?.()).toBe(false);
+    const turn = session.prompt("run the checks");
+    await vi.waitFor(() => expect(started).toContain("windows"));
+    const asked: (string | undefined)[] = [];
+    let answer: () => Promise<boolean> = async () => true;
+    Object.assign(harness().query, {
+      backgroundTasks: (id?: string) => {
+        asked.push(id);
+        return answer();
+      },
+    });
+    expect(await session.backgroundCommands?.()).toBe(true);
+    expect(asked).toEqual(["waiting", "windows"]);
+    answer = () => Promise.reject(new Error("no such request"));
+    expect(await session.backgroundCommands?.()).toBe(false);
+    closes(harness().emit, result({ cost: 0.02, input: 140, output: 9 }, "done"));
+    await turn;
+    session.dispose();
+  });
+
   it("gives back a steer no turn took in, once", async () => {
     const { factory, harness } = scriptedQuery({
       onInput: (message, emit) => {

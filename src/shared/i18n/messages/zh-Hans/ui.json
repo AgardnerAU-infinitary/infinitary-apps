@@ -158,6 +158,8 @@
   "uiTaskPriorityLow": "低",
   "uiTaskPriorityNormal": "普通",
   "uiTaskPriorityUrgent": "紧急",
+  "uiTaskResourceMemoryGb": "{size} GB 内存",
+  "uiTaskResourceMemoryMb": "{size} MB 内存",
   "uiTaskResourceRun": "运行",
   "uiTaskResourceRunAhead": "前面还有 {ahead} 个",
   "uiTaskResourceRunDeclared": {

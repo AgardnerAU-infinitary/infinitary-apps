@@ -9537,6 +9537,8 @@
 "uiTaskPriorityLow" = "Nízká";
 "uiTaskPriorityNormal" = "Běžná";
 "uiTaskPriorityUrgent" = "Naléhavá";
+"uiTaskResourceMemoryGb" = "%1$@ GB paměti";
+"uiTaskResourceMemoryMb" = "%1$@ MB paměti";
 "uiTaskResourceRun" = "Běh";
 "uiTaskResourceRunAhead" = "před ním: %1$@";
 "uiTaskResourceRunDisk" = "čeká na místo na disku · volno: %1$@ GB";

@@ -14,6 +14,7 @@ import { seatTool } from "../axi/appToolWords";
 import { OrderTooLongError } from "../connection/orderFrame";
 import { capWithOverflow, type MessageFile, withPastedFiles } from "../overflow";
 import { NotOpenThere } from "../placed/crewMachines";
+import type { OverAskFacts } from "../placed/overAskNotice";
 import type { SecretAskEnded } from "../secrets/asks";
 import type { SecretBringEnded } from "../secrets/bring";
 import type { SecretUseConsent } from "../secrets/requesters";
@@ -53,6 +54,7 @@ import { noteSend } from "./repairConversations";
 import { reviewHandoffOf } from "./reportWakes";
 import { describeStatus } from "./settleService";
 import { toldInCrewmateTabLine } from "./threadWords";
+import { moveWaitingCommands } from "./waitingCommands";
 import {
   CAPTAIN_FILES_MISSING,
   type Crossing,
@@ -88,6 +90,14 @@ type CheckedSteerSource = Omit<
   NonNullable<Parameters<CrewSteer["steerCrewmate"]>[3]>,
   "response"
 > & { response?: ResponsePolicy | undefined };
+
+/** A steer the app sends by itself, about no card. */
+const SUPERVISION = {
+  actor: "supervisor",
+  via: "supervision",
+  decision: null,
+  cardId: null,
+} as const;
 
 export class CrewSteer {
   /**
@@ -200,12 +210,7 @@ export class CrewSteer {
     }
     if (this.core.options.inbox.woken(taskId, once)) return;
     this.core.options.tasks.turns.endIdle(taskId);
-    void this.steerInternal(taskId, wake, {
-      actor: "supervisor",
-      via: "supervision",
-      decision: null,
-      cardId: null,
-    }).catch(() => {
+    void this.steerInternal(taskId, wake, SUPERVISION).catch(() => {
       console.warn("[crew] Secrets ask's steer not delivered.");
     });
   }
@@ -217,14 +222,23 @@ export class CrewSteer {
    */
   heavyRunQuiet(taskId: string, wake: TypedWake): void {
     if (wake.once && this.core.options.inbox.woken(taskId, wake.once)) return;
+    void this.steerRun(taskId, wake);
+  }
+
+  /**
+   * A task's running heavy run is far over its ask (docs/heavy-runs.md, "A run
+   * past its ask"): its crewmate hears once for each level.
+   */
+  async heavyRunOverAsk(taskId: string, wake: TypedWake & { facts: OverAskFacts }): Promise<void> {
+    if (wake.once && this.core.options.inbox.woken(taskId, wake.once)) return;
+    const moved = await moveWaitingCommands(this.core, taskId);
+    await this.steerRun(taskId, moved ? { ...wake, facts: { ...wake.facts, moved } } : wake);
+  }
+
+  private async steerRun(taskId: string, wake: TypedWake): Promise<void> {
     this.core.options.tasks.turns.endIdle(taskId);
-    void this.steerInternal(taskId, wake, {
-      actor: "supervisor",
-      via: "supervision",
-      decision: null,
-      cardId: null,
-    }).catch(() => {
-      console.warn("[crew] A quiet heavy run's steer not delivered.");
+    await this.steerInternal(taskId, wake, SUPERVISION).catch(() => {
+      console.warn("[crew] A heavy run's steer not delivered.");
     });
   }
 
@@ -263,12 +277,7 @@ export class CrewSteer {
    */
   programEvent(taskId: string, wake: TypedWake): void {
     this.core.options.tasks.turns.endIdle(taskId);
-    void this.steerInternal(taskId, wake, {
-      actor: "supervisor",
-      via: "supervision",
-      decision: null,
-      cardId: null,
-    }).catch(() => {
+    void this.steerInternal(taskId, wake, SUPERVISION).catch(() => {
       console.warn("[crew] A program event's steer not delivered.");
     });
   }

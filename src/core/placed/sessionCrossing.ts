@@ -48,6 +48,8 @@ export const PLACED_SESSION_MEMBERS = {
   promptOrJoin: "serves",
   // The steer order's `first` (`steer-first.md`); an older computer is sent a steer.
   steerFirst: "serves",
+  // Its own order (`background-commands.md`); an older computer is never asked.
+  backgroundCommands: "serves",
   letGoIdle: "serves",
   cutSummary: {
     stays: "one-record",

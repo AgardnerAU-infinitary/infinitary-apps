@@ -473,6 +473,9 @@ export class SessionHost {
         }
         break;
       }
+      case "inf:session:background":
+        answer = { moved: (await held.session?.backgroundCommands?.()) ?? false };
+        break;
       case "inf:session:abort": {
         const [abort] = request as WorkOrderRequest<"inf:session:abort">;
         // Nothing open: nothing to do, now or when asked again.

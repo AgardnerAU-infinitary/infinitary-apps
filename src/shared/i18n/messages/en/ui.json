@@ -164,6 +164,8 @@
   "uiTaskPriorityLow": "Low",
   "uiTaskPriorityNormal": "Normal",
   "uiTaskPriorityUrgent": "Urgent",
+  "uiTaskResourceMemoryGb": "{size} GB memory",
+  "uiTaskResourceMemoryMb": "{size} MB memory",
   "uiTaskResourceRun": "Run",
   "uiTaskResourceRunAhead": "{ahead} ahead",
   "uiTaskResourceRunDeclared": {

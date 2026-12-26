@@ -7,7 +7,7 @@ The prompt opens only on the Mac in front of the person; a Mac not yet in reach,
 Turning it off withdraws an open card, except one whose restart prompt is still waiting, which is withdrawn once that prompt's three minutes pass.
 The optional daemon reading does not hold up ordinary CPU or memory sampling.
 The reading uses the footprint that `top` reports, already including compressed memory, and processor use as a percentage of one core.
-The memory warning identifies this footprint separately from task resident memory and swap.
+The memory warning identifies this footprint separately from what tasks hold and swap.
 A footprint over 1 GB raises one first-mate notice per process identity and a card naming the Mac and its reading.
 A healthy copy typically uses a few megabytes; brief growth can subside, so Infinitary restarts the service on its own only where the person turned on automatic restart, and only past 2 GB.
 

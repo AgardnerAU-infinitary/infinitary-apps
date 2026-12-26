@@ -9537,6 +9537,8 @@
 "uiTaskPriorityLow" = "低";
 "uiTaskPriorityNormal" = "普通";
 "uiTaskPriorityUrgent" = "紧急";
+"uiTaskResourceMemoryGb" = "%1$@ GB 内存";
+"uiTaskResourceMemoryMb" = "%1$@ MB 内存";
 "uiTaskResourceRun" = "运行";
 "uiTaskResourceRunAhead" = "前面还有 %1$@ 个";
 "uiTaskResourceRunDisk" = "等待磁盘空间 · 空闲 %1$@ GB";
