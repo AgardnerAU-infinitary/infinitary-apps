@@ -758,7 +758,7 @@ describe("the signed channel workflow", () => {
       /notarytool|stapler/.test(candidate.run ?? ""),
     );
     expect(notarizes.map((candidate) => candidate.id)).toEqual([]);
-    for (const id of ["notarize", "dmg"])
+    for (const id of ["notary-start", "notarize", "dmg"])
       expect(signingSteps.find((candidate) => candidate.id === id)?.run, id).toContain(
         `node .release-tooling/${notarizer} `,
       );

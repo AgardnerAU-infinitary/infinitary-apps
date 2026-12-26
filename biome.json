@@ -966,6 +966,7 @@
         "!tests/release-contract.test.ts",
         "!tests/release-contract.linux.test.ts",
         "!tests/release-workflows-alpha-cut.test.ts",
+        "!tests/release-workflows-app-ticket.test.ts",
         "!tests/release-workflows-handoff.test.ts",
         "!tests/release-workflows-installers.test.ts",
         "!tests/release-workflows-journey-requests.test.ts",

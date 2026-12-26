@@ -99,6 +99,9 @@ on:
           which a release's upload job checks its own download of the
           windows-installer artifact against
         value: ${{ jobs.build.outputs.sums }}
+      artifact_id:
+        description: The id of the installer artifact this run built, which a release's upload job fetches it by
+        value: ${{ jobs.build.outputs.artifact_id }}
 
 concurrency:
   group: windows-${{ github.workflow == 'windows' && (inputs.ref || github.ref) || github.run_id }}
@@ -176,6 +179,7 @@ jobs:
       round_count: ${{ steps.rounds.outputs.count }}
       # Carried here so a release's upload never trusts a list from the same download.
       sums: ${{ steps.installer.outputs.sums || steps.kept.outputs.sums }}
+      artifact_id: ${{ steps.installer-upload.outputs.artifact-id }}
     defaults:
       run:
         shell: bash
@@ -566,7 +570,8 @@ jobs:
       # A request's installers under the key of what they are built from, so
       # a later run with the same inputs finds them; a release's and a
       # batch's installer under its plain name.
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - id: installer-upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: ${{ !steps.reuse.outputs.run }}
         with:
           name: ${{ inputs.update_check && format('windows-update-installers-{0}', steps.reuse.outputs.key) || steps.reuse.outputs.key && format('windows-installer-{0}', steps.reuse.outputs.key) || 'windows-installer' }}
