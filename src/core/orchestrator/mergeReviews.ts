@@ -116,7 +116,7 @@ export class MergeReviews {
     );
     if ("said" in located) return located.said;
     const { record, forge } = located;
-    const origin = forgeOf(located.repo?.origin);
+    const origin = forgeOf(located.destination?.origin);
     if (!origin.owner || !origin.name || !origin.host) {
       return "Merge review refused: this project has no pull requests where it lives.";
     }
@@ -242,7 +242,7 @@ export class MergeReviews {
     const located = this.context.locate(taskId, "check", "new-request");
     if ("said" in located) return located.said;
     const { record, forge } = located;
-    const origin = forgeOf(located.repo?.origin);
+    const origin = forgeOf(located.destination?.origin);
     if (
       forge.kind !== "github" ||
       !forge.pull ||
@@ -725,7 +725,7 @@ export class MergeReviews {
         ? { ok: false, text: "where the reviewed pull request lives changed.", stop: "identity" }
         : { ok: false, text: located.said };
     const { forge } = located;
-    const origin = forgeOf(located.repo?.origin);
+    const origin = forgeOf(located.destination?.origin);
     if (
       origin.host !== review.host ||
       origin.owner !== review.owner ||

@@ -412,10 +412,12 @@ No crewmate holds a code host's sign-in: every child the app starts, a crewmate'
   The home names only a branch the task's own open change opened a pull request from,
   or answered one already open for (`MergeReview.opened`),
   and only for a push to the repository that branch is in,
-  the contribution's fork included (`openedBranchesAt`, `src/core/orchestrator/pushBranches.ts`):
+  the contribution's fork included (`openedBranchesAt`, `src/core/orchestrator/pushBranches.ts`),
+  which the open keeps beside that mark (`MergeReview.openedFrom`):
   a pull request the task only reviewed or selected,
   and a branch of the same name in another repository, stay refused there.
   Its answer carries the working branches of its projects at that repository too,
+  the task's own publication address included,
   so one no working copy there was told of still moves only through a merge.
   Any other push asks nothing, so the task's own branch and new branches push with the home out of reach.
   A home that does not answer within 15 seconds refuses the push,
@@ -1911,6 +1913,10 @@ Preparing, confirming or merging a plain Git story requires the checkout and sto
 For a managed origin, the range check compares the home project folder’s cached default branch to the tip advertised by the approved address, fetching when the cached ref is missing or differs.
 It never follows a different checkout address.
 A task pinned to an unchanged publication address reads that address’s default branch and keeps its fetched ref apart from the moved project’s tracking refs.
+A pull request such a task opens or reviews is saved,
+read and merged at that address too (`Located.destination`),
+and one with the same number at the project's new address is another pull request,
+which the task's mark that it opened the first never passes to.
 Plain Git writes also refuse a separate push address that differs from the approved read route.
 A declared repair is reset with the former batch: its declaration, the versions that held and its verified base are dropped, so its whole branch goes as an ordinary change once approved again at the new address.
 A move noticed after a combine's reads or during its push leaves its result unsaved, and nothing is pushed to the former address once the move is seen.

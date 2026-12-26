@@ -1130,13 +1130,26 @@ describe("a task that runs on a computer that runs work", () => {
     const review = { ...KEPT_REVIEW, branch: "inf/review-repair" };
     seedDelivery(home.tasks, "t-adopts", { checkTarget: review, mergeReviews: [review] });
     expect(await declared()).toEqual({ branches: [], workingBranches: ["develop"] });
-    const opened = { ...review, opened: true as const };
+    const opened = {
+      ...review,
+      opened: true as const,
+      openedFrom: "https://github.com/octo/chart.git",
+    };
     seedDelivery(home.tasks, "t-adopts", { checkTarget: opened, mergeReviews: [] });
     expect(await declared()).toEqual({
       branches: ["inf/review-repair"],
       workingBranches: ["develop"],
     });
     expect(await declared("octo/other.git")).toEqual({ branches: [], workingBranches: [] });
+    // A task that publishes at the address its project left keeps its working branch there too.
+    seedDelivery(home.tasks, "t-adopts", {
+      publicationOrigin: "https://github.com/octo/chart.git",
+    });
+    home.repos.configure(repo.id, { origin: "https://github.com/octo/chart-next.git" });
+    expect(await declared()).toEqual({
+      branches: ["inf/review-repair"],
+      workingBranches: ["develop"],
+    });
     await expect(
       home.placed.answer("another-mac", "inf:work:declared-branches", asked),
     ).rejects.toThrow(NO_PLACED_TASK);

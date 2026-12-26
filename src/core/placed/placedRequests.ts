@@ -3,6 +3,7 @@ import type { InvokeRequest, InvokeResponse, WorkInvokeChannel } from "@shared/i
 import { browserRuleValues, NO_POLICY } from "@shared/managedPolicy";
 import type { PlacedEventRecord } from "@shared/work";
 import { StaleStay } from "@shared/workStay";
+import { publicationRepo } from "../orchestrator/publicationRepo";
 import { openedBranchesAt, workingBranchesAt } from "../orchestrator/pushBranches";
 import { errorText } from "../personal/errorText";
 import type { SecretUsesElsewhere } from "../session/tools";
@@ -183,7 +184,12 @@ export class PlacedRequests {
       const projects = this.options.projectViews?.() ?? [];
       return {
         branches: openedBranchesAt(record, projects, host, repository),
-        workingBranches: workingBranchesAt(projects, host, repository),
+        workingBranches: workingBranchesAt(
+          // The task's own publication address too, where its project has moved since.
+          [...projects, ...projects.map((repo) => publicationRepo(record, repo))],
+          host,
+          repository,
+        ),
       } as InvokeResponse<C>;
     }
     if (channel === "inf:work:private-sites") {

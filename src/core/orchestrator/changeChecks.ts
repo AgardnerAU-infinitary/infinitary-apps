@@ -69,6 +69,7 @@ import { closingApprovalOn } from "./mergeAuthorization";
 import { type MergedStory, mergedStoryOf } from "./mergedStory";
 import { approvalOwner, type MergeIssuer } from "./mergeIssuerWords";
 import { ProjectRuns } from "./projectRuns";
+import { publicationRepo } from "./publicationRepo";
 import { told as toldOfComments } from "./pullComments";
 import { observePullReview } from "./pullReviews";
 import { ReadingTurns } from "./readingTurns";
@@ -228,7 +229,7 @@ export class ChangeChecks {
         : {};
     let readingBranch = false;
     try {
-      let change = await inTurn(this.checkChange(record, branch, forge, located.repo));
+      let change = await inTurn(this.checkChange(record, branch, forge, located.destination));
       if (!change && batches) {
         readingBranch = true;
         change = await inTurn(
@@ -512,12 +513,12 @@ export class ChangeChecks {
     record: NonNullable<ReturnType<TaskService["get"]>>,
     branch: string,
     forge: Forge,
-    /** The project the change is in, as `locate` found it (INF-2510). */
-    repo: RepoView | undefined,
+    /** The project the change is in, as `locate` addressed it (`Located.destination`). */
+    destination: RepoView | undefined,
   ): Promise<ForgeChange | null> {
     const target = record.delivery?.checkTarget;
     if (!target) return this.context.openRequest(forge, record, branch);
-    const origin = forgeOf(repo?.origin);
+    const origin = forgeOf(destination?.origin);
     if (
       origin.host !== target.host ||
       origin.owner !== target.owner ||
@@ -642,7 +643,7 @@ export class ChangeChecks {
     try {
       // i18n-exempt: a step name served to the crewmate and the first mate
       noteStep("finding the change where the project lives");
-      let change = await this.checkChange(record, branch, forge, located.repo);
+      let change = await this.checkChange(record, branch, forge, located.destination);
       // A change of a project that gets batches of its own is a pushed branch
       // with no pull request of its own: its checks are read on that branch's
       // commit (docs/forge.md, "Batches of your own").
@@ -958,8 +959,10 @@ export class ChangeChecks {
         : []),
     ];
     // Each review is matched against the project it is in (INF-2510).
-    const originOf = (repoId: string | null | undefined) =>
-      forgeOf(repoId ? this.options.repos.get(repoId)?.origin : undefined);
+    const originOf = (repoId: string | null | undefined) => {
+      const repo = repoId ? this.options.repos.get(repoId) : undefined;
+      return forgeOf(repo && publicationRepo(record, repo).origin);
+    };
     return reviews.some((review) => {
       const origin = originOf(review.repoId ?? record.repoId);
       return (

@@ -31,14 +31,19 @@ import {
   isForkReview,
 } from "../forge";
 import type { StepRunner } from "../freeze/passSteps";
-import { currentChange, openedByTask, storyNumberOf } from "../storage/changeProjection";
+import { currentChange, openedReviews, storyNumberOf } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import { checkoutOf, git, REMOTE_TIMEOUT_MS } from "../workspace/git";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
 import type { ChangePresentations } from "./changePresentations";
-import { carriedReview, type LineageFacts, type LineageQuestion } from "./mergeAuthorization";
+import {
+  carriedReview,
+  type LineageFacts,
+  type LineageQuestion,
+  samePullTarget,
+} from "./mergeAuthorization";
 import { publicationRepo, requestAtRepo, savedRequestAtRepo } from "./publicationRepo";
 import { reviewCoversHead, sameFilesOf } from "./reviewCarry";
 import type { TypedWake } from "./wakes";
@@ -209,6 +214,12 @@ export type Located = {
   forge: Forge;
   /** The project the change is in: the task's own unless it opened one in another (INF-2510). */
   repo: RepoView | undefined;
+  /**
+   * That project as `forge` addresses it: at the task's own publication
+   * address where it keeps one (`publicationRepo`), whatever address the
+   * project has now. A saved request is stamped and matched with this one.
+   */
+  destination: RepoView | undefined;
   dir: string;
   elsewhere: boolean;
 };
@@ -389,6 +400,7 @@ export class ChangeContext {
         branch: record.branch,
         forge: this.options.forgeFor(other, other.path),
         repo: other,
+        destination: other,
         dir: other.path,
         elsewhere: true,
       };
@@ -412,6 +424,7 @@ export class ChangeContext {
       branch: record.branch,
       forge: this.options.forgeFor(destination, dir),
       repo,
+      destination,
       dir,
       elsewhere: false,
     };
@@ -464,11 +477,20 @@ export class ChangeContext {
    */
   select(record: TaskRecord, review: MergeReview, readURL?: string | null): void {
     // The slot keeps only the newest MERGE_REVIEW_CAP reviews, so a pull
-    // request the task opened stays opened on each later review of it.
+    // request the task opened stays opened on each later review of it: of
+    // that request alone, since a project's new address reuses its numbers.
+    const target = (item: MergeReview) => ({ ...item, prNumber: item.number });
+    const opened = openedReviews(record).find((item) =>
+      samePullTarget(target(item), target(review), () => review.kind),
+    );
     const named =
-      review.opened || !openedByTask(record, review.number, review.repoId ?? record.repoId)
+      review.opened || !opened
         ? review
-        : { ...review, opened: true as const };
+        : {
+            ...review,
+            opened: true as const,
+            ...(opened.openedFrom ? { openedFrom: opened.openedFrom } : {}),
+          };
     const kept = [
       named,
       ...(record.delivery?.mergeReviews ?? []).filter((item) => item.id !== review.id),
@@ -816,7 +838,10 @@ export function reviewOf(
   },
   at: number,
   more: Partial<
-    Pick<MergeReview, "repoId" | "absentChecks" | "skips" | "batch" | "opened" | "authorRecord">
+    Pick<
+      MergeReview,
+      "repoId" | "absentChecks" | "skips" | "batch" | "opened" | "openedFrom" | "authorRecord"
+    >
   > = {},
 ): MergeReview {
   const { repoId, ...added } = more;

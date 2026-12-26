@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import type { OpenChangeInput, StagedChangePresentation } from "@shared/changePresentation";
 import { contributesUpstream } from "@shared/contributions";
-import { forgeOf, hasChangeRequests } from "@shared/forge";
+import { forgeOf, hasChangeRequests, withoutSignIn } from "@shared/forge";
 import { overridePasses, softHoldWords } from "@shared/holds";
 import {
   hostedPresentation,
@@ -559,7 +559,7 @@ export class ChangePublication {
           headSha: current.headSha,
           ...(current.base ? { base: current.base } : {}),
         });
-      else await this.selectOpened(located.record, forge, current, undefined);
+      else await this.selectOpened(located.record, forge, located.destination, current, undefined);
       this.checks.noteChange(taskId, { change: current, forge });
     }
     return { ...completion, revision: shown };
@@ -1064,7 +1064,7 @@ export class ChangePublication {
           ...change,
           url: forge.url(change) ?? null,
         });
-      else if (!own) await this.selectOpened(record, forge, change, base);
+      else if (!own) await this.selectOpened(record, forge, located.destination, change, base);
       this.checks.noteChange(record.id, { change, forge });
       if (credit)
         this.options.tasks.delivery.recordChangeEvidence(taskId, { contributionCredit: credit });
@@ -1291,7 +1291,7 @@ export class ChangePublication {
           base: base ?? (await this.context.workBranch(repo, forge)),
         });
       }
-      await this.selectOpened(record, forge, change, input.base, repo);
+      await this.selectOpened(record, forge, repo, change, input.base);
       this.checks.noteChange(record.id, { change, forge });
       const next = `Read its checks with ${appTool("check_change")}; they are read there, and the merge goes there. Show its outcome on the merge card after they pass.`;
       const said = described ? ` ${described}` : "";
@@ -1502,17 +1502,20 @@ export class ChangePublication {
    * by a review that says the task opened it (`MergeReview.opened`).
    * A host with no pull requests keeps no selection: its branch is read by
    * name. One opened in another managed project names that project
-   * (INF-2510).
+   * (INF-2510). `destination` is the project as `forge` addressed it for
+   * the open, so the review names that repository and the one the branch is
+   * in, whatever address the project has since.
    */
   private async selectOpened(
     record: TaskRecord,
     forge: Forge,
+    destination: RepoView | undefined,
     change: ForgeChange,
     asked: string | undefined,
-    elsewhere?: RepoView,
   ): Promise<void> {
-    const repo = elsewhere ?? (record.repoId ? this.options.repos.get(record.repoId) : undefined);
-    const origin = forgeOf(repo?.origin);
+    const origin = forgeOf(destination?.origin);
+    const route = destination?.contribution;
+    const source = contributesUpstream(route) ? route?.fork?.origin : destination?.origin;
     if (
       change.number === undefined ||
       !hasChangeRequests(forge.kind) ||
@@ -1521,7 +1524,8 @@ export class ChangePublication {
       !origin.name
     )
       return;
-    const base = change.base ?? asked ?? (await this.context.workBranch(repo, forge, record));
+    const base =
+      change.base ?? asked ?? (await this.context.workBranch(destination, forge, record));
     this.context.select(
       this.options.tasks.get(record.id) ?? record,
       reviewOf(
@@ -1529,7 +1533,11 @@ export class ChangePublication {
         { host: origin.host, owner: origin.owner, name: origin.name },
         { ...change, number: change.number, base },
         this.context.now(),
-        { opened: true, ...(elsewhere ? { repoId: elsewhere.id } : {}) },
+        {
+          opened: true,
+          ...(source ? { openedFrom: withoutSignIn(source) } : {}),
+          ...(destination && destination.id !== record.repoId ? { repoId: destination.id } : {}),
+        },
       ),
     );
   }

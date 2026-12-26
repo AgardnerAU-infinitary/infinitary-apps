@@ -1,124 +1,165 @@
 import type { ContributionRoute } from "@shared/contributions";
-import type { MergeReview } from "@shared/mergeReview";
-import type { RepoView } from "@shared/repos";
 import { expect, it } from "vitest";
-import { KEPT_REVIEW } from "../../../tests/helpers/changeRecordFixtures";
+import { FakeForge, insertDirectPrTask, setup } from "../../../tests/helpers/prCiHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
-import { openInMemoryDatabase } from "../storage/db";
+import type { ForgePull } from "../forge";
 import type { TaskDelivery } from "../storage/taskRecords";
-import { seedTask } from "../tasks/seedTask";
-import { TaskService } from "../tasks/taskService";
 import { openedBranchesAt } from "./pushBranches";
 
 // Intent: the goal, a crewmate pushes to "a branch it declared by opening its
 // change from it": that branch in the repository it is in, a contribution's
-// fork included, and no branch of the same name elsewhere
-// (docs/forge.md, "Crew git through the app").
+// fork included, and no branch it only reviewed or of the same name elsewhere
+// (docs/forge.md, "Crew git through the app"). Each review here is the one
+// open_change or check_change saves.
 
+const TASK = "ab12cd34";
 const BRANCH = "inf/adopted";
-
-function openedAt(
-  project: { kind: "github" | "gitlab" | "bitbucket"; origin: string; route?: ContributionRoute },
-  review: Partial<MergeReview>,
-  delivery: Partial<TaskDelivery> = {},
-) {
-  const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true, now: () => 1 });
-  seedTask(tasks, { id: "t-1", title: "Take over the change", status: "running" });
-  const opened = { ...KEPT_REVIEW, branch: BRANCH, opened: true as const, ...review };
-  seedDelivery(tasks, "t-1", { ...delivery, checkTarget: opened });
-  const record = tasks.get("t-1");
-  if (!record) throw new Error("no record");
-  const host = new URL(project.origin).host;
-  const repo = {
-    id: "repo-1",
-    origin: project.origin,
-    path: "/projects/chart",
-    host: { kind: project.kind, name: host },
-    contribution: project.route,
-  } as RepoView;
-  return (repository: string) =>
-    openedBranchesAt({ ...record, repoId: "repo-1" }, [repo], host, repository);
-}
-
-const route = (origin: string, name: string, fork: string): ContributionRoute => ({
-  upstream: { id: 101, fullName: name, origin },
-  fork: { id: 102, fullName: fork, origin: origin.replace(name, fork) },
+const HEAD = "beef0057";
+const CHART = "https://github.com/octo/chart.git";
+const MOVED = "https://github.com/octo/chart-next.git";
+const FORK: ContributionRoute = {
+  upstream: { id: 101, fullName: "octo/chart", origin: CHART },
+  fork: {
+    id: 102,
+    fullName: "contributor/chart",
+    origin: "https://github.com/contributor/chart.git",
+  },
   destination: "upstream",
-});
-const GITHUB = "https://github.com/octo/chart.git";
-const GITLAB = "https://gitlab.com/octo/chart.git";
-const SERVER = "https://bitbucket.example.com/scm/prj/app.git";
+};
+
+/** A task of a project at `origin`, whose host answers pull request 57 from `BRANCH`. */
+async function world(origin: string, delivery: Partial<TaskDelivery> = {}) {
+  const forge = new FakeForge();
+  forge.change = null;
+  forge.opened = {
+    number: 57,
+    url: "https://github.com/octo/chart/pull/57",
+    headSha: HEAD,
+    title: "fix(chart): keep the last row",
+  };
+  const { tasks, repos, service } = setup({ forge });
+  await insertDirectPrTask(tasks, repos);
+  const record = () => {
+    const task = tasks.get(TASK);
+    if (!task?.repoId) throw new Error("The fixture needs a managed project.");
+    return { ...task, repoId: task.repoId };
+  };
+  const moveTo = (address: string) => repos.configure(record().repoId, { origin: address });
+  moveTo(origin);
+  seedDelivery(tasks, TASK, delivery);
+  return {
+    forge,
+    tasks,
+    service,
+    record,
+    moveTo,
+    open: () =>
+      service.publication.open(TASK, {
+        title: "fix(chart): keep the last row",
+        body: "Keeps the last row of a pasted table.",
+        branch: BRANCH,
+      }),
+    /** check_change with the pull request's number, as the host names its source. */
+    review: (
+      source: Pick<ForgePull, "headRepo" | "headRepoId">,
+      absentChecks?: { headSha: string; evidence: string; localGate: string },
+    ) => {
+      Object.assign(forge, {
+        pull: async (number: number): Promise<ForgePull> => ({
+          number,
+          state: "open",
+          merged: false,
+          headSha: HEAD,
+          base: "main",
+          branch: BRANCH,
+          title: "fix(chart): keep the last row",
+          readiness: "clean",
+          ...source,
+        }),
+      });
+      return service.checkTool.checkForCrew(TASK, {
+        pull: 57,
+        ...(absentChecks ? { absentChecks } : {}),
+      });
+    },
+    at: (repository: string) =>
+      openedBranchesAt(record(), repos.list(), "github.com", `${repository}.git`),
+  };
+}
 
 it.each([
   {
-    name: "the project's own branch, its change just opened",
-    project: { kind: "github" as const, origin: GITHUB },
-    review: {},
-    moves: "octo/chart.git",
-    stays: "contributor/chart.git",
+    name: "the project's own branch",
+    delivery: {},
+    source: { headRepo: "octo/chart", headRepoId: 101 },
+    moves: "octo/chart",
+    stays: "contributor/chart",
   },
   {
-    name: "a contribution's fork, its change just opened",
-    project: {
-      kind: "github" as const,
-      origin: GITHUB,
-      route: route(GITHUB, "octo/chart", "contributor/chart"),
-    },
-    review: {},
-    moves: "contributor/chart.git",
-    stays: "octo/chart.git",
+    name: "a contribution's branch, in its fork",
+    delivery: { publicationOrigin: CHART, contribution: FORK },
+    source: { headRepo: "contributor/chart", headRepoId: 102 },
+    moves: "contributor/chart",
+    stays: "octo/chart",
   },
-  {
-    name: "a contribution's fork, read again since",
-    project: {
-      kind: "github" as const,
-      origin: GITHUB,
-      route: route(GITHUB, "octo/chart", "contributor/chart"),
-    },
-    review: { headRepo: "Contributor/chart", headRepoId: 102 },
-    moves: "contributor/chart.git",
-    stays: "octo/chart.git",
+])(
+  "names an opened branch only in its own repository, and still once it is reviewed: $name",
+  async ({ delivery, source, moves, stays }) => {
+    const { open, review, at } = await world(CHART, delivery);
+    expect(await open()).toContain("Opened pull request #57");
+    expect(at(moves)).toEqual([BRANCH]);
+    expect(at(stays)).toEqual([]);
+    expect(await review(source)).toContain("Merge review mr");
+    expect(at(moves)).toEqual([BRANCH]);
+    expect(at(stays)).toEqual([]);
   },
-  {
-    name: "a GitLab contribution's fork, named by its id",
-    project: {
-      kind: "gitlab" as const,
-      origin: GITLAB,
-      route: route(GITLAB, "octo/chart", "contributor/chart"),
-    },
-    review: {
-      kind: "gitlab" as const,
-      host: "gitlab.com",
-      headRepo: "gitlab-project:102",
-      headRepoId: 102,
-    },
-    moves: "contributor/chart.git",
-    stays: "octo/chart.git",
-  },
-  {
-    name: "a Bitbucket Data Center branch, whose review names its project without scm/",
-    project: { kind: "bitbucket" as const, origin: SERVER },
-    review: {
-      kind: "bitbucket" as const,
-      host: "bitbucket.example.com",
-      owner: "scm/prj",
-      name: "app",
-      headRepo: "PRJ/app",
-    },
-    moves: "scm/prj/app.git",
-    stays: "scm/other/app.git",
-  },
-])("names a branch only in its own repository: $name", ({ project, review, moves, stays }) => {
-  const at = openedAt(project, review);
-  expect(at(moves)).toEqual([BRANCH]);
-  expect(at(stays)).toEqual([]);
+);
+
+it("names a branch opened at the task's own publication address after its project moves, and reads and merges its change there", async () => {
+  const { forge, service, open, review, at, moveTo, record } = await world(CHART, {
+    publicationOrigin: CHART,
+  });
+  moveTo(MOVED);
+  expect(await open()).toContain("Opened pull request #57");
+  expect(at("octo/chart")).toEqual([BRANCH]);
+  expect(at("octo/chart-next")).toEqual([]);
+  expect(await service.checkTool.checkForCrew(TASK, {})).toContain("facts: ");
+  expect(record().delivery).toMatchObject({ ci: "green", headSha: HEAD });
+  forge.states = [];
+  expect(
+    await review(
+      { headRepo: "octo/chart", headRepoId: 101 },
+      { headSha: HEAD, evidence: "No workflow runs on this path.", localGate: "The gate passed." },
+    ),
+  ).toContain("Merge review mr");
+  expect(at("octo/chart")).toEqual([BRANCH]);
+  expect(at("octo/chart-next")).toEqual([]);
+  expect(await service.merges.merge(TASK)).toMatchObject({ ok: true });
+  expect(forge.calls).toContain(`putIn ${BRANCH} ${HEAD}`);
 });
 
-it("names no branch in a repository that is neither the project nor its fork", () => {
-  const at = openedAt(
-    { kind: "github", origin: GITHUB },
-    { headRepo: "someone/chart", headRepoId: 7 },
+it("names no branch of a pull request only reviewed whose number the project's former address used for an opened one", async () => {
+  const { open, review, at, moveTo } = await world(CHART);
+  await open();
+  expect(at("octo/chart")).toEqual([BRANCH]);
+  moveTo(MOVED);
+  expect(await review({ headRepo: "octo/chart-next", headRepoId: 201 })).toContain(
+    "Merge review mr",
   );
-  expect(at("someone/chart.git")).toEqual([]);
-  expect(at("octo/chart.git")).toEqual([]);
+  expect(at("octo/chart-next")).toEqual([]);
+  // The project names no working branch at the address it left.
+  expect(at("octo/chart")).toEqual([]);
+});
+
+it("names a branch opened before its repository was kept once open_change answers again", async () => {
+  const { tasks, open, at, record } = await world(CHART);
+  await open();
+  const { openedFrom: _kept, ...before } = record().delivery?.checkTarget ?? {};
+  seedDelivery(tasks, TASK, {
+    checkTarget: before as TaskDelivery["checkTarget"],
+    mergeReviews: [],
+  });
+  expect(at("octo/chart")).toEqual([]);
+  expect(await open()).toContain("already open");
+  expect(at("octo/chart")).toEqual([BRANCH]);
 });

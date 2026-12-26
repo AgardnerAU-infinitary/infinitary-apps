@@ -132,6 +132,13 @@ export type MergeReview = {
    */
   opened?: true;
   /**
+   * The address of the repository the opened change's branch is in, beside
+   * `opened`: the project's, or the fork it contributes from. A push the
+   * declaration allows goes there alone (`openedBranchesAt`), so a review
+   * saved before it allows none until open_change answers again.
+   */
+  openedFrom?: string;
+  /**
    * The review read that the captain's click puts this outside pull request
    * in line for the project's next batch instead of merging it alone
    * (docs/forge.md, "An outside pull request in a batch"): a pull request from

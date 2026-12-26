@@ -1547,7 +1547,7 @@ export class ChangeMerge {
     // Only what check_change skipRules can prepare: the task's own project.
     if ("said" in located || located.elsewhere) return undefined;
     const { forge } = located;
-    const origin = forgeOf(located.repo?.origin);
+    const origin = forgeOf(located.destination?.origin);
     if (
       forge.kind !== "github" ||
       !forge.pull ||
