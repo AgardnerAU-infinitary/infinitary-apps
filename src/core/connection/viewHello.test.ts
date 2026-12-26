@@ -80,7 +80,7 @@ describe("a look sent to a view that may not know sizes below 100", () => {
   });
 });
 
-// INA-242: settingsLayout is only sent to views whose hello lists settings-layout.
+// Issue #2996: settingsLayout is only sent to views whose hello lists settings-layout.
 describe("a look sent to a view that may not know settingsLayout", () => {
   const older = { protocolVersion: "16.0.0", system: "macos", changes: ["side-by-side-views"] };
   const newer = { ...older, changes: ["side-by-side-views", "settings-layout"] };

@@ -23,7 +23,7 @@ describe("Settings column", () => {
     expect(style.boxSizing).toBe("border-box");
   });
 
-  // INA-242: optional two-pane Settings layout from 1,320 CSS px, capped at 1,560 CSS px,
+  // Issue #2996: optional two-pane Settings layout from 1,320 CSS px, capped at 1,560 CSS px,
   // scoped to General and Appearance with >= 520 px per pane and 24 px gap.
   it("activates two-pane layout only when opted in and available width is at least 1,320 CSS px", () => {
     expect(SETTINGS_TWO_PANE_MIN_WIDTH_PX).toBe(1320);

@@ -185,7 +185,7 @@ describe("SettingsStore preferences", () => {
     expect(new SettingsStore(db).getAppearance().sideBySideViews).toBeUndefined();
   });
 
-  // Two-pane Settings layout (INA-242): single column is the default, and two columns is kept
+  // Two-pane Settings layout (issue #2996): single column is the default, and two columns is kept
   // in its own row only while chosen so an older build's strict appearance read never meets it.
   it("keeps two-pane settingsLayout only in its own row, and reads single without one", () => {
     const db = openInMemoryDatabase();
