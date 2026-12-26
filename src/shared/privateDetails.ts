@@ -15,22 +15,76 @@ import { KEY_FORMATS } from "./keyFormats";
 
 const LETTER = String.raw`\p{L}\p{N}`;
 const SEGMENT = `[${LETTER}_.@+%-]+`;
-// A segment may hold single spaces ("Application Support") only when another segment follows it, so a path at the
-// end of a sentence never takes the words after it.
-const INNER = `/${SEGMENT}(?: ${SEGMENT})*(?=/)`;
 /** A path never ends on the period or comma that ends its sentence. */
 const NO_SENTENCE_END = "(?<![.,;:!?])";
+/** Where a path may start: never inside an address, nor after a unit's sign (`20°/s`). */
+const PATH_START = `(?<![${LETTER}_:/.~%°×-])`;
+const HOME = `${PATH_START}~/`;
+
+const oneOf = (...patterns: string[]) => `(?:${patterns.join("|")})`;
+
+/**
+ * The names a path's `separator` parts: `folder`, one name with the separator before it, and `rest`, every name left.
+ *
+ * The separator after a folder's name closes it, so the name may hold single spaces ("Application Support") and nearly
+ * any sign ("shop (old)", "a=b"). Nothing closes the last name, which ends at its first space or at a sign a sentence
+ * puts after a path. A later separator must not pull a sentence's words into the path, so a folder's name never runs
+ * across punctuation before a space, a bracket that opens in a later word and does not close, `&&` or the next path:
+ * `~/shop, then docs/plan` and `~/shop (see docs/plan)` both end at `shop`.
+ *
+ * Each character fits one branch only, so a long text is never read twice from one start.
+ */
+function pathNames(separator: string, afterBackslash: string): { folder: string; rest: string } {
+  const ends = `(?:${HOME}|&&|(?<=\\p{Pe})\\.\\s|[\`<>|])`;
+  const plain = `(?!${ends})[${LETTER}\\p{M}\\p{Pc}\\p{Cf}\\p{S}.@%&#*-]`;
+  const brackets = `\\p{Ps}[^\\p{Ps}\\p{Pe}${separator}\\n"\`<>|]*\\p{Pe}`;
+  const openBracket = `(?<![\\s${separator}])(?!${brackets})\\p{Ps}`;
+  const goesOn = `(?!\\.+\\s)(?=${plain}|[\\p{Ps}\\p{Pe}])`;
+  const sign = oneOf(
+    plain,
+    brackets,
+    openBracket,
+    `[!…\\p{Pe}](?:${goesOn}|(?=${separator}))`,
+    `(?<![\\s${separator}])[,;:'’·–—]${goesOn}`,
+    afterBackslash,
+  );
+  // A later word holds a letter or a number, or is a sign that joins two words of a name ("Fish & Chips"). An option's
+  // value (`--out=/tmp/shop`) is a path of its own.
+  const word = `(?=[^\\s${separator}]*[${LETTER}]|[_.@+%=&-]+[ ${separator}])(?:(?!=${separator})${sign})+`;
+  const folder = `${separator}${sign}+(?: ${word})*(?=${separator})`;
+  // The sentence's own possessive stays out: `~/shop's plan`.
+  const possessive = `['’]s?(?![${LETTER}_-]|\\.[${LETTER}])`;
+  const lastSign = oneOf(
+    `(?!${ends})[${LETTER}\\p{M}_.@+%=#$^~-]`,
+    `[&,*](?!${HOME}|[A-Za-z]:\\\\)(?=[${LETTER}])`,
+    `\\*(?=\\.[${LETTER}])`,
+    `\\p{Ps}[^\\p{Ps}\\p{Pe}${separator}\\s"\`<>|]*\\p{Pe}`,
+    `(?:${openBracket}|[…\\p{Pe}])(?=[${LETTER}])`,
+    `(?!${possessive})['’]`,
+    afterBackslash,
+  );
+  const last = `${lastSign}+${NO_SENTENCE_END}`;
+  return {
+    folder,
+    rest: oneOf(`(?:${folder})+${separator}(?:${last})?`, `${separator}${last}`),
+  };
+}
+
+/** A sign or space a shell reads as part of a name after a backslash: `Application\ Support`. */
+const SHELL_ESCAPE = `\\\\(?:[^${LETTER}\\s\\\\/"'\`]| |'(?=[${LETTER}]))`;
+// Marked pure so that the phones' pages, which read this module and find no path, leave the path patterns out.
+const NAMES = /* @__PURE__ */ pathNames("/", SHELL_ESCAPE);
+const WINDOWS_NAMES = /* @__PURE__ */ pathNames("\\\\", "(?!)");
 const PATHS = [
-  // A path from the root, of two segments at least, or from the home folder; never one inside an address.
+  new RegExp(`${PATH_START}~${NAMES.rest}`, "gu"),
+  // From the root, two names at least, the first in plain letters: `f(x)/g(x)` and `/[a-z]+/g` are no paths.
   new RegExp(
-    `(?<![${LETTER}_:/.~%-])(?:~(?:${INNER})*/${SEGMENT}|(?:${INNER})+/${SEGMENT})${NO_SENTENCE_END}`,
+    `(?:${PATH_START}|(?<=\\bfile://[${LETTER}.-]*))(?=/${SEGMENT}(?: ${SEGMENT})*/)${NAMES.folder}${NAMES.rest}`,
     "gu",
   ),
-  new RegExp(`\\bfile:\\/\\/\\/?[^\\s"'<>]+${NO_SENTENCE_END}`, "gu"),
-  new RegExp(
-    String.raw`\b[A-Za-z]:\\(?:[^\\\s"'<>|:*?]+\\)*[^\\\s"'<>|:*?]*${NO_SENTENCE_END}`,
-    "gu",
-  ),
+  // A bracket at the end is the sentence's; the pattern above takes one that closes inside the path.
+  /\bfile:\/\/\/?[^\s"'<>]+(?<![.,;:!?)\]}])/gu,
+  new RegExp(String.raw`\b[A-Za-z]:(?:${WINDOWS_NAMES.rest}|\\)`, "gu"),
 ];
 /**
  * Paths in someone's home folder, as a file about to be published may hold them
@@ -68,9 +122,12 @@ const NUMBERED_ADDRESSES = [
     "gu",
   ),
 ];
-/** A computer's name on the local network, such as `studio-mac.local`: an address by name, a computer name on screen. */
+/**
+ * A computer's name on the local network, such as `studio-mac.local`: an address by name, a computer name on screen.
+ * It may hold an underscore, as some computers' names and a key's form (`ghp_…`) do.
+ */
 const LOCAL_NAMES = new RegExp(
-  String.raw`\b[${LETTER}-]+(?:\.[${LETTER}-]+)*\.(?:local|lan|internal|home\.arpa)\b`,
+  String.raw`\b[${LETTER}_-]+(?:\.[${LETTER}_-]+)*\.(?:local|lan|internal|home\.arpa)\b`,
   "gu",
 );
 // The name ends where no letter, hyphen or further label follows; a sentence's period may.
@@ -89,7 +146,10 @@ const SCREEN_EMAIL = new RegExp(
  */
 export const SSH_ADDRESS = new RegExp(`[${LETTER}._%+-]+@[${LETTER}.-]*${LOCAL_SUFFIX}`, "gu");
 
-/** One detail found. `keys` holds the ranges of a path that read as a key, which stay hidden when the path is shown. */
+/**
+ * One detail found. `keys` holds the ranges of any other kind that read as a key, which stay hidden when the detail is
+ * shown.
+ */
 export type FoundDetail = {
   kind: PrivateDetailKind;
   start: number;
@@ -98,38 +158,43 @@ export type FoundDetail = {
   keys?: readonly { start: number; end: number }[];
 };
 
-/**
- * `finds`, in the order they appear, with those that overlap as one that covers them all, so no part of an address or
- * a key stays readable beside the other. The longest find names the kind: `xai-team@example.com` is an email, though
- * its name reads as a key. Of two as long, the one listed first does.
- */
-function joinOverlaps<K extends string>(
-  text: string,
-  finds: readonly { kind: K; start: number; end: number }[],
-): { kind: K; start: number; end: number; text: string }[] {
-  const joined: { kind: K; start: number; end: number; longest: number }[] = [];
-  for (const { kind, start, end } of [...finds].sort((a, b) => a.start - b.start)) {
-    const last = joined.at(-1);
-    if (!last || start >= last.end) {
-      joined.push({ kind, start, end, longest: end - start });
-      continue;
-    }
-    last.end = Math.max(last.end, end);
-    if (end - start > last.longest) {
-      last.kind = kind;
-      last.longest = end - start;
-    }
-  }
-  return joined.map(({ kind, start, end }) => ({ kind, start, end, text: text.slice(start, end) }));
+type Find<K extends string> = { kind: K; start: number; end: number };
+
+function findAll<K extends string>(text: string, kind: K, patterns: readonly RegExp[]): Find<K>[] {
+  return patterns.flatMap((pattern) =>
+    Array.from(text.matchAll(pattern), (match) => ({
+      kind,
+      start: match.index,
+      end: match.index + match[0].length,
+    })),
+  );
 }
 
-/** Earlier kinds win where two finds overlap; keys, emails and paths that overlap are joined first (`find`). */
+/**
+ * `finds`, in the order they appear, with those that overlap as one range that covers them all, so no part of an
+ * address, a key or a name stays readable beside the other.
+ */
+function joinOverlaps<K extends string>(
+  finds: readonly Find<K>[],
+): { start: number; end: number; finds: Find<K>[] }[] {
+  const joined: { start: number; end: number; finds: Find<K>[] }[] = [];
+  for (const find of [...finds].sort((a, b) => a.start - b.start)) {
+    const last = joined.at(-1);
+    if (last && find.start < last.end) {
+      last.end = Math.max(last.end, find.end);
+      last.finds.push(find);
+    } else joined.push({ start: find.start, end: find.end, finds: [find] });
+  }
+  return joined;
+}
+
+/** The lowest kind names finds hidden as one; a key only when nothing but the key is hidden. */
 const RANK: Record<PrivateDetailKind, number> = {
-  key: 0,
-  path: 1,
-  email: 2,
-  address: 3,
-  computer: 4,
+  path: 0,
+  email: 1,
+  address: 2,
+  computer: 3,
+  key: 4,
 };
 
 function escaped(text: string): string {
@@ -151,46 +216,32 @@ export class PrivateDetailFinder {
   }
 
   /**
-   * Every private detail in `text`, earlier kinds first where two overlap, in the order they appear. An email and a
-   * key that overlap are one find covering both, and always a key: the Share panel lets its author show an email
-   * again, never a key. A path and a key that overlap are one find too, but a path, its `keys` naming the parts that
-   * stay hidden: a folder such as `xai-demo` only looks like a key, so its author can still show the rest of the path.
+   * Every private detail in `text`, in the order they appear; finds that overlap are one, hidden whole. An email and a
+   * key that overlap are always a key: the Share panel lets its author show an email again, never a key. Any other kind
+   * a key overlaps keeps its kind, its `keys` naming the parts that stay hidden: a folder such as `xai-demo` only looks
+   * like a key, so its author can still show the rest of the path.
    */
   find(text: string): FoundDetail[] {
-    const all: FoundDetail[] = [];
-    const add = (kind: PrivateDetailKind, pattern: RegExp) => {
-      for (const match of text.matchAll(pattern))
-        all.push({ kind, start: match.index, end: match.index + match[0].length, text: match[0] });
-    };
-    for (const pattern of Object.values(KEY_FORMATS)) add("key", pattern);
-    const keys = [...all];
-    add("email", EMAIL);
-    const joined = joinOverlaps(text, all).map((found) =>
-      keys.some((key) => key.start < found.end && found.start < key.end)
-        ? { ...found, kind: "key" as const }
-        : found,
-    );
-    all.splice(0, all.length, ...joined);
-    for (const pattern of PATHS) add("path", pattern);
-    const secret = joined.filter((found) => found.kind === "key");
-    const pathsAndKeys = all.filter((found) => found.kind !== "email");
-    const whole = joinOverlaps(text, pathsAndKeys).map((found): FoundDetail => {
-      const inside = secret.filter((key) => key.start < found.end && found.start < key.end);
-      if (inside.length === 0) return found;
-      return inside.some((key) => key.start === found.start && key.end === found.end)
-        ? { ...found, kind: "key" }
-        : { ...found, kind: "path", keys: inside };
+    const keysAndEmails = joinOverlaps([
+      ...findAll<"key" | "email">(text, "key", Object.values(KEY_FORMATS)),
+      ...findAll<"key" | "email">(text, "email", [EMAIL]),
+    ]).map(({ start, end, finds }): Find<PrivateDetailKind> => {
+      const kind = finds.some((find) => find.kind === "key") ? "key" : "email";
+      return { kind, start, end };
     });
-    all.splice(0, all.length, ...joined.filter((found) => found.kind === "email"), ...whole);
-    for (const pattern of NUMBERED_ADDRESSES) add("address", pattern);
-    add("address", LOCAL_NAMES);
-    if (this.computers) add("computer", this.computers);
-    all.sort((a, b) => RANK[a.kind] - RANK[b.kind] || b.end - b.start - (a.end - a.start));
-    const kept: FoundDetail[] = [];
-    for (const found of all)
-      if (!kept.some((other) => found.start < other.end && other.start < found.end))
-        kept.push(found);
-    return kept.sort((a, b) => a.start - b.start);
+    return joinOverlaps<PrivateDetailKind>([
+      ...keysAndEmails,
+      ...findAll<PrivateDetailKind>(text, "path", PATHS),
+      ...findAll<PrivateDetailKind>(text, "address", [...NUMBERED_ADDRESSES, LOCAL_NAMES]),
+      ...findAll<PrivateDetailKind>(text, "computer", this.computers ? [this.computers] : []),
+    ]).map(({ start, end, finds }) => {
+      const found = { start, end, text: text.slice(start, end) };
+      const keys = finds.filter(({ kind }) => kind === "key");
+      if (keys.some((key) => key.start === start && key.end === end))
+        return { kind: "key", ...found };
+      const { kind } = finds.reduce((a, b) => (RANK[b.kind] < RANK[a.kind] ? b : a));
+      return { kind, ...found, ...(keys.length > 0 ? { keys } : {}) };
+    });
   }
 }
 
@@ -222,17 +273,17 @@ export const ON_SCREEN_PATTERNS: ReadonlyArray<{ kind: OnScreenKind; pattern: Re
 export const ON_SCREEN_HINT =
   /@|\d\.\d|[0-9A-Fa-f]:[0-9A-Fa-f:]|sk-|xai-|gh[opusr]_|github_pat_|glpat-|ATATT|-----BEGIN|AKIA|xox[abprs]-|GOCSPX-|AIza/;
 
-/** The details the screen hides in `text`, in the order they appear, none overlapping. */
+/**
+ * The details the screen hides in `text`, in the order they appear, none overlapping. The longest of finds hidden as
+ * one names the kind: `xai-team@example.com` is an email, though its name reads as a key. Of two as long, the one that
+ * starts first does.
+ */
 export function onScreenDetails(text: string): OnScreenDetail[] {
   if (!ON_SCREEN_HINT.test(text)) return [];
   return joinOverlaps(
-    text,
-    ON_SCREEN_PATTERNS.flatMap(({ kind, pattern }) =>
-      Array.from(text.matchAll(pattern), (match) => ({
-        kind,
-        start: match.index,
-        end: match.index + match[0].length,
-      })),
-    ),
-  );
+    ON_SCREEN_PATTERNS.flatMap(({ kind, pattern }) => findAll(text, kind, [pattern])),
+  ).map(({ start, end, finds }) => {
+    const { kind } = finds.reduce((a, b) => (b.end - b.start > a.end - a.start ? b : a));
+    return { kind, start, end, text: text.slice(start, end) };
+  });
 }

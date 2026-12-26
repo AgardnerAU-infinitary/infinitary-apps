@@ -12,13 +12,36 @@ Names, computer names, user names, a user name at a computer's local name (`sam@
 - `onScreenDetails` finds what the screen hides, from `ON_SCREEN_PATTERNS`: keys, emails and numbered addresses.
   Finds that overlap are hidden as one that covers them all, named by the longest: `xai-team@example.com` is an email, though its name reads as a key.
   A shared card joins an email and a key the same way and calls the two a key, since its author can show an email again but never a key.
-  It hides a file path whole when part of it reads as a key, and still calls it a path: its author can show it again, and the part that reads as a key stays hidden (`~/Projects/•••••/README.md`).
+  Any other finds that overlap there are hidden as one too: a computer's name a path runs into (`/Volumes/Studio Mac`), or a path or a local network name part of which reads as a key.
+  Such a detail keeps its own kind, a path first: its author can show it again, and the part that reads as a key stays hidden (`~/Projects/•••••/README.md`, `studio.•••••.local`).
   Paths are not among the screen's patterns, so an email inside a path is hidden while the rest of the path stays drawn.
   `ON_SCREEN_HINT` names a character run every pattern needs, so text without one is skipped unread.
 - The `/feedback` guard (`docs/feedback.md`, "The guard") refuses what `onScreenDetails` finds, a user name at a local computer (`SSH_ADDRESS`) and home-folder paths.
 - The listing check (`docs/personal-panels.md`, "Listing for others") refuses a public panel or runbook holding a key or a path `PUBLISHED_HOME_PATHS` finds, which reads code as written.
 
 Every counted kind is found by its form, so the screen needs no list of identifiers from the first mate's computer.
+
+### Where a path ends
+
+A shared card hides a path whole and leaves the words after it readable, as far as their form tells the two apart (`pathNames`, `src/shared/privateDetails.ts`).
+
+- A folder's name is closed by the slash after it,
+  a backslash in a Windows path,
+  so it may hold single spaces and nearly any sign:
+  `~/Projects/shop (old)/notes.md`,
+  `~/keys/a=b/notes.md`,
+  `C:\Program Files (x86)\Shop\notes.md`.
+- A folder's name never runs across what a sentence or a command puts after a path:
+  punctuation before a space,
+  a bracket that opens in a later word and does not close,
+  an arrow or a dash standing alone,
+  `&&` or the next path.
+- Nothing closes the last name, so it ends at its first space: of `~/Downloads/shop plan.pdf`, ` plan.pdf` stays readable.
+- Where a sentence goes on to a later slash with none of those between, the words up to it read as a folder's name and are hidden too, as in `~/shop and docs/plan.md`.
+- A folder's name that holds a comma before a space (`Smith, John`), a quote, `<`, `>`, `|` or `?`, or that opens with a bracket it never closes, is read only up to there.
+- A path from the root holds two names at least, the first in plain letters, so maths and code such as `f(x)/g(x)` are no paths.
+
+The Share panel's preview shows what is hidden, and its author can hide more words or show a detail again.
 
 ## Bars
 
