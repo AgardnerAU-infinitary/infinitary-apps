@@ -1,4 +1,5 @@
 import type { ContributionRoute } from "@shared/contributions";
+import { MERGE_REVIEW_CAP } from "@shared/mergeReview";
 import { expect, it } from "vitest";
 import { FakeForge, insertDirectPrTask, setup } from "../../../tests/helpers/prCiHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
@@ -109,7 +110,9 @@ it.each([
     expect(await open()).toContain("Opened pull request #57");
     expect(at(moves)).toEqual([BRANCH]);
     expect(at(stays)).toEqual([]);
-    expect(await review(source)).toContain("Merge review mr");
+    // As many as the record keeps, so the review the open saved is gone.
+    for (let read = 0; read < MERGE_REVIEW_CAP; read += 1)
+      expect(await review(source)).toContain("Merge review mr");
     expect(at(moves)).toEqual([BRANCH]);
     expect(at(stays)).toEqual([]);
   },
@@ -134,6 +137,8 @@ it("names a branch opened at the task's own publication address after its projec
   ).toContain("Merge review mr");
   expect(at("octo/chart")).toEqual([BRANCH]);
   expect(at("octo/chart-next")).toEqual([]);
+  const reviewed = record().delivery?.checkTarget?.id ?? "";
+  expect(await service.reviews.reviewGate(TASK, reviewed)).toBeUndefined();
   expect(await service.merges.merge(TASK)).toMatchObject({ ok: true });
   expect(forge.calls).toContain(`putIn ${BRANCH} ${HEAD}`);
 });
