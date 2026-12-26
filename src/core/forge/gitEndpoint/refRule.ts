@@ -1,3 +1,4 @@
+import { HOME } from "@shared/deviceNames";
 import { isZeroOid, type RefCommand } from "./pktLine";
 
 /**
@@ -10,6 +11,8 @@ import { isZeroOid, type RefCommand } from "./pktLine";
  *   branch it declared through the app, or one it created through the
  *   endpoint in this repository, here or on the computer it moved from;
  *   a branch that does not exist yet may be created.
+ *   Where the branches it declared could not be read, a branch that only a
+ *   declaration would let move stays where it is.
  * - A key that only fetches pushes nothing.
  * - The app's own git pushes the refs its one operation names.
  * - A push moves nothing unless every ref it names may move: each refused
@@ -25,6 +28,8 @@ export type PushRights =
       owned: ReadonlySet<string>;
       /** Branch names the task created in this repository, through this endpoint or one a move carried them from. */
       createdHere: ReadonlySet<string>;
+      /** The branches it declared are recorded on another computer, which did not say them. */
+      declaredUnread?: true;
     }
   | { kind: "app"; refs: ReadonlySet<string> | "any" }
   | { kind: "fetch" };
@@ -43,6 +48,17 @@ export type RepositoryFacts = {
 export type RefVerdict = { ref: string; allowed: boolean; reason: string; creates: boolean };
 
 const BRANCH = "refs/heads/";
+
+/** The branch a crewmate's push may move only if its task declared it, beyond what `rights` hold; undefined when none. */
+export function branchToDeclare(
+  command: RefCommand,
+  rights: Extract<PushRights, { kind: "task" }>,
+): string | undefined {
+  if (!command.ref.startsWith(BRANCH)) return undefined;
+  const branch = command.ref.slice(BRANCH.length);
+  if (rights.owned.has(branch) || rights.createdHere.has(branch)) return undefined;
+  return isZeroOid(command.old) && !isZeroOid(command.new) ? undefined : branch;
+}
 
 /** Why a ref may not move, or undefined when it may, judged alone. */
 function refusalOf(
@@ -71,8 +87,9 @@ function refusalOf(
     return `refused: ${branch} is the default branch; changes reach it through the merge card`;
   if (repo.workingBranches.has(branch))
     return `refused: ${branch} is a working branch; changes reach it through the merge card`;
-  if (rights.owned.has(branch) || rights.createdHere.has(branch)) return undefined;
-  if (isZeroOid(command.old) && !isZeroOid(command.new)) return undefined;
+  if (branchToDeclare(command, rights) === undefined) return undefined;
+  if (rights.declaredUnread)
+    return `refused: ${HOME.the} did not say whether this task declared ${branch}; push again once it answers`;
   return `refused: this task did not create or declare ${branch}; push a new branch, or open your change from it through the app first`;
 }
 

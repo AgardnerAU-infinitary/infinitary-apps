@@ -874,6 +874,17 @@ export const workRequests = {
     }),
   },
   /**
+   * The branches the task declared by opening a change from each through the
+   * app (`task-declared-branches.md`; docs/forge.md, "Crew git through the
+   * app"), read live as its git there pushes to a branch that computer does
+   * not know as the task's: the home's record alone holds them.
+   */
+  "inf:work:declared-branches": {
+    effect: "read",
+    request: z.tuple([z.strictObject({ task: placedTaskIdSchema })]),
+    response: z.object({ branches: z.array(z.string()) }),
+  },
+  /**
    * The captain's private sites list, read live as a task's browser there
    * opens a page (docs/task-browser.md, "Private sites"; major 15):
    * the home lends it and that computer keeps no copy.

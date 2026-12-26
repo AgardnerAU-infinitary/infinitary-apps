@@ -176,6 +176,10 @@ export class PlacedRequests {
         rules: browsers?.browserRules?.() ?? browserRuleValues(NO_POLICY),
       } as InvokeResponse<C>;
     }
+    // Never the ledger's kept answer: a task declares branches as it works.
+    if (channel === "inf:work:declared-branches") {
+      return { branches: this.options.tasks.declaredBranches(asked.task) } as InvokeResponse<C>;
+    }
     if (channel === "inf:work:private-sites") {
       return {
         sites: this.options.browsers?.()?.privateSiteList?.(asked.task) ?? [],

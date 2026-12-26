@@ -51,11 +51,7 @@ export function attachHomeProjectGit(
   gitRoute.attach({
     ownedBranches: (taskId) => {
       const task = tasks.get(taskId);
-      const declared = tasks
-        .changesFor(taskId)
-        .filter((change) => change.raisedBy.task === taskId)
-        .map((change) => change.head.branch);
-      return [...(task?.branch ? [task.branch] : []), ...declared];
+      return [...(task?.branch ? [task.branch] : []), ...tasks.declaredBranches(taskId)];
     },
     workingBranches: (forgeHost, repository) =>
       repos

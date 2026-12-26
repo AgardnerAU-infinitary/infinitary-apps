@@ -551,6 +551,17 @@ export class TaskService {
     return this.writer.store.changes.allForTask(taskId);
   }
 
+  /**
+   * The branches a task declared by opening a change from each through the
+   * app: what its git may push beside its recorded branch (docs/forge.md,
+   * "Crew git through the app"), here and on a computer that runs work.
+   */
+  declaredBranches(taskId: string): string[] {
+    return this.changesFor(taskId)
+      .filter((change) => change.raisedBy.task === taskId)
+      .map((change) => change.head.branch);
+  }
+
   /** The tasks whose change in a project recorded any of these commits as a version (`ChangeStore.recordedAt`). */
   changesAt(repoId: string, commits: readonly string[]): { taskId: string; head: string }[] {
     return this.writer.store.changes.recordedAt(repoId, commits);

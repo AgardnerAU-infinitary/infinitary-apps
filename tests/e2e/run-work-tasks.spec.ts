@@ -5,6 +5,7 @@ import { expect, test } from "@playwright/test";
 import type { FoundTools } from "@shared/connection";
 import { CLAUDE_CONTROL_PROFILE } from "../../src/core/claude/claudeQueryCore";
 import { DevicePairing } from "../../src/core/devices/pairing";
+import { GitHubForge } from "../../src/core/forge/providers/github/githubForge";
 import { helperWords } from "../../src/core/helper/words";
 import { writeLoginShellStub } from "../../src/core/loginShellStub";
 import { crewmatePlacedDir, crewmateSessionsDir } from "../../src/core/paths";
@@ -13,6 +14,7 @@ import { couldNotStartOf, seedTask } from "../../src/core/tasks/seedTask";
 import { git } from "../../src/core/workspace/git";
 import { keptRefFor } from "../../src/core/workspace/workspaceService";
 import { claimedPort } from "../helpers/claimedPort";
+import { cleanGitEnv, startGitHttpHost } from "../helpers/gitHttpHost";
 import { startPlacedHome } from "../helpers/placedHome";
 import { scratchDir } from "../helpers/scratchDirs";
 import {
@@ -22,6 +24,7 @@ import {
   MOCK_CLAUDE_HELD_PROGRESS,
   MOCK_CLAUDE_STEERED_REPORT,
 } from "./crewScripts";
+import { GITHUB_STUB_KEY, seedGitHubSignIn, startGitHubStub } from "./githubStub";
 import { builtAppDir } from "./launch";
 import { startMockProvider } from "./mockProvider";
 import {
@@ -41,6 +44,13 @@ import {
   placedClaudeBedrockFixture,
   placedClaudeControl,
 } from "./scenarios/bedrock";
+import {
+  DECLARED_BRANCH_MARKER,
+  DECLARED_BRANCH_REPORT,
+  declaredBranchPush,
+  OTHER_BRANCH,
+  PULL_BRANCH,
+} from "./scenarios/declaredBranchPush";
 import { GIT_STATUS_PROMPT_MARKER, gitStatus, MOCK_GIT_REPORT_PREFIX } from "./scenarios/gitStatus";
 import { MAC_ONLY_TAG } from "./tags";
 
@@ -535,5 +545,166 @@ test("placed Claude strips ambient AWS settings and refuses managed Bedrock (INF
       expect(fixture.launches()).toEqual([[]]);
       expect(model.requests()).toBe(requests);
     });
+  }
+});
+
+// The goal: a crewmate on a computer that runs work can push to a branch it
+// declared by opening its change from it, as it can on the home computer.
+test("a crewmate on a computer that runs work pushes to the open pull request it takes over, once it opened its change from that branch", async () => {
+  test.setTimeout(120_000);
+  // Where the project lives: a repository behind a git server that takes the
+  // app's sign-in alone, and GitHub's API over the same branches.
+  const root = scratchDir("infinitary-declared-push-host-");
+  const bare = join(root, "octo", "journey.git");
+  const seed = join(root, "seed");
+  const inGit = (dir: string, ...args: string[]) =>
+    execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", env: cleanGitEnv() }).trim();
+  execFileSync("git", ["init", "-q", "--initial-branch=main", seed], { env: cleanGitEnv() });
+  const identity = ["-c", "user.name=Seed", "-c", "user.email=seed@localhost"];
+  inGit(seed, ...identity, "commit", "-q", "--allow-empty", "-m", "chore: start");
+  for (const branch of [PULL_BRANCH, OTHER_BRANCH]) {
+    inGit(seed, "checkout", "-q", "-b", branch, "main");
+    inGit(seed, ...identity, "commit", "-q", "--allow-empty", "-m", `feat: ${branch}`);
+  }
+  inGit(seed, "checkout", "-q", "main");
+  execFileSync("git", ["clone", "-q", "--bare", seed, bare], { env: cleanGitEnv() });
+  const at = (branch: string) => inGit(bare, "rev-parse", `refs/heads/${branch}`);
+  const first = { pull: at(PULL_BRANCH), other: at(OTHER_BRANCH), main: at("main") };
+
+  const host = await startGitHttpHost((authorization) =>
+    Buffer.from((authorization ?? "").replace(/^Basic /, ""), "base64")
+      .toString()
+      .endsWith(`:${GITHUB_STUB_KEY}`),
+  );
+  host.setRoot(root);
+  const github = await startGitHubStub();
+  github.headOf(at);
+  github.serveNumbered({
+    number: 7,
+    branch: PULL_BRANCH,
+    title: "fix: the open pull request",
+    headSha: first.pull,
+  });
+
+  // The home's own clone reads the host's folder; the work computer's goes
+  // to github.com through its git endpoint, with its own sign-in.
+  const origin = "https://github.com/octo/journey.git";
+  const project = join(root, "journey");
+  inGit(root, "clone", "-q", bare, project);
+  inGit(project, "remote", "set-url", "origin", origin);
+  inGit(project, "config", `url.${bare}.insteadOf`, origin);
+
+  const said = scratchDir("infinitary-declared-push-said-");
+  const signal = (name: string) => writeFileSync(join(said, name), "");
+  const model = await startMockProvider({ scenarios: [declaredBranchPush(said)] });
+  providers.push(model);
+  const me = user(model);
+  const userData = scratchDir("infinitary-run-work-home-");
+  const port = await claimedPort();
+  const pairing = new DevicePairing({
+    dir: join(userData, "devices"),
+    onProblem: () => {},
+    ownUid: ME.uid + 1,
+  });
+  pairings.push(pairing);
+  const home = startPlacedHome({
+    userData,
+    port,
+    pairing: () => pairing,
+    now: Date.now,
+    binding: { backend: "claude", accountId: "claude" },
+    profiles: { pi: PI_CONTROL_PROFILE, claude: CLAUDE_CONTROL_PROFILE },
+    forgeFor: () =>
+      new GitHubForge(
+        { kind: "github", host: "github.com", owner: "octo", name: "journey", dir: project },
+        { apiBaseUrl: github.url, token: async () => GITHUB_STUB_KEY },
+      ),
+  });
+  homes.push(home);
+  try {
+    await home.listen();
+    const { repo } = await home.repos.setup({ kind: "adopt", path: project });
+    const { link } = pairing.invite({ kind: "work", at: `127.0.0.1:${port}` });
+    await home.settled();
+    expect(await work(["join", link], me.env, "yes\n").exited).toBe(0);
+    seedGitHubSignIn(me.dataDir);
+    const deviceId = pairing.list()[0]?.id ?? "";
+    const running = work(["run"], { ...me.env, INFINITARY_GIT_UPSTREAM_URL: host.origin });
+    await expect
+      .poll(running.lines, { timeout: RUN_START_TIMEOUT_MS })
+      .toContain(helperWords.inReach(THIS_MAC, "MacBook Pro")[0]);
+    await expect.poll(() => home.placed.ready(deviceId, "none")).toBe(true);
+
+    const pushes = () => {
+      const file = join(said, "pushes.txt");
+      return existsSync(file) ? readFileSync(file, "utf8") : "";
+    };
+    /** Git's words for one push, from its heading to the next. */
+    const push = (name: string) => pushes().split(`== ${name}\n`)[1]?.split("\n== ")[0] ?? "";
+
+    seedTask(home.tasks, {
+      id: "t-adopts",
+      title: "journey",
+      prompt: `Please ${DECLARED_BRANCH_MARKER}.`,
+      status: "queued",
+      repoId: repo.id,
+      deviceId,
+    });
+    await home.supervisor.starts.dispatchQueuedTask("t-adopts");
+    const own = home.tasks.get("t-adopts")?.branch ?? "";
+    await expect.poll(() => existsSync(join(said, "declared")), { timeout: 60_000 }).toBe(true);
+
+    await test.step("the pull request's branch moves only once the change is opened from it", async () => {
+      expect(push("before declaring")).toContain(
+        `refused: this task did not create or declare ${PULL_BRANCH}`,
+      );
+      expect(push("declared")).toContain(`${PULL_BRANCH} -> ${PULL_BRANCH}`);
+      expect(push("declared")).not.toContain("rejected");
+      expect(at(PULL_BRANCH)).not.toBe(first.pull);
+    });
+
+    await test.step("a branch it never declared and main stay where they were", async () => {
+      expect(push("never declared")).toContain(
+        `refused: this task did not create or declare ${OTHER_BRANCH}`,
+      );
+      expect(push("main")).toContain("refused: main is the default branch");
+      expect([at(OTHER_BRANCH), at("main")]).toEqual([first.other, first.main]);
+    });
+
+    await test.step("with the home away its own branch moves, and the declared one waits for the home", async () => {
+      const declared = at(PULL_BRANCH);
+      const ownBefore = at(own);
+      await home.drop();
+      await expect.poll(() => home.devices.inReach(deviceId)).toBe(false);
+      signal("home-away");
+      await expect
+        .poll(() => existsSync(join(said, "away-pushed")), { timeout: 60_000 })
+        .toBe(true);
+      expect(push("own, home away")).not.toContain("rejected");
+      expect(at(own)).not.toBe(ownBefore);
+      expect(push("declared, home away")).toContain(
+        `did not say whether this task declared ${PULL_BRANCH}; push again once it answers`,
+      );
+      expect(at(PULL_BRANCH)).toBe(declared);
+      await home.listen();
+      await expect.poll(() => home.devices.inReach(deviceId), { timeout: 30_000 }).toBe(true);
+      signal("home-back");
+      await expect
+        .poll(() => home.tasks.get("t-adopts")?.outcome, { timeout: 60_000 })
+        .toBe(`${DECLARED_BRANCH_REPORT}.`);
+      expect(push("declared, home back")).not.toContain("rejected");
+      expect(at(PULL_BRANCH)).toBe(at(own));
+    });
+  } finally {
+    for (const name of ["pushes.txt", "open-change.txt"])
+      if (existsSync(join(said, name)))
+        await test.info().attach(name, {
+          body: readFileSync(join(said, name)),
+          contentType: "text/plain",
+        });
+    signal("home-away");
+    signal("home-back");
+    await github.close();
+    await host.close();
   }
 });

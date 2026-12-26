@@ -41,6 +41,7 @@ import { sessionCommitName } from "../workspace/commitName";
 import type { ComputerAccounts } from "./accounts";
 import { ComputerBrowsers, type ComputerBrowsersOptions } from "./browsers";
 import { claudeFoldersHere } from "./claudeFolders";
+import { declaredAtHome } from "./declaredBranches";
 import { computerForgesDir, computerKnownHosts } from "./forges";
 import type { OwnAccounts } from "./ownAccounts";
 import { PersonalCopy } from "./personalCopy";
@@ -348,12 +349,14 @@ export async function startConversations(options: {
   // Here a task owns the branch the home named for its working copy, and a
   // project's working branch is the one the home named with it, both kept
   // in this computer's own data: the repository's branch mark is the crew's
-  // to write.
+  // to write. The branches it declared are in the home's record alone.
   gitRoute?.attach({
     ownedBranches: async (task) => {
       const branch = await copies.branchOf(task).catch(() => null);
       return branch ? [branch] : [];
     },
+    declaredElsewhere: (task) =>
+      declaredAtHome(task, { tell: options.tell, changes: options.homeChanges?.() ?? null }),
     workingBranches: (forgeHost, repository) => copies.workingBranchesOf(forgeHost, repository),
     accountFor: (owner, forgeHost, repository) => copies.accountFor(owner, forgeHost, repository),
   });

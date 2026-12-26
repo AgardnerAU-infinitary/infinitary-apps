@@ -150,6 +150,9 @@ let work: string;
 let template: string;
 const logs: string[] = [];
 let owned: string[] = [OWNED];
+/** The branches another computer's record says the task declared, and how often it was asked. */
+let declaredElsewhere: () => Promise<readonly string[]> = async () => [];
+let declaredAsks = 0;
 
 function git(args: string[], cwd: string, env: NodeJS.ProcessEnv) {
   return new Promise<{ code: number; stdout: string; stderr: string }>((resolve) => {
@@ -396,6 +399,10 @@ beforeAll(async () => {
   });
   route.attach({
     ownedBranches: () => owned,
+    declaredElsewhere: () => {
+      declaredAsks += 1;
+      return declaredElsewhere();
+    },
     workingBranches: () => ["release"],
     accountFor: (_owner, _host, repository) =>
       repository.startsWith("o/held") ? { account: SIGNED_OUT } : {},
@@ -475,6 +482,8 @@ afterAll(async () => {
 beforeEach(() => {
   logs.length = 0;
   owned = [OWNED];
+  declaredElsewhere = async () => [];
+  declaredAsks = 0;
 });
 
 /** Points the template clone's origin at the run's remote. */
@@ -733,6 +742,45 @@ describe("pushes the endpoint refuses, per ref and before the host", () => {
     expect(gitSync(["for-each-ref"], bare, run.env)).toBe(before);
     expect(logs.some((line) => line.startsWith("git endpoint: refused refs/"))).toBe(true);
     expect(logs.join("\n")).not.toContain(SIGN_IN);
+  });
+});
+
+// The goal: a crewmate on a computer that runs work can push to a branch it
+// declared by opening its change from it, as it can on the home computer.
+describe("a branch the task declared where another computer keeps the record", () => {
+  const push = ["push", "--force", "origin", "HEAD:someone-else"];
+  const branchAt = (run: ReturnType<typeof prepare>, branch: string) =>
+    gitSync(["rev-parse", branch], join(run.dir, "host", "o", "r.git"), run.env);
+
+  it("is refused until that record holds it, then moves", async () => {
+    const run = prepare("declared elsewhere", "endpoint");
+    const before = branchAt(run, "someone-else");
+    const refused = await inClient(run, push);
+    expect(refused.stderr).toContain("this task did not create or declare someone-else");
+    expect(branchAt(run, "someone-else")).toBe(before);
+    declaredElsewhere = async () => ["someone-else"];
+    const pushed = await inClient(run, push);
+    expect(pushed.code, pushed.stderr).toBe(0);
+    expect(branchAt(run, "someone-else")).toBe(gitSync(["rev-parse", "HEAD"], run.client, run.env));
+  });
+
+  it("stays where it is while that computer does not answer, and the task's own branch still moves", async () => {
+    const run = prepare("declared unread", "endpoint");
+    const before = branchAt(run, "someone-else");
+    declaredElsewhere = async () => {
+      throw new Error("out of reach");
+    };
+    const refused = await inClient(run, push);
+    expect(refused.code).not.toBe(0);
+    expect(refused.stderr).toContain("did not say whether this task declared someone-else");
+    expect(branchAt(run, "someone-else")).toBe(before);
+    expect(logs.join("\n")).toContain("declared could not be read: out of reach");
+    declaredAsks = 0;
+    const own = await inClient(run, ["push", "--force", "origin", OWNED]);
+    expect(own.code, own.stderr).toBe(0);
+    const made = await inClient(run, ["push", "origin", "HEAD:refs/heads/tmp/new-while-away"]);
+    expect(made.code, made.stderr).toBe(0);
+    expect(declaredAsks).toBe(0);
   });
 });
 

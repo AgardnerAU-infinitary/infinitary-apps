@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "work-computer-declared-branch-push",
+      "kind": "fix",
+      "area": "devices",
+      "title": "A crewmate on another computer can push to a pull request it takes over",
+      "body": "When a crewmate working on another of your computers took over an open pull request, its push to that pull request's branch was refused as a branch its task had not declared, though the same push passed on your first mate's computer. The push now passes there too. While that computer cannot reach your first mate, the push is refused and says to try again once it can.",
+      "noPicture": "No screen changes: a crewmate's push that was refused now passes.",
+      "noDocsSite": "No docs site page describes which branches a crewmate's push may move; the developer page on code hosts changes instead.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -27,11 +27,12 @@ import {
   narrowPushAdvertisement,
   PktError,
   type PushOpening,
+  type RefCommand,
   readPushOpening,
   refusalReport,
   reportedUpdates,
 } from "./pktLine";
-import { type PushRights, pushVerdicts, type RepositoryFacts } from "./refRule";
+import { branchToDeclare, type PushRights, pushVerdicts, type RepositoryFacts } from "./refRule";
 
 /**
  * The app's git endpoint (`docs/forge.md`, "Crew git through the app"): a
@@ -79,6 +80,13 @@ export type GitEndpointOptions = {
   signInFor: (owner: KeyOwner, host: string, repository: string) => Promise<GitSignIn | undefined>;
   /** The branches a task owns anywhere on a host: its recorded branch and the ones it declared through the app. */
   ownedBranches: (taskId: string) => readonly string[] | Promise<readonly string[]>;
+  /**
+   * The branches a task declared through the app where another computer
+   * keeps that record. Asked only for a push that names a branch nothing
+   * here holds as the task's, so its other pushes never wait on that
+   * computer; a rejection is one that did not answer.
+   */
+  declaredElsewhere?: (taskId: string) => Promise<readonly string[]>;
   /** The working branches of the app's projects in this repository, which only a merge moves. */
   workingBranches?: (
     host: string,
@@ -849,14 +857,32 @@ export class GitEndpoint {
     await pipeline(answer, response);
   }
 
-  private async rightsOf(owner: KeyOwner, host: string, repository: string): Promise<PushRights> {
+  private async rightsOf(
+    owner: KeyOwner,
+    host: string,
+    repository: string,
+    commands: readonly RefCommand[],
+  ): Promise<PushRights> {
     if (owner.kind === "fetch") return { kind: "fetch" };
     if (owner.kind === "app") return { kind: "app", refs: owner.refs };
-    return {
-      kind: "task",
+    const known = {
+      kind: "task" as const,
       owned: new Set(await this.options.ownedBranches(owner.taskId)),
       createdHere: new Set(this.created[owner.taskId]?.[repositoryKey(host, repository)] ?? []),
     };
+    const { declaredElsewhere } = this.options;
+    if (!declaredElsewhere || !commands.some((command) => branchToDeclare(command, known)))
+      return known;
+    try {
+      const declared = await declaredElsewhere(owner.taskId);
+      return { ...known, owned: new Set([...known.owned, ...declared]) };
+    } catch (error) {
+      // i18n-exempt: git's own replies and the health log, read by crewmates and in English
+      this.options.log(
+        `git endpoint: the branches task ${owner.taskId} declared could not be read: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      return { ...known, declaredUnread: true };
+    }
   }
 
   /** The repository's default branch, read from the host's fetch advertisement. */
@@ -975,7 +1001,9 @@ export class GitEndpoint {
       .then((names) => new Set(names))
       .catch(() => undefined);
     const rights: PushRights = working
-      ? await this.rightsOf(owner, host, repository).catch((): PushRights => ({ kind: "fetch" }))
+      ? await this.rightsOf(owner, host, repository, opening.commands).catch(
+          (): PushRights => ({ kind: "fetch" }),
+        )
       : { kind: "fetch" };
     const facts: RepositoryFacts = {
       defaultBranch:

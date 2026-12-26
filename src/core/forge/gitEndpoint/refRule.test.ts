@@ -50,6 +50,7 @@ const TASK: PushRights = {
 };
 const RIGHTS: { name: string; rights: PushRights }[] = [
   { name: "a task", rights: TASK },
+  { name: "a task whose declared branches went unread", rights: { ...TASK, declaredUnread: true } },
   { name: "a fetch-only key", rights: { kind: "fetch" } },
   {
     name: "the app's push of main",
@@ -119,5 +120,20 @@ describe("the endpoint's push rule, every push of up to three refs", () => {
     expect(reason("refs/heads/release")).toContain("merge card");
     expect(reason("refs/tags/v1.0.0")).toContain("approves");
     expect(reason("refs/heads/someone-else")).toContain("push a new branch");
+  });
+
+  // The goal: a crewmate on a computer that runs work pushes to a branch it
+  // declared. With its home away, the way that passes is to push again, not
+  // to declare the branch a second time.
+  it("says a declared branch went unread, never that it is undeclared, and main as main", () => {
+    const repo = REPOS[0]?.facts as RepositoryFacts;
+    const unread: PushRights = { ...TASK, declaredUnread: true };
+    const reason = (branch: string) =>
+      pushVerdicts([{ old: OLD, new: NEW, ref: `refs/heads/${branch}` }], unread, repo)[0]?.reason;
+    expect(reason("inf/adopted")).toContain(
+      "did not say whether this task declared inf/adopted; push again",
+    );
+    expect(reason("inf/adopted")).not.toContain("open your change");
+    expect(reason("main")).toContain("main is the default branch");
   });
 });

@@ -6,6 +6,7 @@ import { PROTOCOL_VERSION } from "@shared/ipc";
 import { browserRuleValues, NO_POLICY } from "@shared/managedPolicy";
 import { describe, expect, it, vi } from "vitest";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
+import { KEPT_REVIEW } from "../../../tests/helpers/changeRecordFixtures";
 import { projectFontBytes } from "../../../tests/helpers/fontFixture";
 import { pngImage } from "../../../tests/helpers/images";
 import { mergeApproval } from "../../../tests/helpers/mergeApproval";
@@ -1106,6 +1107,28 @@ describe("a task that runs on a computer that runs work", () => {
           text: "Not yours.",
         }),
       ).rejects.toThrow(NO_PLACED_TASK);
+  });
+
+  // The goal: a crewmate on a computer that runs work can push to a branch it
+  // declared by opening its change from it, as it can on the home computer.
+  // Its git endpoint reads the declared branches here (docs/forge.md, "Crew
+  // git through the app"), each time as the record stands.
+  it("tells a computer each branch its task declared, as soon as the task declares it", async () => {
+    const project = await gitProject();
+    const at = await world();
+    const home = at.home();
+    const { repo } = await adoptHere(home.repos, project.home);
+    model([{ text: "Looking." }]);
+    await at.start("t-adopts", "Take over the open pull request.", repo.id);
+    const declared = () =>
+      home.placed.answer(at.deviceId, "inf:work:declared-branches", { task: "t-adopts" });
+    expect((await declared()).branches).not.toContain("inf/review-repair");
+    const review = { ...KEPT_REVIEW, branch: "inf/review-repair" };
+    seedDelivery(home.tasks, "t-adopts", { checkTarget: review, mergeReviews: [review] });
+    expect((await declared()).branches).toContain("inf/review-repair");
+    await expect(
+      home.placed.answer("another-mac", "inf:work:declared-branches", { task: "t-adopts" }),
+    ).rejects.toThrow(NO_PLACED_TASK);
   });
 
   // Intent: guardrail before the placedSessions.ts split (INF-2625's plan): a
