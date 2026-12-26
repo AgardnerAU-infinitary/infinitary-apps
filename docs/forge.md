@@ -776,11 +776,19 @@ A computer that runs work (`docs/helper.md`) signs in to GitHub, GitHub Enterpri
 Crewmates collect CI diagnosis and measurement evidence through the app's own sign-in.
 A program the captain asks a crewmate to run still runs; these tools do not read another program's sign-in.
 `read_workflow` and `download_artifact` are entries of the same runtime-neutral tool spec as `open_change`; both Pi and Claude receive them, including project answer tasks, never personal-workspace tasks.
-The supervisor binds the task id, `WorkflowEvidenceService` resolves its registered project and working copy, and the optional `Forge.workflows` capability reads only that project's GitHub Actions API, or its GitLab pipelines, using the existing app-owned sign-in.
+The supervisor binds the task id,
+`WorkflowEvidenceService` resolves its registered project and working copy,
+and the optional `Forge.workflows` capability reads that project's hosted runs using the existing app-owned sign-in.
+On GitHub and GitLab, a prepared contribution first reads the run in its saved upstream project and, only when the run is not found there, tries its saved owned fork on the same host.
+Every subsequent job, log and artifact read for that tool call uses the repository where the run was found, including archive listing, selected files and the supervisor's watched-run reads.
+A missing job or artifact, a sign-in refusal or a transient error never switches repositories.
+A saved publication address that no longer matches the project's stamped host is refused before any workflow request, instead of using the current host's sign-in for the saved repository.
+The current project's fork cannot replace a prepared task's fork, and Bitbucket keeps its project-only lookup because pipeline build numbers can coincide across repositories.
 Reads do not record a CI reading, classify a failure, reserve a rerun, spend a repair, or modify a workflow.
 A short read does keep the run's failed jobs on the repair ledger, so `check_change` takes a diagnosis or an evidenced rerun declaration for one of them with no pull request ("A workflow run's failures" below).
 
 - Listing runs and artifacts is still `github_read`'s job (see the gateway below): `GET /repos/{owner}/{repo}/actions/runs?head_sha=<full commit id>` lists a version's runs, an untouched-main commit gives the baseline comparison, and `/actions/runs/{runId}/artifacts` lists artifact metadata.
+  For a run hosted in a contribution's fork, name that fork in the listing path and pass the returned run id to the workflow and artifact tools.
   A named run's jobs are the short read below, not a jobs page the crewmate has to page itself.
   The log and the artifact ZIP stay on these two tools, because GitHub answers both with a redirect to signed storage, which the gateway never follows, and neither is JSON.
 - `read_workflow({ runId })`, with no job, answers a short read: the run's name, state, version, link and attempt, then one line per job of the latest attempt, with that job's number, name, state, and where a failed job failed.

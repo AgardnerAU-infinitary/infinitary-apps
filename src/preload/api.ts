@@ -189,6 +189,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
     conversation: {
       send: (text) => invoke("inf:converse", text),
       lastTurn: () => invoke("inf:conversation:last-turn"),
+      state: () => invoke("inf:conversation:state"),
       thread: (request) => invoke("inf:conversation:thread", request),
       takeBack: (askId) => invoke("inf:conversation:take-back", { askId }),
       sentPicture: (owner, number) => invoke("inf:pictures:sent", owner, number),
@@ -896,6 +897,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       openMicSettings: () => invoke("inf:voice:open-mic-settings"),
       recognizer: () => invoke("inf:voice:recognizer"),
       warmUp: () => invoke("inf:voice:warm-up"),
+      windowFailure: (failure) => invoke("inf:voice:window-failure", failure),
       // The window's clips are never backed by shared memory, which IPC cannot carry.
       transcribe: (audio) => invoke("inf:voice:transcribe", audio as Float32Array<ArrayBuffer>),
       onProgress: (listener) => subscribe("inf:voice:progress", listener),

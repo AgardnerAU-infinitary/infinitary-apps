@@ -367404,31 +367404,38 @@ ${FRAME_TAG_SCRIPT}
   const PATTERNS = JSON.stringify(
     ON_SCREEN_PATTERNS.map(({ kind, pattern }) => [kind, pattern.source, pattern.flags])
   );
-  const FRAME_PRIVATE_SCRIPT = `
-  var privacy = { on: document.documentElement.hasAttribute("${FRAME_PRIVATE_ATTRIBUTE}"), words: null, found: new Map(), revealed: new Set(), showing: false, elsewhere: false, hidden: null, figures: new Set(), label: null, pointing: null, queued: false, x: 0, y: 0 };
+  const FRAME_PRIVATE_FINDER = `
   var PRIVATE_PATTERNS = ${PATTERNS}.map(function (each) { return { kind: each[0], pattern: new RegExp(each[1], each[2]) }; });
   var PRIVATE_HINT = new RegExp(${JSON.stringify(ON_SCREEN_HINT.source)});
-  // Never read: code, and parts a person types in; text fields draw dots (PRIVATE_FIELDS), a list box and an editable region draw neither (docs/private-details.md).
-  var PRIVATE_SKIP = "script,style,noscript,template,textarea,input,select,[contenteditable]";
-  var PRIVATE_FIELDS = "textarea,input:not([type]),input[type=text],input[type=email],input[type=search],input[type=url]";
   function privateDetails(text) {
     if (!PRIVATE_HINT.test(text)) return [];
     var all = [];
-    PRIVATE_PATTERNS.forEach(function (each, rank) {
+    PRIVATE_PATTERNS.forEach(function (each) {
       each.pattern.lastIndex = 0;
       var match;
       while ((match = each.pattern.exec(text))) {
         if (!match[0]) { each.pattern.lastIndex++; continue; }
-        all.push({ kind: each.kind, start: match.index, end: match.index + match[0].length, text: match[0], rank: rank });
+        all.push({ kind: each.kind, start: match.index, end: match.index + match[0].length });
       }
     });
-    all.sort(function (a, b) { return a.rank - b.rank || (b.end - b.start) - (a.end - a.start); });
-    var kept = [];
+    all.sort(function (a, b) { return a.start - b.start; });
+    var joined = [];
     all.forEach(function (found) {
-      if (!kept.some(function (other) { return found.start < other.end && other.start < found.end; })) kept.push(found);
+      var last = joined[joined.length - 1];
+      var length = found.end - found.start;
+      if (!last || found.start >= last.end) { found.longest = length; joined.push(found); return; }
+      last.end = Math.max(last.end, found.end);
+      if (length > last.longest) { last.kind = found.kind; last.longest = length; }
     });
-    return kept.sort(function (a, b) { return a.start - b.start; });
+    return joined.map(function (found) { return { kind: found.kind, start: found.start, end: found.end, text: text.slice(found.start, found.end) }; });
   }
+`;
+  const FRAME_PRIVATE_SCRIPT = `
+  var privacy = { on: document.documentElement.hasAttribute("${FRAME_PRIVATE_ATTRIBUTE}"), words: null, found: new Map(), revealed: new Set(), showing: false, elsewhere: false, hidden: null, figures: new Set(), label: null, pointing: null, queued: false, x: 0, y: 0 };
+${FRAME_PRIVATE_FINDER}
+  // Never read: code, and parts a person types in; text fields draw dots (PRIVATE_FIELDS), a list box and an editable region draw neither (docs/private-details.md).
+  var PRIVATE_SKIP = "script,style,noscript,template,textarea,input,select,[contenteditable]";
+  var PRIVATE_FIELDS = "textarea,input:not([type]),input[type=text],input[type=email],input[type=search],input[type=url]";
   function privateReadNode(node, checked) {
     var parent = node.parentElement;
     if (!parent || (!checked && parent.closest(PRIVATE_SKIP))) { privacy.found.delete(node); return; }
@@ -369340,7 +369347,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-7WnYBnsJlf4vRCoxCTfGykd+8UPSJxG9rMmV/l4E/ro=";
+  const FRAME_BRIDGE_SHA256 = "sha256-LDOG5yv0C7cr/KXsT53j3MmHTkY1qYjSVgq8zBxVR3M=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;
@@ -381485,6 +381492,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       let welcome;
       let failed = false;
       let retry = false;
+      let resynced = false;
       let timer;
       let epoch = 0;
       let current;
@@ -381508,6 +381516,8 @@ ${FRAME_KEYBOARD_SCRIPT}
         }
         inFlight = true;
         retry = false;
+        const forResync = resynced;
+        resynced = false;
         inFlightLesser = narrows !== void 0 && wholeReaders.size === 0;
         const started = epoch;
         const held = entry2.held && hasValue && !heldUnfit ? entry2.held.of(current) : void 0;
@@ -381520,7 +381530,8 @@ ${FRAME_KEYBOARD_SCRIPT}
         result.then((value) => {
           if (disposed) return;
           if (started !== epoch) {
-            if (failed || wantsWhole()) dirty = true;
+            if (forResync) resynced = true;
+            if (failed || forResync || wantsWhole()) dirty = true;
             return;
           }
           let next = value;
@@ -381626,6 +381637,7 @@ ${FRAME_KEYBOARD_SCRIPT}
         detach.push(
           this.api.onResync((round) => {
             welcome = round;
+            resynced = true;
             schedule();
           })
         );
@@ -383633,21 +383645,24 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
     }
     let cards = [];
     let cardsAsked = false;
+    let stacks = 0;
     const presentations = /* @__PURE__ */ new Set();
+    function holdCards(value) {
+      if (!Array.isArray(value)) return;
+      stacks += 1;
+      cards = value;
+      for (const tell of presentations) tell();
+    }
+    async function askCards() {
+      const before = stacks;
+      const value = await ask2("inf:cards:list", []).catch(() => void 0);
+      if (stacks === before) holdCards(value);
+    }
     function needCards() {
       if (cardsAsked) return;
       cardsAsked = true;
-      listen("inf:cards", (payload) => {
-        cards = Array.isArray(payload) ? payload : cards;
-        for (const tell of presentations) tell();
-      });
-      void ask2("inf:cards:list", []).then((value) => {
-        if (Array.isArray(value)) {
-          cards = value;
-          for (const tell of presentations) tell();
-        }
-      }).catch(() => {
-      });
+      listen("inf:cards", holdCards);
+      void askCards();
     }
     let board;
     function rememberBoard(next) {
@@ -383704,7 +383719,11 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
         for (const listener of [...listeners2.get(channel) ?? []]) listener(payload);
       },
       resync() {
-        for (const listener of [...resyncs]) listener();
+        const rerun = () => {
+          for (const listener of [...resyncs]) listener();
+        };
+        if (cardsAsked) void askCards().then(rerun);
+        else rerun();
       },
       onResync
     };

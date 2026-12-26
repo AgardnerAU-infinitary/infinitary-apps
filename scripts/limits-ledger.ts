@@ -32,6 +32,14 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a folder still being read is left out and named in the answer, which says macOS is most likely asking on that Mac's screen; someone answers there, on Screen Sharing or with Full Disk Access, and the first mate asks again",
     ),
   },
+  // A voice pass on a graphics card takes seconds; one on Microsoft's software
+  // adapter outlasted 20 minutes, and one that never ended held every later
+  // request behind it (#1517, #1686).
+  "src/shared/voiceRecognizer.ts": {
+    RECOGNIZER_LIMIT_MS: outside(
+      "the recognizer is ended, the window says it could not transcribe, and the next press starts a fresh one; the person can still type",
+    ),
+  },
   // Test counts are read from both versions of each changed test file inside
   // the merge question's 20-second deadline (docs/decision-models.md, "merge").
   "src/core/workspace/changeFileStats.ts": {
