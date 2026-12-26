@@ -2328,7 +2328,7 @@ a task whose `batch` declaration answers the hold is recorded the same way,
 which covers a missed mark (`repaired`,
 `src/core/batches/heldBatch.ts`).
 The app never guesses a repair from a title or from which task watches the batch's checks.
-A held batch of one is repaired by that change's own crewmate (`batchRepairOf`, `src/shared/batches.ts`).
+A held batch of one is repaired by that change's own crewmate (`batchRepairOf`, `src/shared/batchNextStep.ts`).
 The repair stays recorded through every combine of the same batch and is dropped once its task closes (`pruned`); a later hold of the batch names it in its `batch-held` wake, so the first mate steers it instead of starting another.
 The first mate's own close of that task waits while the batch is held for its checks and no answer to the hold is recorded, and names the answers that end it; once one is recorded, or the hold has ended, the task closes as done, and the batch's pull request never counts as its own (`docs/task-record.md`, "One close as done").
 The repair accounts for every failed test against every change in the batch, then answers once with `check_change`'s `batch`.
@@ -2485,7 +2485,13 @@ At that version only the failed checks named there read as passed (a second decl
 A fix declared beside a pass on the held version, or approved meanwhile, goes to the next batch, so the flaky test stays on the default branch until then (the captain's pick in the daily velocity review: "Merge a held batch once its version passes, even on a rerun, and send a test-only fix declared meanwhile to the next batch").
 The declaration is refused for any other version (naming both the held version and, when present, the early run's version), for a batch held for something other than its checks, when no failed checks are recorded yet at that version, beside a send-back, beside `batch.fix` `false` for the fix that owns that early run, and at the held version while the batch waits for a fix after one, since its held version still carries the changes sent back.
 A combine at a new version drops it.
-Each held batch says who has its next step, in one rule the Batches panel and Settings share (`batchHoldState`, `src/shared/batches.ts`; the panel keeps a copy, `holdState` in its `words.ts`, since a panel imports only its own files, and `src/shared/batches.test.ts` holds the two equal):
+Each held batch says who has its next step,
+in one rule the Batches panel and Settings share (`batchHoldState`,
+`src/shared/batchNextStep.ts`;
+the panel keeps a copy,
+`holdState` in its `words.ts`,
+since a panel imports only its own files,
+and `src/shared/batches.test.ts` holds the two equal):
 
 - the crew, while its repair works on it, fixes it or waits for its fix after a send-back and something moves the batch, or while the repair's rerun declaration at its version names every check the hold names now;
 - the captain, while the repair's task waits on a card of theirs (a fix waiting for approval when that card merges), or while a setting where the project lives refuses the merge;
@@ -2636,7 +2642,26 @@ Open, it shows:
   once rebuilt after a clash,
   or once approved again (`waitCells`);
   an outside pull request that clashes only with the open batch or with a change ahead reads as not checked yet;
-- a row for each change left out, ending with its next step and who has it, in one rule the panel and its details card share (`leftOutNext`, `src/shared/batches.ts`; the panel keeps a copy in its `words.ts`, and `src/shared/batches.test.ts` holds the two equal), the first that holds winning: "needs your merge" while its task waits on its merge card, "needs your answer" while it waits on another card of the captain's, "rejoins after checks" while its kept approval carries to a newer version whose checks run, "rebuilding" while its crewmate's turn runs or starts, "in review" while a review of it is open, "waiting for checks" while the app watches its checks or a run for its crewmate (a `checks` or `run` wait on its board row, `waits`), "after" and the key of the change ahead it clashes with, "merges alone" for an outside pull request its kept approval merges alone, "crewmate idle" while its task is still open with none of these, and "no one on it" only once its task closed or the board does not list it; a carried approval comes before the crew, since an open review never holds its merge.
+- a row for each change left out,
+  ending with its next step and who has it,
+  in one rule the panel and its details card share (`leftOutNext`,
+  `src/shared/batchNextStep.ts`;
+  the panel keeps a copy in its `words.ts`,
+  and `src/shared/batches.test.ts` holds the two equal),
+  the first that holds winning:
+  "needs your merge" while its task waits on its merge card,
+  "needs your answer" while it waits on another card of the captain's,
+  "rejoins after checks" while its kept approval carries to a newer version whose checks run,
+  "rebuilding" while its crewmate's turn runs or starts,
+  "in review" while a review of it is open,
+  "waiting for checks" while the app watches its checks or a run for its crewmate (a `checks` or `run` wait on its board row,
+  `waits`),
+  "after" and the key of the change ahead it clashes with,
+  "merges alone" for an outside pull request its kept approval merges alone,
+  "crewmate idle" while its task is still open with none of these,
+  and "no one on it" only once its task closed or the board does not list it;
+  a carried approval comes before the crew,
+  since an open review never holds its merge.
   A batch pass drops the left-out note of a task that closed (`pruned`, `src/core/batches/line.ts`), so "no one on it" shows only until then.
   The captain's steps and no one's are bright.
   Each row leads with its task's mark as the Tasks panel draws it (`TaskStatusMark` from `taskStatusOf`, in `Row`'s `mark`); a change whose task the board does not list keeps a dot by the held batch's rule: the captain's color for the captain's, busy for the crew's, a ring when nothing is needed and danger for no one.
