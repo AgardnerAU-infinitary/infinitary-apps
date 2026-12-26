@@ -604,6 +604,12 @@ export interface Forge {
    * kept write finds its connection by it (`IntegrationConnection.forgeSignIn`).
    */
   signInKey?: () => string | undefined;
+  /**
+   * That sign-in as one the person made: another account, or the same one
+   * signed in again, reads differently though its key may not (`signInKey`).
+   * What is kept from an answer for later reads is kept under it.
+   */
+  signInStamp?: () => string | undefined;
   /** Native evidence attachments, offered only on hosts qualified for publication. */
   readonly attachments?: ForgeAttachments;
   readonly contributions?: ForgeContributions;

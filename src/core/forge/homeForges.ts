@@ -213,6 +213,11 @@ export function startHomeForges(options: {
   });
   const keyed = <T extends Forge>(forge: T, location: ForgeLocation, forgeHost: string): T => {
     forge.signInKey = () => signInOf(location, forgeHost);
+    forge.signInStamp = () => {
+      const key = signInOf(location, forgeHost);
+      const held = forgeSignIns.accounts(forgeHost).find((account) => account.key === key);
+      return held && `${held.key} ${held.user ?? ""} ${held.createdAt}`;
+    };
     return forge;
   };
   const githubForge = (location: ForgeLocation) => {

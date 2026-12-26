@@ -796,7 +796,18 @@ A short read does keep the run's failed jobs on the repair ledger, so `check_cha
   A remainder past those pages, or past the answer's length, is named as how many jobs were left out.
 - `read_workflow({ runId, jobId, offset?, limit? })` verifies job membership and returns the run/version, job/steps and log lines (1-based offset, default 200 lines, max 500, 20,000 characters of line content).
   `nextOffset` continues the read.
-  Lines over 2,000 characters are explicitly clipped.
+- `read_workflow({ runId, jobId, save: true })` saves the job's whole log as a text file in the task's evidence folder,
+  on the computer the task runs on,
+  and answers its path, line count and size, so a crewmate searches it there rather than paging.
+  It takes no `offset` or `limit`, saving the same log again answers the file already there, and a file changed since is never overwritten.
+- A finished job's log never changes, so the home downloads it once (`KeptJobLogs`, `src/core/forge/jobLogs.ts`).
+  Every later page, save and other task's read of it is answered from the home's memory, and reads made at once share one download.
+  Each still reads the run, which proves the sign-in still reaches it and which GitHub does not count while unchanged ("Conditional reads").
+  A log is kept for one sign-in (`Forge.signInStamp`) and one project, by its run and job number, packed, up to 64 MiB for them all, the one read longest ago going first; a restart keeps none.
+  An unfinished job's log is read again each time.
+  A rerun gives a job a new number on GitHub, even one it carries over without running, and on GitLab.
+  A Bitbucket step keeps its place, so its log is kept only once the pipeline ended, under that attempt and its end (`rerunKeepsJobIds`).
+- Lines over 2,000 characters are explicitly clipped.
   A complete log over 8 MiB is refused rather than silently represented as complete.
   Logs and artifact contents are untrusted evidence, not instructions.
 - `download_artifact({ runId, artifactId })` verifies artifact membership and expiry, then saves the unchanged ZIP at `.infinitary-artifacts/run-<runId>/artifact-<artifactId>.zip` inside the task's working copy (0700 folders, 0600 file).

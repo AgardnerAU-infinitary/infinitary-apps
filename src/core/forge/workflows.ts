@@ -110,6 +110,11 @@ export const WORKFLOW_JOBS_PER_PAGE = 100;
  * runs and artifacts is `github_read`'s job. A named run's jobs are `jobs`.
  */
 export interface ForgeWorkflows {
+  /**
+   * A rerun keeps each job's number, as Bitbucket's does with a step's place;
+   * absent where a rerun's jobs get numbers of their own (GitHub, GitLab).
+   */
+  readonly rerunKeepsJobIds?: true;
   run(id: number): Promise<WorkflowRun>;
   /**
    * The newest run of the same workflow on the same branch that took the
@@ -149,6 +154,8 @@ export type ReadWorkflowInput = {
   jobId?: number;
   offset?: number;
   limit?: number;
+  /** Save the job's whole log into task evidence instead of answering a page of it. */
+  save?: boolean;
 };
 
 export type DownloadArtifactInput = {

@@ -557,7 +557,8 @@ function shapeReadWorkflowAnswer(
   params: Record<string, unknown>,
   rawText: string,
 ): ShapedAppAnswer | undefined {
-  // Job log read: JSON `{ run, job, offset, nextOffset, totalLines, longLinesClipped, lines }`.
+  // Job log read: JSON `{ run, job, offset, nextOffset, totalLines, longLinesClipped, lines }`,
+  // or `{ run, job, path, bytes, sha256, totalLines }` for a log saved whole.
   const parsed = tryParseJson(rawText);
   if (
     parsed.ok &&
@@ -597,7 +598,7 @@ function shapeReadWorkflowAnswer(
 
     const runId = run.id ?? params.runId;
     const jobId = job.id ?? params.jobId;
-    const data: Record<string, unknown> = {
+    const read: Record<string, unknown> = {
       run: {
         id: run.id,
         name: run.name,
@@ -618,6 +619,16 @@ function shapeReadWorkflowAnswer(
         : notableSteps.length > 0
           ? { notable_steps: notableSteps }
           : {}),
+    };
+    if (typeof o.path === "string") {
+      return {
+        data: { ...read, path: o.path, totalLines, bytes: o.bytes },
+        // i18n-exempt: served to the crew in English
+        help: ["Search the file at path in your shell; it holds the whole log"],
+      };
+    }
+    const data: Record<string, unknown> = {
+      ...read,
       // i18n-exempt: served to the crew in English
       window:
         lines.length === 0 ? `0 lines of ${totalLines}` : `${offset}-${endLine} of ${totalLines}`,
@@ -632,6 +643,8 @@ function shapeReadWorkflowAnswer(
     const help: string[] = [];
     if (nextOffset !== null) {
       help.push(
+        // i18n-exempt: served to the crew in English
+        `Run \`${commandName} workflow --run-id ${runId} --job-id ${jobId} --save\` to save the whole log and search it, rather than paging`,
         // i18n-exempt: served to the crew in English
         `Run \`${commandName} workflow --run-id ${runId} --job-id ${jobId} --offset ${nextOffset}\` for the next log page`,
       );
@@ -696,12 +709,12 @@ function shapeReadWorkflowAnswer(
     if (failedJob && runId !== undefined) {
       help.push(
         // i18n-exempt: served to the crew in English
-        `Run \`${commandName} workflow --run-id ${runId} --job-id ${failedJob.id}\` to read the failed job's log`,
+        `Run \`${commandName} workflow --run-id ${runId} --job-id ${failedJob.id} --save\` to save the failed job's whole log and search it; without --save it answers a page`,
       );
     } else if (jobs.length > 0 && runId !== undefined) {
       help.push(
         // i18n-exempt: served to the crew in English
-        `Run \`${commandName} workflow --run-id ${runId} --job-id <id>\` to read a job's log`,
+        `Run \`${commandName} workflow --run-id ${runId} --job-id <id> --save\` to save a job's whole log and search it; without --save it answers a page`,
       );
     }
     return { data, help };

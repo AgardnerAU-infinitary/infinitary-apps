@@ -330,6 +330,8 @@ export const WORK_TOOL_REQUESTS = {
         jobId: z.number().int().positive().optional(),
         offset: z.number().int().positive().optional(),
         limit: z.number().int().min(1).max(500).optional(),
+        // Saves the job's whole log into task evidence (`save-job-log.md`).
+        save: z.boolean().optional(),
       }),
     }),
     response: toolTextSchema,
