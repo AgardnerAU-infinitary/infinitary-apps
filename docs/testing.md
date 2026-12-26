@@ -872,7 +872,11 @@ A value other than `ci` or `local` refuses rather than guess.
 
 ### A push's proof
 
-A push's proof is its branch check's code checks on GitHub, the `Branch push · Code checks (Linux)` job read at the pushed version, never a local run (INF-16644's answer, the captain's pick "Start the move" with "The branch check's code checks on GitHub", which replaces INF-2588 fix 1's lint before every push).
+A push's proof is its branch check's code checks on GitHub, the `Branch push · Code checks (Linux)` job read at the pushed version, never a local run,
+though `pnpm check:quick` runs before each push ([what it settles](testing/check-quick.md);
+INF-16644's answer,
+the captain's pick "Start the move" with "The branch check's code checks on GitHub",
+which replaces INF-2588 fix 1's lint before every push).
 That job runs every step of `pnpm check:changed` that can fail: the release notes check, the size headroom, the phone contract flag, the typecheck and `pnpm check`, which holds Biome and every node script, with the language checks on `main` besides ("A pushed branch").
 Why: a local `pnpm check:changed` waits in the heavy-run line ("A local heavy run's place"); on the Mac mini, runs of its size waited a median 21 minutes for about 2 minutes of work, 86 crew-hours over nine hours of one day, while the code checks start within seconds on GitHub's hosted Linux and take a median 4.6 minutes.
 The trade: a lint, type or release notes error shows in the code checks about 5 minutes after the push instead of before it, and takes one more push.
