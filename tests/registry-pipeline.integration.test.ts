@@ -7,7 +7,8 @@
  * check; GitHub is ./helpers/registryGitHub.ts and the reviewer's answers are written here.
  */
 
-import { cpSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { type AppTools, checkPull, checkReport } from "../scripts/registry/check.ts";
@@ -17,6 +18,7 @@ import { appeal, markGone, sweep } from "../scripts/registry/upkeep.mjs";
 import { checkListing } from "../src/core/plugins/listingCheck";
 import { type Listing, listingIndexSchema, listingSchema } from "../src/shared/listings";
 import { FakeRegistry } from "./helpers/registryGitHub";
+import { loadYamlFile } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // Each case compiles a sample panel with the app's own compiler.
@@ -474,6 +476,46 @@ describe("one reading", () => {
     expect(read.answer).toBeUndefined();
     const listed = { listing: listing(), files: [] };
     expect((await review(listed, async () => read)).result).toBe("failed");
+  });
+});
+
+describe("the review job's own step", () => {
+  it("leaves its verdict where the next step uploads it, on a runner that holds no such folder yet", () => {
+    const { jobs } = loadYamlFile(".github/workflows/registry.yml") as {
+      jobs: { review: { steps: { run?: string; with?: { name?: string; path?: string } }[] } };
+    };
+    const { steps } = jobs.review;
+    const step = steps.find(({ run }) => run?.includes("scripts/registry/review.mjs"))?.run ?? "";
+    const upload = steps.find((each) => each.with?.name === "registry-review")?.with?.path ?? "";
+    const temp = scratchDir("registry-runner");
+    const inTemp = (path: string) => path.replace(/^\$\{\{ runner\.temp \}\}/, temp);
+    // What the steps before it leave: the check job's files, and Claude Code.
+    mkdirSync(join(temp, "registry"));
+    writeFileSync(
+      join(temp, "registry/input.json"),
+      JSON.stringify({ listing: listing(), files: [] }),
+    );
+    const bin = join(temp, "claude-code/node_modules/.bin");
+    mkdirSync(bin, { recursive: true });
+    const line = (answer: unknown) =>
+      JSON.stringify({ type: "result", is_error: false, result: JSON.stringify(answer) });
+    writeFileSync(
+      join(bin, "claude"),
+      [
+        `#!${process.execPath}`,
+        'require("node:fs").readFileSync(0);',
+        'const match = process.argv.some((arg) => arg.includes("/match/"));',
+        `console.log(match ? ${JSON.stringify(line(MATCH))} : ${JSON.stringify(line(SAFE))});`,
+      ].join("\n"),
+      { mode: 0o755 },
+    );
+    execFileSync("bash", ["-e", "-c", step], {
+      env: { PATH: process.env.PATH, RUNNER_TEMP: temp, CLAUDE_CODE_OAUTH_TOKEN: "stand-in" },
+    });
+    expect(JSON.parse(readFileSync(join(inTemp(upload), "review.json"), "utf8"))).toEqual({
+      result: "pass",
+      reason: MATCH.reason,
+    });
   });
 });
 
