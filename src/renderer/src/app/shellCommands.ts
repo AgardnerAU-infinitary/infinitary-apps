@@ -298,6 +298,8 @@ const cardButton = (cardId: string) =>
   shownPart(cardId, `${CARD_BUTTONS} button:enabled`) ??
   answerDoneButton(cardId);
 
+const CHOICE_BARS = `:is(${CARD_BUTTONS}, [data-record-footer])`;
+
 /**
  * Presses the shown card's nth choice (`choiceOrder`), the click the pointer
  * would make, saying that `command` pressed it and how it came (./pressInput).
@@ -306,8 +308,9 @@ function pressCardChoice(index: number, command: ShellCommandId, via: CommandVia
   const s = useShellStore.getState();
   const entryId = shownEntry(s)?.id;
   if (!entryId || !cardReadyForCommands(s, entryId)) return;
-  // Decline may stand beside the field (`useFooterLift`).
-  const button = shownPart(entryId, `${CARD_BUTTONS} [data-card-choice="${index}"]`);
+  // Decline may stand beside the field (`useFooterLift`); a task record's
+  // buttons are its own bar's.
+  const button = shownPart(entryId, `${CHOICE_BARS} [data-card-choice="${index}"]`);
   if (button) pressForCommand(button, command, via);
 }
 
@@ -959,6 +962,12 @@ function windowFacts(s: ShellState): WindowFacts {
     cardsReviewModel: (() => {
       const id = shownEntry(useShellStore.getState())?.id;
       return !!id && reviewModelChevron(id) !== null;
+    })(),
+    recordChoices: (() => {
+      const id = shownEntry(useShellStore.getState())?.id;
+      let count = 0;
+      while (id && shownPart(id, `[data-record-footer] [data-card-choice="${count}"]`)) count += 1;
+      return count;
     })(),
     taskCloseDone: (() => {
       const id = shownEntry(useShellStore.getState())?.id;

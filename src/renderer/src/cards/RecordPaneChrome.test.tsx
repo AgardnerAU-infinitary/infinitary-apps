@@ -1,6 +1,7 @@
 import { DECLINE_LABEL } from "@shared/cardLeave";
 import { inLanguage } from "@shared/i18n/current";
 import type { RecordBar } from "@shared/recordBar";
+import { MOVE_LABELS } from "@shared/recordBar";
 import { closeDoneLabel, recordOffersCloseDone } from "@shared/recordCloseDone";
 import { DROP_TASK_LABEL, HIDE_RECORD_LABEL } from "@shared/recordDrop";
 import { recordStartOf } from "@shared/recordStart";
@@ -408,6 +409,42 @@ describe("task record action bar", () => {
         "Sie macht mit dem Commit 9f3c2ab weiter, der vor 3 Stunden von diesem Computer geholt wurde. " +
         "Was nur Mac mini hat, bleibt dort: spätere Commits, nicht committete Änderungen, Dateien, die git nicht verfolgt, und die Dateien in ihren Aufgabenordnern dort.",
     );
+  });
+
+  // The captain's words: "leverage the same keyboards shortcuts as previously",
+  // a card's: its default first, then from the right edge leftward, four at most.
+  it("numbers its buttons as a card's: the next step first, then leftward, four at most", () => {
+    /** Each button, left to right, with the choice key place it takes. */
+    const places = (root: Node) => {
+      const found: [string, string | undefined][] = [];
+      walk(root, (node) => {
+        if (node.name === "button") found.push([label(node), node.attribs?.["data-card-choice"]]);
+      });
+      return found;
+    };
+    const asked = bar({ end: "dismiss-question", next: "show-card", blocked: false });
+    expect(places(asked).map(([, place]) => place)).toEqual(["1", "0"]);
+    const moving = bar(open({ end: "stop-task", next: "continue" }), {
+      closeDone: true,
+      move: {
+        computerMove: {
+          from: "Mac mini",
+          to: "this computer",
+          state: "waiting",
+          waitingFor: ["Mac mini is in reach"],
+          toId: "this-mac",
+          leftBehind: "It continues from commit 9f3c2ab.",
+        },
+      },
+    });
+    // Five buttons: Drop task, farthest from the right edge, takes no key.
+    expect(places(moving)).toEqual([
+      [DROP_TASK_LABEL, undefined],
+      [MOVE_LABELS.cancelMove, "3"],
+      [MOVE_LABELS.moveWithout, "2"],
+      [closeDoneLabel(), "1"],
+      ["Continue", "0"],
+    ]);
   });
 
   it("draws no bar on an open row with no button", () => {

@@ -88,6 +88,8 @@ Cancel, or hiding the record card, writes nothing.
 A click is pending until the record moves under it, and competing buttons disable immediately.
 A refusal is an inline line under the row and writes nothing.
 Tab reaches the buttons in the order shown.
+At rest each button shows a decision card's number key: the next slot is ⌘1, then the rest from the right edge leftward, and with no next button the rightmost is ⌘1 (`ResponseCard.prompt.md`).
+The buttons of an inline ask (Drop task, `Close as done`, Move to a computer) show none.
 The top-right minus is `Hide`: it puts the record card away and never drops the task; the size control stands right before it (`ResponseCard.prompt.md`, "Maximize"), and a maximized record restores on Esc before a later Esc hides it.
 Every other write to a task happens by talking to the first mate while the card is shown (only the shown entry hints the turn).
 

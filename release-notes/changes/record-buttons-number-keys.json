@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "record-buttons-number-keys",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "A task record's buttons have number keys",
+      "body": "The buttons at the foot of a task's record now take the same keys as a card's. ⌘1 (Ctrl+1 on Linux and Windows) presses the main one, such as Show the card, and ⌘2 to ⌘4 the others from right to left. A button that asks before it acts still asks, and no number key answers it.",
+      "picture": {
+        "dark": "record-buttons-number-keys-dark.webp",
+        "light": "record-buttons-number-keys-light.webp",
+        "alt": "A task's record with Drop task, Close as done and Show the card at its foot, each with its number key."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

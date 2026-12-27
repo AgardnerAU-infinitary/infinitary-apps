@@ -136,6 +136,8 @@ export type WindowFacts = {
   cardsReviewModel?: boolean;
   /** The shown record offers Close as done (INF-3169's plan, piece 3). */
   taskCloseDone?: boolean;
+  /** How many of the shown task record's buttons a choice key presses. */
+  recordChoices?: number;
   /**
    * Edit tags can run: the shown record, card or task tab belongs to a task
    * whose project has tags or that carries tags.
@@ -261,14 +263,17 @@ function questionRefusal(s: RefusalState): string | null {
   return steps > 0 ? null : m.refuseThisCardAsksNoQuestions();
 }
 
-function choiceRefusal(s: RefusalState, index: number): string | null {
+function choiceRefusal(s: RefusalState, facts: WindowFacts, index: number): string | null {
   if (s.view !== "home") return m.refuseSettingsIsOpen();
   if (s.recording) return m.refuseARecordingIsRunning();
   const entry = shownEntry(s);
   if (!entry) return m.refuseNoCardIsShown();
-  // A live note's one button counts as its only choice (INF-2794).
-  const choices = entry.actions.length || ("noteDone" in entry && entry.noteDone ? 1 : 0);
-  if (isHeldEntry(entry) || choices === 0) return m.refuseThisCardHasNoButtons();
+  // A held entry's only choices are its task record's buttons; a live note's
+  // one button counts as its only choice (INF-2794).
+  const choices = isHeldEntry(entry)
+    ? (facts.recordChoices ?? 0)
+    : entry.actions.length || ("noteDone" in entry && entry.noteDone ? 1 : 0);
+  if (choices === 0) return m.refuseThisCardHasNoButtons();
   if (index >= choices) return m.refuseThisCardHasNoSuchChoice();
   if (s.pendingCardActions[entry.id]) return m.refuseThisCardIsWorking();
   if (changesOff(s.thisMac) && isView(s.thisMac)) return changesOffWords(s.thisMac);
@@ -282,10 +287,10 @@ function choiceRefusals(): {
   ) => string | null;
 } {
   return {
-    "cards.choice-1": (s) => choiceRefusal(s, 0),
-    "cards.choice-2": (s) => choiceRefusal(s, 1),
-    "cards.choice-3": (s) => choiceRefusal(s, 2),
-    "cards.choice-4": (s) => choiceRefusal(s, 3),
+    "cards.choice-1": (s, facts) => choiceRefusal(s, facts, 0),
+    "cards.choice-2": (s, facts) => choiceRefusal(s, facts, 1),
+    "cards.choice-3": (s, facts) => choiceRefusal(s, facts, 2),
+    "cards.choice-4": (s, facts) => choiceRefusal(s, facts, 3),
   };
 }
 

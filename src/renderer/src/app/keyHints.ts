@@ -2,6 +2,7 @@ import {
   type AnyCommandId,
   ariaKeyShortcuts,
   type Bindings,
+  CARD_CHOICE_COMMANDS,
   keyHint,
   panelCommandParts,
 } from "@shared/keyboard";
@@ -47,6 +48,16 @@ export function useCommandKeys(id: AnyCommandId | null): CommandKeys {
   return id === null || phoneLayoutNow()
     ? { keys: undefined, "aria-keyshortcuts": undefined }
     : commandKeys(id, bindings, thisDesktop().keys);
+}
+
+/** The four choice keys' hints, by the place each presses (`choiceOrder`). */
+export function useChoiceKeys(): CommandKeys[] {
+  return [
+    useCommandKeys(CARD_CHOICE_COMMANDS[0]),
+    useCommandKeys(CARD_CHOICE_COMMANDS[1]),
+    useCommandKeys(CARD_CHOICE_COMMANDS[2]),
+    useCommandKeys(CARD_CHOICE_COMMANDS[3]),
+  ];
 }
 
 /**

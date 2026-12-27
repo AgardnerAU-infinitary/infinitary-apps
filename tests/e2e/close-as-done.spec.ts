@@ -86,7 +86,7 @@ test("Close as done on a started task's record asks once, closes it on the capta
     await pressRow(page, key);
     await expect(recordCard(page)).toHaveAttribute("data-task-record", "meter");
     const closeDone = recordBar(page).locator("[data-record-close-done]");
-    await expect(closeDone).toHaveText(closeDoneLabel());
+    await expect(closeDone).toHaveAccessibleName(closeDoneLabel());
 
     await runFromSearch(app, page, "task.close-done");
     const confirm = recordBar(page).locator('[data-record-confirm="close-done"]');

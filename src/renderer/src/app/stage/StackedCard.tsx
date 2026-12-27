@@ -20,7 +20,6 @@ import { carriedWithChoiceWords } from "@shared/choiceCarried";
 import { FSEVENTSD_RESTART_OP } from "@shared/hostOps";
 import * as m from "@shared/i18n/messages.generated";
 import { wordedCardText } from "@shared/i18n/said";
-import { CARD_CHOICE_COMMANDS } from "@shared/keyboard";
 import type { FrameAnswers } from "@shared/plugins/bridge";
 import type { Theme } from "@shared/preferences";
 import { hasModelMenu } from "@shared/reviewModels";
@@ -95,7 +94,7 @@ import { startFirstmateMove } from "../../settings/firstmateMove";
 import { settingsPlaceWords } from "../../settings/placeWords";
 import type { CardMount } from "../cardActions";
 import { mainMessageRefusal } from "../composer";
-import { useCommandKeys } from "../keyHints";
+import { useChoiceKeys, useCommandKeys } from "../keyHints";
 import { pressInputOf } from "../pressInput";
 import {
   folderAddedWords,
@@ -256,12 +255,7 @@ export function StackedCard({
   const thereWords = (action: CardAction) =>
     isView(thisMac) ? doneThereWords(thisMac, action) : null;
   const noticeCovers = useConnectionNoticeCovers(offWords);
-  const choiceKeys = [
-    useCommandKeys(CARD_CHOICE_COMMANDS[0]),
-    useCommandKeys(CARD_CHOICE_COMMANDS[1]),
-    useCommandKeys(CARD_CHOICE_COMMANDS[2]),
-    useCommandKeys(CARD_CHOICE_COMMANDS[3]),
-  ];
+  const choiceKeys = useChoiceKeys();
   // ⌘1 is the default wherever it sits; the rest count leftward from the
   // right edge (docs/keyboard.md).
   const choiceIndex = useMemo(
