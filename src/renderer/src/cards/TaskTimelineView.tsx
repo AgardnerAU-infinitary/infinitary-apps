@@ -1,7 +1,7 @@
 import { formatDateTime, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { TaskTime } from "@shared/taskTime";
-import { type KeyboardEvent, useRef, useState } from "react";
+import { type KeyboardEvent, useMemo, useRef, useState } from "react";
 import { laneWords, timeWords } from "./taskTimeWords";
 import "./taskTimeline.css";
 
@@ -47,7 +47,8 @@ export function TaskTimelineView({ time }: { time: TaskTime }) {
       : m.taskTimeWholeClosed({ duration: LENGTH_MARK })
   ).split(LENGTH_MARK);
   const shownLane = hovered ?? (listFocused ? focused : null);
-  const detail = shownLane === null ? null : time.lanes[shownLane];
+  // Kept across renders: every row the pointer crosses renders, and a long task has hundreds of stretches.
+  const lists = useMemo(() => time.lanes.map((lane) => stretchWords(lane, time)), [time]);
 
   const move = (event: KeyboardEvent<HTMLUListElement>) => {
     const last = time.lanes.length - 1;
@@ -135,13 +136,13 @@ export function TaskTimelineView({ time }: { time: TaskTime }) {
           lanes under a resting pointer. Unseen copies of every list hold it at the
           longest; the shown one stays a single live region, as they are never read. */}
       <div className="stretches">
-        {time.lanes.map((lane) => (
+        {time.lanes.map((lane, index) => (
           <p key={lane.lane} className="held" aria-hidden="true">
-            {stretchWords(lane, time)}
+            {lists[index]}
           </p>
         ))}
         <p data-time-stretches="" aria-live="polite">
-          {detail ? stretchWords(detail, time) : null}
+          {shownLane === null ? null : lists[shownLane]}
         </p>
       </div>
       <p className="overlap">{m.taskTimeOverlap()}</p>

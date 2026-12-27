@@ -568,7 +568,12 @@ test("resting the pointer on a Timeline lane opens its list once and moves no la
     await expect(timeline(page)).toBeVisible();
     await atRest(timeline(page));
 
-    for (const name of ["working", "waiting-on-you", "nothing-recorded"]) {
+    // Each lane with the stretches `seedManyTurns` gives it.
+    for (const [name, stretches] of [
+      ["working", 26],
+      ["waiting-on-you", 0],
+      ["nothing-recorded", 26],
+    ] as const) {
       await test.step(name, async () => {
         const row = lane(page, name);
         const box = await row.boundingBox();
@@ -597,9 +602,7 @@ test("resting the pointer on a Timeline lane opens its list once and moves no la
         const { places, openings, listed } = await watch.evaluate(({ rested }) => rested);
         expect(places).toBe(1);
         expect(openings).toBeLessThanOrEqual(1);
-        // One length is listed for each bar the lane draws, and none for an empty lane.
-        const bars = await row.locator("[data-bar]").count();
-        expect(listed.split(" · ").filter(Boolean)).toHaveLength(bars);
+        expect(listed.split(" · ").filter(Boolean)).toHaveLength(stretches);
       });
     }
   } finally {
