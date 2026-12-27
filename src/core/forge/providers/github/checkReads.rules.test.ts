@@ -14,6 +14,7 @@ import { createChangeDelivery } from "../../../orchestrator/changeDelivery";
 import { CheckWatcher } from "../../../orchestrator/checkWatch";
 import type { CardChecksDeps } from "../../../orchestrator/crewmateCardChecks";
 import { pendingCiGate } from "../../../orchestrator/crewmateCardChecks";
+import { WatchRound } from "../../../orchestrator/watchRound";
 import { openInMemoryDatabase } from "../../../storage/db";
 import { InboxStore } from "../../../storage/inboxStore";
 import { seedTask } from "../../../tasks/seedTask";
@@ -41,6 +42,7 @@ type Scenario = {
   /** `GET /actions/jobs/<id>` by the job's id; one left out answers 404. */
   jobs?: Record<number, unknown>;
   contribution?: boolean;
+  versionBatch?: "answered" | "omitted";
 };
 
 const lintPassed = {
@@ -118,7 +120,8 @@ async function github(scenario: Scenario) {
   let base = "main";
   let beforeNumbered: (() => void) | undefined;
   const server = createServer(async (req, res) => {
-    for await (const _ of req);
+    const chunks: Buffer[] = [];
+    for await (const chunk of req) chunks.push(chunk);
     const path = new URL(req.url ?? "/", "http://github").pathname;
     if (req.method === "GET") reads.push(path);
     const json = (value: unknown, status = 200) => {
@@ -176,7 +179,50 @@ async function github(scenario: Scenario) {
       json(scenario.jobs[Number(path.split("/actions/jobs/")[1])]);
     else if (req.method === "GET" && path === PROJECT)
       json({ id: 1, full_name: "octo/meter", default_branch: "main", permissions: { push: true } });
-    else if (req.method === "POST" && path === "/graphql")
+    else if (
+      req.method === "POST" &&
+      path === "/graphql" &&
+      scenario.versionBatch &&
+      Buffer.concat(chunks).toString("utf8").includes("checkSuites(first:")
+    ) {
+      reads.push(path);
+      json({
+        data: {
+          repository: {
+            i0:
+              scenario.versionBatch === "omitted"
+                ? null
+                : {
+                    oid: head,
+                    status: null,
+                    checkSuites: {
+                      totalCount: 1,
+                      nodes: [
+                        {
+                          databaseId: lintPassed.check_suite.id,
+                          status: "IN_PROGRESS",
+                          app: lintPassed.app,
+                          matchingPullRequests: { totalCount: 1, nodes: [{ number: NUMBER }] },
+                          checkRuns: {
+                            totalCount: 1,
+                            nodes: [
+                              {
+                                databaseId: lintPassed.id,
+                                name: lintPassed.name,
+                                status: "IN_PROGRESS",
+                                conclusion: null,
+                                startedAt: lintPassed.started_at,
+                              },
+                            ],
+                          },
+                        },
+                      ],
+                    },
+                  },
+          },
+        },
+      });
+    } else if (req.method === "POST" && path === "/graphql")
       json({
         data: {
           repository: {
@@ -432,52 +478,76 @@ describe("checks GitHub holds a pull request for without a check run or status (
   );
 
   // INF-208: a push or retarget during the numbered read is not the watch's outcome.
-  it.each([
-    ["push", CONTRIBUTION_DIFF.head, "main"],
-    ["retarget", HEAD, "release"],
-  ])("keeps the contribution watch through a concurrent %s", async (_move, nextHead, nextBase) => {
-    const { delivery, tasks, reads, db, moveDuringNextReading } = await github({
-      mergeableState: "blocked",
-      checkRuns: [{ ...lintPassed, status: "in_progress", conclusion: null }],
-      statuses: [],
-      workflowRuns: [],
-      branchRules: codeScanning,
-      contribution: true,
-    });
-    await delivery.checks.run("t1");
-    const saved = () => tasks.get("t1")?.delivery;
-    const numberedReads = () => reads.filter((path) => path === `${PROJECT}/pulls/${NUMBER}`);
-    const first = saved()?.ciWatch;
-    expect(first?.head).toBe(HEAD);
-    if (!first) throw new Error("The initial check did not arm a watch.");
-    const wakes: unknown[] = [];
-    const watcher = new CheckWatcher({
-      tasks,
-      inbox: new InboxStore(db),
-      runKept: () => {},
-      read: (id) => delivery.checks.readWatched(id),
-      steer: async (_id, wake) => {
-        wakes.push(wake);
-      },
-    });
-    reads.length = 0;
-    moveDuringNextReading(nextHead, nextBase);
-    await watcher.poll(first.nextAt);
-    expect(numberedReads()).toHaveLength(1);
-    expect(wakes).toEqual([]);
-    expect(saved()?.upstreamLines).toMatchObject({ head: HEAD, baseBranch: "main" });
-    const retry = saved()?.ciWatch;
-    expect(retry).toMatchObject({ head: HEAD });
-    if (!retry) throw new Error("The watch did not reschedule.");
-    expect(retry.nextAt).toBeGreaterThan(first.nextAt);
-    reads.length = 0;
-    await watcher.poll(retry.nextAt);
-    expect(numberedReads()).toHaveLength(1);
-    expect(reads).toContain(`${PROJECT}/rules/branches/${nextBase}`);
-    expect(saved()?.ciWatch).toMatchObject({ head: nextHead });
-    expect(saved()?.upstreamLines).toMatchObject({ head: nextHead, baseBranch: nextBase });
-    expect(wakes).toEqual([]);
-  });
+  // INF-226 covers the batched watch and the fallback when GitHub omits its version.
+  it.each(
+    ([undefined, "answered", "omitted"] as const).flatMap((versionBatch) => [
+      { move: "push", nextHead: CONTRIBUTION_DIFF.head, nextBase: "main", versionBatch },
+      { move: "retarget", nextHead: HEAD, nextBase: "release", versionBatch },
+    ]),
+  )(
+    "keeps the contribution watch through a $move with version batch $versionBatch",
+    async ({ nextHead, nextBase, versionBatch }) => {
+      const { delivery, tasks, reads, db, moveDuringNextReading } = await github({
+        mergeableState: "blocked",
+        checkRuns: [{ ...lintPassed, status: "in_progress", conclusion: null }],
+        statuses: [],
+        workflowRuns: [],
+        branchRules: codeScanning,
+        contribution: true,
+        versionBatch,
+      });
+      await delivery.checks.run("t1");
+      const saved = () => tasks.get("t1")?.delivery;
+      const numberedReads = () => reads.filter((path) => path === `${PROJECT}/pulls/${NUMBER}`);
+      const first = saved()?.ciWatch;
+      expect(first?.head).toBe(HEAD);
+      if (!first) throw new Error("The initial check did not arm a watch.");
+      const wakes: unknown[] = [];
+      const round =
+        versionBatch &&
+        new WatchRound({
+          changePlace: (id) => delivery.checks.changePlace(id),
+          runPlace: () => undefined,
+          readRun: async () => {
+            throw new Error("This watch does not read runs.");
+          },
+        });
+      const watcher = new CheckWatcher({
+        tasks,
+        inbox: new InboxStore(db),
+        runKept: () => {},
+        ...(round ? { ask: (due) => round.askVersions(due) } : {}),
+        read: (id, afterTurn, asked) => delivery.checks.readWatched(id, afterTurn, round, asked),
+        steer: async (_id, wake) => {
+          wakes.push(wake);
+        },
+      });
+      reads.length = 0;
+      moveDuringNextReading(nextHead, nextBase);
+      await watcher.poll(first.nextAt);
+      expect(reads.includes("/graphql")).toBe(versionBatch !== undefined);
+      expect(reads.includes(`${PROJECT}/commits/${HEAD}/check-runs`)).toBe(
+        versionBatch !== "answered",
+      );
+      expect(numberedReads()).toHaveLength(1);
+      expect(wakes).toEqual([]);
+      expect(saved()?.upstreamLines).toMatchObject({ head: HEAD, baseBranch: "main" });
+      const retry = saved()?.ciWatch;
+      expect(retry).toMatchObject({ head: HEAD });
+      if (!retry) throw new Error("The watch did not reschedule.");
+      expect(retry.nextAt).toBeGreaterThan(first.nextAt);
+      reads.length = 0;
+      await watcher.poll(retry.nextAt);
+      expect(numberedReads()).toHaveLength(1);
+      expect(reads).toContain(`${PROJECT}/rules/branches/${nextBase}`);
+      expect(saved()?.checks?.items).toContainEqual(
+        expect.objectContaining({ name: "CodeQL", expected: true, manual: true }),
+      );
+      expect(saved()?.ciWatch).toMatchObject({ head: nextHead });
+      expect(saved()?.upstreamLines).toMatchObject({ head: nextHead, baseBranch: nextBase });
+      expect(wakes).toEqual([]);
+    },
+  );
 
   it("names the required check in check_change with what holds it", async () => {
     const { delivery } = await github({
