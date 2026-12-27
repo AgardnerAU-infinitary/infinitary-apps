@@ -444,7 +444,7 @@ describe("checks GitHub holds a pull request for without a check run or status (
     ]);
   });
 
-  // INF-208: GitHub's scan rule and the contribution must not fetch the same numbered request twice.
+  // GitHub's scan rule and the contribution must not fetch the same numbered request twice.
   it.each(["run", "readWatched"] as const)(
     "shares the numbered pull between a scan rule and a contribution in %s",
     async (method) => {
@@ -477,8 +477,7 @@ describe("checks GitHub holds a pull request for without a check run or status (
     },
   );
 
-  // INF-208: a push or retarget during the numbered read is not the watch's outcome.
-  // INF-226 covers the batched watch and the fallback when GitHub omits its version.
+  // A push or retarget during the numbered read is not the watch's outcome.
   it.each(
     ([undefined, "answered", "omitted"] as const).flatMap((versionBatch) => [
       { move: "push", nextHead: CONTRIBUTION_DIFF.head, nextBase: "main", versionBatch },
