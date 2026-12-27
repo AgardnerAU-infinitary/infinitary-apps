@@ -11,7 +11,7 @@ import type { CheckSnapshot } from "../../src/shared/checkSnapshot";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
-import { resizeWindow } from "./layout";
+import { atRest, resizeWindow } from "./layout";
 import {
   expandDock,
   nowFrame,
@@ -498,6 +498,111 @@ test("a task's Timeline tells why it waited, and a step only you can do waits on
       });
       expect(waits["waiting-on-work"]).toBeGreaterThanOrEqual(120);
     });
+  } finally {
+    await launched.close();
+  }
+});
+
+/**
+ * A finished task of 26 short turns with a quiet gap after each, so Working and
+ * Nothing recorded each list 26 stretches, many lines of them. Finished, because
+ * an open task's clock and start notices redraw its card on their own.
+ */
+function seedManyTurns(userDataDir: string): { id: string; key: string } {
+  const db = openDatabase(userDataDir);
+  let clock = T0;
+  const tasks = new TaskService({ db, strict: true, now: () => clock });
+  const task = seedTask(tasks, {
+    id: "tides",
+    title: "Log the tides",
+    intent: { goal: "Log the tides.", userWords: "Log the tides for me." },
+    status: "queued",
+  });
+  tasks.starts.dispatch(task.id, {
+    workspace: { repoDir: "", worktreeDir: "", branch: "log-tides" },
+    accountId: null,
+    assignee: "crewmate 7",
+  });
+  const sessions = crewmateSessionsDir(appPathsFor(userDataDir), task.id);
+  mkdirSync(sessions, { recursive: true });
+  const line = (minutes: number, role: "user" | "assistant", text: string) => ({
+    type: "message",
+    timestamp: new Date(at(minutes)).toISOString(),
+    message: { role, content: [{ type: "text", text }] },
+  });
+  const turns = Array.from({ length: 26 }, (_, turn) => [
+    line(turn * 4, "user", "Read the next tide."),
+    line(turn * 4 + 2, "assistant", "Read."),
+  ]);
+  writeFileSync(
+    join(sessions, `${new Date(T0).toISOString().replace(/[:.]/g, "-")}_pi-tides.jsonl`),
+    `${[{ type: "session", version: 3, id: "pi-tides", cwd: "/work/tides" }, ...turns.flat()]
+      .map((entry) => JSON.stringify(entry))
+      .join("\n")}\n`,
+  );
+  clock = at(26 * 4);
+  tasks.close(task.id, { status: "done", reason: "answered", actor: "host" });
+  db.close();
+  return { id: task.id, key: task.key };
+}
+
+/**
+ * Issue #1643: "The detail stays steady while the pointer rests on a lane, and
+ * the lane list does not move." The window is tall enough
+ * that the card is centred below its full height, where a list that grew it moved
+ * another lane under the resting pointer, which closed the list and began again.
+ */
+test("resting the pointer on a Timeline lane opens its list once and moves no lane", async () => {
+  const userDataDir = scratchDir("infinitary-task-timeline-hover-");
+  const task = seedManyTurns(userDataDir);
+  const launched = await launchApp({ userDataDir });
+  try {
+    const { app, page } = launched;
+    await resizeWindow(app, page, { width: 1728, height: 1080 });
+    await expandDock(page, "now");
+    await nowFrame(page)
+      .locator('[data-now-group-header="landed"]')
+      .evaluate((el) => (el as HTMLElement).click());
+    await openRecord(page, task.key, task.id);
+    await runFromSearch(app, page, "cards.show-timeline");
+    await expect(commandSearch(page).dialog).toHaveCount(0);
+    await expect(timeline(page)).toBeVisible();
+    await atRest(timeline(page));
+
+    for (const name of ["working", "waiting-on-you", "nothing-recorded"]) {
+      await test.step(name, async () => {
+        const row = lane(page, name);
+        const box = await row.boundingBox();
+        if (!box) throw new Error(`the ${name} lane is not on screen`);
+        // Watching starts before the pointer moves, so no frame after it arrives is missed.
+        const watch = await row.evaluateHandle((el) => {
+          const root = el.closest("[data-task-timeline]");
+          const list = root?.querySelector("[data-time-stretches]");
+          const tops = new Set([el.getBoundingClientRect().top]);
+          const lists = [list?.textContent ?? ""];
+          const arrived = new Promise((enter) => {
+            el.addEventListener("mouseenter", enter, { once: true });
+          });
+          const rested = arrived.then(async () => {
+            for (let frame = 0; frame < 30; frame += 1) {
+              await new Promise((drawn) => requestAnimationFrame(drawn));
+              tops.add(el.getBoundingClientRect().top);
+              const listed = list?.textContent ?? "";
+              if (listed !== lists.at(-1)) lists.push(listed);
+            }
+            return { places: tops.size, openings: lists.length - 1, listed: lists.at(-1) ?? "" };
+          });
+          return { rested };
+        });
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        const { places, openings, listed } = await watch.evaluate(({ rested }) => rested);
+        expect(places).toBe(1);
+        expect(openings).toBeLessThanOrEqual(1);
+        // One length is listed for each bar the lane draws, and none for an empty lane.
+        const bars = await row.locator("[data-bar]").count();
+        expect(listed.split(" · ").filter(Boolean)).toHaveLength(bars);
+      });
+    }
   } finally {
     await launched.close();
   }

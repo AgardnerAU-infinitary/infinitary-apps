@@ -105,12 +105,19 @@
   text-align: end;
 }
 .fm-task-timeline .stretches {
+  display: grid;
   min-height: 1.5em;
   margin-inline-start: 148px;
   padding-inline: var(--space-2);
   color: var(--fg-3);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
+}
+.fm-task-timeline .stretches > p {
+  grid-area: 1 / 1;
+}
+.fm-task-timeline .held {
+  visibility: hidden;
 }
 .fm-task-timeline .overlap {
   color: var(--fg-3);

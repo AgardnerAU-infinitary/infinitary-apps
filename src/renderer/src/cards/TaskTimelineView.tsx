@@ -15,6 +15,18 @@ const DATED: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", ...C
 const momentWords = (at: number, whole: TaskTime) =>
   whole.to - whole.from < DAY_MS ? formatTime(at, CLOCK) : formatDateTime(at, DATED);
 
+/** A lane's stretches on one line of words; an empty lane has none. */
+const stretchWords = (lane: TaskTime["lanes"][number], time: TaskTime) =>
+  lane.spans
+    .map((stretch) =>
+      m.taskTimeSpanRead({
+        from: momentWords(stretch.from, time),
+        to: time.open && stretch.to === time.to ? m.taskTimeNow() : momentWords(stretch.to, time),
+        duration: timeWords(stretch.to - stretch.from),
+      }),
+    )
+    .join(" · ");
+
 /**
  * A task record's Timeline tab (the design skill's TaskRecord, "The Timeline
  * tab"; docs/task-record.md, "Where a task's time went"): every lane on one
@@ -119,22 +131,19 @@ export function TaskTimelineView({ time }: { time: TaskTime }) {
           );
         })}
       </ul>
-      <p className="stretches" data-time-stretches="" aria-live="polite">
-        {detail
-          ? detail.spans
-              .map((stretch) =>
-                m.taskTimeSpanRead({
-                  from: momentWords(stretch.from, time),
-                  to:
-                    time.open && stretch.to === time.to
-                      ? m.taskTimeNow()
-                      : momentWords(stretch.to, time),
-                  duration: timeWords(stretch.to - stretch.from),
-                }),
-              )
-              .join(" · ")
-          : null}
-      </p>
+      {/* The card is centred, so a place that grew with the shown list would move the
+          lanes under a resting pointer. Unseen copies of every list hold it at the
+          longest; the shown one stays a single live region, as they are never read. */}
+      <div className="stretches">
+        {time.lanes.map((lane) => (
+          <p key={lane.lane} className="held" aria-hidden="true">
+            {stretchWords(lane, time)}
+          </p>
+        ))}
+        <p data-time-stretches="" aria-live="polite">
+          {detail ? stretchWords(detail, time) : null}
+        </p>
+      </div>
       <p className="overlap">{m.taskTimeOverlap()}</p>
     </div>
   );
