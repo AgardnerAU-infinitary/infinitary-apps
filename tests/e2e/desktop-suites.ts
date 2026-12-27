@@ -221,6 +221,7 @@ export const DESKTOP_SUITES = [
   "not-typing-keys.spec.ts",
   "now-changes.spec.ts",
   "now-collapse.spec.ts",
+  "now-group-collapse.spec.ts",
   "now-hover.spec.ts",
   "now-panel.spec.ts",
   "now-pin.spec.ts",
