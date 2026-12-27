@@ -1046,7 +1046,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
               onChange={(event) => setQuery(event.currentTarget.value)}
               onKeyDown={(event) => {
                 if (event.key !== "ArrowDown" || event.nativeEvent.isComposing) return;
-                // As a list entered afresh, so Down reaches a match and not an open group's header.
+                // As a list entered afresh, so Down passes the open headers of Waiting on you, Working and Queued.
                 const first = rovingKey(navItems, null);
                 if (first === null) return;
                 event.preventDefault();

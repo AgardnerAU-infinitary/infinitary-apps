@@ -137,18 +137,18 @@ test("Waiting on you, Working and Queued collapse by press and keys, and stay co
       for (const group of GROUPS) await isClosed(group);
     });
 
-    await test.step("a restart finds them collapsed, and Backlog as it starts", async () => {
-      await press("working");
-      await isOpen("working");
+    await test.step("a restart keeps what was folded and what was opened again", async () => {
+      await press("queued");
+      await isOpen("queued");
       await launched.close();
       launched = await launchApp(options);
       ({ app, page } = launched);
       await expandDock(page, "now");
       await isClosed("waiting");
-      await isClosed("queued");
-      // A crewmate returns to the queue at launch, so Working has no row to
-      // show here; its open state is the other two's opposite, kept in the
-      // same list.
+      // The working crewmate returns to the queue at launch: Working has no row
+      // to show, and Queued holds the seeded venue among others.
+      await expect(header("queued")).toHaveAttribute("aria-expanded", "true");
+      await expect(rows("queued").filter({ hasText: "Book the venue" })).toHaveCount(1);
       await expect(header("backlog")).toHaveAttribute("aria-expanded", "false");
     });
   } finally {

@@ -1,7 +1,7 @@
 The now panel: what IS, as the `Now` panel of the right side rail (the activity feed on the left says what happened).
 When expanded, it has no waiting/working counts line: the host title row carries the panel's three header buttons, a dim search icon, the Group tasks list icon and the Open task board icon, beside the title and collapse button (`components/panel/Panel.prompt.md`, "Header buttons").
 Their accessible names and tooltips are "Search tasks", "Group tasks" and "Open task board".
-The list starts below that row with rows for "waiting on you", "working" and "queued", and two collapsed groups that show only their count until clicked: "backlog", "done · 7d".
+The list starts below that row with rows for "waiting on you", "working" and "queued", which start open, and two collapsed groups that show only their count until clicked: "backlog", "done · 7d".
 The order is nearest to happening first: waiting on you, working, queued, backlog, done · 7d.
 Queued is open work that starts by itself when nothing holds it (start policy when ready), a task that is starting until its crewmate begins, and a step only the captain can do whose card is still held on its waits, since that card comes up by itself once they clear; backlog is open work that waits for the captain's word (start policy on request).
 A blocker or a hold never moves a row between them: it is the row's one dim word and its status reason.
@@ -63,7 +63,8 @@ The field draws no clearing cross of its own: Esc and Close search do that job.
 The filter keeps the reach of the focus ring's glow (18px) clear on every side, because the panel's frame cuts whatever is drawn past its edge.
 The search ignores case and reads a curly apostrophe or quote in a title as the plain one a keyboard types, so `what's new` finds `What’s new in …`.
 Chips keep the project key as the filter handle; row chrome uses the display name.
-Group headers are the design system's micro labels; a collapsed group's header carries its mono count (the two open groups are already counted on the header line).
+Group headers are the design system's micro labels; every group that folds carries its mono count, open or not.
+Waiting on you, Working and Queued stay folded through a restart once folded; Backlog and Done start collapsed again.
 Queued and backlog also count crew-filed rows the captain has not opened, as ` · N new` beside the count, and such a row's one dim word is `found on <key>` unless it is blocked or held.
 A collapsible header ends with the host panel expand chevron: the same 14px down stroke the rail uses to collapse a panel, in `--fg-2`, turned 180° so it points up while the group is collapsed and down while it is open.
 In the app this is a Tier-2 frame template (`src/renderer/src/plugins/builtin/now/`), not this JSX; the look is the same, and with nothing to show there is no panel and no rail.
