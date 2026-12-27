@@ -364,7 +364,12 @@ The main process's own commands, the size keys, are never refused by the page.
 - `cards.choice-1` through `cards.choice-4` press the shown card's footer buttons (`choiceOrder` in `src/renderer/src/cards/footerGroups.ts`). ⌘1 is always the card's default, wherever it is drawn, so a person can learn one key for the recommended step (the captain's ask: "the default should always be cmd+1, and the number should grow from the right to the left"). ⌘2, ⌘3 and ⌘4 take the other buttons from the right edge leftward, quiet actions included; a card with no default starts ⌘1 at its rightmost button.
   On Linux Ctrl takes ⌘'s place.
   A fifth button has no key.
-  A task record's buttons take the same keys by the same order (`RecordPaneFooter`): the next step, at the right edge, is ⌘1, then Close as done and the end slot's buttons leftward; with no next step the rightmost button is ⌘1.
+  A task record's buttons take the same keys by the same order (`RecordPaneFooter`):
+  the next step,
+  at the right edge,
+  is ⌘1,
+  then Close as done and the end slot's buttons leftward;
+  with no next step the rightmost button is ⌘1.
   What the record's bar asks before it acts (Drop task, Close as done and Move to a computer) takes none, so no key confirms it.
   On any card, the key for a button that discards the task opens the same inline question as a click, with focus on Cancel.
   Critique, Advise and Review carefully carry a chevron of their own beside their words:
