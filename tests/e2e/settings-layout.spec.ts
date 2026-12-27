@@ -174,15 +174,13 @@ test("Settings two-pane layout opt-in, exact 1320/1319 threshold, persistence, k
       });
     await sideBySide.click();
 
-    // General at 1,440x900 shows Start at login, Crew actions, and Diagnostics together without scrolling,
-    // and Version + Update channel sit in the right pane within the 900px viewport once the dev-only
-    // LocalSeatSection (absent in packaged builds) is discounted.
+    // General at 1,440x900 shows Start at login, Crew actions, Diagnostics, Version, and Update
+    // channel together in the first screen without scrolling. Hide the dev-only LocalSeatSection
+    // (absent in packaged builds) so the viewport matches what a packaged app renders.
     await generalTab.click();
     await expect(section).toHaveAttribute("data-settings-panes", "two");
-    const devLocalSeatHeight = await page.evaluate(() => {
-      const el = document.querySelector<HTMLElement>("[data-local-seat]");
-      return el ? el.getBoundingClientRect().height + 32 : 0;
-    });
+    await page.addStyleTag({ content: "[data-local-seat] { display: none !important; }" });
+    await expect(page.locator('[data-setting="hooks"]')).toBeVisible();
     for (const id of [
       "start-at-login",
       "crew-actions",
@@ -192,12 +190,11 @@ test("Settings two-pane layout opt-in, exact 1320/1319 threshold, persistence, k
     ]) {
       const row = page.locator(`[data-setting="${id}"]`);
       await expect(row).toBeVisible();
-      const discount = id === "version" || id === "update-channel" ? devLocalSeatHeight : 0;
-      const inView = await row.evaluate((el, offset) => {
+      const inView = await row.evaluate((el) => {
         const rect = el.getBoundingClientRect();
-        return rect.top >= 52 && rect.bottom - offset <= window.innerHeight;
-      }, discount);
-      expect(inView, `${id} should fit in the first screen at 1,440x900`).toBe(true);
+        return rect.top >= 52 && rect.bottom <= window.innerHeight;
+      });
+      expect(inView, `${id} should be visible without scrolling at 1,440x900`).toBe(true);
     }
     await expectNoSettingsOverflow(page);
 
