@@ -265,6 +265,7 @@ export const DESKTOP_SUITES = [
   "rail-panels.spec.ts",
   "reader-integrations.spec.ts",
   "reader-record-words.spec.ts",
+  "record-choice-keys.spec.ts",
   "reader-web-pages.spec.ts",
   "rebuild-first-in-line.spec.ts",
   "record-info-tab.spec.ts",
