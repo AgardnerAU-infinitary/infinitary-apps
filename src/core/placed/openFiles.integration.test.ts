@@ -54,3 +54,27 @@ it.skipIf(process.platform !== "darwin")(
     }
   },
 );
+
+// A holder reading that failed on a busy Mac once left no cause to diagnose, so each names why it
+// gave nothing (docs/testing/leftover-run-folders.md). No listing here reaches another program:
+// macOS numbers none past 99998.
+it.skipIf(process.platform !== "darwin").each([
+  ["past its bound", process.pid, [], 8, /^listed past its output limit after \d+ ms$/],
+  [
+    "still listing at its limit",
+    process.pid,
+    ["-r", "1"],
+    1 << 20,
+    /^timed out at its 300 ms limit$/,
+  ],
+  ["of a program that ended", 99_999_999, [], 1 << 20, /^exited 1 after \d+ ms$/],
+] as const)("names why a reading %s gave nothing", async (_, pid, repeat, maxBuffer, why) => {
+  const causes: string[] = [];
+  const listed = await readLsof(["-a", "-p", String(pid), "-F", "pf", ...repeat], {
+    timeoutMs: repeat.length ? 300 : 3000,
+    maxBuffer,
+    failed: (cause) => causes.push(cause),
+  });
+  expect(listed).toBeNull();
+  expect(causes).toEqual([expect.stringMatching(why)]);
+});
