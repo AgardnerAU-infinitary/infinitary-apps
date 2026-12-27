@@ -102,8 +102,8 @@ function keyPadding(size: ButtonSize, keys: string): React.CSSProperties {
   return { padding: `${padY}px ${room} ${padY}px ${lead}` };
 }
 
-// The key's line: the button's own font at the label's line height, between the
-// same paddings as the label, so its baseline is the label's; the key itself
+// The key's line: the button's own font at the label's line height, starting
+// where the label's line does, so its baseline is the label's; the key itself
 // is the mono inline on that baseline.
 const keyLine: React.CSSProperties = {
   position: "absolute",
@@ -114,24 +114,24 @@ const keyLine: React.CSSProperties = {
 };
 
 /**
- * Room above and below a pending-capable label for its letters. At the
- * button's line height of 1 a face's letters stand taller than their line,
- * Space Grotesk's by 0.14em each side, and a label's box without this room
- * overflows by that much, which the window's language check refuses
- * (docs/i18n.md, "The checks"). It fits faces up to 1.5em tall. The cell's
- * negative margin gives the same room back, so a pending-capable button is as
- * tall as a plain one.
+ * Room above and below a pending-capable label, and a key, for its letters. At
+ * the button's line height of 1 a face's letters stand taller than their line,
+ * Space Grotesk's by 0.14em each side, and a box without this room overflows
+ * by that much, which the window's language check refuses (docs/i18n.md, "The
+ * checks"). It fits faces up to 1.5em tall. Each box gives the same room back
+ * in its margin or offset, so neither the button's height nor the baseline
+ * moves.
  */
-const PENDING_LABEL_AIR = "0.25em";
+const LINE_AIR = "0.25em";
 
 const pendingCell: React.CSSProperties = {
   display: "grid",
-  marginBlock: `calc(-1 * ${PENDING_LABEL_AIR})`,
+  marginBlock: `calc(-1 * ${LINE_AIR})`,
 };
 
 const pendingLabelBox: React.CSSProperties = {
   gridArea: "1 / 1",
-  paddingBlock: PENDING_LABEL_AIR,
+  paddingBlock: LINE_AIR,
 };
 
 const keyStyle: React.CSSProperties = {
@@ -244,8 +244,9 @@ export function Button({
           aria-hidden="true"
           style={{
             ...keyLine,
-            top: padY,
-            bottom: padY,
+            top: `calc(${padY}px - ${LINE_AIR})`,
+            bottom: `calc(${padY}px - ${LINE_AIR})`,
+            paddingBlock: LINE_AIR,
             visibility: pending ? "hidden" : undefined,
           }}
         >

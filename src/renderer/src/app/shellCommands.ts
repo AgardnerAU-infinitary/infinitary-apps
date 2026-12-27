@@ -61,7 +61,7 @@ import { cardReadyForCommands, cardStage } from "./cardStage";
 import { commandRefusal, FIND_A_TASK, type WindowFacts } from "./commandRefusals";
 import { callRefusal, mainMessageRefusal } from "./composer";
 import { landLostFocus, typingWhereFocusRested } from "./focusLanding";
-import { available, modalOpen } from "./focusRecovery";
+import { available, drawn, modalOpen } from "./focusRecovery";
 import { checkHomeUpdate, homeLeads, useHomeUpdateState } from "./homeUpdateState";
 import { noteNativeFocusPress, pressesSoFar } from "./presses";
 import { type CommandVia, pressForCommand } from "./pressInput";
@@ -175,10 +175,11 @@ function whenReady(ready: () => boolean, then: () => void, frames = 30): void {
   if (frames > 0) requestAnimationFrame(() => whenReady(ready, then, frames - 1));
 }
 
+const inShown = (entryId: string, selector: string) =>
+  `[data-card-layer] [data-stage-entry="shown"][data-stage-entry-id="${CSS.escape(entryId)}"] ${selector}`;
+
 function shownPart(entryId: string, selector: string): HTMLElement | null {
-  const part = document.querySelector<HTMLElement>(
-    `[data-card-layer] [data-stage-entry="shown"][data-stage-entry-id="${CSS.escape(entryId)}"] ${selector}`,
-  );
+  const part = document.querySelector<HTMLElement>(inShown(entryId, selector));
   return part && available(part) ? part : null;
 }
 
@@ -963,11 +964,14 @@ function windowFacts(s: ShellState): WindowFacts {
       const id = shownEntry(useShellStore.getState())?.id;
       return !!id && reviewModelChevron(id) !== null;
     })(),
+    // A disabled button keeps its place and key, as a card's action does.
     recordChoices: (() => {
       const id = shownEntry(useShellStore.getState())?.id;
-      let count = 0;
-      while (id && shownPart(id, `[data-record-footer] [data-card-choice="${count}"]`)) count += 1;
-      return count;
+      if (!id) return 0;
+      const buttons = document.querySelectorAll(
+        inShown(id, "[data-record-footer] [data-card-choice]"),
+      );
+      return [...buttons].filter(drawn).length;
     })(),
     taskCloseDone: (() => {
       const id = shownEntry(useShellStore.getState())?.id;

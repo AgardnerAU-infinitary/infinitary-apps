@@ -9,7 +9,7 @@ import { DROP_CANCEL_LABEL, DROP_TASK_LABEL } from "../../src/shared/recordDrop"
 import { scratchDir } from "../helpers/scratchDirs";
 import { hintOf } from "./desktop";
 import { launchApp } from "./launch";
-import { pressRow, recordBar, recordCard } from "./rails";
+import { expandDock, nowFrame, pressRow, recordBar, recordCard } from "./rails";
 import { showCard, shownCard } from "./stack";
 import { pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
 
@@ -37,6 +37,13 @@ test("a task record's buttons take a card's number keys, and no key answers what
     status: "idle",
     outcome: "The meter reads on time.",
   });
+  for (const [id, title] of [
+    ["blocker", "Replace the sensor"],
+    ["held", "Calibrate the sensor"],
+  ] as const) {
+    seedTask(tasks, { id, title, status: "queued", startPolicy: "on-request", worktreeDir: "" });
+  }
+  tasks.graph.link("blocker", "held", "blocks", "host");
   new CardStore(db).upsert({
     id: "card-monitor",
     title: DECISION,
@@ -109,10 +116,33 @@ test("a task record's buttons take a card's number keys, and no key answers what
       await unanswered("close-done");
     });
 
+    await test.step("a disabled next step keeps ⌘1, and the button after it keeps ⌘2", async () => {
+      const key = await page.evaluate(
+        async () => (await window.infinitary.tasks.detail("held")).key as string,
+      );
+      // Planned work waits behind the Tasks panel's collapsed backlog header.
+      // Chromium drops a native click into a hidden window's sandboxed frame.
+      await expandDock(page, "now");
+      const backlog = nowFrame(page).locator('[data-now-group-header="backlog"]');
+      await backlog.evaluate((header) => (header as HTMLElement).click());
+      await expect(backlog).toHaveAttribute("aria-expanded", "true");
+      await pressRow(page, key);
+      await expect(recordCard(page)).toHaveAttribute("data-task-record", "held");
+      const start = bar.getByRole("button", { name: "Start" });
+      await expect(start).toBeDisabled();
+      await hasKey(start, 0);
+      await hasKey(drop, 1);
+
+      await pressWindowKey(app, "1", ["meta"]);
+      await expect(confirm).toHaveCount(0);
+      await pressWindowKey(app, "2", ["meta"]);
+      await unanswered("drop-task");
+    });
+
     // Every ask was cancelled, so neither task closed.
     for (const id of ["waiting", "started"]) {
       const detail = await page.evaluate((task) => window.infinitary.tasks.detail(task), id);
-      expect(detail.status).not.toBe("done");
+      expect(detail.status).toBe("active");
     }
   } finally {
     await launched.close();

@@ -1,8 +1,12 @@
 /** A live control must still be visible and usable, including through its ancestors. */
 export function available(element: Element): element is HTMLElement {
+  return drawn(element) && !element.matches(":disabled");
+}
+
+/** A control the person can see, through its ancestors too, whether or not it takes a press now. */
+export function drawn(element: Element): element is HTMLElement {
   if (!(element instanceof HTMLElement) || !element.isConnected) return false;
-  if (element.matches(":disabled") || element.closest('[inert], [hidden], [aria-hidden="true"]'))
-    return false;
+  if (element.closest('[inert], [hidden], [aria-hidden="true"]')) return false;
   const style = getComputedStyle(element);
   return (
     style.visibility !== "hidden" &&

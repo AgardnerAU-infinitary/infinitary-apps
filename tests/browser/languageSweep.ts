@@ -28,7 +28,8 @@ export function inspectScreen(root: Element, authored: ReadonlySet<string> = new
       "[data-card-meta]",
       "[data-last-turn-words]",
       "[data-last-turn] .status",
-      "[data-card-choice]:not([data-note-done])",
+      // A card's choices are its author's words; a record's buttons are the app's.
+      "[data-card-choice]:not([data-note-done], [data-record-footer] *)",
       "[data-record-title]",
       "[data-record-card] > :nth-child(2)",
       "[data-card-files-names]",
