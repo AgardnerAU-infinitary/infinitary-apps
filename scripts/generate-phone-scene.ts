@@ -28,7 +28,8 @@ type NowRow = { task: PanelFoundTask; depth: number; home?: string | null; rest?
 type NowFilter = { query: string; projectId: string | null; tag?: string | null };
 type NowRows = {
   NOW_GROUPS: readonly string[];
-  OPEN_BY_DEFAULT: ReadonlySet<string>;
+  ALWAYS_OPEN: ReadonlySet<string>;
+  STARTS_OPEN: ReadonlySet<string>;
   rowsOf(board: NowBoard, filter: NowFilter): Map<string, NowRow[]>;
   earlierRowsOf(tasks: NowBoard["tasks"], groups: Map<string, NowRow[]>, filter: NowFilter): NowRow[];
   wordOf(task: PanelTaskRow): string;
@@ -87,7 +88,7 @@ try {
   const { reasoningWord } = await runner.import<typeof import("../src/shared/reasoning.ts")>(join(REPO_ROOT, "src/shared/reasoning.ts"));
   const { feedRelativeAge } = await runner.import<typeof import("../src/shared/relativeAge.ts")>(join(REPO_ROOT, "src/shared/relativeAge.ts"));
   const { clipPlanLine, foldPlan, planCounts } = await runner.import<typeof import("../src/shared/taskPlan.ts")>(join(REPO_ROOT, "src/shared/taskPlan.ts"));
-  const { earlierRowsOf, failedStartCount, newFilingCount, NOW_GROUPS, OPEN_BY_DEFAULT, rowsOf, rowTrailing, rowWaitLine, tagChipsOf, wordOf } = await runner.import<NowRows>(join(REPO_ROOT, "src/panels/now/rows.ts"));
+  const { earlierRowsOf, failedStartCount, newFilingCount, NOW_GROUPS, ALWAYS_OPEN, STARTS_OPEN, rowsOf, rowTrailing, rowWaitLine, tagChipsOf, wordOf } = await runner.import<NowRows>(join(REPO_ROOT, "src/panels/now/rows.ts"));
   const { failedCountWords, newCountWords } = await runner.import<typeof import("../src/panels/now/words.ts")>(join(REPO_ROOT, "src/panels/now/words.ts"));
   const { recordBarOf } = await runner.import<typeof import("../src/shared/recordBar.ts")>(join(REPO_ROOT, "src/shared/recordBar.ts"));
   const { partsSentenceSpeaks, partsStatusOf, recordAttentionOf, recordClosedLineOf } = await runner.import<typeof import("../src/shared/recordAttention.ts")>(join(REPO_ROOT, "src/shared/recordAttention.ts"));
@@ -836,7 +837,7 @@ try {
         .map(([section, rows]) => {
           const fresh = section === "queued" || section === "backlog" ? newFilingCount(rows) : 0;
           const failed = failedStartCount(rows.map((r) => r.task));
-          return { section, folds: !OPEN_BY_DEFAULT.has(section), count: rows.length,
+          return { section, folds: !ALWAYS_OPEN.has(section) && !STARTS_OPEN.has(section), count: rows.length,
             newWords: fresh > 0 ? newCountWords(fresh) : undefined,
             failedWords: section === "backlog" && failed > 0 ? failedCountWords(failed) : undefined,
             rows: rows.map(({ task, depth, home, rest }) => ({ key: task.key, depth, rest, word: wordOf(task), trailing: rowTrailing(task),

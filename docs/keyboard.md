@@ -590,7 +590,11 @@ A list is one Tab stop, and the arrows move through it, as lists do on a Mac.
 - The Tasks list (`src/panels/now/panel.tsx`, its keys in `nav.ts`): ↑ and ↓ move between the rows and the headers of the groups that open and close, Home and End to the ends; → opens a closed group and then steps into it, ← closes an open one and goes up from a row to its group's header; on a task with rows listed under it ← collapses it and → expands it first, and from a part ← goes to the row it is listed under (INF-3823); Enter opens the row's task as a click does; on a backlog row → moves to its Start, which Enter presses and ← leaves, and focus follows a task that starts to its row in its new group; → then reaches the row's pin (every row's first → where it has no Start), which Enter pins or unpins, and focus follows the row into or out of Pinned (INF-3127).
   A row's stop is its task's, whatever group lists it, and the stop focus was last on stays the list's Tab stop while it is listed (`rovingKey`), so F6 away and back finds it again; while its task sits in a closed group, that group's header holds the stop.
   A group that is always open has a label, not a stop.
-  Waiting on you, Working and Queued start open and close as the others do, left as they were through a restart; while one is open its header is not where the list's stop starts, so entering the list lands on a task.
+  Waiting on you,
+  Working and Queued start open and close as the others do,
+  left as they were through a restart;
+  while one is open its header is not where the list's stop starts,
+  so entering the list lands on a task.
   Focus resting on a row whose task moves to another group (queued to working as its crewmate begins) stays on its row there, or goes to the header of the closed group it moved into; a row that leaves the list hands focus to the list's stop as it then stands.
   In the Tasks search, ↓ goes to the first match, and Esc empties its words, then closes it; Close search, the next stop after the field, closes it too, and closed from the keyboard, focus goes to the list's stop.
   A row the keyboard rests on opens its summary beside it, as the pointer's rest does (`point.peekTask`), and Esc or leaving the row lets it go; a row's name carries its status, and the summary shows that status, the full title and the project.
