@@ -1,0 +1,11 @@
+reviewed ar/settings.md #appearance read=f70b07d44105a034 lines=e5c492d5
+reviewed de/settings.md #appearance read=f70b07d44105a034 lines=e5c492d5
+reviewed es/settings.md #appearance read=f70b07d44105a034 lines=e5c492d5
+reviewed fr/settings.md #appearance read=f70b07d44105a034 lines=e5c492d5
+reviewed ja/settings.md #appearance read=f70b07d44105a034 lines=e5c492d5
+reviewed ko/settings.md #appearance read=f70b07d44105a034 lines=e5c492d5
+reviewed pt-br/settings.md #appearance read=f70b07d44105a034 lines=e5c492d5
+reviewed ru/settings.md #appearance read=f70b07d44105a034 lines=e5c492d5
+reviewed vi/settings.md #appearance read=f70b07d44105a034 lines=e5c492d5
+reviewed zh-hans/settings.md #appearance read=f70b07d44105a034 lines=e5c492d5
+reviewed zh-hant/settings.md #appearance read=f70b07d44105a034 lines=e5c492d5
