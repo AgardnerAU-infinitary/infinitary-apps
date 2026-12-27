@@ -33,7 +33,10 @@ import { barWords } from "./partsBar";
 import { reconcileBoard, reconcileRows } from "./reconcile";
 import { painted } from "./row";
 import {
+  ALWAYS_OPEN,
+  CLOSED_GROUPS_KEY,
   COLLAPSED_KEY,
+  closedGroupsOf,
   collapsedIdsOf,
   earlierRowsOf,
   foldedRowsOf,
@@ -56,7 +59,6 @@ import {
   newestListedWrite,
   newFilingCount,
   noTagsWhy,
-  OPEN_BY_DEFAULT,
   OPEN_PRIORITY_GROUPS_KEY,
   OPEN_TAG_GROUPS_KEY,
   onRail,
@@ -69,6 +71,7 @@ import {
   priorityGroupsOf,
   projectChipsOf,
   rowsOf,
+  STARTS_OPEN,
   summaryOf,
   type TagFilter,
   type TagGroupKey,
@@ -93,8 +96,9 @@ export { Group } from "./group";
  * "The app's own panels are ordinary folders"), compiled by the panel
  * compiler into the app's pinned library and drawn in its own page like a
  * panel added from elsewhere, on the API every panel gets. It reads the
- * live board (`tasks.board`) and paints rows for "waiting on you" and
- * "working", with the other groups collapsed to a count.
+ * live board (`tasks.board`) and paints rows for "waiting on you",
+ * "working" and "queued", which collapse on a press, with Backlog and Done
+ * collapsed to a count.
  *
  * Its own code says whether it shows and what it holds (`rail`): it is on
  * its rail once the board holds an ask's record or a row it lists, and
@@ -169,6 +173,9 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   // Where this panel was left, as its page was born (./kept.ts).
   const [place] = useState(() => tasksPlaceOf(rail?.kept ?? null));
   const [expanded, setExpanded] = useState<ReadonlySet<PanelGroup>>(() => new Set(place.expanded));
+  // Kept in the panel's store, as collapsed tasks are, not in the panel's
+  // place: these groups start open, so a restart would otherwise undo the fold.
+  const [closedGroups, setClosedGroups] = useState<ReadonlySet<PanelGroup>>(() => new Set());
   const [found, setFound] = useState<{ query: string; tasks: PanelFoundTask[] }>({
     query: "",
     tasks: [],
@@ -320,6 +327,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   useEffect(() => {
     let live = true;
     const readers: Record<string, (value: unknown) => void> = {
+      [CLOSED_GROUPS_KEY]: (value) => setClosedGroups(new Set(closedGroupsOf(value))),
       [COLLAPSED_KEY]: (value) => setCollapsed(new Set(collapsedIdsOf(value))),
       [GROUPING_KEY]: (value) => setGrouping(groupingOf(value)),
       [OPEN_TAG_GROUPS_KEY]: (value) => setOpenTagGroups(new Set(openTagGroupsOf(value))),
@@ -369,6 +377,19 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     (next: Grouping) => {
       setGrouping(next);
       void store.set(GROUPING_KEY, next).catch(() => {});
+    },
+    [store],
+  );
+  const closedGroupsNow = useRef(closedGroups);
+  closedGroupsNow.current = closedGroups;
+  const toggleClosedGroup = useCallback(
+    (group: PanelGroup) => {
+      const next = new Set(closedGroupsNow.current);
+      if (next.has(group)) next.delete(group);
+      else next.add(group);
+      closedGroupsNow.current = next;
+      setClosedGroups(next);
+      void store.set(CLOSED_GROUPS_KEY, [...next]).catch(() => {});
     },
     [store],
   );
@@ -567,7 +588,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
       observer.disconnect();
       root.removeEventListener("animationend", measure);
     };
-  }, [edgeEnds, expanded, folded]);
+  }, [edgeEnds, expanded, closedGroups, folded]);
   const inspectedId = restedId ?? view.litTaskId;
   const edges = useMemo(
     () =>
@@ -704,6 +725,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   const toggle = (group: ListGroup) => {
     if (isTagGroup(group)) toggleTagGroup(group);
     else if (isPriorityGroup(group)) togglePriorityGroup(group);
+    else if (STARTS_OPEN.has(group)) toggleClosedGroup(group);
     else toggleGroup(group);
   };
   const toggleGroup = (group: PanelGroup) =>
@@ -728,8 +750,11 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
       (group) => (rows.get(group) ?? []).length > 0 || (group === "landed" && doneLeftOut > 0),
     ).map((group) => ({
       group: group as ListGroup,
-      open: narrowed || OPEN_BY_DEFAULT.has(group) || expanded.has(group),
-      collapsible: !OPEN_BY_DEFAULT.has(group),
+      open:
+        narrowed ||
+        ALWAYS_OPEN.has(group) ||
+        (STARTS_OPEN.has(group) ? !closedGroups.has(group) : expanded.has(group)),
+      collapsible: !ALWAYS_OPEN.has(group),
       taskIds: (folded.get(group)?.shown ?? []).map((row) => row.task.id),
       foldedTaskIds: foldedRowsOf(group, rows.get(group) ?? []).map((row) => row.task.id),
       byTag: false,
@@ -743,6 +768,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     folded,
     narrowed,
     expanded,
+    closedGroups,
     doneLeftOut,
     byTag,
     byPriority,

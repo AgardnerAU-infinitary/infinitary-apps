@@ -4,6 +4,7 @@ import { pickFrom, seededRandom } from "../../../tests/helpers/seededRandom";
 import { RECORD_NEXT_LABELS } from "../../shared/recordBar";
 import { taskMovesOf } from "../../shared/taskMoves";
 import {
+  closedGroupsOf,
   earlierRowsOf,
   foldedRowsOf,
   foldRows,
@@ -1739,5 +1740,18 @@ describe("tasks resting at the end of Working (INF-7344)", () => {
       { text: "0 working" },
       { text: "2 idle" },
     ]);
+  });
+});
+
+// Issue 2211: a group left collapsed is found so after a restart, read back
+// from the panel's store.
+describe("the groups left collapsed", () => {
+  it("reads back only the groups that start open, whatever else the store holds", () => {
+    expect(closedGroupsOf(["queued", "backlog", "pinned", 7, "waiting"])).toEqual([
+      "queued",
+      "waiting",
+    ]);
+    expect(closedGroupsOf({ queued: true })).toEqual([]);
+    expect(closedGroupsOf(undefined)).toEqual([]);
   });
 });

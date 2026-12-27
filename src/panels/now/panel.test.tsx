@@ -52,7 +52,7 @@ function board(): PanelTaskBoard {
 }
 
 function group(
-  name: "backlog" | "landed" | "earlier",
+  name: "waiting" | "working" | "queued" | "backlog" | "landed" | "earlier",
   open: boolean,
   row: PanelFoundTask = task(),
   litTaskId: string | null = null,
@@ -140,6 +140,22 @@ describe("a group that opens and closes", () => {
     expect(expandChevron(group("landed", false))).toBe(closed);
     expect(expandChevron(group("backlog", true))).toBe(opened);
   });
+});
+
+describe("Waiting on you, Working and Queued (issue 2211)", () => {
+  it.each(["waiting", "working", "queued"] as const)(
+    "%s closes to its count, and keeps the count and mark while open",
+    (name) => {
+      const closed = group(name, false);
+      expect(closed).toContain('aria-expanded="false"');
+      expect(closed).toContain(`data-now-count="${name}">1<`);
+      expect(closed).not.toContain('data-now-row="t1"');
+      const open = group(name, true);
+      expect(open).toContain('aria-expanded="true"');
+      expect(open).toContain(`data-now-count="${name}">1<`);
+      expect(open).toContain('data-now-row="t1"');
+    },
+  );
 });
 
 // INF-3750's option B: a collapsed Done counts the rows a board read without
