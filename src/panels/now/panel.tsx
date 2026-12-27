@@ -1046,10 +1046,11 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
               onChange={(event) => setQuery(event.currentTarget.value)}
               onKeyDown={(event) => {
                 if (event.key !== "ArrowDown" || event.nativeEvent.isComposing) return;
-                const first = navItems[0];
-                if (!first) return;
+                // As a list entered afresh, so Down reaches a match and not an open group's header.
+                const first = rovingKey(navItems, null);
+                if (first === null) return;
                 event.preventDefault();
-                focusStop(first.key);
+                focusStop(first);
               }}
             />
             <IconButton
