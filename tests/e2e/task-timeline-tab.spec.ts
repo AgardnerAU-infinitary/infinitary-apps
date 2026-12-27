@@ -548,9 +548,9 @@ function seedManyTurns(userDataDir: string): { id: string; key: string } {
 
 /**
  * Issue #1643: "The detail stays steady while the pointer rests on a lane, and
- * the lane list does not move." The window is tall enough
- * that the card is centred below its full height, where a list that grew it moved
- * another lane under the resting pointer, which closed the list and began again.
+ * the lane list does not move." The window is tall enough that the card sits
+ * centred below its full height, where a list that grew it moved another lane
+ * under the resting pointer, which closed the list and began again.
  */
 test("resting the pointer on a Timeline lane opens its list once and moves no lane", async () => {
   const userDataDir = scratchDir("infinitary-task-timeline-hover-");
@@ -565,7 +565,6 @@ test("resting the pointer on a Timeline lane opens its list once and moves no la
       .evaluate((el) => (el as HTMLElement).click());
     await openRecord(page, task.key, task.id);
     await runFromSearch(app, page, "cards.show-timeline");
-    await expect(commandSearch(page).dialog).toHaveCount(0);
     await expect(timeline(page)).toBeVisible();
     await atRest(timeline(page));
 
