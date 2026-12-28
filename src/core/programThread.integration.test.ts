@@ -170,10 +170,10 @@ describe("a program whose output is kept by line", () => {
     expect((await lines(script, bytes - 1)).over).toBe("stdout");
   });
 
-  it("judges a last line without a newline, and bounds one that never ends", async () => {
+  it("judges a last line without a newline, and bounds one still arriving", async () => {
     expect((await lines("printf '2 ž\\n1 ž'", 1024)).stdout).toBe("1 ž");
     expect((await lines("printf '1 ž\\n2 ž'", 1024)).stdout).toBe("1 ž\n");
-    expect((await lines("yes 2 | tr -d '\\n'", 1024)).over).toBe("stdout");
+    expect((await lines("head -c 4096 /dev/zero", 1024)).over).toBe("stdout");
   });
 });
 
