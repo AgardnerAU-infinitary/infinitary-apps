@@ -43,6 +43,9 @@ const { taskPeek } = await import("../plugins/point/taskPeek");
 const board = (tasks: TaskView[]) =>
   push?.({ seq: 1, at: 1, projects: [], links: [], tasks } as TaskBoard);
 
+/** Lookups go out in a microtask, so a count read any sooner misses one just asked for. */
+const lookupsSent = () => new Promise<void>((done) => setImmediate(done));
+
 afterEach(() => {
   subscribe.mockClear();
   stop.mockClear();
@@ -77,6 +80,7 @@ describe("the window's task key store", () => {
     expect(heard).toHaveBeenCalled();
     // A later asker of the same key finds it without asking again.
     const three = taskKeyIndex.watch(["FI3-7"]);
+    await lookupsSent();
     expect(read).toHaveBeenCalledTimes(1);
     for (const done of [one, two, three, quiet]) done();
   });
@@ -102,6 +106,7 @@ describe("the window's task key store", () => {
     await vi.waitFor(() => expect(taskKeyIndex.task("TES-234")?.projectId).toBe("p-harbor"));
     read.mockClear();
     holding(["harbor-times", "tide-tables"], ["capacity-map"]);
+    await lookupsSent();
     expect(read).not.toHaveBeenCalled();
 
     earlier["TES-234"] = said("p-maps");
