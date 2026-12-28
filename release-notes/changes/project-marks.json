@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "project-marks",
+      "kind": "feature",
+      "title": "Give a project its own color or emoji",
+      "body": "In Settings → Projects, a project's page has a Color and an Emoji. The color sits in a small box behind the project's letters on its cards, and the emoji sits left of the task key, right of it or on both sides, so you can tell your projects' cards apart at a glance.",
+      "area": "projects",
+      "picture": {
+        "dark": "project-marks-dark.webp",
+        "light": "project-marks-light.webp",
+        "alt": "Three open cards in a list, each key marked for its project: CAP in a teal box between two smiling faces, ILD with a book on its right, and TES in an orange box with a ship on its left"
+      },
+      "docsSite": ["projects"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

@@ -146,6 +146,20 @@ Du kannst auch deinen ersten Offizier bitten, einem Projekt Tags hinzuzufügen, 
 Eine Aufgabe, die in ein anderes Projekt wechselt, verliert ihre Tags, es sei denn, ihr ganzes Projekt ist in dem anderen aufgegangen.
 Wie du eine Aufgabe taggst und Aufgaben nach Tag findest, steht unter [Aufgaben und Crewmitglieder](/de/tasks-and-crewmates/#tags).
 
+## Farbe und Emoji {#color-and-emoji}
+
+Eine Farbe, ein Emoji oder beides kennzeichnet die Karten eines Projekts, sodass du auf einen Blick siehst, um welches Projekt es auf einer Karte geht.
+
+Die Seite eines Projekts hat beides unter seinen Einstellungen:
+
+- **Farbe** legt ein kleines abgerundetes Feld in dieser Farbe hinter die Buchstaben des Projekts, etwa CAP in CAP-839.
+- **Emoji** setzt ein Emoji neben den Schlüssel der Aufgabe: links, rechts oder auf beide Seiten.
+  **Emoji wählen** nimmt eines, das du eingibst, oder eines der wenigen, die dort stehen.
+
+**Keine** nimmt die Farbe weg, und **Entfernen** nimmt das Emoji weg.
+Du kannst auch deinen ersten Offizier bitten, eines von beiden festzulegen.
+Die Apps für iPhone, iPad und Android zeigen sie nicht.
+
 ## Arbeitskopien {#working-copies}
 
 Deine Crew arbeitet nie direkt im Ordner deines Projekts.

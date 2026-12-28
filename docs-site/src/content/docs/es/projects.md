@@ -146,6 +146,20 @@ También puedes pedirle a tu primer oficial que agregue, cambie o quite las etiq
 Una tarea que pasa a otro proyecto pierde sus etiquetas, a menos que todo su proyecto se haya unido a ese.
 Para etiquetar una tarea y para encontrar tareas por etiqueta, consulta [Tareas y tripulantes](/es/tasks-and-crewmates/#tags).
 
+## Color y emoji {#color-and-emoji}
+
+Un color, un emoji o ambos distinguen las tarjetas de un proyecto, para que sepas de un vistazo de qué proyecto trata una tarjeta.
+
+La página de un proyecto tiene los dos entre sus ajustes:
+
+- **Color** pone un pequeño recuadro redondeado de ese color detrás de las letras del proyecto, como CAP en CAP-839.
+- **Emoji** pone un emoji junto a la clave de la tarea: a la izquierda, a la derecha o a ambos lados.
+  **Elegir un emoji** acepta uno que escribas o uno de los pocos que muestra.
+
+**Ninguno** quita el color, y **Quitar** quita el emoji.
+También puedes pedirle a tu primer oficial que ponga cualquiera de los dos.
+Las apps para iPhone, iPad y Android no los muestran.
+
 ## Copias de trabajo {#working-copies}
 
 Tu tripulación nunca trabaja directamente en la carpeta de tu proyecto.

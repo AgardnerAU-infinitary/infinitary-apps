@@ -1,4 +1,13 @@
 import {
+  type EmojiSide,
+  markAfter,
+  type ProjectColor,
+  type ProjectMark,
+  type ProjectMarkChange,
+  type ProjectMarkChangeResult,
+  projectMarkSchema,
+} from "@shared/projectMarks";
+import {
   deriveProjectKey,
   normalizeProjectKey,
   ProjectKeyRefusal,
@@ -37,6 +46,8 @@ export type ProjectRecord = {
   archivedAt: number | null;
   /** The project a move combined this removed one into (INF-5005), when one did. */
   combinedInto?: string | null;
+  /** The color and emoji its task keys show (docs/project-marks.md), when it has either. */
+  mark?: ProjectMark | undefined;
 };
 
 type Row = {
@@ -49,9 +60,24 @@ type Row = {
   created_at: number;
   archived_at: number | null;
   combined_into?: string | null;
+  mark_color?: ProjectColor | null;
+  mark_emoji?: string | null;
+  mark_side?: EmojiSide | null;
 };
 
+/** A row's mark, or undefined for a project with none; an unknown color or side reads as none. */
+function markOf(row: Row): ProjectMark | undefined {
+  if (!row.mark_color && !row.mark_emoji) return undefined;
+  const saved = projectMarkSchema.parse({
+    color: row.mark_color ?? undefined,
+    emoji: row.mark_emoji ?? undefined,
+    side: row.mark_side ?? undefined,
+  });
+  return markAfter(saved, {});
+}
+
 function fromRow(row: Row): ProjectRecord {
+  const mark = markOf(row);
   return {
     id: row.id,
     key: row.key,
@@ -62,6 +88,7 @@ function fromRow(row: Row): ProjectRecord {
     createdAt: row.created_at,
     archivedAt: row.archived_at,
     ...(row.combined_into ? { combinedInto: row.combined_into } : {}),
+    ...(mark ? { mark } : {}),
   };
 }
 
@@ -269,6 +296,29 @@ export class ProjectStore {
       .run(name, projectId);
   }
 
+  /**
+   * Change a live project's mark (docs/project-marks.md). Scratch and the
+   * personal workspace take none: Settings has no page to change it on.
+   */
+  setMark({ projectId, ...change }: ProjectMarkChange): ProjectMarkChangeResult {
+    const project = this.get(projectId);
+    if (project?.kind !== "repo" || project.archivedAt !== null)
+      throw new Error("That project is not here. It may have been removed."); // i18n-exempt: a refusal the first mate and Settings show, as rename's
+    if (this.repositoriesOf(projectId).some((repo) => repo.kind === "personal"))
+      throw new Error(`${project.name} is the personal workspace and takes no mark.`); // i18n-exempt: a refusal served to the first mate; Settings draws no rows for it
+    const was = project.mark ?? {};
+    const mark = markAfter(was, change);
+    this.saveMark(projectId, mark);
+    return { projectId, name: project.name, was, mark };
+  }
+
+  private saveMark(projectId: string, mark: ProjectMark): void {
+    this.db
+      // i18n-exempt: SQL, never shown to a person
+      .prepare("UPDATE projects SET mark_color = ?, mark_emoji = ?, mark_side = ? WHERE id = ?")
+      .run(mark.color ?? null, mark.emoji ?? null, mark.side ?? null, projectId);
+  }
+
   /** A row verbatim (the task export's reload); the caller checked for collisions. */
   insert(project: ProjectRecord): void {
     this.db
@@ -287,6 +337,7 @@ export class ProjectStore {
         project.archivedAt,
         project.combinedInto ?? null,
       );
+    if (project.mark) this.saveMark(project.id, project.mark);
   }
 
   /** A project's sequence never runs backwards; an import raises it to what its rows used. */

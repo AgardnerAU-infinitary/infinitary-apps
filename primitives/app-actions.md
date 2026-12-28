@@ -132,7 +132,12 @@ and add its states to `settingPressCards.test.ts`.
 
 ## Compositions
 
-- Settings → Projects and the first mate's `project-settings`, `project-runs-on`, `project-name` and `project-tags` share this path ([projects-and-working-copies.md](projects-and-working-copies.md); tags in `docs/task-tags.md`).
+- Settings → Projects and the first mate's `project-settings`,
+  `project-runs-on`,
+  `project-name`,
+  `project-mark` and `project-tags` share this path ([projects-and-working-copies.md](projects-and-working-copies.md);
+  marks in `docs/project-marks.md`,
+  tags in `docs/task-tags.md`).
 - Settings → Automation's edits are catalog lines over `inf:automation:list` ([automation.md](automation.md)).
 - Settings → Intelligence (first mate model and account, crew slots, pins, routing, decision answerer) is catalog lines ([intelligence-buckets.md](intelligence-buckets.md)).
 - Proposal and hand-over cards are ordinary host cards under [cards-and-consent.md](cards-and-consent.md); `show-card` brings a card forward and runs no effect.

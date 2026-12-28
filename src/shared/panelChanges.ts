@@ -36,6 +36,7 @@ export const PANEL_CHANGES = {
   "project-settings": true,
   "project-move": true,
   "project-name": true,
+  "project-mark": true,
   "project-tags": [
     "destructive",
     "Removing a tag takes it off every task for good; tags are not panel data yet",

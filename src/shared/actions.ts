@@ -55,6 +55,7 @@ import {
   servedUntil,
 } from "./knowledge";
 import { liveVoiceStyleLines } from "./liveVoiceStyleActions";
+import { markLine } from "./markAction";
 import { reasoningChoiceSchema, slotSchema } from "./modelSlots";
 import { panelLines } from "./panelActions";
 import { phoneOffer } from "./phoneInviteOffer";
@@ -355,6 +356,7 @@ const actionLines = {
     }),
     done: (v) => `Renamed project ${v.was as string} to ${v.name as string}`,
   },
+  "project-mark": markLine,
   ...tagLines,
   // Where a project's next task starts (docs/helper.md, "Runs on"): asked,
   // like the project's other settings. A task already started finishes

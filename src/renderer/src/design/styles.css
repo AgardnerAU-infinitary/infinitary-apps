@@ -6,6 +6,7 @@
 @import "./tokens/effects.css";
 @import "./tokens/scrollbars.css";
 @import "./reveals.css";
+@import "./core/projectMark.css";
 @import "./voice/callControls.css";
 @import "./voice/captureControls.css";
 

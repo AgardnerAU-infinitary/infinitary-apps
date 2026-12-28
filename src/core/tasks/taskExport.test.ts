@@ -230,6 +230,21 @@ describe("the task export (task-system P5)", () => {
     ).not.toHaveProperty("combinedInto");
   });
 
+  // docs/project-marks.md: a reload keeps the marks a person chose, and an export from before them still reads.
+  it("carries a project's color and emoji through an export and a reload", () => {
+    const source = populated();
+    const { id } = source.tasks.projects.list().find(({ key }) => key === "NIA") ?? { id: "" };
+    source.tasks.changeProjectMark({ projectId: id, color: "teal", emoji: "🌱", side: "left" });
+    const exported = exportTaskRecords(source.tasks, 5_000);
+    const target = new TaskService({ db: openInMemoryDatabase(), strict: true });
+    target.archive.importRecords(parseTaskExport(exported.join("\n")));
+    expect(target.projects.get(id)?.mark).toEqual({ color: "teal", emoji: "🌱", side: "left" });
+    const older = exported.map((line) => line.replace(/,"mark":\{[^}]*\}/, ""));
+    expect(parseTaskExport(older.join("\n")).projects.find((p) => p.id === id)).not.toHaveProperty(
+      "mark",
+    );
+  });
+
   // INF-1288 piece 3, the captain's "Remove the two fields nothing reads":
   // an export an older build wrote still carries them.
   it("imports an older build's export with its retired fields, and exports it again without them", () => {

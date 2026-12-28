@@ -36,6 +36,12 @@ One rule, one summary and one way of opening serve every place; a card body's ke
   A click or Enter on either part opens the task's record in front of the card, never the task's waiting decision - that is the card itself - and Hide or Esc on that record comes back to the card while it is still up (`../cards/TaskRecord`, "From a card").
   Show Info on the card, by name in command search, opens the same record; Show Crewmate and Show Browser open the task's other tabs where it has them.
   Everywhere else on the card - its title, its body, its thread - the card's own key is a link like any other key, and a click or Enter on it opens the same record in front of the card.
+- **A project's mark (`docs/project-marks.md`).**
+  A project the person gave a color, an emoji or both shows it on its key in a card's head, a first mate card's project parts, a record's head, a Cards row and a past card's strip, and on its page's heading in Settings.
+  The color is a box behind the project part alone, padded 2px by 5px at `--radius-s`, a tint of one of eight hues; it is the person's label, never a state, so it is no token and nothing else in the app draws with it.
+  The letters stay `--fg-1` on it, and a rest rings the box in its hue in place of turning them `--accent`, which is too faint on a light tint.
+  The emoji stands 6px from the key, on its left, its right or both sides, outside both links and unread by a screen reader.
+  A key anywhere else draws no mark, so a paragraph or a list of keys stays calm.
 - **Where a key stays text.**
   A key inside a control that already does one thing stays text, so the control keeps its one action: a button, a toggle's summary (an Activity line's, whose opened text links), a `role=button` element, a draft button, a link, a Tasks row or a board tile, a Knowledge list row, a Cards row title, an action label, a collapsed panel's newest line and a thread's collapsed cue.
   A choice's label in a card body is not such a control: its key links, a click on the key opens the task and leaves the choice as it was, and the label's other words still pick it.

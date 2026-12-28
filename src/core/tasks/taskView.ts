@@ -551,6 +551,7 @@ function projectView(
     ...(repos.length > 0 ? { repos } : {}),
     archived: project.archivedAt !== null,
     ...tagsOf(tags),
+    ...(project.mark ? { mark: project.mark } : {}),
     counts,
   };
 }

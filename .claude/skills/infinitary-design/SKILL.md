@@ -13,4 +13,4 @@ For other visual artifacts (slides, standalone mocks, etc), copy assets out and 
 If working on production code, you can copy assets and read the rules here to become an expert in designing with this brand.
 If the user invokes this skill without any other guidance, ask them what they want to build or design, ask some questions, and act as an expert designer who outputs HTML artifacts _or_ production code, depending on the need.
 
-Key rules: dark deep-space base, one ice-cyan accent, Space Grotesk + JetBrains Mono, cards not chat bubbles, the first mate character is a 4D tesseract of lines and dots (canvas), crewmates are 3D solids (tetrahedron to geodesic sphere by intelligence slot) and never focal, no emoji, sentence case, mono for all data.
+Key rules: dark deep-space base, one ice-cyan accent, Space Grotesk + JetBrains Mono, cards not chat bubbles, the first mate character is a 4D tesseract of lines and dots (canvas), crewmates are 3D solids (tetrahedron to geodesic sphere by intelligence slot) and never focal, no emoji but the one a person picks for a project, sentence case, mono for all data.

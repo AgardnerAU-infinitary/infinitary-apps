@@ -37,6 +37,7 @@ import {
   personalPanelsSchema,
   shellPreferencesSchema,
 } from "../preferences";
+import { projectMarkChangeResultSchema, projectMarkChangeSchema } from "../projectMarks";
 import { projectPanelViewSchema } from "../projectPanels";
 import { runbookViewSchema } from "../runbooks";
 import {
@@ -104,6 +105,17 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([z.string().min(1), z.string().trim().min(1)]),
     response: z.object({ id: z.string(), name: z.string(), was: z.string() }),
+  },
+  // A project's mark (docs/project-marks.md, `project-marks.md`): the color
+  // and the emoji its task keys show. Settings and the first mate's
+  // `project-mark` line share it; a refusal throws its words, and nothing
+  // is written.
+  "inf:projects:mark": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([projectMarkChangeSchema]),
+    response: projectMarkChangeResultSchema,
   },
   // A project's own tags (docs/task-tags.md, `project-tags.md`): add one,
   // edit its name or description, or remove it from every task. Settings

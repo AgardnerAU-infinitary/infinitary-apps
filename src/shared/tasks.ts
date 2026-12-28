@@ -14,6 +14,7 @@ import { slotSchema } from "./modelSlots";
 import { effortSwitchViewSchema, modelSwitchViewSchema } from "./modelSwitch";
 import { personalReadSchema } from "./personalSet";
 import { placementSnapshotSchema } from "./placement";
+import { projectMarkSchema } from "./projectMarks";
 import { reasoningSchema } from "./reasoning";
 import { repoDeliverySchema, repoKindSchema } from "./repos";
 import { captainActionSchema, requiredActionStatusSchema } from "./requiredActions";
@@ -869,6 +870,11 @@ export const projectViewSchema = z.object({
    * it has none, and on an older home.
    */
   tags: z.array(projectTagViewSchema).optional(),
+  /**
+   * The color and emoji its task keys show (docs/project-marks.md). Absent
+   * while it has neither, and on an older home.
+   */
+  mark: projectMarkSchema.optional(),
   counts: z.object({
     /** Broader durable attention, including holds and dead dependencies. */
     needsYou: z.number(),

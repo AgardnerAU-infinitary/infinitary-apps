@@ -102245,6 +102245,35 @@
                     ]
                   }
                 },
+                "mark": {
+                  "type": "object",
+                  "properties": {
+                    "color": {
+                      "type": "string",
+                      "enum": [
+                        "red",
+                        "orange",
+                        "yellow",
+                        "green",
+                        "teal",
+                        "blue",
+                        "purple",
+                        "pink"
+                      ]
+                    },
+                    "emoji": {
+                      "type": "string"
+                    },
+                    "side": {
+                      "type": "string",
+                      "enum": [
+                        "left",
+                        "right",
+                        "both"
+                      ]
+                    }
+                  }
+                },
                 "counts": {
                   "type": "object",
                   "properties": {
@@ -129735,6 +129764,35 @@
                 ]
               }
             },
+            "mark": {
+              "type": "object",
+              "properties": {
+                "color": {
+                  "type": "string",
+                  "enum": [
+                    "red",
+                    "orange",
+                    "yellow",
+                    "green",
+                    "teal",
+                    "blue",
+                    "purple",
+                    "pink"
+                  ]
+                },
+                "emoji": {
+                  "type": "string"
+                },
+                "side": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right",
+                    "both"
+                  ]
+                }
+              }
+            },
             "counts": {
               "type": "object",
               "properties": {
@@ -129810,6 +129868,144 @@
           "id",
           "name",
           "was"
+        ]
+      }
+    },
+    "inf:projects:mark": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "projectId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "color": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "red",
+                      "orange",
+                      "yellow",
+                      "green",
+                      "teal",
+                      "blue",
+                      "purple",
+                      "pink"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "emoji": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "side": {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right",
+                  "both"
+                ]
+              }
+            },
+            "required": [
+              "projectId"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "was": {
+            "type": "object",
+            "properties": {
+              "color": {
+                "type": "string",
+                "enum": [
+                  "red",
+                  "orange",
+                  "yellow",
+                  "green",
+                  "teal",
+                  "blue",
+                  "purple",
+                  "pink"
+                ]
+              },
+              "emoji": {
+                "type": "string"
+              },
+              "side": {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right",
+                  "both"
+                ]
+              }
+            }
+          },
+          "mark": {
+            "type": "object",
+            "properties": {
+              "color": {
+                "type": "string",
+                "enum": [
+                  "red",
+                  "orange",
+                  "yellow",
+                  "green",
+                  "teal",
+                  "blue",
+                  "purple",
+                  "pink"
+                ]
+              },
+              "emoji": {
+                "type": "string"
+              },
+              "side": {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right",
+                  "both"
+                ]
+              }
+            }
+          }
+        },
+        "required": [
+          "projectId",
+          "name",
+          "was",
+          "mark"
         ]
       }
     },
@@ -173447,6 +173643,7 @@
                       "project-settings",
                       "project-move",
                       "project-name",
+                      "project-mark",
                       "project-runs-on",
                       "device-rename",
                       "device-hours",
@@ -174164,6 +174361,7 @@
                       "project-settings",
                       "project-move",
                       "project-name",
+                      "project-mark",
                       "project-runs-on",
                       "device-rename",
                       "device-hours",
@@ -175097,6 +175295,7 @@
                       "project-settings",
                       "project-move",
                       "project-name",
+                      "project-mark",
                       "project-runs-on",
                       "device-rename",
                       "device-hours",
@@ -206386,6 +206585,35 @@
                     ]
                   }
                 },
+                "mark": {
+                  "type": "object",
+                  "properties": {
+                    "color": {
+                      "type": "string",
+                      "enum": [
+                        "red",
+                        "orange",
+                        "yellow",
+                        "green",
+                        "teal",
+                        "blue",
+                        "purple",
+                        "pink"
+                      ]
+                    },
+                    "emoji": {
+                      "type": "string"
+                    },
+                    "side": {
+                      "type": "string",
+                      "enum": [
+                        "left",
+                        "right",
+                        "both"
+                      ]
+                    }
+                  }
+                },
                 "counts": {
                   "type": "object",
                   "properties": {
@@ -211890,6 +212118,35 @@
                     ]
                   }
                 },
+                "mark": {
+                  "type": "object",
+                  "properties": {
+                    "color": {
+                      "type": "string",
+                      "enum": [
+                        "red",
+                        "orange",
+                        "yellow",
+                        "green",
+                        "teal",
+                        "blue",
+                        "purple",
+                        "pink"
+                      ]
+                    },
+                    "emoji": {
+                      "type": "string"
+                    },
+                    "side": {
+                      "type": "string",
+                      "enum": [
+                        "left",
+                        "right",
+                        "both"
+                      ]
+                    }
+                  }
+                },
                 "counts": {
                   "type": "object",
                   "properties": {
@@ -212133,6 +212390,7 @@
                       "project-settings",
                       "project-move",
                       "project-name",
+                      "project-mark",
                       "project-runs-on",
                       "device-rename",
                       "device-hours",
@@ -212850,6 +213108,7 @@
                       "project-settings",
                       "project-move",
                       "project-name",
+                      "project-mark",
                       "project-runs-on",
                       "device-rename",
                       "device-hours",
@@ -213643,6 +213902,7 @@
                       "project-settings",
                       "project-move",
                       "project-name",
+                      "project-mark",
                       "project-runs-on",
                       "device-rename",
                       "device-hours",

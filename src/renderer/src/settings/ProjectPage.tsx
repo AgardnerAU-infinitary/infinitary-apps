@@ -37,7 +37,9 @@ import {
 import { isWorkingBranchName } from "@shared/workingBranch";
 import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import { useEffect, useId, useRef, useState } from "react";
+import { useProjectMark } from "../app/useProjectMark";
 import { Button, GroupedPills, Input, Switch } from "../design";
+import { ProjectLetters } from "../design/core/ProjectMark";
 import { useFirstMatePlace, useHereAs } from "../devices/useFirstMatePlace";
 import { AccountChoice, choosableAccounts } from "./AccountChoice";
 import { AddProject } from "./AddProject";
@@ -54,6 +56,7 @@ import {
   fromFile,
 } from "./ProjectFileSettings";
 import { ProjectIntegrations } from "./ProjectIntegrations";
+import { ProjectMarks } from "./ProjectMarks";
 import { ProjectTags } from "./ProjectTags";
 import { PROJECT_COST_WORDS } from "./projectCostWords";
 import type { GroupProject, ProjectEntry } from "./projectGroups";
@@ -136,6 +139,7 @@ export function ProjectPage({
   const several = entry.kind === "several";
   const members = several ? entry.repos : [entry.repo];
   const project: GroupProject | null = entry.project;
+  const mark = useProjectMark(project?.id);
   const personal = chosen.kind === "personal";
   const name = several ? entry.project.name : chosen.name;
   // Add a repository stands in the heading while the project holds one, and
@@ -195,12 +199,9 @@ export function ProjectPage({
             color: "var(--fg-3)",
           }}
         >
-          {[
-            project?.key,
-            personal ? null : m.settingsProjectsRepositoryCount({ count: members.length }),
-          ]
-            .filter(Boolean)
-            .join(" · ")}
+          {project && <ProjectLetters mark={mark}>{project.key}</ProjectLetters>}
+          {project && !personal && " · "}
+          {!personal && m.settingsProjectsRepositoryCount({ count: members.length })}
         </span>
         {project && !several && !adding && (
           <Button
@@ -256,6 +257,7 @@ export function ProjectPage({
                     }}
                   />
                 )}
+                <ProjectMarks projectId={project.id} projectKey={project.key} />
                 <ProjectTags projectId={project.id} projectName={project.name} />
                 <ProjectAccounts projectId={project.id} />
                 <ProjectIntegrations projectId={project.id} />

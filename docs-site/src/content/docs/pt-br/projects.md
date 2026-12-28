@@ -146,6 +146,20 @@ Você também pode pedir ao seu imediato para adicionar, mudar ou remover as eti
 Uma tarefa que vai para outro projeto perde as etiquetas, a não ser que todo o projeto dela tenha se juntado a esse outro.
 Para etiquetar uma tarefa e para encontrar tarefas por etiqueta, veja [Tarefas e tripulantes](/pt-br/tasks-and-crewmates/#tags).
 
+## Cor e emoji {#color-and-emoji}
+
+Uma cor, um emoji ou os dois marcam os cartões de um projeto, para você ver de relance de qual projeto um cartão trata.
+
+A página de um projeto tem os dois entre os ajustes dele:
+
+- **Cor** coloca uma caixinha arredondada dessa cor atrás das letras do projeto, como CAP em CAP-839.
+- **Emoji** coloca um emoji ao lado da chave da tarefa: à esquerda, à direita ou dos dois lados.
+  **Escolher um emoji** aceita um que você digitar ou um dos poucos que aparecem ali.
+
+**Nenhuma** tira a cor, e **Remover** tira o emoji.
+Você também pode pedir ao seu imediato para definir qualquer um dos dois.
+Os apps para iPhone, iPad e Android não os mostram.
+
 ## Cópias de trabalho {#working-copies}
 
 Sua tripulação nunca trabalha direto na pasta do seu projeto.

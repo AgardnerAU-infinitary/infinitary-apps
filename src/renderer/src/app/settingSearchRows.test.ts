@@ -63,8 +63,8 @@ it("requires every typed word across the title and the section", () => {
 });
 
 // INF-17677, candidate 17: a project of several repositories keeps its name and tags in its Whole
-// project tab, which Find a setting must reach.
-it("finds a project's Whole project tab by the project's name, its tags or the tab's words", () => {
+// project tab, which Find a setting must reach; its color and emoji sit there too (docs/project-marks.md).
+it("finds a project's Whole project tab by the project's name, its tags, its mark or the tab's words", () => {
   const several = facts({ severalProjects: [{ id: "p-wallet", name: "Wallet" }] });
   expect(settingSearchRows("wallet", several)).toEqual([
     {
@@ -76,6 +76,8 @@ it("finds a project's Whole project tab by the project's name, its tags or the t
   ]);
   expect(items("whole project", several)).toEqual(["whole:p-wallet"]);
   expect(items("tags", several)).toContain("whole:p-wallet");
+  expect(items("projects color", several)).toEqual(["whole:p-wallet"]);
+  expect(items("projects emoji", several)).toEqual(["whole:p-wallet"]);
   expect(items("whole project")).toEqual([]);
 });
 

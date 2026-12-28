@@ -93,6 +93,7 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 ## Tasks and cards
 
 - `task-record.md`: the task as a record and the wire protocol over it.
+- `project-marks.md`: the color and emoji a project's task keys show on its cards.
 - `task-tags.md`: a project's tags, the tags a task carries and who set each.
 - `task-graph.md`: parents, links and the ready query.
 - `task-retention.md`: compaction, export and the session footprint.

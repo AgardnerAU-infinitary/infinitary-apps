@@ -1,5 +1,5 @@
 import { CARD_LEAVE, wordedNoteDone } from "@shared/cardLeave";
-import { type Card, cardPresentation, firstmateOwnCard } from "@shared/cards";
+import { type Card, type CardProject, cardPresentation, firstmateOwnCard } from "@shared/cards";
 import { formatDate, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { type KeyboardEvent, useId, useLayoutEffect, useRef, useState } from "react";
@@ -9,12 +9,14 @@ import { taskKeyIndex } from "../../cards/taskLinks";
 import { CARD_MAX_HEIGHT, cardKindChip } from "../../design/cards/ResponseCard";
 import { Badge, type BadgeTone } from "../../design/core/Badge";
 import { IconButton } from "../../design/core/IconButton";
+import { ProjectLetters } from "../../design/core/ProjectMark";
 import { useRestLabel } from "../../design/core/restLabel";
 import { StatusDot } from "../../design/core/StatusDot";
 import { TaskPriorityMark } from "../../design/core/TaskPriorityMark";
 import { TaskKeyText } from "../../design/panel/TaskKey";
 import type { CommandKeys } from "../keyHints";
 import { isHeldEntry, pagedIndex, panelCardTitle, type StackEntry } from "../stack";
+import { useProjectMark } from "../useProjectMark";
 import "./cardList.css";
 
 /**
@@ -343,11 +345,11 @@ export function CardList({
 type RowFacts = {
   chip: { label: string; tone: BadgeTone };
   key: string;
-  /** A first mate card's projects' keys, read before its key (#311). */
-  projects?: readonly string[];
+  /** A first mate card's projects, read before its key (#311). */
+  projects?: readonly CardProject[];
   title: string;
-  /** The task it shows, for its priority mark; none for a card about no task. */
-  about?: { priority: number; status: string } | undefined;
+  /** The task it shows, for its priority mark and its project's color and emoji; none for a card about no task. */
+  about?: { priority: number; status: string; projectId: string } | undefined;
 };
 
 /**
@@ -360,9 +362,7 @@ function useCardRow(card: Card): RowFacts {
   return {
     chip: cardKindChip(card.ended ? "ended" : cardPresentation(card)),
     key: firstmate ? m.crewmateFirstmate() : (task?.key ?? ""),
-    ...(firstmate && card.projects
-      ? { projects: card.projects.map((project) => project.key) }
-      : {}),
+    ...(firstmate && card.projects ? { projects: card.projects } : {}),
     title: card.title,
     about: firstmate ? undefined : (task ?? undefined),
   };
@@ -373,22 +373,29 @@ function useCardRow(card: Card): RowFacts {
  * look, or a first mate card's projects in the project part's look, as its
  * head reads them (`CardProjectParts`), then First mate.
  */
-function RowKey({ facts }: { facts: Pick<RowFacts, "key" | "projects"> }) {
-  if (!facts.projects) return <TaskKeyText>{facts.key}</TaskKeyText>;
+function RowKey({ facts }: { facts: Pick<RowFacts, "key" | "projects" | "about"> }) {
+  const mark = useProjectMark(facts.about?.projectId);
+  if (!facts.projects) return <TaskKeyText mark={mark}>{facts.key}</TaskKeyText>;
   const shown = facts.projects.slice(0, HEAD_PROJECTS_SHOWN);
-  const strong = { color: "var(--fg-1)", fontWeight: 500 } as const;
   return (
     <span data-card-list-projects="">
-      {shown.map((key, index) => (
-        <span key={key}>
+      {shown.map((project, index) => (
+        <span key={project.projectId}>
           {index > 0 && " · "}
-          <span data-project-key-part={key} style={strong}>
-            {key}
-          </span>
+          <RowProject project={project} />
         </span>
       ))}
       {projectsLead(facts.projects).slice(projectsLead(shown).length)}
       {` · ${facts.key}`}
+    </span>
+  );
+}
+
+/** One of a first mate card's projects in its row, as its head's project part draws it. */
+function RowProject({ project }: { project: CardProject }) {
+  return (
+    <span data-project-key-part={project.key} style={{ color: "var(--fg-1)", fontWeight: 500 }}>
+      <ProjectLetters mark={useProjectMark(project.projectId)}>{project.key}</ProjectLetters>
     </span>
   );
 }
@@ -409,8 +416,8 @@ function RowPriority({ facts }: { facts: Pick<RowFacts, "about"> }) {
 const KEY_WIDTH = 72;
 
 /** The words a first mate card's row puts before First mate, as its head does (#311). */
-function projectsLead(projects: readonly string[]): string {
-  const shown = projects.slice(0, HEAD_PROJECTS_SHOWN);
+function projectsLead(projects: readonly CardProject[]): string {
+  const shown = projects.slice(0, HEAD_PROJECTS_SHOWN).map((project) => project.key);
   const more = projects.length - shown.length;
   return [...shown, ...(more > 0 ? [m.cardHeadMoreProjects({ count: String(more) })] : [])].join(
     " · ",

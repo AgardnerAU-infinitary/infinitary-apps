@@ -1674,6 +1674,7 @@ declare module "@infinitary/contracts" {
     | "private-site-remove"
     | "project-batch-answer"
     | "project-batch-control"
+    | "project-mark"
     | "project-move"
     | "project-name"
     | "project-runs-on"

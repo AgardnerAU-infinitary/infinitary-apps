@@ -146,6 +146,20 @@ You can also ask your first mate to add, change or remove a project's tags.
 A task that moves to another project loses its tags, unless its whole project joined that one.
 To tag a task and to find tasks by tag, see [Tasks and crewmates](/tasks-and-crewmates/#tags).
 
+## Color and emoji
+
+A color, an emoji or both mark a project's cards, so you can tell at a glance which project a card is about.
+
+A project's page has both among its settings:
+
+- **Color** puts a small rounded box of that color behind the project's letters, such as CAP in CAP-839.
+- **Emoji** puts one emoji beside the task's key: on the left, on the right or on both sides.
+  **Choose an emoji** takes one you type, or one of the few it shows.
+
+**None** takes the color away, and **Remove** takes the emoji away.
+You can also ask your first mate to set either one.
+The iPhone, iPad and Android apps do not show them.
+
 ## Working copies
 
 Your crew never works in your project's folder directly.

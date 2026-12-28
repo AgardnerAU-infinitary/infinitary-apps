@@ -146,6 +146,20 @@ Bạn cũng có thể yêu cầu thuyền phó thêm, thay đổi hoặc gỡ b�
 Một tác vụ chuyển sang dự án khác sẽ mất các nhãn của nó, trừ khi cả dự án của nó đã gia nhập dự án kia.
 Để gắn nhãn cho một tác vụ và tìm tác vụ theo nhãn, xem [Tác vụ và thủy thủ](/vi/tasks-and-crewmates/#tags).
 
+## Màu và biểu tượng cảm xúc {#color-and-emoji}
+
+Một màu, một biểu tượng cảm xúc hoặc cả hai đánh dấu các thẻ của một dự án, để bạn nhìn qua là biết thẻ nói về dự án nào.
+
+Trang của một dự án có cả hai trong phần cài đặt của nó:
+
+- **Màu** đặt một ô nhỏ bo góc có màu đó sau các chữ cái của dự án, chẳng hạn CAP trong CAP-839.
+- **Biểu tượng cảm xúc** đặt một biểu tượng cảm xúc cạnh mã của tác vụ: bên trái, bên phải hoặc cả hai bên.
+  **Chọn biểu tượng cảm xúc** nhận biểu tượng bạn nhập, hoặc một trong vài biểu tượng hiện sẵn.
+
+**Không có** bỏ màu đi, và **Gỡ bỏ** bỏ biểu tượng cảm xúc đi.
+Bạn cũng có thể yêu cầu thuyền phó đặt một trong hai.
+Các ứng dụng iPhone, iPad và Android không hiển thị chúng.
+
 ## Bản sao làm việc {#working-copies}
 
 Thủy thủ đoàn của bạn không bao giờ làm việc trực tiếp trong thư mục dự án của bạn.

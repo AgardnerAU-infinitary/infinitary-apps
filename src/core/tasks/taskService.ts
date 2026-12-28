@@ -4,6 +4,7 @@ import type { OverridableHold } from "@shared/holds";
 import { type Said, said, saidLine } from "@shared/i18n/said";
 import type { ReasoningPick } from "@shared/modelSlots";
 import type { PlacementRequirements } from "@shared/placement";
+import type { ProjectMarkChange, ProjectMarkChangeResult } from "@shared/projectMarks";
 import type { RepoView } from "@shared/repos";
 import type { WorkShape } from "@shared/routingPolicy";
 import type {
@@ -1608,6 +1609,14 @@ export class TaskService {
         ),
       ]),
     );
+  }
+
+  /** Set or take away a project's color and emoji (docs/project-marks.md). */
+  changeProjectMark(change: ProjectMarkChange): ProjectMarkChangeResult {
+    const done = this.projects.setMark(change);
+    // As its tags do, a project's mark rides its view.
+    this.invalidatePresentation("projects");
+    return done;
   }
 
   /** Add, edit or remove one of a project's tags (`changeProjectTags`). */

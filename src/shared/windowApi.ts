@@ -140,6 +140,7 @@ import type {
   ShellPreferences,
 } from "./preferences";
 import type { PrivateSiteChange, PrivateSitesView } from "./privateSites";
+import type { ProjectMarkChange, ProjectMarkChangeResult } from "./projectMarks";
 import type { ProjectPanelView } from "./projectPanels";
 import type {
   ModelsCatalogView,
@@ -1089,6 +1090,8 @@ export type FirstmateApi = SignInsApi & {
     list: () => Promise<ProjectView[]>;
     /** Name a project of several repositories; one of one is named with its repository. */
     rename: (projectId: string, name: string) => Promise<{ id: string; name: string }>;
+    /** Set or take away the color and emoji a project's task keys show (docs/project-marks.md). */
+    mark: (change: ProjectMarkChange) => Promise<ProjectMarkChangeResult>;
     /** Add, edit or remove one of a project's tags (docs/task-tags.md). */
     tags: (change: ProjectTagChange) => Promise<ProjectTagChangeResult>;
     /** Each project's Check existing tasks, or the one named, counted for these tags. */

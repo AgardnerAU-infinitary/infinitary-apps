@@ -1,5 +1,6 @@
 import { checkSnapshotSchema } from "@shared/checkSnapshot";
 import { committedPlacementSchema } from "@shared/placement";
+import { projectMarkSchema } from "@shared/projectMarks";
 import { workShapeSchema } from "@shared/routingPolicy";
 import { effectiveTaskPoliciesSchema } from "@shared/taskPolicies";
 import {
@@ -69,6 +70,8 @@ const projectLineSchema = z.object({
   archivedAt: nullableNumber,
   // Since INF-5005; an older export has none.
   combinedInto: nullableString.optional(),
+  /** Absent for a project with no mark, and in an older export. */
+  mark: projectMarkSchema.optional(),
 });
 
 const gateSchema = z.object({
@@ -302,6 +305,7 @@ export function exportTaskRecords(source: TaskExportSource, now = Date.now()): s
         createdAt: project.createdAt,
         archivedAt: project.archivedAt,
         ...(project.combinedInto ? { combinedInto: project.combinedInto } : {}),
+        ...(project.mark ? { mark: project.mark } : {}),
       }),
     ),
     ...tasks.map((task): TaskExportLine => {

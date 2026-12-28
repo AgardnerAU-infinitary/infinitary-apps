@@ -1,0 +1,11 @@
+reviewed ar/projects.md #color-and-emoji read=530af7ca9a16de2b lines=3cfc935e,1c93e9db,d732e900,3cb50fe9,f1908a4a,3bfd32a3,6bd6383b,2976630f,c3ddfa5b
+reviewed de/projects.md #color-and-emoji read=530af7ca9a16de2b lines=3cfc935e,1c93e9db,d732e900,3cb50fe9,f1908a4a,3bfd32a3,6bd6383b,2976630f,c3ddfa5b
+reviewed es/projects.md #color-and-emoji read=530af7ca9a16de2b lines=3cfc935e,1c93e9db,d732e900,3cb50fe9,f1908a4a,3bfd32a3,6bd6383b,2976630f,c3ddfa5b
+reviewed fr/projects.md #color-and-emoji read=530af7ca9a16de2b lines=3cfc935e,1c93e9db,d732e900,3cb50fe9,f1908a4a,3bfd32a3,6bd6383b,2976630f,c3ddfa5b
+reviewed ja/projects.md #color-and-emoji read=530af7ca9a16de2b lines=3cfc935e,1c93e9db,d732e900,3cb50fe9,f1908a4a,3bfd32a3,6bd6383b,2976630f,c3ddfa5b
+reviewed ko/projects.md #color-and-emoji read=530af7ca9a16de2b lines=3cfc935e,1c93e9db,d732e900,3cb50fe9,f1908a4a,3bfd32a3,6bd6383b,2976630f,c3ddfa5b
+reviewed pt-br/projects.md #color-and-emoji read=530af7ca9a16de2b lines=3cfc935e,1c93e9db,d732e900,3cb50fe9,f1908a4a,3bfd32a3,6bd6383b,2976630f,c3ddfa5b
+reviewed ru/projects.md #color-and-emoji read=530af7ca9a16de2b lines=3cfc935e,1c93e9db,d732e900,3cb50fe9,f1908a4a,3bfd32a3,6bd6383b,2976630f,c3ddfa5b
+reviewed vi/projects.md #color-and-emoji read=530af7ca9a16de2b lines=3cfc935e,1c93e9db,d732e900,3cb50fe9,f1908a4a,3bfd32a3,6bd6383b,2976630f,c3ddfa5b
+reviewed zh-hans/projects.md #color-and-emoji read=530af7ca9a16de2b lines=3cfc935e,1c93e9db,d732e900,3cb50fe9,f1908a4a,3bfd32a3,6bd6383b,2976630f,c3ddfa5b
+reviewed zh-hant/projects.md #color-and-emoji read=530af7ca9a16de2b lines=3cfc935e,1c93e9db,d732e900,3cb50fe9,f1908a4a,3bfd32a3,6bd6383b,2976630f,c3ddfa5b

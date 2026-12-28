@@ -281918,6 +281918,883 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Projects`;
   }
+  function settingsProjectsMarkColor() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اللون`;
+      case "cs":
+        return `Barva`;
+      case "de":
+        return `Farbe`;
+      case "es":
+        return `Color`;
+      case "fr":
+        return `Couleur`;
+      case "ja":
+        return `色`;
+      case "ko":
+        return `색상`;
+      case "pl":
+        return `Kolor`;
+      case "pt-BR":
+        return `Cor`;
+      case "ru":
+        return `Цвет`;
+      case "vi":
+        return `Màu`;
+      case "zh-Hans":
+        return `颜色`;
+      case "zh-Hant":
+        return `顏色`;
+      case "en-XA":
+        return `[Çöļöŕ ~~]`;
+      case "ar-XB":
+        return `‮Color‬`;
+    }
+    return `Color`;
+  }
+  function settingsProjectsMarkColorBlue() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أزرق`;
+      case "cs":
+        return `Modrá`;
+      case "de":
+        return `Blau`;
+      case "es":
+        return `Azul`;
+      case "fr":
+        return `Bleu`;
+      case "ja":
+        return `青`;
+      case "ko":
+        return `파랑`;
+      case "pl":
+        return `Niebieski`;
+      case "pt-BR":
+        return `Azul`;
+      case "ru":
+        return `Синий`;
+      case "vi":
+        return `Xanh dương`;
+      case "zh-Hans":
+        return `蓝色`;
+      case "zh-Hant":
+        return `藍色`;
+      case "en-XA":
+        return `[Ɓļûé ~~]`;
+      case "ar-XB":
+        return `‮Blue‬`;
+    }
+    return `Blue`;
+  }
+  function settingsProjectsMarkColorDescription(input) {
+    const key = input.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يظهر مربع صغير بهذا اللون خلف ${key} على بطاقات هذا المشروع.`;
+      case "cs":
+        return `Za zkratkou ${key} na kartách tohoto projektu bude malý rámeček této barvy.`;
+      case "de":
+        return `Ein kleines Feld in dieser Farbe liegt auf den Karten dieses Projekts hinter ${key}.`;
+      case "es":
+        return `Un pequeño recuadro de este color aparece detrás de ${key} en las tarjetas de este proyecto.`;
+      case "fr":
+        return `Un petit cadre de cette couleur apparaît derrière ${key} sur les cartes de ce projet.`;
+      case "ja":
+        return `このプロジェクトのカードで、${key} の後ろにこの色の小さな枠を表示します。`;
+      case "ko":
+        return `이 프로젝트의 카드에서 ${key} 뒤에 이 색상의 작은 상자가 표시돼요.`;
+      case "pl":
+        return `Małe pole w tym kolorze pojawia się za ${key} na kartach tego projektu.`;
+      case "pt-BR":
+        return `Uma caixinha desta cor aparece atrás de ${key} nos cartões deste projeto.`;
+      case "ru":
+        return `Небольшая плашка этого цвета видна за ${key} на карточках этого проекта.`;
+      case "vi":
+        return `Một ô nhỏ có màu này nằm sau ${key} trên các thẻ của dự án này.`;
+      case "zh-Hans":
+        return `在这个项目的卡片上，${key} 后面会有一个这种颜色的小方框。`;
+      case "zh-Hant":
+        return `在這個專案的卡片上，${key} 後面會有一個這種顏色的小方框。`;
+      case "en-XA":
+        return `[Å šɱáļļ ƀöẋ öƒ ţĥîš çöļöŕ šîţš ƀéĥîñð ${key} öñ ţĥîš þŕöĵéçţ'š çáŕðš. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A small box of this color sits behind ‬${key}‮ on this project's cards.‬`;
+    }
+    return `A small box of this color sits behind ${key} on this project's cards.`;
+  }
+  function settingsProjectsMarkColorGreen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أخضر`;
+      case "cs":
+        return `Zelená`;
+      case "de":
+        return `Grün`;
+      case "es":
+        return `Verde`;
+      case "fr":
+        return `Vert`;
+      case "ja":
+        return `緑`;
+      case "ko":
+        return `초록`;
+      case "pl":
+        return `Zielony`;
+      case "pt-BR":
+        return `Verde`;
+      case "ru":
+        return `Зелёный`;
+      case "vi":
+        return `Xanh lá`;
+      case "zh-Hans":
+        return `绿色`;
+      case "zh-Hant":
+        return `綠色`;
+      case "en-XA":
+        return `[Ĝŕééñ ~~]`;
+      case "ar-XB":
+        return `‮Green‬`;
+    }
+    return `Green`;
+  }
+  function settingsProjectsMarkColorNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بلا لون`;
+      case "cs":
+        return `Žádná`;
+      case "de":
+        return `Keine`;
+      case "es":
+        return `Ninguno`;
+      case "fr":
+        return `Aucune`;
+      case "ja":
+        return `なし`;
+      case "ko":
+        return `없음`;
+      case "pl":
+        return `Brak`;
+      case "pt-BR":
+        return `Nenhuma`;
+      case "ru":
+        return `Нет`;
+      case "vi":
+        return `Không có`;
+      case "zh-Hans":
+        return `无`;
+      case "zh-Hant":
+        return `無`;
+      case "en-XA":
+        return `[Ñöñé ~~]`;
+      case "ar-XB":
+        return `‮None‬`;
+    }
+    return `None`;
+  }
+  function settingsProjectsMarkColorOrange() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `برتقالي`;
+      case "cs":
+        return `Oranžová`;
+      case "de":
+        return `Orange`;
+      case "es":
+        return `Naranja`;
+      case "fr":
+        return `Orange`;
+      case "ja":
+        return `オレンジ`;
+      case "ko":
+        return `주황`;
+      case "pl":
+        return `Pomarańczowy`;
+      case "pt-BR":
+        return `Laranja`;
+      case "ru":
+        return `Оранжевый`;
+      case "vi":
+        return `Cam`;
+      case "zh-Hans":
+        return `橙色`;
+      case "zh-Hant":
+        return `橘色`;
+      case "en-XA":
+        return `[Öŕáñĝé ~~]`;
+      case "ar-XB":
+        return `‮Orange‬`;
+    }
+    return `Orange`;
+  }
+  function settingsProjectsMarkColorPink() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `وردي`;
+      case "cs":
+        return `Růžová`;
+      case "de":
+        return `Rosa`;
+      case "es":
+        return `Rosa`;
+      case "fr":
+        return `Rose`;
+      case "ja":
+        return `ピンク`;
+      case "ko":
+        return `분홍`;
+      case "pl":
+        return `Różowy`;
+      case "pt-BR":
+        return `Rosa`;
+      case "ru":
+        return `Розовый`;
+      case "vi":
+        return `Hồng`;
+      case "zh-Hans":
+        return `粉色`;
+      case "zh-Hant":
+        return `粉紅色`;
+      case "en-XA":
+        return `[Þîñķ ~~]`;
+      case "ar-XB":
+        return `‮Pink‬`;
+    }
+    return `Pink`;
+  }
+  function settingsProjectsMarkColorPurple() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بنفسجي`;
+      case "cs":
+        return `Fialová`;
+      case "de":
+        return `Lila`;
+      case "es":
+        return `Morado`;
+      case "fr":
+        return `Violet`;
+      case "ja":
+        return `紫`;
+      case "ko":
+        return `보라`;
+      case "pl":
+        return `Fioletowy`;
+      case "pt-BR":
+        return `Roxo`;
+      case "ru":
+        return `Фиолетовый`;
+      case "vi":
+        return `Tím`;
+      case "zh-Hans":
+        return `紫色`;
+      case "zh-Hant":
+        return `紫色`;
+      case "en-XA":
+        return `[Þûŕþļé ~~]`;
+      case "ar-XB":
+        return `‮Purple‬`;
+    }
+    return `Purple`;
+  }
+  function settingsProjectsMarkColorRed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أحمر`;
+      case "cs":
+        return `Červená`;
+      case "de":
+        return `Rot`;
+      case "es":
+        return `Rojo`;
+      case "fr":
+        return `Rouge`;
+      case "ja":
+        return `赤`;
+      case "ko":
+        return `빨강`;
+      case "pl":
+        return `Czerwony`;
+      case "pt-BR":
+        return `Vermelho`;
+      case "ru":
+        return `Красный`;
+      case "vi":
+        return `Đỏ`;
+      case "zh-Hans":
+        return `红色`;
+      case "zh-Hant":
+        return `紅色`;
+      case "en-XA":
+        return `[Ŕéð ~]`;
+      case "ar-XB":
+        return `‮Red‬`;
+    }
+    return `Red`;
+  }
+  function settingsProjectsMarkColorTeal() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فيروزي`;
+      case "cs":
+        return `Modrozelená`;
+      case "de":
+        return `Türkis`;
+      case "es":
+        return `Turquesa`;
+      case "fr":
+        return `Turquoise`;
+      case "ja":
+        return `ティール`;
+      case "ko":
+        return `청록`;
+      case "pl":
+        return `Morski`;
+      case "pt-BR":
+        return `Azul-petróleo`;
+      case "ru":
+        return `Бирюзовый`;
+      case "vi":
+        return `Xanh mòng két`;
+      case "zh-Hans":
+        return `蓝绿色`;
+      case "zh-Hant":
+        return `藍綠色`;
+      case "en-XA":
+        return `[Ţéáļ ~~]`;
+      case "ar-XB":
+        return `‮Teal‬`;
+    }
+    return `Teal`;
+  }
+  function settingsProjectsMarkColorYellow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أصفر`;
+      case "cs":
+        return `Žlutá`;
+      case "de":
+        return `Gelb`;
+      case "es":
+        return `Amarillo`;
+      case "fr":
+        return `Jaune`;
+      case "ja":
+        return `黄`;
+      case "ko":
+        return `노랑`;
+      case "pl":
+        return `Żółty`;
+      case "pt-BR":
+        return `Amarelo`;
+      case "ru":
+        return `Жёлтый`;
+      case "vi":
+        return `Vàng`;
+      case "zh-Hans":
+        return `黄色`;
+      case "zh-Hant":
+        return `黃色`;
+      case "en-XA":
+        return `[Ýéļļöŵ ~~]`;
+      case "ar-XB":
+        return `‮Yellow‬`;
+    }
+    return `Yellow`;
+  }
+  function settingsProjectsMarkEmoji() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الرمز التعبيري`;
+      case "cs":
+        return `Emoji`;
+      case "de":
+        return `Emoji`;
+      case "es":
+        return `Emoji`;
+      case "fr":
+        return `Emoji`;
+      case "ja":
+        return `絵文字`;
+      case "ko":
+        return `이모지`;
+      case "pl":
+        return `Emoji`;
+      case "pt-BR":
+        return `Emoji`;
+      case "ru":
+        return `Эмодзи`;
+      case "vi":
+        return `Biểu tượng cảm xúc`;
+      case "zh-Hans":
+        return `表情符号`;
+      case "zh-Hant":
+        return `表情符號`;
+      case "en-XA":
+        return `[Éɱöĵî ~~]`;
+      case "ar-XB":
+        return `‮Emoji‬`;
+    }
+    return `Emoji`;
+  }
+  function settingsProjectsMarkEmojiCancel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء`;
+      case "cs":
+        return `Zrušit`;
+      case "de":
+        return `Abbrechen`;
+      case "es":
+        return `Cancelar`;
+      case "fr":
+        return `Annuler`;
+      case "ja":
+        return `キャンセル`;
+      case "ko":
+        return `취소`;
+      case "pl":
+        return `Anuluj`;
+      case "pt-BR":
+        return `Cancelar`;
+      case "ru":
+        return `Отменить`;
+      case "vi":
+        return `Hủy`;
+      case "zh-Hans":
+        return `取消`;
+      case "zh-Hant":
+        return `取消`;
+      case "en-XA":
+        return `[Çáñçéļ ~~]`;
+      case "ar-XB":
+        return `‮Cancel‬`;
+    }
+    return `Cancel`;
+  }
+  function settingsProjectsMarkEmojiChange() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير`;
+      case "cs":
+        return `Změnit`;
+      case "de":
+        return `Ändern`;
+      case "es":
+        return `Cambiar`;
+      case "fr":
+        return `Changer`;
+      case "ja":
+        return `変更`;
+      case "ko":
+        return `변경`;
+      case "pl":
+        return `Zmień`;
+      case "pt-BR":
+        return `Alterar`;
+      case "ru":
+        return `Изменить`;
+      case "vi":
+        return `Đổi`;
+      case "zh-Hans":
+        return `更改`;
+      case "zh-Hant":
+        return `更改`;
+      case "en-XA":
+        return `[Çĥáñĝé ~~]`;
+      case "ar-XB":
+        return `‮Change‬`;
+    }
+    return `Change`;
+  }
+  function settingsProjectsMarkEmojiChoose() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختيار رمز تعبيري`;
+      case "cs":
+        return `Vybrat emoji`;
+      case "de":
+        return `Emoji wählen`;
+      case "es":
+        return `Elegir un emoji`;
+      case "fr":
+        return `Choisir un emoji`;
+      case "ja":
+        return `絵文字を選ぶ`;
+      case "ko":
+        return `이모지 선택`;
+      case "pl":
+        return `Wybierz emoji`;
+      case "pt-BR":
+        return `Escolher um emoji`;
+      case "ru":
+        return `Выбрать эмодзи`;
+      case "vi":
+        return `Chọn biểu tượng cảm xúc`;
+      case "zh-Hans":
+        return `选择表情符号`;
+      case "zh-Hant":
+        return `選擇表情符號`;
+      case "en-XA":
+        return `[Çĥööšé áñ éɱöĵî ~~~~~]`;
+      case "ar-XB":
+        return `‮Choose an emoji‬`;
+    }
+    return `Choose an emoji`;
+  }
+  function settingsProjectsMarkEmojiDescription(input) {
+    const key = input.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يظهر بجانب ${key} ورقم المهمة على بطاقات هذا المشروع.`;
+      case "cs":
+        return `Zobrazí se vedle zkratky ${key} a čísla úkolu na kartách tohoto projektu.`;
+      case "de":
+        return `Steht auf den Karten dieses Projekts neben ${key} und der Aufgabennummer.`;
+      case "es":
+        return `Aparece junto a ${key} y el número de la tarea en las tarjetas de este proyecto.`;
+      case "fr":
+        return `Apparaît à côté de ${key} et du numéro de la tâche sur les cartes de ce projet.`;
+      case "ja":
+        return `このプロジェクトのカードで、${key} とタスク番号の横に表示します。`;
+      case "ko":
+        return `이 프로젝트의 카드에서 ${key}와 작업 번호 옆에 표시돼요.`;
+      case "pl":
+        return `Pojawia się obok ${key} i numeru zadania na kartach tego projektu.`;
+      case "pt-BR":
+        return `Aparece ao lado de ${key} e do número da tarefa nos cartões deste projeto.`;
+      case "ru":
+        return `Стоит рядом с ${key} и номером задачи на карточках этого проекта.`;
+      case "vi":
+        return `Nằm cạnh ${key} và số của tác vụ trên các thẻ của dự án này.`;
+      case "zh-Hans":
+        return `在这个项目的卡片上，显示在 ${key} 和任务编号旁边。`;
+      case "zh-Hant":
+        return `在這個專案的卡片上，顯示在 ${key} 和任務編號旁邊。`;
+      case "en-XA":
+        return `[Šîţš ƀéšîðé ${key} áñð ţĥé ţášķ'š ñûɱƀéŕ öñ ţĥîš þŕöĵéçţ'š çáŕðš. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Sits beside ‬${key}‮ and the task's number on this project's cards.‬`;
+    }
+    return `Sits beside ${key} and the task's number on this project's cards.`;
+  }
+  function settingsProjectsMarkEmojiOne() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أدخل رمزًا تعبيريًا واحدًا.`;
+      case "cs":
+        return `Zadejte jedno emoji.`;
+      case "de":
+        return `Gib genau ein Emoji ein.`;
+      case "es":
+        return `Escribe un solo emoji.`;
+      case "fr":
+        return `Saisissez un seul emoji.`;
+      case "ja":
+        return `絵文字を1つだけ入力してください。`;
+      case "ko":
+        return `이모지를 하나만 입력하세요.`;
+      case "pl":
+        return `Wpisz jedno emoji.`;
+      case "pt-BR":
+        return `Digite apenas um emoji.`;
+      case "ru":
+        return `Введите один эмодзи.`;
+      case "vi":
+        return `Hãy nhập đúng một biểu tượng cảm xúc.`;
+      case "zh-Hans":
+        return `请只输入一个表情符号。`;
+      case "zh-Hant":
+        return `請只輸入一個表情符號。`;
+      case "en-XA":
+        return `[Éñţéŕ öñé éɱöĵî. ~~~~~~]`;
+      case "ar-XB":
+        return `‮Enter one emoji.‬`;
+    }
+    return `Enter one emoji.`;
+  }
+  function settingsProjectsMarkEmojiRemove() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة`;
+      case "cs":
+        return `Odebrat`;
+      case "de":
+        return `Entfernen`;
+      case "es":
+        return `Quitar`;
+      case "fr":
+        return `Retirer`;
+      case "ja":
+        return `削除`;
+      case "ko":
+        return `제거`;
+      case "pl":
+        return `Usuń`;
+      case "pt-BR":
+        return `Remover`;
+      case "ru":
+        return `Удалить`;
+      case "vi":
+        return `Gỡ bỏ`;
+      case "zh-Hans":
+        return `移除`;
+      case "zh-Hant":
+        return `移除`;
+      case "en-XA":
+        return `[Ŕéɱöṽé ~~]`;
+      case "ar-XB":
+        return `‮Remove‬`;
+    }
+    return `Remove`;
+  }
+  function settingsProjectsMarkEmojiSave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ`;
+      case "cs":
+        return `Uložit`;
+      case "de":
+        return `Speichern`;
+      case "es":
+        return `Guardar`;
+      case "fr":
+        return `Enregistrer`;
+      case "ja":
+        return `保存`;
+      case "ko":
+        return `저장`;
+      case "pl":
+        return `Zapisz`;
+      case "pt-BR":
+        return `Salvar`;
+      case "ru":
+        return `Сохранить`;
+      case "vi":
+        return `Lưu`;
+      case "zh-Hans":
+        return `保存`;
+      case "zh-Hant":
+        return `儲存`;
+      case "en-XA":
+        return `[Šáṽé ~~]`;
+      case "ar-XB":
+        return `‮Save‬`;
+    }
+    return `Save`;
+  }
+  function settingsProjectsMarkEmojiType() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اكتب رمزًا تعبيريًا واحدًا`;
+      case "cs":
+        return `Napište jedno emoji`;
+      case "de":
+        return `Ein Emoji eingeben`;
+      case "es":
+        return `Escribe un emoji`;
+      case "fr":
+        return `Saisissez un emoji`;
+      case "ja":
+        return `絵文字を1つ入力`;
+      case "ko":
+        return `이모지 하나 입력`;
+      case "pl":
+        return `Wpisz emoji`;
+      case "pt-BR":
+        return `Digite um emoji`;
+      case "ru":
+        return `Введите эмодзи`;
+      case "vi":
+        return `Nhập một biểu tượng cảm xúc`;
+      case "zh-Hans":
+        return `输入一个表情符号`;
+      case "zh-Hant":
+        return `輸入一個表情符號`;
+      case "en-XA":
+        return `[Ţýþé öñé éɱöĵî ~~~~~]`;
+      case "ar-XB":
+        return `‮Type one emoji‬`;
+    }
+    return `Type one emoji`;
+  }
+  function settingsProjectsMarkSide() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `موضع الرمز التعبيري`;
+      case "cs":
+        return `Kde se emoji zobrazí`;
+      case "de":
+        return `Wo das Emoji steht`;
+      case "es":
+        return `Dónde aparece el emoji`;
+      case "fr":
+        return `Où placer l’emoji`;
+      case "ja":
+        return `絵文字の位置`;
+      case "ko":
+        return `이모지 위치`;
+      case "pl":
+        return `Gdzie pojawia się emoji`;
+      case "pt-BR":
+        return `Onde o emoji aparece`;
+      case "ru":
+        return `Где стоит эмодзи`;
+      case "vi":
+        return `Vị trí của biểu tượng cảm xúc`;
+      case "zh-Hans":
+        return `表情符号的位置`;
+      case "zh-Hant":
+        return `表情符號的位置`;
+      case "en-XA":
+        return `[Ŵĥéŕé ţĥé éɱöĵî šîţš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Where the emoji sits‬`;
+    }
+    return `Where the emoji sits`;
+  }
+  function settingsProjectsMarkSideBoth() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الجانبان`;
+      case "cs":
+        return `Na obou stranách`;
+      case "de":
+        return `Beide Seiten`;
+      case "es":
+        return `Ambos lados`;
+      case "fr":
+        return `Des deux côtés`;
+      case "ja":
+        return `両側`;
+      case "ko":
+        return `양쪽`;
+      case "pl":
+        return `Po obu stronach`;
+      case "pt-BR":
+        return `Os dois lados`;
+      case "ru":
+        return `С обеих сторон`;
+      case "vi":
+        return `Cả hai bên`;
+      case "zh-Hans":
+        return `两侧`;
+      case "zh-Hant":
+        return `兩側`;
+      case "en-XA":
+        return `[Ɓöţĥ šîðéš ~~~~]`;
+      case "ar-XB":
+        return `‮Both sides‬`;
+    }
+    return `Both sides`;
+  }
+  function settingsProjectsMarkSideLeft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يسار`;
+      case "cs":
+        return `Vlevo`;
+      case "de":
+        return `Links`;
+      case "es":
+        return `Izquierda`;
+      case "fr":
+        return `À gauche`;
+      case "ja":
+        return `左`;
+      case "ko":
+        return `왼쪽`;
+      case "pl":
+        return `Po lewej`;
+      case "pt-BR":
+        return `Esquerda`;
+      case "ru":
+        return `Слева`;
+      case "vi":
+        return `Bên trái`;
+      case "zh-Hans":
+        return `左侧`;
+      case "zh-Hant":
+        return `左側`;
+      case "en-XA":
+        return `[Ļéƒţ ~~]`;
+      case "ar-XB":
+        return `‮Left‬`;
+    }
+    return `Left`;
+  }
+  function settingsProjectsMarkSideRight() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمين`;
+      case "cs":
+        return `Vpravo`;
+      case "de":
+        return `Rechts`;
+      case "es":
+        return `Derecha`;
+      case "fr":
+        return `À droite`;
+      case "ja":
+        return `右`;
+      case "ko":
+        return `오른쪽`;
+      case "pl":
+        return `Po prawej`;
+      case "pt-BR":
+        return `Direita`;
+      case "ru":
+        return `Справа`;
+      case "vi":
+        return `Bên phải`;
+      case "zh-Hans":
+        return `右侧`;
+      case "zh-Hant":
+        return `右側`;
+      case "en-XA":
+        return `[Ŕîĝĥţ ~~]`;
+      case "ar-XB":
+        return `‮Right‬`;
+    }
+    return `Right`;
+  }
+  function settingsProjectsMarkUpdateHome() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حدّث Infinitary على الحاسوب الذي يقيم عليه نائب القبطان قبل أن تغيّر لون مشروع أو رمزه التعبيري.`;
+      case "cs":
+        return `Než změníte barvu nebo emoji projektu, aktualizujte aplikaci Infinitary na počítači, kde žije váš první důstojník.`;
+      case "de":
+        return `Aktualisiere Infinitary auf dem Computer, auf dem dein erster Offizier lebt, bevor du die Farbe oder das Emoji eines Projekts änderst.`;
+      case "es":
+        return `Actualiza Infinitary en la computadora donde vive tu primer oficial antes de cambiar el color o el emoji de un proyecto.`;
+      case "fr":
+        return `Mettez Infinitary à jour sur l’ordinateur où vit votre second avant de changer la couleur ou l’emoji d’un projet.`;
+      case "ja":
+        return `プロジェクトの色や絵文字を変更する前に、一等航海士がいるコンピューターのInfinitaryをアップデートしてください。`;
+      case "ko":
+        return `프로젝트의 색상이나 이모지를 바꾸기 전에 일등항해사가 있는 컴퓨터의 Infinitary를 업데이트하세요.`;
+      case "pl":
+        return `Zanim zmienisz kolor lub emoji projektu, zaktualizuj Infinitary na komputerze, na którym działa twój pierwszy oficer.`;
+      case "pt-BR":
+        return `Atualize o Infinitary no computador onde seu imediato mora antes de alterar a cor ou o emoji de um projeto.`;
+      case "ru":
+        return `Прежде чем менять цвет или эмодзи проекта, обновите Infinitary на компьютере, где живёт ваш старпом.`;
+      case "vi":
+        return `Hãy cập nhật Infinitary trên máy tính nơi thuyền phó của bạn đang chạy trước khi đổi màu hoặc biểu tượng cảm xúc của một dự án.`;
+      case "zh-Hans":
+        return `在更改项目的颜色或表情符号之前，请先更新你的大副所在的电脑上的 Infinitary。`;
+      case "zh-Hant":
+        return `在更改專案的顏色或表情符號之前，請先更新你的大副所在的電腦上的 Infinitary。`;
+      case "en-XA":
+        return `[Ûþðáţé Îñƒîñîţáŕý öñ ţĥé çöɱþûţéŕ ŵĥéŕé ýöûŕ ƒîŕšţ ɱáţé ļîṽéš ƀéƒöŕé çĥáñĝîñĝ á þŕöĵéçţ'š çöļöŕ öŕ éɱöĵî. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Update Infinitary on the computer where your first mate lives before changing a project's color or emoji.‬`;
+    }
+    return `Update Infinitary on the computer where your first mate lives before changing a project's color or emoji.`;
+  }
   function settingsProjectsMergeNotes() {
     switch (currentLanguage()) {
       case "ar":
@@ -374373,6 +375250,31 @@ var PhoneCardCatalog = (function(exports) {
     settingsProjectsIntegrationsNone,
     settingsProjectsIntro,
     settingsProjectsLabel,
+    settingsProjectsMarkColor,
+    settingsProjectsMarkColorBlue,
+    settingsProjectsMarkColorDescription,
+    settingsProjectsMarkColorGreen,
+    settingsProjectsMarkColorNone,
+    settingsProjectsMarkColorOrange,
+    settingsProjectsMarkColorPink,
+    settingsProjectsMarkColorPurple,
+    settingsProjectsMarkColorRed,
+    settingsProjectsMarkColorTeal,
+    settingsProjectsMarkColorYellow,
+    settingsProjectsMarkEmoji,
+    settingsProjectsMarkEmojiCancel,
+    settingsProjectsMarkEmojiChange,
+    settingsProjectsMarkEmojiChoose,
+    settingsProjectsMarkEmojiDescription,
+    settingsProjectsMarkEmojiOne,
+    settingsProjectsMarkEmojiRemove,
+    settingsProjectsMarkEmojiSave,
+    settingsProjectsMarkEmojiType,
+    settingsProjectsMarkSide,
+    settingsProjectsMarkSideBoth,
+    settingsProjectsMarkSideLeft,
+    settingsProjectsMarkSideRight,
+    settingsProjectsMarkUpdateHome,
     settingsProjectsMergeNotes,
     settingsProjectsMergeNotesDescription,
     settingsProjectsMoveChoose,
@@ -383908,6 +384810,31 @@ var PhoneCardCatalog = (function(exports) {
     "settingsProjectsIntegrationsNone": [],
     "settingsProjectsIntro": [],
     "settingsProjectsLabel": [],
+    "settingsProjectsMarkColor": [],
+    "settingsProjectsMarkColorBlue": [],
+    "settingsProjectsMarkColorDescription": ["key"],
+    "settingsProjectsMarkColorGreen": [],
+    "settingsProjectsMarkColorNone": [],
+    "settingsProjectsMarkColorOrange": [],
+    "settingsProjectsMarkColorPink": [],
+    "settingsProjectsMarkColorPurple": [],
+    "settingsProjectsMarkColorRed": [],
+    "settingsProjectsMarkColorTeal": [],
+    "settingsProjectsMarkColorYellow": [],
+    "settingsProjectsMarkEmoji": [],
+    "settingsProjectsMarkEmojiCancel": [],
+    "settingsProjectsMarkEmojiChange": [],
+    "settingsProjectsMarkEmojiChoose": [],
+    "settingsProjectsMarkEmojiDescription": ["key"],
+    "settingsProjectsMarkEmojiOne": [],
+    "settingsProjectsMarkEmojiRemove": [],
+    "settingsProjectsMarkEmojiSave": [],
+    "settingsProjectsMarkEmojiType": [],
+    "settingsProjectsMarkSide": [],
+    "settingsProjectsMarkSideBoth": [],
+    "settingsProjectsMarkSideLeft": [],
+    "settingsProjectsMarkSideRight": [],
+    "settingsProjectsMarkUpdateHome": [],
     "settingsProjectsMergeNotes": [],
     "settingsProjectsMergeNotesDescription": [],
     "settingsProjectsMoveChoose": [],
@@ -393448,6 +394375,31 @@ var PhoneCardCatalog = (function(exports) {
     settingsProjectsIntegrationsNone,
     settingsProjectsIntro,
     settingsProjectsLabel,
+    settingsProjectsMarkColor,
+    settingsProjectsMarkColorBlue,
+    settingsProjectsMarkColorDescription,
+    settingsProjectsMarkColorGreen,
+    settingsProjectsMarkColorNone,
+    settingsProjectsMarkColorOrange,
+    settingsProjectsMarkColorPink,
+    settingsProjectsMarkColorPurple,
+    settingsProjectsMarkColorRed,
+    settingsProjectsMarkColorTeal,
+    settingsProjectsMarkColorYellow,
+    settingsProjectsMarkEmoji,
+    settingsProjectsMarkEmojiCancel,
+    settingsProjectsMarkEmojiChange,
+    settingsProjectsMarkEmojiChoose,
+    settingsProjectsMarkEmojiDescription,
+    settingsProjectsMarkEmojiOne,
+    settingsProjectsMarkEmojiRemove,
+    settingsProjectsMarkEmojiSave,
+    settingsProjectsMarkEmojiType,
+    settingsProjectsMarkSide,
+    settingsProjectsMarkSideBoth,
+    settingsProjectsMarkSideLeft,
+    settingsProjectsMarkSideRight,
+    settingsProjectsMarkUpdateHome,
     settingsProjectsMergeNotes,
     settingsProjectsMergeNotesDescription,
     settingsProjectsMoveChoose,

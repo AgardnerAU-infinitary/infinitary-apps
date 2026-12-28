@@ -4,6 +4,7 @@ import type { TaskView } from "@shared/tasks";
 import { useRef } from "react";
 import { useProjectFocus } from "../app/projectFocus";
 import { useShellStore } from "../app/store";
+import { useProjectMark } from "../app/useProjectMark";
 import { TaskPriorityMark } from "../design/core/TaskPriorityMark";
 import {
   ProjectKeyPart,
@@ -90,22 +91,27 @@ function SplitKeyLink({
   look,
   open,
   numberText = false,
+  marked = false,
 }: {
   task: Pick<TaskView, "id" | "key" | "projectId">;
   look?: TaskKeyLook | undefined;
   open: (from: HTMLElement) => void;
   numberText?: boolean;
+  /** Drawn with its project's color and emoji: a key at a card's head, never one among words. */
+  marked?: boolean;
 }) {
   const taskRest = useKeyRest(task.id);
   const projectRest = useProjectRest(task.projectId);
   const lit = useLitTaskId() === task.id;
   const projectLit = useProjectLit(task.projectId);
+  const mark = useProjectMark(marked ? task.projectId : null);
   return (
     <SplitTaskKey
       {...(look ? { look } : {})}
       lit={lit}
       projectLit={projectLit}
       numberText={numberText}
+      mark={mark}
       onRest={(part, anchor) => (part === "project" ? projectRest : taskRest)(anchor)}
       onOpen={(_part, event) => {
         if (!event.nativeEvent.isTrusted) return;
@@ -148,7 +154,8 @@ export function TaskKeyLink({
  * The key in a card's head: the card's own task's key as its door to the
  * task's record (INF-358; the design skill's core rule "Task keys", "The
  * card's own key"), in its two parts (#311), the project part at full
- * strength so the card's project reads at a glance. Resting on either part
+ * strength, with its project's own color and emoji when it has them
+ * (docs/project-marks.md), so the card's project reads at a glance. Resting on either part
  * opens its summary as any key's does; a click or Enter on either - only
  * the captain's own - opens the record in front of the card, never the
  * task's waiting decision, which is this card, and Hide or Esc on the
@@ -168,6 +175,7 @@ export function CardTaskKey({
       <SplitKeyLink
         task={task}
         look="quiet"
+        marked
         open={() => useShellStore.getState().openRecord(task.id, { cardId })}
       />
     </span>
@@ -181,10 +189,12 @@ export const HEAD_PROJECTS_SHOWN = 2;
 function CardProjectPart({ project, cardId }: { project: CardProject; cardId: string }) {
   const rest = useProjectRest(project.projectId);
   const lit = useProjectLit(project.projectId);
+  const mark = useProjectMark(project.projectId);
   return (
     <ProjectKeyPart
       label={m.cardHeadProject({ key: project.key })}
       lit={lit}
+      mark={mark}
       onRest={rest}
       onOpen={(event) => {
         if (!event.nativeEvent.isTrusted) return;
@@ -250,7 +260,7 @@ export function CardProjectParts({
  * it is: it is already in front, and opening it again would reset its tab.
  */
 export function RecordTaskKey({ task }: { task: Pick<TaskView, "id" | "key" | "projectId"> }) {
-  return <SplitKeyLink task={task} look="quiet" numberText open={() => {}} />;
+  return <SplitKeyLink task={task} look="quiet" numberText marked open={() => {}} />;
 }
 
 /**

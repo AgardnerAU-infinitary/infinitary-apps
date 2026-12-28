@@ -7,6 +7,7 @@ import { pastCardEndingWords } from "@shared/pastCard";
 import type { FramePicture } from "@shared/plugins/bridge";
 import { wordedTitle } from "@shared/welcome";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useProjectMark } from "../app/useProjectMark";
 import { Button, MicroLabel } from "../design";
 import { useCardFindField } from "../design/cards/CardFind";
 import { CardCorner } from "../design/cards/CardSize";
@@ -16,6 +17,7 @@ import { RISK_CHART_GAP } from "../design/cards/riskRadar";
 import { ModelChip } from "../design/core/ModelChip";
 import { useCutWords } from "../design/core/overflowTitle";
 import { TaskPriorityMark } from "../design/core/TaskPriorityMark";
+import { TaskKeyText } from "../design/panel/TaskKey";
 import { PhoneRisk } from "../phone/PhoneRisk";
 import { usePhoneLayout } from "../phone/phoneLayout";
 import { NoteAnchor } from "./AnnotationControls";
@@ -107,6 +109,12 @@ function PastCardPriority({ past }: { past: PastCard }) {
   return task ? <TaskPriorityMark task={task} focusable /> : null;
 }
 
+/** Its task's key in the strip, with the color and emoji of the task's project when it has them. */
+function PastCardKey({ past, children }: { past: PastCard; children: string }) {
+  const mark = useProjectMark(useCardTask(past)?.projectId);
+  return mark ? <TaskKeyText mark={mark}>{children}</TaskKeyText> : children;
+}
+
 /**
  * The card column of a past card (design skill, "Past card"): the PAST strip,
  * the title, the version the captain last saw with its submitted answers
@@ -160,9 +168,8 @@ export function PastCardColumn({
   // when the card saved the fact it was worded from (`wordedCardText`).
   const { label } = past.ending;
   const ending = label ? { ...past.ending, label: wordedCardText(label, past.body) } : past.ending;
-  const strip = [past.taskKey, pastCardEndingWords({ ...past, ending }), pastTime(past.ending.at)]
-    .filter(Boolean)
-    .join(" · ");
+  const ended = `${pastCardEndingWords({ ...past, ending })} · ${pastTime(past.ending.at)}`;
+  const strip = past.taskKey ? `${past.taskKey} · ${ended}` : ended;
   const endingCut = useCutWords(strip);
   // The find field stands where the ending's line was while it is open.
   const findField = useCardFindField();
@@ -214,7 +221,14 @@ export function PastCardColumn({
             {!findField && past.taskKey && <PastCardPriority past={past} />}
             {findField ?? (
               <span data-past-ending="" {...endingCut} style={{ ...microText, flex: 1 }}>
-                {strip}
+                {past.taskKey ? (
+                  <>
+                    <PastCardKey past={past}>{past.taskKey}</PastCardKey>
+                    {` · ${ended}`}
+                  </>
+                ) : (
+                  strip
+                )}
               </span>
             )}
             <CardCorner style={{ marginInlineStart: "auto" }} />

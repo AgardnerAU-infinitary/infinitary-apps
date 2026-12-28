@@ -17522,6 +17522,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "project-settings": true,
     "project-move": true,
     "project-name": true,
+    "project-mark": true,
     "project-tags": [
       "destructive",
       "Removing a tag takes it off every task for good; tags are not panel data yet"
@@ -32149,6 +32150,44 @@ ${startersHtml()}`;
     personalVersionSchema.extend({ home: literal(true) }),
     personalVersionSchema.extend({ computer: string().min(1).max(256) })
   ]);
+  const PROJECT_COLORS = [
+    "red",
+    "orange",
+    "yellow",
+    "green",
+    "teal",
+    "blue",
+    "purple",
+    "pink"
+  ];
+  const projectColorSchema = _enum(PROJECT_COLORS);
+  const EMOJI_SIDES = ["left", "right", "both"];
+  const emojiSideSchema = _enum(EMOJI_SIDES);
+  const EMOJI_STYLE = "️";
+  const ONE_EMOJI = "^\\p{RGI_Emoji}$";
+  function oneEmoji(text2) {
+    const whole = new RegExp(ONE_EMOJI, "v");
+    const trimmed = text2.trim();
+    return [trimmed, `${trimmed}${EMOJI_STYLE}`].find((form) => whole.test(form)) ?? null;
+  }
+  const projectMarkSchema = object({
+    color: projectColorSchema.optional().catch(void 0),
+    emoji: string().optional(),
+    /** With an emoji alone; absent reads `DEFAULT_EMOJI_SIDE`. */
+    side: emojiSideSchema.optional().catch(void 0)
+  });
+  strictObject({
+    projectId: string().min(1),
+    color: projectColorSchema.nullable().optional(),
+    emoji: string().refine((text2) => oneEmoji(text2) !== null, "Give one emoji.").nullable().optional(),
+    side: emojiSideSchema.optional()
+  });
+  object({
+    projectId: string(),
+    name: string(),
+    was: projectMarkSchema,
+    mark: projectMarkSchema
+  });
   const tagName = string().trim().min(1);
   const tagDescription = string().trim().min(1);
   const projectTagViewSchema = object({
@@ -34079,6 +34118,11 @@ ${startersHtml()}`;
      * it has none, and on an older home.
      */
     tags: array(projectTagViewSchema).optional(),
+    /**
+     * The color and emoji its task keys show (docs/project-marks.md). Absent
+     * while it has neither, and on an older home.
+     */
+    mark: projectMarkSchema.optional(),
     counts: object({
       /** Broader durable attention, including holds and dead dependencies. */
       needsYou: number$1(),

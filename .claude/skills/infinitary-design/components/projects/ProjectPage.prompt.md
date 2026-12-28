@@ -11,7 +11,7 @@ One Add project button stays at the foot of the list box and opens the choices a
 **The page, top to bottom.**
 The settings follow the project's name at once.
 1. Back: a small ghost Button with a chevron pointing left and the word "Projects", pulled into the gutter so its words line up with the page.
-2. The heading: the project's name at `--text-md`, weight 500, then in quiet mono words its task key and its count of repositories, "HBL · 2 repositories".
+2. The heading: the project's name at `--text-md`, weight 500, then in quiet mono words its task key, with its mark, and its count of repositories, "HBL · 2 repositories".
    In a project of one, Add a repository, a small secondary Button, ends the heading's line.
 3. One framed panel, the list box's own `--bg-1`, hairline and `--radius-m`, holding the settings.
 
@@ -19,8 +19,15 @@ A row is its name with an info mark beside it (`core/InfoMark.prompt.md`) that s
 What a person must read before acting stays in the open under the name: a check turned off and since when, a paused batch, a review rule the host has, a value a project file sets, and how to move a folder.
 
 **The whole project's rows.**
-A project of one has them among its settings: Tags, Accounts and Integrations end Tasks, and Name is in Details, renaming the project and its repository together, in mono.
-A project of several has them in the last tab, Whole project: Name, which names the project alone and says each repository keeps its own name, then Tags, Accounts and Integrations.
+A project of one has them among its settings: Color, Emoji, Tags, Accounts and Integrations end Tasks, and Name is in Details, renaming the project and its repository together, in mono.
+A project of several has them in the last tab, Whole project: Name, which names the project alone and says each repository keeps its own name, then Color, Emoji, Tags, Accounts and Integrations.
+
+**Color and Emoji.**
+The project's mark (`../core/TaskKey.prompt.md`, "A project's mark"), two rows whose choices save as they are made and show at once on the key in the heading.
+Color is one GroupedPills: None, then the eight colors, each named beside a dot of itself.
+Emoji with none chosen is one small secondary Button, Choose an emoji; with one, the emoji, a GroupedPills of Left, Right and Both sides, then a secondary Change and a ghost Remove.
+Choose an emoji and Change open a form under the row: an Input for one emoji, Save and a ghost Cancel, then sixteen common emoji as ghost Buttons, a press on one saving it.
+Anything but one emoji keeps the form open with "Enter one emoji." under it; Escape puts the form away without leaving the page, with focus back on the button that opened it.
 
 **Tags.**
 The project's tags, alphabetical: each row names the tag at `--text-sm`, weight 500, with how many tasks carry it in quiet mono words beside it, its description under it in `--fg-3`, and small ghost Edit and Remove at its end, their names saying which tag.
@@ -40,7 +47,7 @@ A project of one has no strip, since it has nothing to switch between.
 A strip too long for one line wraps onto a second, so no name is cut short.
 The strip stays at the top of the Settings view while the page scrolls, on a solid fill also where the boxes are see-through, so the chosen repository is named beside whichever setting is being changed.
 The strip of tabs is one Tab stop, the chosen tab: ← and → move between tabs, wrapping round, Home and End go to the ends, and Enter or Space chooses one; Tab goes on to Add a repository.
-Find a setting lists each project of several as “{project}, whole project”, found by the project's name, its name row or its tags, and opens that tab with focus on it.
+Find a setting lists each project of several as “{project}, whole project”, found by the project's name, its name row, its color, its emoji or its tags, and opens that tab with focus on it.
 
 Under a repository's tab, and on the page of a project of one, sit the repository's settings, each group under its uppercase micro label:
 - **Changes**: Where changes go with its notes, Target project, the held batch panel (it says who has the hold, tinted only while the next step is not the crew's, with Try again and Send back folded under Answer it yourself while a repair or a rule has it), When a batch starts on a batched project, Require pull request checks, Ask before merging, Show a note when work merges on its own (its info mark says what on and off each do; not on a personal workspace), Decision cards (Ask me, Recommend defaults or Decide automatically; not on a personal workspace), and Rigor.

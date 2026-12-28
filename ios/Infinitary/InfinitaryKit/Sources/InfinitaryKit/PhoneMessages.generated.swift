@@ -8718,6 +8718,31 @@ public enum PhoneMessages {
     public static func `settingsProjectsIntegrationsNone`() -> String { PhoneWords.format("settingsProjectsIntegrationsNone", []) }
     public static func `settingsProjectsIntro`() -> String { PhoneWords.format("settingsProjectsIntro", []) }
     public static func `settingsProjectsLabel`() -> String { PhoneWords.format("settingsProjectsLabel", []) }
+    public static func `settingsProjectsMarkColor`() -> String { PhoneWords.format("settingsProjectsMarkColor", []) }
+    public static func `settingsProjectsMarkColorBlue`() -> String { PhoneWords.format("settingsProjectsMarkColorBlue", []) }
+    public static func `settingsProjectsMarkColorDescription`(`key`: String) -> String { PhoneWords.format("settingsProjectsMarkColorDescription", [`key`]) }
+    public static func `settingsProjectsMarkColorGreen`() -> String { PhoneWords.format("settingsProjectsMarkColorGreen", []) }
+    public static func `settingsProjectsMarkColorNone`() -> String { PhoneWords.format("settingsProjectsMarkColorNone", []) }
+    public static func `settingsProjectsMarkColorOrange`() -> String { PhoneWords.format("settingsProjectsMarkColorOrange", []) }
+    public static func `settingsProjectsMarkColorPink`() -> String { PhoneWords.format("settingsProjectsMarkColorPink", []) }
+    public static func `settingsProjectsMarkColorPurple`() -> String { PhoneWords.format("settingsProjectsMarkColorPurple", []) }
+    public static func `settingsProjectsMarkColorRed`() -> String { PhoneWords.format("settingsProjectsMarkColorRed", []) }
+    public static func `settingsProjectsMarkColorTeal`() -> String { PhoneWords.format("settingsProjectsMarkColorTeal", []) }
+    public static func `settingsProjectsMarkColorYellow`() -> String { PhoneWords.format("settingsProjectsMarkColorYellow", []) }
+    public static func `settingsProjectsMarkEmoji`() -> String { PhoneWords.format("settingsProjectsMarkEmoji", []) }
+    public static func `settingsProjectsMarkEmojiCancel`() -> String { PhoneWords.format("settingsProjectsMarkEmojiCancel", []) }
+    public static func `settingsProjectsMarkEmojiChange`() -> String { PhoneWords.format("settingsProjectsMarkEmojiChange", []) }
+    public static func `settingsProjectsMarkEmojiChoose`() -> String { PhoneWords.format("settingsProjectsMarkEmojiChoose", []) }
+    public static func `settingsProjectsMarkEmojiDescription`(`key`: String) -> String { PhoneWords.format("settingsProjectsMarkEmojiDescription", [`key`]) }
+    public static func `settingsProjectsMarkEmojiOne`() -> String { PhoneWords.format("settingsProjectsMarkEmojiOne", []) }
+    public static func `settingsProjectsMarkEmojiRemove`() -> String { PhoneWords.format("settingsProjectsMarkEmojiRemove", []) }
+    public static func `settingsProjectsMarkEmojiSave`() -> String { PhoneWords.format("settingsProjectsMarkEmojiSave", []) }
+    public static func `settingsProjectsMarkEmojiType`() -> String { PhoneWords.format("settingsProjectsMarkEmojiType", []) }
+    public static func `settingsProjectsMarkSide`() -> String { PhoneWords.format("settingsProjectsMarkSide", []) }
+    public static func `settingsProjectsMarkSideBoth`() -> String { PhoneWords.format("settingsProjectsMarkSideBoth", []) }
+    public static func `settingsProjectsMarkSideLeft`() -> String { PhoneWords.format("settingsProjectsMarkSideLeft", []) }
+    public static func `settingsProjectsMarkSideRight`() -> String { PhoneWords.format("settingsProjectsMarkSideRight", []) }
+    public static func `settingsProjectsMarkUpdateHome`() -> String { PhoneWords.format("settingsProjectsMarkUpdateHome", []) }
     public static func `settingsProjectsMergeNotes`() -> String { PhoneWords.format("settingsProjectsMergeNotes", []) }
     public static func `settingsProjectsMergeNotesDescription`() -> String { PhoneWords.format("settingsProjectsMergeNotesDescription", []) }
     public static func `settingsProjectsMoveChoose`() -> String { PhoneWords.format("settingsProjectsMoveChoose", []) }
@@ -19654,6 +19679,31 @@ extension PhoneWords {
         "settingsProjectsIntegrationsNone": [],
         "settingsProjectsIntro": [],
         "settingsProjectsLabel": [],
+        "settingsProjectsMarkColor": [],
+        "settingsProjectsMarkColorBlue": [],
+        "settingsProjectsMarkColorDescription": ["key"],
+        "settingsProjectsMarkColorGreen": [],
+        "settingsProjectsMarkColorNone": [],
+        "settingsProjectsMarkColorOrange": [],
+        "settingsProjectsMarkColorPink": [],
+        "settingsProjectsMarkColorPurple": [],
+        "settingsProjectsMarkColorRed": [],
+        "settingsProjectsMarkColorTeal": [],
+        "settingsProjectsMarkColorYellow": [],
+        "settingsProjectsMarkEmoji": [],
+        "settingsProjectsMarkEmojiCancel": [],
+        "settingsProjectsMarkEmojiChange": [],
+        "settingsProjectsMarkEmojiChoose": [],
+        "settingsProjectsMarkEmojiDescription": ["key"],
+        "settingsProjectsMarkEmojiOne": [],
+        "settingsProjectsMarkEmojiRemove": [],
+        "settingsProjectsMarkEmojiSave": [],
+        "settingsProjectsMarkEmojiType": [],
+        "settingsProjectsMarkSide": [],
+        "settingsProjectsMarkSideBoth": [],
+        "settingsProjectsMarkSideLeft": [],
+        "settingsProjectsMarkSideRight": [],
+        "settingsProjectsMarkUpdateHome": [],
         "settingsProjectsMergeNotes": [],
         "settingsProjectsMergeNotesDescription": [],
         "settingsProjectsMoveChoose": [],

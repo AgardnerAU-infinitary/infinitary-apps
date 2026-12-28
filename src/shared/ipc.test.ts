@@ -829,6 +829,7 @@ describe("ipc contract", () => {
       "inf:plugins:update",
       "inf:policy:get",
       "inf:projects:list",
+      "inf:projects:mark",
       "inf:projects:rename",
       "inf:projects:suggest-tags",
       "inf:projects:tag-check",

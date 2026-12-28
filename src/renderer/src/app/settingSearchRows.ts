@@ -117,10 +117,18 @@ export function settingSearchRows(query: string, facts: SettingSearchFacts): Set
 function wholeProjectRows(query: string, facts: SettingSearchFacts): SettingSearchRow[] {
   const section = facts.sectionLabel("projects");
   if (section === undefined) return [];
-  const words = [section, m.settingsProjectsName(), m.settingsProjectsTagsLabel()];
+  const words = [
+    section,
+    m.settingsProjectsName(),
+    m.settingsProjectsMarkColor(),
+    m.settingsProjectsMarkEmoji(),
+    m.settingsProjectsTagsLabel(),
+  ];
   const english = inLanguage(SOURCE_LANGUAGE, () => [
     m.settingsProjectsWholeProject(),
     m.settingsProjectsName(),
+    m.settingsProjectsMarkColor(),
+    m.settingsProjectsMarkEmoji(),
     m.settingsProjectsTagsLabel(),
   ]);
   return facts.severalProjects.flatMap((project) => {

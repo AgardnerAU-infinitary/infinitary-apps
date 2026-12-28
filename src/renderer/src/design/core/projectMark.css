@@ -1,0 +1,87 @@
+/*
+ * A project's mark (docs/project-marks.md): the box behind its letters and
+ * the emoji beside its key. Each color is a person's label for a project and
+ * never a state, so it has no token: the box is a tint of the hue, and the
+ * letters keep --fg-1, which reads at least 4.5:1 on every one.
+ */
+[data-project-color],
+[data-project-color-dot] {
+  --project-tint: 38%;
+}
+
+[data-theme="light"] :is([data-project-color], [data-project-color-dot]) {
+  --project-tint: 30%;
+}
+
+[data-project-color="red"],
+[data-project-color-dot="red"] {
+  --project-hue: #f0435a;
+}
+[data-project-color="orange"],
+[data-project-color-dot="orange"] {
+  --project-hue: #f58220;
+}
+[data-project-color="yellow"],
+[data-project-color-dot="yellow"] {
+  --project-hue: #e3bd13;
+}
+[data-project-color="green"],
+[data-project-color-dot="green"] {
+  --project-hue: #46a83c;
+}
+[data-project-color="teal"],
+[data-project-color-dot="teal"] {
+  --project-hue: #0fb5a6;
+}
+[data-project-color="blue"],
+[data-project-color-dot="blue"] {
+  --project-hue: #3b82f6;
+}
+[data-project-color="purple"],
+[data-project-color-dot="purple"] {
+  --project-hue: #9a5cf0;
+}
+[data-project-color="pink"],
+[data-project-color-dot="pink"] {
+  --project-hue: #ec5fb4;
+}
+
+[data-project-color] {
+  margin-inline-end: 1px;
+  padding: 2px 5px;
+  border-radius: var(--radius-s);
+  color: var(--fg-1);
+  background: color-mix(in srgb, var(--project-hue) var(--project-tint), transparent);
+}
+
+[data-project-color-hot] {
+  box-shadow: 0 0 0 1px var(--project-hue);
+}
+
+[data-project-color-dot] {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: var(--space-2);
+  border-radius: 50%;
+  background: var(--project-hue);
+}
+
+[data-project-mark] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* Named fonts: a Linux text font may hold a one-color glyph for an emoji, and would win. */
+[data-project-emoji],
+[data-project-emoji-glyph] {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", emoji, sans-serif;
+  line-height: 1;
+}
+
+/* An emoji's own font sits higher and taller than the key's, and would raise its line. */
+[data-project-emoji] {
+  font-size: 1.15em;
+}

@@ -8712,6 +8712,31 @@ settingsProjectsIntegrationsDescription
 settingsProjectsIntegrationsNone		
 settingsProjectsIntro		
 settingsProjectsLabel		
+settingsProjectsMarkColor		
+settingsProjectsMarkColorBlue		
+settingsProjectsMarkColorDescription	key	
+settingsProjectsMarkColorGreen		
+settingsProjectsMarkColorNone		
+settingsProjectsMarkColorOrange		
+settingsProjectsMarkColorPink		
+settingsProjectsMarkColorPurple		
+settingsProjectsMarkColorRed		
+settingsProjectsMarkColorTeal		
+settingsProjectsMarkColorYellow		
+settingsProjectsMarkEmoji		
+settingsProjectsMarkEmojiCancel		
+settingsProjectsMarkEmojiChange		
+settingsProjectsMarkEmojiChoose		
+settingsProjectsMarkEmojiDescription	key	
+settingsProjectsMarkEmojiOne		
+settingsProjectsMarkEmojiRemove		
+settingsProjectsMarkEmojiSave		
+settingsProjectsMarkEmojiType		
+settingsProjectsMarkSide		
+settingsProjectsMarkSideBoth		
+settingsProjectsMarkSideLeft		
+settingsProjectsMarkSideRight		
+settingsProjectsMarkUpdateHome		
 settingsProjectsMergeNotes		
 settingsProjectsMergeNotesDescription		
 settingsProjectsMoveChoose		

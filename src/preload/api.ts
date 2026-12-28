@@ -629,6 +629,8 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
         readableRequest("inf:projects:rename", () =>
           invoke("inf:projects:rename", projectId, name),
         ),
+      mark: (change) =>
+        readableRequest("inf:projects:mark", () => invoke("inf:projects:mark", change)),
       tags: (change) =>
         readableRequest("inf:projects:tags", () => invoke("inf:projects:tags", change)),
       tagChecks: (read) =>

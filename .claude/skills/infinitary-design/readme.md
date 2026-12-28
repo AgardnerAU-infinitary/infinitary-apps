@@ -154,7 +154,8 @@ The product feeling: **calm, peaceful, confident, futuristic, a bit of space-tra
   The first mate and crew write their own cards in the words they judge clearest, technical terms included; the table governs the app's own words.
   Never a banned-word list.
 - **Numbers & data** are always mono (JetBrains Mono): quotas, percentages, host specs, keybinds.
-- **Emoji:** never.
+- **Emoji:** never in the app's own words or drawing.
+  The one exception is the emoji a person picks for a project, drawn beside its task keys (`components/core/TaskKey`, "A project's mark").
 - **Examples:** placeholder — "press/hold right ⌥ to talk"; decision card title — "Two ways to fix the flaky test"; crew strip — "3 working · 5 idle"; quota — "62% left · on pace · resets Fri".
 - **Card bodies:** semantic HTML in a sandboxed iframe, never one unstructured paragraph.
   The text the models read is `CARD_AUTHORING` (`src/core/prompts/cardContract.ts`, orchestrator contract v3.6 - the authoring half every persona includes once; the call mechanics live beside it in `CARD_MECHANICS`); this bullet is the design side of the same rule and must not drift from it.
@@ -342,7 +343,7 @@ The artwork source is `packaging/build/dmg-background.svg`, with literal colors 
   Chosen for its thin, even stroke that matches the wireframe character.
   Used sparingly: controls on the voice input (x / check / arrow-up), card actions, settings rows.
 - **Services' logos:** the one exception to the set, only on Settings -> Integrations' connect chips and only where the owner's rules allow it (`components/core/ConnectChips`, "Logos").
-- No icon font, no emoji, no unicode-as-icon (except keybind glyphs ⌥ ⌘ ⇧ in KeyCap, which are legitimate keyboard symbols).
+- No icon font, no emoji of the app's own, no unicode-as-icon (except keybind glyphs ⌥ ⌘ ⇧ in KeyCap, which are legitimate keyboard symbols).
 - **App icon:** `assets/app-icon.svg` — two nested hexagon rings (outer bright accent with a dot at each corner, inner twisted 30° in the deeper accent) with a center dot on a navy tile: the first mate's listening form, calm and geometric.
   Its lines are bold so it holds at 16–24 px beside other apps: the outer ring is 60 and the inner 42 of the 1024 base, and the outer ring spans 75% of the tile; the tile is lifted navy so its edge shows on black.
   The source is a square 1024 base; `scripts/render-app-icon.mjs` scales it into an 824px rounded body (185px radius) with a 100px transparent margin for macOS packaging. macOS 12–15 draw the supplied shape; macOS 26 normalizes it with the system squircle.

@@ -146,6 +146,20 @@ Vous pouvez aussi demander à votre second d’ajouter, de modifier ou de retire
 Une tâche qui passe dans un autre projet perd ses étiquettes, sauf si son projet tout entier a rejoint l’autre.
 Pour étiqueter une tâche et retrouver des tâches par étiquette, voir [Tâches et équipiers](/fr/tasks-and-crewmates/#tags).
 
+## Couleur et emoji {#color-and-emoji}
+
+Une couleur, un emoji ou les deux distinguent les cartes d’un projet : vous voyez d’un coup d’œil de quel projet parle une carte.
+
+La page d’un projet propose les deux parmi ses réglages :
+
+- **Couleur** place un petit cadre arrondi de cette couleur derrière les lettres du projet, comme CAP dans CAP-839.
+- **Emoji** place un emoji à côté de la clé de la tâche : à gauche, à droite ou des deux côtés.
+  **Choisir un emoji** accepte celui que vous saisissez ou l’un des quelques emojis affichés.
+
+**Aucune** retire la couleur, et **Retirer** retire l’emoji.
+Vous pouvez aussi demander à votre second de définir l’un ou l’autre.
+Les apps pour iPhone, iPad et Android ne les affichent pas.
+
 ## Copies de travail {#working-copies}
 
 Votre équipage ne travaille jamais directement dans le dossier de votre projet.

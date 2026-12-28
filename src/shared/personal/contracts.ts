@@ -1133,6 +1133,7 @@ export type PanelChangeSetting =
   | "private-site-remove"
   | "project-batch-answer"
   | "project-batch-control"
+  | "project-mark"
   | "project-move"
   | "project-name"
   | "project-runs-on"

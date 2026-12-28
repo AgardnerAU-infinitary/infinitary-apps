@@ -1,4 +1,5 @@
 import type { PanelPoint, PanelReads } from "@shared/personal/contracts";
+import type { ProjectMark } from "@shared/projectMarks";
 import { splitTaskKey, taskKeyParts, taskKeysIn } from "@shared/taskKeys";
 import {
   type CSSProperties,
@@ -13,6 +14,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { ProjectEmoji, projectColorBox } from "../core/ProjectMark";
 
 /**
  * How a task key link reads (the design skill's core rule "Task keys"): in
@@ -153,6 +155,8 @@ export type SplitTaskKeyProps = {
   projectLit?: boolean;
   /** The number part is text: the key is on its own task's record. */
   numberText?: boolean;
+  /** The project's color behind its part and its emoji beside the key (docs/project-marks.md). */
+  mark?: ProjectMark | undefined;
 };
 
 /**
@@ -172,6 +176,7 @@ export function SplitTaskKey({
   lit = false,
   projectLit = false,
   numberText = false,
+  mark,
 }: SplitTaskKeyProps) {
   const split = splitTaskKey(children);
   const project = useKeyLink(
@@ -206,42 +211,46 @@ export function SplitTaskKey({
         : rest),
   });
   const projectHot = project.hot || projectLit;
+  const projectAccent = projectHot && !mark?.color;
   const numberHot = number.hot || lit;
   return (
-    <span
-      data-task-key={children}
-      data-look={look}
-      data-task-lit={lit ? "" : undefined}
-      style={{ whiteSpace: "nowrap" }}
-    >
-      {/* Both parts are named by the whole key, so a screen reader hears "INF-9854" on
+    <ProjectEmoji mark={mark}>
+      <span
+        data-task-key={children}
+        data-look={look}
+        data-task-lit={lit ? "" : undefined}
+        style={{ whiteSpace: "nowrap" }}
+      >
+        {/* Both parts are named by the whole key, so a screen reader hears "INF-9854" on
           either Tab stop, never "INF" or "-9854". role repeats the handlers' own so the
           linter sees the label on a link. */}
-      <a
-        {...project.handlers}
-        data-task-key-part="project"
-        data-task-key-lit={projectLit ? "" : undefined}
-        role="link"
-        aria-label={children}
-        style={partStyle(projectHot, { color: "var(--fg-1)", fontWeight: 500 })}
-      >
-        {split.project}
-      </a>
-      {numberText ? (
-        <span data-task-key-part="number">{split.number}</span>
-      ) : (
         <a
-          {...number.handlers}
-          data-task-key-part="number"
-          data-task-key-lit={lit ? "" : undefined}
+          {...project.handlers}
+          data-task-key-part="project"
+          {...projectColorBox(mark, projectHot)}
+          data-task-key-lit={projectLit ? "" : undefined}
           role="link"
           aria-label={children}
-          style={partStyle(numberHot, { color: "inherit" })}
+          style={partStyle(projectAccent, { color: "var(--fg-1)", fontWeight: 500 })}
         >
-          {split.number}
+          {split.project}
         </a>
-      )}
-    </span>
+        {numberText ? (
+          <span data-task-key-part="number">{split.number}</span>
+        ) : (
+          <a
+            {...number.handlers}
+            data-task-key-part="number"
+            data-task-key-lit={lit ? "" : undefined}
+            role="link"
+            aria-label={children}
+            style={partStyle(numberHot, { color: "inherit" })}
+          >
+            {split.number}
+          </a>
+        )}
+      </span>
+    </ProjectEmoji>
   );
 }
 
@@ -258,6 +267,7 @@ export function ProjectKeyPart({
   onRest,
   onOpen,
   lit = false,
+  mark,
 }: {
   /** The project's key, `INF`. */
   children: string;
@@ -266,23 +276,28 @@ export function ProjectKeyPart({
   onOpen: (event: KeyEvent) => void;
   /** A rest elsewhere lights this project. */
   lit?: boolean;
+  /** The project's color behind its key and its emoji beside it (docs/project-marks.md). */
+  mark?: ProjectMark | undefined;
 }) {
   const { hot, handlers } = useKeyLink(onRest, onOpen);
   return (
-    <a
-      {...handlers}
-      data-project-key-part={children}
-      data-task-key-lit={lit ? "" : undefined}
-      role="link"
-      aria-label={label}
-      style={{
-        ...UNDERLINED,
-        color: hot || lit ? "var(--accent)" : "var(--fg-1)",
-        fontWeight: 500,
-      }}
-    >
-      {children}
-    </a>
+    <ProjectEmoji mark={mark}>
+      <a
+        {...handlers}
+        {...projectColorBox(mark, hot || lit)}
+        data-project-key-part={children}
+        data-task-key-lit={lit ? "" : undefined}
+        role="link"
+        aria-label={label}
+        style={{
+          ...UNDERLINED,
+          color: (hot || lit) && !mark?.color ? "var(--accent)" : "var(--fg-1)",
+          fontWeight: 500,
+        }}
+      >
+        {children}
+      </a>
+    </ProjectEmoji>
   );
 }
 
@@ -292,16 +307,29 @@ export function ProjectKeyPart({
  * yet its project reads at a glance as on the card's own head. Anything
  * that is not one whole key, such as "first mate", stays as written.
  */
-export function TaskKeyText({ children }: { children: string }) {
+export function TaskKeyText({
+  children,
+  mark,
+}: {
+  children: string;
+  /** Its project's color and emoji (docs/project-marks.md). */
+  mark?: ProjectMark | undefined;
+}) {
   const split = splitTaskKey(children);
   if (!split) return <>{children}</>;
   return (
-    <span data-task-key-text={children}>
-      <span data-task-key-part="project" style={{ color: "var(--fg-1)", fontWeight: 500 }}>
-        {split.project}
+    <ProjectEmoji mark={mark}>
+      <span data-task-key-text={children}>
+        <span
+          data-task-key-part="project"
+          {...projectColorBox(mark)}
+          style={{ color: "var(--fg-1)", fontWeight: 500 }}
+        >
+          {split.project}
+        </span>
+        <span data-task-key-part="number">{split.number}</span>
       </span>
-      <span data-task-key-part="number">{split.number}</span>
-    </span>
+    </ProjectEmoji>
   );
 }
 
