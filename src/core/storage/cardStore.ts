@@ -485,10 +485,10 @@ export class CardStore {
   }
 
   /**
-   * The put-offs on one task's closed cards, oldest first. Every live task's
+   * The put-offs on one task's closed cards, oldest first. Every active task's
    * posture asks several times a pass and most tasks have none, so only the
    * cards whose put-off names the task are decoded: decoding each kept card,
-   * body and all, for every live task took most of a pass's time.
+   * body and all, for every active task took most of a pass's time.
    */
   listPutOffOn(taskId: string): { card: Card; putOff: KeptPutOff }[] {
     return (this.putOffRows().byTask.get(taskId) ?? []).flatMap(putOffCard);

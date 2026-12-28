@@ -571,9 +571,9 @@ it("leaves an unreadable revision association unavailable during close-out", () 
 });
 
 /**
- * Bug: every live task's posture asks for its own put-off cards several times
+ * Bug: every active task's posture asks for its own put-off cards several times
  * a pass, and each ask decoded every put-off card kept, whichever task it was
- * on: on a record of 586 live tasks and six put-off cards that was three
+ * on: on a record of 128 active tasks and six put-off cards that was three
  * quarters of the pass's time on the main thread.
  */
 describe("a task's put-off cards", () => {
