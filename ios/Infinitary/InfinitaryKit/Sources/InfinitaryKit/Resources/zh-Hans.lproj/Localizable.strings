@@ -8411,7 +8411,7 @@
 "settingsProjectsMergeNotesDescription" = "开启时，自动合并的工作会留一张便笺，告诉你改了什么。关闭时不留便笺，合并会显示在动态和它的任务中。失败的事或需要你处理的事，无论开关都会以卡片送达。";
 "settingsProjectsMoveChoose" = "选择项目";
 "settingsProjectsMoveConfirm" = "移动";
-"settingsProjectsMoveFailed" = "无法移动此项目。请再试一次。";
+"settingsProjectsMoveFailed" = "无法移动这个仓库。";
 "settingsProjectsMoveGone" = "这里没有那个项目。它可能已被移除。";
 "settingsProjectsMoveLine" = "它的文件夹、设置和任务都随它一起移动。";
 "settingsProjectsMoveNamed" = "把 %1$@ 移到另一个项目";
@@ -9740,6 +9740,7 @@
 "shellProjectInactive" = "非活动（%1$@）";
 "shellProjectInactiveList" = "非活动项目";
 "shellProjectMoreMenu" = "更多项目";
+"shellProjectMoveFailed" = "无法移动此项目。请再试一次。";
 "shellProjectMoveInactive" = "移到非活动";
 "shellProjectMoveInactiveDetail" = "它的文件夹、任务和历史都会保留。";
 "shellProjectPillWords" = "%2$@ · %3$@ 个等你处理 · %4$@ 个进行中 · %1$@ 个空闲";

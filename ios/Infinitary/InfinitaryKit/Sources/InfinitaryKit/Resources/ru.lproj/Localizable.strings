@@ -8411,7 +8411,7 @@
 "settingsProjectsMergeNotesDescription" = "Включено: работа, которая слилась сама, оставляет вам заметку о том, что изменилось. Выключено: заметки нет, а слияние видно в разделе «Активность» и в его задаче. Всё, что не удалось или требует вас, в любом случае приходит карточкой.";
 "settingsProjectsMoveChoose" = "Выберите проект";
 "settingsProjectsMoveConfirm" = "Переместить";
-"settingsProjectsMoveFailed" = "Не удалось переместить этот проект. Попробуйте снова.";
+"settingsProjectsMoveFailed" = "Не удалось переместить этот репозиторий.";
 "settingsProjectsMoveGone" = "Этого проекта здесь нет. Возможно, его удалили.";
 "settingsProjectsMoveLine" = "Вместе с ним переносятся его папка, настройки и задачи.";
 "settingsProjectsMoveNamed" = "Переместить репозиторий %1$@ в другой проект";
@@ -9740,6 +9740,7 @@
 "shellProjectInactive" = "Неактивные (%1$@)";
 "shellProjectInactiveList" = "Неактивные проекты";
 "shellProjectMoreMenu" = "Другие проекты";
+"shellProjectMoveFailed" = "Не удалось переместить этот проект. Попробуйте снова.";
 "shellProjectMoveInactive" = "Переместить в неактивные";
 "shellProjectMoveInactiveDetail" = "Его папка, задачи и история остаются.";
 "shellProjectPillWords" = "%2$@ · ждут вас: %3$@ · в работе: %4$@ · простаивают: %1$@";

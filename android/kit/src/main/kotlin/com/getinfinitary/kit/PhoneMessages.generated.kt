@@ -10088,6 +10088,7 @@ object PhoneMessages {
     fun `shellProjectInactiveList`(): String = PhoneWords.format("shellProjectInactiveList", listOf())
     fun `shellProjectMoreCount`(`count`: Int): String = PhoneWords.format("shellProjectMoreCount", listOf(`count`), count = `count`)
     fun `shellProjectMoreMenu`(): String = PhoneWords.format("shellProjectMoreMenu", listOf())
+    fun `shellProjectMoveFailed`(): String = PhoneWords.format("shellProjectMoveFailed", listOf())
     fun `shellProjectMoveInactive`(): String = PhoneWords.format("shellProjectMoveInactive", listOf())
     fun `shellProjectMoveInactiveDetail`(): String = PhoneWords.format("shellProjectMoveInactiveDetail", listOf())
     fun `shellProjectPillWords`(`idle`: String, `name`: String, `waiting`: String, `working`: String): String = PhoneWords.format("shellProjectPillWords", listOf(`idle`, `name`, `waiting`, `working`))

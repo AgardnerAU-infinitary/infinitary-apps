@@ -227,6 +227,15 @@
   overflow-wrap: anywhere;
 }
 
+/* A project no focus can hold on is named, never pressed. */
+span.fm-pf-item {
+  cursor: default;
+}
+
+span.fm-pf-item:hover {
+  background: transparent;
+}
+
 /* Why a move did not happen, under the row it was asked from. */
 .fm-pf-refusal {
   inset-inline-end: 0;

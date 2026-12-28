@@ -125,6 +125,7 @@
     "other": "还有 {count} 个项目"
   },
   "shellProjectMoreMenu": "更多项目",
+  "shellProjectMoveFailed": "无法移动此项目。请再试一次。",
   "shellProjectMoveInactive": "移到非活动",
   "shellProjectMoveInactiveDetail": "它的文件夹、任务和历史都会保留。",
   "shellProjectPillWords": "{name} · {waiting} 个等你处理 · {working} 个进行中 · {idle} 个空闲",

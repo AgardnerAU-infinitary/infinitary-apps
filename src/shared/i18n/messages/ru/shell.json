@@ -131,6 +131,7 @@
     "other": "Ещё {count} проекта"
   },
   "shellProjectMoreMenu": "Другие проекты",
+  "shellProjectMoveFailed": "Не удалось переместить этот проект. Попробуйте снова.",
   "shellProjectMoveInactive": "Переместить в неактивные",
   "shellProjectMoveInactiveDetail": "Его папка, задачи и история остаются.",
   "shellProjectPillWords": "{name} · ждут вас: {waiting} · в работе: {working} · простаивают: {idle}",

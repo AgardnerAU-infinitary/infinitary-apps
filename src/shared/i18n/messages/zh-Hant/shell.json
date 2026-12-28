@@ -125,6 +125,7 @@
     "other": "還有 {count} 個專案"
   },
   "shellProjectMoreMenu": "更多專案",
+  "shellProjectMoveFailed": "無法移動這個專案。請再試一次。",
   "shellProjectMoveInactive": "移到非使用中",
   "shellProjectMoveInactiveDetail": "它的資料夾、任務和歷史都會保留。",
   "shellProjectPillWords": "{name} · {waiting} 項等你處理 · {working} 項進行中 · {idle} 項閒置",

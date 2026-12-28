@@ -2371,7 +2371,7 @@
   "settingsProjectsMergeNotesDescription": "Activé : un travail qui fusionne seul vous laisse une note sur ce qui a changé. Désactivé : il n’en laisse aucune, et la fusion apparaît dans Activité et sur sa tâche. Ce qui échoue ou a besoin de vous arrive en carte dans les deux cas.",
   "settingsProjectsMoveChoose": "Choisir un projet",
   "settingsProjectsMoveConfirm": "Déplacer",
-  "settingsProjectsMoveFailed": "Impossible de déplacer ce projet. Veuillez réessayer.",
+  "settingsProjectsMoveFailed": "Impossible de déplacer ce dépôt.",
   "settingsProjectsMoveGone": "Ce projet n’est pas ici. Il a peut-être été retiré.",
   "settingsProjectsMoveLine": "Son dossier, ses réglages et ses tâches le suivent.",
   "settingsProjectsMoveNamed": "Déplacer {name} dans un autre projet",

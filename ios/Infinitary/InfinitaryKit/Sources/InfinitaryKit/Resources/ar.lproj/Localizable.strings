@@ -8411,7 +8411,7 @@
 "settingsProjectsMergeNotesDescription" = "عند التفعيل، يترك لك العمل الذي يُدمج تلقائيًا ملاحظة بما تغيّر. عند الإيقاف، لا يترك أي ملاحظة: يظهر الدمج في النشاط وفي مهمته. وفي الحالتين، يصلك كل ما يفشل أو يحتاج إليك كبطاقة.";
 "settingsProjectsMoveChoose" = "اختر مشروعًا";
 "settingsProjectsMoveConfirm" = "نقل";
-"settingsProjectsMoveFailed" = "تعذّر نقل هذا المشروع. حاول مرة أخرى.";
+"settingsProjectsMoveFailed" = "تعذّر نقل هذا المستودع.";
 "settingsProjectsMoveGone" = "هذا المشروع غير موجود هنا. ربما أُزيل.";
 "settingsProjectsMoveLine" = "ينتقل معه مجلده وإعداداته ومهامه.";
 "settingsProjectsMoveNamed" = "نقل %1$@ إلى مشروع آخر";
@@ -9740,6 +9740,7 @@
 "shellProjectInactive" = "غير نشطة (%1$@)";
 "shellProjectInactiveList" = "المشاريع غير النشطة";
 "shellProjectMoreMenu" = "مشاريع أخرى";
+"shellProjectMoveFailed" = "تعذّر نقل هذا المشروع. حاول مرة أخرى.";
 "shellProjectMoveInactive" = "نقل إلى غير نشطة";
 "shellProjectMoveInactiveDetail" = "يبقى مجلده ومهامه وسجله.";
 "shellProjectPillWords" = "%2$@ · %3$@ بانتظارك · %4$@ قيد العمل · %1$@ خامل";

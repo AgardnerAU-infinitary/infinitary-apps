@@ -38,6 +38,7 @@ import { focusWithRing } from "../design/focus";
 import { callFromOverlay } from "../overlay/overlayCall";
 import { isCardOverlayPage } from "../overlay/overlayPage";
 import { phoneCommand } from "../phone/phoneCommands";
+import { usePhoneStore } from "../phone/phoneStore";
 import { giveFocusBack, moveInFrame } from "../plugins/frames/frameFocus";
 import { pluginHost } from "../plugins/host";
 import { panelCommandRefusal, runPanelCommand } from "../plugins/panelCommands";
@@ -990,7 +991,13 @@ function windowFacts(s: ShellState): WindowFacts {
       pages: crewOrbit().pages,
       byProject: crewOrbit().byProject,
     },
-    projectFocus: { shown: projectFocus.state().shown, focus: projectFocus.state().focus },
+    projectFocus: {
+      // The phone's Filter offers only a choice; the desktop's row also opens to restore from Inactive.
+      shown: usePhoneStore.getState().drawn
+        ? projectFocus.state().shown
+        : projectFocus.state().rowShown,
+      focus: projectFocus.state().focus,
+    },
     panelCommand: (id, recording) => panelCommandRefusal(pluginHost, id, recording),
   };
 }

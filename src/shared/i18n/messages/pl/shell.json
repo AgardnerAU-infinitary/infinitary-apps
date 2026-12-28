@@ -131,6 +131,7 @@
     "other": "Jeszcze {count} projektu"
   },
   "shellProjectMoreMenu": "Więcej projektów",
+  "shellProjectMoveFailed": "Nie udało się przenieść tego projektu. Spróbuj ponownie.",
   "shellProjectMoveInactive": "Przenieś do nieaktywnych",
   "shellProjectMoveInactiveDetail": "Jego folder, zadania i historia zostają.",
   "shellProjectPillWords": "{name} · czeka na ciebie: {waiting} · pracuje: {working} · bezczynne: {idle}",

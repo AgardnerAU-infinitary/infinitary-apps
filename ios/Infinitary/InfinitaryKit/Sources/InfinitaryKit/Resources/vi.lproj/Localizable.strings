@@ -8411,7 +8411,7 @@
 "settingsProjectsMergeNotesDescription" = "Bật: công việc tự động gộp để lại cho bạn ghi chú về những gì đã thay đổi. Tắt: không để lại ghi chú nào, lần gộp hiện trong Hoạt động và trên tác vụ của nó. Việc bị lỗi hoặc cần đến bạn luôn đến dưới dạng thẻ.";
 "settingsProjectsMoveChoose" = "Chọn một dự án";
 "settingsProjectsMoveConfirm" = "Di chuyển";
-"settingsProjectsMoveFailed" = "Không thể chuyển dự án này. Vui lòng thử lại.";
+"settingsProjectsMoveFailed" = "Không thể di chuyển kho lưu trữ này.";
 "settingsProjectsMoveGone" = "Dự án đó không có ở đây. Có thể dự án đã bị xóa.";
 "settingsProjectsMoveLine" = "Thư mục, cài đặt và các tác vụ của kho lưu trữ sẽ đi cùng.";
 "settingsProjectsMoveNamed" = "Chuyển %1$@ sang dự án khác";
@@ -9740,6 +9740,7 @@
 "shellProjectInactive" = "Không hoạt động (%1$@)";
 "shellProjectInactiveList" = "Dự án không hoạt động";
 "shellProjectMoreMenu" = "Thêm dự án";
+"shellProjectMoveFailed" = "Không thể chuyển dự án này. Vui lòng thử lại.";
 "shellProjectMoveInactive" = "Chuyển vào Không hoạt động";
 "shellProjectMoveInactiveDetail" = "Thư mục, tác vụ và lịch sử của dự án vẫn còn.";
 "shellProjectPillWords" = "%2$@ · %3$@ đang chờ bạn · %4$@ đang làm · %1$@ đang nghỉ";

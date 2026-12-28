@@ -127,6 +127,7 @@
     "other": "{count} more projects"
   },
   "shellProjectMoreMenu": "More projects",
+  "shellProjectMoveFailed": "Could not move this project. Please try again.",
   "shellProjectMoveInactive": "Move to Inactive",
   "shellProjectMoveInactiveDetail": "Its folder, tasks and history stay.",
   "shellProjectPillWords": "{name} · {waiting} waiting on you · {working} working · {idle} idle",

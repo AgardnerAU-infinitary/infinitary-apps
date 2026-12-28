@@ -21,6 +21,8 @@ The row ends in a 26px icon button, the same chevron turned back to point left, 
 A project the person moved to Inactive has no pill: after the last pill, or the +N, the row holds one more, "Inactive (3)", with its projects' waiting count, and nothing at all while there are none.
 A press opens its list under it, aligned to its end, in the +N menu's surface, as wide as its words need up to half the window, where a longer name wraps beside its Restore: one line per project, its name and counts, then a small ghost Restore.
 The name focuses the window on the project and leaves it inactive; Restore puts its pill back where it was.
+A project no focus can hold on, such as the only one, is named in the same type as plain words with no hover fill, beside its Restore.
+The desktop shows the pill for one inactive project alone; the phone's Filter and Group crew animation keep to the rule of two projects.
 Focused on an inactive project, the Inactive pill has the focused pill's accent, and the project's line in the list its fill.
 A right-click on a project's pill, or its line in the +N menu, opens the row menu at the press with one item, Move to Inactive, its key I at its end and under it "Its folder, tasks and history stay."
 Both keep the row open: it is measured again in place with nothing gliding, and focus goes to the next project, then the one before, then All projects.

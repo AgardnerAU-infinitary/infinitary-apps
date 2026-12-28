@@ -10274,7 +10274,7 @@
     <string name="settingsProjectsMergeNotesDescription">Zapnuto: práce, která se sloučí sama, vám nechá oznámení o tom, co se změnilo. Vypnuto: nenechá žádné, sloučení uvidíte v Aktivitě a u jejího úkolu. Vše, co selže nebo vás potřebuje, přijde v obou případech jako karta.</string>
     <string name="settingsProjectsMoveChoose">Vyberte projekt</string>
     <string name="settingsProjectsMoveConfirm">Přesunout</string>
-    <string name="settingsProjectsMoveFailed">Tento projekt se nepodařilo přesunout. Zkuste to prosím znovu.</string>
+    <string name="settingsProjectsMoveFailed">Tento repozitář se nepodařilo přesunout.</string>
     <string name="settingsProjectsMoveGone">Tento projekt tu není. Možná byl odebrán.</string>
     <string name="settingsProjectsMoveLine">Jeho složka, nastavení a úkoly se přesunou s ním.</string>
     <string name="settingsProjectsMoveNamed">Přesunout %1$s do jiného projektu</string>
@@ -11801,6 +11801,7 @@
         <item quantity="other">%1$s dalších projektů</item>
     </plurals>
     <string name="shellProjectMoreMenu">Další projekty</string>
+    <string name="shellProjectMoveFailed">Tento projekt se nepodařilo přesunout. Zkuste to prosím znovu.</string>
     <string name="shellProjectMoveInactive">Přesunout do neaktivních</string>
     <string name="shellProjectMoveInactiveDetail">Jeho složka, úkoly a historie zůstanou.</string>
     <string name="shellProjectPillWords">%2$s · čeká na vás: %3$s · probíhá: %4$s · nečinné: %1$s</string>

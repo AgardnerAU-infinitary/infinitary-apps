@@ -2271,7 +2271,7 @@
   "settingsProjectsMergeNotesDescription": "オンにすると、自動でマージされた作業の変更内容をお知らせで伝えます。オフにするとお知らせは出ず、マージはアクティビティとそのタスクに表示されます。失敗したことやあなたが必要なことは、どちらの場合もカードで届きます。",
   "settingsProjectsMoveChoose": "プロジェクトを選択",
   "settingsProjectsMoveConfirm": "移動",
-  "settingsProjectsMoveFailed": "このプロジェクトを移動できませんでした。もう一度お試しください。",
+  "settingsProjectsMoveFailed": "このリポジトリを移動できませんでした。",
   "settingsProjectsMoveGone": "そのプロジェクトはここにありません。削除された可能性があります。",
   "settingsProjectsMoveLine": "フォルダ、設定、タスクも一緒に移ります。",
   "settingsProjectsMoveNamed": "{name} を別のプロジェクトに移動",

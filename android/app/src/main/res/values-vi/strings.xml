@@ -9344,7 +9344,7 @@
     <string name="settingsProjectsMergeNotesDescription">Bật: công việc tự động gộp để lại cho bạn ghi chú về những gì đã thay đổi. Tắt: không để lại ghi chú nào, lần gộp hiện trong Hoạt động và trên tác vụ của nó. Việc bị lỗi hoặc cần đến bạn luôn đến dưới dạng thẻ.</string>
     <string name="settingsProjectsMoveChoose">Chọn một dự án</string>
     <string name="settingsProjectsMoveConfirm">Di chuyển</string>
-    <string name="settingsProjectsMoveFailed">Không thể chuyển dự án này. Vui lòng thử lại.</string>
+    <string name="settingsProjectsMoveFailed">Không thể di chuyển kho lưu trữ này.</string>
     <string name="settingsProjectsMoveGone">Dự án đó không có ở đây. Có thể dự án đã bị xóa.</string>
     <string name="settingsProjectsMoveLine">Thư mục, cài đặt và các tác vụ của kho lưu trữ sẽ đi cùng.</string>
     <string name="settingsProjectsMoveNamed">Chuyển %1$s sang dự án khác</string>
@@ -10772,6 +10772,7 @@
         <item quantity="other">Thêm %1$s dự án</item>
     </plurals>
     <string name="shellProjectMoreMenu">Thêm dự án</string>
+    <string name="shellProjectMoveFailed">Không thể chuyển dự án này. Vui lòng thử lại.</string>
     <string name="shellProjectMoveInactive">Chuyển vào Không hoạt động</string>
     <string name="shellProjectMoveInactiveDetail">Thư mục, tác vụ và lịch sử của dự án vẫn còn.</string>
     <string name="shellProjectPillWords">%2$s · %3$s đang chờ bạn · %4$s đang làm · %1$s đang nghỉ</string>

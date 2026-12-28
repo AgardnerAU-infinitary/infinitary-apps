@@ -1,9 +1,12 @@
+import * as m from "@shared/i18n/messages.generated";
 import {
   heldFocus,
   holdsBack,
+  type ProjectPill,
   type ProjectPills,
   pillShown,
-  projectPillsOf,
+  projectRowOf,
+  rowShown,
   waitingElsewhere,
 } from "@shared/projectFocus";
 import type { TaskBoard } from "@shared/tasks";
@@ -33,8 +36,12 @@ export type ProjectFocusState = {
   severalProjects: readonly { id: string; name: string }[];
   /** The focus that holds now; null is All projects. */
   focus: string | null;
-  /** Whether the pill shows (`pillShown`). */
+  /** Whether there is a project to choose (`pillShown`): the filter every surface offers. */
   shown: boolean;
+  /** The projects the desktop's row draws, each inactive one among them (`projectRowOf`). */
+  row: readonly ProjectPill[];
+  /** Whether the desktop's pill and its row show (`rowShown`). */
+  rowShown: boolean;
   /** Tasks waiting on the captain in other projects than the focused one. */
   elsewhere: number;
   open: boolean;
@@ -45,6 +52,8 @@ export type ProjectFocusState = {
 };
 
 let pills: ProjectPills | null = null;
+let row: readonly ProjectPill[] = [];
+let inRow = false;
 let projectNames: ReadonlyMap<string, string> = new Map();
 let severalProjects: ProjectFocusState["severalProjects"] = [];
 /** Each task's project, by the board as last read; null until it is read. */
@@ -67,6 +76,8 @@ function compute(): ProjectFocusState {
     severalProjects,
     focus,
     shown: pills ? pillShown(pills) : false,
+    row,
+    rowShown: inRow,
     elsewhere: pills ? waitingElsewhere(pills, focus) : 0,
     open,
     openAsk,
@@ -89,7 +100,9 @@ function start(): void {
     {
       onValue: (value) => {
         const board = value as TaskBoard;
-        pills = projectPillsOf(board);
+        const read = projectRowOf(board);
+        ({ pills, row } = read);
+        inRow = rowShown(read);
         projectNames = new Map(board.projects.map(({ id, name }) => [id, name]));
         severalProjects = board.projects
           .filter((project) => !project.archived && namesOf(project).length > 1)
@@ -138,6 +151,11 @@ export const projectFocus = {
     notify();
   },
 };
+
+/** Why a move to Inactive or back did not happen: the computer's own reason, or this window's words. */
+export function moveRefusal(caught: unknown): string {
+  return caught instanceof Error && caught.message ? caught.message : m.shellProjectMoveFailed();
+}
 
 export function useProjectFocus(): ProjectFocusState {
   return useSyncExternalStore(projectFocus.subscribe, projectFocus.state, projectFocus.state);

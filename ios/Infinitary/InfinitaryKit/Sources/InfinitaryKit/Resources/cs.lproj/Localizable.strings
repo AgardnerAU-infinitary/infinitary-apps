@@ -8411,7 +8411,7 @@
 "settingsProjectsMergeNotesDescription" = "Zapnuto: práce, která se sloučí sama, vám nechá oznámení o tom, co se změnilo. Vypnuto: nenechá žádné, sloučení uvidíte v Aktivitě a u jejího úkolu. Vše, co selže nebo vás potřebuje, přijde v obou případech jako karta.";
 "settingsProjectsMoveChoose" = "Vyberte projekt";
 "settingsProjectsMoveConfirm" = "Přesunout";
-"settingsProjectsMoveFailed" = "Tento projekt se nepodařilo přesunout. Zkuste to prosím znovu.";
+"settingsProjectsMoveFailed" = "Tento repozitář se nepodařilo přesunout.";
 "settingsProjectsMoveGone" = "Tento projekt tu není. Možná byl odebrán.";
 "settingsProjectsMoveLine" = "Jeho složka, nastavení a úkoly se přesunou s ním.";
 "settingsProjectsMoveNamed" = "Přesunout %1$@ do jiného projektu";
@@ -9740,6 +9740,7 @@
 "shellProjectInactive" = "Neaktivní (%1$@)";
 "shellProjectInactiveList" = "Neaktivní projekty";
 "shellProjectMoreMenu" = "Další projekty";
+"shellProjectMoveFailed" = "Tento projekt se nepodařilo přesunout. Zkuste to prosím znovu.";
 "shellProjectMoveInactive" = "Přesunout do neaktivních";
 "shellProjectMoveInactiveDetail" = "Jeho složka, úkoly a historie zůstanou.";
 "shellProjectPillWords" = "%2$@ · čeká na vás: %3$@ · probíhá: %4$@ · nečinné: %1$@";

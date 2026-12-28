@@ -135,6 +135,7 @@
     "other": "{count} مشروع آخر"
   },
   "shellProjectMoreMenu": "مشاريع أخرى",
+  "shellProjectMoveFailed": "تعذّر نقل هذا المشروع. حاول مرة أخرى.",
   "shellProjectMoveInactive": "نقل إلى غير نشطة",
   "shellProjectMoveInactiveDetail": "يبقى مجلده ومهامه وسجله.",
   "shellProjectPillWords": "{name} · {waiting} بانتظارك · {working} قيد العمل · {idle} خامل",

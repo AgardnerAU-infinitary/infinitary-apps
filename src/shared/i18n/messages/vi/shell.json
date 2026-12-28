@@ -125,6 +125,7 @@
     "other": "Thêm {count} dự án"
   },
   "shellProjectMoreMenu": "Thêm dự án",
+  "shellProjectMoveFailed": "Không thể chuyển dự án này. Vui lòng thử lại.",
   "shellProjectMoveInactive": "Chuyển vào Không hoạt động",
   "shellProjectMoveInactiveDetail": "Thư mục, tác vụ và lịch sử của dự án vẫn còn.",
   "shellProjectPillWords": "{name} · {waiting} đang chờ bạn · {working} đang làm · {idle} đang nghỉ",

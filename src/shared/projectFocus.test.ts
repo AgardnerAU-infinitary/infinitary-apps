@@ -5,7 +5,9 @@ import {
   holdsBack,
   pillShown,
   projectPillsOf,
+  projectRowOf,
   projectSummaryOf,
+  rowShown,
   waitingElsewhere,
 } from "./projectFocus";
 import type { ProjectView, TaskBoard, TaskView } from "./tasks";
@@ -99,19 +101,24 @@ describe("projectPillsOf", () => {
     expect(pillShown(pills)).toBe(true);
     expect(heldFocus("p-site", pills)).toBe("p-site");
   });
-  // The same issue: Inactive is where any of them is restored, so none may drop out of it.
-  it("keeps Scratch and the personal workspace in Inactive with no tasks, and shows the pill for one alone", () => {
-    const names = (projects: Parameters<typeof projectPillsOf>[0]["projects"]) =>
-      projectPillsOf({ projects, tasks: [] });
-    const pills = names([app, { ...scratch, inactive: true }, { ...personal, inactive: true }]);
-    expect(pills.projects.map(({ id, inactive }) => [id, inactive])).toEqual([
+  // The same issue: Inactive is where any of them is restored, so the row lists them all, and
+  // moving one there gives the focus and the phone's filter no choice they did not have.
+  it("lists every inactive project in the desktop's row, and only the usual ones in the pills", () => {
+    const read = (projects: Parameters<typeof projectRowOf>[0]["projects"]) =>
+      projectRowOf({ projects, tasks: [] });
+    const idle = read([app, { ...scratch, inactive: true }, { ...personal, inactive: true }]);
+    expect(idle.row.map(({ id, inactive }) => [id, inactive])).toEqual([
       ["p-app", undefined],
       ["p-scratch", true],
       ["p-personal", true],
     ]);
-    expect(pillShown(names([{ ...app, inactive: true }]))).toBe(true);
-    expect(pillShown(names([app]))).toBe(false);
-    expect(names([{ ...app, archived: true, inactive: true }]).projects).toEqual([]);
+    expect(idle.pills.projects.map(({ id }) => id)).toEqual(["p-app"]);
+    expect([rowShown(idle), pillShown(idle.pills)]).toEqual([true, false]);
+    expect(heldFocus("p-scratch", idle.pills)).toBeNull();
+    const alone = read([{ ...app, inactive: true }]);
+    expect([rowShown(alone), pillShown(alone.pills)]).toEqual([true, false]);
+    expect(rowShown(read([app]))).toBe(false);
+    expect(read([{ ...app, archived: true, inactive: true }]).row).toEqual([]);
   });
   it("counts each project's waiting and working tasks the way the Tasks summary does", () => {
     const pills = projectPillsOf({

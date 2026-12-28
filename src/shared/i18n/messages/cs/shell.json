@@ -131,6 +131,7 @@
     "other": "{count} dalších projektů"
   },
   "shellProjectMoreMenu": "Další projekty",
+  "shellProjectMoveFailed": "Tento projekt se nepodařilo přesunout. Zkuste to prosím znovu.",
   "shellProjectMoveInactive": "Přesunout do neaktivních",
   "shellProjectMoveInactiveDetail": "Jeho složka, úkoly a historie zůstanou.",
   "shellProjectPillWords": "{name} · čeká na vás: {waiting} · probíhá: {working} · nečinné: {idle}",

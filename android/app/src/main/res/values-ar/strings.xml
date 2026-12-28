@@ -10894,7 +10894,7 @@
     <string name="settingsProjectsMergeNotesDescription">عند التفعيل، يترك لك العمل الذي يُدمج تلقائيًا ملاحظة بما تغيّر. عند الإيقاف، لا يترك أي ملاحظة: يظهر الدمج في النشاط وفي مهمته. وفي الحالتين، يصلك كل ما يفشل أو يحتاج إليك كبطاقة.</string>
     <string name="settingsProjectsMoveChoose">اختر مشروعًا</string>
     <string name="settingsProjectsMoveConfirm">نقل</string>
-    <string name="settingsProjectsMoveFailed">تعذّر نقل هذا المشروع. حاول مرة أخرى.</string>
+    <string name="settingsProjectsMoveFailed">تعذّر نقل هذا المستودع.</string>
     <string name="settingsProjectsMoveGone">هذا المشروع غير موجود هنا. ربما أُزيل.</string>
     <string name="settingsProjectsMoveLine">ينتقل معه مجلده وإعداداته ومهامه.</string>
     <string name="settingsProjectsMoveNamed">نقل %1$s إلى مشروع آخر</string>
@@ -12487,6 +12487,7 @@
         <item quantity="other">%1$s مشروع آخر</item>
     </plurals>
     <string name="shellProjectMoreMenu">مشاريع أخرى</string>
+    <string name="shellProjectMoveFailed">تعذّر نقل هذا المشروع. حاول مرة أخرى.</string>
     <string name="shellProjectMoveInactive">نقل إلى غير نشطة</string>
     <string name="shellProjectMoveInactiveDetail">يبقى مجلده ومهامه وسجله.</string>
     <string name="shellProjectPillWords">%2$s · %3$s بانتظارك · %4$s قيد العمل · %1$s خامل</string>

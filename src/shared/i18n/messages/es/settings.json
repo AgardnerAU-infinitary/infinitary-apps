@@ -2371,7 +2371,7 @@
   "settingsProjectsMergeNotesDescription": "Activado: el trabajo que se fusiona por su cuenta te deja una nota con lo que cambió. Desactivado: no deja ninguna, y la fusión aparece en Actividad y en su tarea. Lo que falla o te necesita llega como tarjeta en ambos casos.",
   "settingsProjectsMoveChoose": "Elige un proyecto",
   "settingsProjectsMoveConfirm": "Mover",
-  "settingsProjectsMoveFailed": "No se pudo mover este proyecto. Inténtalo de nuevo.",
+  "settingsProjectsMoveFailed": "No se pudo mover este repositorio.",
   "settingsProjectsMoveGone": "Ese proyecto no está aquí. Puede que se haya quitado.",
   "settingsProjectsMoveLine": "Su carpeta, sus ajustes y sus tareas van con él.",
   "settingsProjectsMoveNamed": "Mover {name} a otro proyecto",

@@ -8411,7 +8411,7 @@
 "settingsProjectsMergeNotesDescription" = "On, work that merges on its own leaves you a note about what changed. Off, it leaves none: the merge shows in Activity and on its task. Anything that fails or needs you comes as a card either way.";
 "settingsProjectsMoveChoose" = "Choose a project";
 "settingsProjectsMoveConfirm" = "Move";
-"settingsProjectsMoveFailed" = "Could not move this project. Please try again.";
+"settingsProjectsMoveFailed" = "Could not move this repository.";
 "settingsProjectsMoveGone" = "That project is not here. It may have been removed.";
 "settingsProjectsMoveLine" = "Its folder, settings and tasks go with it.";
 "settingsProjectsMoveNamed" = "Move %1$@ to another project";
@@ -9740,6 +9740,7 @@
 "shellProjectInactive" = "Inactive (%1$@)";
 "shellProjectInactiveList" = "Inactive projects";
 "shellProjectMoreMenu" = "More projects";
+"shellProjectMoveFailed" = "Could not move this project. Please try again.";
 "shellProjectMoveInactive" = "Move to Inactive";
 "shellProjectMoveInactiveDetail" = "Its folder, tasks and history stay.";
 "shellProjectPillWords" = "%2$@ · %3$@ waiting on you · %4$@ working · %1$@ idle";

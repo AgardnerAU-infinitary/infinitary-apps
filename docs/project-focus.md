@@ -6,7 +6,7 @@ How the pill looks and moves is the design skill's `components/core/ProjectFocus
 
 | Piece | Where |
 | --- | --- |
-| Which projects get a pill, what each counts, which saved focus holds, and the tail's count | `src/shared/projectFocus.ts` (`projectPillsOf`, `pillShown`, `heldFocus`, `waitingElsewhere`, `elsewhereWords`) |
+| Which projects get a pill, what each counts, which saved focus holds, and the tail's count | `src/shared/projectFocus.ts` (`projectPillsOf`, `projectRowOf`, `pillShown`, `rowShown`, `heldFocus`, `waitingElsewhere`, `elsewhereWords`) |
 | The focus as the window reads it, the row's open state and the pill a rest lights | `src/renderer/src/app/projectFocus.ts` (`projectFocus`, `useProjectFocus`, `heldProjectFocus`) |
 | Where the choice is saved | the layout's `focusedProjectId` (`src/shared/preferences.ts`), written by `railStore.focusProject` |
 | The pill and its row | `src/renderer/src/app/ProjectFocusControl.tsx`, drawn by `TopBar.tsx` between its two groups |
@@ -56,13 +56,21 @@ Its folder, tasks and history stay, and its crew runs on.
   Every project with a pill can move, Scratch and the workspace too.
   The project's page in Settings → Projects has the same press (`ProjectActivity.tsx`).
 - **The group.**
-  It lists every inactive project, Scratch and the workspace with no tasks too, and the pill shows for one inactive project alone, so each can be restored.
+  It lists every inactive project, Scratch and the workspace with no tasks too, and on the desktop the pill shows for one inactive project alone, so each can be restored (`projectRowOf`, `rowShown`).
+  Only the desktop's row, the command that opens it and the project's page in Settings read that wider list.
   It leaves the row while it holds nothing, and its pill counts what waits on the captain in its projects.
-  Its list focuses a project by its name, which leaves it inactive, or restores it, and a restored project takes its old place, since the row keeps the board's order.
+  Its list focuses a project by its name, which leaves it inactive, or restores it.
+  A project no focus can hold on, such as the only one, is named there in plain words beside its Restore.
+  A restored project takes its old place, since the row keeps the board's order.
 - **What still counts it.**
-  `projectPillsOf` lists an inactive project as any other, marked `inactive`, and only `ProjectFocusControl` draws it apart: All projects' counts, the tail and a focus on it hold as before.
+  `projectPillsOf` lists an inactive project by the rule every project has,
+  marked `inactive`,
+  so All projects' counts,
+  the tail,
+  a focus on it,
+  the filter a message carries and Group crew animation hold as before the move.
 - **On the phone.**
-  The phone's Filter sheet lists inactive projects among the others.
+  The phone's Filter sheet lists inactive projects among the others, by the same rule, and an inactive project alone gives it no Filter.
 
 ## What the focus does
 

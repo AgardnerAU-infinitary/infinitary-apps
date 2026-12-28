@@ -10,7 +10,7 @@ import { motionToken } from "../design/motion";
 import { type CommandKeys, useCommandKeys } from "./keyHints";
 import { idleMark, waitingMark, workingMark } from "./projectMarks";
 import "./projectFocus.css";
-import { projectFocus, useProjectFocus } from "./projectFocus";
+import { moveRefusal, projectFocus, useProjectFocus } from "./projectFocus";
 
 /**
  * The top bar's project pill (docs/project-focus.md; the design skill's
@@ -226,7 +226,7 @@ function OptionPill({
 
 export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
   const state = useProjectFocus();
-  const { pills, focus, shown: pillShown, elsewhere } = state;
+  const { pills, focus, shown, row, rowShown, elsewhere } = state;
   const openKeys = useCommandKeys("project-focus.open");
   const clearKeys = useCommandKeys("project-focus.clear");
   const [phase, setPhase] = useState<Phase>("closed");
@@ -261,10 +261,11 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
     else pillRefs.current.delete(id);
   }, []);
 
-  const everyProject: readonly ProjectPill[] = pills?.projects ?? [];
-  const projects = everyProject.filter((project) => !project.inactive);
-  const inactive = everyProject.filter((project) => project.inactive);
-  const focused = everyProject.find((project) => project.id === focus) ?? null;
+  const projects = row.filter((project) => !project.inactive);
+  const inactive = row.filter((project) => project.inactive);
+  /** The projects a focus can hold on. */
+  const focusable = new Set(shown ? pills?.projects.map((project) => project.id) : []);
+  const focused = row.find((project) => project.id === focus) ?? null;
   const focusInactive = focused?.inactive === true;
   const rowFor = `${projects.map((project) => project.id).join(" ")}/${inactive.length}`;
   const items: Item[] = [
@@ -398,7 +399,7 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
   useEffect(() => {
     const next = landing.current;
     if (phase !== "open" || !next || measuredFor.current !== rowFor) return;
-    const moved = everyProject.find((project) => project.id === next.id);
+    const moved = row.find((project) => project.id === next.id);
     if (moved && (moved.inactive === true) !== next.toInactive) return;
     landing.current = null;
     const root = rootRef.current;
@@ -445,10 +446,10 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
     };
   }, [phase]);
 
-  // The pill leaves with its row when the projects drop below two.
+  // The pill leaves with its row once there is nothing to choose or restore.
   useEffect(() => {
-    if (!pillShown && state.open) projectFocus.setOpen(false);
-  }, [pillShown, state.open]);
+    if (!rowShown && state.open) projectFocus.setOpen(false);
+  }, [rowShown, state.open]);
 
   const pick = (id: string) => projectFocus.pick(id === "all" ? null : id);
   const onMenu: AskMenu = ({ id, name }, at) => setAsking({ id, name, at });
@@ -460,7 +461,7 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
     landing.current = { id, toInactive, on };
     window.infinitary.projects.setInactive(id, toInactive).catch((caught: unknown) => {
       landing.current = null;
-      setRefusal(caught instanceof Error ? caught.message : String(caught));
+      setRefusal(moveRefusal(caught));
     });
   };
   /** The neighbours of a moved project's control, the one after it first, then `rest`. */
@@ -533,7 +534,7 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
     pillRefs.current.get(id)?.focus();
   };
 
-  if (!pillShown && phase === "closed") return null;
+  if (!rowShown && phase === "closed") return null;
 
   if (phase === "closed") {
     const name = focused ? focused.name : m.shellProjectAll();
@@ -672,7 +673,13 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
             />
           </button>
           {list === "inactive" && (
-            <InactiveList projects={inactive} focus={focus} onPick={pick} onRestore={restore} />
+            <InactiveList
+              projects={inactive}
+              focusable={focusable}
+              focus={focus}
+              onPick={pick}
+              onRestore={restore}
+            />
           )}
         </span>
       )}
@@ -844,27 +851,31 @@ function MoreMenu({
 
 /**
  * The inactive projects, one row each: its name focuses the window on it and
- * leaves it inactive, and Restore brings its pill back. It is one Tab stop:
- * up and down keep to the names or to the Restores, and left and right cross
- * between the two.
+ * leaves it inactive, and Restore brings its pill back. A project no focus
+ * can hold on, such as the only one, is named in plain words beside its
+ * Restore. It is one Tab stop: up and down keep to the names or to the
+ * Restores where the next row has one, and left and right cross between them.
  */
 function InactiveList({
   projects,
+  focusable,
   focus,
   onPick,
   onRestore,
 }: {
   projects: readonly ProjectPill[];
+  focusable: ReadonlySet<string>;
   focus: string | null;
   onPick: (id: string) => void;
   onRestore: (id: string) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [rested, setRested] = useState({ id: focus, restore: false });
-  // The button focus last rested on, or the first name once its project has left.
-  const stop = projects.some((project) => project.id === rested.id)
+  // The button focus last rested on, or the first row's once its project has left.
+  const held = projects.some((project) => project.id === rested.id)
     ? rested
-    : { id: projects[0]?.id ?? null, restore: false };
+    : { id: projects[0]?.id ?? "", restore: false };
+  const stop = { id: held.id, restore: held.restore || !focusable.has(held.id ?? "") };
   const stopOf = (id: string, restore: boolean) => ({
     tabIndex: stop.id === id && stop.restore === restore ? 0 : -1,
     onFocus: () => setRested({ id, restore }),
@@ -874,21 +885,16 @@ function InactiveList({
   }, []);
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
-    const stops = [...(ref.current?.querySelectorAll<HTMLElement>("button") ?? [])];
-    const at = stops.indexOf(document.activeElement as HTMLElement);
-    if (at < 0) return;
-    const across = at % 2 === 0 ? at + 1 : at - 1;
-    const to =
-      event.key === "ArrowDown"
-        ? (at + 2) % stops.length
-        : event.key === "ArrowUp"
-          ? (at - 2 + stops.length) % stops.length
-          : event.key === "ArrowLeft" || event.key === "ArrowRight"
-            ? across
-            : -1;
-    if (to < 0) return;
+    const at = projects.findIndex((project) => project.id === stop.id);
+    const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+    if (step === 0 && event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    stops[to]?.focus();
+    const buttons =
+      ref.current?.children[
+        (at + step + projects.length) % projects.length
+      ]?.querySelectorAll<HTMLElement>("button");
+    const name = step === 0 ? stop.restore : !stop.restore;
+    buttons?.[name ? 0 : buttons.length - 1]?.focus();
   };
   return (
     <div
@@ -901,20 +907,29 @@ function InactiveList({
     >
       {projects.map((project) => (
         <div key={project.id} className="fm-pf-inactive-row">
-          <button
-            {...stopOf(project.id, false)}
-            type="button"
-            className="fm-pf-item"
-            aria-current={focus === project.id ? "true" : undefined}
-            aria-label={wordsOf(project.name, project)}
-            data-project-focus-option={project.key}
-            onClick={() => onPick(project.id)}
-          >
-            {project.name}
-            <span style={{ display: "inline-flex", gap: 6 }}>
-              <Counts waiting={project.waiting} working={project.working} idle={project.idle} />
+          {focusable.has(project.id) ? (
+            <button
+              {...stopOf(project.id, false)}
+              type="button"
+              className="fm-pf-item"
+              aria-current={focus === project.id ? "true" : undefined}
+              aria-label={wordsOf(project.name, project)}
+              data-project-focus-option={project.key}
+              onClick={() => onPick(project.id)}
+            >
+              {project.name}
+              <span style={{ display: "inline-flex", gap: 6 }}>
+                <Counts waiting={project.waiting} working={project.working} idle={project.idle} />
+              </span>
+            </button>
+          ) : (
+            <span className="fm-pf-item" data-project-inactive-name={project.key}>
+              {project.name}
+              <span style={{ display: "inline-flex", gap: 6 }}>
+                <Counts waiting={project.waiting} working={project.working} idle={project.idle} />
+              </span>
             </span>
-          </button>
+          )}
           <Button
             {...stopOf(project.id, true)}
             variant="ghost"

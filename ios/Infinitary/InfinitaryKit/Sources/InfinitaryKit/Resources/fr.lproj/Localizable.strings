@@ -8411,7 +8411,7 @@
 "settingsProjectsMergeNotesDescription" = "Activé : un travail qui fusionne seul vous laisse une note sur ce qui a changé. Désactivé : il n’en laisse aucune, et la fusion apparaît dans Activité et sur sa tâche. Ce qui échoue ou a besoin de vous arrive en carte dans les deux cas.";
 "settingsProjectsMoveChoose" = "Choisir un projet";
 "settingsProjectsMoveConfirm" = "Déplacer";
-"settingsProjectsMoveFailed" = "Impossible de déplacer ce projet. Veuillez réessayer.";
+"settingsProjectsMoveFailed" = "Impossible de déplacer ce dépôt.";
 "settingsProjectsMoveGone" = "Ce projet n’est pas ici. Il a peut-être été retiré.";
 "settingsProjectsMoveLine" = "Son dossier, ses réglages et ses tâches le suivent.";
 "settingsProjectsMoveNamed" = "Déplacer %1$@ dans un autre projet";
@@ -9740,6 +9740,7 @@
 "shellProjectInactive" = "Inactifs (%1$@)";
 "shellProjectInactiveList" = "Projets inactifs";
 "shellProjectMoreMenu" = "Plus de projets";
+"shellProjectMoveFailed" = "Impossible de déplacer ce projet. Veuillez réessayer.";
 "shellProjectMoveInactive" = "Déplacer vers Inactifs";
 "shellProjectMoveInactiveDetail" = "Son dossier, ses tâches et son historique restent.";
 "shellProjectPillWords" = "%2$@ · %3$@ en attente de vous · %4$@ en cours · %1$@ au repos";

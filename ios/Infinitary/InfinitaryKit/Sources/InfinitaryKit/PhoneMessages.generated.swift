@@ -10088,6 +10088,7 @@ public enum PhoneMessages {
     public static func `shellProjectInactiveList`() -> String { PhoneWords.format("shellProjectInactiveList", []) }
     public static func `shellProjectMoreCount`(`count`: Int) -> String { PhoneWords.format("shellProjectMoreCount", [`count`]) }
     public static func `shellProjectMoreMenu`() -> String { PhoneWords.format("shellProjectMoreMenu", []) }
+    public static func `shellProjectMoveFailed`() -> String { PhoneWords.format("shellProjectMoveFailed", []) }
     public static func `shellProjectMoveInactive`() -> String { PhoneWords.format("shellProjectMoveInactive", []) }
     public static func `shellProjectMoveInactiveDetail`() -> String { PhoneWords.format("shellProjectMoveInactiveDetail", []) }
     public static func `shellProjectPillWords`(`idle`: String, `name`: String, `waiting`: String, `working`: String) -> String { PhoneWords.format("shellProjectPillWords", [`idle`, `name`, `waiting`, `working`]) }
@@ -21035,6 +21036,7 @@ extension PhoneWords {
         "shellProjectInactiveList": [],
         "shellProjectMoreCount": ["count"],
         "shellProjectMoreMenu": [],
+        "shellProjectMoveFailed": [],
         "shellProjectMoveInactive": [],
         "shellProjectMoveInactiveDetail": [],
         "shellProjectPillWords": ["idle", "name", "waiting", "working"],

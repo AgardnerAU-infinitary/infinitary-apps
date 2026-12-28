@@ -129,6 +129,7 @@
     "other": "Mais {count} projetos"
   },
   "shellProjectMoreMenu": "Mais projetos",
+  "shellProjectMoveFailed": "Não foi possível mover este projeto. Tente de novo.",
   "shellProjectMoveInactive": "Mover para Inativos",
   "shellProjectMoveInactiveDetail": "A pasta, as tarefas e o histórico dele ficam.",
   "shellProjectPillWords": "{name} · {waiting} esperando por você · {working} trabalhando · {idle} ociosas",

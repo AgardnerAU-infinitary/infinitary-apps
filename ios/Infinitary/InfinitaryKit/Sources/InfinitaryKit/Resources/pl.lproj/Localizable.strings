@@ -8411,7 +8411,7 @@
 "settingsProjectsMergeNotesDescription" = "Włączone: praca, która scali się samodzielnie, zostawia ci notatkę o tym, co się zmieniło. Wyłączone: nie zostawia żadnej, a scalenie widać w Aktywności i przy jego zadaniu. To, co się nie uda lub wymaga ciebie, zawsze przychodzi jako karta.";
 "settingsProjectsMoveChoose" = "Wybierz projekt";
 "settingsProjectsMoveConfirm" = "Przenieś";
-"settingsProjectsMoveFailed" = "Nie udało się przenieść tego projektu. Spróbuj ponownie.";
+"settingsProjectsMoveFailed" = "Nie udało się przenieść tego repozytorium.";
 "settingsProjectsMoveGone" = "Tego projektu tu nie ma. Mógł zostać usunięty.";
 "settingsProjectsMoveLine" = "Jego folder, ustawienia i zadania przechodzą razem z nim.";
 "settingsProjectsMoveNamed" = "Przenieś repozytorium %1$@ do innego projektu";
@@ -9740,6 +9740,7 @@
 "shellProjectInactive" = "Nieaktywne (%1$@)";
 "shellProjectInactiveList" = "Nieaktywne projekty";
 "shellProjectMoreMenu" = "Więcej projektów";
+"shellProjectMoveFailed" = "Nie udało się przenieść tego projektu. Spróbuj ponownie.";
 "shellProjectMoveInactive" = "Przenieś do nieaktywnych";
 "shellProjectMoveInactiveDetail" = "Jego folder, zadania i historia zostają.";
 "shellProjectPillWords" = "%2$@ · czeka na ciebie: %3$@ · pracuje: %4$@ · bezczynne: %1$@";

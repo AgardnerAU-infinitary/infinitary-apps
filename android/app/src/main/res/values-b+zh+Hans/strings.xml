@@ -9344,7 +9344,7 @@
     <string name="settingsProjectsMergeNotesDescription">开启时，自动合并的工作会留一张便笺，告诉你改了什么。关闭时不留便笺，合并会显示在动态和它的任务中。失败的事或需要你处理的事，无论开关都会以卡片送达。</string>
     <string name="settingsProjectsMoveChoose">选择项目</string>
     <string name="settingsProjectsMoveConfirm">移动</string>
-    <string name="settingsProjectsMoveFailed">无法移动此项目。请再试一次。</string>
+    <string name="settingsProjectsMoveFailed">无法移动这个仓库。</string>
     <string name="settingsProjectsMoveGone">这里没有那个项目。它可能已被移除。</string>
     <string name="settingsProjectsMoveLine">它的文件夹、设置和任务都随它一起移动。</string>
     <string name="settingsProjectsMoveNamed">把 %1$s 移到另一个项目</string>
@@ -10772,6 +10772,7 @@
         <item quantity="other">还有 %1$s 个项目</item>
     </plurals>
     <string name="shellProjectMoreMenu">更多项目</string>
+    <string name="shellProjectMoveFailed">无法移动此项目。请再试一次。</string>
     <string name="shellProjectMoveInactive">移到非活动</string>
     <string name="shellProjectMoveInactiveDetail">它的文件夹、任务和历史都会保留。</string>
     <string name="shellProjectPillWords">%2$s · %3$s 个等你处理 · %4$s 个进行中 · %1$s 个空闲</string>

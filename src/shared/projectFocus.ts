@@ -56,16 +56,27 @@ export type ProjectPills = {
  * Done rows a board read without its closed rows left out; an archived
  * project gets none (the captain's answer to INF-1091's question 8, and to
  * INF-1292's: one project of yours and an idle workspace leave nothing to
- * choose). An inactive project is always listed, marked, whatever tasks it
- * has: Inactive is the one place to restore it from. The totals, the tail
- * and a focus on it all still count it; only the row (`ProjectFocusControl`)
- * draws it apart.
+ * choose). An inactive project is listed by the same rule, marked: the
+ * totals, the tail and a focus on it all still count it.
  */
-export function projectPillsOf(board: {
+export function projectPillsOf(board: FocusBoard): ProjectPills {
+  return projectRowOf(board).pills;
+}
+
+type FocusBoard = {
   projects: readonly FocusProjectInput[];
   tasks: readonly FocusTaskInput[];
   closedLeftOut?: TaskBoard["closedLeftOut"];
-}): ProjectPills {
+};
+
+/**
+ * The pills, and the projects the desktop's row draws: the same ones, plus
+ * each inactive project with no pill of its own, since Inactive is the one
+ * place to restore it from. Only that row and the project's page in Settings
+ * read `row`; the phone's filter, the crew's grouping and the focus keep to
+ * `pills`, so moving a project to Inactive never adds a choice there.
+ */
+export function projectRowOf(board: FocusBoard): { pills: ProjectPills; row: ProjectPill[] } {
   const counts = new Map<
     string,
     { waiting: number; working: number; idle: number; listed: number }
@@ -85,14 +96,13 @@ export function projectPillsOf(board: {
     }
     counts.set(task.projectId, entry);
   }
-  const projects = board.projects
-    .filter(
-      (project) =>
-        !project.archived &&
-        (project.inactive === true ||
-          (project.repo !== null && project.repo.kind !== "personal") ||
-          (counts.get(project.id)?.listed ?? 0) + closedLeftOutDone(board, project.id) > 0),
-    )
+  const hasPill = (project: FocusProjectInput) =>
+    (project.repo !== null && project.repo.kind !== "personal") ||
+    (counts.get(project.id)?.listed ?? 0) + closedLeftOutDone(board, project.id) > 0;
+  const live = board.projects.filter((project) => !project.archived);
+  const withPill = new Set(live.filter(hasPill).map((project) => project.id));
+  const row = live
+    .filter((project) => project.inactive || withPill.has(project.id))
     .map((project) => ({
       id: project.id,
       key: project.key,
@@ -102,7 +112,8 @@ export function projectPillsOf(board: {
       idle: counts.get(project.id)?.idle ?? 0,
       ...(project.inactive ? { inactive: true as const } : {}),
     }));
-  return { projects, ...totals, waitingAboutNoProject };
+  const projects = row.filter((project) => withPill.has(project.id));
+  return { pills: { projects, ...totals, waitingAboutNoProject }, row };
 }
 
 /**
@@ -147,9 +158,14 @@ export function projectSummaryOf(
   };
 }
 
-/** The pill shows only while there is a choice: two projects or more, or one to restore from Inactive. */
+/** The pill shows only while there is a choice: two projects or more. */
 export function pillShown(pills: ProjectPills): boolean {
-  return pills.projects.length >= 2 || pills.projects.some((project) => project.inactive);
+  return pills.projects.length >= 2;
+}
+
+/** The desktop's row opens while there is a choice, or one project to restore from Inactive. */
+export function rowShown({ pills, row }: ReturnType<typeof projectRowOf>): boolean {
+  return pillShown(pills) || row.some((project) => project.inactive);
 }
 
 /**

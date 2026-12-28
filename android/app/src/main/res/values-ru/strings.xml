@@ -10274,7 +10274,7 @@
     <string name="settingsProjectsMergeNotesDescription">Включено: работа, которая слилась сама, оставляет вам заметку о том, что изменилось. Выключено: заметки нет, а слияние видно в разделе «Активность» и в его задаче. Всё, что не удалось или требует вас, в любом случае приходит карточкой.</string>
     <string name="settingsProjectsMoveChoose">Выберите проект</string>
     <string name="settingsProjectsMoveConfirm">Переместить</string>
-    <string name="settingsProjectsMoveFailed">Не удалось переместить этот проект. Попробуйте снова.</string>
+    <string name="settingsProjectsMoveFailed">Не удалось переместить этот репозиторий.</string>
     <string name="settingsProjectsMoveGone">Этого проекта здесь нет. Возможно, его удалили.</string>
     <string name="settingsProjectsMoveLine">Вместе с ним переносятся его папка, настройки и задачи.</string>
     <string name="settingsProjectsMoveNamed">Переместить репозиторий %1$s в другой проект</string>
@@ -11801,6 +11801,7 @@
         <item quantity="other">Ещё %1$s проекта</item>
     </plurals>
     <string name="shellProjectMoreMenu">Другие проекты</string>
+    <string name="shellProjectMoveFailed">Не удалось переместить этот проект. Попробуйте снова.</string>
     <string name="shellProjectMoveInactive">Переместить в неактивные</string>
     <string name="shellProjectMoveInactiveDetail">Его папка, задачи и история остаются.</string>
     <string name="shellProjectPillWords">%2$s · ждут вас: %3$s · в работе: %4$s · простаивают: %1$s</string>

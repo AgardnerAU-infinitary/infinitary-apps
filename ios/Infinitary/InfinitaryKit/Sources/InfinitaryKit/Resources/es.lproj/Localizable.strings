@@ -8411,7 +8411,7 @@
 "settingsProjectsMergeNotesDescription" = "Activado: el trabajo que se fusiona por su cuenta te deja una nota con lo que cambió. Desactivado: no deja ninguna, y la fusión aparece en Actividad y en su tarea. Lo que falla o te necesita llega como tarjeta en ambos casos.";
 "settingsProjectsMoveChoose" = "Elige un proyecto";
 "settingsProjectsMoveConfirm" = "Mover";
-"settingsProjectsMoveFailed" = "No se pudo mover este proyecto. Inténtalo de nuevo.";
+"settingsProjectsMoveFailed" = "No se pudo mover este repositorio.";
 "settingsProjectsMoveGone" = "Ese proyecto no está aquí. Puede que se haya quitado.";
 "settingsProjectsMoveLine" = "Su carpeta, sus ajustes y sus tareas van con él.";
 "settingsProjectsMoveNamed" = "Mover %1$@ a otro proyecto";
@@ -9740,6 +9740,7 @@
 "shellProjectInactive" = "Inactivos (%1$@)";
 "shellProjectInactiveList" = "Proyectos inactivos";
 "shellProjectMoreMenu" = "Más proyectos";
+"shellProjectMoveFailed" = "No se pudo mover este proyecto. Inténtalo de nuevo.";
 "shellProjectMoveInactive" = "Mover a Inactivos";
 "shellProjectMoveInactiveDetail" = "Su carpeta, sus tareas y su historial se quedan.";
 "shellProjectPillWords" = "%2$@ · %3$@ esperándote · %4$@ trabajando · %1$@ en reposo";

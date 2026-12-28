@@ -9964,7 +9964,7 @@
     <string name="settingsProjectsMergeNotesDescription">Activé : un travail qui fusionne seul vous laisse une note sur ce qui a changé. Désactivé : il n’en laisse aucune, et la fusion apparaît dans Activité et sur sa tâche. Ce qui échoue ou a besoin de vous arrive en carte dans les deux cas.</string>
     <string name="settingsProjectsMoveChoose">Choisir un projet</string>
     <string name="settingsProjectsMoveConfirm">Déplacer</string>
-    <string name="settingsProjectsMoveFailed">Impossible de déplacer ce projet. Veuillez réessayer.</string>
+    <string name="settingsProjectsMoveFailed">Impossible de déplacer ce dépôt.</string>
     <string name="settingsProjectsMoveGone">Ce projet n’est pas ici. Il a peut-être été retiré.</string>
     <string name="settingsProjectsMoveLine">Son dossier, ses réglages et ses tâches le suivent.</string>
     <string name="settingsProjectsMoveNamed">Déplacer %1$s dans un autre projet</string>
@@ -11458,6 +11458,7 @@
         <item quantity="other">%1$s projets de plus</item>
     </plurals>
     <string name="shellProjectMoreMenu">Plus de projets</string>
+    <string name="shellProjectMoveFailed">Impossible de déplacer ce projet. Veuillez réessayer.</string>
     <string name="shellProjectMoveInactive">Déplacer vers Inactifs</string>
     <string name="shellProjectMoveInactiveDetail">Son dossier, ses tâches et son historique restent.</string>
     <string name="shellProjectPillWords">%2$s · %3$s en attente de vous · %4$s en cours · %1$s au repos</string>

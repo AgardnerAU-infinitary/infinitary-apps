@@ -127,6 +127,7 @@
     "other": "{count} weitere Projekte"
   },
   "shellProjectMoreMenu": "Weitere Projekte",
+  "shellProjectMoveFailed": "Dieses Projekt konnte nicht verschoben werden. Bitte versuch es noch einmal.",
   "shellProjectMoveInactive": "Zu Inaktiv verschieben",
   "shellProjectMoveInactiveDetail": "Sein Ordner, seine Aufgaben und sein Verlauf bleiben.",
   "shellProjectPillWords": "{name} · {waiting} warten auf dich · {working} in Arbeit · {idle} im Leerlauf",

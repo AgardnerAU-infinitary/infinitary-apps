@@ -8413,7 +8413,7 @@
 "settingsProjectsMergeNotesDescription" = "켜면 알아서 병합된 작업이 무엇이 바뀌었는지 알림을 남겨요. 끄면 알림을 남기지 않고, 병합은 활동과 해당 작업에 표시돼요. 실패했거나 선장님이 필요한 일은 어느 쪽이든 카드로 와요.";
 "settingsProjectsMoveChoose" = "프로젝트 선택";
 "settingsProjectsMoveConfirm" = "옮기기";
-"settingsProjectsMoveFailed" = "이 프로젝트를 옮길 수 없었어요. 다시 시도해 주세요.";
+"settingsProjectsMoveFailed" = "이 저장소를 옮길 수 없어요.";
 "settingsProjectsMoveGone" = "그 프로젝트가 여기 없어요. 제거되었을 수 있어요.";
 "settingsProjectsMoveLine" = "폴더, 설정, 작업도 함께 옮겨져요.";
 "settingsProjectsMoveNamed" = "%1$@을(를) 다른 프로젝트로 옮기기";
@@ -9742,6 +9742,7 @@
 "shellProjectInactive" = "비활성 (%1$@)";
 "shellProjectInactiveList" = "비활성 프로젝트";
 "shellProjectMoreMenu" = "프로젝트 더 보기";
+"shellProjectMoveFailed" = "이 프로젝트를 옮길 수 없었어요. 다시 시도해 주세요.";
 "shellProjectMoveInactive" = "비활성으로 이동";
 "shellProjectMoveInactiveDetail" = "폴더, 작업, 기록은 그대로 남아요.";
 "shellProjectPillWords" = "%2$@ · 내 응답 대기 %3$@ · 작업 중 %4$@ · 유휴 %1$@";

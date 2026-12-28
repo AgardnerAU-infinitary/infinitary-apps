@@ -282201,37 +282201,37 @@ var PhoneCardCatalog = (function(exports) {
   function settingsProjectsMoveFailed() {
     switch (currentLanguage()) {
       case "ar":
-        return `تعذّر نقل هذا المشروع. حاول مرة أخرى.`;
+        return `تعذّر نقل هذا المستودع.`;
       case "cs":
-        return `Tento projekt se nepodařilo přesunout. Zkuste to prosím znovu.`;
+        return `Tento repozitář se nepodařilo přesunout.`;
       case "de":
-        return `Dieses Projekt konnte nicht verschoben werden. Bitte versuch es noch einmal.`;
+        return `Dieses Repository konnte nicht verschoben werden.`;
       case "es":
-        return `No se pudo mover este proyecto. Inténtalo de nuevo.`;
+        return `No se pudo mover este repositorio.`;
       case "fr":
-        return `Impossible de déplacer ce projet. Veuillez réessayer.`;
+        return `Impossible de déplacer ce dépôt.`;
       case "ja":
-        return `このプロジェクトを移動できませんでした。もう一度お試しください。`;
+        return `このリポジトリを移動できませんでした。`;
       case "ko":
-        return `이 프로젝트를 옮길 수 없었어요. 다시 시도해 주세요.`;
+        return `이 저장소를 옮길 수 없어요.`;
       case "pl":
-        return `Nie udało się przenieść tego projektu. Spróbuj ponownie.`;
+        return `Nie udało się przenieść tego repozytorium.`;
       case "pt-BR":
-        return `Não foi possível mover este projeto. Tente de novo.`;
+        return `Não foi possível mover este repositório.`;
       case "ru":
-        return `Не удалось переместить этот проект. Попробуйте снова.`;
+        return `Не удалось переместить этот репозиторий.`;
       case "vi":
-        return `Không thể chuyển dự án này. Vui lòng thử lại.`;
+        return `Không thể di chuyển kho lưu trữ này.`;
       case "zh-Hans":
-        return `无法移动此项目。请再试一次。`;
+        return `无法移动这个仓库。`;
       case "zh-Hant":
-        return `無法移動這個專案。請再試一次。`;
+        return `無法移動這個存放庫。`;
       case "en-XA":
-        return `[Çöûļð ñöţ ɱöṽé ţĥîš þŕöĵéçţ. Þļéášé ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~]`;
+        return `[Çöûļð ñöţ ɱöṽé ţĥîš ŕéþöšîţöŕý. ~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Could not move this project. Please try again.‬`;
+        return `‮Could not move this repository.‬`;
     }
-    return `Could not move this project. Please try again.`;
+    return `Could not move this repository.`;
   }
   function settingsProjectsMoveGone() {
     switch (currentLanguage()) {
@@ -333487,6 +333487,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `More projects`;
   }
+  function shellProjectMoveFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر نقل هذا المشروع. حاول مرة أخرى.`;
+      case "cs":
+        return `Tento projekt se nepodařilo přesunout. Zkuste to prosím znovu.`;
+      case "de":
+        return `Dieses Projekt konnte nicht verschoben werden. Bitte versuch es noch einmal.`;
+      case "es":
+        return `No se pudo mover este proyecto. Inténtalo de nuevo.`;
+      case "fr":
+        return `Impossible de déplacer ce projet. Veuillez réessayer.`;
+      case "ja":
+        return `このプロジェクトを移動できませんでした。もう一度お試しください。`;
+      case "ko":
+        return `이 프로젝트를 옮길 수 없었어요. 다시 시도해 주세요.`;
+      case "pl":
+        return `Nie udało się przenieść tego projektu. Spróbuj ponownie.`;
+      case "pt-BR":
+        return `Não foi possível mover este projeto. Tente de novo.`;
+      case "ru":
+        return `Не удалось переместить этот проект. Попробуйте снова.`;
+      case "vi":
+        return `Không thể chuyển dự án này. Vui lòng thử lại.`;
+      case "zh-Hans":
+        return `无法移动此项目。请再试一次。`;
+      case "zh-Hant":
+        return `無法移動這個專案。請再試一次。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ɱöṽé ţĥîš þŕöĵéçţ. Þļéášé ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not move this project. Please try again.‬`;
+    }
+    return `Could not move this project. Please try again.`;
+  }
   function shellProjectMoveInactive() {
     switch (currentLanguage()) {
       case "ar":
@@ -376130,6 +376165,7 @@ var PhoneCardCatalog = (function(exports) {
     shellProjectInactiveList,
     shellProjectMoreCount,
     shellProjectMoreMenu,
+    shellProjectMoveFailed,
     shellProjectMoveInactive,
     shellProjectMoveInactiveDetail,
     shellProjectPillWords,
@@ -385676,6 +385712,7 @@ var PhoneCardCatalog = (function(exports) {
     "shellProjectInactiveList": [],
     "shellProjectMoreCount": ["count"],
     "shellProjectMoreMenu": [],
+    "shellProjectMoveFailed": [],
     "shellProjectMoveInactive": [],
     "shellProjectMoveInactiveDetail": [],
     "shellProjectPillWords": ["idle", "name", "waiting", "working"],
@@ -395227,6 +395264,7 @@ var PhoneCardCatalog = (function(exports) {
     shellProjectInactiveList,
     shellProjectMoreCount,
     shellProjectMoreMenu,
+    shellProjectMoveFailed,
     shellProjectMoveInactive,
     shellProjectMoveInactiveDetail,
     shellProjectPillWords,

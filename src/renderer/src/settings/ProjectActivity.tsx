@@ -1,6 +1,6 @@
 import * as m from "@shared/i18n/messages.generated";
 import { useState } from "react";
-import { useProjectFocus } from "../app/projectFocus";
+import { moveRefusal, useProjectFocus } from "../app/projectFocus";
 import { Button } from "../design";
 import { RowTitle } from "./RowTitle";
 
@@ -11,10 +11,10 @@ import { RowTitle } from "./RowTitle";
  * never disagree, and draws nothing until that board is read.
  */
 export function ProjectActivity({ projectId }: { projectId: string }) {
-  const { pills } = useProjectFocus();
+  const { row } = useProjectFocus();
   const [saving, setSaving] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
-  const project = pills?.projects.find((each) => each.id === projectId);
+  const project = row.find((each) => each.id === projectId);
   if (!project) return null;
   const inactive = project.inactive === true;
 
@@ -23,9 +23,7 @@ export function ProjectActivity({ projectId }: { projectId: string }) {
     setRefusal(null);
     window.infinitary.projects
       .setInactive(projectId, !inactive)
-      .catch((caught: unknown) =>
-        setRefusal(caught instanceof Error ? caught.message : String(caught)),
-      )
+      .catch((caught: unknown) => setRefusal(moveRefusal(caught)))
       .finally(() => setSaving(false));
   };
 

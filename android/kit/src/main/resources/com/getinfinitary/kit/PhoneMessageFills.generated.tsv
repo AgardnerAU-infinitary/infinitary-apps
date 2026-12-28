@@ -10082,6 +10082,7 @@ shellProjectInactive	count
 shellProjectInactiveList		
 shellProjectMoreCount	count	count
 shellProjectMoreMenu		
+shellProjectMoveFailed		
 shellProjectMoveInactive		
 shellProjectMoveInactiveDetail		
 shellProjectPillWords	idle,name,waiting,working	
