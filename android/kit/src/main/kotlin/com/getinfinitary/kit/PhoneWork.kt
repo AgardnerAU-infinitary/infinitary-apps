@@ -812,6 +812,8 @@ data class PhoneBoard(
         val archived: Boolean? = null,
         /** The project's own tags, alphabetical (`projectTagViewSchema`); absent while it has none, and from an older Mac. */
         val tags: List<PhoneTask.Tag>? = null,
+        /** When the project was added or one of its tasks last changed, in epoch ms (`projectViewSchema`); absent from an older Mac. */
+        val lastActivityAt: Double? = null,
     ) {
         /** A repository's name and kind. The project focus offers the app's own workspace only while it lists a task. */
         data class Repo(
@@ -835,7 +837,7 @@ data class PhoneBoard(
                 val repo = { it: JsonElement -> val r = PhoneFields.of(it); Repo(r.string("name"), r.stringOr("kind")) }
                 return Project(
                     f.string("id"), f.stringOr("key"), f.string("name"), f.objOr("repo", repo), f.listOr("repos", repo),
-                    f.boolOr("archived"), f.listOr("tags", PhoneTask.Tag::read),
+                    f.boolOr("archived"), f.listOr("tags", PhoneTask.Tag::read), f.doubleOr("lastActivityAt"),
                 )
             }
         }

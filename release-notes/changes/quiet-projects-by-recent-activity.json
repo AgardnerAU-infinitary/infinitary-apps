@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "quiet-projects-by-recent-activity",
+      "kind": "improvement",
+      "area": "projects",
+      "title": "Quiet projects are listed by recent activity",
+      "body": "Projects with nothing waiting or working are now listed by their last activity, newest first, so long-unused ones go behind +N first. This applies to the desktop project row and the project filter on iPhone and Android.",
+      "noPicture": "The pills look as before; only where each project stands changes, and that depends on your own projects.",
+      "noDocsSite": "The Projects page says how to open the row and focus a project, and states no order.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

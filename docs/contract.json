@@ -102475,6 +102475,9 @@
                 "archived": {
                   "type": "boolean"
                 },
+                "lastActivityAt": {
+                  "type": "number"
+                },
                 "tags": {
                   "type": "array",
                   "items": {
@@ -134879,6 +134882,9 @@
             },
             "archived": {
               "type": "boolean"
+            },
+            "lastActivityAt": {
+              "type": "number"
             },
             "tags": {
               "type": "array",
@@ -212144,6 +212150,9 @@
                 "archived": {
                   "type": "boolean"
                 },
+                "lastActivityAt": {
+                  "type": "number"
+                },
                 "tags": {
                   "type": "array",
                   "items": {
@@ -217655,6 +217664,9 @@
                 },
                 "archived": {
                   "type": "boolean"
+                },
+                "lastActivityAt": {
+                  "type": "number"
                 },
                 "tags": {
                   "type": "array",

@@ -3,7 +3,7 @@ import { type TaskPlace, taskDetailSchema } from "@shared/tasks";
 import type { WorkPosture } from "@shared/workPosture";
 import { describe, expect, it, vi } from "vitest";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
-import { taskProtocolFixture } from "../../../tests/helpers/taskProtocol";
+import { DAY, taskProtocolFixture } from "../../../tests/helpers/taskProtocol";
 import { DecisionStore } from "../storage/decisionStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { seedTask } from "./seedTask";
@@ -842,6 +842,8 @@ describe("the task protocol (task-system P3)", () => {
         name: "Scratch",
         repo: null,
         archived: false,
+        // The fixture's clock, when every task here was written.
+        lastActivityAt: 10 * DAY,
         counts: { needsYou: 2, waitingOnYou: 0, open: 3, active: 0, doneRecent: 1 },
       },
       {
@@ -851,10 +853,23 @@ describe("the task protocol (task-system P3)", () => {
         repo: { id: "r1", name: "nimbus-api", delivery: "direct-pr", autonomy: true },
         repos: [{ id: "r1", name: "nimbus-api", delivery: "direct-pr", autonomy: true }],
         archived: false,
+        lastActivityAt: 10 * DAY,
         counts: { needsYou: 1, waitingOnYou: 1, open: 1, active: 1, doneRecent: 0 },
       },
     ]);
     expect(protocol.projects()).toEqual(board.projects);
+  });
+
+  // Issue #889: quiet projects are listed by their last activity, and the board drops old closed rows.
+  it("keeps a project's last activity once its closed task has left the board", () => {
+    const { tasks, protocol, tick } = taskProtocolFixture();
+    tasks.create({ id: "a", title: "Fix the retry delay", prompt: "p", repoId: "r1" });
+    const closedAt = tick(DAY);
+    tasks.close("a", { status: "done", reason: "settled", actor: "host" });
+    tick(30 * DAY);
+    const board = protocol.board();
+    expect(board.tasks).toEqual([]);
+    expect(board.projects.find((project) => project.key === "NIA")?.lastActivityAt).toBe(closedAt);
   });
 
   // INF-4147's plan, direction B: each finished segment of a collapsed

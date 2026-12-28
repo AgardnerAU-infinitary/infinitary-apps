@@ -550,6 +550,7 @@ function projectView(
     repo: repos[0] ?? null,
     ...(repos.length > 0 ? { repos } : {}),
     archived: project.archivedAt !== null,
+    lastActivityAt: Math.max(project.createdAt, options.tasks.projects.lastTaskChange(project.id)),
     ...tagsOf(tags),
     counts,
   };

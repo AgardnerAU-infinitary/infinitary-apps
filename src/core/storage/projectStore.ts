@@ -192,6 +192,16 @@ export class ProjectStore {
     return row ? fromRow(row) : undefined;
   }
 
+  /** When a task of the project last changed, open or closed; 0 while it has none. */
+  lastTaskChange(projectId: string): number {
+    const row = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      "SELECT MAX(updated_at) AS at FROM tasks WHERE project_id = ?",
+    ).get(projectId) as { at: number | null };
+    return row.at ?? 0;
+  }
+
   /**
    * The project a repository belongs to; for one no longer registered, the
    * project it was made with, so its closed tasks still read theirs.

@@ -16,7 +16,10 @@ import { closedLeftOutDone, type ProjectView, type TaskBoard, type TaskView } fr
  * the stage paints its crew ember or cyan.
  */
 
-export type FocusProjectInput = Pick<ProjectView, "id" | "key" | "name" | "repo" | "archived">;
+export type FocusProjectInput = Pick<
+  ProjectView,
+  "id" | "key" | "name" | "repo" | "archived" | "lastActivityAt"
+>;
 
 export type FocusTaskInput = NowGroupInput & Pick<TaskView, "projectId">;
 
@@ -52,8 +55,10 @@ export type ProjectPills = {
  * project gets none (the captain's answer to INF-1091's question 8, and to
  * INF-1292's: one project of yours and an idle workspace leave nothing to
  * choose). Those with something waiting, working or idle come before the
- * quiet ones, so a narrow row's +N takes quiet projects first (issue #889); each of
- * the two keeps the task board's order.
+ * quiet ones, so a narrow row's +N takes quiet projects first (issue #889), and
+ * keep the task board's order. The quiet ones follow by last activity, newest
+ * first, so +N takes the long-unused projects first; a home that sends no
+ * time leaves them in the board's order.
  */
 export function projectPillsOf(board: {
   projects: readonly FocusProjectInput[];
@@ -94,7 +99,14 @@ export function projectPillsOf(board: {
       working: counts.get(project.id)?.working ?? 0,
       idle: counts.get(project.id)?.idle ?? 0,
     }));
-  const projects = [...listed.filter((pill) => !quiet(pill)), ...listed.filter(quiet)];
+  const activity = new Map(
+    board.projects.map((project) => [project.id, project.lastActivityAt ?? 0]),
+  );
+  const at = (pill: ProjectPill) => activity.get(pill.id) ?? 0;
+  const projects = [
+    ...listed.filter((pill) => !quiet(pill)),
+    ...listed.filter(quiet).sort((a, b) => at(b) - at(a)),
+  ];
   return { projects, ...totals, waitingAboutNoProject };
 }
 

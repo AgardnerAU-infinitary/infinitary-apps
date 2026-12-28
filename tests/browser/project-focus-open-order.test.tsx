@@ -35,11 +35,14 @@ test("an open row keeps its order and the keys' place as a project gets work, an
   const home = subscribed(await seededHome({ projects: PROJECTS, work: WORK, waitsOn: [] }));
   const read = home["inf:tasks:board"];
   if (!read || typeof read === "function") throw new Error("The seeded home read no board");
-  // The seed adds projects by the wall clock, and a tie would order them by id.
+  // The seed adds projects by the wall clock, so their board order and which quiet one is newer
+  // are both chance.
   const keys = PROJECTS.map((project) => project.key);
   const board = {
     ...read,
-    projects: [...read.projects].sort((a, b) => keys.indexOf(a.key) - keys.indexOf(b.key)),
+    projects: [...read.projects]
+      .sort((a, b) => keys.indexOf(a.key) - keys.indexOf(b.key))
+      .map((project) => ({ ...project, lastActivityAt: project.key === "WEB" ? 2 : 1 })),
   };
   const bridge = fakeBridge({ ...home, "inf:tasks:board": board });
   await openSize();

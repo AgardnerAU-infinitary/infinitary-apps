@@ -32,7 +32,8 @@ object PhoneProjectFocus {
 
     /**
      * The Mac's `projectPillsOf`: every project that is not archived, those with something waiting, working or idle
-     * before the quiet ones and each of the two in the board's order, except Scratch (no repository) and the app's own
+     * before the quiet ones, the first in the board's order and the quiet ones by last activity where the computer sends it (else
+     * the board's order), except Scratch (no repository) and the app's own
      * workspace (a repository of kind `personal`), which get one only while each has a task Tasks lists, counting the
      * Done rows a board read without its closed rows left out. Each task counts once, by its own state
      * (`PhoneTask.group`, the Mac's `nowGroupOf`), not the Working tree Tasks draws it in, a task resting at Working's
@@ -60,7 +61,8 @@ object PhoneProjectFocus {
             Pill(project.id, project.key ?: "", project.name, count?.waiting ?: 0, count?.working ?: 0, count?.idle ?: 0)
         }
         val (quiet, busy) = listed.partition { it.quiet }
-        val projects = busy + quiet
+        val activity = board.projects.associate { it.id to (it.lastActivityAt ?: 0.0) }
+        val projects = busy + quiet.sortedByDescending { activity[it.id] ?: 0.0 }
         return Pills(projects, waiting, working, idle)
     }
 

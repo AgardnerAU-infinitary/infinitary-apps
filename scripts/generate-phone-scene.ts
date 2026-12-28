@@ -673,8 +673,11 @@ try {
     const { now, min, project, row, started, idle, running, done } = boardRows();
     const keyed = (n: number, key: string, projectId: string, title: string, patch: Record<string, unknown> = {}) =>
       row(n, title, { key: `${key}-${n}`, projectId, ...patch });
-    // Issue #889: Dock is quiet and stands second in the board's order, so the pills list it after the busy ones.
-    const projects = [project("p-inf", "INF", "Infinitary", "infinitary"), project("p-dck", "DCK", "Dock", "dock"),
+    // Issue #889: Dock and Nets are quiet. Both follow the busy ones though Dock stands second in the board's order, and
+    // Nets, last active later, leads Dock though it stands after it.
+    const projects = [project("p-inf", "INF", "Infinitary", "infinitary"),
+      { ...project("p-dck", "DCK", "Dock", "dock"), lastActivityAt: now - 40 * 24 * 60 * min },
+      { ...project("p-net", "NET", "Nets", "nets"), lastActivityAt: now - 2 * 24 * 60 * min },
       project("p-har", "HAR", "Harbour", "harbour"), project("p-web", "WEB", "Website", "website"),
       { ...project("p-old", "OLD", "Old site", "old-site"), archived: true },
       project("p-scr", "SCR", "Scratch", null), project("p-ws", "WS", "Workspace", "workspace", "personal"),
@@ -713,6 +716,11 @@ try {
     ];
     const board = { seq: 1, tasks, projects, closedLeftOut: { done: { "p-scr": ["t-99"] } } };
     const pills = projectPillsOf(board);
+    // An older computer sends no activity time. Nets stands before Dock here, so the board's order is not name order.
+    const olderBoard = { ...board,
+      projects: [projects[0], projects[2], projects[1], ...projects.slice(3)]
+        .map((each) => ({ ...each, lastActivityAt: undefined })) };
+    const older = { board: olderBoard, pills: projectPillsOf(olderBoard) };
     const taskProjects = new Map(board.tasks.map((task) => [task.id, task.projectId]));
     const card = (id: string, title: string, taskId?: string) =>
       ({ id, title, author: taskId ? "crewmate" : "firstmate", body: "<p>Read it.</p>", actions: [], ...(taskId ? { taskId } : {}) });
@@ -731,7 +739,7 @@ try {
     ];
     return {
       board, one, lines,
-      pills, shown: pillShown(pills),
+      pills, older, shown: pillShown(pills),
       lights: tasks.map((task) => ({ id: task.id, light: workingLightOf(task) })), oneShown: pillShown(projectPillsOf(one)),
       held: ["p-inf", "p-old", "p-gone", null].map((saved) => ({ saved, held: heldFocus(saved, pills),
         oneHeld: heldFocus(saved, projectPillsOf(one)) })),

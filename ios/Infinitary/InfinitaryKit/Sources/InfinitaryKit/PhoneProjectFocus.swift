@@ -34,7 +34,8 @@ public enum PhoneProjectFocus {
     public enum Light: Equatable, Sendable { case now, idle }
 
     /// The Mac's `projectPillsOf`: every project that is not archived, those with something waiting, working or idle
-    /// before the quiet ones and each of the two in the board's order, except Scratch (no repository) and the app's own
+    /// before the quiet ones, the first in the board's order and the quiet ones by last activity where the computer
+    /// sends it (else the board's order), except Scratch (no repository) and the app's own
     /// workspace (a repository of kind `personal`), which get one only while each has a task Tasks lists, counting the Done rows a board read without its closed rows left out. Each task counts once, by
     /// its own state (`PhoneTask.group`, the Mac's `nowGroupOf`), not the Working tree Tasks draws it in, a task
     /// resting at Working's end (`PhoneTaskList.rest`) counts in none, as the Mac's `countsAsWorking` reads it, and the
@@ -73,7 +74,13 @@ public enum PhoneProjectFocus {
                  waiting: counts[project.id]?.waiting ?? 0, working: counts[project.id]?.working ?? 0,
                  idle: counts[project.id]?.idle ?? 0)
         }
-        let projects = listed.filter { !$0.quiet } + listed.filter(\.quiet)
+        let activity = Dictionary(board.projects.map { ($0.id, $0.lastActivityAt ?? 0) }, uniquingKeysWith: max)
+        // Newest first; a tie keeps the board's order, which `sorted` alone does not promise.
+        let rest = listed.filter(\.quiet).enumerated().sorted { a, b in
+            let at = (activity[a.element.id] ?? 0, activity[b.element.id] ?? 0)
+            return at.0 == at.1 ? a.offset < b.offset : at.0 > at.1
+        }.map(\.element)
+        let projects = listed.filter { !$0.quiet } + rest
         return Tally(pills: Pills(projects: projects, waiting: waiting, working: working, idle: idle), workingNow: workingNow)
     }
 

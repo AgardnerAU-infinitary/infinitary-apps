@@ -379,6 +379,11 @@ export const QUERY_INDEXES: readonly QueryIndexDefinition[] = [
     sql: "CREATE INDEX tasks_branch ON tasks (branch)",
   },
   {
+    name: "tasks_project_updated",
+    table: "tasks",
+    sql: "CREATE INDEX tasks_project_updated ON tasks (project_id, updated_at)",
+  },
+  {
     name: "tasks_created_at",
     table: "tasks",
     sql: "CREATE INDEX tasks_created_at ON tasks (created_at)",

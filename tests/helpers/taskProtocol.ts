@@ -104,6 +104,9 @@ export function taskProtocolFixture(
     now: () => now,
     strict: true,
   });
+  // The store dates a project by the wall clock, which would outdate every write on this
+  // fixture's clock and differ between two fixtures of one test (`lastActivityAt`).
+  db.prepare("UPDATE projects SET created_at = 1").run();
   const activity = new ActivityStore(db, () => now);
   const cards: Card[] = [];
   const putOffs: { card: Card; putOff: KeptPutOff }[] = [];

@@ -11,6 +11,7 @@ struct PhoneProjectFocusTests {
         let one: PhoneBoard
         let lines: [Line]
         let pills: Pills
+        let older: Older
         let lights: [Lit]
         let shown: Bool
         let oneShown: Bool
@@ -23,6 +24,7 @@ struct PhoneProjectFocusTests {
     private struct Line: Decodable { let kind: String; let taskKey: String?; let text: String; let at: Double }
     private struct Pills: Decodable { let projects: [Pill]; let waiting: Int; let working: Int; let idle: Int }
     private struct Pill: Decodable { let id: String; let key: String; let name: String; let waiting: Int; let working: Int; let idle: Int }
+    private struct Older: Decodable { let board: PhoneBoard; let pills: Pills }
     private struct Lit: Decodable { let id: String; let light: String? }
     private struct Held: Decodable { let saved: String?; let held: String?; let oneHeld: String? }
     private struct Elsewhere: Decodable { let focus: String?; let waiting: Int }
@@ -45,6 +47,12 @@ struct PhoneProjectFocusTests {
         #expect(pills.idle == mac.pills.idle)
         #expect(pills.shown == mac.shown)
         #expect(PhoneProjectFocus.pills(mac.one).shown == mac.oneShown)
+    }
+
+    /// Issue #889: a computer that sends no activity time keeps the board's order among quiet projects.
+    @Test func anOlderComputersQuietProjectsKeepTheBoardsOrder() throws {
+        let mac = try fixture()
+        #expect(PhoneProjectFocus.pills(mac.older.board).projects.map(\.id) == mac.older.pills.projects.map(\.id))
     }
 
     /// INF-9261, the captain's "Split by color: ember counts crew working now, cyan the rest": each task reads working

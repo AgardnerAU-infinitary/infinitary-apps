@@ -457,6 +457,9 @@ public struct PhoneBoard: Decodable, Sendable {
         /// Every repository the project holds, first first; absent from an older Mac, read as `repo` alone.
         public let repos: [Repo]?
         public let archived: Bool?
+        /// When the project was added or one of its tasks last changed, in epoch ms (`projectViewSchema`); absent from
+        /// an older Mac.
+        public let lastActivityAt: Double?
         /// The project's own tags, alphabetical (`projectTagViewSchema`); absent while it has none, and from an older Mac.
         public let tags: [PhoneTask.Tag]?
         /// A repository's name and kind. The project focus offers the app's own workspace only while it lists a task.

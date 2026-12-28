@@ -49,13 +49,20 @@ class ProjectFilterOrderTest : PhoneScreenFixture() {
         return computer
     }
 
-    private fun drawn() = pills.map { it["id"].text!! }
+    private fun drawn(pills: List<JsonElement> = this.pills) = pills.map { it["id"].text!! }
         .sortedBy { compose.onNodeWithTag("filter-$it").fetchSemanticsNode().positionInRoot.y }
 
     @Test fun theSheetListsTheMacsOrder() {
         open(recorded["board"]!!)
         assertEquals(pills.map { it["id"].text }, drawn())
         picture("filter-sheet-order")
+    }
+
+    @Test fun theSheetKeepsAnOlderComputersBoardOrder() {
+        val older = recorded["older"]!!
+        open(older["board"]!!)
+        val want = older["pills"]["projects"].list
+        assertEquals(want.map { it["id"].text }, drawn(want))
     }
 
     @Test fun aPushThatReordersTheRowsKeepsTheKeysOnTheirProject() {

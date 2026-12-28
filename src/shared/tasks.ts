@@ -866,6 +866,12 @@ export const projectViewSchema = z.object({
   repos: z.array(projectRepoViewSchema).optional(),
   archived: z.boolean(),
   /**
+   * When the project was added or one of its tasks last changed, open or
+   * closed, in epoch ms: the board drops old closed rows, so a reader cannot
+   * work it out. An older home sends none.
+   */
+  lastActivityAt: z.number().optional(),
+  /**
    * The project's own tags, alphabetical (docs/task-tags.md). Absent while
    * it has none, and on an older home.
    */

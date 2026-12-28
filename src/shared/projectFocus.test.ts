@@ -151,7 +151,7 @@ describe("projectPillsOf", () => {
 });
 
 // Issue #889: with many projects, the ones with waiting or active work sat behind +N while idle
-// ones showed. The row lists them first; neither group is reordered.
+// ones showed. The row lists them first; the quiet ones follow by recency where the home sends it.
 describe("the order of the pills", () => {
   it("lists projects with something waiting, working or idle before the quiet ones, each in the board's order", () => {
     const lab = project("p-lab", "LAB", "quota-lab");
@@ -166,6 +166,22 @@ describe("the order of the pills", () => {
       ],
     });
     expect(pills.projects.map((p) => p.key)).toEqual(["WEB", "DOC", "TLS", "INF", "LAB"]);
+  });
+
+  // Issue #889, as its maintainers asked on #3175: recency orders the quiet ones alone, with its reason.
+  it("lists the quiet projects by last activity, newest first, and leaves the busy ones in the board's order", () => {
+    const at = (day: number) => ({ lastActivityAt: Date.UTC(2026, 10, day) });
+    const pills = projectPillsOf({
+      projects: [
+        project("p-app", "INF", "infinitary", at(1)),
+        project("p-lab", "LAB", "quota-lab", at(3)),
+        project("p-site", "WEB", "website", at(2)),
+        project("p-docs", "DOC", "docs", at(9)),
+        project("p-tools", "TLS", "tools", at(20)),
+      ],
+      tasks: [task("a1", "p-app"), task("s1", "p-site")],
+    });
+    expect(pills.projects.map((p) => p.key)).toEqual(["INF", "WEB", "TLS", "DOC", "LAB"]);
   });
 });
 

@@ -36,6 +36,13 @@ class PhoneProjectFocusTest {
         assertEquals(mac["oneShown"].bool, PhoneProjectFocus.pills(one).shown)
     }
 
+    /** Issue #889: a computer that sends no activity time keeps the board's order among quiet projects. */
+    @Test fun anOlderComputersQuietProjectsKeepTheBoardsOrder() {
+        val older = mac["older"]!!
+        val projects = PhoneProjectFocus.pills(PhoneBoard.read(older["board"]!!)).projects
+        assertEquals(older["pills"]["projects"].list.map { it["id"].text }, projects.map { it.id })
+    }
+
     /**
      * INF-9261, the captain's "Split by color: ember counts crew working now, cyan the rest": each task reads working
      * now, idle or neither as the Mac's `workingLightOf` reads it.
