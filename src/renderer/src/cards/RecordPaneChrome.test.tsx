@@ -208,6 +208,18 @@ function slots(root: Node): { end: string; next: string } {
   return found;
 }
 
+/** The row's parts left to right, "" for what sits between the slots; the next slot shares a group. */
+function rowParts(root: Node): string[] {
+  const parts = (node: Node): string[] => {
+    const slot = (child: Node) => child.attribs?.["data-record-slot"];
+    return (node.children ?? []).flatMap((child) =>
+      (child.children ?? []).some(slot) ? parts(child) : [slot(child) ?? ""],
+    );
+  };
+  const row = marked(root, "data-record-footer")?.children?.[0];
+  return row ? parts(row) : [];
+}
+
 /** The bar's buttons in document order, which is the order Tab reaches them. */
 function buttons(root: Node): string[] {
   const found: string[] = [];
@@ -307,9 +319,7 @@ describe("task record action bar", () => {
       "Continue",
     ]);
     // Each slot sits at its own edge of one row: the end slot first, the next slot last.
-    const row = marked(bar(open({})), "data-record-footer")?.children?.[0];
-    const order = (row?.children ?? []).map((child) => child.attribs?.["data-record-slot"] ?? "");
-    expect(order).toEqual(["end", "", "next"]);
+    expect(rowParts(bar(open({})))).toEqual(["end", "", "next"]);
   });
 
   // INF-3169's plan, piece 3: "a Close as done button on a started task's
@@ -322,9 +332,7 @@ describe("task record action bar", () => {
       closeDoneLabel(),
       "Continue",
     ]);
-    const row = marked(bar(started, { closeDone: true }), "data-record-footer")?.children?.[0];
-    const order = (row?.children ?? []).map((child) => child.attribs?.["data-record-slot"] ?? "");
-    expect(order).toEqual(["end", "", "done", "next"]);
+    expect(rowParts(bar(started, { closeDone: true }))).toEqual(["end", "", "done", "next"]);
     expect(buttons(bar(started, { closeDone: false }))).toEqual([DROP_TASK_LABEL, "Continue"]);
     // An idle started task with nothing for the captain still offers it.
     expect(buttons(bar(open({ end: "stop-task", next: null }), { closeDone: true }))).toEqual([
@@ -411,8 +419,8 @@ describe("task record action bar", () => {
     );
   });
 
-  // The captain's words: "leverage the same keyboards shortcuts as previously",
-  // a card's: its default first, then from the right edge leftward, four at most.
+  // #2997: a record's footer buttons take the same keys as a decision card's,
+  // the main one first, then leftward from the right edge, four at most.
   it("numbers its buttons as a card's: the next step first, then leftward, four at most", () => {
     /** Each button, left to right, with the choice key place it takes. */
     const places = (root: Node) => {
@@ -424,26 +432,35 @@ describe("task record action bar", () => {
     };
     const asked = bar({ end: "dismiss-question", next: "show-card", blocked: false });
     expect(places(asked).map(([, place]) => place)).toEqual(["1", "0"]);
-    const moving = bar(open({ end: "stop-task", next: "continue" }), {
-      closeDone: true,
-      move: {
-        computerMove: {
-          from: "Mac mini",
-          to: "this computer",
-          state: "waiting",
-          waitingFor: ["Mac mini is in reach"],
-          toId: "this-mac",
-          leftBehind: "It continues from commit 9f3c2ab.",
-        },
-      },
-    });
-    // Five buttons: Drop task, farthest from the right edge, takes no key.
-    expect(places(moving)).toEqual([
-      [DROP_TASK_LABEL, undefined],
-      [MOVE_LABELS.cancelMove, "3"],
-      [MOVE_LABELS.moveWithout, "2"],
+    /** A waiting move, before and after its computer goes out of reach. */
+    const moving = (gone: boolean) =>
+      places(
+        bar(open({ end: "stop-task", next: "continue" }), {
+          closeDone: true,
+          move: {
+            computerMove: {
+              from: "Mac mini",
+              to: "this computer",
+              state: "waiting",
+              waitingFor: ["Mac mini is in reach"],
+              toId: "this-mac",
+              ...(gone ? { leftBehind: "It continues from commit 9f3c2ab." } : {}),
+            },
+          },
+        }),
+      );
+    const reached = [
+      [DROP_TASK_LABEL, "3"],
+      [MOVE_LABELS.cancelMove, "2"],
       [closeDoneLabel(), "1"],
       ["Continue", "0"],
+    ];
+    expect(moving(false)).toEqual(reached);
+    // Move without it appears unnumbered, and no other button changes its key.
+    expect(moving(true)).toEqual([
+      ...reached.slice(0, 2),
+      [MOVE_LABELS.moveWithout, undefined],
+      ...reached.slice(2),
     ]);
   });
 

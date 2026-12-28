@@ -1,8 +1,11 @@
 import type { InvokeResponse } from "@shared/ipc";
+import { DEFAULT_SAVED_KEYMAP } from "@shared/keymap";
+import { PLATFORM_ATTRIBUTE } from "@shared/platform";
 import type { TaskDetail } from "@shared/tasks";
 import type { ThisMac } from "@shared/thisMac";
 import { beforeAll, beforeEach, expect, test } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
+import { InstalledKeymap } from "../../src/main/keyboard";
 import { type FakeBridge, fakeBridge } from "./bridge";
 import { seededHome, subscribed } from "./freshHome";
 import { openSize, openWindow } from "./window";
@@ -255,4 +258,77 @@ test("a waiting move's last try and a refused cancel read in the window's langua
     .toBe(
       'H-1 "Chart the harbour" zieht bereits zu MacBook Air um, deshalb lässt sich der Umzug nicht mehr abbrechen.',
     );
+});
+
+/**
+ * #2997 gives a record's buttons a card's number keys, which Linux and Windows
+ * write out as "Ctrl+1". Those words widen every button, and the card hides
+ * what runs past its edge. 568 px is the record beside one side panel at the
+ * window's first size (`threadGeometry.test.ts`).
+ */
+test("a narrow record with Ctrl keys keeps every footer button inside its card", async () => {
+  document.documentElement.setAttribute(PLATFORM_ATTRIBUTE, "linux");
+  const keymap = new InstalledKeymap(
+    {
+      keymap: () => ({ saved: DEFAULT_SAVED_KEYMAP, unreadable: false }),
+      setKeymap: () => {},
+      subscribe: () => () => {},
+    },
+    "ctrl",
+  );
+  // A window keeps the newest map it has, and it booted on version 1.
+  bridge.push("inf:keyboard:keymap", { ...keymap.current(), version: 2 });
+  // Under the first size, with the side panels folded, the record narrows with the window.
+  await page.viewport(600, 800);
+  const fields = { kind: "work", status: "active" } as const;
+  for (const [id, move] of [
+    ["chart-narrow", { ...fields, movable: true }],
+    [
+      "chart-narrow-waiting",
+      {
+        ...fields,
+        computerMove: {
+          from: "Mac mini",
+          to: "this computer",
+          state: "waiting",
+          waitingFor: ["Mac mini is in reach"],
+          toId: "this-mac",
+          leftBehind: "It continues from commit 9f3c2ab.",
+        },
+      },
+    ],
+  ] as const) {
+    await openRecord(id, move as Partial<TaskDetail>);
+    const record = () => document.querySelector<HTMLElement>(`[data-task-record="${id}"]`);
+    await expect
+      .poll(() => record()?.querySelector("[data-button-key]")?.textContent)
+      .toMatch("Ctrl");
+    // The stage brings the record it was just given to the front before it has its size.
+    await expect
+      .poll(
+        () => {
+          // A point in the record's head, which stays on screen however tall the footer grows.
+          const at = record()?.getBoundingClientRect();
+          const front =
+            at && record()?.contains(document.elementFromPoint(at.left + 40, at.top + 20));
+          return front && at?.width;
+        },
+        { timeout: 5000 },
+      )
+      .toBe(568);
+    const card = record()?.getBoundingClientRect() as DOMRect;
+    const buttons = [...(record()?.querySelectorAll("[data-record-footer] button") ?? [])];
+    const boxes = buttons.map((button) => button.getBoundingClientRect());
+    expect(boxes.filter((box) => box.left < card.left || box.right > card.right)).toEqual([]);
+    // ⌘1's button, the next step or else Close as done, ends the last row at its right edge.
+    const main = buttons.at(-1) as Element;
+    const last = main.getBoundingClientRect();
+    expect(last.top).toBe(Math.max(...boxes.map((box) => box.top)));
+    expect(last.right).toBe(Math.max(...boxes.map((box) => box.right)));
+    // A sentence squeezed between the buttons breaks into a word a line.
+    const sentence = main
+      .closest("[data-record-footer]")
+      ?.querySelector("[data-record-move], [data-record-start-notice]");
+    if (sentence) expect(sentence.getBoundingClientRect().width).toBeGreaterThan(160);
+  }
 });

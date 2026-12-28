@@ -724,7 +724,11 @@ export function RecordPaneFooter({
   }
 
   if (!asking && !askingDone && !choosing) {
-    const drawn = [...endAtRest, doneButton, nextButton].filter((button) => button !== null);
+    // Move without it takes no key: it appears while the record is open, when the
+    // computer goes out of reach, and a key would pass from Cancel move to it.
+    const drawn = [...endAtRest, doneButton, nextButton].filter(
+      (button) => button !== null && button.key !== "move-without",
+    );
     const order = choiceOrder(
       drawn.map((button) => ({ button, default: button === nextButton })),
     ).map(({ button }) => button);
@@ -758,10 +762,19 @@ export function RecordPaneFooter({
         flexShrink: 0,
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
+      {/* Ctrl keys and longer words can outgrow the card, which hides what
+          runs past its edge, so the slots wrap. */}
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: "var(--space-2) var(--space-3)",
+        }}
+      >
         <div
           data-record-slot="end"
-          style={{ display: "flex", flexShrink: 0, gap: "var(--space-2)" }}
+          style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)", maxWidth: "100%" }}
         >
           {endButton}
         </div>
@@ -775,7 +788,8 @@ export function RecordPaneFooter({
             ? { "data-record-move": move.computerMove.state }
             : {})}
           style={{
-            flex: "1 1 0",
+            // A sentence with less room than this beside the buttons takes its own row.
+            flex: between ? "1 1 14em" : "1 1 0",
             minWidth: 0,
             fontSize: "var(--text-sm)",
             color: "var(--fg-2)",
@@ -784,13 +798,26 @@ export function RecordPaneFooter({
         >
           {between}
         </div>
-        {doneButton && (
-          <div data-record-slot="done" style={{ display: "flex", flexShrink: 0 }}>
-            {doneButton}
+        {/* One group, so the main button keeps the right edge of the last row
+            and never sits there without the button before it. */}
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "flex-end",
+            gap: "var(--space-2) var(--space-3)",
+            maxWidth: "100%",
+            marginInlineStart: "auto",
+          }}
+        >
+          {doneButton && (
+            <div data-record-slot="done" style={{ display: "flex" }}>
+              {doneButton}
+            </div>
+          )}
+          <div data-record-slot="next" style={{ display: "flex" }}>
+            {nextButton}
           </div>
-        )}
-        <div data-record-slot="next" style={{ display: "flex", flexShrink: 0 }}>
-          {nextButton}
         </div>
       </div>
       {error && (

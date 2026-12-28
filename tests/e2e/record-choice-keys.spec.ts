@@ -16,8 +16,8 @@ import { pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
 const DECISION = "Send the monitor change for review";
 
 /**
- * The captain's words: a task record's buttons take the same keys as a
- * card's, "Command + 1 = show the card, command + 2 = close as done etc."
+ * #2997: a task record's buttons take the same keys as a card's, so ⌘1 presses
+ * Show the card and ⌘2 asks Close as done.
  * The record, its buttons and the native keys are real; no model turn
  * answers anything and no account is used.
  */

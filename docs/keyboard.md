@@ -370,6 +370,10 @@ The main process's own commands, the size keys, are never refused by the page.
   is ⌘1,
   then Close as done and the end slot's buttons leftward;
   with no next step the rightmost button is ⌘1.
+  Move without it takes none and is left out of the count:
+  it appears while the record is open,
+  when the computer goes out of reach,
+  and every other button keeps its number.
   What the record's bar asks before it acts (Drop task, Close as done and Move to a computer) takes none, so no key confirms it.
   On any card, the key for a button that discards the task opens the same inline question as a click, with focus on Cancel.
   Critique, Advise and Review carefully carry a chevron of their own beside their words:

@@ -40,6 +40,7 @@ Records have no thread or reply row.
 **Its footer is the action bar: one shape in every open state; judgment calls stay on cards** (the captain's 4A, 2026-09-28, reversing the 2026-09-09 read-only record; Drop task, FI3-243; one bar, FI3-565 direction A piece 4, with the captain's `end_verb` "Drop task in every state" and `end_while_waiting` "yes"; Drop task at the left edge, FI3-948, the captain's layout B).
 Every open record ends in one row of buttons read only from the task's typed state (`recordBarOf`), under the body, `--space-3` above it: the end slot holds the row's left edge and the next slot its right edge, in every state, so neither button moves when the state changes.
 The row's edges line up with the body's labels.
+Buttons too wide for the card wrap onto more rows rather than being cut off, the next slot and the one before it together at the right edge of the last row; a sentence with less than 14em beside the buttons takes a row of its own.
 The row has no sentence of its own at rest: the reason beside the status pill and the body's attention box already say what happens next (FI3-948, the captain's "A crewmate is working ... feels unnecessary").
 The one exception is a start that could not begin, which says Could not start and its concrete reason between Drop task and Try again, in `--warn`, and never in the title row (the captain, 2026-11-09: "showing the could not start message in the title is really odd. it should be closer to the try again button").
 A row with no button draws nothing, and Done records have no bar.
@@ -89,6 +90,7 @@ A click is pending until the record moves under it, and competing buttons disabl
 A refusal is an inline line under the row and writes nothing.
 Tab reaches the buttons in the order shown.
 At rest each button shows a decision card's number key: the next slot is ⌘1, then the rest from the right edge leftward, and with no next button the rightmost is ⌘1 (`ResponseCard.prompt.md`).
+Move without it shows none and is left out of the count, so the others keep their numbers when it appears.
 The buttons of an inline ask (Drop task, `Close as done`, Move to a computer) show none.
 The top-right minus is `Hide`: it puts the record card away and never drops the task; the size control stands right before it (`ResponseCard.prompt.md`, "Maximize"), and a maximized record restores on Esc before a later Esc hides it.
 Every other write to a task happens by talking to the first mate while the card is shown (only the shown entry hints the turn).
