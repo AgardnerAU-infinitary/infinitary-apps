@@ -173,7 +173,7 @@ describe("the home's connection", () => {
     await mini.close();
   });
 
-  // INA-31, case 1: crewmates on a work computer kept reading their own task, each answer over a
+  // Crewmates on a work computer kept reading their own task, each answer over a
   // megabyte, and the captain's message to that computer waited 61 s, until the reads stopped and
   // nothing was left to send. A credential's order still waits for that (`sendSecretOrder`), and
   // orders keep the order they were asked in.

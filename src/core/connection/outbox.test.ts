@@ -400,7 +400,7 @@ describe("the order the outbox writes frames in", () => {
     expect(framesRead(socket, true)).toEqual([read.text, click.text]);
   });
 
-  it("keeps pushes in their numbered order, and frames sent with nothing said of them in place", () => {
+  it("keeps pushes in their numbered order, and lets nothing pass a frame sent with nothing said of it", () => {
     const { socket, out } = outbox({ pieceBytes: 64, aheadTrips: 2 });
     out.parts = true;
     const welcome = JSON.stringify({ t: "welcome", seq: 0, padding: "w".repeat(200) });
@@ -414,7 +414,8 @@ describe("the order the outbox writes frames in", () => {
     out.sendOrder(order);
     out.send(second.text, undefined, second.about);
     socket.answerAll();
-    // The first push goes ahead of the long read; the order holds its place, so the second push follows it.
+    // The first push goes ahead of the long read and uses up its length, so the order stays behind
+    // the read; nothing passes the order, so the second push follows it.
     expect(framesRead(socket, true)).toEqual([welcome, first.text, read.text, order, second.text]);
   });
 
