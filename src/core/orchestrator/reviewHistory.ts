@@ -408,6 +408,7 @@ function historyLine(entry: ReviewHistoryEntry): string {
       return `- The captain replied under card ${JSON.stringify(entry.title ?? entry.card)} (${entry.card}): ${JSON.stringify(entry.words)}`;
     case "permission": {
       const answer = entry.answer ? ` (${JSON.stringify(entry.answer)})` : "";
+      // i18n-exempt: served to the reviewer and the first mate, stays English
       const covers =
         entry.unobserved === "no-run"
           ? "; no run has observed that check yet"
