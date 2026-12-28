@@ -1,6 +1,6 @@
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { elsewhereWords, type ProjectPill } from "@shared/projectFocus";
+import { elsewhereWords, type ProjectPill, quiet } from "@shared/projectFocus";
 import type React from "react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { IconButton } from "../design";
@@ -44,6 +44,12 @@ type Phase = "closed" | "measuring" | "open" | "closing";
 /** Where the open row sits, and where each pill glides from. */
 type Placement = {
   left: number;
+  /**
+   * Every project as ordered when the row opened. The open row and its menu
+   * keep this order, so a board push that moves a project in the list never
+   * reorders the pills under the pointer or the keys.
+   */
+  order: readonly string[];
   /** The projects drawn in the row; the rest are behind the +N pill. */
   shown: readonly string[];
   /** Each drawn item's start, px from its place: "all", project ids, "more", "fold". */
@@ -147,9 +153,7 @@ function OptionPill({
       tabIndex={stop ? 0 : -1}
       data-project-focus-option={item.key ?? "all"}
       data-pf-id={item.id}
-      data-pf-quiet={
-        item.id !== "all" && item.waiting + item.working + item.idle === 0 ? "" : undefined
-      }
+      data-pf-quiet={item.id !== "all" && quiet(item) ? "" : undefined}
       data-pf-keep={keep ? "" : undefined}
       style={slide}
       onPointerEnter={rest.onPointerEnter}
@@ -253,22 +257,35 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
     }
     const width = (id: string) => pillRefs.current.get(id)?.offsetWidth ?? 0;
     const fold = 26;
-    const more = 40;
+    // +N's width follows what it draws: it measures with the most it can say, a waiting
+    // badge included, and gives the badge's room back when no waiting project is behind it.
+    const overflow = moreRef.current;
+    const badge = overflow?.querySelector<HTMLElement>('[data-pf-count="waiting"]');
+    const badged = overflow?.offsetWidth ?? 0;
+    const bare = badge ? badged - badge.offsetWidth - GAP_PX : badged;
+    const more = (ids: readonly string[]) => {
+      const inRow = new Set(ids);
+      return projects.some((project) => project.waiting > 0 && !inRow.has(project.id))
+        ? badged
+        : bare;
+    };
     const roomWidth = limits.right - limits.left - 2 * EDGE_PX;
     const total = (ids: readonly string[], withMore: boolean) =>
       width("all") +
       ids.reduce((sum, id) => sum + width(id) + GAP_PX, 0) +
-      (withMore ? more + GAP_PX : 0) +
+      (withMore ? more(ids) + GAP_PX : 0) +
       fold +
       GAP_PX;
     let shown = projects.map((project) => project.id);
     if (total(shown, false) > roomWidth) {
-      while (shown.length > 1 && total(shown, true) > roomWidth) shown = shown.slice(0, -1);
-      // The focused project always keeps its pill.
-      if (focus !== null && !shown.includes(focus)) {
-        const keep = new Set([...shown.slice(0, -1), focus]);
-        shown = projects.map((project) => project.id).filter((id) => keep.has(id));
-      }
+      // The focused project always keeps its pill, so its width is reserved while the rest fill in.
+      const withFocus = (ids: readonly string[]) =>
+        focus === null || ids.includes(focus) ? [...ids] : [...ids, focus];
+      const least = focus === null ? 1 : 0;
+      let ahead = shown;
+      while (ahead.length > least && total(withFocus(ahead), true) > roomWidth)
+        ahead = ahead.slice(0, -1);
+      shown = withFocus(ahead);
     }
     const withMore = shown.length < projects.length;
     const rowWidth = total(shown, withMore);
@@ -286,10 +303,10 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
     }
     if (withMore) {
       from.more = anchor.current - x;
-      x += more + GAP_PX;
+      x += more(shown) + GAP_PX;
     }
     from.fold = anchor.current - x;
-    setPlacement({ left, shown, from });
+    setPlacement({ left, order: projects.map((project) => project.id), shown, from });
     setStop(focus ?? "all");
     setPhase("open");
   });
@@ -434,14 +451,27 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
 
   const measuring = phase === "measuring" || placement === null;
   const shownIds = measuring ? projects.map((project) => project.id) : placement.shown;
-  const hidden = projects.filter((project) => !shownIds.includes(project.id));
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const current = new Map(projects.map((project) => [project.id, project]));
+  let ordered = projects;
+  if (!measuring) {
+    const captured = new Set(placement.order);
+    // A project added while the row is open goes last.
+    ordered = [
+      ...placement.order.flatMap((id) => current.get(id) ?? []),
+      ...projects.filter((project) => !captured.has(project.id)),
+    ];
+  }
+  const drawn = new Set(shownIds);
+  const hidden = ordered.filter((project) => !drawn.has(project.id));
   const slide = (id: string, index: number): React.CSSProperties =>
     ({
       "--pf-from": `${placement?.from[id] ?? 0}px`,
       "--pf-delay": `${Math.min(index * STAGGER_MS, STAGGER_LAST_MS)}ms`,
     }) as React.CSSProperties;
   const keep = phase === "closing" ? (focus ?? "all") : null;
-  const hiddenWaiting = hidden.reduce((sum, project) => sum + project.waiting, 0);
+  const overflowing = measuring ? projects : hidden;
+  const overflowWaiting = overflowing.reduce((sum, project) => sum + project.waiting, 0);
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: Esc and the arrows move inside the row
     <div
@@ -451,8 +481,8 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
       onKeyDown={onRowKey}
     >
       <div data-project-focus-row="" role="radiogroup" aria-label={m.shellProjectFocusRow()}>
-        {items
-          .filter((item) => item.id === "all" || shownIds.includes(item.id))
+        {["all", ...shownIds]
+          .flatMap((id) => byId.get(id) ?? [])
           .map((item, index) => (
             <OptionPill
               key={item.id}
@@ -466,7 +496,7 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
             />
           ))}
       </div>
-      {hidden.length > 0 && !measuring && (
+      {overflowing.length > 0 && (
         <button
           ref={moreRef}
           type="button"
@@ -474,7 +504,7 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
           data-project-focus-more=""
           aria-haspopup="menu"
           aria-expanded={menu ? "true" : "false"}
-          aria-label={m.shellProjectMoreCount({ count: hidden.length })}
+          aria-label={m.shellProjectMoreCount({ count: overflowing.length })}
           style={slide("more", shownIds.length + 1)}
           onClick={() => setMenu((was) => !was)}
           onKeyDown={(event) => {
@@ -483,8 +513,8 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
             setMenu(true);
           }}
         >
-          <span className="fm-pf-n" style={{ color: "inherit" }}>{`+${hidden.length}`}</span>
-          <Counts waiting={hiddenWaiting} working={0} idle={0} />
+          <span className="fm-pf-n" style={{ color: "inherit" }}>{`+${overflowing.length}`}</span>
+          <Counts waiting={overflowWaiting} working={0} idle={0} />
         </button>
       )}
       <span className="fm-pf-slide" style={slide("fold", shownIds.length + 2)}>

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "projects-with-work-first",
+      "kind": "improvement",
+      "area": "projects",
+      "title": "Projects with work come first in the project row",
+      "body": "The top bar's project row now lists projects with something waiting on you, working or idle before the quiet ones, so a crowded row puts quiet projects behind +N first. The project filter on iPhone and Android uses the same order.",
+      "noPicture": "The pills look as before; only where each project stands changes, and that depends on your own projects.",
+      "noDocsSite": "The Projects page says how to open the row and focus a project, and states no order.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

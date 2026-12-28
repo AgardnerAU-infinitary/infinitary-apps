@@ -808,6 +808,38 @@
       },
       {
         "on": [
+          "ar-XB home/project-focus-narrow-row",
+          "en-XA home/project-focus-narrow-row",
+          "pl home/project-focus-narrow-row"
+        ],
+        "issues": [
+          "data-character-frame horizontal overflow",
+          "data-crew-formation horizontal overflow",
+          "data-crew-formation vertical overflow",
+          "data-crew-scene horizontal overflow",
+          "data-gate-title vertical overflow",
+          "data-pf-count vertical overflow",
+          "data-pf-count vertical overflow",
+          "span vertical overflow"
+        ]
+      },
+      {
+        "on": [
+          "ar-XB home/project-focus-open-order",
+          "pl home/project-focus-open-order"
+        ],
+        "issues": [
+          "data-character-frame horizontal overflow",
+          "data-crew-formation horizontal overflow",
+          "data-crew-formation vertical overflow",
+          "data-crew-scene horizontal overflow",
+          "data-gate-title vertical overflow",
+          "data-pf-count vertical overflow",
+          "span vertical overflow"
+        ]
+      },
+      {
+        "on": [
           "ar-XB home/project-focus-still-click",
           "ar-XB home/project-focus-tail-language",
           "pl home/project-focus-still-click",
@@ -1574,6 +1606,20 @@
           "span text: send ·",
           "span text: ⇧⌘L",
           "textarea vertical overflow"
+        ]
+      },
+      {
+        "on": [
+          "en-XA home/project-focus-open-order"
+        ],
+        "issues": [
+          "data-character-frame horizontal overflow",
+          "data-crew-formation horizontal overflow",
+          "data-crew-formation vertical overflow",
+          "data-crew-scene horizontal overflow",
+          "data-gate-title vertical overflow",
+          "data-pf-count vertical overflow",
+          "span vertical overflow"
         ]
       },
       {

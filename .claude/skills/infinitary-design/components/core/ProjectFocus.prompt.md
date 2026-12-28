@@ -11,7 +11,8 @@ Focused on a project, the pill has an `--accent-dim` fill and an `--accent` bord
 After that, a quiet mono `--text-xs` `--fg-3` tail, "2 waiting elsewhere", counts what waits on the captain in other projects; it shows only above zero, and a press opens the row.
 
 **The open row.**
-A radio group, "Focus on a project": All projects, then one pill per project in the task board's order, 6px apart, each with its counts.
+A radio group, "Focus on a project": All projects, then one pill per project, 6px apart, each with its counts.
+Projects with something waiting, working or idle come first and quiet ones after, each of the two in the task board's order; an open row keeps the order it opened in.
 The checked pill has the focused pill's accent; a project with nothing waiting, working or idle has its name in `--fg-3`.
 The row is centred on the bar, the same line as the folded pill, and held 12px inside the room between the bar's two groups when it is wider.
 A row too wide for that room ends in a +N pill with the hidden projects' waiting count, which opens a menu of the rest (`--bg-2`, a `--line-2` hairline, `--radius-m`); the focused project always keeps its pill in the row.

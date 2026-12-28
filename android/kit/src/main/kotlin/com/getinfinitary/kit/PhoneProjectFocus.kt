@@ -9,7 +9,10 @@ package com.getinfinitary.kit
  */
 object PhoneProjectFocus {
     /** One project the Filter sheet offers, and how many of its tasks wait on the captain, work now and stand idle. */
-    data class Pill(val id: String, val key: String, val name: String, val waiting: Int, val working: Int, val idle: Int)
+    data class Pill(val id: String, val key: String, val name: String, val waiting: Int, val working: Int, val idle: Int) {
+        /** Nothing waiting, working or idle. */
+        internal val quiet: Boolean get() = waiting == 0 && working == 0 && idle == 0
+    }
 
     /** The projects offered, and the totals All projects shows. */
     data class Pills(val projects: List<Pill>, val waiting: Int, val working: Int, val idle: Int) {
@@ -28,12 +31,13 @@ object PhoneProjectFocus {
     private class Count { var waiting = 0; var working = 0; var idle = 0; var listed = 0 }
 
     /**
-     * The Mac's `projectPillsOf`: every project that is not archived, in the board's order, except Scratch (no
-     * repository) and the app's own workspace (a repository of kind `personal`), which get one only while each has a
-     * task Tasks lists, counting the Done rows a board read without its closed rows left out. Each task counts once, by
-     * its own state (`PhoneTask.group`, the Mac's `nowGroupOf`), not the Working tree Tasks draws it in, a task resting
-     * at Working's end (`PhoneTaskList.rest`) counts in none, as the Mac's `countsAsWorking` reads it, and the rest of
-     * Working splits into working now and idle by its row's mark (`light`, the Mac's `workingLightOf`).
+     * The Mac's `projectPillsOf`: every project that is not archived, those with something waiting, working or idle
+     * before the quiet ones and each of the two in the board's order, except Scratch (no repository) and the app's own
+     * workspace (a repository of kind `personal`), which get one only while each has a task Tasks lists, counting the
+     * Done rows a board read without its closed rows left out. Each task counts once, by its own state
+     * (`PhoneTask.group`, the Mac's `nowGroupOf`), not the Working tree Tasks draws it in, a task resting at Working's
+     * end (`PhoneTaskList.rest`) counts in none, as the Mac's `countsAsWorking` reads it, and the rest of Working
+     * splits into working now and idle by its row's mark (`light`, the Mac's `workingLightOf`).
      */
     fun pills(board: PhoneBoard): Pills {
         val counts = HashMap<String, Count>()
@@ -47,7 +51,7 @@ object PhoneProjectFocus {
                 if (light == Light.now) { entry.working += 1; working += 1 } else { entry.idle += 1; idle += 1 }
             }
         }
-        val projects = board.projects.filter { project ->
+        val listed = board.projects.filter { project ->
             if (project.archived == true) return@filter false
             if (project.repo != null && project.repo.kind != "personal") return@filter true
             (counts[project.id]?.listed ?: 0) + (board.closedLeftOut?.done?.get(project.id)?.size ?: 0) > 0
@@ -55,6 +59,8 @@ object PhoneProjectFocus {
             val count = counts[project.id]
             Pill(project.id, project.key ?: "", project.name, count?.waiting ?: 0, count?.working ?: 0, count?.idle ?: 0)
         }
+        val (quiet, busy) = listed.partition { it.quiet }
+        val projects = busy + quiet
         return Pills(projects, waiting, working, idle)
     }
 

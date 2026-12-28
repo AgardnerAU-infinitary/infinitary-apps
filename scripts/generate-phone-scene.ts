@@ -673,8 +673,10 @@ try {
     const { now, min, project, row, started, idle, running, done } = boardRows();
     const keyed = (n: number, key: string, projectId: string, title: string, patch: Record<string, unknown> = {}) =>
       row(n, title, { key: `${key}-${n}`, projectId, ...patch });
-    const projects = [project("p-inf", "INF", "Infinitary", "infinitary"), project("p-har", "HAR", "Harbour", "harbour"),
-      project("p-web", "WEB", "Website", "website"), { ...project("p-old", "OLD", "Old site", "old-site"), archived: true },
+    // Issue #889: Dock is quiet and stands second in the board's order, so the pills list it after the busy ones.
+    const projects = [project("p-inf", "INF", "Infinitary", "infinitary"), project("p-dck", "DCK", "Dock", "dock"),
+      project("p-har", "HAR", "Harbour", "harbour"), project("p-web", "WEB", "Website", "website"),
+      { ...project("p-old", "OLD", "Old site", "old-site"), archived: true },
       project("p-scr", "SCR", "Scratch", null), project("p-ws", "WS", "Workspace", "workspace", "personal"),
       project("p-own", "OWN", "Your notes", "notes", "personal")];
     const tasks = [

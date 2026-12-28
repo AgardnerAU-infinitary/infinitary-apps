@@ -130,7 +130,8 @@ describe("projectPillsOf", () => {
       projects: [app, scratch, old],
       tasks: [task("x1", "p-scratch"), task("o1", "p-old")],
     });
-    expect(withScratch.projects.map((p) => p.key)).toEqual(["INF", "SCR"]);
+    // Scratch has work and INF none, so Scratch leads (issue #889).
+    expect(withScratch.projects.map((p) => p.key)).toEqual(["SCR", "INF"]);
   });
 
   // INF-1292: one project of yours plus the idle workspace showed the pill,
@@ -146,6 +147,25 @@ describe("projectPillsOf", () => {
     });
     expect(working.projects.map((p) => p.key)).toEqual(["PER", "INF"]);
     expect(pillShown(working)).toBe(true);
+  });
+});
+
+// Issue #889: with many projects, the ones with waiting or active work sat behind +N while idle
+// ones showed. The row lists them first; neither group is reordered.
+describe("the order of the pills", () => {
+  it("lists projects with something waiting, working or idle before the quiet ones, each in the board's order", () => {
+    const lab = project("p-lab", "LAB", "quota-lab");
+    const docs = project("p-docs", "DOC", "docs");
+    const tools = project("p-tools", "TLS", "tools");
+    const pills = projectPillsOf({
+      projects: [app, site, lab, docs, tools],
+      tasks: [
+        task("s1", "p-site", { activity: "idle" }),
+        task("d1", "p-docs", { waitingCardId: "card-merge" }),
+        task("t1", "p-tools"),
+      ],
+    });
+    expect(pills.projects.map((p) => p.key)).toEqual(["WEB", "DOC", "TLS", "INF", "LAB"]);
   });
 });
 

@@ -24,6 +24,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -164,9 +165,12 @@ fun FilterSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boolean, fr
             FilterChoice(PhoneMessages.`shellProjectAll`(), counts(pills.waiting, pills.working, pills.idle), focus.focus == null, "filter-all", checked) {
                 focus.choose(null); onClose()
             }
+            // Keyed by project: a board push can reorder them, and the row holding the keys must stay its project's.
             for (pill in pills.projects) {
-                FilterChoice(pill.name, counts(pill.waiting, pill.working, pill.idle), focus.focus == pill.id, "filter-${pill.id}", checked) {
-                    focus.choose(pill.id); onClose()
+                key(pill.id) {
+                    FilterChoice(pill.name, counts(pill.waiting, pill.working, pill.idle), focus.focus == pill.id, "filter-${pill.id}", checked) {
+                        focus.choose(pill.id); onClose()
+                    }
                 }
             }
         }

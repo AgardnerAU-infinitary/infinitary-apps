@@ -14,6 +14,8 @@ public enum PhoneProjectFocus {
         public let waiting: Int
         public let working: Int
         public let idle: Int
+        /// Nothing waiting, working or idle.
+        var quiet: Bool { waiting == 0 && working == 0 && idle == 0 }
     }
 
     /// The projects offered, and the totals All projects shows.
@@ -31,9 +33,9 @@ public enum PhoneProjectFocus {
     /// The Mac's `WorkingLight`: how a task that counts as working reads in the counts, by its row mark's color.
     public enum Light: Equatable, Sendable { case now, idle }
 
-    /// The Mac's `projectPillsOf`: every project that is not archived, in the board's order, except Scratch (no
-    /// repository) and the app's own workspace (a repository of kind `personal`), which get one only while each has a
-    /// task Tasks lists, counting the Done rows a board read without its closed rows left out. Each task counts once, by
+    /// The Mac's `projectPillsOf`: every project that is not archived, those with something waiting, working or idle
+    /// before the quiet ones and each of the two in the board's order, except Scratch (no repository) and the app's own
+    /// workspace (a repository of kind `personal`), which get one only while each has a task Tasks lists, counting the Done rows a board read without its closed rows left out. Each task counts once, by
     /// its own state (`PhoneTask.group`, the Mac's `nowGroupOf`), not the Working tree Tasks draws it in, a task
     /// resting at Working's end (`PhoneTaskList.rest`) counts in none, as the Mac's `countsAsWorking` reads it, and the
     /// rest of Working splits into working now and idle by its row's mark (`light`, the Mac's `workingLightOf`).
@@ -62,7 +64,7 @@ public enum PhoneProjectFocus {
             }
             counts[task.projectId] = entry
         }
-        let projects = board.projects.filter { project in
+        let listed = board.projects.filter { project in
             guard project.archived != true else { return false }
             if let repo = project.repo, repo.kind != "personal" { return true }
             return (counts[project.id]?.listed ?? 0) + (board.closedLeftOut?.done[project.id]?.count ?? 0) > 0
@@ -71,6 +73,7 @@ public enum PhoneProjectFocus {
                  waiting: counts[project.id]?.waiting ?? 0, working: counts[project.id]?.working ?? 0,
                  idle: counts[project.id]?.idle ?? 0)
         }
+        let projects = listed.filter { !$0.quiet } + listed.filter(\.quiet)
         return Tally(pills: Pills(projects: projects, waiting: waiting, working: working, idle: idle), workingNow: workingNow)
     }
 

@@ -45,13 +45,15 @@ export type ProjectPills = {
 };
 
 /**
- * Every project set up in Settings, in the task board's order, plus Scratch
- * (the project with no repository) and the app's own workspace (its repo of
- * kind `personal`) while each has a task the Tasks panel lists, counting the
+ * Every project set up in Settings, plus Scratch (the project with no
+ * repository) and the app's own workspace (its repo of kind `personal`)
+ * while each has a task the Tasks panel lists, counting the
  * Done rows a board read without its closed rows left out; an archived
  * project gets none (the captain's answer to INF-1091's question 8, and to
  * INF-1292's: one project of yours and an idle workspace leave nothing to
- * choose).
+ * choose). Those with something waiting, working or idle come before the
+ * quiet ones, so a narrow row's +N takes quiet projects first (issue #889); each of
+ * the two keeps the task board's order.
  */
 export function projectPillsOf(board: {
   projects: readonly FocusProjectInput[];
@@ -77,7 +79,7 @@ export function projectPillsOf(board: {
     }
     counts.set(task.projectId, entry);
   }
-  const projects = board.projects
+  const listed = board.projects
     .filter(
       (project) =>
         !project.archived &&
@@ -92,7 +94,13 @@ export function projectPillsOf(board: {
       working: counts.get(project.id)?.working ?? 0,
       idle: counts.get(project.id)?.idle ?? 0,
     }));
+  const projects = [...listed.filter((pill) => !quiet(pill)), ...listed.filter(quiet)];
   return { projects, ...totals, waitingAboutNoProject };
+}
+
+/** Nothing waiting, working or idle: the pill the row draws dimmer. */
+export function quiet(pill: Pick<ProjectPill, "waiting" | "working" | "idle">): boolean {
+  return pill.waiting + pill.working + pill.idle === 0;
 }
 
 /**
