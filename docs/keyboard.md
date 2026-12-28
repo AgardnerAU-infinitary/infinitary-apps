@@ -499,6 +499,7 @@ The main process's own commands, the size keys, are never refused by the page.
   and Shift+F10 or the menu key opens its menu there. ↓ on Inactive opens its list,
   where ↑ and ↓ move between projects,
   ← and → between a name and its Restore,
+  Tab leaves the list, which is one stop,
   and Escape closes the list before the row.
 - `project-focus.clear`, Show all projects, lets the window's project focus go; it refuses while every project is shown.
 - `first-mates.open`, Switch first mate, opens the top line's menu of the first mates this computer keeps with focus on the shown one, where the arrows move, Return or Space shows the one picked and Escape closes (`docs/view.md`, "Several first mates"); it refuses in Settings and while only one first mate is kept.

@@ -68,7 +68,7 @@ export const REQUEST_COPY = {
   },
   "inf:repos:setup": { fallback: "Could not add this project. Please try again.", prefix: "" },
   "inf:projects:rename": PROJECT_CHANGE,
-  "inf:projects:inactive": PROJECT_CHANGE,
+  "inf:projects:inactive": { fallback: m.settingsProjectsMoveFailed(), prefix: "" },
   "inf:projects:tags": PROJECT_CHANGE,
   "inf:forges:projects-listed": {
     fallback: "Could not read your repos. Please try again.",

@@ -9344,7 +9344,8 @@
     <string name="settingsProjectsMergeNotesDescription">Bật: công việc tự động gộp để lại cho bạn ghi chú về những gì đã thay đổi. Tắt: không để lại ghi chú nào, lần gộp hiện trong Hoạt động và trên tác vụ của nó. Việc bị lỗi hoặc cần đến bạn luôn đến dưới dạng thẻ.</string>
     <string name="settingsProjectsMoveChoose">Chọn một dự án</string>
     <string name="settingsProjectsMoveConfirm">Di chuyển</string>
-    <string name="settingsProjectsMoveFailed">Không thể di chuyển kho lưu trữ này.</string>
+    <string name="settingsProjectsMoveFailed">Không thể chuyển dự án này. Vui lòng thử lại.</string>
+    <string name="settingsProjectsMoveGone">Dự án đó không có ở đây. Có thể dự án đã bị xóa.</string>
     <string name="settingsProjectsMoveLine">Thư mục, cài đặt và các tác vụ của kho lưu trữ sẽ đi cùng.</string>
     <string name="settingsProjectsMoveNamed">Chuyển %1$s sang dự án khác</string>
     <string name="settingsProjectsMoveOwn">Một dự án riêng</string>

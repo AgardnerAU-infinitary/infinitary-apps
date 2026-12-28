@@ -9654,7 +9654,8 @@
     <string name="settingsProjectsMergeNotesDescription">Ein: Arbeit, die von selbst zusammengeführt wird, hinterlässt dir einen Hinweis, was sich geändert hat. Aus: Sie hinterlässt keinen, und die Zusammenführung steht unter Aktivität und bei ihrer Aufgabe. Was fehlschlägt oder dich braucht, kommt immer als Karte.</string>
     <string name="settingsProjectsMoveChoose">Projekt wählen</string>
     <string name="settingsProjectsMoveConfirm">Verschieben</string>
-    <string name="settingsProjectsMoveFailed">Dieses Repository konnte nicht verschoben werden.</string>
+    <string name="settingsProjectsMoveFailed">Dieses Projekt konnte nicht verschoben werden. Bitte versuch es noch einmal.</string>
+    <string name="settingsProjectsMoveGone">Dieses Projekt ist hier nicht vorhanden. Vielleicht wurde es entfernt.</string>
     <string name="settingsProjectsMoveLine">Ordner, Einstellungen und Aufgaben gehen mit.</string>
     <string name="settingsProjectsMoveNamed">%1$s in ein anderes Projekt verschieben</string>
     <string name="settingsProjectsMoveOwn">Ein eigenes Projekt</string>

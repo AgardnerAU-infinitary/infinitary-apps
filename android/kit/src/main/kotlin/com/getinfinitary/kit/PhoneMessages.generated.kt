@@ -8727,6 +8727,7 @@ object PhoneMessages {
     fun `settingsProjectsMoveChoose`(): String = PhoneWords.format("settingsProjectsMoveChoose", listOf())
     fun `settingsProjectsMoveConfirm`(): String = PhoneWords.format("settingsProjectsMoveConfirm", listOf())
     fun `settingsProjectsMoveFailed`(): String = PhoneWords.format("settingsProjectsMoveFailed", listOf())
+    fun `settingsProjectsMoveGone`(): String = PhoneWords.format("settingsProjectsMoveGone", listOf())
     fun `settingsProjectsMoveLine`(): String = PhoneWords.format("settingsProjectsMoveLine", listOf())
     fun `settingsProjectsMoveNamed`(`name`: String): String = PhoneWords.format("settingsProjectsMoveNamed", listOf(`name`))
     fun `settingsProjectsMoveOwn`(): String = PhoneWords.format("settingsProjectsMoveOwn", listOf())

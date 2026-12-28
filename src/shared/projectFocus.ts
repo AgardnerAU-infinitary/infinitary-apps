@@ -56,9 +56,10 @@ export type ProjectPills = {
  * Done rows a board read without its closed rows left out; an archived
  * project gets none (the captain's answer to INF-1091's question 8, and to
  * INF-1292's: one project of yours and an idle workspace leave nothing to
- * choose). An inactive project is listed as any other and marked, so the
- * totals, the tail and a focus on it all still count it; only the row
- * (`ProjectFocusControl`) draws it apart.
+ * choose). An inactive project is always listed, marked, whatever tasks it
+ * has: Inactive is the one place to restore it from. The totals, the tail
+ * and a focus on it all still count it; only the row (`ProjectFocusControl`)
+ * draws it apart.
  */
 export function projectPillsOf(board: {
   projects: readonly FocusProjectInput[];
@@ -88,7 +89,8 @@ export function projectPillsOf(board: {
     .filter(
       (project) =>
         !project.archived &&
-        ((project.repo !== null && project.repo.kind !== "personal") ||
+        (project.inactive === true ||
+          (project.repo !== null && project.repo.kind !== "personal") ||
           (counts.get(project.id)?.listed ?? 0) + closedLeftOutDone(board, project.id) > 0),
     )
     .map((project) => ({
@@ -145,9 +147,9 @@ export function projectSummaryOf(
   };
 }
 
-/** The pill shows only while there is a choice: two projects or more. */
+/** The pill shows only while there is a choice: two projects or more, or one to restore from Inactive. */
 export function pillShown(pills: ProjectPills): boolean {
-  return pills.projects.length >= 2;
+  return pills.projects.length >= 2 || pills.projects.some((project) => project.inactive);
 }
 
 /**

@@ -1,3 +1,4 @@
+import * as m from "@shared/i18n/messages.generated";
 import {
   deriveProjectKey,
   normalizeProjectKey,
@@ -281,8 +282,7 @@ export class ProjectStore {
    */
   setInactive(projectId: string, inactive: boolean): ProjectRecord {
     const project = this.get(projectId);
-    if (!project || project.archivedAt !== null)
-      throw new Error("That project is not here. It may have been removed."); // i18n-exempt: a refusal in English, as a rename's
+    if (!project || project.archivedAt !== null) throw new Error(m.settingsProjectsMoveGone());
     if ((project.inactiveAt !== undefined) === inactive) return project;
     this.saveInactive(projectId, inactive ? Date.now() : null);
     return this.get(projectId) as ProjectRecord;
@@ -381,13 +381,13 @@ export class ProjectStore {
    * A removed project back on the list with its key, numbering and task
    * history (INF-5005): the project a repository was made with, when that
    * repository moves to a project of its own again. It takes the
-   * repository's name, as a project of one does, and comes back active:
-   * asking for it again is using it.
+   * repository's name, as a project of one does, and stays in Inactive if it was
+   * there: only a person's Restore brings it back to the row.
    */
   revive(projectId: string, name: string): void {
     this.db
       .prepare(
-        "UPDATE projects SET archived_at = NULL, combined_into = NULL, inactive_at = NULL, name = ? WHERE id = ? AND kind = 'repo' AND archived_at IS NOT NULL",
+        "UPDATE projects SET archived_at = NULL, combined_into = NULL, name = ? WHERE id = ? AND kind = 'repo' AND archived_at IS NOT NULL",
       )
       .run(name, projectId);
   }

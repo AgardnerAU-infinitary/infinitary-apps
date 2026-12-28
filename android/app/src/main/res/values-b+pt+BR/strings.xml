@@ -9964,7 +9964,8 @@
     <string name="settingsProjectsMergeNotesDescription">Ativado: o trabalho mesclado por conta própria deixa uma nota sobre o que mudou. Desativado: não deixa nenhuma, e a mesclagem aparece em Atividade e na tarefa. O que falha ou precisa de você chega como cartão nos dois casos.</string>
     <string name="settingsProjectsMoveChoose">Escolha um projeto</string>
     <string name="settingsProjectsMoveConfirm">Mover</string>
-    <string name="settingsProjectsMoveFailed">Não foi possível mover este repositório.</string>
+    <string name="settingsProjectsMoveFailed">Não foi possível mover este projeto. Tente de novo.</string>
+    <string name="settingsProjectsMoveGone">Esse projeto não está aqui. Ele pode ter sido removido.</string>
     <string name="settingsProjectsMoveLine">A pasta, os ajustes e as tarefas vão junto.</string>
     <string name="settingsProjectsMoveNamed">Mover %1$s para outro projeto</string>
     <string name="settingsProjectsMoveOwn">Um projeto próprio</string>

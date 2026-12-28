@@ -8411,7 +8411,8 @@
 "settingsProjectsMergeNotesDescription" = "Ativado: o trabalho mesclado por conta própria deixa uma nota sobre o que mudou. Desativado: não deixa nenhuma, e a mesclagem aparece em Atividade e na tarefa. O que falha ou precisa de você chega como cartão nos dois casos.";
 "settingsProjectsMoveChoose" = "Escolha um projeto";
 "settingsProjectsMoveConfirm" = "Mover";
-"settingsProjectsMoveFailed" = "Não foi possível mover este repositório.";
+"settingsProjectsMoveFailed" = "Não foi possível mover este projeto. Tente de novo.";
+"settingsProjectsMoveGone" = "Esse projeto não está aqui. Ele pode ter sido removido.";
 "settingsProjectsMoveLine" = "A pasta, os ajustes e as tarefas vão junto.";
 "settingsProjectsMoveNamed" = "Mover %1$@ para outro projeto";
 "settingsProjectsMoveOwn" = "Um projeto próprio";

@@ -844,8 +844,9 @@ function MoreMenu({
 
 /**
  * The inactive projects, one row each: its name focuses the window on it and
- * leaves it inactive, and Restore brings its pill back. Up and down keep to
- * the names or to the Restores; left and right cross between the two.
+ * leaves it inactive, and Restore brings its pill back. It is one Tab stop:
+ * up and down keep to the names or to the Restores, and left and right cross
+ * between the two.
  */
 function InactiveList({
   projects,
@@ -859,12 +860,17 @@ function InactiveList({
   onRestore: (id: string) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const [rested, setRested] = useState({ id: focus, restore: false });
+  // The button focus last rested on, or the first name once its project has left.
+  const stop = projects.some((project) => project.id === rested.id)
+    ? rested
+    : { id: projects[0]?.id ?? null, restore: false };
+  const stopOf = (id: string, restore: boolean) => ({
+    tabIndex: stop.id === id && stop.restore === restore ? 0 : -1,
+    onFocus: () => setRested({ id, restore }),
+  });
   useEffect(() => {
-    const list = ref.current;
-    (
-      list?.querySelector<HTMLElement>("[aria-current]") ??
-      list?.querySelector<HTMLElement>(".fm-pf-item")
-    )?.focus();
+    ref.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
   }, []);
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -896,6 +902,7 @@ function InactiveList({
       {projects.map((project) => (
         <div key={project.id} className="fm-pf-inactive-row">
           <button
+            {...stopOf(project.id, false)}
             type="button"
             className="fm-pf-item"
             aria-current={focus === project.id ? "true" : undefined}
@@ -909,6 +916,7 @@ function InactiveList({
             </span>
           </button>
           <Button
+            {...stopOf(project.id, true)}
             variant="ghost"
             size="sm"
             aria-label={m.shellProjectRestoreNamed({ name: project.name })}

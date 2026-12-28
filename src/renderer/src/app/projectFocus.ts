@@ -33,7 +33,7 @@ export type ProjectFocusState = {
   severalProjects: readonly { id: string; name: string }[];
   /** The focus that holds now; null is All projects. */
   focus: string | null;
-  /** Whether the pill shows: two projects or more. */
+  /** Whether the pill shows (`pillShown`). */
   shown: boolean;
   /** Tasks waiting on the captain in other projects than the focused one. */
   elsewhere: number;

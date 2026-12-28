@@ -99,6 +99,20 @@ describe("projectPillsOf", () => {
     expect(pillShown(pills)).toBe(true);
     expect(heldFocus("p-site", pills)).toBe("p-site");
   });
+  // The same issue: Inactive is where any of them is restored, so none may drop out of it.
+  it("keeps Scratch and the personal workspace in Inactive with no tasks, and shows the pill for one alone", () => {
+    const names = (projects: Parameters<typeof projectPillsOf>[0]["projects"]) =>
+      projectPillsOf({ projects, tasks: [] });
+    const pills = names([app, { ...scratch, inactive: true }, { ...personal, inactive: true }]);
+    expect(pills.projects.map(({ id, inactive }) => [id, inactive])).toEqual([
+      ["p-app", undefined],
+      ["p-scratch", true],
+      ["p-personal", true],
+    ]);
+    expect(pillShown(names([{ ...app, inactive: true }]))).toBe(true);
+    expect(pillShown(names([app]))).toBe(false);
+    expect(names([{ ...app, archived: true, inactive: true }]).projects).toEqual([]);
+  });
   it("counts each project's waiting and working tasks the way the Tasks summary does", () => {
     const pills = projectPillsOf({
       projects: [app, site],

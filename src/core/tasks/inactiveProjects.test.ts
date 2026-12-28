@@ -79,7 +79,7 @@ it("keeps a project inactive across a restart and through new work, with its tas
   reopened.close();
 });
 
-it("refuses a removed project, and brings one back active when it returns to the list", () => {
+it("refuses a removed project, and leaves one in Inactive when it returns to the list", () => {
   const dir = scratchDir("infinitary-inactive-removed-");
   const db = openDatabase(dir);
   seedProject(db, { id: "ferry", path: join(dir, "ferry"), name: "harbor-times", key: "TES" });
@@ -89,7 +89,12 @@ it("refuses a removed project, and brings one back active when it returns to the
   new RepoRegistry(db, dir).unregister("ferry");
   expect(() => tasks.setProjectInactive(id, false)).toThrow("That project is not here.");
   tasks.projects.revive(id, "harbor-times");
-  expect(tasks.projects.get(id)).toMatchObject({ archivedAt: null });
+  // Only a person's Restore brings it back to the row (the ask in issue 3175).
+  expect(tasks.projects.get(id)).toMatchObject({
+    archivedAt: null,
+    inactiveAt: expect.any(Number),
+  });
+  tasks.setProjectInactive(id, false);
   expect(tasks.projects.get(id)).not.toHaveProperty("inactiveAt");
   db.close();
 });

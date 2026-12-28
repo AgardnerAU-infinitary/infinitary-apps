@@ -46,12 +46,17 @@ Its folder, tasks and history stay, and its crew runs on.
 - **Where it is kept.**
   On the project's own row at the first mate's computer (`ProjectStore.setInactive`, `docs/saved-data/inactive-projects.md`), so every window shows the same group, a paired computer's included.
   `inf:projects:inactive` is the one request, and a home too old for it is refused in words (`src/main/view/olderHomeRefusal.ts`).
-  An archived project is a removed one (`ProjectView.archived`), which is another fact; one that comes back to the list comes back active.
+  An archived project is a removed one (`ProjectView.archived`),
+  which is another fact:
+  an inactive project that is removed and comes back to the list,
+  as a repository moved to its own project again does,
+  is still inactive.
 - **Moving.**
   A right-click on a project's pill, or on its line in the +N menu, offers Move to Inactive, and I on either moves it at once.
   Every project with a pill can move, Scratch and the workspace too.
   The project's page in Settings → Projects has the same press (`ProjectActivity.tsx`).
 - **The group.**
+  It lists every inactive project, Scratch and the workspace with no tasks too, and the pill shows for one inactive project alone, so each can be restored.
   It leaves the row while it holds nothing, and its pill counts what waits on the captain in its projects.
   Its list focuses a project by its name, which leaves it inactive, or restores it, and a restored project takes its old place, since the row keeps the board's order.
 - **What still counts it.**

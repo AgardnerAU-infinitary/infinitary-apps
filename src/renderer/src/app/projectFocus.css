@@ -189,7 +189,12 @@
   color: var(--fg-1);
 }
 
-/* The Inactive pill and its list, which hangs from the pill's end: the row's last pill sits near the bar's edge. */
+/*
+ * The Inactive pill and its list, which hangs from the pill's end: the row's
+ * last pill sits near the bar's edge. The row is centred or held further along,
+ * so its end is always past the window's middle: half the window is room the
+ * list surely has.
+ */
 .fm-pf-group {
   position: relative;
   display: inline-flex;
@@ -198,7 +203,9 @@
 .fm-pf-inactive {
   top: 35px;
   inset-inline-end: 0;
+  width: max-content;
   min-width: 220px;
+  max-width: calc(50vw - 16px);
   max-height: calc(100vh - 80px);
   overflow-y: auto;
 }
@@ -211,6 +218,13 @@
 
 .fm-pf-inactive-row > .fm-pf-item {
   flex: 1;
+  min-width: 0;
+  height: auto;
+  min-height: 26px;
+  padding-block: 4px;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* Why a move did not happen, under the row it was asked from. */

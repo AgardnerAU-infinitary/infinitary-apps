@@ -9654,7 +9654,8 @@
     <string name="settingsProjectsMergeNotesDescription">On, work that merges on its own leaves you a note about what changed. Off, it leaves none: the merge shows in Activity and on its task. Anything that fails or needs you comes as a card either way.</string>
     <string name="settingsProjectsMoveChoose">Choose a project</string>
     <string name="settingsProjectsMoveConfirm">Move</string>
-    <string name="settingsProjectsMoveFailed">Could not move this repository.</string>
+    <string name="settingsProjectsMoveFailed">Could not move this project. Please try again.</string>
+    <string name="settingsProjectsMoveGone">That project is not here. It may have been removed.</string>
     <string name="settingsProjectsMoveLine">Its folder, settings and tasks go with it.</string>
     <string name="settingsProjectsMoveNamed">Move %1$s to another project</string>
     <string name="settingsProjectsMoveOwn">A project of its own</string>

@@ -8727,6 +8727,7 @@ public enum PhoneMessages {
     public static func `settingsProjectsMoveChoose`() -> String { PhoneWords.format("settingsProjectsMoveChoose", []) }
     public static func `settingsProjectsMoveConfirm`() -> String { PhoneWords.format("settingsProjectsMoveConfirm", []) }
     public static func `settingsProjectsMoveFailed`() -> String { PhoneWords.format("settingsProjectsMoveFailed", []) }
+    public static func `settingsProjectsMoveGone`() -> String { PhoneWords.format("settingsProjectsMoveGone", []) }
     public static func `settingsProjectsMoveLine`() -> String { PhoneWords.format("settingsProjectsMoveLine", []) }
     public static func `settingsProjectsMoveNamed`(`name`: String) -> String { PhoneWords.format("settingsProjectsMoveNamed", [`name`]) }
     public static func `settingsProjectsMoveOwn`() -> String { PhoneWords.format("settingsProjectsMoveOwn", []) }
@@ -19673,6 +19674,7 @@ extension PhoneWords {
         "settingsProjectsMoveChoose": [],
         "settingsProjectsMoveConfirm": [],
         "settingsProjectsMoveFailed": [],
+        "settingsProjectsMoveGone": [],
         "settingsProjectsMoveLine": [],
         "settingsProjectsMoveNamed": ["name"],
         "settingsProjectsMoveOwn": [],

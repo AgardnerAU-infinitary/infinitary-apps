@@ -9344,7 +9344,8 @@
     <string name="settingsProjectsMergeNotesDescription">開啟時，自行合併的工作會留一張便箋，告訴你改了什麼。關閉時不留便箋，合併會顯示在動態和它的任務中。失敗的事或需要你處理的事，無論開關都會以卡片送達。</string>
     <string name="settingsProjectsMoveChoose">選擇專案</string>
     <string name="settingsProjectsMoveConfirm">移動</string>
-    <string name="settingsProjectsMoveFailed">無法移動這個存放庫。</string>
+    <string name="settingsProjectsMoveFailed">無法移動這個專案。請再試一次。</string>
+    <string name="settingsProjectsMoveGone">這裡沒有那個專案。它可能已被移除。</string>
     <string name="settingsProjectsMoveLine">它的資料夾、設定和任務都隨它一起移動。</string>
     <string name="settingsProjectsMoveNamed">將 %1$s 移到另一個專案</string>
     <string name="settingsProjectsMoveOwn">單獨的專案</string>

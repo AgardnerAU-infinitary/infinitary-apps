@@ -10274,7 +10274,8 @@
     <string name="settingsProjectsMergeNotesDescription">Włączone: praca, która scali się samodzielnie, zostawia ci notatkę o tym, co się zmieniło. Wyłączone: nie zostawia żadnej, a scalenie widać w Aktywności i przy jego zadaniu. To, co się nie uda lub wymaga ciebie, zawsze przychodzi jako karta.</string>
     <string name="settingsProjectsMoveChoose">Wybierz projekt</string>
     <string name="settingsProjectsMoveConfirm">Przenieś</string>
-    <string name="settingsProjectsMoveFailed">Nie udało się przenieść tego repozytorium.</string>
+    <string name="settingsProjectsMoveFailed">Nie udało się przenieść tego projektu. Spróbuj ponownie.</string>
+    <string name="settingsProjectsMoveGone">Tego projektu tu nie ma. Mógł zostać usunięty.</string>
     <string name="settingsProjectsMoveLine">Jego folder, ustawienia i zadania przechodzą razem z nim.</string>
     <string name="settingsProjectsMoveNamed">Przenieś repozytorium %1$s do innego projektu</string>
     <string name="settingsProjectsMoveOwn">Własny, osobny projekt</string>

@@ -19,7 +19,7 @@ The row ends in a 26px icon button, the same chevron turned back to point left, 
 
 **Inactive.**
 A project the person moved to Inactive has no pill: after the last pill, or the +N, the row holds one more, "Inactive (3)", with its projects' waiting count, and nothing at all while there are none.
-A press opens its list under it, aligned to its end, in the +N menu's surface and never wider than its words need: one line per project, its name and counts, then a small ghost Restore.
+A press opens its list under it, aligned to its end, in the +N menu's surface, as wide as its words need up to half the window, where a longer name wraps beside its Restore: one line per project, its name and counts, then a small ghost Restore.
 The name focuses the window on the project and leaves it inactive; Restore puts its pill back where it was.
 Focused on an inactive project, the Inactive pill has the focused pill's accent, and the project's line in the list its fill.
 A right-click on a project's pill, or its line in the +N menu, opens the row menu at the press with one item, Move to Inactive, its key I at its end and under it "Its folder, tasks and history stay."

@@ -8411,7 +8411,8 @@
 "settingsProjectsMergeNotesDescription" = "Activado: el trabajo que se fusiona por su cuenta te deja una nota con lo que cambió. Desactivado: no deja ninguna, y la fusión aparece en Actividad y en su tarea. Lo que falla o te necesita llega como tarjeta en ambos casos.";
 "settingsProjectsMoveChoose" = "Elige un proyecto";
 "settingsProjectsMoveConfirm" = "Mover";
-"settingsProjectsMoveFailed" = "No se pudo mover este repositorio.";
+"settingsProjectsMoveFailed" = "No se pudo mover este proyecto. Inténtalo de nuevo.";
+"settingsProjectsMoveGone" = "Ese proyecto no está aquí. Puede que se haya quitado.";
 "settingsProjectsMoveLine" = "Su carpeta, sus ajustes y sus tareas van con él.";
 "settingsProjectsMoveNamed" = "Mover %1$@ a otro proyecto";
 "settingsProjectsMoveOwn" = "Un proyecto propio";

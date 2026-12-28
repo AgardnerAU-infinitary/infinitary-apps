@@ -4,7 +4,7 @@ The migration `src/core/storage/migration-steps/inactive-projects.ts` adds one n
 
 - `inactive_at`: when a person moved the project to Inactive, null for a project in the project row.
 
-`ProjectStore` is its only writer (`setInactive`, and `revive`, which clears it), and no published view reads it.
+`ProjectStore` is its only writer (`setInactive`, and `insert` for an import), and no published view reads it.
 Every project already there keeps null, so the row looks as it did.
 The task export's project line carries `inactiveAt` for an inactive project, and an export without it reads as before.
 An older build refuses the profile, because its migration history names a migration it does not know (`docs/saved-data-compatibility.md`, "Before services start").

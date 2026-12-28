@@ -8411,7 +8411,8 @@
 "settingsProjectsMergeNotesDescription" = "開啟時，自行合併的工作會留一張便箋，告訴你改了什麼。關閉時不留便箋，合併會顯示在動態和它的任務中。失敗的事或需要你處理的事，無論開關都會以卡片送達。";
 "settingsProjectsMoveChoose" = "選擇專案";
 "settingsProjectsMoveConfirm" = "移動";
-"settingsProjectsMoveFailed" = "無法移動這個存放庫。";
+"settingsProjectsMoveFailed" = "無法移動這個專案。請再試一次。";
+"settingsProjectsMoveGone" = "這裡沒有那個專案。它可能已被移除。";
 "settingsProjectsMoveLine" = "它的資料夾、設定和任務都隨它一起移動。";
 "settingsProjectsMoveNamed" = "將 %1$@ 移到另一個專案";
 "settingsProjectsMoveOwn" = "單獨的專案";

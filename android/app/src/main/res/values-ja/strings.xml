@@ -9344,7 +9344,8 @@
     <string name="settingsProjectsMergeNotesDescription">オンにすると、自動でマージされた作業の変更内容をお知らせで伝えます。オフにするとお知らせは出ず、マージはアクティビティとそのタスクに表示されます。失敗したことやあなたが必要なことは、どちらの場合もカードで届きます。</string>
     <string name="settingsProjectsMoveChoose">プロジェクトを選択</string>
     <string name="settingsProjectsMoveConfirm">移動</string>
-    <string name="settingsProjectsMoveFailed">このリポジトリを移動できませんでした。</string>
+    <string name="settingsProjectsMoveFailed">このプロジェクトを移動できませんでした。もう一度お試しください。</string>
+    <string name="settingsProjectsMoveGone">そのプロジェクトはここにありません。削除された可能性があります。</string>
     <string name="settingsProjectsMoveLine">フォルダ、設定、タスクも一緒に移ります。</string>
     <string name="settingsProjectsMoveNamed">%1$s を別のプロジェクトに移動</string>
     <string name="settingsProjectsMoveOwn">単独のプロジェクト</string>

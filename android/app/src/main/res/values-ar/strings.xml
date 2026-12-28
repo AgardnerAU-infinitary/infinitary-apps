@@ -10894,7 +10894,8 @@
     <string name="settingsProjectsMergeNotesDescription">عند التفعيل، يترك لك العمل الذي يُدمج تلقائيًا ملاحظة بما تغيّر. عند الإيقاف، لا يترك أي ملاحظة: يظهر الدمج في النشاط وفي مهمته. وفي الحالتين، يصلك كل ما يفشل أو يحتاج إليك كبطاقة.</string>
     <string name="settingsProjectsMoveChoose">اختر مشروعًا</string>
     <string name="settingsProjectsMoveConfirm">نقل</string>
-    <string name="settingsProjectsMoveFailed">تعذّر نقل هذا المستودع.</string>
+    <string name="settingsProjectsMoveFailed">تعذّر نقل هذا المشروع. حاول مرة أخرى.</string>
+    <string name="settingsProjectsMoveGone">هذا المشروع غير موجود هنا. ربما أُزيل.</string>
     <string name="settingsProjectsMoveLine">ينتقل معه مجلده وإعداداته ومهامه.</string>
     <string name="settingsProjectsMoveNamed">نقل %1$s إلى مشروع آخر</string>
     <string name="settingsProjectsMoveOwn">مشروع مستقل</string>
