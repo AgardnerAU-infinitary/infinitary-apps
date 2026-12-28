@@ -1,5 +1,5 @@
 The top bar's project pill: one pill, centred in the bar, that focuses the window on one project and opens into a row of project pills centred on the bar (`docs/project-focus.md`).
-It shows only while there are two projects or more; Scratch and the app's own workspace count only while each has a task the Tasks panel lists.
+It shows while there are two projects or more, or while one is inactive and the row is where it is restored; Scratch and the app's own workspace count toward the two only while each has a task the Tasks panel lists.
 The bar's left group stops 12px short of the pill at rest, so its words never run under it: the line that names another computer gives up its room first, its name cut short.
 
 **The pill at rest.**
@@ -22,7 +22,7 @@ A project the person moved to Inactive has no pill: after the last pill, or the 
 A press opens its list under it, aligned to its end, in the +N menu's surface, as wide as its words need up to half the window, where a longer name wraps beside its Restore: one line per project, its name and counts, then a small ghost Restore.
 The name focuses the window on the project and leaves it inactive; Restore puts its pill back where it was.
 A project no focus can hold on, such as the only one, is named in the same type as plain words with no hover fill, beside its Restore.
-The desktop shows the pill for one inactive project alone; the phone's Filter and Group crew animation keep to the rule of two projects.
+The phone's Filter and Group crew animation keep to the rule of two projects.
 Focused on an inactive project, the Inactive pill has the focused pill's accent, and the project's line in the list its fill.
 A right-click on a project's pill, or its line in the +N menu, opens the row menu at the press with one item, Move to Inactive, its key I at its end and under it "Its folder, tasks and history stay."
 Both keep the row open: it is measured again in place with nothing gliding, and focus goes to the next project, then the one before, then All projects.

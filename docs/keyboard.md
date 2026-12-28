@@ -494,7 +494,15 @@ The main process's own commands, the size keys, are never refused by the page.
   and opens Subscriptions so each row says how its check ended (`docs/model-lists.md`,
   "Checking one account now").
 - `devices.try-again`, Try again to reach your computers, opens Settings at Devices and tries this Mac's own SSH connection once more to every Mac it stopped trying (`docs/devices.md`, "Through the home's SSH").
-- `project-focus.open`, Focus on a project, opens the top bar's project pill into its row with focus on the checked pill, where the arrows, Home and End move and Enter picks (`docs/project-focus.md`); it refuses in Settings and while there is only one project.
+- `project-focus.open`,
+  Focus on a project,
+  opens the top bar's project pill into its row with focus on the checked pill,
+  where the arrows,
+  Home and End move and Enter picks (`docs/project-focus.md`);
+  it refuses in Settings and while there is only one project,
+  unless one is inactive and the row opens to restore it;
+  on the phone's layout it opens Filter,
+  which one project alone never has.
   I on a project's pill or on its line in the +N menu moves it to Inactive,
   and Shift+F10 or the menu key opens its menu there. ↓ on Inactive opens its list,
   where ↑ and ↓ move between projects,

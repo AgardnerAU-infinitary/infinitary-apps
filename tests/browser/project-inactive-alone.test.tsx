@@ -12,9 +12,10 @@ import { openSize, openWindow } from "./window";
 /**
  * The ask in https://github.com/infinitary-labs/infinitary-apps/issues/3175,
  * for a person whose only project is inactive (docs/project-focus.md,
- * "Inactive projects"): the desktop still shows where to restore it, a move
- * that fails says so in the window's own language, and the phone's Filter and
- * Group crew animation offer no choice the person does not have.
+ * "Inactive projects"): the desktop still shows where to restore it, a
+ * refused Restore says why in the window's own language, and the phone's
+ * Filter and Group crew animation offer no choice the person does not have.
+ * A Restore that succeeds is tests/e2e/project-inactive.spec.ts's.
  */
 
 const QUIZ: ProjectView = {
@@ -56,7 +57,7 @@ const press = (selector: string) => {
 };
 const alertWords = () => drawn("[data-project-focus-refusal]")?.textContent ?? null;
 
-test("one inactive project alone is restored from the desktop's row, in the window's language when it fails, and adds no choice elsewhere", {
+test("one inactive project alone shows its Restore in the desktop's row, a refused Restore says why in the window's language, and nothing else gains a choice", {
   timeout: 60_000,
 }, async () => {
   // A window in a browser draws the desktop when wide and the phone when narrow.
