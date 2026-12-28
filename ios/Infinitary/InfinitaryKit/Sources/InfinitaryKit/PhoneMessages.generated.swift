@@ -8599,6 +8599,7 @@ public enum PhoneMessages {
     public static func `settingsProjectsAccountsName`(`account`: String, `provider`: String) -> String { PhoneWords.format("settingsProjectsAccountsName", [`account`, `provider`]) }
     public static func `settingsProjectsAccountsNone`() -> String { PhoneWords.format("settingsProjectsAccountsNone", []) }
     public static func `settingsProjectsAccountsThere`(`account`: String, `where`: String) -> String { PhoneWords.format("settingsProjectsAccountsThere", [`account`, `where`]) }
+    public static func `settingsProjectsActive`() -> String { PhoneWords.format("settingsProjectsActive", []) }
     public static func `settingsProjectsAutonomyOff`() -> String { PhoneWords.format("settingsProjectsAutonomyOff", []) }
     public static func `settingsProjectsAutonomyOn`() -> String { PhoneWords.format("settingsProjectsAutonomyOn", []) }
     public static func `settingsProjectsAutonomyPersonal`() -> String { PhoneWords.format("settingsProjectsAutonomyPersonal", []) }
@@ -8713,6 +8714,9 @@ public enum PhoneMessages {
     public static func `settingsProjectsForgeAccountDescription`() -> String { PhoneWords.format("settingsProjectsForgeAccountDescription", []) }
     public static func `settingsProjectsForgeAccountSignedOut`() -> String { PhoneWords.format("settingsProjectsForgeAccountSignedOut", []) }
     public static func `settingsProjectsGroupNameDescription`(`key`: String) -> String { PhoneWords.format("settingsProjectsGroupNameDescription", [`key`]) }
+    public static func `settingsProjectsInactive`() -> String { PhoneWords.format("settingsProjectsInactive", []) }
+    public static func `settingsProjectsInactiveNote`() -> String { PhoneWords.format("settingsProjectsInactiveNote", []) }
+    public static func `settingsProjectsInactiveUpdateHome`() -> String { PhoneWords.format("settingsProjectsInactiveUpdateHome", []) }
     public static func `settingsProjectsIntegrations`() -> String { PhoneWords.format("settingsProjectsIntegrations", []) }
     public static func `settingsProjectsIntegrationsDescription`() -> String { PhoneWords.format("settingsProjectsIntegrationsDescription", []) }
     public static func `settingsProjectsIntegrationsNone`() -> String { PhoneWords.format("settingsProjectsIntegrationsNone", []) }
@@ -10079,9 +10083,15 @@ public enum PhoneMessages {
     public static func `shellProjectCloseRow`() -> String { PhoneWords.format("shellProjectCloseRow", []) }
     public static func `shellProjectFocusPill`(`words`: String) -> String { PhoneWords.format("shellProjectFocusPill", [`words`]) }
     public static func `shellProjectFocusRow`() -> String { PhoneWords.format("shellProjectFocusRow", []) }
+    public static func `shellProjectInactive`(`count`: String) -> String { PhoneWords.format("shellProjectInactive", [`count`]) }
+    public static func `shellProjectInactiveList`() -> String { PhoneWords.format("shellProjectInactiveList", []) }
     public static func `shellProjectMoreCount`(`count`: Int) -> String { PhoneWords.format("shellProjectMoreCount", [`count`]) }
     public static func `shellProjectMoreMenu`() -> String { PhoneWords.format("shellProjectMoreMenu", []) }
+    public static func `shellProjectMoveInactive`() -> String { PhoneWords.format("shellProjectMoveInactive", []) }
+    public static func `shellProjectMoveInactiveDetail`() -> String { PhoneWords.format("shellProjectMoveInactiveDetail", []) }
     public static func `shellProjectPillWords`(`idle`: String, `name`: String, `waiting`: String, `working`: String) -> String { PhoneWords.format("shellProjectPillWords", [`idle`, `name`, `waiting`, `working`]) }
+    public static func `shellProjectRestore`() -> String { PhoneWords.format("shellProjectRestore", []) }
+    public static func `shellProjectRestoreNamed`(`name`: String) -> String { PhoneWords.format("shellProjectRestoreNamed", [`name`]) }
     public static func `shellProjectShowAll`() -> String { PhoneWords.format("shellProjectShowAll", []) }
     public static func `shellProjectWaitingElsewhere`(`count`: Int) -> String { PhoneWords.format("shellProjectWaitingElsewhere", [`count`]) }
     public static func `shellPromptCheckConnection`() -> String { PhoneWords.format("shellPromptCheckConnection", []) }
@@ -19535,6 +19545,7 @@ extension PhoneWords {
         "settingsProjectsAccountsName": ["account", "provider"],
         "settingsProjectsAccountsNone": [],
         "settingsProjectsAccountsThere": ["account", "where"],
+        "settingsProjectsActive": [],
         "settingsProjectsAutonomyOff": [],
         "settingsProjectsAutonomyOn": [],
         "settingsProjectsAutonomyPersonal": [],
@@ -19649,6 +19660,9 @@ extension PhoneWords {
         "settingsProjectsForgeAccountDescription": [],
         "settingsProjectsForgeAccountSignedOut": [],
         "settingsProjectsGroupNameDescription": ["key"],
+        "settingsProjectsInactive": [],
+        "settingsProjectsInactiveNote": [],
+        "settingsProjectsInactiveUpdateHome": [],
         "settingsProjectsIntegrations": [],
         "settingsProjectsIntegrationsDescription": [],
         "settingsProjectsIntegrationsNone": [],
@@ -21015,9 +21029,15 @@ extension PhoneWords {
         "shellProjectCloseRow": [],
         "shellProjectFocusPill": ["words"],
         "shellProjectFocusRow": [],
+        "shellProjectInactive": ["count"],
+        "shellProjectInactiveList": [],
         "shellProjectMoreCount": ["count"],
         "shellProjectMoreMenu": [],
+        "shellProjectMoveInactive": [],
+        "shellProjectMoveInactiveDetail": [],
         "shellProjectPillWords": ["idle", "name", "waiting", "working"],
+        "shellProjectRestore": [],
+        "shellProjectRestoreNamed": ["name"],
         "shellProjectShowAll": [],
         "shellProjectWaitingElsewhere": ["count"],
         "shellPromptCheckConnection": [],

@@ -179,6 +179,11 @@ Mỗi mã tác vụ ở dòng đầu của thẻ, nội dung, tiêu đề và ch
 Nhấn **×** bên cạnh nút (**Hiện tất cả dự án**), hoặc chọn **Tất cả dự án** trong hàng, để xem lại mọi thứ.
 Infinitary ghi nhớ tiêu điểm của bạn khi bạn khởi động lại.
 
+Để đưa những dự án bạn không làm ra khỏi hàng, nhấp chuột phải vào một dự án trong hàng đang mở rồi chọn **Chuyển vào Không hoạt động**, hoặc nhấn **I** khi dự án đang được chọn.
+Dự án chuyển vào **Không hoạt động** ở cuối hàng; nhấn vào đó để xem danh sách các dự án ấy.
+Thư mục, tác vụ và lịch sử của dự án vẫn còn, và dự án ở đó cho đến khi bạn nhấn **Khôi phục**.
+**Cài đặt → Dự án** có cùng lựa chọn trên trang của từng dự án, và **Lọc** trên điện thoại vẫn liệt kê mọi dự án.
+
 Trên iPhone hoặc iPad, chạm **Lọc** ở bên phải thanh trên cùng để tập trung điện thoại vào một dự án.
 Điện thoại giữ tiêu điểm riêng cho từng máy tính, tách biệt với tiêu điểm trên máy tính của bạn.
 Khi tiêu điểm đang bật, một hàng dưới thanh trên cùng nêu tên dự án; chạm vào **×** của hàng đó để xem lại mọi dự án.

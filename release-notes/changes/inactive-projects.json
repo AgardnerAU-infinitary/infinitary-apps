@@ -1,0 +1,22 @@
+{
+  "entries": [
+    {
+      "id": "inactive-projects",
+      "kind": "feature",
+      "title": "Move projects you are not working on to Inactive",
+      "body": "Right-click a project in the top bar's project row, or press I on it, to move it to Inactive, a folded group at the end of the row. Its folder, tasks and history stay, and Restore puts it back where it was.",
+      "area": "projects",
+      "picture": {
+        "dark": "inactive-projects-dark.webp",
+        "light": "inactive-projects-light.webp",
+        "alt": "The project row in the top bar ends with Inactive (7), its list open under it with seven projects, each with a Restore button."
+      },
+      "docsSite": [
+        "projects"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

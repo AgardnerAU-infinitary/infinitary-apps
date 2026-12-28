@@ -118,12 +118,18 @@
   "shellProjectCloseRow": "關閉專案列",
   "shellProjectFocusPill": "聚焦在一個專案：{words}",
   "shellProjectFocusRow": "聚焦在一個專案",
+  "shellProjectInactive": "非使用中（{count}）",
+  "shellProjectInactiveList": "非使用中的專案",
   "shellProjectMoreCount": {
     "plural": "count",
     "other": "還有 {count} 個專案"
   },
   "shellProjectMoreMenu": "更多專案",
+  "shellProjectMoveInactive": "移到非使用中",
+  "shellProjectMoveInactiveDetail": "它的資料夾、任務和歷史都會保留。",
   "shellProjectPillWords": "{name} · {waiting} 項等你處理 · {working} 項進行中 · {idle} 項閒置",
+  "shellProjectRestore": "還原",
+  "shellProjectRestoreNamed": "還原 {name}",
   "shellProjectShowAll": "顯示所有專案",
   "shellProjectWaitingElsewhere": {
     "plural": "count",

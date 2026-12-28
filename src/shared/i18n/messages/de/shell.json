@@ -119,13 +119,19 @@
   "shellProjectCloseRow": "Projektzeile schließen",
   "shellProjectFocusPill": "Auf ein Projekt konzentrieren: {words}",
   "shellProjectFocusRow": "Auf ein Projekt konzentrieren",
+  "shellProjectInactive": "Inaktiv ({count})",
+  "shellProjectInactiveList": "Inaktive Projekte",
   "shellProjectMoreCount": {
     "plural": "count",
     "one": "{count} weiteres Projekt",
     "other": "{count} weitere Projekte"
   },
   "shellProjectMoreMenu": "Weitere Projekte",
+  "shellProjectMoveInactive": "Zu Inaktiv verschieben",
+  "shellProjectMoveInactiveDetail": "Sein Ordner, seine Aufgaben und sein Verlauf bleiben.",
   "shellProjectPillWords": "{name} · {waiting} warten auf dich · {working} in Arbeit · {idle} im Leerlauf",
+  "shellProjectRestore": "Wiederherstellen",
+  "shellProjectRestoreNamed": "{name} wiederherstellen",
   "shellProjectShowAll": "Alle Projekte anzeigen",
   "shellProjectWaitingElsewhere": {
     "plural": "count",

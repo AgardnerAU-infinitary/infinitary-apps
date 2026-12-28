@@ -9809,6 +9809,7 @@
     <string name="settingsProjectsAccountsName">%2$s %1$s</string>
     <string name="settingsProjectsAccountsNone">Nenhuma. O trabalho espera até que o “Usar em” de uma conta inclua este projeto.</string>
     <string name="settingsProjectsAccountsThere">%1$s %2$s</string>
+    <string name="settingsProjectsActive">Ativo</string>
     <string name="settingsProjectsAutonomyOff">O trabalho concluído espera sua palavra.</string>
     <string name="settingsProjectsAutonomyOn">O trabalho que passa nas verificações pode ser mesclado sem perguntar a você.</string>
     <string name="settingsProjectsAutonomyPersonal">Feito no local. O trabalho que passa nas verificações é gravado assim que fica pronto.</string>
@@ -9951,6 +9952,9 @@
     <string name="settingsProjectsForgeAccountDescription">A conta no host de código deste projeto que busca, faz push, abre solicitações de pull e põe o nome dela nos commits.</string>
     <string name="settingsProjectsForgeAccountSignedOut">Sem login (as tarefas aguardam)</string>
     <string name="settingsProjectsGroupNameDescription">Seu projeto mantém a chave %1$s e o histórico. Cada repositório mantém o próprio nome.</string>
+    <string name="settingsProjectsInactive">Inativo</string>
+    <string name="settingsProjectsInactiveNote">Um projeto inativo sai da linha de projetos da barra superior e vai para Inativos, no final dela. A pasta, as tarefas e o histórico dele ficam.</string>
+    <string name="settingsProjectsInactiveUpdateHome">Atualize o Infinitary no computador onde seu imediato mora antes de mover um projeto para Inativos ou restaurá-lo.</string>
     <string name="settingsProjectsIntegrations">Integrações</string>
     <string name="settingsProjectsIntegrationsDescription">As conexões limitadas por “Usar em” que o trabalho deste projeto pode alcançar. Mude o “Usar em” de uma conexão em Ajustes → Integrações.</string>
     <string name="settingsProjectsIntegrationsNone">Nenhuma. O trabalho só alcança conexões em Todos os projetos.</string>
@@ -11445,13 +11449,19 @@
     <string name="shellProjectCloseRow">Fechar a linha de projetos</string>
     <string name="shellProjectFocusPill">Focar em um projeto: %1$s</string>
     <string name="shellProjectFocusRow">Focar em um projeto</string>
+    <string name="shellProjectInactive">Inativos (%1$s)</string>
+    <string name="shellProjectInactiveList">Projetos inativos</string>
     <plurals name="shellProjectMoreCount">
         <item quantity="one">Mais %1$s projeto</item>
         <item quantity="many">Mais %1$s projetos</item>
         <item quantity="other">Mais %1$s projetos</item>
     </plurals>
     <string name="shellProjectMoreMenu">Mais projetos</string>
+    <string name="shellProjectMoveInactive">Mover para Inativos</string>
+    <string name="shellProjectMoveInactiveDetail">A pasta, as tarefas e o histórico dele ficam.</string>
     <string name="shellProjectPillWords">%2$s · %3$s esperando por você · %4$s trabalhando · %1$s ociosas</string>
+    <string name="shellProjectRestore">Restaurar</string>
+    <string name="shellProjectRestoreNamed">Restaurar %1$s</string>
     <string name="shellProjectShowAll">Mostrar todos os projetos</string>
     <plurals name="shellProjectWaitingElsewhere">
         <item quantity="one">%1$s esperando em outro projeto</item>

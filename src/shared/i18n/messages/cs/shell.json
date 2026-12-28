@@ -121,6 +121,8 @@
   "shellProjectCloseRow": "Zavřít řádek projektů",
   "shellProjectFocusPill": "Zaměřit se na projekt: {words}",
   "shellProjectFocusRow": "Zaměřit se na projekt",
+  "shellProjectInactive": "Neaktivní ({count})",
+  "shellProjectInactiveList": "Neaktivní projekty",
   "shellProjectMoreCount": {
     "plural": "count",
     "one": "{count} další projekt",
@@ -129,7 +131,11 @@
     "other": "{count} dalších projektů"
   },
   "shellProjectMoreMenu": "Další projekty",
+  "shellProjectMoveInactive": "Přesunout do neaktivních",
+  "shellProjectMoveInactiveDetail": "Jeho složka, úkoly a historie zůstanou.",
   "shellProjectPillWords": "{name} · čeká na vás: {waiting} · probíhá: {working} · nečinné: {idle}",
+  "shellProjectRestore": "Obnovit",
+  "shellProjectRestoreNamed": "Obnovit {name}",
   "shellProjectShowAll": "Zobrazit všechny projekty",
   "shellProjectWaitingElsewhere": {
     "plural": "count",

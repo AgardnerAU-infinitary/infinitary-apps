@@ -121,6 +121,8 @@
   "shellProjectCloseRow": "Zamknij wiersz projektów",
   "shellProjectFocusPill": "Skup się na projekcie: {words}",
   "shellProjectFocusRow": "Skup się na projekcie",
+  "shellProjectInactive": "Nieaktywne ({count})",
+  "shellProjectInactiveList": "Nieaktywne projekty",
   "shellProjectMoreCount": {
     "plural": "count",
     "one": "Jeszcze {count} projekt",
@@ -129,7 +131,11 @@
     "other": "Jeszcze {count} projektu"
   },
   "shellProjectMoreMenu": "Więcej projektów",
+  "shellProjectMoveInactive": "Przenieś do nieaktywnych",
+  "shellProjectMoveInactiveDetail": "Jego folder, zadania i historia zostają.",
   "shellProjectPillWords": "{name} · czeka na ciebie: {waiting} · pracuje: {working} · bezczynne: {idle}",
+  "shellProjectRestore": "Przywróć",
+  "shellProjectRestoreNamed": "Przywróć {name}",
   "shellProjectShowAll": "Pokaż wszystkie projekty",
   "shellProjectWaitingElsewhere": {
     "plural": "count",

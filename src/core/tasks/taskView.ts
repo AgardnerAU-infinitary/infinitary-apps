@@ -550,6 +550,7 @@ function projectView(
     repo: repos[0] ?? null,
     ...(repos.length > 0 ? { repos } : {}),
     archived: project.archivedAt !== null,
+    ...(project.inactiveAt === undefined ? {} : { inactive: true as const }),
     ...tagsOf(tags),
     counts,
   };

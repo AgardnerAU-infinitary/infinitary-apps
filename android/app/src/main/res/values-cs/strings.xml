@@ -10112,6 +10112,7 @@
     <string name="settingsProjectsAccountsName">%2$s %1$s</string>
     <string name="settingsProjectsAccountsNone">Žádné. Práce projektu čeká, dokud některý účet nebude mít tento projekt ve volbě „Použít pro“.</string>
     <string name="settingsProjectsAccountsThere">%1$s %2$s</string>
+    <string name="settingsProjectsActive">Aktivní</string>
     <string name="settingsProjectsAutonomyOff">Hotová práce čeká na vaše slovo.</string>
     <string name="settingsProjectsAutonomyOn">Práce, která projde kontrolami, se smí sloučit bez dotazu.</string>
     <string name="settingsProjectsAutonomyPersonal">Sestavuje přímo ve složce. Práce, která projde kontrolami, se zapíše, jakmile je hotová.</string>
@@ -10261,6 +10262,9 @@
     <string name="settingsProjectsForgeAccountDescription">Účet u hostitele tohoto projektu, který stahuje změny, pushuje, otevírá pull requesty a pod jehož jménem vznikají commity.</string>
     <string name="settingsProjectsForgeAccountSignedOut">Odhlášen (úkoly na něj čekají)</string>
     <string name="settingsProjectsGroupNameDescription">Váš projekt si ponechá zkratku %1$s i svou historii. Každý repozitář si ponechá svůj vlastní název.</string>
+    <string name="settingsProjectsInactive">Neaktivní</string>
+    <string name="settingsProjectsInactiveNote">Neaktivní projekt se z řádku projektů v horní liště přesune do skupiny Neaktivní na jeho konci. Jeho složka, úkoly a historie zůstanou.</string>
+    <string name="settingsProjectsInactiveUpdateHome">Než projekt přesunete do neaktivních nebo zpět, aktualizujte aplikaci Infinitary na počítači, kde žije váš první důstojník.</string>
     <string name="settingsProjectsIntegrations">Integrace</string>
     <string name="settingsProjectsIntegrationsDescription">Připojení omezená volbou „Použít pro“, ke kterým má práce tohoto projektu přístup. „Použít pro“ u připojení změníte v Nastavení → Integrace.</string>
     <string name="settingsProjectsIntegrationsNone">Žádná. Práce tohoto projektu má přístup jen k připojením nastaveným na „Všechny projekty“.</string>
@@ -11787,6 +11791,8 @@
     <string name="shellProjectCloseRow">Zavřít řádek projektů</string>
     <string name="shellProjectFocusPill">Zaměřit se na projekt: %1$s</string>
     <string name="shellProjectFocusRow">Zaměřit se na projekt</string>
+    <string name="shellProjectInactive">Neaktivní (%1$s)</string>
+    <string name="shellProjectInactiveList">Neaktivní projekty</string>
     <plurals name="shellProjectMoreCount">
         <item quantity="one">%1$s další projekt</item>
         <item quantity="few">%1$s další projekty</item>
@@ -11794,7 +11800,11 @@
         <item quantity="other">%1$s dalších projektů</item>
     </plurals>
     <string name="shellProjectMoreMenu">Další projekty</string>
+    <string name="shellProjectMoveInactive">Přesunout do neaktivních</string>
+    <string name="shellProjectMoveInactiveDetail">Jeho složka, úkoly a historie zůstanou.</string>
     <string name="shellProjectPillWords">%2$s · čeká na vás: %3$s · probíhá: %4$s · nečinné: %1$s</string>
+    <string name="shellProjectRestore">Obnovit</string>
+    <string name="shellProjectRestoreNamed">Obnovit %1$s</string>
     <string name="shellProjectShowAll">Zobrazit všechny projekty</string>
     <plurals name="shellProjectWaitingElsewhere">
         <item quantity="one">%1$s čeká jinde</item>

@@ -8291,6 +8291,7 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "None. Its work waits until an account's Use on includes this project.";
 "settingsProjectsAccountsThere" = "%1$@ %2$@";
+"settingsProjectsActive" = "Active";
 "settingsProjectsAutonomyOff" = "Finished work waits for your word.";
 "settingsProjectsAutonomyOn" = "Work that passes the checks may merge without asking you.";
 "settingsProjectsAutonomyPersonal" = "Builds in place. Work that passes the checks is written as soon as it is done.";
@@ -8398,6 +8399,9 @@
 "settingsProjectsForgeAccountDescription" = "The account on this project's code host that fetches, pushes, opens pull requests and names its commits.";
 "settingsProjectsForgeAccountSignedOut" = "Signed out (tasks wait for it)";
 "settingsProjectsGroupNameDescription" = "Your project keeps its key %1$@ and its history. Each repository keeps its own name.";
+"settingsProjectsInactive" = "Inactive";
+"settingsProjectsInactiveNote" = "An inactive project leaves the project row in the top bar for Inactive at its end. Its folder, tasks and history stay.";
+"settingsProjectsInactiveUpdateHome" = "Update Infinitary on the computer where your first mate lives before moving a project to Inactive or back.";
 "settingsProjectsIntegrations" = "Integrations";
 "settingsProjectsIntegrationsDescription" = "The connections limited by Use on that this project's work may reach. Change a connection's Use on in Settings → Integrations.";
 "settingsProjectsIntegrationsNone" = "None. Its work reaches only connections on All projects.";
@@ -9732,8 +9736,14 @@
 "shellProjectCloseRow" = "Close the project row";
 "shellProjectFocusPill" = "Focus on a project: %1$@";
 "shellProjectFocusRow" = "Focus on a project";
+"shellProjectInactive" = "Inactive (%1$@)";
+"shellProjectInactiveList" = "Inactive projects";
 "shellProjectMoreMenu" = "More projects";
+"shellProjectMoveInactive" = "Move to Inactive";
+"shellProjectMoveInactiveDetail" = "Its folder, tasks and history stay.";
 "shellProjectPillWords" = "%2$@ · %3$@ waiting on you · %4$@ working · %1$@ idle";
+"shellProjectRestore" = "Restore";
+"shellProjectRestoreNamed" = "Restore %1$@";
 "shellProjectShowAll" = "Show all projects";
 "shellPromptCheckConnection" = "check your connection first";
 "shellPromptConnectFirst" = "connect a subscription first";

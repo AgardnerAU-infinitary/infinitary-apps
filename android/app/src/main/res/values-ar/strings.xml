@@ -10718,6 +10718,7 @@
     <string name="settingsProjectsAccountsName">%2$s %1$s</string>
     <string name="settingsProjectsAccountsNone">لا شيء. ينتظر عمله حتى يشمل «الاستخدام في» لأحد الحسابات هذا المشروع.</string>
     <string name="settingsProjectsAccountsThere">%1$s %2$s</string>
+    <string name="settingsProjectsActive">نشط</string>
     <string name="settingsProjectsAutonomyOff">العمل المنتهي ينتظر كلمتك.</string>
     <string name="settingsProjectsAutonomyOn">العمل الذي يجتاز الفحوصات قد يُدمج دون سؤالك.</string>
     <string name="settingsProjectsAutonomyPersonal">يُبنى في مكانه. العمل الذي يجتاز الفحوصات يُكتب فور انتهائه.</string>
@@ -10881,6 +10882,9 @@
     <string name="settingsProjectsForgeAccountDescription">الحساب على مستضيف الشيفرة لهذا المشروع، الذي يجلب التغييرات ويدفعها ويفتح طلبات السحب وتحمل الإيداعات اسمه.</string>
     <string name="settingsProjectsForgeAccountSignedOut">تم تسجيل الخروج (تنتظره المهام)</string>
     <string name="settingsProjectsGroupNameDescription">يحتفظ مشروعك برمزه %1$s وسجله. ويحتفظ كل مستودع باسمه.</string>
+    <string name="settingsProjectsInactive">غير نشط</string>
+    <string name="settingsProjectsInactiveNote">يغادر المشروع غير النشط صف المشاريع في الشريط العلوي إلى مجموعة غير نشطة في آخره. ويبقى مجلده ومهامه وسجله.</string>
+    <string name="settingsProjectsInactiveUpdateHome">حدّث Infinitary على الحاسوب الذي يقيم عليه نائب القبطان قبل أن تنقل مشروعًا إلى غير نشطة أو تستعيده.</string>
     <string name="settingsProjectsIntegrations">التكاملات</string>
     <string name="settingsProjectsIntegrationsDescription">الاتصالات المقيّدة بـ«الاستخدام في» التي يمكن أن يصل إليها عمل هذا المشروع. غيّر «الاستخدام في» لاتصال من الإعدادات ← التكاملات.</string>
     <string name="settingsProjectsIntegrationsNone">لا شيء. لا يصل عمله إلا إلى الاتصالات المضبوطة على كل المشاريع.</string>
@@ -12471,6 +12475,8 @@
     <string name="shellProjectCloseRow">إغلاق صف المشاريع</string>
     <string name="shellProjectFocusPill">التركيز على مشروع: %1$s</string>
     <string name="shellProjectFocusRow">التركيز على مشروع</string>
+    <string name="shellProjectInactive">غير نشطة (%1$s)</string>
+    <string name="shellProjectInactiveList">المشاريع غير النشطة</string>
     <plurals name="shellProjectMoreCount">
         <item quantity="zero">%1$s مشروع آخر</item>
         <item quantity="one">%1$s مشروع آخر</item>
@@ -12480,7 +12486,11 @@
         <item quantity="other">%1$s مشروع آخر</item>
     </plurals>
     <string name="shellProjectMoreMenu">مشاريع أخرى</string>
+    <string name="shellProjectMoveInactive">نقل إلى غير نشطة</string>
+    <string name="shellProjectMoveInactiveDetail">يبقى مجلده ومهامه وسجله.</string>
     <string name="shellProjectPillWords">%2$s · %3$s بانتظارك · %4$s قيد العمل · %1$s خامل</string>
+    <string name="shellProjectRestore">استعادة</string>
+    <string name="shellProjectRestoreNamed">استعادة %1$s</string>
     <string name="shellProjectShowAll">عرض كل المشاريع</string>
     <plurals name="shellProjectWaitingElsewhere">
         <item quantity="zero">%1$s بانتظارك في مشاريع أخرى</item>

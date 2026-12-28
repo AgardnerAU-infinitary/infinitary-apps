@@ -121,6 +121,8 @@
   "shellProjectCloseRow": "Закрыть строку проектов",
   "shellProjectFocusPill": "Фокус на проекте: {words}",
   "shellProjectFocusRow": "Фокус на проекте",
+  "shellProjectInactive": "Неактивные ({count})",
+  "shellProjectInactiveList": "Неактивные проекты",
   "shellProjectMoreCount": {
     "plural": "count",
     "one": "Ещё {count} проект",
@@ -129,7 +131,11 @@
     "other": "Ещё {count} проекта"
   },
   "shellProjectMoreMenu": "Другие проекты",
+  "shellProjectMoveInactive": "Переместить в неактивные",
+  "shellProjectMoveInactiveDetail": "Его папка, задачи и история остаются.",
   "shellProjectPillWords": "{name} · ждут вас: {waiting} · в работе: {working} · простаивают: {idle}",
+  "shellProjectRestore": "Вернуть",
+  "shellProjectRestoreNamed": "Вернуть {name}",
   "shellProjectShowAll": "Показать все проекты",
   "shellProjectWaitingElsewhere": {
     "plural": "count",

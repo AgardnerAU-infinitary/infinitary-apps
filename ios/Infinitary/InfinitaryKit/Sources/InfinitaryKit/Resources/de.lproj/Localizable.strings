@@ -8291,6 +8291,7 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "Keines. Seine Arbeit wartet, bis „Verwenden für“ eines Kontos dieses Projekt enthält.";
 "settingsProjectsAccountsThere" = "%1$@ %2$@";
+"settingsProjectsActive" = "Aktiv";
 "settingsProjectsAutonomyOff" = "Fertige Arbeit wartet auf dein Wort.";
 "settingsProjectsAutonomyOn" = "Arbeit, die die Überprüfungen besteht, darf ohne Rückfrage zusammengeführt werden.";
 "settingsProjectsAutonomyPersonal" = "Baut direkt im Ordner. Arbeit, die die Überprüfungen besteht, wird geschrieben, sobald sie fertig ist.";
@@ -8398,6 +8399,9 @@
 "settingsProjectsForgeAccountDescription" = "Das Konto auf dem Code-Host dieses Projekts, das abruft, pusht, Pull Requests öffnet und seinen Namen in die Commits schreibt.";
 "settingsProjectsForgeAccountSignedOut" = "Abgemeldet (Aufgaben warten darauf)";
 "settingsProjectsGroupNameDescription" = "Dein Projekt behält sein Kürzel %1$@ und seinen Verlauf. Jedes Repository behält seinen eigenen Namen.";
+"settingsProjectsInactive" = "Inaktiv";
+"settingsProjectsInactiveNote" = "Ein inaktives Projekt verlässt die Projektzeile in der oberen Leiste und steht unter Inaktiv an ihrem Ende. Sein Ordner, seine Aufgaben und sein Verlauf bleiben.";
+"settingsProjectsInactiveUpdateHome" = "Aktualisiere Infinitary auf dem Computer, auf dem dein erster Offizier lebt, bevor du ein Projekt zu Inaktiv oder zurück verschiebst.";
 "settingsProjectsIntegrations" = "Integrationen";
 "settingsProjectsIntegrationsDescription" = "Die durch „Verwenden für“ begrenzten Verbindungen, die die Arbeit dieses Projekts erreichen darf. „Verwenden für“ einer Verbindung änderst du unter Einstellungen → Integrationen.";
 "settingsProjectsIntegrationsNone" = "Keine. Seine Arbeit erreicht nur Verbindungen auf Alle Projekte.";
@@ -9732,8 +9736,14 @@
 "shellProjectCloseRow" = "Projektzeile schließen";
 "shellProjectFocusPill" = "Auf ein Projekt konzentrieren: %1$@";
 "shellProjectFocusRow" = "Auf ein Projekt konzentrieren";
+"shellProjectInactive" = "Inaktiv (%1$@)";
+"shellProjectInactiveList" = "Inaktive Projekte";
 "shellProjectMoreMenu" = "Weitere Projekte";
+"shellProjectMoveInactive" = "Zu Inaktiv verschieben";
+"shellProjectMoveInactiveDetail" = "Sein Ordner, seine Aufgaben und sein Verlauf bleiben.";
 "shellProjectPillWords" = "%2$@ · %3$@ warten auf dich · %4$@ in Arbeit · %1$@ im Leerlauf";
+"shellProjectRestore" = "Wiederherstellen";
+"shellProjectRestoreNamed" = "%1$@ wiederherstellen";
 "shellProjectShowAll" = "Alle Projekte anzeigen";
 "shellPromptCheckConnection" = "prüf zuerst deine Verbindung";
 "shellPromptConnectFirst" = "verbinde zuerst ein Abo";

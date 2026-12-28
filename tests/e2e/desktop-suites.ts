@@ -253,6 +253,7 @@ export const DESKTOP_SUITES = [
   "pointer-copy.spec.ts",
   "private-details.spec.ts",
   "private-sites.spec.ts",
+  "project-inactive.spec.ts",
   "project-move.spec.ts",
   "project-page-keys.spec.ts",
   "project-panels.spec.ts",

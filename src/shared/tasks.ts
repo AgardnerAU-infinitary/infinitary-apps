@@ -864,6 +864,8 @@ export const projectViewSchema = z.object({
    */
   repos: z.array(projectRepoViewSchema).optional(),
   archived: z.boolean(),
+  /** A person moved it to Inactive (docs/project-focus.md). Absent otherwise, and on an older home. */
+  inactive: z.literal(true).optional(),
   /**
    * The project's own tags, alphabetical (docs/task-tags.md). Absent while
    * it has none, and on an older home.

@@ -3,7 +3,8 @@ import * as m from "@shared/i18n/messages.generated";
 import { elsewhereWords, type ProjectPill } from "@shared/projectFocus";
 import type React from "react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { IconButton } from "../design";
+import { Button, IconButton } from "../design";
+import { PointMenu } from "../design/core/PointMenu";
 import { useRestLabel } from "../design/core/restLabel";
 import { motionToken } from "../design/motion";
 import { type CommandKeys, useCommandKeys } from "./keyHints";
@@ -26,6 +27,11 @@ import { projectFocus, useProjectFocus } from "./projectFocus";
  * projects), and a quiet tail says how many tasks wait on the captain in
  * other projects, which opens the row. A row too wide for the bar's room
  * ends in a +N pill that lists the rest.
+ *
+ * A project the person moved to Inactive has no pill of its own: the row
+ * ends in Inactive (n), folded, whose list focuses one or restores it. A
+ * right-click on a project's pill, or I on it, moves it there. The row stays
+ * open through both and is measured again with nothing replayed.
  */
 
 /** The bar's room the row may take, in the bar's own coordinates. */
@@ -41,12 +47,15 @@ const STAGGER_LAST_MS = 120;
 
 type Phase = "closed" | "measuring" | "open" | "closing";
 
+/** The one list open under the row. */
+type OpenList = "more" | "inactive" | null;
+
 /** Where the open row sits, and where each pill glides from. */
 type Placement = {
   left: number;
   /** The projects drawn in the row; the rest are behind the +N pill. */
   shown: readonly string[];
-  /** Each drawn item's start, px from its place: "all", project ids, "more", "fold". */
+  /** Each drawn item's start, px from its place: "all", project ids, "more", "inactive", "fold". */
   from: Readonly<Record<string, number>>;
 };
 
@@ -107,6 +116,38 @@ function wordsOf(name: string, { waiting, working, idle }: CountsOf): string {
 
 type Item = CountsOf & { id: string; name: string; key?: string };
 
+/** Asked for by a right-click, the menu key or Shift+F10 on a project: what can be done with it. */
+type AskMenu = (project: { id: string; name: string }, at: { x: number; y: number }) => void;
+
+/** The keys a project's pill or list item takes beside the row's own: I moves it, the menu key asks. */
+function projectKeys(
+  project: { id: string; name: string },
+  { onMove, onMenu }: { onMove: (id: string) => void; onMenu: AskMenu },
+) {
+  return {
+    "aria-keyshortcuts": MOVE_KEY,
+    onContextMenu: (event: React.MouseEvent<HTMLElement>) => {
+      event.preventDefault();
+      onMenu(project, { x: event.clientX, y: event.clientY });
+    },
+    onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
+      if (event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey)) {
+        event.preventDefault();
+        const box = event.currentTarget.getBoundingClientRect();
+        onMenu(project, { x: box.left + box.width / 2, y: box.top + box.height / 2 });
+        return;
+      }
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
+      if (event.key.toLowerCase() !== MOVE_KEY.toLowerCase()) return;
+      event.preventDefault();
+      onMove(project.id);
+    },
+  };
+}
+
+/** Moves the project under focus to Inactive, while its pill or list item holds focus. */
+const MOVE_KEY = "I";
+
 function OptionPill({
   item,
   checked,
@@ -114,6 +155,8 @@ function OptionPill({
   keep,
   slide,
   onPick,
+  onMove,
+  onMenu,
   setRef,
 }: {
   item: Item;
@@ -123,6 +166,8 @@ function OptionPill({
   keep: boolean;
   slide: React.CSSProperties;
   onPick: (id: string) => void;
+  onMove: (id: string) => void;
+  onMenu: AskMenu;
   setRef: (id: string, node: HTMLButtonElement | null) => void;
 }) {
   const rest = useRestLabel(wordsOf(item.name, item));
@@ -138,6 +183,7 @@ function OptionPill({
     // biome-ignore lint/a11y/useSemanticElements: a native radio cannot hold the pill's counts it is drawn with
     <button
       {...rest}
+      {...(item.key === undefined ? {} : projectKeys(item, { onMove, onMenu }))}
       ref={ref}
       type="button"
       role="radio"
@@ -186,12 +232,26 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
   const [phase, setPhase] = useState<Phase>("closed");
   const [placement, setPlacement] = useState<Placement | null>(null);
   const [stop, setStop] = useState<string>("all");
-  const [menu, setMenu] = useState(false);
+  const [list, setList] = useState<OpenList>(null);
+  const [asking, setAsking] = useState<{
+    id: string;
+    name: string;
+    at: { x: number; y: number };
+  } | null>(null);
+  /** Why the last move did not happen, in the words the computer gave. */
+  const [refusal, setRefusal] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLButtonElement>(null);
   const anchor = useRef(0);
   const pillRefs = useRef(new Map<string, HTMLButtonElement>());
   const moreRef = useRef<HTMLButtonElement>(null);
+  const inactiveRef = useRef<HTMLButtonElement>(null);
+  /** What the row in place was measured for, so a move measures it again. */
+  const measuredFor = useRef("");
+  /** The row is measured again in place: nothing glides a second time. */
+  const still = useRef(false);
+  /** A move on its way: once the board shows it, focus goes to the first of `on` still drawn. */
+  const landing = useRef<{ id: string; toInactive: boolean; on: readonly string[] } | null>(null);
   /** Focus was in the row as it folded: the pill takes it back. */
   const returnFocus = useRef(false);
   /** The row was opened by a key: focus goes onto its pills. */
@@ -201,8 +261,12 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
     else pillRefs.current.delete(id);
   }, []);
 
-  const projects: readonly ProjectPill[] = pills?.projects ?? [];
-  const focused = projects.find((project) => project.id === focus) ?? null;
+  const everyProject: readonly ProjectPill[] = pills?.projects ?? [];
+  const projects = everyProject.filter((project) => !project.inactive);
+  const inactive = everyProject.filter((project) => project.inactive);
+  const focused = everyProject.find((project) => project.id === focus) ?? null;
+  const focusInactive = focused?.inactive === true;
+  const rowFor = `${projects.map((project) => project.id).join(" ")}/${inactive.length}`;
   const items: Item[] = [
     {
       id: "all",
@@ -222,11 +286,16 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
       const bar = rootRef.current?.offsetParent;
       if (pill && bar)
         anchor.current = pill.getBoundingClientRect().left - bar.getBoundingClientRect().left;
-      setMenu(false);
+      setList(null);
+      setRefusal(null);
+      still.current = false;
       setPhase("measuring");
     } else if (!state.open && (phase === "open" || phase === "measuring")) {
       returnFocus.current = rootRef.current?.contains(document.activeElement) ?? false;
-      setMenu(false);
+      setList(null);
+      setAsking(null);
+      setRefusal(null);
+      landing.current = null;
       setPhase("closing");
     }
   }, [state.open, phase]);
@@ -240,6 +309,14 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
     }
   }, [state.openAsk]);
 
+  // A project moved to Inactive or back while the row is open: the row is
+  // measured again before the browser paints, so no pill is seen to jump twice.
+  useLayoutEffect(() => {
+    if (phase !== "open" || measuredFor.current === rowFor) return;
+    still.current = true;
+    setPhase("measuring");
+  }, [phase, rowFor]);
+
   // Measured once every pill is in the row: how many fit, where the row
   // sits (centred on the bar), and where each pill glides from - the pill
   // it opened out of.
@@ -252,20 +329,23 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
       return;
     }
     const width = (id: string) => pillRefs.current.get(id)?.offsetWidth ?? 0;
+    measuredFor.current = rowFor;
     const fold = 26;
     const more = 40;
+    const group = inactive.length > 0 ? (inactiveRef.current?.offsetWidth ?? 0) + GAP_PX : 0;
     const roomWidth = limits.right - limits.left - 2 * EDGE_PX;
     const total = (ids: readonly string[], withMore: boolean) =>
       width("all") +
       ids.reduce((sum, id) => sum + width(id) + GAP_PX, 0) +
       (withMore ? more + GAP_PX : 0) +
+      group +
       fold +
       GAP_PX;
     let shown = projects.map((project) => project.id);
     if (total(shown, false) > roomWidth) {
       while (shown.length > 1 && total(shown, true) > roomWidth) shown = shown.slice(0, -1);
       // The focused project always keeps its pill.
-      if (focus !== null && !shown.includes(focus)) {
+      if (focus !== null && !focusInactive && !shown.includes(focus)) {
         const keep = new Set([...shown.slice(0, -1), focus]);
         shown = projects.map((project) => project.id).filter((id) => keep.has(id));
       }
@@ -288,17 +368,46 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
       from.more = anchor.current - x;
       x += more + GAP_PX;
     }
+    from.inactive = anchor.current - x;
+    x += group;
     from.fold = anchor.current - x;
     setPlacement({ left, shown, from });
-    setStop(focus ?? "all");
+    // A list whose last project moved is gone, not waiting to open again.
+    setList((was) =>
+      (was === "more" && !withMore) || (was === "inactive" && inactive.length === 0) ? null : was,
+    );
+    setStop((was) =>
+      still.current && (was === "all" || shown.includes(was))
+        ? was
+        : focusInactive
+          ? "all"
+          : (focus ?? "all"),
+    );
     setPhase("open");
   });
 
   useEffect(() => {
     if (phase !== "open" || !byKey.current) return;
     byKey.current = false;
-    pillRefs.current.get(focus ?? "all")?.focus({ preventScroll: true });
-  }, [phase, focus]);
+    const target = focusInactive ? inactiveRef.current : pillRefs.current.get(focus ?? "all");
+    target?.focus({ preventScroll: true });
+  }, [phase, focus, focusInactive]);
+
+  // A moved project's pill, item or Restore takes focus with it as it goes:
+  // the next one takes it, once the row stands again.
+  useEffect(() => {
+    const next = landing.current;
+    if (phase !== "open" || !next || measuredFor.current !== rowFor) return;
+    const moved = everyProject.find((project) => project.id === next.id);
+    if (moved && (moved.inactive === true) !== next.toInactive) return;
+    landing.current = null;
+    const root = rootRef.current;
+    const target = next.on
+      .map((selector) => root?.querySelector<HTMLElement>(selector))
+      .find((found) => found);
+    if (target?.dataset.pfId) setStop(target.dataset.pfId);
+    target?.focus({ preventScroll: true });
+  });
 
   // Closing plays back, then the pill is drawn again and takes focus back.
   useEffect(() => {
@@ -320,7 +429,10 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
   useEffect(() => {
     if (phase !== "open") return;
     const outside = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) projectFocus.setOpen(false);
+      const target = event.target as Element;
+      // A project's own menu is drawn at the window's end, outside the row, and belongs to it.
+      if (target.closest('[role="menu"]') || rootRef.current?.contains(target)) return;
+      projectFocus.setOpen(false);
     };
     const resized = () => projectFocus.setOpen(false);
     document.addEventListener("pointerdown", outside, true);
@@ -339,6 +451,50 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
   }, [pillShown, state.open]);
 
   const pick = (id: string) => projectFocus.pick(id === "all" ? null : id);
+  const onMenu: AskMenu = ({ id, name }, at) => setAsking({ id, name, at });
+  /** Move a project to Inactive or back; focus lands on the first of `on` still drawn. */
+  const move = (id: string, toInactive: boolean, on: readonly string[]) => {
+    setRefusal(null);
+    // Its pill may go with no pointer or focus leaving it, which is what lets its light go.
+    projectFocus.setRest(null);
+    landing.current = { id, toInactive, on };
+    window.infinitary.projects.setInactive(id, toInactive).catch((caught: unknown) => {
+      landing.current = null;
+      setRefusal(caught instanceof Error ? caught.message : String(caught));
+    });
+  };
+  /** The neighbours of a moved project's control, the one after it first, then `rest`. */
+  const beside = (
+    projects: readonly ProjectPill[],
+    id: string,
+    selector: (id: string) => string,
+    rest: readonly string[],
+  ): string[] => {
+    const at = projects.findIndex((project) => project.id === id);
+    return [projects[at + 1], projects[at - 1]]
+      .flatMap((project) => (project ? [selector(project.id)] : []))
+      .concat(rest);
+  };
+  const toInactive = (id: string) => {
+    const behind = list === "more";
+    const among = projects.filter(
+      (project) => behind !== (placement?.shown ?? []).includes(project.id),
+    );
+    move(
+      id,
+      true,
+      beside(among, id, (next) => `[data-pf-id="${next}"]`, [`[data-pf-id="all"]`]),
+    );
+  };
+  const restore = (id: string) =>
+    move(
+      id,
+      false,
+      beside(inactive, id, (next) => `[data-project-restore="${next}"]`, [
+        `[data-pf-id="${id}"]`,
+        `[data-pf-id="all"]`,
+      ]),
+    );
   // A press from the keyboard (Enter or Space: a click with no pointer
   // detail) puts focus on the row's pills, as the command does.
   const openRow = (event: React.MouseEvent) => {
@@ -350,9 +506,9 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
-      if (menu) {
-        setMenu(false);
-        moreRef.current?.focus();
+      if (list) {
+        setList(null);
+        (list === "more" ? moreRef : inactiveRef).current?.focus();
       } else projectFocus.setOpen(false);
       return;
     }
@@ -447,6 +603,7 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
     <div
       ref={rootRef}
       data-project-focus={measuring ? "measuring" : phase}
+      data-pf-still={still.current && phase !== "closing" ? "" : undefined}
       style={{ left: placement?.left ?? 0 }}
       onKeyDown={onRowKey}
     >
@@ -462,6 +619,8 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
               keep={keep === item.id}
               slide={slide(item.id, index)}
               onPick={pick}
+              onMove={toInactive}
+              onMenu={onMenu}
               setRef={setRef}
             />
           ))}
@@ -473,21 +632,51 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
           className="fm-pf-pill fm-pf-slide"
           data-project-focus-more=""
           aria-haspopup="menu"
-          aria-expanded={menu ? "true" : "false"}
+          aria-expanded={list === "more" ? "true" : "false"}
           aria-label={m.shellProjectMoreCount({ count: hidden.length })}
           style={slide("more", shownIds.length + 1)}
-          onClick={() => setMenu((was) => !was)}
+          onClick={() => setList((was) => (was === "more" ? null : "more"))}
           onKeyDown={(event) => {
             if (event.key !== "ArrowDown") return;
             event.preventDefault();
-            setMenu(true);
+            setList("more");
           }}
         >
           <span className="fm-pf-n" style={{ color: "inherit" }}>{`+${hidden.length}`}</span>
           <Counts waiting={hiddenWaiting} working={0} idle={0} />
         </button>
       )}
-      <span className="fm-pf-slide" style={slide("fold", shownIds.length + 2)}>
+      {inactive.length > 0 && (
+        <span className="fm-pf-group">
+          <button
+            ref={inactiveRef}
+            type="button"
+            className="fm-pf-pill fm-pf-slide"
+            data-project-focus-inactive=""
+            data-pf-focused={focusInactive ? "" : undefined}
+            aria-haspopup="dialog"
+            aria-expanded={list === "inactive" ? "true" : "false"}
+            style={slide("inactive", shownIds.length + 2)}
+            onClick={() => setList((was) => (was === "inactive" ? null : "inactive"))}
+            onKeyDown={(event) => {
+              if (event.key !== "ArrowDown") return;
+              event.preventDefault();
+              setList("inactive");
+            }}
+          >
+            {m.shellProjectInactive({ count: formatNumber(inactive.length) })}
+            <Counts
+              waiting={inactive.reduce((sum, project) => sum + project.waiting, 0)}
+              working={0}
+              idle={0}
+            />
+          </button>
+          {list === "inactive" && (
+            <InactiveList projects={inactive} focus={focus} onPick={pick} onRestore={restore} />
+          )}
+        </span>
+      )}
+      <span className="fm-pf-slide" style={slide("fold", shownIds.length + 3)}>
         <IconButton
           label={m.shellProjectCloseRow()}
           keys="Esc"
@@ -499,14 +688,41 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
           {arrow(true)}
         </IconButton>
       </span>
-      {menu && hidden.length > 0 && (
+      {list === "more" && hidden.length > 0 && (
         <MoreMenu
           projects={hidden}
           focus={focus}
           at={moreRef.current?.offsetLeft ?? 0}
           onPick={pick}
+          onMove={toInactive}
+          onMenu={onMenu}
         />
       )}
+      {refusal && (
+        <div className="fm-pf-menu fm-pf-refusal" role="alert" data-project-focus-refusal="">
+          {refusal}
+        </div>
+      )}
+      <PointMenu
+        label={asking?.name ?? ""}
+        at={asking?.at ?? null}
+        items={
+          asking
+            ? [
+                {
+                  id: "inactive",
+                  label: m.shellProjectMoveInactive(),
+                  detail: m.shellProjectMoveInactiveDetail(),
+                  keys: MOVE_KEY,
+                  keyShortcuts: MOVE_KEY,
+                  onSelect: () => toInactive(asking.id),
+                },
+              ]
+            : []
+        }
+        onClose={() => setAsking(null)}
+        zIndex={6}
+      />
     </div>
   );
 }
@@ -564,11 +780,15 @@ function MoreMenu({
   focus,
   at,
   onPick,
+  onMove,
+  onMenu,
 }: {
   projects: readonly ProjectPill[];
   focus: string | null;
   at: number;
   onPick: (id: string) => void;
+  onMove: (id: string) => void;
+  onMenu: AskMenu;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -603,9 +823,11 @@ function MoreMenu({
       {projects.map((project) => (
         <button
           key={project.id}
+          {...projectKeys(project, { onMove, onMenu })}
           type="button"
           role="menuitemradio"
           className="fm-pf-item"
+          data-pf-id={project.id}
           aria-checked={focus === project.id ? "true" : "false"}
           data-project-focus-option={project.key}
           onClick={() => onPick(project.id)}
@@ -615,6 +837,87 @@ function MoreMenu({
             <Counts waiting={project.waiting} working={project.working} idle={project.idle} />
           </span>
         </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * The inactive projects, one row each: its name focuses the window on it and
+ * leaves it inactive, and Restore brings its pill back. Up and down keep to
+ * the names or to the Restores; left and right cross between the two.
+ */
+function InactiveList({
+  projects,
+  focus,
+  onPick,
+  onRestore,
+}: {
+  projects: readonly ProjectPill[];
+  focus: string | null;
+  onPick: (id: string) => void;
+  onRestore: (id: string) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const list = ref.current;
+    (
+      list?.querySelector<HTMLElement>("[aria-current]") ??
+      list?.querySelector<HTMLElement>(".fm-pf-item")
+    )?.focus();
+  }, []);
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const stops = [...(ref.current?.querySelectorAll<HTMLElement>("button") ?? [])];
+    const at = stops.indexOf(document.activeElement as HTMLElement);
+    if (at < 0) return;
+    const across = at % 2 === 0 ? at + 1 : at - 1;
+    const to =
+      event.key === "ArrowDown"
+        ? (at + 2) % stops.length
+        : event.key === "ArrowUp"
+          ? (at - 2 + stops.length) % stops.length
+          : event.key === "ArrowLeft" || event.key === "ArrowRight"
+            ? across
+            : -1;
+    if (to < 0) return;
+    event.preventDefault();
+    stops[to]?.focus();
+  };
+  return (
+    <div
+      ref={ref}
+      className="fm-pf-menu fm-pf-inactive"
+      role="dialog"
+      aria-label={m.shellProjectInactiveList()}
+      data-project-focus-inactive-list=""
+      onKeyDown={onKeyDown}
+    >
+      {projects.map((project) => (
+        <div key={project.id} className="fm-pf-inactive-row">
+          <button
+            type="button"
+            className="fm-pf-item"
+            aria-current={focus === project.id ? "true" : undefined}
+            aria-label={wordsOf(project.name, project)}
+            data-project-focus-option={project.key}
+            onClick={() => onPick(project.id)}
+          >
+            {project.name}
+            <span style={{ display: "inline-flex", gap: 6 }}>
+              <Counts waiting={project.waiting} working={project.working} idle={project.idle} />
+            </span>
+          </button>
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={m.shellProjectRestoreNamed({ name: project.name })}
+            data-project-restore={project.id}
+            onClick={() => onRestore(project.id)}
+          >
+            {m.shellProjectRestore()}
+          </Button>
+        </div>
       ))}
     </div>
   );

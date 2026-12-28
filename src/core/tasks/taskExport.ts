@@ -69,6 +69,8 @@ const projectLineSchema = z.object({
   archivedAt: nullableNumber,
   // Since INF-5005; an older export has none.
   combinedInto: nullableString.optional(),
+  /** Absent for a project that is not in Inactive, and in an older export. */
+  inactiveAt: z.number().optional(),
 });
 
 const gateSchema = z.object({
@@ -302,6 +304,7 @@ export function exportTaskRecords(source: TaskExportSource, now = Date.now()): s
         createdAt: project.createdAt,
         archivedAt: project.archivedAt,
         ...(project.combinedInto ? { combinedInto: project.combinedInto } : {}),
+        ...(project.inactiveAt === undefined ? {} : { inactiveAt: project.inactiveAt }),
       }),
     ),
     ...tasks.map((task): TaskExportLine => {

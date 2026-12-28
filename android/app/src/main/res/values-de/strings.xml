@@ -9506,6 +9506,7 @@
     <string name="settingsProjectsAccountsName">%2$s %1$s</string>
     <string name="settingsProjectsAccountsNone">Keines. Seine Arbeit wartet, bis „Verwenden für“ eines Kontos dieses Projekt enthält.</string>
     <string name="settingsProjectsAccountsThere">%1$s %2$s</string>
+    <string name="settingsProjectsActive">Aktiv</string>
     <string name="settingsProjectsAutonomyOff">Fertige Arbeit wartet auf dein Wort.</string>
     <string name="settingsProjectsAutonomyOn">Arbeit, die die Überprüfungen besteht, darf ohne Rückfrage zusammengeführt werden.</string>
     <string name="settingsProjectsAutonomyPersonal">Baut direkt im Ordner. Arbeit, die die Überprüfungen besteht, wird geschrieben, sobald sie fertig ist.</string>
@@ -9641,6 +9642,9 @@
     <string name="settingsProjectsForgeAccountDescription">Das Konto auf dem Code-Host dieses Projekts, das abruft, pusht, Pull Requests öffnet und seinen Namen in die Commits schreibt.</string>
     <string name="settingsProjectsForgeAccountSignedOut">Abgemeldet (Aufgaben warten darauf)</string>
     <string name="settingsProjectsGroupNameDescription">Dein Projekt behält sein Kürzel %1$s und seinen Verlauf. Jedes Repository behält seinen eigenen Namen.</string>
+    <string name="settingsProjectsInactive">Inaktiv</string>
+    <string name="settingsProjectsInactiveNote">Ein inaktives Projekt verlässt die Projektzeile in der oberen Leiste und steht unter Inaktiv an ihrem Ende. Sein Ordner, seine Aufgaben und sein Verlauf bleiben.</string>
+    <string name="settingsProjectsInactiveUpdateHome">Aktualisiere Infinitary auf dem Computer, auf dem dein erster Offizier lebt, bevor du ein Projekt zu Inaktiv oder zurück verschiebst.</string>
     <string name="settingsProjectsIntegrations">Integrationen</string>
     <string name="settingsProjectsIntegrationsDescription">Die durch „Verwenden für“ begrenzten Verbindungen, die die Arbeit dieses Projekts erreichen darf. „Verwenden für“ einer Verbindung änderst du unter Einstellungen → Integrationen.</string>
     <string name="settingsProjectsIntegrationsNone">Keine. Seine Arbeit erreicht nur Verbindungen auf Alle Projekte.</string>
@@ -11103,12 +11107,18 @@
     <string name="shellProjectCloseRow">Projektzeile schließen</string>
     <string name="shellProjectFocusPill">Auf ein Projekt konzentrieren: %1$s</string>
     <string name="shellProjectFocusRow">Auf ein Projekt konzentrieren</string>
+    <string name="shellProjectInactive">Inaktiv (%1$s)</string>
+    <string name="shellProjectInactiveList">Inaktive Projekte</string>
     <plurals name="shellProjectMoreCount">
         <item quantity="one">%1$s weiteres Projekt</item>
         <item quantity="other">%1$s weitere Projekte</item>
     </plurals>
     <string name="shellProjectMoreMenu">Weitere Projekte</string>
+    <string name="shellProjectMoveInactive">Zu Inaktiv verschieben</string>
+    <string name="shellProjectMoveInactiveDetail">Sein Ordner, seine Aufgaben und sein Verlauf bleiben.</string>
     <string name="shellProjectPillWords">%2$s · %3$s warten auf dich · %4$s in Arbeit · %1$s im Leerlauf</string>
+    <string name="shellProjectRestore">Wiederherstellen</string>
+    <string name="shellProjectRestoreNamed">%1$s wiederherstellen</string>
     <string name="shellProjectShowAll">Alle Projekte anzeigen</string>
     <plurals name="shellProjectWaitingElsewhere">
         <item quantity="one">%1$s wartet anderswo</item>

@@ -1089,6 +1089,11 @@ export type FirstmateApi = SignInsApi & {
     list: () => Promise<ProjectView[]>;
     /** Name a project of several repositories; one of one is named with its repository. */
     rename: (projectId: string, name: string) => Promise<{ id: string; name: string }>;
+    /** Move a project to Inactive, or back with false (docs/project-focus.md). */
+    setInactive: (
+      projectId: string,
+      inactive: boolean,
+    ) => Promise<{ id: string; inactive: boolean }>;
     /** Add, edit or remove one of a project's tags (docs/task-tags.md). */
     tags: (change: ProjectTagChange) => Promise<ProjectTagChangeResult>;
     /** Each project's Check existing tasks, or the one named, counted for these tags. */

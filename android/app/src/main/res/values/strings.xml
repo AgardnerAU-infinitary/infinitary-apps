@@ -9506,6 +9506,7 @@
     <string name="settingsProjectsAccountsName">%2$s %1$s</string>
     <string name="settingsProjectsAccountsNone">None. Its work waits until an account\'s Use on includes this project.</string>
     <string name="settingsProjectsAccountsThere">%1$s %2$s</string>
+    <string name="settingsProjectsActive">Active</string>
     <string name="settingsProjectsAutonomyOff">Finished work waits for your word.</string>
     <string name="settingsProjectsAutonomyOn">Work that passes the checks may merge without asking you.</string>
     <string name="settingsProjectsAutonomyPersonal">Builds in place. Work that passes the checks is written as soon as it is done.</string>
@@ -9641,6 +9642,9 @@
     <string name="settingsProjectsForgeAccountDescription">The account on this project\'s code host that fetches, pushes, opens pull requests and names its commits.</string>
     <string name="settingsProjectsForgeAccountSignedOut">Signed out (tasks wait for it)</string>
     <string name="settingsProjectsGroupNameDescription">Your project keeps its key %1$s and its history. Each repository keeps its own name.</string>
+    <string name="settingsProjectsInactive">Inactive</string>
+    <string name="settingsProjectsInactiveNote">An inactive project leaves the project row in the top bar for Inactive at its end. Its folder, tasks and history stay.</string>
+    <string name="settingsProjectsInactiveUpdateHome">Update Infinitary on the computer where your first mate lives before moving a project to Inactive or back.</string>
     <string name="settingsProjectsIntegrations">Integrations</string>
     <string name="settingsProjectsIntegrationsDescription">The connections limited by Use on that this project\'s work may reach. Change a connection\'s Use on in Settings → Integrations.</string>
     <string name="settingsProjectsIntegrationsNone">None. Its work reaches only connections on All projects.</string>
@@ -11103,12 +11107,18 @@
     <string name="shellProjectCloseRow">Close the project row</string>
     <string name="shellProjectFocusPill">Focus on a project: %1$s</string>
     <string name="shellProjectFocusRow">Focus on a project</string>
+    <string name="shellProjectInactive">Inactive (%1$s)</string>
+    <string name="shellProjectInactiveList">Inactive projects</string>
     <plurals name="shellProjectMoreCount">
         <item quantity="one">%1$s more projects</item>
         <item quantity="other">%1$s more projects</item>
     </plurals>
     <string name="shellProjectMoreMenu">More projects</string>
+    <string name="shellProjectMoveInactive">Move to Inactive</string>
+    <string name="shellProjectMoveInactiveDetail">Its folder, tasks and history stay.</string>
     <string name="shellProjectPillWords">%2$s · %3$s waiting on you · %4$s working · %1$s idle</string>
+    <string name="shellProjectRestore">Restore</string>
+    <string name="shellProjectRestoreNamed">Restore %1$s</string>
     <string name="shellProjectShowAll">Show all projects</string>
     <plurals name="shellProjectWaitingElsewhere">
         <item quantity="one">%1$s waiting elsewhere</item>

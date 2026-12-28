@@ -9203,6 +9203,7 @@
     <string name="settingsProjectsAccountsName">%2$s %1$s</string>
     <string name="settingsProjectsAccountsNone">없습니다. 어떤 계정의 사용 범위에 이 프로젝트가 들어갈 때까지 작업이 기다립니다.</string>
     <string name="settingsProjectsAccountsThere">%1$s (%2$s)</string>
+    <string name="settingsProjectsActive">활성</string>
     <string name="settingsProjectsAutonomyOff">끝난 작업은 선장님의 말을 기다려요.</string>
     <string name="settingsProjectsAutonomyOn">검사를 통과한 작업은 묻지 않고 병합될 수 있어요.</string>
     <string name="settingsProjectsAutonomyPersonal">그 자리에서 만들어요. 검사를 통과한 작업은 끝나는 즉시 기록돼요.</string>
@@ -9331,6 +9332,9 @@
     <string name="settingsProjectsForgeAccountDescription">이 프로젝트의 코드 호스트에서 가져오기, 푸시, 끌어오기 요청 열기를 하고 커밋에 이름을 남기는 계정이에요.</string>
     <string name="settingsProjectsForgeAccountSignedOut">로그아웃됨(작업이 기다려요)</string>
     <string name="settingsProjectsGroupNameDescription">프로젝트는 작업 키 %1$s와 기록을 그대로 유지해요. 각 저장소는 자기 이름을 유지해요.</string>
+    <string name="settingsProjectsInactive">비활성</string>
+    <string name="settingsProjectsInactiveNote">비활성 프로젝트는 위쪽 막대의 프로젝트 줄에서 빠져 줄 끝의 비활성으로 옮겨져요. 폴더, 작업, 기록은 그대로 남아요.</string>
+    <string name="settingsProjectsInactiveUpdateHome">프로젝트를 비활성으로 옮기거나 복원하기 전에 일등항해사가 있는 컴퓨터의 Infinitary를 업데이트하세요.</string>
     <string name="settingsProjectsIntegrations">연동</string>
     <string name="settingsProjectsIntegrationsDescription">사용 범위로 제한된 연결 중 이 프로젝트의 작업이 쓸 수 있는 연결입니다. 연결의 사용 범위는 설정 → 연동에서 바꿉니다.</string>
     <string name="settingsProjectsIntegrationsNone">없습니다. 작업은 사용 범위가 모든 프로젝트인 연결만 쓸 수 있습니다.</string>
@@ -10761,11 +10765,17 @@
     <string name="shellProjectCloseRow">프로젝트 줄 닫기</string>
     <string name="shellProjectFocusPill">프로젝트에 집중: %1$s</string>
     <string name="shellProjectFocusRow">프로젝트에 집중</string>
+    <string name="shellProjectInactive">비활성 (%1$s)</string>
+    <string name="shellProjectInactiveList">비활성 프로젝트</string>
     <plurals name="shellProjectMoreCount">
         <item quantity="other">프로젝트 %1$s개 더</item>
     </plurals>
     <string name="shellProjectMoreMenu">프로젝트 더 보기</string>
+    <string name="shellProjectMoveInactive">비활성으로 이동</string>
+    <string name="shellProjectMoveInactiveDetail">폴더, 작업, 기록은 그대로 남아요.</string>
     <string name="shellProjectPillWords">%2$s · 내 응답 대기 %3$s · 작업 중 %4$s · 유휴 %1$s</string>
+    <string name="shellProjectRestore">복원</string>
+    <string name="shellProjectRestoreNamed">%1$s 복원</string>
     <string name="shellProjectShowAll">모든 프로젝트 보기</string>
     <plurals name="shellProjectWaitingElsewhere">
         <item quantity="other">다른 곳에서 내 응답 대기 %1$s</item>

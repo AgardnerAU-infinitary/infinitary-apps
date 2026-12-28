@@ -179,6 +179,11 @@ Cada clave de tarea en la cabecera de una tarjeta, sus palabras, su título y su
 Presiona la **×** junto a la píldora (**Mostrar todos los proyectos**), o elige **Todos los proyectos** en la fila, para volver a ver todo.
 Infinitary recuerda tu centro cuando lo reinicias.
 
+Para sacar de la fila los proyectos en los que no trabajas, haz clic derecho en uno en la fila abierta y elige **Mover a Inactivos**, o presiona **I** mientras está seleccionado.
+Pasa a **Inactivos**, al final de la fila, que muestra esos proyectos cuando lo presionas.
+Su carpeta, sus tareas y su historial se quedan, y sigue allí hasta que presiones **Restaurar**.
+**Configuración → Proyectos** tiene la misma opción en la página de cada proyecto, y el **Filtro** de tu teléfono sigue mostrando todos los proyectos.
+
 En tu iPhone o iPad, toca **Filtro** a la derecha de la barra superior para centrar el teléfono en un proyecto.
 El teléfono guarda su propio enfoque para cada computadora, aparte del de tu computadora.
 Mientras está activo, una fila bajo la barra superior nombra el proyecto; toca su **×** para volver a ver todos los proyectos.

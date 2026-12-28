@@ -8291,6 +8291,7 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "Không có. Công việc của dự án sẽ chờ cho đến khi mục Dùng cho của một tài khoản bao gồm dự án này.";
 "settingsProjectsAccountsThere" = "%1$@ %2$@";
+"settingsProjectsActive" = "Đang hoạt động";
 "settingsProjectsAutonomyOff" = "Công việc đã xong sẽ chờ lời đồng ý của bạn.";
 "settingsProjectsAutonomyOn" = "Công việc vượt qua các kiểm tra có thể tự động gộp mà không cần hỏi bạn.";
 "settingsProjectsAutonomyPersonal" = "Xây dựng tại chỗ. Công việc vượt qua các kiểm tra sẽ được ghi ngay khi hoàn tất.";
@@ -8398,6 +8399,9 @@
 "settingsProjectsForgeAccountDescription" = "Tài khoản trên máy chủ mã nguồn của dự án này dùng để lấy về, đẩy lên, mở pull request và đứng tên các commit.";
 "settingsProjectsForgeAccountSignedOut" = "Đã đăng xuất (tác vụ chờ tài khoản này)";
 "settingsProjectsGroupNameDescription" = "Dự án của bạn vẫn giữ mã %1$@ và lịch sử của nó. Mỗi kho lưu trữ giữ nguyên tên riêng.";
+"settingsProjectsInactive" = "Không hoạt động";
+"settingsProjectsInactiveNote" = "Dự án không hoạt động rời hàng dự án ở thanh trên cùng để vào nhóm Không hoạt động ở cuối hàng. Thư mục, tác vụ và lịch sử của dự án vẫn còn.";
+"settingsProjectsInactiveUpdateHome" = "Hãy cập nhật Infinitary trên máy tính nơi thuyền phó của bạn đang chạy trước khi chuyển một dự án vào Không hoạt động hoặc khôi phục dự án đó.";
 "settingsProjectsIntegrations" = "Tích hợp";
 "settingsProjectsIntegrationsDescription" = "Các kết nối bị giới hạn bởi mục Dùng cho mà công việc của dự án này có thể dùng. Đổi mục Dùng cho của một kết nối trong Cài đặt → Tích hợp.";
 "settingsProjectsIntegrationsNone" = "Không có. Công việc của dự án chỉ dùng được các kết nối đặt Tất cả dự án.";
@@ -9732,8 +9736,14 @@
 "shellProjectCloseRow" = "Đóng hàng dự án";
 "shellProjectFocusPill" = "Tập trung vào một dự án: %1$@";
 "shellProjectFocusRow" = "Tập trung vào một dự án";
+"shellProjectInactive" = "Không hoạt động (%1$@)";
+"shellProjectInactiveList" = "Dự án không hoạt động";
 "shellProjectMoreMenu" = "Thêm dự án";
+"shellProjectMoveInactive" = "Chuyển vào Không hoạt động";
+"shellProjectMoveInactiveDetail" = "Thư mục, tác vụ và lịch sử của dự án vẫn còn.";
 "shellProjectPillWords" = "%2$@ · %3$@ đang chờ bạn · %4$@ đang làm · %1$@ đang nghỉ";
+"shellProjectRestore" = "Khôi phục";
+"shellProjectRestoreNamed" = "Khôi phục %1$@";
 "shellProjectShowAll" = "Hiện tất cả dự án";
 "shellPromptCheckConnection" = "hãy kiểm tra kết nối trước";
 "shellPromptConnectFirst" = "hãy kết nối gói đăng ký trước";

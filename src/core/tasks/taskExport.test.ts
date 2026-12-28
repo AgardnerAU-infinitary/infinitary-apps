@@ -230,6 +230,25 @@ describe("the task export (task-system P5)", () => {
     ).not.toHaveProperty("combinedInto");
   });
 
+  // https://github.com/infinitary-labs/infinitary-apps/issues/3175: a project comes back only when a person
+  // restores it, so a reload keeps it inactive; an export from before Inactive still reads.
+  it("carries an inactive project through an export and a reload", () => {
+    const source = populated();
+    const { id } = source.tasks.projects.list().find(({ key }) => key === "NIA") ?? { id: "" };
+    source.tasks.setProjectInactive(id, true);
+    const exported = exportTaskRecords(source.tasks, 5_000);
+    const target = new TaskService({ db: openInMemoryDatabase(), strict: true });
+    target.archive.importRecords(parseTaskExport(exported.join("\n")));
+    expect(exportTaskRecords(target, 5_000)).toEqual(exported);
+    expect(target.projects.list().filter((project) => project.inactiveAt !== undefined)).toEqual([
+      expect.objectContaining({ id }),
+    ]);
+    const older = exported.map((line) => line.replace(/,"inactiveAt":\d+/, ""));
+    expect(parseTaskExport(older.join("\n")).projects.find((p) => p.id === id)).not.toHaveProperty(
+      "inactiveAt",
+    );
+  });
+
   // INF-1288 piece 3, the captain's "Remove the two fields nothing reads":
   // an export an older build wrote still carries them.
   it("imports an older build's export with its retired fields, and exports it again without them", () => {

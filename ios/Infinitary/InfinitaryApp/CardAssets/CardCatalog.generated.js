@@ -277040,6 +277040,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `${account} ${where}`;
   }
+  function settingsProjectsActive() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نشط`;
+      case "cs":
+        return `Aktivní`;
+      case "de":
+        return `Aktiv`;
+      case "es":
+        return `Activo`;
+      case "fr":
+        return `Actif`;
+      case "ja":
+        return `アクティブ`;
+      case "ko":
+        return `활성`;
+      case "pl":
+        return `Aktywny`;
+      case "pt-BR":
+        return `Ativo`;
+      case "ru":
+        return `Активен`;
+      case "vi":
+        return `Đang hoạt động`;
+      case "zh-Hans":
+        return `活动`;
+      case "zh-Hant":
+        return `使用中`;
+      case "en-XA":
+        return `[Åçţîṽé ~~]`;
+      case "ar-XB":
+        return `‮Active‬`;
+    }
+    return `Active`;
+  }
   function settingsProjectsAutonomyOff() {
     switch (currentLanguage()) {
       case "ar":
@@ -281742,6 +281777,111 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Your project keeps its key ‬${key}‮ and its history. Each repository keeps its own name.‬`;
     }
     return `Your project keeps its key ${key} and its history. Each repository keeps its own name.`;
+  }
+  function settingsProjectsInactive() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `غير نشط`;
+      case "cs":
+        return `Neaktivní`;
+      case "de":
+        return `Inaktiv`;
+      case "es":
+        return `Inactivo`;
+      case "fr":
+        return `Inactif`;
+      case "ja":
+        return `非アクティブ`;
+      case "ko":
+        return `비활성`;
+      case "pl":
+        return `Nieaktywny`;
+      case "pt-BR":
+        return `Inativo`;
+      case "ru":
+        return `Неактивен`;
+      case "vi":
+        return `Không hoạt động`;
+      case "zh-Hans":
+        return `非活动`;
+      case "zh-Hant":
+        return `非使用中`;
+      case "en-XA":
+        return `[Îñáçţîṽé ~~~]`;
+      case "ar-XB":
+        return `‮Inactive‬`;
+    }
+    return `Inactive`;
+  }
+  function settingsProjectsInactiveNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يغادر المشروع غير النشط صف المشاريع في الشريط العلوي إلى مجموعة غير نشطة في آخره. ويبقى مجلده ومهامه وسجله.`;
+      case "cs":
+        return `Neaktivní projekt se z řádku projektů v horní liště přesune do skupiny Neaktivní na jeho konci. Jeho složka, úkoly a historie zůstanou.`;
+      case "de":
+        return `Ein inaktives Projekt verlässt die Projektzeile in der oberen Leiste und steht unter Inaktiv an ihrem Ende. Sein Ordner, seine Aufgaben und sein Verlauf bleiben.`;
+      case "es":
+        return `Un proyecto inactivo sale de la fila de proyectos de la barra superior y pasa a Inactivos, al final. Su carpeta, sus tareas y su historial se quedan.`;
+      case "fr":
+        return `Un projet inactif quitte la rangée des projets de la barre du haut pour Inactifs, à son extrémité. Son dossier, ses tâches et son historique restent.`;
+      case "ja":
+        return `非アクティブなプロジェクトは、上部バーのプロジェクトの列から、列の終わりの「非アクティブ」に移ります。フォルダ、タスク、履歴はそのまま残ります。`;
+      case "ko":
+        return `비활성 프로젝트는 위쪽 막대의 프로젝트 줄에서 빠져 줄 끝의 비활성으로 옮겨져요. 폴더, 작업, 기록은 그대로 남아요.`;
+      case "pl":
+        return `Nieaktywny projekt znika z wiersza projektów na górnym pasku i trafia do grupy Nieaktywne na jego końcu. Jego folder, zadania i historia zostają.`;
+      case "pt-BR":
+        return `Um projeto inativo sai da linha de projetos da barra superior e vai para Inativos, no final dela. A pasta, as tarefas e o histórico dele ficam.`;
+      case "ru":
+        return `Неактивный проект уходит из строки проектов на верхней панели в группу «Неактивные» в её конце. Его папка, задачи и история остаются.`;
+      case "vi":
+        return `Dự án không hoạt động rời hàng dự án ở thanh trên cùng để vào nhóm Không hoạt động ở cuối hàng. Thư mục, tác vụ và lịch sử của dự án vẫn còn.`;
+      case "zh-Hans":
+        return `非活动项目会离开顶部栏的项目栏，移到末尾的“非活动”中。它的文件夹、任务和历史都会保留。`;
+      case "zh-Hant":
+        return `非使用中的專案會離開頂端列的專案列，移到末端的「非使用中」。它的資料夾、任務和歷史都會保留。`;
+      case "en-XA":
+        return `[Åñ îñáçţîṽé þŕöĵéçţ ļéáṽéš ţĥé þŕöĵéçţ ŕöŵ îñ ţĥé ţöþ ƀáŕ ƒöŕ Îñáçţîṽé áţ îţš éñð. Îţš ƒöļðéŕ, ţášķš áñð ĥîšţöŕý šţáý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮An inactive project leaves the project row in the top bar for Inactive at its end. Its folder, tasks and history stay.‬`;
+    }
+    return `An inactive project leaves the project row in the top bar for Inactive at its end. Its folder, tasks and history stay.`;
+  }
+  function settingsProjectsInactiveUpdateHome() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حدّث Infinitary على الحاسوب الذي يقيم عليه نائب القبطان قبل أن تنقل مشروعًا إلى غير نشطة أو تستعيده.`;
+      case "cs":
+        return `Než projekt přesunete do neaktivních nebo zpět, aktualizujte aplikaci Infinitary na počítači, kde žije váš první důstojník.`;
+      case "de":
+        return `Aktualisiere Infinitary auf dem Computer, auf dem dein erster Offizier lebt, bevor du ein Projekt zu Inaktiv oder zurück verschiebst.`;
+      case "es":
+        return `Actualiza Infinitary en la computadora donde vive tu primer oficial antes de mover un proyecto a Inactivos o restaurarlo.`;
+      case "fr":
+        return `Mettez Infinitary à jour sur l’ordinateur où vit votre second avant de déplacer un projet vers Inactifs ou de le restaurer.`;
+      case "ja":
+        return `プロジェクトを非アクティブに移動したり元に戻したりする前に、一等航海士がいるコンピューターのInfinitaryをアップデートしてください。`;
+      case "ko":
+        return `프로젝트를 비활성으로 옮기거나 복원하기 전에 일등항해사가 있는 컴퓨터의 Infinitary를 업데이트하세요.`;
+      case "pl":
+        return `Zanim przeniesiesz projekt do nieaktywnych lub go przywrócisz, zaktualizuj Infinitary na komputerze, na którym działa twój pierwszy oficer.`;
+      case "pt-BR":
+        return `Atualize o Infinitary no computador onde seu imediato mora antes de mover um projeto para Inativos ou restaurá-lo.`;
+      case "ru":
+        return `Прежде чем перемещать проект в неактивные или возвращать его, обновите Infinitary на компьютере, где живёт ваш старпом.`;
+      case "vi":
+        return `Hãy cập nhật Infinitary trên máy tính nơi thuyền phó của bạn đang chạy trước khi chuyển một dự án vào Không hoạt động hoặc khôi phục dự án đó.`;
+      case "zh-Hans":
+        return `在将项目移到非活动或恢复之前，请先更新你的大副所在的电脑上的 Infinitary。`;
+      case "zh-Hant":
+        return `在將專案移到非使用中或還原之前，請先更新你的大副所在的電腦上的 Infinitary。`;
+      case "en-XA":
+        return `[Ûþðáţé Îñƒîñîţáŕý öñ ţĥé çöɱþûţéŕ ŵĥéŕé ýöûŕ ƒîŕšţ ɱáţé ļîṽéš ƀéƒöŕé ɱöṽîñĝ á þŕöĵéçţ ţö Îñáçţîṽé öŕ ƀáçķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Update Infinitary on the computer where your first mate lives before moving a project to Inactive or back.‬`;
+    }
+    return `Update Infinitary on the computer where your first mate lives before moving a project to Inactive or back.`;
   }
   function settingsProjectsIntegrations() {
     switch (currentLanguage()) {
@@ -333074,6 +333214,77 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Focus on a project`;
   }
+  function shellProjectInactive(input) {
+    const count = input.count;
+    switch (currentLanguage()) {
+      case "ar":
+        return `غير نشطة (${count})`;
+      case "cs":
+        return `Neaktivní (${count})`;
+      case "de":
+        return `Inaktiv (${count})`;
+      case "es":
+        return `Inactivos (${count})`;
+      case "fr":
+        return `Inactifs (${count})`;
+      case "ja":
+        return `非アクティブ（${count}）`;
+      case "ko":
+        return `비활성 (${count})`;
+      case "pl":
+        return `Nieaktywne (${count})`;
+      case "pt-BR":
+        return `Inativos (${count})`;
+      case "ru":
+        return `Неактивные (${count})`;
+      case "vi":
+        return `Không hoạt động (${count})`;
+      case "zh-Hans":
+        return `非活动（${count}）`;
+      case "zh-Hant":
+        return `非使用中（${count}）`;
+      case "en-XA":
+        return `[Îñáçţîṽé (${count}) ~~~~]`;
+      case "ar-XB":
+        return `‮Inactive (‬${count}‮)‬`;
+    }
+    return `Inactive (${count})`;
+  }
+  function shellProjectInactiveList() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشاريع غير النشطة`;
+      case "cs":
+        return `Neaktivní projekty`;
+      case "de":
+        return `Inaktive Projekte`;
+      case "es":
+        return `Proyectos inactivos`;
+      case "fr":
+        return `Projets inactifs`;
+      case "ja":
+        return `非アクティブなプロジェクト`;
+      case "ko":
+        return `비활성 프로젝트`;
+      case "pl":
+        return `Nieaktywne projekty`;
+      case "pt-BR":
+        return `Projetos inativos`;
+      case "ru":
+        return `Неактивные проекты`;
+      case "vi":
+        return `Dự án không hoạt động`;
+      case "zh-Hans":
+        return `非活动项目`;
+      case "zh-Hant":
+        return `非使用中的專案`;
+      case "en-XA":
+        return `[Îñáçţîṽé þŕöĵéçţš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Inactive projects‬`;
+    }
+    return `Inactive projects`;
+  }
   function shellProjectMoreCount(input) {
     const count = formatNumber(input.count);
     switch (currentLanguage()) {
@@ -333241,6 +333452,76 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `More projects`;
   }
+  function shellProjectMoveInactive() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقل إلى غير نشطة`;
+      case "cs":
+        return `Přesunout do neaktivních`;
+      case "de":
+        return `Zu Inaktiv verschieben`;
+      case "es":
+        return `Mover a Inactivos`;
+      case "fr":
+        return `Déplacer vers Inactifs`;
+      case "ja":
+        return `非アクティブに移動`;
+      case "ko":
+        return `비활성으로 이동`;
+      case "pl":
+        return `Przenieś do nieaktywnych`;
+      case "pt-BR":
+        return `Mover para Inativos`;
+      case "ru":
+        return `Переместить в неактивные`;
+      case "vi":
+        return `Chuyển vào Không hoạt động`;
+      case "zh-Hans":
+        return `移到非活动`;
+      case "zh-Hant":
+        return `移到非使用中`;
+      case "en-XA":
+        return `[Ṁöṽé ţö Îñáçţîṽé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Move to Inactive‬`;
+    }
+    return `Move to Inactive`;
+  }
+  function shellProjectMoveInactiveDetail() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبقى مجلده ومهامه وسجله.`;
+      case "cs":
+        return `Jeho složka, úkoly a historie zůstanou.`;
+      case "de":
+        return `Sein Ordner, seine Aufgaben und sein Verlauf bleiben.`;
+      case "es":
+        return `Su carpeta, sus tareas y su historial se quedan.`;
+      case "fr":
+        return `Son dossier, ses tâches et son historique restent.`;
+      case "ja":
+        return `フォルダ、タスク、履歴はそのまま残ります。`;
+      case "ko":
+        return `폴더, 작업, 기록은 그대로 남아요.`;
+      case "pl":
+        return `Jego folder, zadania i historia zostają.`;
+      case "pt-BR":
+        return `A pasta, as tarefas e o histórico dele ficam.`;
+      case "ru":
+        return `Его папка, задачи и история остаются.`;
+      case "vi":
+        return `Thư mục, tác vụ và lịch sử của dự án vẫn còn.`;
+      case "zh-Hans":
+        return `它的文件夹、任务和历史都会保留。`;
+      case "zh-Hant":
+        return `它的資料夾、任務和歷史都會保留。`;
+      case "en-XA":
+        return `[Îţš ƒöļðéŕ, ţášķš áñð ĥîšţöŕý šţáý. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its folder, tasks and history stay.‬`;
+    }
+    return `Its folder, tasks and history stay.`;
+  }
   function shellProjectPillWords(input) {
     const idle = input.idle;
     const name = input.name;
@@ -333279,6 +333560,77 @@ var PhoneCardCatalog = (function(exports) {
         return `${name}‮ · ‬${waiting}‮ waiting on you · ‬${working}‮ working · ‬${idle}‮ idle‬`;
     }
     return `${name} · ${waiting} waiting on you · ${working} working · ${idle} idle`;
+  }
+  function shellProjectRestore() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استعادة`;
+      case "cs":
+        return `Obnovit`;
+      case "de":
+        return `Wiederherstellen`;
+      case "es":
+        return `Restaurar`;
+      case "fr":
+        return `Restaurer`;
+      case "ja":
+        return `元に戻す`;
+      case "ko":
+        return `복원`;
+      case "pl":
+        return `Przywróć`;
+      case "pt-BR":
+        return `Restaurar`;
+      case "ru":
+        return `Вернуть`;
+      case "vi":
+        return `Khôi phục`;
+      case "zh-Hans":
+        return `恢复`;
+      case "zh-Hant":
+        return `還原`;
+      case "en-XA":
+        return `[Ŕéšţöŕé ~~~]`;
+      case "ar-XB":
+        return `‮Restore‬`;
+    }
+    return `Restore`;
+  }
+  function shellProjectRestoreNamed(input) {
+    const name = input.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `استعادة ${name}`;
+      case "cs":
+        return `Obnovit ${name}`;
+      case "de":
+        return `${name} wiederherstellen`;
+      case "es":
+        return `Restaurar ${name}`;
+      case "fr":
+        return `Restaurer ${name}`;
+      case "ja":
+        return `${name} を元に戻す`;
+      case "ko":
+        return `${name} 복원`;
+      case "pl":
+        return `Przywróć ${name}`;
+      case "pt-BR":
+        return `Restaurar ${name}`;
+      case "ru":
+        return `Вернуть ${name}`;
+      case "vi":
+        return `Khôi phục ${name}`;
+      case "zh-Hans":
+        return `恢复 ${name}`;
+      case "zh-Hant":
+        return `還原 ${name}`;
+      case "en-XA":
+        return `[Ŕéšţöŕé ${name} ~~~]`;
+      case "ar-XB":
+        return `‮Restore ‬${name}`;
+    }
+    return `Restore ${name}`;
   }
   function shellProjectShowAll() {
     switch (currentLanguage()) {
@@ -374254,6 +374606,7 @@ var PhoneCardCatalog = (function(exports) {
     settingsProjectsAccountsName,
     settingsProjectsAccountsNone,
     settingsProjectsAccountsThere,
+    settingsProjectsActive,
     settingsProjectsAutonomyOff,
     settingsProjectsAutonomyOn,
     settingsProjectsAutonomyPersonal,
@@ -374368,6 +374721,9 @@ var PhoneCardCatalog = (function(exports) {
     settingsProjectsForgeAccountDescription,
     settingsProjectsForgeAccountSignedOut,
     settingsProjectsGroupNameDescription,
+    settingsProjectsInactive,
+    settingsProjectsInactiveNote,
+    settingsProjectsInactiveUpdateHome,
     settingsProjectsIntegrations,
     settingsProjectsIntegrationsDescription,
     settingsProjectsIntegrationsNone,
@@ -375734,9 +376090,15 @@ var PhoneCardCatalog = (function(exports) {
     shellProjectCloseRow,
     shellProjectFocusPill,
     shellProjectFocusRow,
+    shellProjectInactive,
+    shellProjectInactiveList,
     shellProjectMoreCount,
     shellProjectMoreMenu,
+    shellProjectMoveInactive,
+    shellProjectMoveInactiveDetail,
     shellProjectPillWords,
+    shellProjectRestore,
+    shellProjectRestoreNamed,
     shellProjectShowAll,
     shellProjectWaitingElsewhere,
     shellPromptCheckConnection,
@@ -383789,6 +384151,7 @@ var PhoneCardCatalog = (function(exports) {
     "settingsProjectsAccountsName": ["account", "provider"],
     "settingsProjectsAccountsNone": [],
     "settingsProjectsAccountsThere": ["account", "where"],
+    "settingsProjectsActive": [],
     "settingsProjectsAutonomyOff": [],
     "settingsProjectsAutonomyOn": [],
     "settingsProjectsAutonomyPersonal": [],
@@ -383903,6 +384266,9 @@ var PhoneCardCatalog = (function(exports) {
     "settingsProjectsForgeAccountDescription": [],
     "settingsProjectsForgeAccountSignedOut": [],
     "settingsProjectsGroupNameDescription": ["key"],
+    "settingsProjectsInactive": [],
+    "settingsProjectsInactiveNote": [],
+    "settingsProjectsInactiveUpdateHome": [],
     "settingsProjectsIntegrations": [],
     "settingsProjectsIntegrationsDescription": [],
     "settingsProjectsIntegrationsNone": [],
@@ -385269,9 +385635,15 @@ var PhoneCardCatalog = (function(exports) {
     "shellProjectCloseRow": [],
     "shellProjectFocusPill": ["words"],
     "shellProjectFocusRow": [],
+    "shellProjectInactive": ["count"],
+    "shellProjectInactiveList": [],
     "shellProjectMoreCount": ["count"],
     "shellProjectMoreMenu": [],
+    "shellProjectMoveInactive": [],
+    "shellProjectMoveInactiveDetail": [],
     "shellProjectPillWords": ["idle", "name", "waiting", "working"],
+    "shellProjectRestore": [],
+    "shellProjectRestoreNamed": ["name"],
     "shellProjectShowAll": [],
     "shellProjectWaitingElsewhere": ["count"],
     "shellPromptCheckConnection": [],
@@ -393329,6 +393701,7 @@ var PhoneCardCatalog = (function(exports) {
     settingsProjectsAccountsName,
     settingsProjectsAccountsNone,
     settingsProjectsAccountsThere,
+    settingsProjectsActive,
     settingsProjectsAutonomyOff,
     settingsProjectsAutonomyOn,
     settingsProjectsAutonomyPersonal,
@@ -393443,6 +393816,9 @@ var PhoneCardCatalog = (function(exports) {
     settingsProjectsForgeAccountDescription,
     settingsProjectsForgeAccountSignedOut,
     settingsProjectsGroupNameDescription,
+    settingsProjectsInactive,
+    settingsProjectsInactiveNote,
+    settingsProjectsInactiveUpdateHome,
     settingsProjectsIntegrations,
     settingsProjectsIntegrationsDescription,
     settingsProjectsIntegrationsNone,
@@ -394809,9 +395185,15 @@ var PhoneCardCatalog = (function(exports) {
     shellProjectCloseRow,
     shellProjectFocusPill,
     shellProjectFocusRow,
+    shellProjectInactive,
+    shellProjectInactiveList,
     shellProjectMoreCount,
     shellProjectMoreMenu,
+    shellProjectMoveInactive,
+    shellProjectMoveInactiveDetail,
     shellProjectPillWords,
+    shellProjectRestore,
+    shellProjectRestoreNamed,
     shellProjectShowAll,
     shellProjectWaitingElsewhere,
     shellPromptCheckConnection,

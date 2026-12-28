@@ -179,6 +179,11 @@ Jeder Aufgabenschlüssel im Kopf einer Karte, in ihren Worten, in ihrem Titel un
 Drück auf das **×** neben der Auswahl (**Alle Projekte anzeigen**) oder wähl **Alle Projekte** in der Reihe, um wieder alles zu sehen.
 Infinitary merkt sich deinen Fokus, wenn du es neu startest.
 
+Um Projekte, an denen du gerade nicht arbeitest, aus der Reihe zu nehmen, klick in der offenen Reihe mit der rechten Maustaste auf eines und wähl **Zu Inaktiv verschieben**, oder drück **I**, während es ausgewählt ist.
+Es wandert zu **Inaktiv** am Ende der Reihe; ein Druck darauf listet diese Projekte auf.
+Sein Ordner, seine Aufgaben und sein Verlauf bleiben, und es bleibt dort, bis du **Wiederherstellen** drückst.
+**Einstellungen → Projekte** bietet dieselbe Wahl auf der Seite jedes Projekts, und der **Filter** auf deinem Telefon zeigt weiterhin alle Projekte.
+
 Auf deinem iPhone oder iPad tippst du rechts in der oberen Leiste auf **Filter**, um das Telefon auf ein Projekt zu konzentrieren.
 Das Telefon behält für jeden Computer seinen eigenen Fokus, getrennt von dem auf deinem Computer.
 Solange er an ist, nennt eine Zeile unter der oberen Leiste das Projekt; tipp auf ihr **×**, um wieder alle Projekte zu sehen.

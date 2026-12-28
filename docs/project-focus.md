@@ -37,6 +37,28 @@ The stage's spoken count still counts a checks wait as working (INF-676); only t
 A task resting at Working's end, waiting on others or put off by the captain, counts in neither (`countsAsWorking`), on the phone too.
 A project with nothing waiting, nothing working and nothing idle reads dimmer.
 
+## Inactive projects
+
+A person moves a dormant project out of the row, and it stays findable in a folded group, Inactive (n), at the row's end ([#3175](https://github.com/infinitary-labs/infinitary-apps/issues/3175)).
+Only their own press moves one, in either direction: no task, check, timer or first mate action does, so work that starts in an inactive project leaves it there.
+Its folder, tasks and history stay, and its crew runs on.
+
+- **Where it is kept.**
+  On the project's own row at the first mate's computer (`ProjectStore.setInactive`, `docs/saved-data/inactive-projects.md`), so every window shows the same group, a paired computer's included.
+  `inf:projects:inactive` is the one request, and a home too old for it is refused in words (`src/main/view/olderHomeRefusal.ts`).
+  An archived project is a removed one (`ProjectView.archived`), which is another fact; one that comes back to the list comes back active.
+- **Moving.**
+  A right-click on a project's pill, or on its line in the +N menu, offers Move to Inactive, and I on either moves it at once.
+  Every project with a pill can move, Scratch and the workspace too.
+  The project's page in Settings → Projects has the same press (`ProjectActivity.tsx`).
+- **The group.**
+  It leaves the row while it holds nothing, and its pill counts what waits on the captain in its projects.
+  Its list focuses a project by its name, which leaves it inactive, or restores it, and a restored project takes its old place, since the row keeps the board's order.
+- **What still counts it.**
+  `projectPillsOf` lists an inactive project as any other, marked `inactive`, and only `ProjectFocusControl` draws it apart: All projects' counts, the tail and a focus on it hold as before.
+- **On the phone.**
+  The phone's Filter sheet lists inactive projects among the others.
+
 ## What the focus does
 
 - The Tasks panel lists only the focused project's tasks, its search open or closed, and its collapsed summary counts only them.

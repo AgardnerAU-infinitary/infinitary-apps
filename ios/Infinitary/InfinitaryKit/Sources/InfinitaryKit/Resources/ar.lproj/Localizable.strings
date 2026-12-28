@@ -8291,6 +8291,7 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "لا شيء. ينتظر عمله حتى يشمل «الاستخدام في» لأحد الحسابات هذا المشروع.";
 "settingsProjectsAccountsThere" = "%1$@ %2$@";
+"settingsProjectsActive" = "نشط";
 "settingsProjectsAutonomyOff" = "العمل المنتهي ينتظر كلمتك.";
 "settingsProjectsAutonomyOn" = "العمل الذي يجتاز الفحوصات قد يُدمج دون سؤالك.";
 "settingsProjectsAutonomyPersonal" = "يُبنى في مكانه. العمل الذي يجتاز الفحوصات يُكتب فور انتهائه.";
@@ -8398,6 +8399,9 @@
 "settingsProjectsForgeAccountDescription" = "الحساب على مستضيف الشيفرة لهذا المشروع، الذي يجلب التغييرات ويدفعها ويفتح طلبات السحب وتحمل الإيداعات اسمه.";
 "settingsProjectsForgeAccountSignedOut" = "تم تسجيل الخروج (تنتظره المهام)";
 "settingsProjectsGroupNameDescription" = "يحتفظ مشروعك برمزه %1$@ وسجله. ويحتفظ كل مستودع باسمه.";
+"settingsProjectsInactive" = "غير نشط";
+"settingsProjectsInactiveNote" = "يغادر المشروع غير النشط صف المشاريع في الشريط العلوي إلى مجموعة غير نشطة في آخره. ويبقى مجلده ومهامه وسجله.";
+"settingsProjectsInactiveUpdateHome" = "حدّث Infinitary على الحاسوب الذي يقيم عليه نائب القبطان قبل أن تنقل مشروعًا إلى غير نشطة أو تستعيده.";
 "settingsProjectsIntegrations" = "التكاملات";
 "settingsProjectsIntegrationsDescription" = "الاتصالات المقيّدة بـ«الاستخدام في» التي يمكن أن يصل إليها عمل هذا المشروع. غيّر «الاستخدام في» لاتصال من الإعدادات ← التكاملات.";
 "settingsProjectsIntegrationsNone" = "لا شيء. لا يصل عمله إلا إلى الاتصالات المضبوطة على كل المشاريع.";
@@ -9732,8 +9736,14 @@
 "shellProjectCloseRow" = "إغلاق صف المشاريع";
 "shellProjectFocusPill" = "التركيز على مشروع: %1$@";
 "shellProjectFocusRow" = "التركيز على مشروع";
+"shellProjectInactive" = "غير نشطة (%1$@)";
+"shellProjectInactiveList" = "المشاريع غير النشطة";
 "shellProjectMoreMenu" = "مشاريع أخرى";
+"shellProjectMoveInactive" = "نقل إلى غير نشطة";
+"shellProjectMoveInactiveDetail" = "يبقى مجلده ومهامه وسجله.";
 "shellProjectPillWords" = "%2$@ · %3$@ بانتظارك · %4$@ قيد العمل · %1$@ خامل";
+"shellProjectRestore" = "استعادة";
+"shellProjectRestoreNamed" = "استعادة %1$@";
 "shellProjectShowAll" = "عرض كل المشاريع";
 "shellPromptCheckConnection" = "افحص اتصالك أولًا";
 "shellPromptConnectFirst" = "اربط اشتراكًا أولًا";

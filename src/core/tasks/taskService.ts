@@ -1610,6 +1610,13 @@ export class TaskService {
     );
   }
 
+  /** Move a project to Inactive or back (docs/project-focus.md, "Inactive projects"). */
+  setProjectInactive(projectId: string, inactive: boolean): { id: string; inactive: boolean } {
+    const project = this.projects.setInactive(projectId, inactive);
+    this.invalidatePresentation("projects");
+    return { id: project.id, inactive: project.inactiveAt !== undefined };
+  }
+
   /** Add, edit or remove one of a project's tags (`changeProjectTags`). */
   changeProjectTags(change: ProjectTagChange): ProjectTagChangeResult {
     const done = changeProjectTags(this.writer, change);

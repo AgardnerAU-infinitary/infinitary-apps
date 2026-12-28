@@ -179,6 +179,11 @@ Toda chave de tarefa no cabeçalho de um cartão, no seu texto, no seu título e
 Pressione o **×** ao lado da pílula (**Mostrar todos os projetos**), ou escolha **Todos os projetos** na fileira, para ver tudo de novo.
 O Infinitary lembra do seu foco quando você o reinicia.
 
+Para tirar da fileira os projetos em que você não está trabalhando, clique com o botão direito em um deles na fileira aberta e escolha **Mover para Inativos**, ou pressione **I** enquanto ele está selecionado.
+Ele vai para **Inativos**, no fim da fileira, que lista esses projetos quando você o pressiona.
+A pasta, as tarefas e o histórico dele ficam, e ele continua lá até você pressionar **Restaurar**.
+**Ajustes → Projetos** tem a mesma opção na página de cada projeto, e o **Filtro** do seu celular continua listando todos os projetos.
+
 No seu iPhone ou iPad, toque em **Filtro** à direita da barra superior para focar o celular em um projeto.
 O celular guarda o próprio foco para cada computador, separado do foco no seu computador.
 Enquanto ele está ativo, uma linha abaixo da barra superior diz o nome do projeto; toque no **×** dela para ver todos os projetos de novo.

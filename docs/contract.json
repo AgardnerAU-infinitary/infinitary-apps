@@ -102215,6 +102215,10 @@
                 "archived": {
                   "type": "boolean"
                 },
+                "inactive": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "tags": {
                   "type": "array",
                   "items": {
@@ -129705,6 +129709,10 @@
             "archived": {
               "type": "boolean"
             },
+            "inactive": {
+              "type": "boolean",
+              "const": true
+            },
             "tags": {
               "type": "array",
               "items": {
@@ -129810,6 +129818,40 @@
           "id",
           "name",
           "was"
+        ]
+      }
+    },
+    "inf:projects:inactive": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "boolean"
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "inactive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "inactive"
         ]
       }
     },
@@ -206356,6 +206398,10 @@
                 "archived": {
                   "type": "boolean"
                 },
+                "inactive": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "tags": {
                   "type": "array",
                   "items": {
@@ -211859,6 +211905,10 @@
                 },
                 "archived": {
                   "type": "boolean"
+                },
+                "inactive": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "tags": {
                   "type": "array",

@@ -16,7 +16,10 @@ import { closedLeftOutDone, type ProjectView, type TaskBoard, type TaskView } fr
  * the stage paints its crew ember or cyan.
  */
 
-export type FocusProjectInput = Pick<ProjectView, "id" | "key" | "name" | "repo" | "archived">;
+export type FocusProjectInput = Pick<
+  ProjectView,
+  "id" | "key" | "name" | "repo" | "archived" | "inactive"
+>;
 
 export type FocusTaskInput = NowGroupInput & Pick<TaskView, "projectId">;
 
@@ -28,6 +31,8 @@ export type ProjectPill = {
   waiting: number;
   working: number;
   idle: number;
+  /** The person moved it to Inactive: the row lists it in the group at its end. Absent otherwise. */
+  inactive?: true;
 };
 
 /** The pills and the totals the All projects pill shows. */
@@ -51,7 +56,9 @@ export type ProjectPills = {
  * Done rows a board read without its closed rows left out; an archived
  * project gets none (the captain's answer to INF-1091's question 8, and to
  * INF-1292's: one project of yours and an idle workspace leave nothing to
- * choose).
+ * choose). An inactive project is listed as any other and marked, so the
+ * totals, the tail and a focus on it all still count it; only the row
+ * (`ProjectFocusControl`) draws it apart.
  */
 export function projectPillsOf(board: {
   projects: readonly FocusProjectInput[];
@@ -91,6 +98,7 @@ export function projectPillsOf(board: {
       waiting: counts.get(project.id)?.waiting ?? 0,
       working: counts.get(project.id)?.working ?? 0,
       idle: counts.get(project.id)?.idle ?? 0,
+      ...(project.inactive ? { inactive: true as const } : {}),
     }));
   return { projects, ...totals, waitingAboutNoProject };
 }

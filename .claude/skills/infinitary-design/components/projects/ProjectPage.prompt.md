@@ -19,8 +19,12 @@ A row is its name with an info mark beside it (`core/InfoMark.prompt.md`) that s
 What a person must read before acting stays in the open under the name: a check turned off and since when, a paused batch, a review rule the host has, a value a project file sets, and how to move a folder.
 
 **The whole project's rows.**
-A project of one has them among its settings: Tags, Accounts and Integrations end Tasks, and Name is in Details, renaming the project and its repository together, in mono.
-A project of several has them in the last tab, Whole project: Name, which names the project alone and says each repository keeps its own name, then Tags, Accounts and Integrations.
+A project of one has them among its settings: Tags, Accounts, Integrations and Active or Inactive end Tasks, and Name is in Details, renaming the project and its repository together, in mono.
+A project of several has them in the last tab, Whole project: Name, which names the project alone and says each repository keeps its own name, then Tags, Accounts, Integrations and Active or Inactive.
+
+**Active or Inactive.**
+The whole project's rows end with one named for where the project is, Active or Inactive, its info mark saying what Inactive means and that the folder, tasks and history stay, and a small secondary Button that changes it: Move to Inactive, or Restore (`core/ProjectFocus.prompt.md`, "Inactive").
+A move the computer refuses says why under the name in `--danger` at `--text-xs`.
 
 **Tags.**
 The project's tags, alphabetical: each row names the tag at `--text-sm`, weight 500, with how many tasks carry it in quiet mono words beside it, its description under it in `--fg-3`, and small ghost Edit and Remove at its end, their names saying which tag.
@@ -57,7 +61,7 @@ After adding, the new repository's tab is chosen and focused, and the panel says
 A project added from Add project opens its page, with Add project's confirmation ("Added launch-site.", "Started git in it", "already added") in the panel, since the form is no longer in view.
 
 **Integrations.**
-Once any connection is limited by Use on, the whole project's rows end with a read-only Integrations row after its Accounts row: its info mark says these are the limited connections this project's work may reach and that Use on changes in Settings → Integrations, and its detail at `--text-sm` `--fg-1` lists their names ("Work notes"), or says "None.
+Once any connection is limited by Use on, the whole project's rows hold a read-only Integrations row after its Accounts row: its info mark says these are the limited connections this project's work may reach and that Use on changes in Settings → Integrations, and its detail at `--text-sm` `--fg-1` lists their names ("Work notes"), or says "None.
 Its work reaches only connections on All projects."
 With every connection on All projects the row is absent.
 

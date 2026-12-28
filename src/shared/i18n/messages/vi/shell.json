@@ -118,12 +118,18 @@
   "shellProjectCloseRow": "Đóng hàng dự án",
   "shellProjectFocusPill": "Tập trung vào một dự án: {words}",
   "shellProjectFocusRow": "Tập trung vào một dự án",
+  "shellProjectInactive": "Không hoạt động ({count})",
+  "shellProjectInactiveList": "Dự án không hoạt động",
   "shellProjectMoreCount": {
     "plural": "count",
     "other": "Thêm {count} dự án"
   },
   "shellProjectMoreMenu": "Thêm dự án",
+  "shellProjectMoveInactive": "Chuyển vào Không hoạt động",
+  "shellProjectMoveInactiveDetail": "Thư mục, tác vụ và lịch sử của dự án vẫn còn.",
   "shellProjectPillWords": "{name} · {waiting} đang chờ bạn · {working} đang làm · {idle} đang nghỉ",
+  "shellProjectRestore": "Khôi phục",
+  "shellProjectRestoreNamed": "Khôi phục {name}",
   "shellProjectShowAll": "Hiện tất cả dự án",
   "shellProjectWaitingElsewhere": {
     "plural": "count",

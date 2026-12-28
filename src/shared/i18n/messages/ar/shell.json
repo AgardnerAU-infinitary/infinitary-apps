@@ -123,6 +123,8 @@
   "shellProjectCloseRow": "إغلاق صف المشاريع",
   "shellProjectFocusPill": "التركيز على مشروع: {words}",
   "shellProjectFocusRow": "التركيز على مشروع",
+  "shellProjectInactive": "غير نشطة ({count})",
+  "shellProjectInactiveList": "المشاريع غير النشطة",
   "shellProjectMoreCount": {
     "plural": "count",
     "zero": "{count} مشروع آخر",
@@ -133,7 +135,11 @@
     "other": "{count} مشروع آخر"
   },
   "shellProjectMoreMenu": "مشاريع أخرى",
+  "shellProjectMoveInactive": "نقل إلى غير نشطة",
+  "shellProjectMoveInactiveDetail": "يبقى مجلده ومهامه وسجله.",
   "shellProjectPillWords": "{name} · {waiting} بانتظارك · {working} قيد العمل · {idle} خامل",
+  "shellProjectRestore": "استعادة",
+  "shellProjectRestoreNamed": "استعادة {name}",
   "shellProjectShowAll": "عرض كل المشاريع",
   "shellProjectWaitingElsewhere": {
     "plural": "count",

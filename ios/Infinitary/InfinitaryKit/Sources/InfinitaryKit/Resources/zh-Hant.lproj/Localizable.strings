@@ -8291,6 +8291,7 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "沒有。在某個帳號的「用於」包含這個專案之前，它的工作會等待。";
 "settingsProjectsAccountsThere" = "%1$@（%2$@）";
+"settingsProjectsActive" = "使用中";
 "settingsProjectsAutonomyOff" = "完成的工作會等你同意。";
 "settingsProjectsAutonomyOn" = "通過檢查的工作可以不問你就合併。";
 "settingsProjectsAutonomyPersonal" = "就地建置。通過檢查的工作一完成就會寫入。";
@@ -8398,6 +8399,9 @@
 "settingsProjectsForgeAccountDescription" = "這個專案在程式碼主機上的帳號，用來擷取、推送、開啟 pull request，並以它的名義署名提交。";
 "settingsProjectsForgeAccountSignedOut" = "已登出（任務會等待它）";
 "settingsProjectsGroupNameDescription" = "你的專案會保留它的任務編號前綴 %1$@ 和歷史。每個存放庫保留自己的名稱。";
+"settingsProjectsInactive" = "非使用中";
+"settingsProjectsInactiveNote" = "非使用中的專案會離開頂端列的專案列，移到末端的「非使用中」。它的資料夾、任務和歷史都會保留。";
+"settingsProjectsInactiveUpdateHome" = "在將專案移到非使用中或還原之前，請先更新你的大副所在的電腦上的 Infinitary。";
 "settingsProjectsIntegrations" = "整合";
 "settingsProjectsIntegrationsDescription" = "受「用於」限制、這個專案的工作可以使用的連線。在 設定 → 整合 中變更連線的「用於」。";
 "settingsProjectsIntegrationsNone" = "沒有。它的工作只能使用「用於」為所有專案的連線。";
@@ -9732,8 +9736,14 @@
 "shellProjectCloseRow" = "關閉專案列";
 "shellProjectFocusPill" = "聚焦在一個專案：%1$@";
 "shellProjectFocusRow" = "聚焦在一個專案";
+"shellProjectInactive" = "非使用中（%1$@）";
+"shellProjectInactiveList" = "非使用中的專案";
 "shellProjectMoreMenu" = "更多專案";
+"shellProjectMoveInactive" = "移到非使用中";
+"shellProjectMoveInactiveDetail" = "它的資料夾、任務和歷史都會保留。";
 "shellProjectPillWords" = "%2$@ · %3$@ 項等你處理 · %4$@ 項進行中 · %1$@ 項閒置";
+"shellProjectRestore" = "還原";
+"shellProjectRestoreNamed" = "還原 %1$@";
 "shellProjectShowAll" = "顯示所有專案";
 "shellPromptCheckConnection" = "請先檢查你的連線";
 "shellPromptConnectFirst" = "請先連結一個訂閱方案";

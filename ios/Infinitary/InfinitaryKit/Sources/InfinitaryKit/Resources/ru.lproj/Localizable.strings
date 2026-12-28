@@ -8291,6 +8291,7 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "Нет. Работа проекта ждёт, пока этот проект не появится в «Использовать в» какого-либо аккаунта.";
 "settingsProjectsAccountsThere" = "%1$@ %2$@";
+"settingsProjectsActive" = "Активен";
 "settingsProjectsAutonomyOff" = "Готовая работа ждёт вашего слова.";
 "settingsProjectsAutonomyOn" = "Работа, которая прошла проверки, может сливаться, не спрашивая вас.";
 "settingsProjectsAutonomyPersonal" = "Собирается прямо в папке. Работа, которая прошла проверки, записывается сразу, как только готова.";
@@ -8398,6 +8399,9 @@
 "settingsProjectsForgeAccountDescription" = "Аккаунт на хостинге кода этого проекта, который получает изменения, отправляет их, открывает пул-реквесты и чьё имя стоит в коммитах.";
 "settingsProjectsForgeAccountSignedOut" = "Выход выполнен (задачи ждут его)";
 "settingsProjectsGroupNameDescription" = "Ваш проект сохраняет префикс задач %1$@ и свою историю. Каждый репозиторий сохраняет своё имя.";
+"settingsProjectsInactive" = "Неактивен";
+"settingsProjectsInactiveNote" = "Неактивный проект уходит из строки проектов на верхней панели в группу «Неактивные» в её конце. Его папка, задачи и история остаются.";
+"settingsProjectsInactiveUpdateHome" = "Прежде чем перемещать проект в неактивные или возвращать его, обновите Infinitary на компьютере, где живёт ваш старпом.";
 "settingsProjectsIntegrations" = "Интеграции";
 "settingsProjectsIntegrationsDescription" = "Подключения, ограниченные «Использовать в», к которым может обращаться работа этого проекта. Изменить «Использовать в» для подключения можно в разделе «Настройки → Интеграции».";
 "settingsProjectsIntegrationsNone" = "Нет. Работа проекта обращается только к подключениям с вариантом «Все проекты».";
@@ -9732,8 +9736,14 @@
 "shellProjectCloseRow" = "Закрыть строку проектов";
 "shellProjectFocusPill" = "Фокус на проекте: %1$@";
 "shellProjectFocusRow" = "Фокус на проекте";
+"shellProjectInactive" = "Неактивные (%1$@)";
+"shellProjectInactiveList" = "Неактивные проекты";
 "shellProjectMoreMenu" = "Другие проекты";
+"shellProjectMoveInactive" = "Переместить в неактивные";
+"shellProjectMoveInactiveDetail" = "Его папка, задачи и история остаются.";
 "shellProjectPillWords" = "%2$@ · ждут вас: %3$@ · в работе: %4$@ · простаивают: %1$@";
+"shellProjectRestore" = "Вернуть";
+"shellProjectRestoreNamed" = "Вернуть %1$@";
 "shellProjectShowAll" = "Показать все проекты";
 "shellPromptCheckConnection" = "сначала проверьте подключение";
 "shellPromptConnectFirst" = "сначала подключите подписку";

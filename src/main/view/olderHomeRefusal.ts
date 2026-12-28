@@ -10,6 +10,8 @@ import { crewmateFilesUnheard, crewmateLineTooLong } from "./crewmateTabFiles";
 
 /** A project's name and tags changed from here (`paired-project-edits.md`). */
 const PAIRED_PROJECT_EDITS = contractChange("paired-project-edits");
+/** A project moved to Inactive or back (`inactive-projects.md`). */
+const INACTIVE_PROJECTS = contractChange("inactive-projects");
 /** A home that keeps a custom connection's allowance reader (`custom-allowance-reader.md`). */
 const CUSTOM_ALLOWANCE_READER = contractChange("custom-allowance-reader");
 /** A home that carries a work computer's sign-in with another account there (`computer-sign-in-another.md`). */
@@ -79,6 +81,8 @@ export function refusedForOlderHome(
     throw new Error(
       `Update Infinitary on ${HOME.the} before changing a project's name or tags here.`,
     );
+  if (channel === "inf:projects:inactive" && !listsChange(homeChanges, INACTIVE_PROJECTS))
+    throw new Error(m.settingsProjectsInactiveUpdateHome());
   // An older home reads a schedule strictly, and would refuse further times in its own words.
   if (timesSent(channel, rawArgs) && !listsChange(homeChanges, AUTOMATION_SEVERAL_TIMES))
     throw new Error(m.settingsAutomationUpdateHomeForTimes());

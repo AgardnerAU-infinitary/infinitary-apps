@@ -118,12 +118,18 @@
   "shellProjectCloseRow": "关闭项目栏",
   "shellProjectFocusPill": "聚焦于一个项目：{words}",
   "shellProjectFocusRow": "聚焦于一个项目",
+  "shellProjectInactive": "非活动（{count}）",
+  "shellProjectInactiveList": "非活动项目",
   "shellProjectMoreCount": {
     "plural": "count",
     "other": "还有 {count} 个项目"
   },
   "shellProjectMoreMenu": "更多项目",
+  "shellProjectMoveInactive": "移到非活动",
+  "shellProjectMoveInactiveDetail": "它的文件夹、任务和历史都会保留。",
   "shellProjectPillWords": "{name} · {waiting} 个等你处理 · {working} 个进行中 · {idle} 个空闲",
+  "shellProjectRestore": "恢复",
+  "shellProjectRestoreNamed": "恢复 {name}",
   "shellProjectShowAll": "显示所有项目",
   "shellProjectWaitingElsewhere": {
     "plural": "count",

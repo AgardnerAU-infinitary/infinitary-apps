@@ -179,6 +179,11 @@ Chaque clé de tâche dans l’en-tête d’une carte, son texte, son titre et s
 Appuyez sur le **×** à côté de la pastille (**Afficher tous les projets**), ou choisissez **Tous les projets** dans la rangée, pour tout revoir.
 Infinitary se souvient de votre focus quand vous le redémarrez.
 
+Pour retirer de la rangée les projets sur lesquels vous ne travaillez pas, faites un clic droit sur l’un d’eux dans la rangée ouverte et choisissez **Déplacer vers Inactifs**, ou appuyez sur **I** quand il est sélectionné.
+Il passe dans **Inactifs**, au bout de la rangée, qui liste ces projets quand vous appuyez dessus.
+Son dossier, ses tâches et son historique restent, et il y demeure jusqu’à ce que vous appuyiez sur **Restaurer**.
+**Réglages → Projets** propose le même choix sur la page de chaque projet, et le **Filtre** de votre téléphone liste toujours tous les projets.
+
 Sur votre iPhone ou iPad, touchez **Filtre** à droite de la barre du haut pour concentrer le téléphone sur un projet.
 Le téléphone garde son propre focus pour chaque ordinateur, à part de celui de votre ordinateur.
 Tant qu’il est actif, une ligne sous la barre du haut nomme le projet ; touchez son **×** pour revoir tous les projets.

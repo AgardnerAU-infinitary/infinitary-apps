@@ -17,6 +17,15 @@ The row is centred on the bar, the same line as the folded pill, and held 12px i
 A row too wide for that room ends in a +N pill with the hidden projects' waiting count, which opens a menu of the rest (`--bg-2`, a `--line-2` hairline, `--radius-m`); the focused project always keeps its pill in the row.
 The row ends in a 26px icon button, the same chevron turned back to point left, Close the project row, with the key Esc.
 
+**Inactive.**
+A project the person moved to Inactive has no pill: after the last pill, or the +N, the row holds one more, "Inactive (3)", with its projects' waiting count, and nothing at all while there are none.
+A press opens its list under it, aligned to its end, in the +N menu's surface and never wider than its words need: one line per project, its name and counts, then a small ghost Restore.
+The name focuses the window on the project and leaves it inactive; Restore puts its pill back where it was.
+Focused on an inactive project, the Inactive pill has the focused pill's accent, and the project's line in the list its fill.
+A right-click on a project's pill, or its line in the +N menu, opens the row menu at the press with one item, Move to Inactive, its key I at its end and under it "Its folder, tasks and history stay."
+Both keep the row open: it is measured again in place with nothing gliding, and focus goes to the next project, then the one before, then All projects.
+A move the computer refuses says why in `--danger` on the same surface under the row's end.
+
 **Motion.**
 Opening, each pill glides from the pill's left edge to its place, so the row fans out both ways, over `--dur-med` (`--ease-out`), fading in, each one 24ms after the last up to 120ms, and its counts fade in a beat after.
 Folding plays the glide back into the pill over `--dur-quick`, the checked pill staying solid.
@@ -24,7 +33,7 @@ Reduced motion makes both a cut.
 
 **Keys and focus.**
 The arrows, Home and End move along the row; Enter or Space picks and folds it.
-Esc closes the menu first, then folds the row, wherever focus is: a row the pointer opened folds on an Esc from the message box too.
+Esc closes the menu or the Inactive list first, then folds the row, wherever focus is: a row the pointer opened folds on an Esc from the message box too.
 A press outside, the window changing size or losing focus folds it too.
 Focus on a project (⇧⌘P) opens the row with focus on the checked pill, and folding returns focus to the pill.
 

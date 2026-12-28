@@ -118,12 +118,18 @@
   "shellProjectCloseRow": "プロジェクトの列を閉じる",
   "shellProjectFocusPill": "プロジェクトに絞り込む：{words}",
   "shellProjectFocusRow": "プロジェクトに絞り込む",
+  "shellProjectInactive": "非アクティブ（{count}）",
+  "shellProjectInactiveList": "非アクティブなプロジェクト",
   "shellProjectMoreCount": {
     "plural": "count",
     "other": "ほか{count}件のプロジェクト"
   },
   "shellProjectMoreMenu": "その他のプロジェクト",
+  "shellProjectMoveInactive": "非アクティブに移動",
+  "shellProjectMoveInactiveDetail": "フォルダ、タスク、履歴はそのまま残ります。",
   "shellProjectPillWords": "{name} · {waiting}件があなた待ち · {working}件が作業中 · {idle}件がアイドル",
+  "shellProjectRestore": "元に戻す",
+  "shellProjectRestoreNamed": "{name} を元に戻す",
   "shellProjectShowAll": "すべてのプロジェクトを表示",
   "shellProjectWaitingElsewhere": {
     "plural": "count",

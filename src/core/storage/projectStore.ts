@@ -37,6 +37,8 @@ export type ProjectRecord = {
   archivedAt: number | null;
   /** The project a move combined this removed one into (INF-5005), when one did. */
   combinedInto?: string | null;
+  /** When a person moved it to Inactive (docs/project-focus.md), while it is there. */
+  inactiveAt?: number | undefined;
 };
 
 type Row = {
@@ -49,6 +51,7 @@ type Row = {
   created_at: number;
   archived_at: number | null;
   combined_into?: string | null;
+  inactive_at?: number | null;
 };
 
 function fromRow(row: Row): ProjectRecord {
@@ -62,6 +65,7 @@ function fromRow(row: Row): ProjectRecord {
     createdAt: row.created_at,
     archivedAt: row.archived_at,
     ...(row.combined_into ? { combinedInto: row.combined_into } : {}),
+    ...(row.inactive_at ? { inactiveAt: row.inactive_at } : {}),
   };
 }
 
@@ -269,6 +273,26 @@ export class ProjectStore {
       .run(name, projectId);
   }
 
+  /**
+   * Move a live project to Inactive, or back (docs/project-focus.md,
+   * "Inactive projects"). Only a person's own press asks for either: no
+   * task, check or timer writes this, so work that starts in an inactive
+   * project leaves it where they put it.
+   */
+  setInactive(projectId: string, inactive: boolean): ProjectRecord {
+    const project = this.get(projectId);
+    if (!project || project.archivedAt !== null)
+      throw new Error("That project is not here. It may have been removed."); // i18n-exempt: a refusal in English, as a rename's
+    if ((project.inactiveAt !== undefined) === inactive) return project;
+    this.saveInactive(projectId, inactive ? Date.now() : null);
+    return this.get(projectId) as ProjectRecord;
+  }
+
+  private saveInactive(projectId: string, at: number | null): void {
+    // i18n-exempt: SQL, never shown to a person
+    this.db.prepare("UPDATE projects SET inactive_at = ? WHERE id = ?").run(at, projectId);
+  }
+
   /** A row verbatim (the task export's reload); the caller checked for collisions. */
   insert(project: ProjectRecord): void {
     this.db
@@ -287,6 +311,7 @@ export class ProjectStore {
         project.archivedAt,
         project.combinedInto ?? null,
       );
+    if (project.inactiveAt !== undefined) this.saveInactive(project.id, project.inactiveAt);
   }
 
   /** A project's sequence never runs backwards; an import raises it to what its rows used. */
@@ -356,12 +381,13 @@ export class ProjectStore {
    * A removed project back on the list with its key, numbering and task
    * history (INF-5005): the project a repository was made with, when that
    * repository moves to a project of its own again. It takes the
-   * repository's name, as a project of one does.
+   * repository's name, as a project of one does, and comes back active:
+   * asking for it again is using it.
    */
   revive(projectId: string, name: string): void {
     this.db
       .prepare(
-        "UPDATE projects SET archived_at = NULL, combined_into = NULL, name = ? WHERE id = ? AND kind = 'repo' AND archived_at IS NOT NULL",
+        "UPDATE projects SET archived_at = NULL, combined_into = NULL, inactive_at = NULL, name = ? WHERE id = ? AND kind = 'repo' AND archived_at IS NOT NULL",
       )
       .run(name, projectId);
   }

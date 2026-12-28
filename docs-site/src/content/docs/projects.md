@@ -179,6 +179,11 @@ Every task key in a card's head, its words, its title and thread, a task's page,
 Press the **×** beside the pill (**Show all projects**), or pick **All projects** in the row, to see everything again.
 Infinitary remembers your focus when you restart it.
 
+To clear projects you are not working on out of the row, right-click one in the open row and choose **Move to Inactive**, or press **I** while it is selected.
+It moves into **Inactive** at the end of the row, which lists those projects when you press it.
+Its folder, tasks and history stay, and it stays there until you press **Restore**.
+**Settings → Projects** has the same choice on each project's page, and your phone's **Filter** still lists every project.
+
 On your iPhone or iPad, tap **Filter** at the right of the top bar to focus the phone on one project.
 The phone keeps its own focus for each computer, apart from the one on your computer.
 While it is on, a row under the top bar names the project; tap its **×** to see every project again.

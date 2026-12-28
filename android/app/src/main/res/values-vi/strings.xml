@@ -9203,6 +9203,7 @@
     <string name="settingsProjectsAccountsName">%2$s %1$s</string>
     <string name="settingsProjectsAccountsNone">Không có. Công việc của dự án sẽ chờ cho đến khi mục Dùng cho của một tài khoản bao gồm dự án này.</string>
     <string name="settingsProjectsAccountsThere">%1$s %2$s</string>
+    <string name="settingsProjectsActive">Đang hoạt động</string>
     <string name="settingsProjectsAutonomyOff">Công việc đã xong sẽ chờ lời đồng ý của bạn.</string>
     <string name="settingsProjectsAutonomyOn">Công việc vượt qua các kiểm tra có thể tự động gộp mà không cần hỏi bạn.</string>
     <string name="settingsProjectsAutonomyPersonal">Xây dựng tại chỗ. Công việc vượt qua các kiểm tra sẽ được ghi ngay khi hoàn tất.</string>
@@ -9331,6 +9332,9 @@
     <string name="settingsProjectsForgeAccountDescription">Tài khoản trên máy chủ mã nguồn của dự án này dùng để lấy về, đẩy lên, mở pull request và đứng tên các commit.</string>
     <string name="settingsProjectsForgeAccountSignedOut">Đã đăng xuất (tác vụ chờ tài khoản này)</string>
     <string name="settingsProjectsGroupNameDescription">Dự án của bạn vẫn giữ mã %1$s và lịch sử của nó. Mỗi kho lưu trữ giữ nguyên tên riêng.</string>
+    <string name="settingsProjectsInactive">Không hoạt động</string>
+    <string name="settingsProjectsInactiveNote">Dự án không hoạt động rời hàng dự án ở thanh trên cùng để vào nhóm Không hoạt động ở cuối hàng. Thư mục, tác vụ và lịch sử của dự án vẫn còn.</string>
+    <string name="settingsProjectsInactiveUpdateHome">Hãy cập nhật Infinitary trên máy tính nơi thuyền phó của bạn đang chạy trước khi chuyển một dự án vào Không hoạt động hoặc khôi phục dự án đó.</string>
     <string name="settingsProjectsIntegrations">Tích hợp</string>
     <string name="settingsProjectsIntegrationsDescription">Các kết nối bị giới hạn bởi mục Dùng cho mà công việc của dự án này có thể dùng. Đổi mục Dùng cho của một kết nối trong Cài đặt → Tích hợp.</string>
     <string name="settingsProjectsIntegrationsNone">Không có. Công việc của dự án chỉ dùng được các kết nối đặt Tất cả dự án.</string>
@@ -10761,11 +10765,17 @@
     <string name="shellProjectCloseRow">Đóng hàng dự án</string>
     <string name="shellProjectFocusPill">Tập trung vào một dự án: %1$s</string>
     <string name="shellProjectFocusRow">Tập trung vào một dự án</string>
+    <string name="shellProjectInactive">Không hoạt động (%1$s)</string>
+    <string name="shellProjectInactiveList">Dự án không hoạt động</string>
     <plurals name="shellProjectMoreCount">
         <item quantity="other">Thêm %1$s dự án</item>
     </plurals>
     <string name="shellProjectMoreMenu">Thêm dự án</string>
+    <string name="shellProjectMoveInactive">Chuyển vào Không hoạt động</string>
+    <string name="shellProjectMoveInactiveDetail">Thư mục, tác vụ và lịch sử của dự án vẫn còn.</string>
     <string name="shellProjectPillWords">%2$s · %3$s đang chờ bạn · %4$s đang làm · %1$s đang nghỉ</string>
+    <string name="shellProjectRestore">Khôi phục</string>
+    <string name="shellProjectRestoreNamed">Khôi phục %1$s</string>
     <string name="shellProjectShowAll">Hiện tất cả dự án</string>
     <plurals name="shellProjectWaitingElsewhere">
         <item quantity="other">%1$s đang chờ nơi khác</item>

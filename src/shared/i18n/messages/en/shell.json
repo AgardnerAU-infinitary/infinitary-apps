@@ -119,13 +119,19 @@
   "shellProjectCloseRow": "Close the project row",
   "shellProjectFocusPill": "Focus on a project: {words}",
   "shellProjectFocusRow": "Focus on a project",
+  "shellProjectInactive": "Inactive ({count})",
+  "shellProjectInactiveList": "Inactive projects",
   "shellProjectMoreCount": {
     "plural": "count",
     "one": "{count} more projects",
     "other": "{count} more projects"
   },
   "shellProjectMoreMenu": "More projects",
+  "shellProjectMoveInactive": "Move to Inactive",
+  "shellProjectMoveInactiveDetail": "Its folder, tasks and history stay.",
   "shellProjectPillWords": "{name} · {waiting} waiting on you · {working} working · {idle} idle",
+  "shellProjectRestore": "Restore",
+  "shellProjectRestoreNamed": "Restore {name}",
   "shellProjectShowAll": "Show all projects",
   "shellProjectWaitingElsewhere": {
     "plural": "count",

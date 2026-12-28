@@ -120,6 +120,8 @@
   "shellProjectCloseRow": "Fechar a linha de projetos",
   "shellProjectFocusPill": "Focar em um projeto: {words}",
   "shellProjectFocusRow": "Focar em um projeto",
+  "shellProjectInactive": "Inativos ({count})",
+  "shellProjectInactiveList": "Projetos inativos",
   "shellProjectMoreCount": {
     "plural": "count",
     "one": "Mais {count} projeto",
@@ -127,7 +129,11 @@
     "other": "Mais {count} projetos"
   },
   "shellProjectMoreMenu": "Mais projetos",
+  "shellProjectMoveInactive": "Mover para Inativos",
+  "shellProjectMoveInactiveDetail": "A pasta, as tarefas e o histórico dele ficam.",
   "shellProjectPillWords": "{name} · {waiting} esperando por você · {working} trabalhando · {idle} ociosas",
+  "shellProjectRestore": "Restaurar",
+  "shellProjectRestoreNamed": "Restaurar {name}",
   "shellProjectShowAll": "Mostrar todos os projetos",
   "shellProjectWaitingElsewhere": {
     "plural": "count",

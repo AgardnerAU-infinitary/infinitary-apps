@@ -9203,6 +9203,7 @@
     <string name="settingsProjectsAccountsName">%2$s %1$s</string>
     <string name="settingsProjectsAccountsNone">沒有。在某個帳號的「用於」包含這個專案之前，它的工作會等待。</string>
     <string name="settingsProjectsAccountsThere">%1$s（%2$s）</string>
+    <string name="settingsProjectsActive">使用中</string>
     <string name="settingsProjectsAutonomyOff">完成的工作會等你同意。</string>
     <string name="settingsProjectsAutonomyOn">通過檢查的工作可以不問你就合併。</string>
     <string name="settingsProjectsAutonomyPersonal">就地建置。通過檢查的工作一完成就會寫入。</string>
@@ -9331,6 +9332,9 @@
     <string name="settingsProjectsForgeAccountDescription">這個專案在程式碼主機上的帳號，用來擷取、推送、開啟 pull request，並以它的名義署名提交。</string>
     <string name="settingsProjectsForgeAccountSignedOut">已登出（任務會等待它）</string>
     <string name="settingsProjectsGroupNameDescription">你的專案會保留它的任務編號前綴 %1$s 和歷史。每個存放庫保留自己的名稱。</string>
+    <string name="settingsProjectsInactive">非使用中</string>
+    <string name="settingsProjectsInactiveNote">非使用中的專案會離開頂端列的專案列，移到末端的「非使用中」。它的資料夾、任務和歷史都會保留。</string>
+    <string name="settingsProjectsInactiveUpdateHome">在將專案移到非使用中或還原之前，請先更新你的大副所在的電腦上的 Infinitary。</string>
     <string name="settingsProjectsIntegrations">整合</string>
     <string name="settingsProjectsIntegrationsDescription">受「用於」限制、這個專案的工作可以使用的連線。在 設定 → 整合 中變更連線的「用於」。</string>
     <string name="settingsProjectsIntegrationsNone">沒有。它的工作只能使用「用於」為所有專案的連線。</string>
@@ -10761,11 +10765,17 @@
     <string name="shellProjectCloseRow">關閉專案列</string>
     <string name="shellProjectFocusPill">聚焦在一個專案：%1$s</string>
     <string name="shellProjectFocusRow">聚焦在一個專案</string>
+    <string name="shellProjectInactive">非使用中（%1$s）</string>
+    <string name="shellProjectInactiveList">非使用中的專案</string>
     <plurals name="shellProjectMoreCount">
         <item quantity="other">還有 %1$s 個專案</item>
     </plurals>
     <string name="shellProjectMoreMenu">更多專案</string>
+    <string name="shellProjectMoveInactive">移到非使用中</string>
+    <string name="shellProjectMoveInactiveDetail">它的資料夾、任務和歷史都會保留。</string>
     <string name="shellProjectPillWords">%2$s · %3$s 項等你處理 · %4$s 項進行中 · %1$s 項閒置</string>
+    <string name="shellProjectRestore">還原</string>
+    <string name="shellProjectRestoreNamed">還原 %1$s</string>
     <string name="shellProjectShowAll">顯示所有專案</string>
     <plurals name="shellProjectWaitingElsewhere">
         <item quantity="other">其他專案有 %1$s 項等你處理</item>

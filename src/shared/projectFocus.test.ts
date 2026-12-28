@@ -75,6 +75,30 @@ describe("projectPillsOf", () => {
     ]);
     expect([pills.working, pills.idle]).toEqual([0, 1]);
   });
+  // https://github.com/infinitary-labs/infinitary-apps/issues/3175: an inactive project stays findable, and
+  // moving it hides nothing that waits on the person or lets go of their focus.
+  it("marks an inactive project in its place, and still counts what waits in it", () => {
+    const pills = projectPillsOf({
+      projects: [app, { ...site, inactive: true }],
+      tasks: [task("s1", "p-site", { waitingCardId: "card-pricing" })],
+    });
+    expect(pills.projects).toEqual([
+      { id: "p-app", key: "INF", name: "infinitary", waiting: 0, working: 0, idle: 0 },
+      {
+        id: "p-site",
+        key: "WEB",
+        name: "website",
+        waiting: 1,
+        working: 0,
+        idle: 0,
+        inactive: true,
+      },
+    ]);
+    expect(pills.waiting).toBe(1);
+    expect(waitingElsewhere(pills, "p-app")).toBe(1);
+    expect(pillShown(pills)).toBe(true);
+    expect(heldFocus("p-site", pills)).toBe("p-site");
+  });
   it("counts each project's waiting and working tasks the way the Tasks summary does", () => {
     const pills = projectPillsOf({
       projects: [app, site],

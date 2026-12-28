@@ -13,6 +13,7 @@ import { migration as pluginListingStateStep } from "./migration-steps/plugin-li
 import { migration as heartbeatAnswersStep } from "./migration-steps/heartbeat-answers";
 import { migration as taskSearchIndexStep } from "./migration-steps/task-search-index";
 import { migration as placeQuestionsStep } from "./migration-steps/place-questions";
+import { migration as inactiveProjectsStep } from "./migration-steps/inactive-projects";
 
 export const MIGRATION_STEPS: readonly Migration[] = [
   cardRowEndingsStep,
@@ -28,4 +29,5 @@ export const MIGRATION_STEPS: readonly Migration[] = [
   heartbeatAnswersStep,
   taskSearchIndexStep,
   placeQuestionsStep,
+  inactiveProjectsStep,
 ];

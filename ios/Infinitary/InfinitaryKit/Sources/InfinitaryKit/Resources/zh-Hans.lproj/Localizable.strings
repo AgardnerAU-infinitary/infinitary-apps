@@ -8291,6 +8291,7 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "没有。在某个账户的“用于”包含此项目之前，它的工作会等待。";
 "settingsProjectsAccountsThere" = "%1$@（%2$@）";
+"settingsProjectsActive" = "活动";
 "settingsProjectsAutonomyOff" = "完成的工作会等你确认。";
 "settingsProjectsAutonomyOn" = "通过检查的工作可以不经询问直接合并。";
 "settingsProjectsAutonomyPersonal" = "就地构建。通过检查的工作一完成就会写入。";
@@ -8398,6 +8399,9 @@
 "settingsProjectsForgeAccountDescription" = "这个项目在代码托管平台上的账户，用于获取、推送、创建拉取请求，并以它的名义署名提交。";
 "settingsProjectsForgeAccountSignedOut" = "已退出登录（任务会等待它）";
 "settingsProjectsGroupNameDescription" = "你的项目会保留它的任务编号前缀 %1$@ 和历史。每个仓库保留自己的名称。";
+"settingsProjectsInactive" = "非活动";
+"settingsProjectsInactiveNote" = "非活动项目会离开顶部栏的项目栏，移到末尾的“非活动”中。它的文件夹、任务和历史都会保留。";
+"settingsProjectsInactiveUpdateHome" = "在将项目移到非活动或恢复之前，请先更新你的大副所在的电脑上的 Infinitary。";
 "settingsProjectsIntegrations" = "集成";
 "settingsProjectsIntegrationsDescription" = "受“用于”限制、此项目的工作可以使用的连接。在 设置 → 集成 中更改连接的“用于”。";
 "settingsProjectsIntegrationsNone" = "没有。它的工作只能使用“用于”为所有项目的连接。";
@@ -9732,8 +9736,14 @@
 "shellProjectCloseRow" = "关闭项目栏";
 "shellProjectFocusPill" = "聚焦于一个项目：%1$@";
 "shellProjectFocusRow" = "聚焦于一个项目";
+"shellProjectInactive" = "非活动（%1$@）";
+"shellProjectInactiveList" = "非活动项目";
 "shellProjectMoreMenu" = "更多项目";
+"shellProjectMoveInactive" = "移到非活动";
+"shellProjectMoveInactiveDetail" = "它的文件夹、任务和历史都会保留。";
 "shellProjectPillWords" = "%2$@ · %3$@ 个等你处理 · %4$@ 个进行中 · %1$@ 个空闲";
+"shellProjectRestore" = "恢复";
+"shellProjectRestoreNamed" = "恢复 %1$@";
 "shellProjectShowAll" = "显示所有项目";
 "shellPromptCheckConnection" = "请先检查你的连接";
 "shellPromptConnectFirst" = "请先连接一个订阅";

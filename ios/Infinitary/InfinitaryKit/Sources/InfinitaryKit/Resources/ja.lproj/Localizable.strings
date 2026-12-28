@@ -8291,6 +8291,7 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "ありません。どれかのアカウントの使用先にこのプロジェクトが入るまで、作業は待機します。";
 "settingsProjectsAccountsThere" = "%1$@（%2$@）";
+"settingsProjectsActive" = "アクティブ";
 "settingsProjectsAutonomyOff" = "完了した作業はあなたの承認を待ちます。";
 "settingsProjectsAutonomyOn" = "チェックに合格した作業は、確認なしでマージされることがあります。";
 "settingsProjectsAutonomyPersonal" = "その場で作成。チェックに合格した作業は、終わりしだい書き込まれます。";
@@ -8398,6 +8399,9 @@
 "settingsProjectsForgeAccountDescription" = "このプロジェクトのコードのホストでフェッチ、プッシュ、プルリクエストの作成を行い、コミットに名前が入るアカウントです。";
 "settingsProjectsForgeAccountSignedOut" = "サインアウト済み（タスクは待機します）";
 "settingsProjectsGroupNameDescription" = "プロジェクトのタスクキー %1$@ と履歴はそのまま残ります。各リポジトリは自分の名前を保ちます。";
+"settingsProjectsInactive" = "非アクティブ";
+"settingsProjectsInactiveNote" = "非アクティブなプロジェクトは、上部バーのプロジェクトの列から、列の終わりの「非アクティブ」に移ります。フォルダ、タスク、履歴はそのまま残ります。";
+"settingsProjectsInactiveUpdateHome" = "プロジェクトを非アクティブに移動したり元に戻したりする前に、一等航海士がいるコンピューターのInfinitaryをアップデートしてください。";
 "settingsProjectsIntegrations" = "連携";
 "settingsProjectsIntegrationsDescription" = "使用先で制限された接続のうち、このプロジェクトの作業が使えるものです。接続の使用先は 設定 → 連携 で変更します。";
 "settingsProjectsIntegrationsNone" = "ありません。作業が使えるのは、使用先がすべてのプロジェクトの接続だけです。";
@@ -9732,8 +9736,14 @@
 "shellProjectCloseRow" = "プロジェクトの列を閉じる";
 "shellProjectFocusPill" = "プロジェクトに絞り込む：%1$@";
 "shellProjectFocusRow" = "プロジェクトに絞り込む";
+"shellProjectInactive" = "非アクティブ（%1$@）";
+"shellProjectInactiveList" = "非アクティブなプロジェクト";
 "shellProjectMoreMenu" = "その他のプロジェクト";
+"shellProjectMoveInactive" = "非アクティブに移動";
+"shellProjectMoveInactiveDetail" = "フォルダ、タスク、履歴はそのまま残ります。";
 "shellProjectPillWords" = "%2$@ · %3$@件があなた待ち · %4$@件が作業中 · %1$@件がアイドル";
+"shellProjectRestore" = "元に戻す";
+"shellProjectRestoreNamed" = "%1$@ を元に戻す";
 "shellProjectShowAll" = "すべてのプロジェクトを表示";
 "shellPromptCheckConnection" = "先に接続を確認";
 "shellPromptConnectFirst" = "先にサブスクリプションを接続";

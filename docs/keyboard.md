@@ -495,6 +495,11 @@ The main process's own commands, the size keys, are never refused by the page.
   "Checking one account now").
 - `devices.try-again`, Try again to reach your computers, opens Settings at Devices and tries this Mac's own SSH connection once more to every Mac it stopped trying (`docs/devices.md`, "Through the home's SSH").
 - `project-focus.open`, Focus on a project, opens the top bar's project pill into its row with focus on the checked pill, where the arrows, Home and End move and Enter picks (`docs/project-focus.md`); it refuses in Settings and while there is only one project.
+  I on a project's pill or on its line in the +N menu moves it to Inactive,
+  and Shift+F10 or the menu key opens its menu there. ↓ on Inactive opens its list,
+  where ↑ and ↓ move between projects,
+  ← and → between a name and its Restore,
+  and Escape closes the list before the row.
 - `project-focus.clear`, Show all projects, lets the window's project focus go; it refuses while every project is shown.
 - `first-mates.open`, Switch first mate, opens the top line's menu of the first mates this computer keeps with focus on the shown one, where the arrows move, Return or Space shows the one picked and Escape closes (`docs/view.md`, "Several first mates"); it refuses in Settings and while only one first mate is kept.
   Command search also lists Show your first mate on each kept one by its computer's name.

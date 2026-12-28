@@ -8593,6 +8593,7 @@ settingsProjectsAccountsLine	accounts
 settingsProjectsAccountsName	account,provider	
 settingsProjectsAccountsNone		
 settingsProjectsAccountsThere	account,where	
+settingsProjectsActive		
 settingsProjectsAutonomyOff		
 settingsProjectsAutonomyOn		
 settingsProjectsAutonomyPersonal		
@@ -8707,6 +8708,9 @@ settingsProjectsForgeAccount
 settingsProjectsForgeAccountDescription		
 settingsProjectsForgeAccountSignedOut		
 settingsProjectsGroupNameDescription	key	
+settingsProjectsInactive		
+settingsProjectsInactiveNote		
+settingsProjectsInactiveUpdateHome		
 settingsProjectsIntegrations		
 settingsProjectsIntegrationsDescription		
 settingsProjectsIntegrationsNone		
@@ -10073,9 +10077,15 @@ shellProjectAll
 shellProjectCloseRow		
 shellProjectFocusPill	words	
 shellProjectFocusRow		
+shellProjectInactive	count	
+shellProjectInactiveList		
 shellProjectMoreCount	count	count
 shellProjectMoreMenu		
+shellProjectMoveInactive		
+shellProjectMoveInactiveDetail		
 shellProjectPillWords	idle,name,waiting,working	
+shellProjectRestore		
+shellProjectRestoreNamed	name	
 shellProjectShowAll		
 shellProjectWaitingElsewhere	count	count
 shellPromptCheckConnection		

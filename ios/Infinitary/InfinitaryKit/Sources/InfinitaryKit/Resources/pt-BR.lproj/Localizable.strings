@@ -8291,6 +8291,7 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "Nenhuma. O trabalho espera até que o “Usar em” de uma conta inclua este projeto.";
 "settingsProjectsAccountsThere" = "%1$@ %2$@";
+"settingsProjectsActive" = "Ativo";
 "settingsProjectsAutonomyOff" = "O trabalho concluído espera sua palavra.";
 "settingsProjectsAutonomyOn" = "O trabalho que passa nas verificações pode ser mesclado sem perguntar a você.";
 "settingsProjectsAutonomyPersonal" = "Feito no local. O trabalho que passa nas verificações é gravado assim que fica pronto.";
@@ -8398,6 +8399,9 @@
 "settingsProjectsForgeAccountDescription" = "A conta no host de código deste projeto que busca, faz push, abre solicitações de pull e põe o nome dela nos commits.";
 "settingsProjectsForgeAccountSignedOut" = "Sem login (as tarefas aguardam)";
 "settingsProjectsGroupNameDescription" = "Seu projeto mantém a chave %1$@ e o histórico. Cada repositório mantém o próprio nome.";
+"settingsProjectsInactive" = "Inativo";
+"settingsProjectsInactiveNote" = "Um projeto inativo sai da linha de projetos da barra superior e vai para Inativos, no final dela. A pasta, as tarefas e o histórico dele ficam.";
+"settingsProjectsInactiveUpdateHome" = "Atualize o Infinitary no computador onde seu imediato mora antes de mover um projeto para Inativos ou restaurá-lo.";
 "settingsProjectsIntegrations" = "Integrações";
 "settingsProjectsIntegrationsDescription" = "As conexões limitadas por “Usar em” que o trabalho deste projeto pode alcançar. Mude o “Usar em” de uma conexão em Ajustes → Integrações.";
 "settingsProjectsIntegrationsNone" = "Nenhuma. O trabalho só alcança conexões em Todos os projetos.";
@@ -9732,8 +9736,14 @@
 "shellProjectCloseRow" = "Fechar a linha de projetos";
 "shellProjectFocusPill" = "Focar em um projeto: %1$@";
 "shellProjectFocusRow" = "Focar em um projeto";
+"shellProjectInactive" = "Inativos (%1$@)";
+"shellProjectInactiveList" = "Projetos inativos";
 "shellProjectMoreMenu" = "Mais projetos";
+"shellProjectMoveInactive" = "Mover para Inativos";
+"shellProjectMoveInactiveDetail" = "A pasta, as tarefas e o histórico dele ficam.";
 "shellProjectPillWords" = "%2$@ · %3$@ esperando por você · %4$@ trabalhando · %1$@ ociosas";
+"shellProjectRestore" = "Restaurar";
+"shellProjectRestoreNamed" = "Restaurar %1$@";
 "shellProjectShowAll" = "Mostrar todos os projetos";
 "shellPromptCheckConnection" = "verifique sua conexão primeiro";
 "shellPromptConnectFirst" = "conecte uma assinatura primeiro";

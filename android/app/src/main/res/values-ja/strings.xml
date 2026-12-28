@@ -9203,6 +9203,7 @@
     <string name="settingsProjectsAccountsName">%2$s %1$s</string>
     <string name="settingsProjectsAccountsNone">ありません。どれかのアカウントの使用先にこのプロジェクトが入るまで、作業は待機します。</string>
     <string name="settingsProjectsAccountsThere">%1$s（%2$s）</string>
+    <string name="settingsProjectsActive">アクティブ</string>
     <string name="settingsProjectsAutonomyOff">完了した作業はあなたの承認を待ちます。</string>
     <string name="settingsProjectsAutonomyOn">チェックに合格した作業は、確認なしでマージされることがあります。</string>
     <string name="settingsProjectsAutonomyPersonal">その場で作成。チェックに合格した作業は、終わりしだい書き込まれます。</string>
@@ -9331,6 +9332,9 @@
     <string name="settingsProjectsForgeAccountDescription">このプロジェクトのコードのホストでフェッチ、プッシュ、プルリクエストの作成を行い、コミットに名前が入るアカウントです。</string>
     <string name="settingsProjectsForgeAccountSignedOut">サインアウト済み（タスクは待機します）</string>
     <string name="settingsProjectsGroupNameDescription">プロジェクトのタスクキー %1$s と履歴はそのまま残ります。各リポジトリは自分の名前を保ちます。</string>
+    <string name="settingsProjectsInactive">非アクティブ</string>
+    <string name="settingsProjectsInactiveNote">非アクティブなプロジェクトは、上部バーのプロジェクトの列から、列の終わりの「非アクティブ」に移ります。フォルダ、タスク、履歴はそのまま残ります。</string>
+    <string name="settingsProjectsInactiveUpdateHome">プロジェクトを非アクティブに移動したり元に戻したりする前に、一等航海士がいるコンピューターのInfinitaryをアップデートしてください。</string>
     <string name="settingsProjectsIntegrations">連携</string>
     <string name="settingsProjectsIntegrationsDescription">使用先で制限された接続のうち、このプロジェクトの作業が使えるものです。接続の使用先は 設定 → 連携 で変更します。</string>
     <string name="settingsProjectsIntegrationsNone">ありません。作業が使えるのは、使用先がすべてのプロジェクトの接続だけです。</string>
@@ -10761,11 +10765,17 @@
     <string name="shellProjectCloseRow">プロジェクトの列を閉じる</string>
     <string name="shellProjectFocusPill">プロジェクトに絞り込む：%1$s</string>
     <string name="shellProjectFocusRow">プロジェクトに絞り込む</string>
+    <string name="shellProjectInactive">非アクティブ（%1$s）</string>
+    <string name="shellProjectInactiveList">非アクティブなプロジェクト</string>
     <plurals name="shellProjectMoreCount">
         <item quantity="other">ほか%1$s件のプロジェクト</item>
     </plurals>
     <string name="shellProjectMoreMenu">その他のプロジェクト</string>
+    <string name="shellProjectMoveInactive">非アクティブに移動</string>
+    <string name="shellProjectMoveInactiveDetail">フォルダ、タスク、履歴はそのまま残ります。</string>
     <string name="shellProjectPillWords">%2$s · %3$s件があなた待ち · %4$s件が作業中 · %1$s件がアイドル</string>
+    <string name="shellProjectRestore">元に戻す</string>
+    <string name="shellProjectRestoreNamed">%1$s を元に戻す</string>
     <string name="shellProjectShowAll">すべてのプロジェクトを表示</string>
     <plurals name="shellProjectWaitingElsewhere">
         <item quantity="other">ほかに%1$s件があなた待ち</item>

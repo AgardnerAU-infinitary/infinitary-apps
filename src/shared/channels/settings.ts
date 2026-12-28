@@ -105,6 +105,16 @@ export const settingsChannels = {
     request: z.tuple([z.string().min(1), z.string().trim().min(1)]),
     response: z.object({ id: z.string(), name: z.string(), was: z.string() }),
   },
+  // A project to Inactive or back (docs/project-focus.md, "Inactive
+  // projects"; `inactive-projects.md`), on a person's own press alone, so no
+  // action of the first mate's sends it.
+  "inf:projects:inactive": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1), z.boolean()]),
+    response: z.object({ id: z.string(), inactive: z.boolean() }),
+  },
   // A project's own tags (docs/task-tags.md, `project-tags.md`): add one,
   // edit its name or description, or remove it from every task. Settings
   // and the first mate's `project-tags` line share it; a refusal throws

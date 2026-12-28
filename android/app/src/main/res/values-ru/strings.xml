@@ -10112,6 +10112,7 @@
     <string name="settingsProjectsAccountsName">%2$s %1$s</string>
     <string name="settingsProjectsAccountsNone">Нет. Работа проекта ждёт, пока этот проект не появится в «Использовать в» какого-либо аккаунта.</string>
     <string name="settingsProjectsAccountsThere">%1$s %2$s</string>
+    <string name="settingsProjectsActive">Активен</string>
     <string name="settingsProjectsAutonomyOff">Готовая работа ждёт вашего слова.</string>
     <string name="settingsProjectsAutonomyOn">Работа, которая прошла проверки, может сливаться, не спрашивая вас.</string>
     <string name="settingsProjectsAutonomyPersonal">Собирается прямо в папке. Работа, которая прошла проверки, записывается сразу, как только готова.</string>
@@ -10261,6 +10262,9 @@
     <string name="settingsProjectsForgeAccountDescription">Аккаунт на хостинге кода этого проекта, который получает изменения, отправляет их, открывает пул-реквесты и чьё имя стоит в коммитах.</string>
     <string name="settingsProjectsForgeAccountSignedOut">Выход выполнен (задачи ждут его)</string>
     <string name="settingsProjectsGroupNameDescription">Ваш проект сохраняет префикс задач %1$s и свою историю. Каждый репозиторий сохраняет своё имя.</string>
+    <string name="settingsProjectsInactive">Неактивен</string>
+    <string name="settingsProjectsInactiveNote">Неактивный проект уходит из строки проектов на верхней панели в группу «Неактивные» в её конце. Его папка, задачи и история остаются.</string>
+    <string name="settingsProjectsInactiveUpdateHome">Прежде чем перемещать проект в неактивные или возвращать его, обновите Infinitary на компьютере, где живёт ваш старпом.</string>
     <string name="settingsProjectsIntegrations">Интеграции</string>
     <string name="settingsProjectsIntegrationsDescription">Подключения, ограниченные «Использовать в», к которым может обращаться работа этого проекта. Изменить «Использовать в» для подключения можно в разделе «Настройки → Интеграции».</string>
     <string name="settingsProjectsIntegrationsNone">Нет. Работа проекта обращается только к подключениям с вариантом «Все проекты».</string>
@@ -11787,6 +11791,8 @@
     <string name="shellProjectCloseRow">Закрыть строку проектов</string>
     <string name="shellProjectFocusPill">Фокус на проекте: %1$s</string>
     <string name="shellProjectFocusRow">Фокус на проекте</string>
+    <string name="shellProjectInactive">Неактивные (%1$s)</string>
+    <string name="shellProjectInactiveList">Неактивные проекты</string>
     <plurals name="shellProjectMoreCount">
         <item quantity="one">Ещё %1$s проект</item>
         <item quantity="few">Ещё %1$s проекта</item>
@@ -11794,7 +11800,11 @@
         <item quantity="other">Ещё %1$s проекта</item>
     </plurals>
     <string name="shellProjectMoreMenu">Другие проекты</string>
+    <string name="shellProjectMoveInactive">Переместить в неактивные</string>
+    <string name="shellProjectMoveInactiveDetail">Его папка, задачи и история остаются.</string>
     <string name="shellProjectPillWords">%2$s · ждут вас: %3$s · в работе: %4$s · простаивают: %1$s</string>
+    <string name="shellProjectRestore">Вернуть</string>
+    <string name="shellProjectRestoreNamed">Вернуть %1$s</string>
     <string name="shellProjectShowAll">Показать все проекты</string>
     <plurals name="shellProjectWaitingElsewhere">
         <item quantity="one">%1$s ждёт в других проектах</item>
