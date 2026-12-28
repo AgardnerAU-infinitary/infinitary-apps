@@ -218,7 +218,10 @@ function observed(scenario: string, result: "pass" | "fail"): ValidationObservat
     scenario,
     result,
     live: true,
-    actual: result === "pass" ? "The card showed and the program waited" : "The program finished without asking",
+    actual:
+      result === "pass"
+        ? "The card showed and the program waited"
+        : "The program finished without asking",
     evidence: [],
     standIns: [],
     unproven: [],
@@ -267,7 +270,7 @@ describe("the review history the app writes (INF-993)", () => {
   it("says no run has observed a planned gap's check before any run", () => {
     const planned = proof(approvedReason);
     const [permission] = planned.permissions;
-    if (!permission || permission.request.kind !== "gap") throw new Error("no gap in the fixture");
+    if (permission?.request.kind !== "gap") throw new Error("no gap in the fixture");
     expect(
       gapLine({
         ...planned,
