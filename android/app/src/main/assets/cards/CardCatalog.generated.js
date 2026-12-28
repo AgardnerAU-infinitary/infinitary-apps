@@ -282620,6 +282620,42 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Type one emoji`;
   }
+  function settingsProjectsMarkOf(input) {
+    const project = input.project;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${project}، اللون والرمز التعبيري`;
+      case "cs":
+        return `${project}, barva a emoji`;
+      case "de":
+        return `${project}, Farbe und Emoji`;
+      case "es":
+        return `${project}, color y emoji`;
+      case "fr":
+        return `${project}, couleur et emoji`;
+      case "ja":
+        return `${project}、色と絵文字`;
+      case "ko":
+        return `${project}, 색상과 이모지`;
+      case "pl":
+        return `${project}, kolor i emoji`;
+      case "pt-BR":
+        return `${project}, cor e emoji`;
+      case "ru":
+        return `${project}, цвет и эмодзи`;
+      case "vi":
+        return `${project}, màu và biểu tượng cảm xúc`;
+      case "zh-Hans":
+        return `${project}，颜色和表情符号`;
+      case "zh-Hant":
+        return `${project}，顏色和表情符號`;
+      case "en-XA":
+        return `[${project}, çöļöŕ áñð éɱöĵî ~~~~~~]`;
+      case "ar-XB":
+        return `${project}‮, color and emoji‬`;
+    }
+    return `${project}, color and emoji`;
+  }
   function settingsProjectsMarkSide() {
     switch (currentLanguage()) {
       case "ar":
@@ -375270,6 +375306,7 @@ var PhoneCardCatalog = (function(exports) {
     settingsProjectsMarkEmojiRemove,
     settingsProjectsMarkEmojiSave,
     settingsProjectsMarkEmojiType,
+    settingsProjectsMarkOf,
     settingsProjectsMarkSide,
     settingsProjectsMarkSideBoth,
     settingsProjectsMarkSideLeft,
@@ -384830,6 +384867,7 @@ var PhoneCardCatalog = (function(exports) {
     "settingsProjectsMarkEmojiRemove": [],
     "settingsProjectsMarkEmojiSave": [],
     "settingsProjectsMarkEmojiType": [],
+    "settingsProjectsMarkOf": ["project"],
     "settingsProjectsMarkSide": [],
     "settingsProjectsMarkSideBoth": [],
     "settingsProjectsMarkSideLeft": [],
@@ -394395,6 +394433,7 @@ var PhoneCardCatalog = (function(exports) {
     settingsProjectsMarkEmojiRemove,
     settingsProjectsMarkEmojiSave,
     settingsProjectsMarkEmojiType,
+    settingsProjectsMarkOf,
     settingsProjectsMarkSide,
     settingsProjectsMarkSideBoth,
     settingsProjectsMarkSideLeft,

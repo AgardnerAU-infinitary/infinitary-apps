@@ -2383,6 +2383,7 @@
   "settingsProjectsMarkEmojiRemove": "Remover",
   "settingsProjectsMarkEmojiSave": "Salvar",
   "settingsProjectsMarkEmojiType": "Digite um emoji",
+  "settingsProjectsMarkOf": "{project}, cor e emoji",
   "settingsProjectsMarkSide": "Onde o emoji aparece",
   "settingsProjectsMarkSideBoth": "Os dois lados",
   "settingsProjectsMarkSideLeft": "Esquerda",

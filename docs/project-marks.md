@@ -27,7 +27,7 @@ These places draw it:
 - a card's head, on its task's key, and on the project parts of a first mate card's head;
 - a task record's head;
 - a row of the Cards list;
-- a past card's strip, while the board still knows its task;
+- a past card's strip, however long ago its task closed: a task the board no longer lists is read by its exact key (`taskKeyIndex`), and its mark drawn only when that is the task the card was about;
 - the heading of the project's page in Settings, which shows a choice as it is made.
 
 A key among words, in Activity, on the Tasks panel or on the board draws none, and neither do the iPhone, iPad and Android apps.
@@ -36,17 +36,25 @@ A key among words, in Activity, on the Tasks panel or on the board draws none, a
 
 The project's page in Settings → Projects has a Color row and an Emoji row (`src/renderer/src/settings/ProjectMarks.tsx`), and each choice saves as it is made.
 The emoji's form takes one typed emoji or a press on one of a few common ones, and refuses anything that is not exactly one emoji (`oneEmoji`), saving nothing.
+A choice shows at once and until the computer answers with the mark it kept, which every key then draws.
+It holds only the part chosen, so a change another window makes to the other part shows beside it.
 Both rows work from the keyboard: the arrows move along the colors and the sides, Enter saves the emoji typed, and Escape puts its form away without leaving the page.
 
 The first mate changes a mark when asked, through the catalog line `project-mark` (`src/shared/markAction.ts`), and a panel granted that line may too.
 Settings, the first mate and a panel send the same request, `inf:projects:mark`: a part it names is set, a part given as null is taken away, and a part it leaves out stays.
 Taking the emoji away takes its side with it.
 
+Find a setting lists the rows of a project of one repository as "{project}, color and emoji" and lands on its colors; a project of several is found by its Whole project tab, which holds them.
+A paired browser too narrow for the wide window's Settings (`docs/browser-door.md`,
+"On a phone's screen") draws the same two rows at the foot of each repository's page,
+under the project's name when it holds several repositories,
+and they wait while the first mate's computer takes no changes.
+
 Scratch and the personal workspace take no mark, since neither has these rows.
 
 ## Keeping it
 
-The mark is three columns on the project's own row (`docs/saved-data/project-marks.md`), written by `ProjectStore.setMark` alone.
+The mark is three columns on the project's own row (`docs/saved-data/project-marks.md`), written by `ProjectStore` alone.
 It is the project's, not a computer's, so every window on the same first mate shows it.
 A window on a newer version than the first mate's computer says to update that computer instead of sending a change it cannot keep (`src/main/view/olderHomeRefusal.ts`).
-The task export carries it.
+The task export carries it: a project an import brings in arrives with its mark, and one already on the computer keeps the mark it has there, or none.

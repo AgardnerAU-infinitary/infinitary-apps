@@ -10286,6 +10286,7 @@
     <string name="settingsProjectsMarkEmojiRemove">Удалить</string>
     <string name="settingsProjectsMarkEmojiSave">Сохранить</string>
     <string name="settingsProjectsMarkEmojiType">Введите эмодзи</string>
+    <string name="settingsProjectsMarkOf">%1$s, цвет и эмодзи</string>
     <string name="settingsProjectsMarkSide">Где стоит эмодзи</string>
     <string name="settingsProjectsMarkSideBoth">С обеих сторон</string>
     <string name="settingsProjectsMarkSideLeft">Слева</string>

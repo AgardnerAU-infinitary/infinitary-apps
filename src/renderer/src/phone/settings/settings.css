@@ -508,6 +508,7 @@
 }
 
 /* The parts of the wide window's Settings drawn here, at a finger's size. */
-.phone-window-part :is(button, select):not([role="switch"]) {
+.phone-window-part :is(button, select):not([role="switch"]),
+.phone-settings [data-project-marks] :is(label, button, form input) {
   min-height: 44px;
 }

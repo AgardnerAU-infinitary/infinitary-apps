@@ -31,6 +31,8 @@ export type ProjectFocusState = {
   projectNames: ReadonlyMap<string, string>;
   /** The live projects that hold more than one repository, by the board as last read. */
   severalProjects: readonly { id: string; name: string }[];
+  /** The live projects of one repository, without the personal workspace, which takes no color or emoji. */
+  singleProjects: readonly { id: string; name: string }[];
   /** The focus that holds now; null is All projects. */
   focus: string | null;
   /** Whether the pill shows: two projects or more. */
@@ -47,6 +49,7 @@ export type ProjectFocusState = {
 let pills: ProjectPills | null = null;
 let projectNames: ReadonlyMap<string, string> = new Map();
 let severalProjects: ProjectFocusState["severalProjects"] = [];
+let singleProjects: ProjectFocusState["singleProjects"] = [];
 /** Each task's project, by the board as last read; null until it is read. */
 let taskProjects: ReadonlyMap<string, string> | null = null;
 let open = false;
@@ -65,6 +68,7 @@ function compute(): ProjectFocusState {
     pills,
     projectNames,
     severalProjects,
+    singleProjects,
     focus,
     shown: pills ? pillShown(pills) : false,
     elsewhere: pills ? waitingElsewhere(pills, focus) : 0,
@@ -93,6 +97,14 @@ function start(): void {
         projectNames = new Map(board.projects.map(({ id, name }) => [id, name]));
         severalProjects = board.projects
           .filter((project) => !project.archived && namesOf(project).length > 1)
+          .map(({ id, name }) => ({ id, name }));
+        singleProjects = board.projects
+          .filter(
+            (project) =>
+              !project.archived &&
+              namesOf(project).length === 1 &&
+              project.repo?.kind !== "personal",
+          )
           .map(({ id, name }) => ({ id, name }));
         taskProjects = new Map(board.tasks.map((task) => [task.id, task.projectId]));
         notify();

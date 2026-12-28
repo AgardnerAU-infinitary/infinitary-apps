@@ -9356,6 +9356,7 @@
     <string name="settingsProjectsMarkEmojiRemove">Gỡ bỏ</string>
     <string name="settingsProjectsMarkEmojiSave">Lưu</string>
     <string name="settingsProjectsMarkEmojiType">Nhập một biểu tượng cảm xúc</string>
+    <string name="settingsProjectsMarkOf">%1$s, màu và biểu tượng cảm xúc</string>
     <string name="settingsProjectsMarkSide">Vị trí của biểu tượng cảm xúc</string>
     <string name="settingsProjectsMarkSideBoth">Cả hai bên</string>
     <string name="settingsProjectsMarkSideLeft">Bên trái</string>

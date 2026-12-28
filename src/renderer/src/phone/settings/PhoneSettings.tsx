@@ -6,6 +6,7 @@ import { useCatchUp } from "../../devices/RemoteControl";
 import { isView, type ViewMac } from "../../devices/viewWords";
 import { IntegrationsTab } from "../../settings/IntegrationsTab";
 import { useNotificationsHere } from "../../settings/notificationsHere";
+import { namesOf } from "../../settings/projectGroups";
 import { COMPUTER } from "../icons";
 import { reachWords } from "../PhoneBar";
 import { PhoneSaveNotice } from "../PhoneSaveNotice";
@@ -172,6 +173,9 @@ function Sheet({ mac }: { mac: ViewMac }) {
             <ProjectPage
               key={project.id}
               project={project}
+              owner={pages.raw.names?.find(
+                (each) => !each.archived && namesOf(each).includes(project.name),
+              )}
               changes={changes}
               refresh={pages.refresh.projects}
             />

@@ -47,7 +47,7 @@ A project of one has no strip, since it has nothing to switch between.
 A strip too long for one line wraps onto a second, so no name is cut short.
 The strip stays at the top of the Settings view while the page scrolls, on a solid fill also where the boxes are see-through, so the chosen repository is named beside whichever setting is being changed.
 The strip of tabs is one Tab stop, the chosen tab: ← and → move between tabs, wrapping round, Home and End go to the ends, and Enter or Space chooses one; Tab goes on to Add a repository.
-Find a setting lists each project of several as “{project}, whole project”, found by the project's name, its name row, its color, its emoji or its tags, and opens that tab with focus on it.
+Find a setting lists each project of several as “{project}, whole project”, found by the project's name, its name row, its color, its emoji or its tags, and opens that tab with focus on it; it lists each project of one that takes them as “{project}, color and emoji”, and lands on its chosen color.
 
 Under a repository's tab, and on the page of a project of one, sit the repository's settings, each group under its uppercase micro label:
 - **Changes**: Where changes go with its notes, Target project, the held batch panel (it says who has the hold, tinted only while the next step is not the crew's, with Try again and Send back folded under Answer it yourself while a repair or a rule has it), When a batch starts on a batched project, Require pull request checks, Ask before merging, Show a note when work merges on its own (its info mark says what on and off each do; not on a personal workspace), Decision cards (Ask me, Recommend defaults or Decide automatically; not on a personal workspace), and Rigor.

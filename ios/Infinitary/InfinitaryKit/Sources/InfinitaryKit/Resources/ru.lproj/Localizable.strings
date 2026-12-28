@@ -8423,6 +8423,7 @@
 "settingsProjectsMarkEmojiRemove" = "Удалить";
 "settingsProjectsMarkEmojiSave" = "Сохранить";
 "settingsProjectsMarkEmojiType" = "Введите эмодзи";
+"settingsProjectsMarkOf" = "%1$@, цвет и эмодзи";
 "settingsProjectsMarkSide" = "Где стоит эмодзи";
 "settingsProjectsMarkSideBoth" = "С обеих сторон";
 "settingsProjectsMarkSideLeft" = "Слева";

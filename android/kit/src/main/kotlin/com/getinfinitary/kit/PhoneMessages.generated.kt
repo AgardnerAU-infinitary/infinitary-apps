@@ -8738,6 +8738,7 @@ object PhoneMessages {
     fun `settingsProjectsMarkEmojiRemove`(): String = PhoneWords.format("settingsProjectsMarkEmojiRemove", listOf())
     fun `settingsProjectsMarkEmojiSave`(): String = PhoneWords.format("settingsProjectsMarkEmojiSave", listOf())
     fun `settingsProjectsMarkEmojiType`(): String = PhoneWords.format("settingsProjectsMarkEmojiType", listOf())
+    fun `settingsProjectsMarkOf`(`project`: String): String = PhoneWords.format("settingsProjectsMarkOf", listOf(`project`))
     fun `settingsProjectsMarkSide`(): String = PhoneWords.format("settingsProjectsMarkSide", listOf())
     fun `settingsProjectsMarkSideBoth`(): String = PhoneWords.format("settingsProjectsMarkSideBoth", listOf())
     fun `settingsProjectsMarkSideLeft`(): String = PhoneWords.format("settingsProjectsMarkSideLeft", listOf())

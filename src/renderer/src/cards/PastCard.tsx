@@ -32,6 +32,7 @@ import { HtmlCardBody } from "./PrototypeBody";
 import { SentFileRow, SentPictureRow } from "./SentRows";
 import { LinkButtonVotes } from "./share/LinkInputPanel";
 import { KeyedText } from "./TaskKey";
+import { taskKeyIndex } from "./taskLinks";
 
 /** A past card read once when its entry comes to the front; null while it loads. */
 export type PastRead =
@@ -109,9 +110,14 @@ function PastCardPriority({ past }: { past: PastCard }) {
   return task ? <TaskPriorityMark task={task} focusable /> : null;
 }
 
-/** Its task's key in the strip, with the color and emoji of the task's project when it has them. */
+/** Its task's key in the strip, with the color and emoji of the task's project when it has them, however long ago the task closed. */
 function PastCardKey({ past, children }: { past: PastCard; children: string }) {
-  const mark = useProjectMark(useCardTask(past)?.projectId);
+  const live = useCardTask(past);
+  // The board drops a task a while after it closes, so its project is then read by its exact key.
+  useEffect(() => (live ? undefined : taskKeyIndex.watch([children])), [live, children]);
+  const named = taskKeyIndex.task(children);
+  const task = live ?? (named?.id === past.taskId ? named : undefined);
+  const mark = useProjectMark(task?.projectId);
   return mark ? <TaskKeyText mark={mark}>{children}</TaskKeyText> : children;
 }
 

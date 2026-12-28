@@ -8016,6 +8016,7 @@
   {"said":{"m":"settingsProjectsMarkEmojiRemove"},"words":"Remove"},
   {"said":{"m":"settingsProjectsMarkEmojiSave"},"words":"Save"},
   {"said":{"m":"settingsProjectsMarkEmojiType"},"words":"Type one emoji"},
+  {"said":{"m":"settingsProjectsMarkOf","a":{"project":"‹project›"}},"words":"‹project›, color and emoji"},
   {"said":{"m":"settingsProjectsMarkSide"},"words":"Where the emoji sits"},
   {"said":{"m":"settingsProjectsMarkSideBoth"},"words":"Both sides"},
   {"said":{"m":"settingsProjectsMarkSideLeft"},"words":"Left"},

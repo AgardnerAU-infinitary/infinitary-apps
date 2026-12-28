@@ -8423,6 +8423,7 @@
 "settingsProjectsMarkEmojiRemove" = "Retirer";
 "settingsProjectsMarkEmojiSave" = "Enregistrer";
 "settingsProjectsMarkEmojiType" = "Saisissez un emoji";
+"settingsProjectsMarkOf" = "%1$@, couleur et emoji";
 "settingsProjectsMarkSide" = "Où placer l’emoji";
 "settingsProjectsMarkSideBoth" = "Des deux côtés";
 "settingsProjectsMarkSideLeft" = "À gauche";

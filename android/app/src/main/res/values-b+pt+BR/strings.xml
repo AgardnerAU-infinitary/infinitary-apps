@@ -9976,6 +9976,7 @@
     <string name="settingsProjectsMarkEmojiRemove">Remover</string>
     <string name="settingsProjectsMarkEmojiSave">Salvar</string>
     <string name="settingsProjectsMarkEmojiType">Digite um emoji</string>
+    <string name="settingsProjectsMarkOf">%1$s, cor e emoji</string>
     <string name="settingsProjectsMarkSide">Onde o emoji aparece</string>
     <string name="settingsProjectsMarkSideBoth">Os dois lados</string>
     <string name="settingsProjectsMarkSideLeft">Esquerda</string>

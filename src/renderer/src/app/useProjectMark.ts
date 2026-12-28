@@ -1,4 +1,4 @@
-import type { ProjectMark } from "@shared/projectMarks";
+import type { ProjectMark, ProjectMarkChangeResult } from "@shared/projectMarks";
 import type { TaskBoard } from "@shared/tasks";
 import { useCallback, useSyncExternalStore } from "react";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
@@ -12,7 +12,7 @@ let marks: ReadonlyMap<string, ProjectMark> = new Map();
 let started = false;
 const listeners = new Set<() => void>();
 
-export const sameMark = (a: ProjectMark, b: ProjectMark) =>
+const sameMark = (a: ProjectMark, b: ProjectMark) =>
   a.color === b.color && a.emoji === b.emoji && a.side === b.side;
 
 /** The board's marks, each kept as it was while unchanged, so a push redraws only the keys it moved. */
@@ -26,6 +26,23 @@ function read(board: TaskBoard): ReadonlyMap<string, ProjectMark> {
   );
 }
 
+function show(next: ReadonlyMap<string, ProjectMark>): void {
+  marks = next;
+  for (const each of listeners) each();
+}
+
+/**
+ * The mark a change answered with, drawn at once on every key: the board
+ * that carries it arrives later, and a choice let go of in between would
+ * flash back to the mark before it.
+ */
+export function projectMarkAnswered({ projectId, mark }: ProjectMarkChangeResult): void {
+  const next = new Map(marks);
+  if (mark.color || mark.emoji) next.set(projectId, mark);
+  else next.delete(projectId);
+  show(next);
+}
+
 function subscribe(listener: () => void): () => void {
   if (!started) {
     started = true;
@@ -34,8 +51,7 @@ function subscribe(listener: () => void): () => void {
       { closed: false },
       {
         onValue: (value) => {
-          marks = read(value as TaskBoard);
-          for (const each of listeners) each();
+          show(read(value as TaskBoard));
         },
         onError: () => {},
       },

@@ -9356,6 +9356,7 @@
     <string name="settingsProjectsMarkEmojiRemove">削除</string>
     <string name="settingsProjectsMarkEmojiSave">保存</string>
     <string name="settingsProjectsMarkEmojiType">絵文字を1つ入力</string>
+    <string name="settingsProjectsMarkOf">%1$s、色と絵文字</string>
     <string name="settingsProjectsMarkSide">絵文字の位置</string>
     <string name="settingsProjectsMarkSideBoth">両側</string>
     <string name="settingsProjectsMarkSideLeft">左</string>

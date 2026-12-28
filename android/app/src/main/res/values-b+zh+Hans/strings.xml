@@ -9356,6 +9356,7 @@
     <string name="settingsProjectsMarkEmojiRemove">移除</string>
     <string name="settingsProjectsMarkEmojiSave">保存</string>
     <string name="settingsProjectsMarkEmojiType">输入一个表情符号</string>
+    <string name="settingsProjectsMarkOf">%1$s，颜色和表情符号</string>
     <string name="settingsProjectsMarkSide">表情符号的位置</string>
     <string name="settingsProjectsMarkSideBoth">两侧</string>
     <string name="settingsProjectsMarkSideLeft">左侧</string>

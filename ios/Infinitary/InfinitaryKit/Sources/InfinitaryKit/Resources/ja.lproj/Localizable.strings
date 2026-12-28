@@ -8423,6 +8423,7 @@
 "settingsProjectsMarkEmojiRemove" = "削除";
 "settingsProjectsMarkEmojiSave" = "保存";
 "settingsProjectsMarkEmojiType" = "絵文字を1つ入力";
+"settingsProjectsMarkOf" = "%1$@、色と絵文字";
 "settingsProjectsMarkSide" = "絵文字の位置";
 "settingsProjectsMarkSideBoth" = "両側";
 "settingsProjectsMarkSideLeft" = "左";

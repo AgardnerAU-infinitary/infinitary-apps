@@ -127,7 +127,7 @@ function SearchPanel({
   const typed = query.trim() !== "";
   const includeCards = only === "cards" || (only === null && typed);
   const includeSettings = only === "settings" || (only === null && typed);
-  const { projectNames, severalProjects } = useProjectFocus();
+  const { projectNames, severalProjects, singleProjects } = useProjectFocus();
   const groupingShown = useCrewGroupingShown();
   useEffect(() => (open && includeCards ? taskKeyIndex.hold() : undefined), [open, includeCards]);
   useSyncExternalStore(taskKeyIndex.subscribe, taskKeyIndex.version, taskKeyIndex.version);
@@ -192,6 +192,7 @@ function SearchPanel({
         grouping: groupingShown,
         presence: presenceWatched,
         severalProjects,
+        singleProjects,
         dictation: !thisDesktop().inBrowser,
         sectionLabel: (id) => {
           const section = pluginHost.settingsSections.get(id);

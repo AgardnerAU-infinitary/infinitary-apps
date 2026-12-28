@@ -11,6 +11,12 @@ export type GroupProject = Pick<ProjectView, "id" | "key" | "name">;
 export const WHOLE_PROJECT_ITEM = "whole:";
 
 /**
+ * The Settings item that opens a project of one repository on its Color row
+ * (this + the project's id), as Find a setting does.
+ */
+export const PROJECT_MARK_ITEM = "mark:";
+
+/**
  * One entry of Settings → Projects (INF-4220): a project of one repository
  * is that repository's row, as before; a project of several is one group
  * holding a row for each.

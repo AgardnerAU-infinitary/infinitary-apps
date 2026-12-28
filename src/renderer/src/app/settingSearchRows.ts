@@ -6,7 +6,7 @@ import { searchWords } from "@shared/keyboardCommands";
 import { SETTINGS_PLACES, type SettingsPlace } from "@shared/settingsPlaces";
 import { SETTINGS_SECTION_NAMES } from "@shared/showActions";
 import { isView } from "../devices/viewWords";
-import { WHOLE_PROJECT_ITEM } from "../settings/projectGroups";
+import { PROJECT_MARK_ITEM, WHOLE_PROJECT_ITEM } from "../settings/projectGroups";
 import { commandMatches } from "./commandRows";
 
 /** A Settings row in command search: its title, and its section on a second line. */
@@ -39,6 +39,8 @@ export type SettingSearchFacts = {
   sectionLabel: (section: string) => string | undefined;
   /** The projects of several repositories, whose pages hold a Whole project tab. */
   severalProjects: readonly { id: string; name: string }[];
+  /** The projects of one repository that take a color and an emoji. */
+  singleProjects: readonly { id: string; name: string }[];
 };
 
 /** Whether this kind of window draws the row (`SettingsPlace.drawnOn`). */
@@ -94,7 +96,8 @@ function placeWords(place: SettingsPlace, section: string): string[] {
  * that this window draws, in a section it shows, whose words hold every
  * typed word. Choosing one lands on it as a card's Settings button does.
  * After them, each project of several repositories lists its Whole project
- * tab, since no other row leads to that project's name and tags.
+ * tab, since no other row leads to that project's name and tags, and each
+ * project of one lists its color and emoji.
  */
 export function settingSearchRows(query: string, facts: SettingSearchFacts): SettingSearchRow[] {
   const listed = SETTINGS_PLACES.flatMap((place) => {
@@ -111,7 +114,7 @@ export function settingSearchRows(query: string, facts: SettingSearchFacts): Set
       },
     ];
   });
-  return [...listed, ...wholeProjectRows(query, facts)];
+  return [...listed, ...wholeProjectRows(query, facts), ...projectMarkRows(query, facts)];
 }
 
 function wholeProjectRows(query: string, facts: SettingSearchFacts): SettingSearchRow[] {
@@ -137,6 +140,26 @@ function wholeProjectRows(query: string, facts: SettingSearchFacts): SettingSear
     return [
       {
         setting: { section: "projects", item: `${WHOLE_PROJECT_ITEM}${project.id}` },
+        label,
+        context: section,
+        refusal: null,
+      },
+    ];
+  });
+}
+
+function projectMarkRows(query: string, facts: SettingSearchFacts): SettingSearchRow[] {
+  const section = facts.sectionLabel("projects");
+  if (section === undefined) return [];
+  return facts.singleProjects.flatMap((project) => {
+    const label = m.settingsProjectsMarkOf({ project: project.name });
+    const english = inLanguage(SOURCE_LANGUAGE, () =>
+      m.settingsProjectsMarkOf({ project: project.name }),
+    );
+    if (!commandMatches(label, query, [section, english])) return [];
+    return [
+      {
+        setting: { section: "projects", item: `${PROJECT_MARK_ITEM}${project.id}` },
         label,
         context: section,
         refusal: null,

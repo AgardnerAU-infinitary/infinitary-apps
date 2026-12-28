@@ -8738,6 +8738,7 @@ public enum PhoneMessages {
     public static func `settingsProjectsMarkEmojiRemove`() -> String { PhoneWords.format("settingsProjectsMarkEmojiRemove", []) }
     public static func `settingsProjectsMarkEmojiSave`() -> String { PhoneWords.format("settingsProjectsMarkEmojiSave", []) }
     public static func `settingsProjectsMarkEmojiType`() -> String { PhoneWords.format("settingsProjectsMarkEmojiType", []) }
+    public static func `settingsProjectsMarkOf`(`project`: String) -> String { PhoneWords.format("settingsProjectsMarkOf", [`project`]) }
     public static func `settingsProjectsMarkSide`() -> String { PhoneWords.format("settingsProjectsMarkSide", []) }
     public static func `settingsProjectsMarkSideBoth`() -> String { PhoneWords.format("settingsProjectsMarkSideBoth", []) }
     public static func `settingsProjectsMarkSideLeft`() -> String { PhoneWords.format("settingsProjectsMarkSideLeft", []) }
@@ -19699,6 +19700,7 @@ extension PhoneWords {
         "settingsProjectsMarkEmojiRemove": [],
         "settingsProjectsMarkEmojiSave": [],
         "settingsProjectsMarkEmojiType": [],
+        "settingsProjectsMarkOf": ["project"],
         "settingsProjectsMarkSide": [],
         "settingsProjectsMarkSideBoth": [],
         "settingsProjectsMarkSideLeft": [],

@@ -1,6 +1,9 @@
+import * as m from "@shared/i18n/messages.generated";
 import type { RepoPolicyPatch } from "@shared/repos";
+import type { ProjectView } from "@shared/tasks";
 import { Fragment, useState } from "react";
 import { Button, Switch } from "../../design";
+import { ProjectMarks } from "../../settings/ProjectMarks";
 import type { PhoneProject, PhoneProjects } from "../../settings/phonePages";
 import { INFO } from "../icons";
 import { ChoiceList, Heading, Note, OpenRow, PageName, Problem, Segments } from "./parts";
@@ -55,10 +58,13 @@ export function ProjectsPage({
 /** One project's standing choices, each saved through the computer's own project settings as it is made. */
 export function ProjectPage({
   project,
+  owner,
   changes,
   refresh,
 }: {
   project: PhoneProject;
+  /** The project this repository belongs to, which its color and emoji are saved on; undefined until read. */
+  owner: ProjectView | undefined;
   changes: PhoneChanges;
   refresh: PhonePages["refresh"]["projects"];
 }) {
@@ -171,10 +177,27 @@ export function ProjectPage({
           )}
         </section>
       )}
+      {owner && !project.personal && (
+        <section className="phone-group">
+          {project.group && (
+            <PageName>{m.settingsProjectsWholeProjectOf({ project: owner.name })}</PageName>
+          )}
+          <ProjectMarks
+            projectId={owner.id}
+            projectKey={owner.key}
+            off={changes.off}
+            Title={MarkTitle}
+          />
+        </section>
+      )}
       <Problem words={changes.problem?.id === project.id ? changes.problem.words : null} />
     </>
   );
 }
+
+const MarkTitle = ({ title, note }: { title: string; note: string }) => (
+  <Heading title={title}>{note}</Heading>
+);
 
 /** What on and off do opens under the row: a finger never rests on a mark, so the window's own label cannot say it. */
 function MergeNotes({

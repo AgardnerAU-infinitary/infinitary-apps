@@ -10906,6 +10906,7 @@
     <string name="settingsProjectsMarkEmojiRemove">إزالة</string>
     <string name="settingsProjectsMarkEmojiSave">حفظ</string>
     <string name="settingsProjectsMarkEmojiType">اكتب رمزًا تعبيريًا واحدًا</string>
+    <string name="settingsProjectsMarkOf">%1$s، اللون والرمز التعبيري</string>
     <string name="settingsProjectsMarkSide">موضع الرمز التعبيري</string>
     <string name="settingsProjectsMarkSideBoth">الجانبان</string>
     <string name="settingsProjectsMarkSideLeft">يسار</string>

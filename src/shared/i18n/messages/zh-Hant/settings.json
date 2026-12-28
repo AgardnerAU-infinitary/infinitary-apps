@@ -2283,6 +2283,7 @@
   "settingsProjectsMarkEmojiRemove": "移除",
   "settingsProjectsMarkEmojiSave": "儲存",
   "settingsProjectsMarkEmojiType": "輸入一個表情符號",
+  "settingsProjectsMarkOf": "{project}，顏色和表情符號",
   "settingsProjectsMarkSide": "表情符號的位置",
   "settingsProjectsMarkSideBoth": "兩側",
   "settingsProjectsMarkSideLeft": "左側",

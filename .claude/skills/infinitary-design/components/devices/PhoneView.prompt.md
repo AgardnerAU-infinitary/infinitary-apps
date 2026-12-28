@@ -112,6 +112,7 @@ Each model is a row with its share as a line under its name and its figure oppos
 
 Projects lists each project as its name over the quiet words that say how it differs from a new one, with a chevron.
 A project's page leads with its name and its folder in mono under it, then its four standing choices, each a headline over one caption sentence: where changes go as a list of rows with a radio mark, merging as a switch beside its current state, rigor and cost limit as segmented controls, and an amount as a field with its own Save because the number pad has no Return.
+In a paired browser's phone layout the page ends with the project's Color and Emoji rows (`../projects/ProjectPage.prompt.md`), each name over its caption sentence and each control 44 points tall, under “{project}, whole project” when the project holds several repositories; the phone apps have neither row.
 A choice the project's setup fixes shows as its words in the muted color in place of the control, with the computer's reason.
 
 Runbooks lists the built-in runbooks and the person's own under their labels, each as its name over one caption line with Apple's switch tinted with the accent; a runbook the computer could not read says why in the warning color.

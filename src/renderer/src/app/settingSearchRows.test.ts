@@ -29,6 +29,7 @@ function facts(over: Partial<SettingSearchFacts> = {}): SettingSearchFacts {
     grouping: true,
     presence: true,
     severalProjects: [],
+    singleProjects: [],
     dictation: true,
     sectionLabel: (id) => SECTIONS[id],
     ...over,
@@ -79,6 +80,22 @@ it("finds a project's Whole project tab by the project's name, its tags, its mar
   expect(items("projects color", several)).toEqual(["whole:p-wallet"]);
   expect(items("projects emoji", several)).toEqual(["whole:p-wallet"]);
   expect(items("whole project")).toEqual([]);
+});
+
+// docs/project-marks.md: a project of one repository has no Whole project tab, and its color and
+// emoji are found by either word and the project's name all the same.
+it("finds a project of one repository's color and emoji, and opens its page on them", () => {
+  const single = facts({ singleProjects: [{ id: "p-ferry", name: "harbor-times" }] });
+  for (const query of ["harbor color", "emoji harbor", "projects color"])
+    expect(settingSearchRows(query, single)).toEqual([
+      {
+        setting: { section: "projects", item: "mark:p-ferry" },
+        label: "harbor-times, color and emoji",
+        context: "Projects",
+        refusal: null,
+      },
+    ]);
+  expect(items("harbor tags", single)).toEqual([]);
 });
 
 // #385's plan, part 3: a row this computer does not draw is not listed (Show in dock away from a Mac).

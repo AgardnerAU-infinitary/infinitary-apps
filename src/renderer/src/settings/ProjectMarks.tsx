@@ -7,11 +7,10 @@ import {
   oneEmoji,
   PROJECT_COLORS,
   type ProjectColor,
-  type ProjectMark,
   type ProjectMarkChange,
 } from "@shared/projectMarks";
-import { type FormEvent, useEffect, useId, useRef, useState } from "react";
-import { sameMark, useProjectMark } from "../app/useProjectMark";
+import { type ComponentType, type FormEvent, useEffect, useId, useRef, useState } from "react";
+import { projectMarkAnswered, useProjectMark } from "../app/useProjectMark";
 import { Button, GroupedPills, Input } from "../design";
 import { ProjectColorDot } from "../design/core/ProjectMark";
 import { RowTitle } from "./RowTitle";
@@ -25,7 +24,11 @@ import { SettingError } from "./settingRows";
  * there is an emoji. Choosing one opens a form under the row, where Enter
  * saves the one typed and a press on one of a few common ones saves that;
  * Escape puts the form away and goes no further, so the page stays open.
+ * The phone layout's project page draws the same rows, with its own row
+ * names and `off` while the first mate's computer takes no changes.
  */
+
+type MarkParts = Omit<ProjectMarkChange, "projectId">;
 
 const COLOR_NAMES: Record<ProjectColor, () => string> = {
   red: m.settingsProjectsMarkColorRed,
@@ -58,28 +61,36 @@ const ROW_STYLE = {
 
 const GROUP_STYLE = { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" } as const;
 
-export function ProjectMarks({ projectId, projectKey }: { projectId: string; projectKey: string }) {
+export function ProjectMarks({
+  projectId,
+  projectKey,
+  off = false,
+  Title = RowTitle,
+}: {
+  projectId: string;
+  projectKey: string;
+  off?: boolean;
+  Title?: ComponentType<{ title: string; note: string }>;
+}) {
   const saved = useProjectMark(projectId);
-  // What was just chosen, shown until the board reads it back, so a pill never springs back.
-  const [chosen, setChosen] = useState<ProjectMark | null>(null);
+  // Choices still on their way, drawn over the saved mark so a pill never springs back. Each
+  // holds only the part it changes, so another window's change to the other part shows through.
+  const [sent, setSent] = useState<readonly MarkParts[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [choosing, setChoosing] = useState(false);
   const chooseButton = useRef<HTMLButtonElement>(null);
   const fields = useId();
-  const mark = chosen ?? saved ?? {};
+  const mark = sent.reduce(markAfter, saved ?? {});
 
-  useEffect(() => {
-    if (chosen && sameMark(saved ?? {}, chosen)) setChosen(null);
-  }, [saved, chosen]);
-
-  const change = async (next: Omit<ProjectMarkChange, "projectId">) => {
+  const change = async (next: MarkParts) => {
     setError(null);
-    setChosen(markAfter(mark, next));
+    setSent((waiting) => [...waiting, next]);
     try {
-      await window.infinitary.projects.mark({ projectId, ...next });
+      projectMarkAnswered(await window.infinitary.projects.mark({ projectId, ...next }));
     } catch (caught) {
-      setChosen(null);
       setError(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setSent((waiting) => waiting.filter((one) => one !== next));
     }
   };
 
@@ -92,7 +103,7 @@ export function ProjectMarks({ projectId, projectKey }: { projectId: string; pro
   return (
     <div data-project-marks={projectId}>
       <div style={ROW_STYLE} data-project-mark-row="color">
-        <RowTitle
+        <Title
           title={m.settingsProjectsMarkColor()}
           note={m.settingsProjectsMarkColorDescription({ key: projectKey })}
         />
@@ -100,6 +111,7 @@ export function ProjectMarks({ projectId, projectKey }: { projectId: string; pro
           name={m.settingsProjectsMarkColor()}
           htmlName={`${fields}-color`}
           value={mark.color ?? "none"}
+          off={off}
           options={[
             { value: "none" as const, label: m.settingsProjectsMarkColorNone() },
             ...PROJECT_COLORS.map((color) => ({
@@ -116,7 +128,7 @@ export function ProjectMarks({ projectId, projectKey }: { projectId: string; pro
         />
       </div>
       <div style={ROW_STYLE} data-project-mark-row="emoji">
-        <RowTitle
+        <Title
           title={m.settingsProjectsMarkEmoji()}
           note={m.settingsProjectsMarkEmojiDescription({ key: projectKey })}
         />
@@ -130,6 +142,7 @@ export function ProjectMarks({ projectId, projectKey }: { projectId: string; pro
                 name={m.settingsProjectsMarkSide()}
                 htmlName={`${fields}-side`}
                 value={mark.side ?? DEFAULT_EMOJI_SIDE}
+                off={off}
                 options={EMOJI_SIDES.map((side) => ({ value: side, label: SIDE_NAMES[side]() }))}
                 onChange={(side) => void change({ side })}
               />
@@ -140,6 +153,7 @@ export function ProjectMarks({ projectId, projectKey }: { projectId: string; pro
             size="sm"
             ref={chooseButton}
             data-project-emoji-choose=""
+            disabled={off}
             aria-expanded={choosing}
             onClick={() => setChoosing(!choosing)}
           >
@@ -150,6 +164,7 @@ export function ProjectMarks({ projectId, projectKey }: { projectId: string; pro
               variant="ghost"
               size="sm"
               data-project-emoji-remove=""
+              disabled={off}
               onClick={() => {
                 void change({ emoji: null });
                 setChoosing(false);
@@ -160,7 +175,7 @@ export function ProjectMarks({ projectId, projectKey }: { projectId: string; pro
             </Button>
           )}
         </span>
-        {choosing && (
+        {choosing && !off && (
           <EmojiForm
             onChoose={(emoji) => {
               void change({ emoji });
@@ -209,7 +224,7 @@ function EmojiForm({
           placeholder={m.settingsProjectsMarkEmojiType()}
           value={text}
           onChange={(event) => setText(event.target.value)}
-          style={{ width: 220 }}
+          style={{ flex: "1 1 160px", minWidth: 0, maxWidth: 220 }}
         />
         <Button type="submit" variant="secondary" size="sm">
           {m.settingsProjectsMarkEmojiSave()}

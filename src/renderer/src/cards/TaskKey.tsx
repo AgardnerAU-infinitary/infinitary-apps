@@ -228,7 +228,7 @@ export function CardProjectParts({
   return (
     <span
       data-card-projects=""
-      style={{ display: "inline-flex", gap: "1ch", whiteSpace: "nowrap" }}
+      style={{ display: "inline-flex", alignItems: "center", gap: "1ch", whiteSpace: "nowrap" }}
     >
       {shown.map((project, index) => (
         <span key={project.projectId} style={{ display: "contents" }}>

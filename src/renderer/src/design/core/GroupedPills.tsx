@@ -52,7 +52,8 @@ function trackStyle(disabled: boolean | undefined): CSSProperties {
     padding: "var(--space-1)",
     background: "var(--bg-0)",
     border: "1px solid var(--line-1)",
-    borderRadius: "var(--radius-pill)",
+    // Half of one row's height and no more: a pill radius on a track that wrapped cuts across its pills.
+    borderRadius: "calc(var(--space-5) / 2 + var(--space-1) + 1px)",
     opacity: disabled ? 0.4 : 1,
     pointerEvents: disabled ? "none" : "auto",
   };

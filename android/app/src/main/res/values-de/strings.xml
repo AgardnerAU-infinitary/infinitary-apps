@@ -9666,6 +9666,7 @@
     <string name="settingsProjectsMarkEmojiRemove">Entfernen</string>
     <string name="settingsProjectsMarkEmojiSave">Speichern</string>
     <string name="settingsProjectsMarkEmojiType">Ein Emoji eingeben</string>
+    <string name="settingsProjectsMarkOf">%1$s, Farbe und Emoji</string>
     <string name="settingsProjectsMarkSide">Wo das Emoji steht</string>
     <string name="settingsProjectsMarkSideBoth">Beide Seiten</string>
     <string name="settingsProjectsMarkSideLeft">Links</string>

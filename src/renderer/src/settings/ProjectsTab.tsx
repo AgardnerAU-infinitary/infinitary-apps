@@ -14,6 +14,7 @@ import { InfoMark } from "./InfoMark";
 import { ProjectPage, type ProjectPageActions } from "./ProjectPage";
 import {
   type GroupProject,
+  PROJECT_MARK_ITEM,
   type ProjectEntry,
   projectEntries,
   WHOLE_PROJECT_ITEM,
@@ -152,6 +153,8 @@ export function ProjectsTab() {
   // Whether the open page shows its Whole project tab, and whether an arrival asked for its focus.
   const [onWhole, setOnWhole] = useState(false);
   const focusWhole = useRef(false);
+  // Whether an arrival asked for focus on the page's Color row.
+  const focusMark = useRef(false);
   // The confirmation for a repository just added from the page.
   const [notice, setNotice] = useState<string | null>(null);
   const focusLine = useRef<string | null>(null);
@@ -238,6 +241,7 @@ export function ProjectsTab() {
   const open = (next: OpenPage | null, heldBatch: string | null = null) => {
     focusHold.current = heldBatch;
     focusWhole.current = false;
+    focusMark.current = false;
     setPage(next);
     setOnWhole(false);
     setAdding(false);
@@ -314,7 +318,9 @@ export function ProjectsTab() {
       ? arrival.slice(HELD_BATCH_ITEM.length)
       : null;
     const whole = arrival.startsWith(WHOLE_PROJECT_ITEM);
-    const named = heldBatch ?? (whole ? arrival.slice(WHOLE_PROJECT_ITEM.length) : arrival);
+    const mark = arrival.startsWith(PROJECT_MARK_ITEM);
+    const prefix = whole ? WHOLE_PROJECT_ITEM : mark ? PROJECT_MARK_ITEM : "";
+    const named = heldBatch ?? arrival.slice(prefix.length);
     const project = projects.find((one) => one.id === named || one.key === named);
     const target = pageEntry(entries, { project: project?.id ?? null, repo: named });
     // The projects may still be unread: a project's id waits for them.
@@ -326,8 +332,9 @@ export function ProjectsTab() {
       setOnWhole(true);
       focusWhole.current = true;
     }
+    focusMark.current = mark;
   });
-  // A held-batch or Whole project arrival takes precedence over the page's default Back target.
+  // A held-batch, Whole project or Color arrival takes precedence over the page's default Back target.
   // A render of the same page must not move focus after that handoff.
   useEffect(() => {
     const panel = pagePanel.current;
@@ -342,12 +349,18 @@ export function ProjectsTab() {
     const whole = focusWhole.current
       ? panel?.querySelector<HTMLElement>('[data-whole-project-tab][aria-selected="true"]')
       : null;
+    const mark = focusMark.current
+      ? panel?.querySelector<HTMLElement>("[data-project-marks] input:checked")
+      : null;
     if (answer) {
       focusHold.current = null;
       answer.focus();
     } else if (whole) {
       focusWhole.current = false;
       focusWithRing(whole);
+    } else if (mark) {
+      focusMark.current = false;
+      focusWithRing(mark);
     } else if (entered) {
       back?.focus();
     }

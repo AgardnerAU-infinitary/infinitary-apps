@@ -1,5 +1,6 @@
 Equal pills in a grouped track.
 Selected and unselected share height, padding, radius, and a 1px border; only fill and color change.
+The track wraps when its pills need more room, and keeps the corners of one row, so they never cut across a pill.
 ```jsx
 <GroupedPills name="Delivery" htmlName="delivery-nimbus" value="direct-pr" options={[{value:"direct-pr",label:"direct PR"},{value:"local-only",label:"local only"}]} onChange={setDelivery}/>
 ```

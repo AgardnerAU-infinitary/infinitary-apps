@@ -2433,6 +2433,7 @@
   "settingsProjectsMarkEmojiRemove": "Удалить",
   "settingsProjectsMarkEmojiSave": "Сохранить",
   "settingsProjectsMarkEmojiType": "Введите эмодзи",
+  "settingsProjectsMarkOf": "{project}, цвет и эмодзи",
   "settingsProjectsMarkSide": "Где стоит эмодзи",
   "settingsProjectsMarkSideBoth": "С обеих сторон",
   "settingsProjectsMarkSideLeft": "Слева",

@@ -6,7 +6,9 @@ The migration `src/core/storage/migration-steps/project-marks.ts` adds three nul
 - `mark_emoji`: one emoji, null for none.
 - `mark_side`: `left`, `right` or `both` beside an emoji, null without one.
 
-`ProjectStore.setMark` is their only writer, and no published view reads them.
+`ProjectStore` is their only writer, and no published view reads them.
+`setMark` saves a person's choice, and `insert` restores the mark of a project an import adds.
+A project the import finds already there keeps its own row, mark included (`adopt`).
 Every project already there keeps the three null, so its keys look as they did.
 A color or a side this build does not know reads as none.
 The task export's project line carries the mark when there is one, and an export without it reads as before.

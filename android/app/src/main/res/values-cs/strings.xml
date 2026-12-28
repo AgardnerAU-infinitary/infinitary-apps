@@ -10286,6 +10286,7 @@
     <string name="settingsProjectsMarkEmojiRemove">Odebrat</string>
     <string name="settingsProjectsMarkEmojiSave">Uložit</string>
     <string name="settingsProjectsMarkEmojiType">Napište jedno emoji</string>
+    <string name="settingsProjectsMarkOf">%1$s, barva a emoji</string>
     <string name="settingsProjectsMarkSide">Kde se emoji zobrazí</string>
     <string name="settingsProjectsMarkSideBoth">Na obou stranách</string>
     <string name="settingsProjectsMarkSideLeft">Vlevo</string>

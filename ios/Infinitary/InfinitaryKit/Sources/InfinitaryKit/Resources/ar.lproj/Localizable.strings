@@ -8423,6 +8423,7 @@
 "settingsProjectsMarkEmojiRemove" = "إزالة";
 "settingsProjectsMarkEmojiSave" = "حفظ";
 "settingsProjectsMarkEmojiType" = "اكتب رمزًا تعبيريًا واحدًا";
+"settingsProjectsMarkOf" = "%1$@، اللون والرمز التعبيري";
 "settingsProjectsMarkSide" = "موضع الرمز التعبيري";
 "settingsProjectsMarkSideBoth" = "الجانبان";
 "settingsProjectsMarkSideLeft" = "يسار";
