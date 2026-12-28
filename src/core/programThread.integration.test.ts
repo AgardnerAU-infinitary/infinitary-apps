@@ -155,13 +155,14 @@ describe("a program whose output is kept by line", () => {
       args: ["-c", script],
       env: hostEnv(),
       maxBuffer,
-      keepLines: /^1\d* ž$/,
+      keepLines: /^1\d* €+$/,
     }).ended;
 
   it("counts only the lines it keeps toward its bound, whatever pieces they arrive in", async () => {
-    // Longer than a pipe holds, so pieces end inside lines and inside a two-byte letter.
-    const script = "seq 1 60000 | sed 's/$/ ž/'";
-    const kept = Array.from({ length: 60_000 }, (_, at) => `${at + 1} ž\n`)
+    // Many times what a pipe holds and mostly three-byte signs, so pieces end inside lines and signs.
+    const signs = "€".repeat(20);
+    const script = `seq 1 20000 | sed 's/$/ ${signs}/'`;
+    const kept = Array.from({ length: 20_000 }, (_, at) => `${at + 1} ${signs}\n`)
       .filter((line) => line.startsWith("1"))
       .join("");
     const bytes = Buffer.byteLength(kept);
@@ -171,8 +172,8 @@ describe("a program whose output is kept by line", () => {
   });
 
   it("judges a last line without a newline, and bounds one still arriving", async () => {
-    expect((await lines("printf '2 ž\\n1 ž'", 1024)).stdout).toBe("1 ž");
-    expect((await lines("printf '1 ž\\n2 ž'", 1024)).stdout).toBe("1 ž\n");
+    expect((await lines("printf '2 €\\n1 €'", 1024)).stdout).toBe("1 €");
+    expect((await lines("printf '1 €\\n2 €'", 1024)).stdout).toBe("1 €\n");
     expect((await lines("head -c 4096 /dev/zero", 1024)).over).toBe("stdout");
   });
 });
