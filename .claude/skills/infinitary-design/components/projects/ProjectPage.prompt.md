@@ -23,7 +23,7 @@ A project of one has them among its settings: Color, Emoji, Tags, Accounts and I
 A project of several has them in the last tab, Whole project: Name, which names the project alone and says each repository keeps its own name, then Color, Emoji, Tags, Accounts and Integrations.
 
 **Color and Emoji.**
-The project's mark (`../core/TaskKey.prompt.md`, "A project's mark"), two rows whose choices save as they are made and show at once on the key in the heading.
+The project's mark (`../core/TaskKey.prompt.md`, "A project's mark"), two rows whose choices save as they are made and show on the key in the heading once saved.
 Color is one GroupedPills: None, then the eight colors, each named beside a dot of itself.
 Emoji with none chosen is one small secondary Button, Choose an emoji; with one, the emoji, a GroupedPills of Left, Right and Both sides, then a secondary Change and a ghost Remove.
 Choose an emoji and Change open a form under the row: an Input for one emoji, Save and a ghost Cancel, then sixteen common emoji as ghost Buttons, a press on one saving it.

@@ -268,6 +268,8 @@ test("a project's emoji and color, chosen from the keyboard, show on its card's 
     // The box is behind the letters alone, and a screen reader still hears the key by itself.
     await expect(key.locator("[data-project-color]")).toHaveText("CAP");
     await expect(key.getByRole("link", { name: "CAP-839", exact: true })).toHaveCount(2);
+    await setThemeViaSettings(page, "light");
+    await expectBox(key, TEAL, "light");
 
     await launched.close();
     launched = await launchApp({ userDataDir, homeDir, reuseMockProvider: provider });
@@ -275,7 +277,7 @@ test("a project's emoji and color, chosen from the keyboard, show on its card's 
     await showCard(again, CAP.title);
     const kept = cardKey(again, CAP.title);
     await expect(kept).toHaveText("😄CAP-839😄");
-    await expectBox(kept, TEAL);
+    await expectBox(kept, TEAL, "light");
 
     // Settings opens on what was kept, and takes both away.
     marks = await walkToMarks(again, launched.app, CAP.id);
@@ -384,6 +386,17 @@ test("a browser as narrow as a phone sets the mark of a project of two repositor
     await typeInto(marks.getByRole("textbox"), "📖", { insert: true });
     await tab.keyboard.press("Enter");
     await expect(sides(marks).locator("input:checked")).toHaveValue("right");
+
+    // Another window moves this repository: the rows left open are its new project's, unmarked.
+    await launched.page.evaluate(
+      ([repo, project]) => window.infinitary.repos.move([repo], project),
+      [SECOND.id, "CAP"] as const,
+    );
+    await expect(sheet.getByText("capacity-map, whole project", { exact: true })).toBeVisible();
+    await expect(colors(marks).locator("input:checked")).toHaveValue("none");
+    await tabTo(colors(marks).locator("input:checked"));
+    for (let step = 0; step < 5; step++) await tab.keyboard.press("ArrowRight");
+    await expect(colors(marks).locator('input[value="teal"]')).toBeChecked();
     await tab.locator("[data-phone-done]").click();
 
     // The tab's card and the first mate's own window both show it, on a task of the other repository.
@@ -392,6 +405,9 @@ test("a browser as narrow as a phone sets the mark of a project of two repositor
       await showCard(page, ILD.title);
       await expect(cardKey(page, ILD.title)).toHaveText("ILD-877📖");
       await expectBox(cardKey(page, ILD.title), ORANGE);
+      await showCard(page, CAP.title);
+      await expect(cardKey(page, CAP.title)).toHaveText("CAP-839");
+      await expectBox(cardKey(page, CAP.title), TEAL);
     }
   } finally {
     await browser?.close();

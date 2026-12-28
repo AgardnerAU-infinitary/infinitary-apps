@@ -32186,7 +32186,8 @@ ${startersHtml()}`;
     projectId: string(),
     name: string(),
     was: projectMarkSchema,
-    mark: projectMarkSchema
+    mark: projectMarkSchema,
+    seq: number$1()
   });
   const tagName = string().trim().min(1);
   const tagDescription = string().trim().min(1);

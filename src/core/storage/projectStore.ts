@@ -300,7 +300,7 @@ export class ProjectStore {
    * Change a live project's mark (docs/project-marks.md). Scratch and the
    * personal workspace take none: Settings has no page to change it on.
    */
-  setMark({ projectId, ...change }: ProjectMarkChange): ProjectMarkChangeResult {
+  setMark({ projectId, ...change }: ProjectMarkChange): Omit<ProjectMarkChangeResult, "seq"> {
     const project = this.get(projectId);
     if (project?.kind !== "repo" || project.archivedAt !== null)
       throw new Error("That project is not here. It may have been removed."); // i18n-exempt: a refusal the first mate and Settings show, as rename's

@@ -183,6 +183,7 @@ export function ProjectPage({
             <PageName>{m.settingsProjectsWholeProjectOf({ project: owner.name })}</PageName>
           )}
           <ProjectMarks
+            key={owner.id}
             projectId={owner.id}
             projectKey={owner.key}
             off={changes.off}

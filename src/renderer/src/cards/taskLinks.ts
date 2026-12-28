@@ -28,7 +28,8 @@ const NO_KEYS: readonly string[] = [];
  * one store for the whole window. While anything asks, it reads the board
  * once without its closed rows, which answers for live work and keeps each
  * task current; every key the board does not list is looked up once by its
- * exact key, all of a turn's keys in one read (`tasks.keys`). Nothing is guessed:
+ * exact key, all of a turn's keys in one read (`tasks.keys`), and again after
+ * a repository changes projects. Nothing is guessed:
  * `F13-572` links nothing where no project F13 exists, however close
  * FI3-572 is.
  */
@@ -39,6 +40,8 @@ let boardByCard = new Map<string, TaskView>();
 /** The row each card off the stage for a second read is away from (`awayCardId`). */
 let boardByAway = new Map<string, TaskView>();
 let boardSeen = false;
+/** Which project holds each repository, as the last board said. */
+let membership: string | null = null;
 let stopBoard: (() => void) | null = null;
 const earlier = new Map<string, TaskView>();
 const asked = new Set<string>();
@@ -98,6 +101,22 @@ function found(rows: readonly TaskView[]): void {
   changed();
 }
 
+/**
+ * A repository moved to another project takes its closed tasks along, which
+ * keep their keys and ids and are on no board: the next lookup of each key
+ * asks again, and its last answer stands until that one comes.
+ */
+function reaskAfterMove(board: TaskBoard): void {
+  const now = JSON.stringify(
+    board.projects.map(({ id, repo, repos }) => [
+      id,
+      (repos ?? (repo ? [repo] : [])).map((held) => held.id ?? held.name),
+    ]),
+  );
+  if (membership !== null && membership !== now) asked.clear();
+  membership = now;
+}
+
 /** The board is read while any key is wanted or any reader holds it. */
 function readBoard(): void {
   if (stopBoard) return;
@@ -116,6 +135,7 @@ function readBoard(): void {
           rows.flatMap((row) => (row.awayCardId ? [[row.awayCardId, row] as const] : [])),
         );
         boardSeen = true;
+        reaskAfterMove(value as TaskBoard);
         for (const key of wanted.keys()) lookUp(key);
         changed();
       },

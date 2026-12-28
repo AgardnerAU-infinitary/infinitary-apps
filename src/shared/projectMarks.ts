@@ -78,12 +78,17 @@ export const projectMarkChangeSchema = z.strictObject({
 });
 export type ProjectMarkChange = z.infer<typeof projectMarkChangeSchema>;
 
-/** What a change answers: the project, and its mark before and after. */
+/**
+ * What a change answers: the project, its mark before and after, and the
+ * sequence of the first board that carries it (`TaskBoard.seq`), so a window
+ * tells a board built before the change from one that shows it.
+ */
 export const projectMarkChangeResultSchema = z.object({
   projectId: z.string(),
   name: z.string(),
   was: projectMarkSchema,
   mark: projectMarkSchema,
+  seq: z.number(),
 });
 export type ProjectMarkChangeResult = z.infer<typeof projectMarkChangeResultSchema>;
 

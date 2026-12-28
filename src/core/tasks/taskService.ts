@@ -1616,7 +1616,7 @@ export class TaskService {
     const done = this.projects.setMark(change);
     // As its tags do, a project's mark rides its view.
     this.invalidatePresentation("projects");
-    return done;
+    return { ...done, seq: this.boardSeq() };
   }
 
   /** Add, edit or remove one of a project's tags (`changeProjectTags`). */

@@ -1,4 +1,4 @@
-import type { ProjectMark, ProjectMarkChangeResult } from "@shared/projectMarks";
+import type { ProjectMark } from "@shared/projectMarks";
 import type { TaskBoard } from "@shared/tasks";
 import { useCallback, useSyncExternalStore } from "react";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
@@ -9,6 +9,8 @@ import { appReadExecutor } from "../plugins/reads/appExecutor";
  * key, so the letters of a key never say which project's mark it takes.
  */
 let marks: ReadonlyMap<string, ProjectMark> = new Map();
+/** The sequence of the board the marks were read from. */
+let seq = 0;
 let started = false;
 const listeners = new Set<() => void>();
 
@@ -26,23 +28,6 @@ function read(board: TaskBoard): ReadonlyMap<string, ProjectMark> {
   );
 }
 
-function show(next: ReadonlyMap<string, ProjectMark>): void {
-  marks = next;
-  for (const each of listeners) each();
-}
-
-/**
- * The mark a change answered with, drawn at once on every key: the board
- * that carries it arrives later, and a choice let go of in between would
- * flash back to the mark before it.
- */
-export function projectMarkAnswered({ projectId, mark }: ProjectMarkChangeResult): void {
-  const next = new Map(marks);
-  if (mark.color || mark.emoji) next.set(projectId, mark);
-  else next.delete(projectId);
-  show(next);
-}
-
 function subscribe(listener: () => void): () => void {
   if (!started) {
     started = true;
@@ -51,7 +36,10 @@ function subscribe(listener: () => void): () => void {
       { closed: false },
       {
         onValue: (value) => {
-          show(read(value as TaskBoard));
+          const board = value as TaskBoard;
+          marks = read(board);
+          seq = board.seq;
+          for (const each of listeners) each();
         },
         onError: () => {},
       },
@@ -67,4 +55,11 @@ function subscribe(listener: () => void): () => void {
 export function useProjectMark(projectId: string | null | undefined): ProjectMark | undefined {
   const mark = useCallback(() => (projectId ? marks.get(projectId) : undefined), [projectId]);
   return useSyncExternalStore(subscribe, mark, mark);
+}
+
+const boardSeq = () => seq;
+
+/** The sequence of the board every mark is drawn from, 0 before one is read. */
+export function useMarksSeq(): number {
+  return useSyncExternalStore(subscribe, boardSeq, boardSeq);
 }

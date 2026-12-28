@@ -25,6 +25,24 @@ export type ProjectEntry =
   | { kind: "one"; repo: RepoView; project: GroupProject | null }
   | { kind: "several"; project: GroupProject; repos: RepoView[] };
 
+/**
+ * The project `repo` belongs to now, or undefined while the list does not
+ * know it: by the repository's id, or its name from an older home, which
+ * sends no id.
+ */
+export function ownerOf(
+  repo: Pick<RepoView, "id" | "name">,
+  projects: readonly ProjectView[],
+): ProjectView | undefined {
+  return projects.find(
+    (project) =>
+      !project.archived &&
+      (project.repos ?? (project.repo ? [project.repo] : [])).some((held) =>
+        held.id === undefined ? held.name === repo.name : held.id === repo.id,
+      ),
+  );
+}
+
 export function namesOf(project: ProjectView): string[] {
   if (project.repos) return project.repos.map((repo) => repo.name);
   return project.repo ? [project.repo.name] : [];
@@ -39,15 +57,10 @@ export function projectEntries(
   repos: readonly RepoView[],
   projects: readonly ProjectView[],
 ): ProjectEntry[] {
-  const owner = new Map<string, ProjectView>();
-  for (const project of projects) {
-    if (project.archived) continue;
-    for (const name of namesOf(project)) owner.set(name, project);
-  }
   const entries: ProjectEntry[] = [];
   const groups = new Map<string, Extract<ProjectEntry, { kind: "several" }>>();
   for (const repo of repos) {
-    const project = owner.get(repo.name);
+    const project = ownerOf(repo, projects);
     const held = project
       ? namesOf(project).filter((name) => repos.some((r) => r.name === name))
       : [];

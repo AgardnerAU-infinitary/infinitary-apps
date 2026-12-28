@@ -1,4 +1,5 @@
 import type { AutomationList, AutomationRun } from "@shared/automation";
+import type { ProjectView } from "@shared/tasks";
 import type { UsagePeriod, UsageSummary, UsageUnit } from "@shared/usage";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useShellStore } from "../../app/store";
@@ -70,7 +71,8 @@ export function usePhonePages(mac: ViewMac) {
     ACCOUNTS_EVERY_MS,
   );
   const repos = useReading("repos", () => api.repos.list());
-  const names = useReading("names", () => api.projects.list());
+  // Kept up by the board, so a repository another window moves shows its new project here.
+  const names = useCatalogReading<ProjectView[]>("projects.list", {});
   const folder = useReading("folder", () => api.repos.folder());
   const books = useReading("books", () => api.settings.getRunbooks());
   const automations = useCatalogReading<AutomationList>("automation.list", {});
@@ -99,13 +101,13 @@ export function usePhonePages(mac: ViewMac) {
         repos.value &&
         projectsPage({
           repos: repos.value,
-          projects: names.value ?? [],
+          projects: names ?? [],
           folder: folder.value?.path ?? null,
           devices,
           accounts: accounts.value?.[0] ?? [],
           home,
         }),
-      [repos.value, names.value, folder.value, devices, accounts.value, home],
+      [repos.value, names, folder.value, devices, accounts.value, home],
     ),
     intelligence: useMemo(() => {
       if (!accounts.value) return null;
@@ -133,7 +135,7 @@ export function usePhonePages(mac: ViewMac) {
       [automations, home],
     ),
     usagePick: { period, setPeriod, unit, setUnit },
-    raw: { automations: automations, names: names.value },
+    raw: { automations: automations, names },
     refresh: { projects: repos.refresh, runbooks: books.refresh },
   };
 }

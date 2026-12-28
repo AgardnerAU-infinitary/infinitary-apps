@@ -34,6 +34,11 @@ it("shows each change on the project's own line of the board, keeping the parts 
     expect(after({ emoji: "⛴️" })).toEqual({ color: "orange", emoji: "⛴️", side: "right" });
     f.tasks.changeProjectMark({ projectId, emoji: null });
     expect(after({ color: null })).toBeUndefined();
+    // The answer names the first board that carries the change, so a window knows an older one.
+    const before = f.fresh().seq;
+    const { seq } = f.tasks.changeProjectMark({ projectId, color: "blue" });
+    expect(seq).toBeGreaterThan(before);
+    expect(f.fresh().seq).toBe(seq);
     // An open window hears of a change without asking again.
     await f.settle();
     f.tasks.changeProjectMark({ projectId, color: "teal" });

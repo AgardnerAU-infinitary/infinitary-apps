@@ -81,6 +81,36 @@ describe("the window's task key store", () => {
     for (const done of [one, two, three, quiet]) done();
   });
 
+  // https://github.com/infinitary-labs/infinitary-apps/issues/3160 marks a card by "which
+  // project the card relates to": a repository's move takes its closed tasks along.
+  it("asks again for a key off the board once a repository changes projects, and not for other pushes", async () => {
+    const said = (projectId: string) => ({ ...row("t-ferry", "TES-234"), projectId }) as TaskView;
+    const holding = (harbor: string[], maps: string[]) =>
+      push?.({
+        seq: 1,
+        at: 1,
+        projects: [
+          { id: "p-harbor", repos: harbor.map((id) => ({ id, name: id })) },
+          { id: "p-maps", repos: maps.map((id) => ({ id, name: id })) },
+        ],
+        links: [],
+        tasks: [],
+      });
+    earlier["TES-234"] = said("p-harbor");
+    const asking = taskKeyIndex.watch(["TES-234"]);
+    holding(["harbor-times", "tide-tables"], ["capacity-map"]);
+    await vi.waitFor(() => expect(taskKeyIndex.task("TES-234")?.projectId).toBe("p-harbor"));
+    read.mockClear();
+    holding(["harbor-times", "tide-tables"], ["capacity-map"]);
+    expect(read).not.toHaveBeenCalled();
+
+    earlier["TES-234"] = said("p-maps");
+    holding(["tide-tables"], ["capacity-map", "harbor-times"]);
+    await vi.waitFor(() => expect(taskKeyIndex.task("TES-234")?.projectId).toBe("p-maps"));
+    expect(read).toHaveBeenCalledTimes(1);
+    asking();
+  });
+
   it("holds the board for a card's head, answering a task by id and the row waiting on a card (INF-358)", () => {
     const held = taskKeyIndex.hold();
     expect(subscribe).toHaveBeenCalledTimes(1);

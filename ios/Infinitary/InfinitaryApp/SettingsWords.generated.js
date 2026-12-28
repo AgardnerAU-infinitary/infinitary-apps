@@ -34282,20 +34282,22 @@ ${events}` : prompt;
       return settingsProjectsCostAmount();
     }
   };
+  function ownerOf(repo, projects) {
+    return projects.find(
+      (project) => !project.archived && (project.repos ?? (project.repo ? [project.repo] : [])).some(
+        (held) => held.id === void 0 ? held.name === repo.name : held.id === repo.id
+      )
+    );
+  }
   function namesOf(project) {
     if (project.repos) return project.repos.map((repo) => repo.name);
     return project.repo ? [project.repo.name] : [];
   }
   function projectEntries(repos, projects) {
-    const owner = /* @__PURE__ */ new Map();
-    for (const project of projects) {
-      if (project.archived) continue;
-      for (const name of namesOf(project)) owner.set(name, project);
-    }
     const entries = [];
     const groups = /* @__PURE__ */ new Map();
     for (const repo of repos) {
-      const project = owner.get(repo.name);
+      const project = ownerOf(repo, projects);
       const held = project ? namesOf(project).filter((name) => repos.some((r) => r.name === name)) : [];
       if (!project || held.length < 2) {
         entries.push({

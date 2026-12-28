@@ -11,9 +11,10 @@ import { openSize, openWindow } from "./window";
 /**
  * A project's mark is the project's, so every window shows the one mark kept
  * (https://github.com/infinitary-labs/infinitary-apps/issues/3160: marks let
- * a person tell "which project the card relates to"). Two readings once kept
- * an old one: Settings, when another window changed the mark while a choice
- * was on its way, and a past card, once its task had closed.
+ * a person tell "which project the card relates to"). Three readings once
+ * showed an old one: Settings, when another window changed the mark while a
+ * choice was on its way, or when a board built before a choice was saved came
+ * after its answer; and a past card, once its task had closed.
  */
 
 const CARD = { cardId: "closed-task-card", title: "Keep which field?" };
@@ -58,6 +59,10 @@ test("a color chosen while another window changes the mark leaves Settings on th
   const marks = await shown("[data-project-marks]");
   const chosen = () =>
     [...marks.querySelectorAll<HTMLInputElement>("input:checked")].map((each) => each.value);
+  const heading = () =>
+    document
+      .querySelector("[data-project-heading-words] [data-project-color]")
+      ?.getAttribute("data-project-color");
   const emoji = () => marks.querySelector("[data-project-emoji-glyph]")?.textContent;
   await expect.poll(chosen).toEqual(["teal", "both"]);
 
@@ -69,15 +74,23 @@ test("a color chosen while another window changes the mark leaves Settings on th
   await expect.poll(emoji).toBe("🚀");
   expect(chosen()).toEqual(["purple", "left"]);
 
-  // The home answers with the whole mark it kept.
+  // The home answers that it kept the choice, in the second board from here.
   const projectId = marks.dataset.projectMarks as string;
   answer.resolve({
     projectId,
     name: "capacity-map",
     was: { color: "teal", emoji: "🚀", side: "left" },
     mark: { color: "purple", emoji: "🚀", side: "left" },
+    seq: board.seq + 2,
   });
   await afterNextFrame();
+  expect(chosen()).toEqual(["purple", "left"]);
+  // The first was built before the choice was saved: it brings its own change and undoes no choice.
+  boardPushed({ color: "teal", emoji: "🌊", side: "left" });
+  await expect.poll(emoji).toBe("🌊");
+  expect(chosen()).toEqual(["purple", "left"]);
+  boardPushed({ color: "purple", emoji: "🌊", side: "left" });
+  await expect.poll(heading).toBe("purple");
   expect(chosen()).toEqual(["purple", "left"]);
 
   // A later change from the other window is drawn too: nothing chosen here lingers over it.

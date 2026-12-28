@@ -10,7 +10,7 @@ import {
   type ProjectMarkChange,
 } from "@shared/projectMarks";
 import { type ComponentType, type FormEvent, useEffect, useId, useRef, useState } from "react";
-import { projectMarkAnswered, useProjectMark } from "../app/useProjectMark";
+import { useMarksSeq, useProjectMark } from "../app/useProjectMark";
 import { Button, GroupedPills, Input } from "../design";
 import { ProjectColorDot } from "../design/core/ProjectMark";
 import { RowTitle } from "./RowTitle";
@@ -29,6 +29,9 @@ import { SettingError } from "./settingRows";
  */
 
 type MarkParts = Omit<ProjectMarkChange, "projectId">;
+
+/** One choice, and once the home answered, the sequence of the first board that carries it. */
+type SentChange = { parts: MarkParts; seq?: number };
 
 const COLOR_NAMES: Record<ProjectColor, () => string> = {
   red: m.settingsProjectsMarkColorRed,
@@ -73,24 +76,30 @@ export function ProjectMarks({
   Title?: ComponentType<{ title: string; note: string }>;
 }) {
   const saved = useProjectMark(projectId);
-  // Choices still on their way, drawn over the saved mark so a pill never springs back. Each
-  // holds only the part it changes, so another window's change to the other part shows through.
-  const [sent, setSent] = useState<readonly MarkParts[]>([]);
+  const seq = useMarksSeq();
+  // Choices no board read here carries yet, drawn over the saved mark so a pill never springs
+  // back: a board built before a change can arrive after its answer. Each holds only the part it
+  // changes, so another window's change to the other part shows through.
+  const [sent, setSent] = useState<readonly SentChange[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [choosing, setChoosing] = useState(false);
   const chooseButton = useRef<HTMLButtonElement>(null);
   const fields = useId();
-  const mark = sent.reduce(markAfter, saved ?? {});
+  const notCarried = (one: SentChange) => one.seq === undefined || one.seq > seq;
+  const mark = sent
+    .filter(notCarried)
+    .reduce((under, { parts }) => markAfter(under, parts), saved ?? {});
 
-  const change = async (next: MarkParts) => {
+  const change = async (parts: MarkParts) => {
+    const next: SentChange = { parts };
     setError(null);
-    setSent((waiting) => [...waiting, next]);
+    setSent((all) => [...all.filter(notCarried), next]);
     try {
-      projectMarkAnswered(await window.infinitary.projects.mark({ projectId, ...next }));
+      const { seq: carriedAt } = await window.infinitary.projects.mark({ projectId, ...parts });
+      setSent((all) => all.map((one) => (one.parts === parts ? { parts, seq: carriedAt } : one)));
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));
-    } finally {
-      setSent((waiting) => waiting.filter((one) => one !== next));
+      setSent((all) => all.filter((one) => one.parts !== parts));
     }
   };
 
