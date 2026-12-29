@@ -134,6 +134,9 @@ const STORY_SQUASH_TEXT = contractChange("story-squash-text");
 /** A story marked as written in the short form (`short-story.md`). */
 const SHORT_STORY = contractChange("short-story");
 
+/** A card's or a story's sound clips (`card-sound-clips.md`). */
+const CARD_SOUND_CLIPS = contractChange("card-sound-clips");
+
 /** Several check requests on one card (`check-list-card.md`). */
 const CHECK_LIST_CARD = contractChange("check-list-card");
 /** A crewmate's steps filed at once (`card-steps-now.md`). */
@@ -182,6 +185,16 @@ function olderHomeStoryRefusal(
   if (story?.sections?.length && !listsChange(homeChanges, STORY_SECTIONS))
     // i18n-exempt: served to the crewmate as a tool answer
     return `Refused: ${HOME.the} runs an older Infinitary whose story cannot carry sections. Nothing was sent; say what each section would show in checked facts instead, or report the gap to the first mate.`;
+  // As a card's own clips are refused below: an older home keeps none.
+  if (
+    story &&
+    storyBodies(story).some((body) =>
+      cardSoundNames(body).some((name) => parseCardMediaFileName(name)?.taskId === task),
+    ) &&
+    !listsChange(homeChanges, CARD_SOUND_CLIPS)
+  )
+    // i18n-exempt: served to the crewmate as a tool answer
+    return `Refused: ${HOME.the} runs an older Infinitary that cannot play a story's sound clips. Nothing was sent; say what each clip says in words until it is updated.`;
   if (
     story &&
     storyBodies(story).some((body) => ownCardLibraries(task, body).length > 0) &&
@@ -270,7 +283,7 @@ export function toolCallbacks(
           );
           if (
             sounds.length > 0 &&
-            !listsChange(options.homeChanges?.() ?? null, contractChange("card-sound-clips"))
+            !listsChange(options.homeChanges?.() ?? null, CARD_SOUND_CLIPS)
           ) {
             throw new Error(
               `Card sound refused: ${HOME.the} runs an older Infinitary that cannot play a card's sound clips; say it in words until it is updated.`,
