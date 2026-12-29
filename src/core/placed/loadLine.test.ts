@@ -294,6 +294,24 @@ describe("accepted counted-once admission", () => {
     console.info("Memory counted-once proof", JSON.stringify(line.snapshot()));
   });
 
+  // The approved scope of #1763's fix: a run's readings count programs in other process groups,
+  // and who starts next is judged as before. Programs that share pages each list them, so the
+  // run's resident memory can read 4 GiB higher while the computer has no more room.
+  it("adds back no memory of a program a running run started in another process group", async () => {
+    const { line, rows, claim } = setup();
+    const four = {
+      ...reading,
+      cpu: { ...reading.cpu, idleFraction: 1 },
+      memory: { ...reading.memory, availableBytes: 4 * 1024 ** 3 },
+    };
+    line.observe(four, rows);
+    expect((await claim(0, 1, 4 * 1024 ** 3)).state).toBe("running");
+    const leader = rowAt(rows, 0);
+    const worker = { ...leader, pid: 5140, parent: leader.pid, group: 5140 };
+    line.observe(four, [...rows, { ...worker, residentBytes: 4 * 1024 ** 3 }]);
+    expect(await claim(1, 1)).toMatchObject({ state: "waiting", reason: "capacity" });
+  });
+
   // INF-7518: a local model's memory can sit outside the run's process group (a model
   // server such as Ollama's) or in GPU-only buffers, so the reading counts it as used
   // while the group's resident memory stays near zero. It is the run's declared memory

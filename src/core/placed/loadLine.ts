@@ -211,12 +211,18 @@ export class LoadLine {
   private cpuSequence = -Infinity;
   private readonly retiredEpochs = new Set<string>();
   private readonly programs = new RunPrograms();
-  /** The memory of each hold's programs in the newest reading; the room arithmetic takes its resident part alone. */
+  /** The memory of each hold's programs in the newest reading (`RunPrograms`). */
   private measuredMemory = new Map<string, MemorySize>();
+  /**
+   * Each held group's resident memory in the newest reading, for the room arithmetic alone.
+   * Summed resident memory counts a page programs share once for each of them, so adding back
+   * that of every program a run started would show room the computer does not have.
+   */
+  private groupResident = new Map<string, number>();
   /** Whether the newest sampled reading came with a process table to measure programs by. */
   private memoryMeasured = false;
   /**
-   * Memory counted as used outside every hold's programs, read when each running run was
+   * Memory counted as used outside every held group, read when each running run was
    * first seen running with a measured table. Insertion order is admission order.
    * Never restored: a run restored after a restart starts its baseline at its first reading.
    */
@@ -656,11 +662,17 @@ export class LoadLine {
         }
       }
       this.measuredMemory.clear();
+      this.groupResident.clear();
       this.memoryMeasured = !!processes && observation.status === "sampled";
       if (processes && observation.status === "sampled") {
         // Memory is a reading of this table alone; processor use needs a window.
         const programs = this.programs.read(this.held, processes, byPid);
         for (const [id, rows] of programs) this.measuredMemory.set(id, groupSize(rows));
+        for (const { id, pid } of this.held)
+          this.groupResident.set(
+            id,
+            groupSize(processes.filter((row) => row.group === pid)).residentBytes,
+          );
         this.measureStretches(programs, this.latest.at, observation);
         for (const held of this.held) {
           const size = this.measuredMemory.get(held.id);
@@ -1005,8 +1017,8 @@ export class LoadLine {
   }
 
   /**
-   * Memory counted as used less the measured resident memory of every hold's programs, from
-   * a fresh reading with a process table. Without the table a run's own memory cannot
+   * Memory counted as used less every held group's measured resident memory, from a
+   * fresh reading with a process table. Without the table a group's own memory cannot
    * be told from memory outside it, so there is no figure.
    */
   private outsideUsed(): number | undefined {
@@ -1016,7 +1028,7 @@ export class LoadLine {
     const used = memoryUsedBytes(current.value.memory);
     if (used === undefined) return undefined;
     let resident = 0;
-    for (const size of this.measuredMemory.values()) resident += size.residentBytes;
+    for (const bytes of this.groupResident.values()) resident += bytes;
     return used - resident;
   }
 
@@ -1080,16 +1092,16 @@ export class LoadLine {
         // Aggregate idle already excludes all real use. Only starts not yet
         // covered by a complete post-verification interval retain a CPU charge.
         if (!this.covered.has(held.id)) remaining.cpu -= held.demand.cpu;
-        // The memory reading already lacks a running run's resident memory: add
+        // The memory reading already lacks a running group's resident memory: add
         // it back, then reserve the larger of declared and resident once (INF-2165).
-        // An unmeasured run reserves its declaration with nothing added back.
-        const resident = this.measuredMemory.get(held.id)?.residentBytes ?? 0;
+        // An unmeasured group reserves its declaration with nothing added back.
+        const resident = this.groupResident.get(held.id) ?? 0;
         remaining.memoryBytes += resident - Math.max(held.demand.memoryBytes, resident);
         reserved += Math.max(held.demand.memoryBytes, resident);
         unused.set(held.id, Math.max(0, held.demand.memoryBytes - resident));
       }
-      // Memory a run uses outside the programs it started, such as a model server's or GPU-only
-      // buffers, is in the reading but not in its resident memory, so the line above charged it
+      // Memory a run uses outside its group, such as a model server's or GPU-only buffers,
+      // is in the reading but not in its resident memory, so the line above charged it
       // once as used and again inside the declaration (INF-7518). Growth in that outside
       // memory since a run's admission is credited back up to its unused declaration,
       // newest run first, so no growth is credited twice and none from before its start.

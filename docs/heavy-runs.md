@@ -275,20 +275,15 @@ Until coverage the full startup declaration remains, even when aggregate use alr
 A covered living group still counts as admitted for the no-admitted-run exception.
 Later processor bursts may slow running work; admission neither predicts them nor stops existing work.
 Memory counts each admitted run once (INF-2165).
-The available-memory reading already lacks the resident memory of a running run's programs,
-so the line adds that measured resident memory back to the headroom and then reserves the larger of the run's declared and resident memory.
+The available-memory reading already lacks a running group's resident memory, so the line adds that measured resident memory back to the headroom and then reserves the larger of the run's declared and resident memory.
 Resident memory comes from the same process-table reading and needs no processor window.
 A run with no measured memory reserves its declaration with nothing added back.
 This arithmetic keeps resident memory where the line reads what programs hold too, since resident memory is the figure the available-memory reading lacks.
 Memory a run uses outside its own processes' resident memory,
-such as a local model server it did not start,
+such as a program it started or a local model server running in another process group,
 compressed memory or memory the graphics chip filled,
-is in the reading but not in the run's measurement (INF-7518).
-So the line remembers,
-when it first sees each run running with a readable process table,
-the memory counted as used outside every run's programs,
-and credits growth in that figure back to running runs,
-each up to its declaration less its resident memory.
+is in the reading but not in the group's measurement (INF-7518).
+So the line remembers, when it first sees each run running with a readable process table, the memory counted as used outside every held group, and credits growth in that figure back to running runs, each up to its declaration less its resident memory.
 Runs take that credit newest first, each only from growth since its own start that newer runs did not take, so no growth is credited twice; without a process table there is no credit.
 Growth from programs outside the line can be taken for a run's declared memory, but never beyond the declarations of the runs running.
 This memory starts again at a restart: a restored run's credit counts from its first reading after it.
@@ -529,10 +524,9 @@ It deletes only the captain's explicit picks, after reading each owner's status 
 
 ## Which programs are a run's
 
-Every measure of a run counts the programs it started,
+What a run is said to use counts the programs it started,
 in whatever process group they are (`RunPrograms`,
 `src/core/placed/runPrograms.ts`):
-its memory in the room arithmetic,
 its peak,
 its quiet stretch,
 its use past its ask and its part of the graphics chip (#1763).
@@ -544,9 +538,12 @@ and on Windows an app execution alias starts one outside the run's job,
 so the run's own group can hold only programs that wait.
 A program counts as the run whose group it is in, or else as the run of the nearest program above it that is in one, so a program below two runs counts once, for the nearer.
 Once counted, it stays its run's after its parent ends and the system gives it another, a program of a run further up included, known by its number and birth, until the run leaves the line.
-A parent born after its child is a later program that took the number, so it leads to no run.
+On Linux, a parent born after its child is a later program that took the number, so it leads to no run.
 That is kept in memory only, so a program whose parent ended before any reading listed the program, or before a restart, is no longer counted.
 A program the run only asks to work, such as a container, a simulator or a build service that was already running, is never below it and is not counted.
+The room arithmetic ("Memory counts each admitted run once") still takes the resident memory of the run's group alone:
+resident memory counts a page that programs share once for each of them,
+so adding back every program's would show room the computer does not have.
 The group alone still says how long a run stays in the line and what `processesLeft` counts ("A whole group's lifetime"), and what a cancel signals ("Cancelling a run").
 
 ## A quiet run

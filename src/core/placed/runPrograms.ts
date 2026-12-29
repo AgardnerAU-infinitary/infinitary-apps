@@ -3,12 +3,20 @@ import type { ProcessReading } from "./processResources";
 
 const identity = (row: ProcessReading) => `${row.pid}:${row.started}`;
 
+/** A Linux birth, in clock ticks since the computer started, which no clock change moves. */
+const birthTick = (row: ProcessReading) =>
+  row.started.startsWith("linux:") ? Number(row.started.slice("linux:".length)) : undefined;
+
 /**
- * A table is read one program at a time, so a parent can end after its child was read and its
- * number be a later program's by the time it is reached: born after the child, it is no parent.
+ * Linux gives its table one program at a time, so a parent can end after its child was read and
+ * its number be a later program's by the time it is reached: born after the child, it is no
+ * parent. The Windows reader already names no such parent, and a Mac's birth stamp is local time,
+ * which a clock change can set back, so it settles no order.
  */
-const bornAfter = (parent: ProcessReading, child: ProcessReading) =>
-  parent.bornMs !== undefined && child.bornMs !== undefined && parent.bornMs > child.bornMs;
+const bornAfter = (parent: ProcessReading, child: ProcessReading) => {
+  const [parentTick, childTick] = [birthTick(parent), birthTick(child)];
+  return parentTick !== undefined && childTick !== undefined && parentTick > childTick;
+};
 
 /**
  * The programs each run in the line started, whatever process group they are in: package

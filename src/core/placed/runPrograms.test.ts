@@ -96,14 +96,24 @@ describe("the programs a run started", () => {
   });
 
   it("never counts a program below one born after it, which took its parent's number", () => {
+    // The births as Linux reads them: ticks of a hundredth of a second since the computer started.
+    const boot = Date.parse("Sun Dec 27 13:24:00 2026");
     const rows = [
       ...table(RECORDED).filter((row) => row.pid !== 2388273),
       ...table("2388273 2388222 2388222 00:00:00 31232 Tue Dec 29 15:11:14 2026 R"),
-    ];
+    ].map((row) => ({ ...row, started: `linux:${((row.bornMs ?? 0) - boot) / 10}` }));
     // 3935444 was read as a child of the earlier 2388273, a second before the later one's birth.
     expect(new Set(read(new RunPrograms(), [run("check", OUTER)], rows).check)).toEqual(
       new Set(STARTED.filter((pid) => pid !== 3935444)),
     );
+  });
+
+  it("counts a Mac's program whose birth reads before its parent's, as after its clock went back", () => {
+    const rows = table(`
+  5010  5009  5010 0:00.03  3100 Sun Nov  1 01:50:10 2026
+  5140  5010  5140 0:41.20 425644 Sun Nov  1 01:05:12 2026
+`);
+    expect(read(new RunPrograms(), [run("check", 5010)], rows)).toEqual({ check: [5010, 5140] });
   });
 
   it("never counts a later program given an earlier one's number", () => {
