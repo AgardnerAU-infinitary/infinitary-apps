@@ -143,6 +143,7 @@ export function hostChecks<T extends { items: ForgeCheck[] }>(reading: T): T {
 
 class SupersededCheckError extends Error {}
 class OvertakenByWatch extends SupersededCheckError {}
+const CONTRIBUTION_SUPERSEDED = "A newer contribution observation superseded this check reading.";
 
 function numberedPullFor(forge: Forge, { number }: ForgeChange) {
   const read = forge.pull?.bind(forge);
@@ -651,9 +652,7 @@ export class ChangeChecks {
         now?.prUrl !== record.delivery?.prUrl ||
         JSON.stringify(now?.contribution) !== JSON.stringify(record.delivery?.contribution))
     )
-      throw new SupersededCheckError(
-        "A newer contribution observation superseded this check reading.",
-      );
+      throw new SupersededCheckError(CONTRIBUTION_SUPERSEDED);
     if (
       now?.checkTarget?.id !== before?.checkTarget?.id ||
       // open_change made another of the branch's requests current meanwhile (#354).
@@ -667,7 +666,7 @@ export class ChangeChecks {
       );
     if (now?.contributionRead?.id !== before?.contributionRead?.id) {
       const Superseded = now?.contributionRead?.watched ? OvertakenByWatch : SupersededCheckError;
-      throw new Superseded("A newer contribution observation superseded this check reading.");
+      throw new Superseded(CONTRIBUTION_SUPERSEDED);
     }
   }
 
