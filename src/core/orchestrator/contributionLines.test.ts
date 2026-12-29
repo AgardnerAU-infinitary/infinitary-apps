@@ -78,7 +78,9 @@ async function world(
     forgeFor: (repo) =>
       repo?.origin === options.other?.origin && options.other ? options.other.forge : forge,
   });
-  onTestFinished(() => harness.db.close());
+  onTestFinished(() => {
+    harness.db.close();
+  });
   await insertDirectPrTask(harness.tasks, harness.repos, { repoDir: undefined });
   seedDelivery(harness.tasks, "ab12cd34", {
     mode: "direct-pr",
@@ -622,7 +624,9 @@ describe("approved contribution totals through checks, storage and rendered fact
           return service.merges.pullState(id, number);
         },
       });
-      onTestFinished(() => w.db.close());
+      onTestFinished(() => {
+        w.db.close();
+      });
       const forge = new ContributionForge();
       const url = `https://github.com/x/y/pull/${SETTLE_PR}`;
       forge.reading = {
@@ -680,11 +684,11 @@ describe("approved contribution totals through checks, storage and rendered fact
         taskDelivery: () => "direct-pr",
         reviewOpen: () => false,
       });
-      const read = service.checks.readWatched.bind(service.checks);
+      const checks = service.checks;
       const watcher = new CheckWatcher({
         tasks: w.tasks,
         inbox: w.inbox,
-        read,
+        read: (id, afterTurn, asked) => checks.readWatched(id, afterTurn, undefined, asked),
         reconcileMerged: (id) => w.settle.reconcileExternalMerge(id),
         steer: async () => {},
       });
