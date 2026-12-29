@@ -59,6 +59,21 @@ async function focusedOn(page: Page, control: ReturnType<typeof boardTile>): Pro
   await expect.poll(() => boardFocusOn(page, control)).toBe(true);
 }
 
+/**
+ * Enter as a keyboard sends it to the app's window. A button is pressed by the
+ * character event, which `pressWindowKey` leaves out, and Playwright's
+ * keyboard does not pass through the app's main process.
+ */
+const pressEnterOnFocused = (app: LaunchedApp) =>
+  app.app.evaluate(({ BrowserWindow }) => {
+    const contents = BrowserWindow.getAllWindows().find((win) =>
+      win.webContents.getURL().startsWith("file:"),
+    )?.webContents;
+    if (!contents) throw new Error("App window missing");
+    for (const type of ["keyDown", "char", "keyUp"] as const)
+      contents.sendInputEvent({ type, keyCode: type === "char" ? "\r" : "Enter" });
+  });
+
 test("the captain starts a task that waits for room from its menu with the keyboard", {
   tag: MAC_ONLY_TAG,
 }, async () => {
@@ -186,7 +201,7 @@ test("the captain starts a task from its record at critical memory pressure, onc
     // show a keyboard can reach it.
     await pressWindowKey(app.app, "Tab", ["shift"]);
     await expect(card.locator("[data-record-start-anyway-confirm]")).toBeFocused();
-    await pressWindowKey(app.app, "Enter");
+    await pressEnterOnFocused(app);
     await expectState(task, "started");
     expect((await task.detail()).placement).toMatchObject({ computerId: null, anyway: true });
     await endOneTurn(app);
