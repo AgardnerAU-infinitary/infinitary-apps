@@ -977,8 +977,7 @@ export class ChangeChecks {
       };
     } catch (failed) {
       const caught = this.readingError(record, failed);
-      if (retry && failed instanceof OvertakenByWatch && caught instanceof OvertakenByWatch)
-        return this.run(taskId, audience, false);
+      if (retry && caught instanceof OvertakenByWatch) return this.run(taskId, audience, false);
       const message = await failureWithBlock(forge, caught);
       return {
         text: `Could not check CI for task ${record.id}: ${message}`,

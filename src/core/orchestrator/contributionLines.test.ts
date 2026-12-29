@@ -28,6 +28,7 @@ const route = {
 };
 const reading: ForgePull = {
   number: 50,
+  baseRepoId: route.upstream.id,
   url: URL,
   headSha: HEAD,
   base: "main",
@@ -43,6 +44,9 @@ const reading: ForgePull = {
 };
 
 class ContributionForge extends FakeForge {
+  numberedReads() {
+    return this.calls.filter((call) => call.startsWith("pull "));
+  }
   reading = structuredClone(reading);
   answer: (() => Promise<ForgePull>) | undefined;
   holdPull() {
@@ -138,7 +142,7 @@ describe("approved contribution totals through checks, storage and rendered fact
         expect(w.forge.calls).toEqual([]);
         return;
       }
-      w.forge.reading = { ...reading, url };
+      w.forge.reading = { ...reading, url, baseRepoId: undefined };
       assert.isNotNull(w.forge.change);
       w.forge.change = { ...w.forge.change, url };
       const original = await w.service.checks.run(task.id);
@@ -174,7 +178,7 @@ describe("approved contribution totals through checks, storage and rendered fact
       expect(earlier).toContain(`href="${url}"`);
       expect(earlier).toContain(`${counts} · `);
       expect(earlier).toContain(`${CONTRIBUTION_DIFF.files} files`);
-      expect(w.forge.calls.filter((call) => call.startsWith("pull "))).toEqual(["pull 50"]);
+      expect(w.forge.numberedReads()).toEqual(["pull 50"]);
     },
   );
 
@@ -207,7 +211,7 @@ describe("approved contribution totals through checks, storage and rendered fact
       ciWatch: { head: next },
       upstreamLines: { head: next, files: CONTRIBUTION_DIFF.files },
     });
-    expect(w.forge.calls.filter((call) => call.startsWith("pull "))).toEqual(["pull 50"]);
+    expect(w.forge.numberedReads()).toEqual(["pull 50"]);
   });
   it.each([true, false])(
     "uses each request's own saved totals when returning to a non-current contribution (reading present: %s)",
@@ -347,10 +351,7 @@ describe("approved contribution totals through checks, storage and rendered fact
     expect(w.forge.calls).toEqual(calls);
     expect(calls.filter((call) => call.startsWith("pull "))).toEqual(["pull 50"]);
     await w.service.checks.readWatched("ab12cd34");
-    expect(w.forge.calls.filter((call) => call.startsWith("pull "))).toEqual([
-      "pull 50",
-      "pull 50",
-    ]);
+    expect(w.forge.numberedReads()).toEqual(["pull 50", "pull 50"]);
     w.forge.reading.diff = undefined;
     await w.service.checks.readWatched("ab12cd34");
     const afterMissing = [...w.forge.calls];
@@ -361,7 +362,7 @@ describe("approved contribution totals through checks, storage and rendered fact
   it.each([
     { headSha: CONTRIBUTION_DIFF.target },
     { number: 51 },
-    { url: "https://github.com/other/y/pull/50" },
+    { url: "https://code.example.com/x/y/pull/50" },
     { base: "release" },
     { baseRepoId: 2 },
   ])("does not show a response for a different comparison: %j", async (other) => {
@@ -450,7 +451,7 @@ describe("approved contribution totals through checks, storage and rendered fact
         upstreamLines: { files: CONTRIBUTION_DIFF.files },
       });
       expect(w.strip()).toContain(`${CONTRIBUTION_DIFF.files} files`);
-      expect(w.forge.calls.filter((call) => call.startsWith("pull "))).toEqual(["pull 50"]);
+      expect(w.forge.numberedReads()).toEqual(["pull 50"]);
       expect(
         w.tasks.timeline("ab12cd34").filter((event) => event.kind === "pr_opened"),
       ).toHaveLength(1);
@@ -458,10 +459,7 @@ describe("approved contribution totals through checks, storage and rendered fact
       expect(
         w.tasks.timeline("ab12cd34").filter((event) => event.kind === "pr_opened"),
       ).toHaveLength(1);
-      expect(w.forge.calls.filter((call) => call.startsWith("pull "))).toEqual([
-        "pull 50",
-        "pull 50",
-      ]);
+      expect(w.forge.numberedReads()).toEqual(["pull 50", "pull 50"]);
     },
   );
 
@@ -553,6 +551,7 @@ describe("approved contribution totals through checks, storage and rendered fact
           ...reading,
           merged: true,
           number: reply === "wrong number" ? 51 : reading.number,
+          baseRepoId: reply === "wrong repository" ? route.fork.id : reading.baseRepoId,
           url:
             reply === "wrong repository"
               ? "https://github.com/other/y/pull/50"
@@ -574,11 +573,7 @@ describe("approved contribution totals through checks, storage and rendered fact
       expect(delivery?.ciWatch).toMatchObject({ head: HEAD, since: 1000 });
       if (method === "run") expect(checked).toMatchObject({ recorded: true });
       else expect(checked).toMatchObject({ kind: "pending" });
-      expect(w.forge.calls.filter((call) => call.startsWith("pull "))).toEqual([
-        "pull 50",
-        "pull 50",
-        "pull 50",
-      ]);
+      expect(w.forge.numberedReads()).toEqual(["pull 50", "pull 50", "pull 50"]);
     },
   );
 
@@ -604,11 +599,7 @@ describe("approved contribution totals through checks, storage and rendered fact
       expect(obsolete).toBeInstanceOf(Error);
       expect(obsolete).toMatchObject({ message: expect.stringContaining("superseded") });
       expect(w.tasks.get("ab12cd34")?.delivery).toEqual(accepted);
-      expect(w.forge.calls.filter((call) => call.startsWith("pull "))).toEqual([
-        "pull 50",
-        "pull 50",
-        "pull 50",
-      ]);
+      expect(w.forge.numberedReads()).toEqual(["pull 50", "pull 50", "pull 50"]);
     },
   );
 
@@ -738,10 +729,7 @@ describe("approved contribution totals through checks, storage and rendered fact
       expect(w.strip()).toContain(
         changeLinesShortWords(CONTRIBUTION_DIFF.added, CONTRIBUTION_DIFF.deleted),
       );
-      expect(w.forge.calls.filter((call) => call.startsWith("pull "))).toEqual([
-        "pull 50",
-        "pull 50",
-      ]);
+      expect(w.forge.numberedReads()).toEqual(["pull 50", "pull 50"]);
     },
   );
 
@@ -794,17 +782,18 @@ describe("approved contribution totals through checks, storage and rendered fact
     },
   );
 
-  it("retries a successful requested check overtaken by a background poll", async () => {
+  it.each(["successful", "failed"])("retries a %s check overtaken by a poll", async (result) => {
     const w = await world();
     const held = w.forge.holdPull();
     const requested = w.service.checks.run("ab12cd34");
     await held.entered;
     w.forge.answer = undefined;
     await w.service.checks.readWatched("ab12cd34");
-    held.resolve({ ...reading, diff: undefined });
+    if (result === "failed") held.reject(new ForgeError("refused", "Obsolete read failed"));
+    else held.resolve({ ...reading, diff: undefined });
     expect(await requested).toMatchObject({ recorded: true });
     expect(w.tasks.get("ab12cd34")?.delivery?.upstreamLines).toMatchObject(CONTRIBUTION_DIFF);
-    expect(w.forge.calls.filter((call) => call === "pull 50")).toHaveLength(3);
+    expect(w.forge.numberedReads()).toHaveLength(3);
   });
 
   // The tool caller follows the same failed-response fence as the watch (docs/forge.md).
@@ -854,6 +843,7 @@ describe("approved contribution totals through checks, storage and rendered fact
         w.forge.reading = {
           ...reading,
           url: "https://github.com/other/y/pull/50",
+          baseRepoId: route.fork.id,
           merged: true,
           headSha: CONTRIBUTION_DIFF.target,
         };
@@ -864,10 +854,7 @@ describe("approved contribution totals through checks, storage and rendered fact
       expect(delivery?.contributionState?.state).toBe("open");
       expect(delivery?.upstreamLines).toBeUndefined();
       expect(w.strip()).not.toContain('data-fact="lines"');
-      expect(w.forge.calls.filter((call) => call.startsWith("pull "))).toEqual([
-        "pull 50",
-        "pull 50",
-      ]);
+      expect(w.forge.numberedReads()).toEqual(["pull 50", "pull 50"]);
     },
   );
 
@@ -942,7 +929,7 @@ describe("approved contribution totals through checks, storage and rendered fact
     );
     expect(w.strip()).not.toContain(changeLinesShortWords(1197, 750));
     expect(other.calls.filter((call) => call.startsWith("pull "))).toEqual(["pull 50"]);
-    expect(w.forge.calls.filter((call) => call.startsWith("pull "))).toEqual(["pull 50"]);
+    expect(w.forge.numberedReads()).toEqual(["pull 50"]);
   });
 
   // The visible file total follows docs/i18n.md and reuses the existing localized card fact.
