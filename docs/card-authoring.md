@@ -348,7 +348,10 @@ The strip is at most two parts: the status line, and under it what needs the cap
   The shown strip takes a refresh in place: its frame keeps the one document it was born with and the bridge rewrites only what changed (`markup`, `docs/ui-plugins.md` "Bridge v2"), so a press on its pull request link that the minute's refresh lands in still opens the pull request (FI3-1093).
   Each state and each part of the reference names its fact in `data-fact` (one of `SETTLE_FACTS`, `src/shared/cards.ts`), so a test finds a fact by what it is (`factsStrip` in `tests/e2e/stack.ts`), never by its label's words.
   The stage lifts the strip out of the body (`splitSettleFacts`, `src/shared/cards.ts`) and shows it in a sandboxed frame of its own in the card's foot, so a long body never scrolls it out of view.
-  A strip that is one status line starts the buttons' row when it fits there: its frame reports the width its facts take on one line (`resize`'s `line`, `src/shared/plugins/frameScript.ts`),
+  A strip that is one status line starts the buttons' row when it fits there:
+  its frame reports the width its facts take on one line,
+  never the frame's present width (`resize`'s `line`,
+  `src/shared/plugins/frameScript.ts`),
   `ResponseCard` gives the strip that width, and the row wraps unless it and the buttons all fit, so a strip with more facts, or with something that needs the captain,
   keeps the card's full width above the buttons.
   It takes the merge line out of that strip (`splitMergeClosesLine`): that the merge closes the task is the merge button's note on rest, and that the task continues stands before the buttons,

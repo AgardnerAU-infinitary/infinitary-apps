@@ -1004,10 +1004,14 @@ ${FRAME_FORM_SCRIPT}
     var strip = document.querySelector("body > .inf-facts:only-child");
     if (!strip || !strip.querySelector(".inf-foot-line")) return undefined;
     if (strip.querySelector(".inf-foot-line ~ *")) return undefined;
-    var edges = document.documentElement.clientWidth - strip.getBoundingClientRect().width;
+    // The window makes the frame as wide as this answer, so the answer must
+    // not change with the frame's width: clientWidth is rounded, and at a Size
+    // such as 90% each new width would round the other way, without end.
+    var edges = document.documentElement.getBoundingClientRect().width - strip.getBoundingClientRect().width;
     var kept = strip.style.width;
     strip.style.width = "max-content";
-    var line = Math.ceil(strip.getBoundingClientRect().width + edges);
+    // A frame is drawn on whole device pixels, so up to one narrower than asked.
+    var line = Math.ceil(strip.getBoundingClientRect().width + edges + 1 / devicePixelRatio);
     strip.style.width = kept;
     if (!strip.getAttribute("style")) strip.removeAttribute("style");
     // The reading's own two edits are no change of the page.
@@ -1170,4 +1174,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-tJuW9t/rjUXchSu6LufimMdbfrBQocYq4LCy2b4ItcU=";
+export const FRAME_BRIDGE_SHA256 = "sha256-0Tysau2lo4RCVJt0JmZBZEQzWrYaUB/pkzAdcyDqTUE=";

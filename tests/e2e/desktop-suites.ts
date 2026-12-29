@@ -220,6 +220,7 @@ export const DESKTOP_SUITES = [
   "mcp-loopback-policy.spec.ts",
   "mcp-server-policy.spec.ts",
   "merge-card-files.spec.ts",
+  "merge-card-footer-still.spec.ts",
   "merge-card-since-seen.spec.ts",
   "merge-card-words.spec.ts",
   "mic-access.spec.ts",

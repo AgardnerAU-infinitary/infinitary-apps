@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "merge-card-footer-still",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A merge card's buttons hold still",
+      "body": "At a Size such as 90% or 110%, the message field and buttons at the foot of a merge card could jump up and down without stopping, most often on a maximized card. They now stay where they are.",
+      "noPicture": "The fault is movement: the footer at rest looks the same before and after, so a still picture shows no difference.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
