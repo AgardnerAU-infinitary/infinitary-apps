@@ -503,6 +503,9 @@ export function RecordPaneFooter({
   const askingRoom =
     confirming === "start-anyway" && bar.next === "start-anyway" && startNow !== undefined;
   const choosing = !asking && !askingDone && !askingRoom && picking !== null;
+  // What the footer shows now. Only "bar" numbers its buttons and draws the move,
+  // model and effort lines.
+  const mode = asking || askingDone || askingRoom ? "confirm" : choosing ? "move" : "bar";
   let confirmLine = "";
   if (askingDone) confirmLine = closeDoneConfirm(taskKey);
   else if (asking) confirmLine = dropQuestionOf(taskKey, end, effects, questions);
@@ -781,7 +784,7 @@ export function RecordPaneFooter({
     }
   }
 
-  if (!asking && !askingDone && !askingRoom && !choosing) {
+  if (mode === "bar") {
     // Move without it takes no key: it appears while the record is open, when the
     // computer goes out of reach, and a key would pass from Cancel move to it.
     const drawn = [...endAtRest, doneButton, nextButton].filter(
@@ -807,9 +810,7 @@ export function RecordPaneFooter({
 
   return (
     <div
-      data-record-footer={
-        asking || askingDone || askingRoom ? "confirm" : choosing ? "move" : "bar"
-      }
+      data-record-footer={mode}
       data-record-end={end ?? "none"}
       data-record-next={bar.next ?? "none"}
       style={{
@@ -845,7 +846,7 @@ export function RecordPaneFooter({
           {...(asking ? { "data-record-confirm": end } : {})}
           {...(askingDone ? { "data-record-confirm": "close-done" } : {})}
           {...(askingRoom ? { "data-record-confirm": "start-anyway" } : {})}
-          {...(!asking && !askingDone && !askingRoom && !choosing && move?.computerMove
+          {...(mode === "bar" && move?.computerMove
             ? { "data-record-move": move.computerMove.state }
             : {})}
           style={{
@@ -889,12 +890,8 @@ export function RecordPaneFooter({
       {/* A switch to another model, and a change of effort, each have their
           own line under the slots, beside whatever a move to another computer
           says between them. */}
-      {modelSwitch && !asking && !askingDone && !askingRoom && !choosing && (
-        <ModelSwitchLine change={modelSwitch} />
-      )}
-      {effortSwitch && !asking && !askingDone && !askingRoom && !choosing && (
-        <EffortSwitchLine change={effortSwitch} />
-      )}
+      {modelSwitch && mode === "bar" && <ModelSwitchLine change={modelSwitch} />}
+      {effortSwitch && mode === "bar" && <EffortSwitchLine change={effortSwitch} />}
     </div>
   );
 }
