@@ -28,6 +28,7 @@ import { Group, NONE, type StartPress } from "./group";
 import { tasksPlaceOf, tasksPlaceValue } from "./kept";
 import * as m from "./messages.generated";
 import { nowNavItems, nowNavMove, rovingKey, rowNavKey } from "./nav";
+import { orderedStore } from "./orderedStore";
 import styles from "./panel.css";
 import { barWords } from "./partsBar";
 import { reconcileBoard, reconcileRows } from "./reconcile";
@@ -326,6 +327,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     [reads, wantsClosed],
   );
 
+  const ordered = useMemo(() => orderedStore(store), [store]);
   useEffect(() => {
     let live = true;
     const readers: Record<string, (value: unknown) => void> = {
@@ -337,9 +339,8 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
         setOpenPriorityGroups(new Set(openPriorityGroupsOf(value))),
     };
     const load = (key: string) =>
-      void store
-        .get(key)
-        .then((value) => {
+      void ordered
+        .load(key, (value) => {
           if (live) readers[key]?.(value);
         })
         .catch(() => {});
@@ -351,7 +352,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
       live = false;
       stop();
     };
-  }, [store]);
+  }, [store, ordered]);
   const boardNow = useRef(board);
   boardNow.current = board;
   const collapsedNow = useRef(collapsed);
@@ -391,9 +392,9 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
       else next.add(group);
       closedGroupsNow.current = next;
       setClosedGroups(next);
-      void store.set(CLOSED_GROUPS_KEY, [...next]).catch(() => {});
+      void ordered.save(CLOSED_GROUPS_KEY, [...next]).catch(() => {});
     },
-    [store],
+    [ordered],
   );
   const openTagGroupsNow = useRef(openTagGroups);
   openTagGroupsNow.current = openTagGroups;
