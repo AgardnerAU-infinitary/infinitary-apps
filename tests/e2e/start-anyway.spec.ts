@@ -182,8 +182,11 @@ test("the captain starts a task from its record at critical memory pressure, onc
     await expect(card.locator('[data-record-next="start-anyway"]')).toBeVisible();
     await pressWindowKey(app.app, "1", ["meta"]);
     await expect(next).toBeFocused();
-    const go = card.locator("[data-record-start-anyway-confirm]");
-    await pressKey(go, "Enter");
+    // Native keys from where the ask left focus: a helper that focuses the button would not
+    // show a keyboard can reach it.
+    await pressWindowKey(app.app, "Tab", ["shift"]);
+    await expect(card.locator("[data-record-start-anyway-confirm]")).toBeFocused();
+    await pressWindowKey(app.app, "Enter");
     await expectState(task, "started");
     expect((await task.detail()).placement).toMatchObject({ computerId: null, anyway: true });
     await endOneTurn(app);
