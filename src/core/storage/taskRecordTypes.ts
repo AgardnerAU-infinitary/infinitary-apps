@@ -720,7 +720,7 @@ export type TaskDelivery = {
   /** The upstream GitHub request's own comparison, never a local measurement. */
   upstreamLines?: UpstreamChangeLines;
   /** A later-started contribution read supersedes earlier responses, even without totals. */
-  contributionRead?: { id: string; kind: import("@shared/forge").ForgeKind };
+  contributionRead?: { id: string; kind: import("@shared/forge").ForgeKind; watched?: true };
   /**
    * The commit a local-only task's working copy has checked out, read by
    * the host after the crewmate's turn (#483): a local change has no

@@ -252,6 +252,8 @@ export type ForgePull = {
   updatedAt?: string;
   headSha: string;
   base: string;
+  /** The immutable destination repository ID, scoped to this forge host. */
+  baseRepoId?: number;
   /** Optional authoritative totals supplied by the existing numbered pull read. */
   diff?: PullDiff;
   branch?: string;

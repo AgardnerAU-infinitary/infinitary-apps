@@ -7,7 +7,7 @@ const pull = {
   html_url: "https://github.com/infinitary-labs/infinitary-apps/pull/50",
   state: "open",
   head: { sha: CONTRIBUTION_DIFF.head },
-  base: { ref: "main", sha: CONTRIBUTION_DIFF.target },
+  base: { ref: "main", sha: CONTRIBUTION_DIFF.target, repo: { id: 6729 } },
   additions: CONTRIBUTION_DIFF.added,
   deletions: CONTRIBUTION_DIFF.deleted,
   changed_files: CONTRIBUTION_DIFF.files,
@@ -22,6 +22,7 @@ describe("the approved contribution count uses the existing numbered GitHub read
     expect(reading).toMatchObject({
       headSha: CONTRIBUTION_DIFF.head,
       base: "main",
+      baseRepoId: 6729,
       diff: {
         target: CONTRIBUTION_DIFF.target,
         added: CONTRIBUTION_DIFF.added,

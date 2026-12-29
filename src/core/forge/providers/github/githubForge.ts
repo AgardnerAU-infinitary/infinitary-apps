@@ -32,7 +32,6 @@ import {
   type ForgePull,
   type ForgePullComment,
   type ForgePullOptions,
-  type ForgeReadiness,
   type ForgeRuleset,
   type ForgeSkipMerge,
   ForgeWriteError,
@@ -58,6 +57,7 @@ import { GitHubDownloads } from "./downloads";
 import { answerFailureOf, failureOf, graphqlDataOf } from "./failures";
 import { EXPLAINED_OPEN_REFUSALS, readOpenRefusalFacts } from "./openRefusal";
 import { readProjectAccess } from "./projectAccess";
+import { readinessOf } from "./pullReadiness";
 import { checksReadRecord } from "./recordChecks";
 import { GitHubReleaseUploads, githubUploadOrigin } from "./releaseUploads";
 import { REVIEW_QUERY, reviewOfAnswer } from "./reviews";
@@ -172,7 +172,7 @@ type PullStateJson = PullJson & {
   merged?: boolean;
   merge_commit_sha?: string | null;
   draft?: boolean;
-  base: { ref: string; sha?: string };
+  base: { ref: string; sha?: string; repo?: { id?: number } };
   additions?: number;
   deletions?: number;
   changed_files?: number;
@@ -1155,6 +1155,7 @@ export class GitHubForge implements Forge {
       ...(pull.updated_at ? { updatedAt: pull.updated_at } : {}),
       headSha: pull.head.sha,
       base: pull.base.ref,
+      ...(pull.base.repo?.id !== undefined ? { baseRepoId: pull.base.repo.id } : {}),
       ...(diff.success ? { diff: diff.data } : {}),
       ...(pull.head.ref ? { branch: pull.head.ref } : {}),
       ...(pull.title ? { title: pull.title } : {}),
@@ -1731,36 +1732,6 @@ function changeOf(pull: PullJson, branch: string): ForgeChange {
     body: pull.body ?? "",
     ...(pull.base?.ref ? { base: pull.base.ref } : {}),
   };
-}
-
-/**
- * GitHub's `mergeable_state` in the seam's terms. `clean`, `unstable` (a
- * check failed that GitHub does not hold this sign-in to: one no rule
- * requires, or a required one under a rule set the sign-in is exempt from -
- * the app's own all-checks rule decides either) and `has_hooks` may merge
- * only once GitHub has computed `mergeable`; a state the app does not know
- * reads `computing`.
- */
-function readinessOf(pull: PullStateJson): ForgeReadiness {
-  if (pull.draft === true || pull.mergeable_state === "draft") return "draft";
-  switch (pull.mergeable_state) {
-    case "dirty":
-      return "conflict";
-    case "behind":
-      return "behind";
-    case "blocked":
-      return "blocked";
-    case "clean":
-    case "unstable":
-    case "has_hooks":
-      return pull.mergeable === true
-        ? "clean"
-        : pull.mergeable === false
-          ? "conflict"
-          : "computing";
-    default:
-      return pull.mergeable === false ? "conflict" : "computing";
-  }
 }
 
 /** GitHub's background merge's id, kept with the pull request it merges (`mergeTaskFailed`). */

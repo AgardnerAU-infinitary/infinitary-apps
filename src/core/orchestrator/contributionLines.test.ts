@@ -1,5 +1,6 @@
 import { assert, describe, expect, it, onTestFinished, vi } from "vitest";
 import { CONTRIBUTION_DIFF } from "../../../tests/helpers/contributionDiff";
+import { deferred } from "../../../tests/helpers/deferred";
 import { FakeForge, insertDirectPrTask, setup } from "../../../tests/helpers/prCiHarness";
 import {
   PR as SETTLE_PR,
@@ -44,6 +45,15 @@ const reading: ForgePull = {
 class ContributionForge extends FakeForge {
   reading = structuredClone(reading);
   answer: (() => Promise<ForgePull>) | undefined;
+  holdPull() {
+    const entered = deferred<void>();
+    const pull = deferred<ForgePull>();
+    this.answer = () => {
+      entered.resolve();
+      return pull.promise;
+    };
+    return { entered: entered.promise, ...pull };
+  }
   async pull(number: number): Promise<ForgePull> {
     this.calls.push(`pull ${number}`);
     return this.answer ? this.answer() : structuredClone(this.reading);
@@ -124,10 +134,6 @@ describe("approved contribution totals through checks, storage and rendered fact
         const unread = w.strip();
         expect(unread).not.toContain('data-fact="lines"');
         expect(w.forge.calls).toEqual([]);
-        console.log(
-          "Enterprise unread note",
-          JSON.stringify({ html: unread, calls: w.forge.calls }),
-        );
         return;
       }
       w.forge.reading = { ...reading, url };
@@ -167,7 +173,6 @@ describe("approved contribution totals through checks, storage and rendered fact
       expect(earlier).toContain(`${counts} · `);
       expect(earlier).toContain(`${CONTRIBUTION_DIFF.files} files`);
       expect(w.forge.calls.filter((call) => call.startsWith("pull "))).toEqual(["pull 50"]);
-      console.log("Enterprise saved note", JSON.stringify({ earlier, calls: w.forge.calls }));
     },
   );
 
@@ -201,15 +206,6 @@ describe("approved contribution totals through checks, storage and rendered fact
       upstreamLines: { head: next, files: CONTRIBUTION_DIFF.files },
     });
     expect(w.forge.calls.filter((call) => call.startsWith("pull "))).toEqual(["pull 50"]);
-    console.log(
-      "First contribution poll",
-      JSON.stringify({
-        first,
-        checks: saved?.checks,
-        watch: saved?.ciWatch,
-        calls: w.forge.calls,
-      }),
-    );
   });
   it.each([true, false])(
     "uses each request's own saved totals when returning to a non-current contribution (reading present: %s)",
@@ -340,14 +336,6 @@ describe("approved contribution totals through checks, storage and rendered fact
       target: CONTRIBUTION_DIFF.target,
       head: HEAD,
     });
-    console.log(
-      "Contribution product facts",
-      JSON.stringify({
-        upstream: w.tasks.get("ab12cd34")?.delivery?.upstreamLines,
-        persisted: w.tasks.changeFor("ab12cd34")?.versions.at(-1)?.checks?.upstreamLines,
-        html: w.strip(),
-      }),
-    );
     const calls = [...w.forge.calls];
     expect(w.strip()).toContain(
       changeLinesShortWords(CONTRIBUTION_DIFF.added, CONTRIBUTION_DIFF.deleted),
@@ -366,10 +354,6 @@ describe("approved contribution totals through checks, storage and rendered fact
     const afterMissing = [...w.forge.calls];
     expect(w.strip()).not.toContain('data-fact="lines"');
     expect(w.forge.calls).toEqual(afterMissing);
-    console.log(
-      "Missing contribution totals",
-      JSON.stringify({ html: w.strip(), calls: w.forge.calls }),
-    );
   });
 
   it.each([
@@ -377,6 +361,7 @@ describe("approved contribution totals through checks, storage and rendered fact
     { number: 51 },
     { url: "https://github.com/other/y/pull/50" },
     { base: "release" },
+    { baseRepoId: 2 },
   ])("does not show a response for a different comparison: %j", async (other) => {
     const w = await world();
     w.forge.reading = { ...w.forge.reading, ...other };
@@ -408,21 +393,12 @@ describe("approved contribution totals through checks, storage and rendered fact
     "rejects a late response after the current comparison changes: %j",
     async ({ changed, method }) => {
       const w = await world();
-      let answer: ((pull: ForgePull) => void) | undefined;
-      let started: (() => void) | undefined;
-      const atPull = new Promise<void>((resolve) => {
-        started = resolve;
-      });
-      w.forge.answer = () =>
-        new Promise<ForgePull>((resolve) => {
-          answer = resolve;
-          started?.();
-        });
+      const held = w.forge.holdPull();
       const pending = w.service.checks[method]("ab12cd34");
-      await atPull;
+      await held.entered;
       seedDelivery(w.tasks, "ab12cd34", changed);
       const accepted = structuredClone(w.tasks.get("ab12cd34")?.delivery);
-      answer?.(reading);
+      held.resolve(reading);
       await pending;
       expect(w.tasks.get("ab12cd34")?.delivery).toEqual(accepted);
       expect(w.tasks.get("ab12cd34")?.delivery?.upstreamLines).toBeUndefined();
@@ -432,23 +408,14 @@ describe("approved contribution totals through checks, storage and rendered fact
 
   it("does not replace a newer completed comparison with a late missing reading", async () => {
     const w = await world();
-    let answer: ((pull: ForgePull) => void) | undefined;
-    let started: (() => void) | undefined;
-    const atPull = new Promise<void>((resolve) => {
-      started = resolve;
-    });
-    w.forge.answer = () =>
-      new Promise<ForgePull>((resolve) => {
-        answer = resolve;
-        started?.();
-      });
+    const held = w.forge.holdPull();
     const pending = w.service.checks.run("ab12cd34");
-    await atPull;
+    await held.entered;
     w.forge.answer = undefined;
     await w.service.checks.run("ab12cd34");
     const newer = w.tasks.get("ab12cd34")?.delivery?.upstreamLines;
     expect(newer?.target).toBe(CONTRIBUTION_DIFF.target);
-    answer?.({ ...reading, diff: undefined });
+    held.resolve({ ...reading, diff: undefined });
     await pending;
     expect(w.tasks.get("ab12cd34")?.delivery?.upstreamLines).toEqual(newer);
     expect(w.strip()).toContain(
@@ -496,20 +463,35 @@ describe("approved contribution totals through checks, storage and rendered fact
     },
   );
 
-  it.each(["run", "readWatched"] as const)(
-    "%s binds the named merged request's new head and totals",
+  it.each(["run", "readWatched", "pullState", "open"] as const)(
+    "%s binds a renamed repository’s numbered pull and totals",
     async (method) => {
       const w = await world();
-      seedDelivery(w.tasks, "ab12cd34", { headSha: CONTRIBUTION_DIFF.target });
-      w.forge.change = null;
-      w.forge.reading.merged = true;
-      await w.service.checks[method]("ab12cd34");
+      seedDelivery(w.tasks, "ab12cd34", {
+        publicationOrigin: route.upstream.origin,
+        headSha: CONTRIBUTION_DIFF.target,
+      });
+      const url = "https://github.com/x/meter/pull/50";
+      if (method !== "open") w.forge.change = null;
+      w.forge.reading = {
+        ...reading,
+        url,
+        baseRepoId: route.upstream.id,
+        merged: method !== "open",
+      };
+      if (method === "pullState")
+        expect((await w.service.merges.pullState("ab12cd34", 50))?.merged).toBe(true);
+      else await w.service.checks[method === "open" ? "run" : method]("ab12cd34");
       expect(w.tasks.get("ab12cd34")?.delivery).toMatchObject({
+        prUrl: url,
         headSha: HEAD,
-        contributionState: { state: "merged" },
+        contributionState: { state: method === "open" ? "open" : "merged" },
         upstreamLines: { head: HEAD, files: CONTRIBUTION_DIFF.files },
       });
       expect(w.strip()).toContain(`${CONTRIBUTION_DIFF.files} files`);
+      expect(
+        w.tasks.timeline("ab12cd34").filter((event) => event.kind === "pr_opened"),
+      ).toHaveLength(0);
     },
   );
 
@@ -517,23 +499,14 @@ describe("approved contribution totals through checks, storage and rendered fact
     "%s never restores totals after a newer absent reading",
     async (method) => {
       const w = await world();
-      let answer!: (pull: ForgePull) => void;
-      let started!: () => void;
-      const atPull = new Promise<void>((resolve) => {
-        started = resolve;
-      });
-      w.forge.answer = () =>
-        new Promise<ForgePull>((resolve) => {
-          answer = resolve;
-          started();
-        });
+      const held = w.forge.holdPull();
       const pending = w.service.checks[method]("ab12cd34");
-      await atPull;
+      await held.entered;
       w.forge.answer = undefined;
       w.forge.reading.diff = undefined;
       await w.service.checks[method]("ab12cd34");
       const accepted = structuredClone(w.tasks.get("ab12cd34")?.delivery);
-      answer(reading);
+      held.resolve(reading);
       await pending;
       expect(w.tasks.get("ab12cd34")?.delivery).toEqual(accepted);
       expect(w.strip()).not.toContain('data-fact="lines"');
@@ -557,18 +530,9 @@ describe("approved contribution totals through checks, storage and rendered fact
         reply === "wrong repository" || reply === "wrong number" || reply === "missing link";
       if (!rejected) w.forge.reading.diff = undefined;
       await w.service.checks.run("ab12cd34");
-      let answer!: (pull: ForgePull) => void;
-      let started!: () => void;
-      const atPull = new Promise<void>((resolve) => {
-        started = resolve;
-      });
-      w.forge.answer = () =>
-        new Promise<ForgePull>((resolve) => {
-          answer = resolve;
-          started();
-        });
+      const held = w.forge.holdPull();
       const pending = w.service.checks[method]("ab12cd34");
-      await atPull;
+      await held.entered;
       w.forge.answer = undefined;
       const beforeProbe = structuredClone(w.tasks.get("ab12cd34")?.delivery);
       if (reply === "open") {
@@ -597,7 +561,7 @@ describe("approved contribution totals through checks, storage and rendered fact
         expect(await w.service.merges.pullState("ab12cd34", reading.number)).toBeUndefined();
       }
       const afterProbe = structuredClone(w.tasks.get("ab12cd34")?.delivery);
-      answer(structuredClone(reading));
+      held.resolve(structuredClone(reading));
       const checked = await pending;
       if (rejected) expect(afterProbe).toEqual(beforeProbe);
       const delivery = w.tasks.get("ab12cd34")?.delivery;
@@ -613,17 +577,6 @@ describe("approved contribution totals through checks, storage and rendered fact
         "pull 50",
         "pull 50",
       ]);
-      console.log(
-        "Merge probe overlap",
-        JSON.stringify({
-          method,
-          reply,
-          checked,
-          delivery,
-          html: w.strip(),
-          calls: w.forge.calls,
-        }),
-      );
     },
   );
 
@@ -634,28 +587,17 @@ describe("approved contribution totals through checks, storage and rendered fact
       const w = await world();
       seedDelivery(w.tasks, "ab12cd34", { publicationOrigin: route.upstream.origin });
       await w.service.checks.run("ab12cd34");
-      let answer!: (pull: ForgePull) => void;
-      let reject!: (error: Error) => void;
-      let started!: () => void;
-      const atPull = new Promise<void>((resolve) => {
-        started = resolve;
-      });
-      w.forge.answer = () =>
-        new Promise<ForgePull>((resolve, fail) => {
-          answer = resolve;
-          reject = fail;
-          started();
-        });
+      const held = w.forge.holdPull();
       const probe = w.service.merges.pullState("ab12cd34", reading.number).then(
         (pull) => pull,
         (caught: unknown) => caught,
       );
-      await atPull;
+      await held.entered;
       w.forge.answer = undefined;
       await w.service.checks.run("ab12cd34");
       const accepted = structuredClone(w.tasks.get("ab12cd34")?.delivery);
-      if (reply === "merged") answer({ ...reading, merged: true });
-      else reject(new ForgeError(reply, "Obsolete merge probe failed"));
+      if (reply === "merged") held.resolve({ ...reading, merged: true });
+      else held.reject(new ForgeError(reply, "Obsolete merge probe failed"));
       const obsolete = await probe;
       expect(obsolete).toBeInstanceOf(Error);
       expect(obsolete).toMatchObject({ message: expect.stringContaining("superseded") });
@@ -771,10 +713,6 @@ describe("approved contribution totals through checks, storage and rendered fact
       expect(w.inbox.allFor(SETTLE_TASK)[0]).toMatchObject({
         facts: { kind: "external-merge", head: HEAD },
       });
-      console.log(
-        "Automatic contribution merge",
-        JSON.stringify({ change, delivery, html: facts.strip(SETTLE_TASK), calls: forge.calls }),
-      );
     },
   );
 
@@ -820,22 +758,13 @@ describe("approved contribution totals through checks, storage and rendered fact
           wakes.push(wake);
         },
       });
-      let reject!: (reason: Error) => void;
-      let started!: () => void;
-      const atPull = new Promise<void>((resolve) => {
-        started = resolve;
-      });
-      w.forge.answer = () =>
-        new Promise<ForgePull>((_resolve, fail) => {
-          reject = fail;
-          started();
-        });
+      const held = w.forge.holdPull();
       now = 61_000;
       const poll = watcher.poll(now);
-      await atPull;
+      await held.entered;
       w.forge.answer = undefined;
       await w.service.checks.run("ab12cd34");
-      reject(new ForgeError(failure, "Obsolete read failed"));
+      held.reject(new ForgeError(failure, "Obsolete read failed"));
       await poll;
       expect(wakes).toEqual([]);
       expect(w.tasks.get("ab12cd34")?.delivery?.ciWatch).toMatchObject({
@@ -858,31 +787,34 @@ describe("approved contribution totals through checks, storage and rendered fact
       expect(wakes.map((wake) => wake.facts)).toMatchObject([
         { kind: "checks-settled", outcome: "finished", head: HEAD },
       ]);
-      console.log("Superseded request error", JSON.stringify({ failure, current, wakes }));
     },
   );
+
+  it("retries a successful requested check overtaken by a background poll", async () => {
+    const w = await world();
+    const held = w.forge.holdPull();
+    const requested = w.service.checks.run("ab12cd34");
+    await held.entered;
+    w.forge.answer = undefined;
+    await w.service.checks.readWatched("ab12cd34");
+    held.resolve({ ...reading, diff: undefined });
+    expect(await requested).toMatchObject({ recorded: true });
+    expect(w.tasks.get("ab12cd34")?.delivery?.upstreamLines).toMatchObject(CONTRIBUTION_DIFF);
+    expect(w.forge.calls.filter((call) => call === "pull 50")).toHaveLength(3);
+  });
 
   // The tool caller follows the same failed-response fence as the watch (docs/forge.md).
   it.each(["refused", "sign-in"] as const)(
     "discards a superseded manual %s error without hiding a current failure",
     async (failure) => {
       const w = await world();
-      let reject!: (reason: Error) => void;
-      let started!: () => void;
-      const atPull = new Promise<void>((resolve) => {
-        started = resolve;
-      });
-      w.forge.answer = () =>
-        new Promise<ForgePull>((_resolve, fail) => {
-          reject = fail;
-          started();
-        });
+      const held = w.forge.holdPull();
       const pending = w.service.checks.run("ab12cd34");
-      await atPull;
+      await held.entered;
       w.forge.answer = undefined;
       await w.service.checks.run("ab12cd34");
       const accepted = structuredClone(w.tasks.get("ab12cd34")?.delivery);
-      reject(new ForgeError(failure, "Obsolete read failed"));
+      held.reject(new ForgeError(failure, "Obsolete read failed"));
       const obsolete = await pending;
       expect(obsolete.recorded).toBe(false);
       expect(obsolete.signIn).toBeUndefined();
@@ -932,10 +864,6 @@ describe("approved contribution totals through checks, storage and rendered fact
         "pull 50",
         "pull 50",
       ]);
-      console.log(
-        "Unverified named fallback",
-        JSON.stringify({ fault, method, delivery, html: w.strip() }),
-      );
     },
   );
 
@@ -955,22 +883,13 @@ describe("approved contribution totals through checks, storage and rendered fact
         wakes.push(wake);
       },
     });
-    let answer!: (pull: ForgePull) => void;
-    let started!: () => void;
-    const atPull = new Promise<void>((resolve) => {
-      started = resolve;
-    });
-    w.forge.answer = () =>
-      new Promise<ForgePull>((resolve) => {
-        answer = resolve;
-        started();
-      });
+    const held = w.forge.holdPull();
     now = 61_000;
     const poll = watcher.poll(now);
-    await atPull;
+    await held.entered;
     w.forge.answer = undefined;
     await w.service.checks.run("ab12cd34");
-    answer(reading);
+    held.resolve(reading);
     await poll;
     expect(wakes).toEqual([]);
     expect(w.tasks.get("ab12cd34")?.delivery?.ciWatch).toMatchObject({ head: HEAD, since: 1000 });
@@ -981,7 +900,6 @@ describe("approved contribution totals through checks, storage and rendered fact
     expect(wakes.map((wake) => wake.facts)).toMatchObject([
       { kind: "checks-settled", outcome: "finished", head: HEAD },
     ]);
-    console.log("Surviving contribution watch", JSON.stringify(wakes));
   });
 
   // The contribution contract (docs/forge.md) pins the exception to the upstream request, not the last selected provider.
@@ -1033,7 +951,6 @@ describe("approved contribution totals through checks, storage and rendered fact
     const french = inLanguage("fr", () => wordSaidMarks(saved));
     expect(french).toContain(`${CONTRIBUTION_DIFF.files} fichiers`);
     expect(french).not.toContain(`${CONTRIBUTION_DIFF.files} files`);
-    console.log("French contribution facts", french);
   });
 
   it("preserves counts for a selected request outside the pinned upstream in another managed project", async () => {
@@ -1057,7 +974,6 @@ describe("approved contribution totals through checks, storage and rendered fact
       },
     });
     expect(w.strip()).toContain(changeLinesShortWords(1197, 750));
-    console.log("Preserved local facts", JSON.stringify({ html: w.strip() }));
   });
 
   it("leaves another provider's figures and contribution state unchanged", async () => {
@@ -1081,19 +997,11 @@ describe("approved contribution totals through checks, storage and rendered fact
     await w.service.checks.readWatched("ab12cd34");
     expect(w.tasks.get("ab12cd34")?.delivery?.contributionState?.state).toBe("merged");
     expect(w.strip()).toContain(changeLinesShortWords(1197, 750));
-    console.log(
-      "Preserved provider facts",
-      JSON.stringify({
-        state: w.tasks.get("ab12cd34")?.delivery?.contributionState,
-        html: w.strip(),
-      }),
-    );
   });
 
   it("keeps local figures for non-contributions", async () => {
     const w = await world();
     seedDelivery(w.tasks, "ab12cd34", { contribution: undefined });
     expect(w.strip()).toContain(changeLinesShortWords(1197, 750));
-    console.log("Preserved local facts", JSON.stringify({ html: w.strip() }));
   });
 });

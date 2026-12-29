@@ -23,6 +23,8 @@ export const upstreamChangeLinesSchema = pullDiffSchema.extend({
   source: z.literal("github"),
   origin: z.string(),
   number: z.number().int().positive(),
+  baseRepoId: z.number().int().positive().optional(),
+  requestUrl: z.string().url().optional(),
   head: commit,
   baseBranch: z.string().min(1),
   at: z.number(),
@@ -84,10 +86,19 @@ export function contributionRequestMatches(
   delivery: ContributionDelivery | null | undefined,
   number: number,
   url: string | null | undefined,
+  baseRepoId?: number,
 ): boolean {
   const route = delivery?.contribution;
   if (!contributesUpstream(route) || !route || delivery?.prNumber !== number) return false;
   const target = forgeOf(route.upstream.origin);
+  if (baseRepoId !== undefined) {
+    const { host, owner, name } = forgeOf(url);
+    return (
+      baseRepoId === route.upstream.id &&
+      host === target.host &&
+      sameRequestLink(url, `https://${host}/${owner}/${name}/pull/${number}`)
+    );
+  }
   return (
     sameRequestLink(url, `https://${target.host}/${route.upstream.fullName}/pull/${number}`) &&
     sameRequestLink(url, delivery.prUrl)
@@ -104,7 +115,8 @@ export function contributionLinesAt(
   const lines = reading.data;
   return lines.head === head &&
     lines.baseBranch === delivery.prBase &&
-    contributionRequestMatches(delivery, lines.number, delivery.prUrl) &&
+    contributionRequestMatches(delivery, lines.number, delivery.prUrl, lines.baseRepoId) &&
+    (lines.baseRepoId === undefined || sameRequestLink(lines.requestUrl, delivery.prUrl)) &&
     contributionOriginMatches(delivery.contribution.upstream, lines.origin, "github")
     ? lines
     : undefined;
