@@ -216,11 +216,18 @@ public enum PhoneSwipeDecision {
     /// Whether a footer action is handled only on the computer, matching `PhoneCardFoot.onMac`.
     public static func onMac(_ action: PhoneJSON, on card: PhoneCard) -> Bool {
         let effect = action["effect"]
-        return (effect["kind"].text == "open" && !(effect["target"].text == "browser" && effect["savedSignIn"].flag))
+        return (effect["kind"].text == "open" && effect["target"].text != "browser")
             || (effect["kind"].text == "host" && effect["op"].text == "restore-account")
             || (effect["kind"].text == "host" && effect["op"].text == "secrets-decision"
                 && !(PhoneSecretAsk.of(card) != nil && action["declines"].flag)
                 && !PhoneSecretBring.isDecision(action, on: card))
+    }
+
+    /// Whether an action opens the task's browser for the person, which this phone shows (docs/ios.md, "A task's browser").
+    /// Its press takes control after the phone's own check, so no throw presses it. A saved sign-in's press takes nothing.
+    public static func opensBrowser(_ action: PhoneJSON) -> Bool {
+        let effect = action["effect"]
+        return effect["kind"].text == "open" && effect["target"].text == "browser" && !effect["savedSignIn"].flag
     }
 
     /// Whether an action is marked danger by typed fields (`danger: true` or `variant: "danger"`).
@@ -321,7 +328,7 @@ public enum PhoneSwipeDecision {
             guard let main = ordered.first(where: { $0["default"].flag }) else {
                 return .resist(.takesATap)
             }
-            if isDanger(main) || isSecretAction(main, isSecretsApproval: state.isSecretsApproval) {
+            if isDanger(main) || opensBrowser(main) || isSecretAction(main, isSecretsApproval: state.isSecretsApproval) {
                 return .resist(.takesATap)
             }
             if onMac(main, on: card) {
@@ -340,7 +347,7 @@ public enum PhoneSwipeDecision {
             if others.count == 1 {
                 let only = others[0]
                 let blockedForDirectThrow = isDanger(only)
-                    || onMac(only, on: card)
+                    || onMac(only, on: card) || opensBrowser(only)
                     || isSecretAction(only, isSecretsApproval: state.isSecretsApproval)
                 if !blockedForDirectThrow {
                     return .pressAction(only)

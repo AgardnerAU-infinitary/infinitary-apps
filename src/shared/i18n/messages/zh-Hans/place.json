@@ -1,6 +1,7 @@
 {
   "placeAs": "以 {user} 身份",
   "placeChose": "自动选择了 {computer}：它可以运行这个项目，并且有空间开始。",
+  "placeChoseAnyway": "自动选择了 {computer}：没有电脑有空间，按你的吩咐开始了。",
   "placeChoseBeside": "自动选择了 {computer}：它可以运行这个项目，并且有空间开始。这让任务留在它所基于的任务 {task} 旁边，没有改变模型偏好。",
   "placeChoseOneTask": "自动选择了 {computer}：它可以运行这个项目。macOS 内存不足时，那里一次只开始一个任务。",
   "placeDirectedAwayWait": "按你的长期指引等待 {computer} 回来：“{direction}”。已有的工作留在开始的地方。",

@@ -1,7 +1,8 @@
 import type { FmEvent } from "@shared/events";
 import type { CorePushChannel } from "@shared/ipc";
 import type { FrameError } from "@shared/plugins/bridge";
-import { type ReadEntry, type ReadGrant, type ReadName, readCatalog } from "@shared/reads";
+import type { ReadGrant } from "@shared/plugins/frameReads";
+import { type ReadEntry, type ReadName, readCatalog } from "@shared/reads";
 import type { z } from "zod";
 import type { ReadRound } from "./oneTime";
 
@@ -31,7 +32,7 @@ export type ReadApi = {
   /** Local presentation overlay; the raw value remains the delta base. `grant` is the read's own. */
   present?: (name: ReadName, value: unknown, grant?: ReadGrant) => unknown;
   onPresentation?: (listener: () => void) => () => void;
-  /** `grant` is what the host adds for the plugin (src/shared/reads.ts ReadGrant). */
+  /** `grant` is what the host adds for the plugin (src/shared/plugins/frameReads.ts ReadGrant). */
   /** `held` names the value the reader holds, for a read that declares `held` (src/shared/reads.ts). */
   read: (
     name: ReadName,

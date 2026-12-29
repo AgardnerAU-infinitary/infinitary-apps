@@ -375,7 +375,7 @@
     {
       "name": "cardLinks",
       "path": "src/core/cardLinks",
-      "about": "Cards shared as links: the Share panel's copy, sealing, the first mate's fingerprint and the open links"
+      "about": "Cards shared as links: the Share panel's copy, sealing, each link's own preview, the first mate's fingerprint and the open links"
     },
     {
       "name": "usageReport",
@@ -478,7 +478,7 @@
     },
     {
       "name": "share service",
-      "about": "Infinitary's service that keeps sealed shared cards and relays their votes and notes"
+      "about": "Infinitary's service that keeps sealed shared cards, shows a link's preview and relays votes and notes"
     },
     {
       "name": "worker environments",
@@ -945,7 +945,7 @@
     {
       "from": "helper",
       "to": "update",
-      "why": "reads how Linux installed it"
+      "why": "reads how Linux installed it and downloads a Windows PC's own copy"
     },
     {
       "from": "helper",
@@ -1090,7 +1090,7 @@
     {
       "from": "orchestrator",
       "to": "integrations",
-      "why": "carries integration outcomes and watches a read's answer"
+      "why": "carries integration outcomes, watches a read's answer and cleans due hand-over files before a move reuses them"
     },
     {
       "from": "orchestrator",
@@ -1295,7 +1295,7 @@
     {
       "from": "placed",
       "to": "integrations",
-      "why": "rewrites outside data for conversations there"
+      "why": "rewrites outside data for live conversations and cleans incoming history before it rejoins the live record"
     },
     {
       "from": "placed",
@@ -1456,6 +1456,16 @@
       "from": "runbooks",
       "to": "pi",
       "why": "reads a skill's own line as a crew session reads it"
+    },
+    {
+      "from": "secrets",
+      "to": "environments",
+      "why": "finds the environment a task's protected run starts in"
+    },
+    {
+      "from": "secrets",
+      "to": "worker environments",
+      "why": "starts a protected run through an environment's driver"
     },
     {
       "from": "secrets",
@@ -1935,7 +1945,7 @@
     {
       "from": "tasks",
       "to": "files",
-      "why": "writes evidence pieces"
+      "why": "writes evidence pieces and checks whether the home hand-over folder has gone"
     },
     {
       "from": "tasks",
@@ -2289,6 +2299,11 @@
     },
     {
       "from": "devices",
+      "to": "GitHub, GitLab and Bitbucket",
+      "why": "has a Mac finish its download of Infinitary from GitHub's copy when the download host crawls or fails"
+    },
+    {
+      "from": "devices",
       "to": "other computers",
       "why": "pairs and dials them"
     },
@@ -2315,7 +2330,7 @@
     {
       "from": "placed",
       "to": "antigravity",
-      "why": "reads Antigravity's control profile and its contract change"
+      "why": "reads Antigravity's control profile and contract change, and leaves earlier workers' stores out of returning history"
     },
     {
       "from": "placed",
@@ -2326,6 +2341,11 @@
       "from": "placed",
       "to": "files",
       "why": "writes a copy's pieces"
+    },
+    {
+      "from": "placed",
+      "to": "forge",
+      "why": "asks whether a computer's own sign-in opens a project, and which organization stops it"
     },
     {
       "from": "placed",
@@ -2930,7 +2950,7 @@
     {
       "from": "homeMove",
       "to": "integrations",
-      "why": "finds the programs of MCP servers and the integrations a host's sign-in serves, and replaces words from outside in what was set aside"
+      "why": "finds the programs of MCP servers and the integrations a host's sign-in serves, and cleans set-aside words only under the legacy work order"
     },
     {
       "from": "homeMove",
@@ -2955,12 +2975,12 @@
     {
       "from": "homeMove",
       "to": "storage",
-      "why": "opens the record it hands over, and replaces words from outside in one set aside"
+      "why": "opens the record it hands over and, under the legacy work order, replaces outside words in a set-aside record"
     },
     {
       "from": "homeMove",
       "to": "personal",
-      "why": "tells which entries panels saved in a record set aside are due to go, and removes the files they kept"
+      "why": "finds due panel entries and removes their kept files from a set-aside record under the legacy work order"
     },
     {
       "from": "homeMove",
@@ -3100,7 +3120,7 @@
     {
       "from": "cardLinks",
       "to": "share service",
-      "why": "sends a sealed card on Create link and Update link, closes voting and ends links"
+      "why": "sends a sealed card and the preview the panel showed on Create link and Update link, closes voting and ends links"
     },
     {
       "from": "cardLinks",
@@ -3485,7 +3505,27 @@
     {
       "from": "environments",
       "to": "workspace",
-      "why": "brings a clone's commits home before an app command"
+      "why": "brings a clone's commits home, and lays a clone down inside a container that shares no folder"
+    },
+    {
+      "from": "environments",
+      "to": "files",
+      "why": "keeps a link out of what crosses between a container and the task's folders"
+    },
+    {
+      "from": "pi",
+      "to": "worker environments",
+      "why": "runs a crewmate's file tools where its working copy is"
+    },
+    {
+      "from": "session",
+      "to": "worker environments",
+      "why": "names how a session's tools start a command inside"
+    },
+    {
+      "from": "workspace",
+      "to": "worker environments",
+      "why": "carries a copy's work in and out over the exec stream"
     },
     {
       "from": "helper",

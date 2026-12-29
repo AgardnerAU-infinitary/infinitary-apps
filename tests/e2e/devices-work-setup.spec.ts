@@ -148,10 +148,8 @@ test("setup names the work wait, and sign-in choices return after Fix it in Inte
   await typeInto(input, DEVICE_SETUP_FACTS_ASK);
   await pressKey(input, "Enter");
   await expect.poll(() => read).toBeDefined();
-  const facts = JSON.parse(read ?? "[]");
-  expect(
-    facts.find((line: { action: string }) => line.action === "device-sign-in")?.current.computers,
-  ).toContainEqual(
+  const signIn = JSON.parse(read ?? "{}");
+  expect(signIn.current?.computers).toContainEqual(
     expect.objectContaining({
       deviceId,
       windowConnected: true,

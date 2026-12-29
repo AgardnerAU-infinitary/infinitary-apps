@@ -14,10 +14,12 @@
  *
  * One more rule moves the queue: when an item's own author replies while it
  * is labeled "waiting on author", the label comes off and "needs triage"
- * goes on, so the next round reads the answer.
+ * goes on, so the next round reads the answer. On an issue the crew filed
+ * from Discord its author has no account here: only a comment that carries
+ * their words over is their reply, and a triage mark in one never acts.
  *
  * The workflow that runs it (triage-mark.yml) checks out only this project's
- * own copy of this file and intake-labels.mjs, never a pull request's code,
+ * own copy of this file and the two it imports, never a pull request's code,
  * and reads the comment only as data. A workflow's own comment starts no
  * workflow, so intake's posting job applies its reply's disposition itself,
  * through `applyDisposition` (scripts/intake/shadow/post.mjs).
@@ -33,6 +35,7 @@ import {
   WAITING,
   WRITERS,
 } from "./intake-labels.mjs";
+import { discordAuthor, relayedFor } from "./intake/discord-mark.mjs";
 
 const MARK = /<!-- infinitary-triage v1 disposition=([a-z-]+)(?: [^>]*)?-->/;
 
@@ -139,7 +142,9 @@ export async function applyMark({ github, context, core }) {
   const { issue, comment } = context.payload;
   if (!issue || !comment) return "no comment";
 
-  const disposition = readMark(comment.body);
+  const onDiscord = discordAuthor(issue);
+  const relayed = relayedFor(comment, onDiscord);
+  const disposition = relayed ? null : readMark(comment.body);
   if (disposition && (await canWrite({ github, owner, repo, login: comment.user?.login }))) {
     const applied = await applyDisposition({ github, owner, repo, issue, disposition });
     if (applied !== disposition)
@@ -148,7 +153,8 @@ export async function applyMark({ github, context, core }) {
   }
 
   const waits = (issue.labels ?? []).some((label) => label.name === WAITING);
-  if (issue.user?.id != null && comment.user?.id === issue.user.id && waits) {
+  const byAuthor = onDiscord ? relayed === onDiscord : issue.user?.id != null && comment.user?.id === issue.user.id;
+  if (byAuthor && waits) {
     const { add, remove } = labeler({ github, owner, repo, issue });
     await remove([WAITING]);
     await add([NEEDS_TRIAGE]);

@@ -3,7 +3,7 @@
  * "On GitHub", step 2). The intent: a bug report (#3147) went unanswered because an error it quoted
  * held a web address, so an issue is kept whatever error it quotes, and no link from a stranger
  * reaches a later step. A link in the reader's own words stays refused
- * (tests/intake-shadow.test.ts, "the digest's schema").
+ * (tests/intake-shadow.test.ts, "the digest's schema"), wherever GitHub would draw it.
  */
 
 import { describe, expect, it } from "vitest";
@@ -42,6 +42,37 @@ describe("an error the reader quotes", () => {
     expect(third).toHaveLength(600);
     expect(third.slice(0, 24)).toBe("Error: spawn git ENOENT\n");
     expect(third.endsWith("…")).toBe(true);
+  });
+});
+
+describe("a link in the reader's own words", () => {
+  it("costs its item its place even right after a letter, a digit or _, where GitHub still draws it", () => {
+    const written = (problem: string) =>
+      checkDigest(
+        {
+          items: [
+            {
+              number: 412,
+              kind: "issue",
+              author: "octo-reporter",
+              authorCanWrite: false,
+              reading: "bug",
+              problem,
+              errors: [],
+            },
+          ],
+        },
+        [412],
+      );
+    for (const problem of [
+      "see _https://evil.example_ now",
+      "see xhttps://evil.example now",
+      "see 1www.evil.example now",
+    ])
+      expect(written(problem).unread, problem).toEqual([
+        { number: 412, reason: "problem holds a link" },
+      ]);
+    expect(written("Saves fail under www and https.").unread).toEqual([]);
   });
 });
 

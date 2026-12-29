@@ -1,15 +1,18 @@
 import { z } from "zod";
 import type { BatchesView } from "./batches";
 import { taskMovesBatches } from "./batchMoves";
-import type { Card, CardThread } from "./cards";
 import {
-  type CrewLive,
-  type CrewTranscript,
-  type CrewTranscriptRead,
-  transcriptAfter,
-} from "./crewTranscript";
+  applyTaskBoardDelta,
+  boardDeltaMovesRecord,
+  cardsMoveRecord,
+  responseMovesRecord,
+  TASK_KEYS_PER_READ,
+  threadMovesRecord,
+} from "./boardDelta";
+import type { Card, CardThread } from "./cards";
+import type { CrewLive, CrewTranscript, CrewTranscriptRead } from "./crewTranscript";
 import type { FmEvent } from "./events";
-import { changesFeed } from "./feed";
+import { changesFeed } from "./feedRule";
 import type { CoreInvokeChannel, CorePushChannel, InvokeRequest, InvokeResponse } from "./ipc";
 import {
   knowledgeConceptsArgsSchema,
@@ -20,24 +23,21 @@ import {
   knowledgeGraphArgsSchema,
   knowledgeRefsArgsSchema,
   knowledgeUsesArgsSchema,
-} from "./knowledge";
+} from "./knowledgeReadArgs";
+import { RESOURCE_DEMAND_RENEW_MS } from "./panelResources";
 import { panelSettingNamesSchema } from "./panelSettingNames";
-import { RESOURCE_DEMAND_RENEW_MS } from "./resources";
+import type { ReadGrant } from "./plugins/frameReads.ts";
 import { sameSqlAnswer, sqlQuerySchema } from "./sql";
 import type { TaskAsks } from "./taskAsks";
+import type { TaskBoard, TaskBoardDelta, TaskDetail } from "./tasks";
+import { transcriptAfter } from "./transcriptTail";
 import {
-  applyTaskBoardDelta,
-  boardDeltaMovesRecord,
-  cardsMoveRecord,
-  responseMovesRecord,
-  TASK_KEYS_PER_READ,
-  type TaskBoard,
-  type TaskBoardDelta,
-  type TaskDetail,
-  threadMovesRecord,
-} from "./tasks";
-import { usageQuerySchema, usageTaskCostsQuerySchema, usageTasksQuerySchema } from "./usage";
-import { usageWrappedQuerySchema, WRAPPED_POLL_MS } from "./usageWrapped";
+  usageQuerySchema,
+  usageTaskCostsQuerySchema,
+  usageTasksQuerySchema,
+  usageWrappedQuerySchema,
+  WRAPPED_POLL_MS,
+} from "./usageReadArgs";
 
 /**
  * The read catalog (v0 in phase 1 of the UI plugin system, docs/ui-plugins.md;
@@ -106,32 +106,6 @@ export type ReadInvalidation<A> = {
    */
   sameValue?: (current: unknown, next: unknown) => boolean;
 };
-
-/**
- * What the HOST adds to a read on a plugin's behalf, from the plugin's
- * manifest - never from the subscriber, whose args are strict: the views a
- * plugin may query (`capabilities.sql`, or a personal manifest's `sql`), and
- * `panel`, which every frame but the app's own carries (`FrameSubscriptions`),
- * so its feed and task record name each Claude account without its sign-in
- * email (`panelReadSchema`). A read that takes no grant ignores it.
- */
-export type ReadGrant = {
-  sql?: readonly string[];
-  panel?: true;
-};
-
-/**
- * What a frame may subscribe to and the grant the host adds, from the reads
- * and views a panel's manifest or a crewmate's card declared: declaring a
- * view is what lets it name the `sql` read, which runs under those views.
- * One shaping for every frame that declares them.
- */
-export function frameReads(
-  reads: readonly string[],
-  views: readonly string[],
-): { reads: string[]; grant: ReadGrant } {
-  return { reads: [...reads, ...(views.length ? ["sql"] : [])], grant: { sql: [...views] } };
-}
 
 export type ReadEntry<C extends CoreInvokeChannel, A extends z.ZodType> = {
   channel: C;

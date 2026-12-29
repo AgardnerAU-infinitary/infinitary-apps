@@ -6,9 +6,10 @@ import type { BoundTool } from "../session/tools";
 import { AXI_ADDRESS_ENV, AXI_KEY_ENV } from "./channel";
 import { containedCrewSpec, sandboxedCrewSpec } from "./crewCommandTool";
 
-// INF-18976's goal: "The app's commands take ... the app's existing command tool", "A protected run
-// is refused by name until its own piece", "No command inside waits in the line of heavy runs", and
-// a program's script, which the app runs on the computer (docs/programs.md), starts nowhere.
+// INF-18976's goal: "The app's commands take ... the app's existing command tool", "No command
+// inside waits in the line of heavy runs", and a program's script, which the app runs on the
+// computer (docs/programs.md), starts nowhere. INF-18983's: "The ask stays the check and inject
+// commands, and the app's command tool accepts them for a task in an environment".
 
 /** A channel nobody answers, so a line that passes fails at the channel and one refused never gets there. */
 const shell: TaskShell = {
@@ -41,7 +42,6 @@ describe("the app's commands of a crewmate whose shell is in a container", () =>
   it.each([
     ["infinitary-load-axi run --processors 2 --memory-mib 512 -- pnpm test", "waits in line"],
     ["infinitary-load-axi", "waits in line"],
-    ["infinitary-secrets-axi inject --request '{}'", "protected run"],
     [
       `infinitary-secrets-axi bring --from '{"source":{"run":["op","read","op://work/key"]}}'`,
       "source's run",
@@ -62,6 +62,7 @@ describe("the app's commands of a crewmate whose shell is in a container", () =>
     "infinitary-stops-axi",
     "infinitary-browser-axi open http://127.0.0.1:5173 --start 'pnpm dev'",
     "infinitary-secrets-axi",
+    "infinitary-secrets-axi inject --request '{}'",
     `infinitary-secrets-axi bring --from '{"source":{"file":"/work/.env"}}'`,
     "infinitary-load-axi --help",
     "infinitary-task-axi program --help",

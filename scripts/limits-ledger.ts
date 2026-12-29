@@ -226,6 +226,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "Settings' field takes no more and the order refuses it; a longer command goes in a script the command names",
     ),
   },
+  "src/shared/plugins/panelOffers.ts": {
+    SCHEMA_DEPTH_MAX: physical("the manifest is refused in words naming the depth; the action takes a flatter input"),
+  },
   // A project file's schedule takes the app's own repeating floor (`MIN_INTERVAL_MINUTES`, docs/project-files.md).
   "src/shared/projectFiles.ts": {
     FLOOR_MINUTES: record("the rule file is a fault naming the floor; its rule keeps its last applied version"),
@@ -373,12 +376,14 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/shared/cards.ts": {
     CARD_CHANGE_MARKS_MAX: physical("past it new parts are counted in the line, not drawn as bars"),
-    REVISION_TARGETS_MAX: physical("past it the revision offers one Whole card target"),
     TURN_IMAGES_MAX: physical(
       "the first 4 ride with the words; a crewmate gets the rest in its hand-over folder, named by path, and the first mate a line saying how many more came",
     ),
     TURN_IMAGE_MAX_BYTES: physical("refused out loud naming 5 MB; the picture is not added"),
     CARD_OBSERVATION_NOTE_MAX: physical("clipped in the observation; the card's resolution keeps the reason"),
+  },
+  "src/shared/cardBodyShape.ts": {
+    REVISION_TARGETS_MAX: physical("past it the revision offers one Whole card target"),
   },
   "src/shared/pictureSets.ts": {
     MESSAGE_PICTURES_MAX_BYTES: physical(
@@ -501,6 +506,8 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/shared/knowledge.ts": {
     KNOWLEDGE_GRAPH_LIMITS: physical("shown beside total; focus or Find narrows the graph"),
+  },
+  "src/shared/knowledgeReadArgs.ts": {
     QUERY_MAX: physical("none yet: a longer Find is refused at the IPC check, unnamed"),
     KNOWLEDGE_REFS_MAX: physical("ids past 32 stay plain text, unlinked"),
   },
@@ -510,10 +517,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/shared/personal/manifest.ts": {
     MIN_BACKGROUND_INTERVAL_MS: physical("clamped up to 60 s; the panel's snapshot shows the clamped cadence"),
     PERSONAL_STORE_MAX_BYTES: physical("the write throws naming the cap; delete something first"),
-    PERSONAL_STORE_VALUE_MAX_BYTES: physical("the write throws naming the bound; nothing changes"),
-    PERSONAL_STORE_KEY_MAX_LENGTH: physical("the write throws naming the bound; nothing changes"),
     PERSONAL_REFUSED_MAX: physical("the panels past it are named in the panel log alone"),
     PANEL_FAILING_ANSWER_MAX: physical("cut short with an ellipsis; the rest of the answer is not kept"),
+  },
+  "src/shared/personal/storeRequest.ts": {
+    PERSONAL_STORE_VALUE_MAX_BYTES: physical("the write throws naming the bound; nothing changes"),
+    PERSONAL_STORE_KEY_MAX_LENGTH: physical("the write throws naming the bound; nothing changes"),
   },
   "src/shared/personal/mounts.ts": {
     PANEL_MOUNT_WHY_MAX: physical("clipped with an ellipsis at the window; the rest is not sent"),
@@ -547,6 +556,8 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/shared/share/sharedCard.ts": {
     SHARED_CARD_MAX_BYTES: outside("the share service refuses a larger sealed card; share a card with smaller pictures"),
+  },
+  "src/shared/share/noteLimits.ts": {
     SHARED_NOTE_MAX: outside("a longer note would pass the share service's sealed note bound; the box stops there, so reply to go on"),
     SHARED_NAME_MAX: outside("a longer name would pass the share service's sealed note bound beside a whole note; the box stops there"),
   },
@@ -591,6 +602,8 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/shared/plugins/panelCards.ts": {
     PANEL_HEADER_MAX: physical("manifest refused with the issue at header; the panel does not load"),
+  },
+  "src/shared/plugins/panelCardEmit.ts": {
     PANEL_CARD_DATA_MAX_BYTES: physical("refused in words naming the bound; send smaller data"),
     PANEL_CARD_KEPT_MAX_BYTES: physical("refused in words naming the bound; keep less"),
   },
@@ -658,11 +671,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     },
   },
   "src/shared/usage.ts": {
-    USAGE_TASKS_MAX: physical("none yet: Show more stops at 5,000; older tasks are not listed"),
     COST_MIN_TASKS: {
       rests: "consent",
       way: "the captain's approved Cost per task plan; a thinner window reads too few tasks and its count, never 0",
     },
+  },
+  "src/shared/usageReadArgs.ts": {
+    USAGE_TASKS_MAX: physical("none yet: Show more stops at 5,000; older tasks are not listed"),
   },
   "src/shared/sessionOrders.ts": {
     // The count of pictures a computer that runs work takes in one prompt or steer, by its schema.

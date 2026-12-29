@@ -228,7 +228,8 @@ GitHub hands out any commit a pull request holds, another copy's included, at th
 - it reads the project's branches and tags as commits alone, with no file of any version, and fetches nothing more (`GIT_NO_LAZY_FETCH`);
 - it reads the name as `actions/checkout` does: a full commit id, a branch or tag by its full name, or a short name of a branch, else of a tag;
 - it passes when a branch holds that commit, whether as its newest version or an older one, and when the request names no version, so the request's own branch runs;
-- it refuses a commit only a pull request or a tag holds, any other full name such as `refs/pull/7/head`, and a name no branch or tag has, and the run checks nothing.
+- it refuses a commit only a pull request or a tag holds, any other full name such as `refs/pull/7/head`, and a name no branch or tag has, and the run checks nothing;
+- it fails after five minutes when GitHub leaves its fetch hanging, and the request is sent again.
 
 In `verify.yml` it is a step of the `request` job, which every other job needs, so no other job of a refused request starts.
 In the other three it runs before the checkout of each job that starts the run, every group of `source-journeys.yml` and the build of `windows.yml` and `linux-packages.yml`, and their later jobs need the build, so a refused version never reaches the clean Windows machine and no job checks it out.
@@ -284,6 +285,10 @@ GitHub sorts each new outside issue and pull request with no model, and a mainta
   Every disposition but the two that wait on the author takes `waiting on author` off too, and a pull request closes with no reason, which GitHub keeps for issues.
   The same mark from anyone else changes nothing, and a name off the list is no mark.
   When an item's own author comments while it is labeled `waiting on author`, the label comes off and `needs triage` goes on, so the next answer reads the reply.
+  An issue the crew filed for a person on Discord counts the comments that carry that person's words over as theirs,
+  here and for the timer below,
+  which mentions no account there (`docs/outside-intake.md`,
+  "Filed from Discord").
 - **The timer.**
   `waiting-on-author.yml` runs each day on hosted Ubuntu and reads only open items labeled `waiting on author` (`scripts/waiting-on-author.mjs`).
   An item starts waiting at the later of the label's newest addition and its author's newest comment, reopening or push.
@@ -542,7 +547,7 @@ and `registry-upkeep.yml` started by hand does at once.
   It asks GitHub about 50 repositories a request and clones only one whose commit is not in its default branch's history.
   A question GitHub or git did not answer marks nothing, and neighbors GitHub cannot answer for do not end the night while it answers anything else.
   It sends at most 400 requests,
-  which leaves the repository's other workflows most of the hour even at GitHub's standard allowance of 1,000 REST requests and 1,000 GraphQL points,
+  which leaves the repository's other workflows most of the hour even at GitHub's standard hourly rate limits of 1,000 REST requests and 1,000 GraphQL points,
   and starts nothing new after 20 minutes;
   5,000 listings take about 200.
   It commits what it found after each 1,000 listings,

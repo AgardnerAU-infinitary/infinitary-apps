@@ -184,6 +184,20 @@ class PhoneSwipeToDecideTest {
         assertEquals(PhoneSwipeOutcome.PressAction(notNow), PhoneSwipeDecision.resolve(opens, other, PhoneSwipeCardState()))
     }
 
+    /** The captain's answer on INF-18544's plan: the phone asks for a check at each take, so no throw opens the page. */
+    @Test fun aThrowNeverOpensTheTasksBrowser() {
+        val opensPage = mapOf("kind" to "open", "target" to "browser")
+        val waiting = action("later", "Leave waiting", declines = true)
+        val open = action("open", "Open browser and sign in", default = true, effect = opensPage)
+        assertEquals(PhoneSwipeOutcome.Resist(PhoneSwipeBlockReason.TakesATap),
+            PhoneSwipeDecision.resolve(card(actions = listOf(waiting, open)), main, PhoneSwipeCardState()))
+
+        val approve = action("ok", "Approve", default = true)
+        val beside = action("open", "Open browser", effect = opensPage)
+        assertEquals(PhoneSwipeOutcome.OpenMenu(listOf(PhoneSwipeMenuRow(beside, false))),
+            PhoneSwipeDecision.resolve(card(actions = listOf(beside, approve)), other, PhoneSwipeCardState()))
+    }
+
     /** The real `appDeclineOf` shape (cardDecline.ts): the app's Decline goes on a throw; the default waits for answers. */
     @Test fun aRequiredQuestionHoldsTheDefaultButNotTheDecline() {
         val decline = action("app-decline", "Decline", declines = true, variant = "ghost")

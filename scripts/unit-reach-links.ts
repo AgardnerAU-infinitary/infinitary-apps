@@ -35,6 +35,36 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/orchestrator/taskMoves.computerUnavailable.test.ts",
     ],
   },
+  // The Dec 28 audit (INF-21240): the harnesses reach settlement through the crew,
+  // and the Electron setup checks reach Vitest's setup when their child runs start.
+  {
+    owns: (path) => path === "src/core/orchestrator/cardEmit.ts",
+    readers: ["src/core/orchestrator/cardActions.settle.test.ts"],
+  },
+  {
+    owns: (path) => path === "src/core/orchestrator/settleService.ts",
+    readers: ["src/core/orchestrator/settleOwners.discard.test.ts"],
+  },
+  {
+    owns: (path) => path === "tests/helpers/vitestGlobalSetup.ts",
+    readers: ["tests/electron-builder-tools.test.ts", "tests/ensure-electron-installed.test.ts"],
+  },
+  // These Windows tests bundle a string of imports into Electron, so neither the
+  // test import walk nor runtime reads in Vitest see those app modules.
+  {
+    owns: (path) =>
+      path === "src/main/crashFile.ts" ||
+      path === "src/main/crashFiles.ts" ||
+      path === "src/core/removeWhole.ts",
+    readers: ["src/main/crashFile.windows.integration.test.ts"],
+  },
+  {
+    owns: (path) =>
+      path === "src/main/host/panelCapture.ts" ||
+      path === "src/main/windows.ts" ||
+      path === "src/main/windowsFront.ts",
+    readers: ["src/main/host/panelCapture.windows.integration.test.ts"],
+  },
   // What a move offers, refuses or waits for is read further off: the spent allowance's refusal
   // and the hours, unfinished and rehearsal moves through the move harness, and what a move
   // leaves behind through two placed computers (INF-17673).
@@ -42,6 +72,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     owns: (path) => path === "src/core/orchestrator/computerMoveEligibility.ts",
     readers: [
       "src/core/orchestrator/computerMoveSpent.test.ts",
+      "src/core/orchestrator/firstmateAgent.turns.test.ts",
       "src/core/orchestrator/taskMoves.hours.test.ts",
       "src/core/orchestrator/taskMoves.rehearsal.test.ts",
       "src/core/orchestrator/taskMoves.unfinished.test.ts",
@@ -185,9 +216,12 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     readers: [
       "src/core/orchestrator/attachedFiles.test.ts",
       "src/core/orchestrator/crewSessions.lifecycle.test.ts",
+      "src/core/orchestrator/crewSessions.reopen.test.ts",
       "src/core/orchestrator/crewSteer.pictures.test.ts",
       "src/core/orchestrator/crewSteer.test.ts",
       "src/core/orchestrator/handedResult.test.ts",
+      "src/core/orchestrator/idleLadder.reminders.test.ts",
+      "src/core/orchestrator/idleLadder.turns.test.ts",
       "src/core/placed/placedCallbacks.keptAnswers.test.ts",
       "src/core/placed/placedCallbacks.test.ts",
       "src/core/placed/placedOutside.test.ts",
@@ -733,6 +767,16 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       path === "src/core/storage/cardThreadRows.ts" || path === "src/core/storage/cardStore.ts",
     readers: ["src/core/storage/cardThreadMigrations.test.ts"],
   },
+  // These tests read a lane's rows after a failed turn through their crew and first mate
+  // harnesses, further than the capped second hop; they import only the backoff from laneHolds.ts.
+  {
+    owns: (path) => path === "src/core/storage/inboxStore.ts",
+    readers: [
+      "src/core/orchestrator/crewTurns.ownTurnRetry.test.ts",
+      "src/core/orchestrator/crewTurns.startShortage.test.ts",
+      "src/core/orchestrator/firstmateAgent.commandWaits.test.ts",
+    ],
+  },
   // CardStore is a hub over TWO_HOP_IMPORTER_CAP, so its thread and evidence
   // owners select the tests that drive their tables through it here.
   {
@@ -1257,6 +1301,22 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "tests/release-workflows-fetch-back.test.ts",
       "tests/release-workflows-handoff.test.ts",
     ],
+  },
+  // The release handoff and fetch-back tests run the workflow's own copies of these
+  // scripts, which tests/helpers/publicationCheckout.ts and the sparse checkout of
+  // .release-tooling place, so neither names them in its own text. Only the handoff
+  // test runs the steps that source gh-patience.sh.
+  {
+    owns: (path) =>
+      path === "scripts/fetch-back-copies.sh" || path === "scripts/fetch-without-credential.sh",
+    readers: [
+      "tests/release-workflows-fetch-back.test.ts",
+      "tests/release-workflows-handoff.test.ts",
+    ],
+  },
+  {
+    owns: (path) => path === "scripts/gh-patience.sh",
+    readers: ["tests/release-workflows-handoff.test.ts"],
   },
   // The secret task folder and ask status tests build the command process into one bundle and
   // forks it, so every file the bundle inlines is read at run time: a change that

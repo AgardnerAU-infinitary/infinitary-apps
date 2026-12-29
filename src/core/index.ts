@@ -35,6 +35,7 @@ import { giveCacheBackAtRest } from "./storage/cacheAtRest";
 import { foldLogOffThread } from "./storage/logFold";
 import { schedulePendingQueryIndexes } from "./storage/queryIndexes";
 import { recordStartAtLogin } from "./storage/startAtLoginRecord";
+import { scheduleTaskEventSets } from "./storage/taskEventSets";
 import { scheduleTaskSearchIndex } from "./storage/taskSearchIndex";
 import { withinQuit } from "./usageReport/usageConnection";
 import { homeViewWindows } from "./viewWindows";
@@ -431,6 +432,20 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
           : {}),
         log: (line) => console.info(line),
       });
+  // The timeline's compaction and outside sets fill a slice at a time after
+  // the start, their pages read first in the record process (taskEventSets.ts).
+  const cancelEventSets = paused
+    ? () => {}
+    : scheduleTaskEventSets({
+        db: services.recordDatabase,
+        ...(services.recordReader.available
+          ? {
+              warm: (afterRowid, limit) =>
+                services.recordReader.warmTable("task_events", afterRowid, limit),
+            }
+          : {}),
+        log: (line) => console.info(line),
+      });
   // The record's word index fills and catches up in small steps after the
   // core starts, written in the record process where there is one
   // (docs/task-record.md, "Searching the record by its words").
@@ -456,7 +471,9 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       // A quit is asked for here: whatever this stop cuts is a quit's cut,
       // even when the shell's limit ends the process before it finishes.
       services.runNote.end();
+      services.stopContainerAsks();
       cancelDeferredIndexes();
+      cancelEventSets();
       cancelSearchIndex();
       stopCacheRest();
       const logFolded = stopLogFold();

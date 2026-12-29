@@ -41,7 +41,21 @@
   },
   "feedBatchFormedOne": "{project}: schválená změna odešla jako {label}.",
   "feedBatchHeldChecks": "{project}: dávka {label} je zadržena, protože selhaly tyto kontroly: {checks}. Změny schválené mezitím na ni čekají.",
+  "feedBatchHeldFirst": {
+    "plural": "count",
+    "one": "{project}: dávka {label} je zadržena: jako první selhala kontrola {check} a po ní {count} další. Změny schválené mezitím na ni čekají.",
+    "few": "{project}: dávka {label} je zadržena: jako první selhala kontrola {check} a po ní {count} další. Změny schválené mezitím na ni čekají.",
+    "many": "{project}: dávka {label} je zadržena: jako první selhala kontrola {check} a po ní {count} další. Změny schválené mezitím na ni čekají.",
+    "other": "{project}: dávka {label} je zadržena: jako první selhala kontrola {check} a po ní {count} dalších. Změny schválené mezitím na ni čekají."
+  },
   "feedBatchHeldNoWay": "{project}: dávka {label} je zadržena, protože projekt nepovoluje žádný způsob sloučení, který zachová jeden commit pro každou změnu.",
+  "feedBatchHeldNotPassed": {
+    "plural": "count",
+    "one": "{project}: dávka {label} je zadržena, protože neprošla {count} kontrola. Změny schválené mezitím na ni čekají.",
+    "few": "{project}: dávka {label} je zadržena, protože neprošly {count} kontroly. Změny schválené mezitím na ni čekají.",
+    "many": "{project}: dávka {label} je zadržena, protože neprošlo {count} kontroly. Změny schválené mezitím na ni čekají.",
+    "other": "{project}: dávka {label} je zadržena, protože neprošlo {count} kontrol. Změny schválené mezitím na ni čekají."
+  },
   "feedBatchHeldRefused": "{project}: dávka {label} je zadržena, protože hostitel projektu sloučení odmítl: {detail}",
   "feedBatchHeldRemoved": "{project}: dávka {label} je zadržena, protože sloučení bylo odmítnuto: služba {place} odebrala pull request ze své fronty sloučení, aniž by ho sloučila; důvod uvádí jeho stránka tamtéž.",
   "feedBatchHeldRemovedHost": "{project}: dávka {label} je zadržena, protože sloučení bylo odmítnuto: hostitel projektu odebral pull request ze své fronty sloučení, aniž by ho sloučil; důvod uvádí jeho stránka tamtéž.",
@@ -68,6 +82,20 @@
   "feedBatchStoryTooLong": "{project}: dávka {label} je otevřená bez příběhu těchto změn: {titles}. Je delší, než hostitel projektu pojme do jednoho popisu nebo komentáře, takže ho dávka nemůže nést.",
   "feedBatchTrial": "{project}: dávka {label} spouští kontroly s ohlášenou úpravou ještě před jejím schválením. Jakmile bude úprava v této verzi schválena a tyto kontroly projdou, dávka se sloučí tak, jak je.",
   "feedBatchTrialFailed": "{project}: dávka {label} zůstává zadržena, protože s ohlášenou úpravou selhaly tyto kontroly: {checks}. Člen posádky, který úpravu připravil, ji opraví v nové verzi.",
+  "feedBatchTrialFailedFirst": {
+    "plural": "count",
+    "one": "{project}: dávka {label} zůstává zadržena: s ohlášenou úpravou jako první selhala kontrola {check} a po ní {count} další. Člen posádky, který úpravu připravil, ji opraví v nové verzi.",
+    "few": "{project}: dávka {label} zůstává zadržena: s ohlášenou úpravou jako první selhala kontrola {check} a po ní {count} další. Člen posádky, který úpravu připravil, ji opraví v nové verzi.",
+    "many": "{project}: dávka {label} zůstává zadržena: s ohlášenou úpravou jako první selhala kontrola {check} a po ní {count} další. Člen posádky, který úpravu připravil, ji opraví v nové verzi.",
+    "other": "{project}: dávka {label} zůstává zadržena: s ohlášenou úpravou jako první selhala kontrola {check} a po ní {count} dalších. Člen posádky, který úpravu připravil, ji opraví v nové verzi."
+  },
+  "feedBatchTrialFailedNotPassed": {
+    "plural": "count",
+    "one": "{project}: dávka {label} zůstává zadržena, protože s ohlášenou úpravou neprošla {count} kontrola. Člen posádky, který úpravu připravil, ji opraví v nové verzi.",
+    "few": "{project}: dávka {label} zůstává zadržena, protože s ohlášenou úpravou neprošly {count} kontroly. Člen posádky, který úpravu připravil, ji opraví v nové verzi.",
+    "many": "{project}: dávka {label} zůstává zadržena, protože s ohlášenou úpravou neprošlo {count} kontroly. Člen posádky, který úpravu připravil, ji opraví v nové verzi.",
+    "other": "{project}: dávka {label} zůstává zadržena, protože s ohlášenou úpravou neprošlo {count} kontrol. Člen posádky, který úpravu připravil, ji opraví v nové verzi."
+  },
   "feedBatchTrialFailedUnnamed": "{project}: dávka {label} zůstává zadržena, protože její kontroly s ohlášenou úpravou selhaly. Člen posádky, který úpravu připravil, ji opraví v nové verzi.",
   "feedBatchWaitsForWords": "{project}: dávka {label} prošla kontrolami a čeká na úkol {task}, jehož člen posádky ještě neodpověděl na vaše novější zprávy. Sloučí se, jakmile odpoví, nebo po 30 minutách pokračuje bez úkolu {task}.",
   "feedBranchPushed": "Větev pushnuta",
@@ -222,6 +250,7 @@
   "feedPersonalized": "První důstojník · přizpůsobeno: {text}",
   "feedProblem": "Problém: {problem}",
   "feedProblemClientStartShortage": "počítač neměl místo ke spuštění programu člena posádky – zkuste to za chvíli znovu",
+  "feedProblemCrewConversationStopped": "konverzace se pro model příliš prodloužila, a tak se zastavil – zpráva nebo „Nudge“ začne novou",
   "feedProblemFirstMateTold": "něco se pokazilo – váš první důstojník o tom ví",
   "feedProblemNamedFirstMateTold": "{problem} – váš první důstojník o tom ví",
   "feedProblemRetriedOnItsOwn": "{problem} – aplikace to sama zkouší znovu",

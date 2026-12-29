@@ -9,10 +9,15 @@ extension PhoneCardPane {
     /// key and computer, which shortens first, then the size control and the minus.
     var bar: some View {
         // The captain's full-screen cards: while the pager's pill has stepped aside, the head says the count, always whole.
-        // The place gives it the room, and so does a key that would not fit whole beside it; both come back with the pill.
+        // The place gives it the room, and so do a kind or key that would not fit whole beside it; all come back with the pill.
+        // Nothing here may ask for more than the card's width: the row's least width widens the whole card, whose body then
+        // wraps in fewer lines, and words read at a large text size stopped 178 points short of their end.
         let count = tucked && messageContext.chromeHidden ? messageContext.pagerCount : nil
         return HStack(alignment: .center, spacing: PhoneTheme.space2) {
-            kind
+            ViewThatFits(in: .horizontal) {
+                kind.fixedSize()
+                if count == nil { kind } else { Color.clear.frame(width: 0, height: 0) }
+            }.layoutPriority(2)
             if card.reviewTaskId != nil {
                 Text(PhoneCardWords.reviewFinding).font(PhoneFont.caption).foregroundStyle(PhoneTheme.warning).lineLimit(1)
             }
@@ -38,8 +43,8 @@ extension PhoneCardPane {
             }
             Spacer(minLength: 0)
             if let count {
-                Text(count).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary).lineLimit(1).fixedSize()
-                    .transition(.opacity).accessibilityIdentifier("card-head-count")
+                Text(count).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary).lineLimit(1).minimumScaleFactor(0.5)
+                    .layoutPriority(3).transition(.opacity).accessibilityIdentifier("card-head-count")
             }
             PhoneCardShareControls(card: card, session: session)
             reportButton(.face)
@@ -62,6 +67,9 @@ extension PhoneCardPane {
     /// While the chrome is hidden the scroller keeps one frame and its words run this much further, so the end zone's
     /// ride-in, which moves the foot and the card's edge up by as much, leaves the last line meeting the foot's top.
     var endZone: CGFloat { (hasFoot && pinsFrame ? footHeight : 0) + messageContext.chromeSpan }
+    /// What the end zone keeps while the chrome comes back: the scroller's own inset from the screen's edge, 8 points while
+    /// hidden, leaves a step before its height does, and UIKit pulled words at their end back by that step, 1 to 3 points.
+    var returnRoom: CGFloat { messageContext.chromeHidden ? 0 : PhoneTheme.space2 }
     /// How far the card's bottom edge stands above the stage's foot: none at rest; while hidden, what the end zone's
     /// ride has brought in.
     var edgeRise: CGFloat { tucked && messageContext.chromeHidden ? messageContext.chromeRide * messageContext.chromeSpan : 0 }

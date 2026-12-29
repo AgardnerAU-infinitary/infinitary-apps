@@ -24,6 +24,7 @@ export const BOUNDED_TABLES: Record<string, string> = {
     "rows only for open cards: its triggers delete a card's rows when the card is resolved or removed",
   task_search_queue:
     "TaskSearchIndex.prune deletes the changes the index took in once a second when more than 50 stand; only those and the ones not yet taken in stay",
+  task_event_sets: "one row per timeline set TASK_EVENT_SETS defines (taskEventSets.ts)",
   card_links:
     "CardLinks.create refuses past the allowance's open links (CARD_LINK_ALLOWANCE), CardLinkStore.open deletes expired rows and End link deletes its row",
 };
@@ -76,11 +77,11 @@ export const WALKS: Record<string, { walks: string[]; reason: string }> = {
     reason:
       "The unsafe data readers an agent's record query hides the words of (TaskOwnedShapeStore.readerTasks, once per query): it reads the partial index task_contracts_reader, which holds one entry per task commissioned as an unsafe data reader and none for any other task",
   },
-  "SELECT id, task_id, at, text, data_json FROM task_events INDEXED BY task_events_outside WHERE ((instr(text, 'google-data fence=') > 0 OR instr(text, 'x-data fence=') > 0) OR (instr(data_json, 'google-data fence=') > 0 OR instr(data_json, 'x-data fence=') > 0))":
+  "SELECT id, task_id, at, text, data_json FROM task_events_outside_lines CROSS JOIN task_events ON task_events.id = event_id WHERE ((instr(text, 'google-data fence=') > 0 OR instr(text, 'x-data fence=') > 0) OR (instr(data_json, 'google-data fence=') > 0 OR instr(data_json, 'x-data fence=') > 0))":
     {
-      walks: ["SCAN task_events USING INDEX task_events_outside"],
+      walks: ["SCAN task_events_outside_lines"],
       reason:
-        "The timeline lines that keep Google's or X's words, read when a pass has something due (TaskEventStore.rewriteOutside): it reads the partial index task_events_outside, which holds one entry per line with one of their marks in it and loses it once the words go, so at most the days the words are kept",
+        "The timeline lines that keep Google's or X's words, read when a pass has something due (TaskEventStore.rewriteOutside): it reads the set task_events_outside_lines, which holds one row per line with one of their marks in it and loses it once the words go, so at most the days the words are kept",
     },
   "SELECT task_id FROM task_permissions INDEXED BY task_permissions_outside WHERE (instr(write_asks_json, 'google-data fence=') > 0 OR instr(write_asks_json, 'x-data fence=') > 0)":
     {
@@ -104,12 +105,6 @@ export const WALKS: Record<string, { walks: string[]; reason: string }> = {
       walks: ["SCAN changes"],
       reason:
         "Usage's Wrapped counts merged changes when Wrapped opens and every ten minutes while it is open: one row per change, and the merge's date lives only in the receipt",
-    },
-  "WITH gaps AS ( SELECT provider, model, at - LAG(at) OVER (PARTITION BY task_id ORDER BY at, id) AS gap FROM usage_events WHERE @from IS NULL OR at >= @from ) SELECT provider, model, SUM(MIN(gap, @cap)) AS ms FROM gaps WHERE gap IS NOT NULL GROUP BY provider, model":
-    {
-      walks: ["SCAN usage_events USING INDEX usage_events_task", "USE TEMP B-TREE FOR GROUP BY"],
-      reason:
-        "Usage's Wrapped crew time, read in the record process when Wrapped opens and every ten minutes while it is open: the time between a task's responses is in no daily total, so it reads each ledger record of the period once, in the task index's order",
     },
   "SELECT MAX(n) AS peak FROM ( SELECT COUNT(DISTINCT e.task_id) AS n FROM usage_events e JOIN tasks t ON t.id = e.task_id WHERE e.task_id <> @firstmate AND (@from IS NULL OR e.at >= @from) GROUP BY e.at / CAST(@window AS INTEGER) )":
     {

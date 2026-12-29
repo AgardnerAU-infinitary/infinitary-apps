@@ -54,7 +54,7 @@ import { provisionTaskTemp } from "../tasks/taskTemp";
 import { withAppCommands } from "./crewAppCommands";
 import type { CrewCore } from "./crewCore";
 import { waitsForItsOpen } from "./crewFacts";
-import { foldRecoveryText, foldTold, heardFold } from "./crewFolds";
+import { type FoldToTell, foldRecoveryText, foldTold, heardFold, returnedFold } from "./crewFolds";
 import { CrewHandover } from "./crewHandover";
 import { crewHostedTools } from "./crewHostedTools";
 import type { InterruptSource, MoveTarget, TaskRuntime } from "./crewRuntime";
@@ -665,6 +665,18 @@ export class CrewSessions {
   }
 
   /**
+   * The prompt that told `told` came back unread: the next input tells that fold again, and the
+   * record holds it again when a request had cleared it, so a reopen tells it too.
+   */
+  returnFold(task: TaskRuntime, told: FoldToTell): void {
+    if (told.conversation !== task.session?.sessionId) return;
+    const cleared = task.fold === undefined;
+    task.fold = returnedFold(task.fold, told);
+    const token = cleared ? this.core.options.tasks.get(task.id)?.sessionFile : undefined;
+    if (token) this.core.options.tasks.turns.holdFold(task.id, token);
+  }
+
+  /**
    * Where the conversation `token` names is saved on the computer it runs
    * on, when that is known: on this Mac only once the file is there.
    */
@@ -1239,6 +1251,11 @@ export class CrewSessions {
       task.turnedIn = session.sessionId;
       if (this.core.options.tasks.turns.untoldFold(record.id) === record.sessionFile)
         task.fold = { conversation: session.sessionId };
+      // A full conversation reopened as it was, after a relaunch or a
+      // release, is still full (outside issue #529). A move or a reroute may
+      // open it on a model whose window it fits, so those start unmarked.
+      if (!target && this.core.options.tasks.turns.conversationFull(record.id))
+        task.contextSpent = true;
     }
     this.endIfLetGo(task);
     this.acceptOpened(session);
@@ -1483,7 +1500,7 @@ export class CrewSessions {
       {
         ...this.facts(runtime),
         jobs: (runtime.clientJobs ?? 0) + (options.hasRunningJobs?.(runtime.id) === true ? 1 : 0),
-        waiting: options.inbox.deliverable(runtime.id, INBOX_ATTEMPT_MAX).length,
+        waiting: options.inbox.hasDeliverable(runtime.id, INBOX_ATTEMPT_MAX) ? 1 : 0,
       },
       true,
     );

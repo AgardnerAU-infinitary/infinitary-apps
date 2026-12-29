@@ -658,6 +658,7 @@ describe.runIf(process.platform === "darwin")(
       link: string,
       release: Awaited<ReturnType<typeof macRelease>>,
       expiresAt = Date.now() + 10 * 60_000,
+      url = release.downloads[release.publicUrl] ?? "",
     ): string {
       const text = joinCommand({
         for: "another-mac",
@@ -666,7 +667,7 @@ describe.runIf(process.platform === "darwin")(
         launcher: LAUNCHER,
         version: VERSION,
         download: {
-          url: release.downloads[release.publicUrl] ?? "",
+          url,
           sha256: release.sha256,
           expiresAt,
         },
@@ -757,6 +758,29 @@ describe.runIf(process.platform === "darwin")(
       ]);
       expect(readFileSync(record, "utf8").split("\n")[5]).toBe("the home's own copy");
       expect(at.fetched()).toBe(1);
+    });
+
+    // The approved plan "app updates on networks that reach Cloudflare badly", for paired computers.
+    it("goes on from GitHub's copy when our download host fails, getting nothing from this Mac", async () => {
+      const record = join(scratchDir("infinitary-command-record-"), "started");
+      const at = await home({
+        bundle: standInBundle(join(scratchDir("infinitary-command-home-"), "x")),
+      });
+      const release = await published(record);
+      const invite = await at.invite();
+      const asset = "v0.13.0/Infinitary-0.13.0-universal.zip";
+      const hosted = `https://downloads.getinfinitary.com/releases/${asset}`;
+      const text = command(invite.link, release, undefined, hosted)
+        .split(hosted)
+        .join("https://127.0.0.1:1/app.zip")
+        .split(`https://github.com/infinitary-labs/infinitary-apps/releases/download/${asset}`)
+        .join(release.downloads[release.publicUrl] ?? "");
+      const { out, code } = await run(text, "yes\n", macUname(), trusting(release));
+      expect(code).toBe(0);
+      expect(shown(out)).not.toContain(commandDownloadFallback("MacBook Pro", false));
+      expect(readFileSync(record, "utf8").split("\n")[5]).toBe("the published copy");
+      expect(release.requests()).toBe(1);
+      expect(at.fetched()).toBe(0);
     });
 
     // INF-369 F2, the captain's choice: reserve time sized to the copy, so a slow network still finishes.

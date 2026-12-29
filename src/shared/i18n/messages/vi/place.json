@@ -1,6 +1,7 @@
 {
   "placeAs": "dưới tên người dùng {user}",
   "placeChose": "Tự động đã chọn {computer}: máy có thể chạy dự án này và còn chỗ để bắt đầu.",
+  "placeChoseAnyway": "Tự động đã chọn {computer}: không máy tính nào còn chỗ và tác vụ đã bắt đầu theo lời bạn.",
   "placeChoseBeside": "Tự động đã chọn {computer}: máy có thể chạy dự án này và còn chỗ để bắt đầu. Nhờ vậy tác vụ ở cạnh tác vụ gốc {task} mà không đổi ưu tiên mô hình.",
   "placeChoseOneTask": "Tự động đã chọn {computer}: máy có thể chạy dự án này. Mỗi lần chỉ một tác vụ bắt đầu ở đó khi macOS còn ít bộ nhớ.",
   "placeDirectedAwayWait": "Đang chờ {computer} quay lại, theo chỉ dẫn cố định của bạn: “{direction}”. Công việc hiện có vẫn giữ nguyên ở nơi đã bắt đầu.",

@@ -104,7 +104,7 @@ function answerWords(
 function allowanceSpent(facts: LimitFacts, what: string, now: number) {
   const until = limitedUntil(facts, now);
   if (until === undefined) return undefined;
-  // A secondary limit's own message says why; a spent allowance's may not.
+  // GitHub's message for a secondary rate limit gives the reason; the primary limit's may not.
   return new ForgeAllowanceSpent(
     until,
     facts.spent ? `${what} (the hourly allowance is spent)` : what,

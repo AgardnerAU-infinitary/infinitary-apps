@@ -291,6 +291,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | tag (a project's name for a kind of task) | etiqueta | The app's own word ("Etiquetas", "Por etiqueta"), the usual Spanish for a label that sorts things; feminine, plural "etiquetas"; the verb is "etiquetar" and a task "lleva" a tag ("las tareas que la llevan"). |
 | tailnet (a person's Tailscale network) | tu red de Tailscale | Never "tailnet", as the Tailscale rows already say. |
 | Take back (a listing the person shared) | Retirar | Ends the listing only; copies people added stay, so it never reads as deleting. |
+| Take control / Return control (a task's browser) | Tomar el control / Devolver el control | The browser's two buttons, and the words around them, on a computer and on a phone. |
 | task | tarea | Feminine, so feed lines agree: "Iniciada", "Terminada", "Fusionada". |
 | task board / its lanes | tablero de tareas / Esperándote, Pendientes, En cola, Trabajando, Terminadas · 7 d | |
 | task status (Backlog / Queued / Starting / Working / Idle / Interrupted / Waiting on you / Done / Dropped) | Pendientes / En cola / Iniciándose / Trabajando / En reposo / Interrumpida / Esperándote / Hecha / Abandonada | The word beside a task's status mark, on the desktop and the phone alike. |

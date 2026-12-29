@@ -238,15 +238,15 @@
   "recordDeliveredCopyClean": "Ihre Arbeitskopie enthält keine Änderung",
   "recordDeliveredCopyCommits": {
     "plural": "count",
-    "one": "{count} Commit nicht auf dem Hauptbranch, gespeichert",
-    "other": "{count} Commits nicht auf dem Hauptbranch, gespeichert"
+    "one": "{count} Commit nicht auf dem Hauptbranch, behalten",
+    "other": "{count} Commits nicht auf dem Hauptbranch, behalten"
   },
   "recordDeliveredCopyCommitsEdits": {
     "plural": "count",
-    "one": "{count} Commit nicht auf dem Hauptbranch und Änderungen ohne Commit, gespeichert",
-    "other": "{count} Commits nicht auf dem Hauptbranch und Änderungen ohne Commit, gespeichert"
+    "one": "{count} Commit nicht auf dem Hauptbranch und Änderungen ohne Commit, behalten",
+    "other": "{count} Commits nicht auf dem Hauptbranch und Änderungen ohne Commit, behalten"
   },
-  "recordDeliveredCopyEdits": "Änderungen ohne Commit, gespeichert",
+  "recordDeliveredCopyEdits": "Änderungen ohne Commit, behalten",
   "recordDeliveredCopyUnread": "Ihre Arbeitskopie konnte nicht gelesen werden",
   "recordDeliveredOwnPullMerged": "Ihr eigener Pull Request {change} ist zusammengeführt",
   "recordDeliveredOwnPullOpen": "Ihr eigener Pull Request {change} ist noch offen",
@@ -532,6 +532,7 @@
   "recordNoteHostBrowserTakeOverWithdrawn": "hat die Bitte zurückgezogen, dass du ihren Browser auf {site} übernimmst",
   "recordNoteHostCopyKept": "Arbeitskopie behalten – ihre Arbeit ließ sich vorher nicht sichern; Verwerfen entfernt sie",
   "recordNoteHostCopyLeftOn": "Arbeitskopie auf {computer} zurückgelassen – der Computer wurde entfernt, während er außer Reichweite war, deshalb bleibt nicht zusammengeführte Arbeit dort",
+  "recordNoteHostCopyNotRemoved": "Arbeitskopie behalten – sie ließ sich nicht entfernen; die App versucht es bei jedem Öffnen erneut",
   "recordNoteHostCopyRemoved": "Arbeitskopie entfernt – {saved} vorher gesichert",
   "recordNoteHostCopyRemovedThere": "Arbeitskopie auf {computer} entfernt – {saved} vorher hier gesichert",
   "recordNoteHostDraftReadinessHeld": "Der Entwurf wird noch nicht als bereit markiert: {problem}",
@@ -710,6 +711,7 @@
   "recordNoteReviewRepairAssessmentStarted": "Eine unabhängige Bewertung der Reparatur bei {head} hat begonnen: {title}.",
   "recordNoteReviewReturnWaitsForComputer": "Während die Korrektur für den Reviewer gelesen wurde, geriet {computer} außer Reichweite; sie geht an den Reviewer, sobald {computer} wieder in Reichweite ist",
   "recordNoteReviewSameChange": "das Review bei {reviewed} gilt auch für {head}: dieselbe Änderung",
+  "recordNoteSendHeldBack": "{call} bei {place} hat nichts gesendet: {why}",
   "recordNoteTaskBacklogFirstmate": "Dein erster Offizier hat diese gestartete Aufgabe zurück in den Backlog verschoben. Ihre Arbeit bleibt erhalten, und sie wartet auf dein Wort.",
   "recordNoteTaskBacklogFirstmateWhy": "Dein erster Offizier hat diese gestartete Aufgabe zurück in den Backlog verschoben. Ihre Arbeit bleibt erhalten, und sie wartet auf dein Wort. {why}",
   "recordNoteTaskBacklogYou": "Du hast diese gestartete Aufgabe zurück in den Backlog verschoben. Ihre Arbeit bleibt erhalten, und sie wartet auf dein Wort.",
@@ -899,6 +901,7 @@
   "recordSourceGone": "Diese frühere Quelle ist nicht mehr verfügbar.",
   "recordStart": "Starten",
   "recordStartAgain": "Erneut starten",
+  "recordStartNow": "Jetzt starten",
   "recordStarted": "{who} hat gestartet.",
   "recordStartedCrewmate": "Ein Crewmitglied hat gestartet.",
   "recordStartedCrewmateOn": "Ein Crewmitglied hat mit {model} gestartet.",

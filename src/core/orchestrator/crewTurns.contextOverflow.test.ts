@@ -72,7 +72,7 @@ it("continues a crewmate whose turn overflowed in one fresh conversation that ke
   expect(told.split("include the second log folder too")).toHaveLength(2);
   expect(legacyStateOf(tasks.get(taskId))).toBe("running");
   // The recovery is not an outage of the provider, and nobody is woken for it.
-  expect(inbox.outage(taskId).failures).toBe(0);
+  expect(inbox.holds.outage(taskId).failures).toBe(0);
   expect(ops.filter((line) => line.includes(OVERFLOW))).toHaveLength(0);
   await waitOutRetries(supervisor);
   expect(crewmate.promptCalls).toHaveLength(1);
@@ -105,7 +105,7 @@ it("stops retrying and tells the first mate when the fresh conversation overflow
   for (let round = 0; round < 4; round++) await waitOutRetries(supervisor);
   expect(sessionSpecs).toHaveLength(2);
   expect(fresh.promptCalls).toHaveLength(1);
-  expect(inbox.outage(taskId).failures).toBe(0);
+  expect(inbox.holds.outage(taskId).failures).toBe(0);
   // The first mate hears it once, as a failed turn it must act on.
   const told = ops.filter((line) => line.includes(OVERFLOW));
   expect(told).toHaveLength(1);
@@ -115,7 +115,7 @@ it("stops retrying and tells the first mate when the fresh conversation overflow
 
 // INF-14709: Activity says what happens next even when the provider words the
 // limit in a way no rule names, as xAI's does (Pi's `isContextOverflow` reads it).
-it("says the crewmate goes on in a new conversation, whatever words the provider used", async () => {
+it("says what happens next to a crewmate's full conversation, whatever words the provider used", async () => {
   const words =
     "This model's maximum prompt length is 131072 but the request contains 140213 tokens.";
   const crewmate = fakeCrewmate();
@@ -138,7 +138,9 @@ it("says the crewmate goes on in a new conversation, whatever words the provider
     .timeline(taskId)
     .filter((event) => event.kind === "failed")
     .map((event) => [event.data?.error, taskFeedLine(record, event)?.text]);
-  // The first opens a fresh conversation now; the second leaves the next wake to open one.
+  // The first opens a fresh conversation now; the second leaves the next
+  // wake to open one, so it says the crewmate stopped and what starts it
+  // (outside issue #529, the wording the captain chose).
   expect(lines).toEqual([
     [
       words,
@@ -146,7 +148,7 @@ it("says the crewmate goes on in a new conversation, whatever words the provider
     ],
     [
       words,
-      "Problem: the conversation grew too long for the model - it goes on in a new conversation",
+      "Problem: the conversation grew too long for the model, so it stopped - a message or Nudge starts a new one",
     ],
   ]);
 });

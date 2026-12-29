@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { NamedCheck } from "./checkNames.ts";
 import { formatTime, servedDateTime } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { type Said, said, saidSchema } from "./i18n/said.ts";
@@ -174,7 +175,10 @@ export const batchHoldSchema = z.object({
   /** The batch's version the hold is about. */
   head: z.string(),
   reason: z.enum(["checks", "merge-way", "rules"]),
-  /** The failed checks' names, as the host reads them. */
+  /**
+   * The names of every check that did not pass, as the host reads them: the failed ones first,
+   * in the order they ended, then the cancelled ones, which `notRun` names.
+   */
   checks: z.array(z.string()),
   /** The host's own words for a merge it refused. */
   detail: z.string().optional(),
@@ -193,6 +197,13 @@ export const batchHoldSchema = z.object({
    * it was recorded.
    */
   notRun: z.array(z.string()).optional(),
+  /** Of `notRun`, the checks the project skipped: nothing cut them short. Absent with none. */
+  skipped: z.array(z.string()).optional(),
+  /**
+   * The check that failed before every other, by the host's own times. Absent where `notRun` is
+   * not known, none failed, or the host does not say which was first.
+   */
+  firstFailed: z.string().optional(),
 });
 export type BatchHold = z.infer<typeof batchHoldSchema>;
 
@@ -223,6 +234,9 @@ export const batchTrialSchema = z.object({
   pushed: z.number().optional(),
   /** The checks that failed at `head` as last read; gone once they read otherwise. */
   failed: z.array(z.string()).optional(),
+  /** Beside `failed`, what a hold's own say (`BatchHold.notRun`, `firstFailed`). */
+  notRun: z.array(z.string()).optional(),
+  firstFailed: z.string().optional(),
   /** Whether checks at `head` last read green (including a declared pass); gone when red, pending or replaced. */
   passed: z.literal(true).optional(),
   /**
@@ -489,6 +503,8 @@ export const batchSendBackSchema = z.object({
    * absent where its hold kept no such list, so they are not known.
    */
   notRun: z.array(z.string()).optional(),
+  /** Of `notRun`, the checks the project skipped there (`BatchHold.skipped`). */
+  skipped: z.array(z.string()).optional(),
 });
 export type BatchSendBack = z.infer<typeof batchSendBackSchema>;
 
@@ -1143,6 +1159,11 @@ export type BatchStatus = {
   /** Left out of its batch, rather than failed by its batch's checks; its words say why. */
   leftOut?: true;
   /**
+   * What a person reads in `words`' place where its batch's checks failed: `words` names every
+   * check for the crew.
+   */
+  checks?: NamedCheck;
+  /**
    * When the next batch starts, epoch ms, while the change waits in line under
    * the project's batch gap: a person's card words this time in their own form
    * (`waitingUntilSaid`).
@@ -1181,6 +1202,7 @@ export type BatchCheckFact = {
   words?: string;
   link?: string;
   leftOut?: true;
+  checks?: NamedCheck;
   startsAt?: number;
   /**
    * Every time the task's change was sent back from its batch, at any
@@ -1190,7 +1212,10 @@ export type BatchCheckFact = {
 };
 
 /** A send-back as the merge card names it: the batch's pull request as its host labels it. */
-export type BatchSendBackFact = Pick<BatchSendBack, "head" | "reason" | "at" | "notRun"> & {
+export type BatchSendBackFact = Pick<
+  BatchSendBack,
+  "head" | "reason" | "at" | "notRun" | "skipped"
+> & {
   change?: string;
   link?: string;
 };
@@ -1383,7 +1408,8 @@ export const BATCH_GAP_WORDS = {
 /**
  * The open batch's checks as the app's last pass read them (docs/forge.md,
  * "The Batches panel"): counted by state at the batch's version, with the
- * failed ones' names. It is kept in memory alone, so after a restart it is
+ * failed ones' names. A skipped check, or one that neither passed nor failed,
+ * is counted nowhere. It is kept in memory alone, so after a restart it is
  * not read until the next pass.
  */
 export const batchChecksReadingSchema = z.object({
@@ -1392,7 +1418,13 @@ export const batchChecksReadingSchema = z.object({
   /** When the pass read it (epoch ms). */
   at: z.number(),
   passed: z.number().int().nonnegative(),
+  /** Checks that failed, each name once; every one that did not pass while `cancelled` is absent. */
   failed: z.number().int().nonnegative(),
+  /**
+   * Checks cancelled before they finished that failed in no other run. Absent where the reading
+   * was incomplete, and from an older home: failed and cancelled are not told apart.
+   */
+  cancelled: z.number().int().nonnegative().optional(),
   /** Checks that are queued or running. */
   running: z.number().int().nonnegative(),
   /**
@@ -1402,7 +1434,7 @@ export const batchChecksReadingSchema = z.object({
    */
   queued: z.number().int().nonnegative().optional(),
   queuedSince: z.number().optional(),
-  /** The failed checks' names, as the host reads them. */
+  /** The names `failed` counts, as the host reads them. */
   failedNames: z.array(z.string()),
 });
 export type BatchChecksReading = z.infer<typeof batchChecksReadingSchema>;
@@ -1502,6 +1534,13 @@ export const batchesViewSchema = z.object({
               reason: z.enum(["checks", "merge-way", "rules"]),
               at: z.number(),
               checks: z.array(z.string()),
+              /**
+               * Of `checks`, the ones cancelled before they finished; the rest failed. Absent where
+               * it is not known which is which, and from an older home.
+               */
+              cancelled: z.array(z.string()).optional(),
+              /** The check that failed first (`BatchHold.firstFailed`); absent where it is not known. */
+              firstFailed: z.string().optional(),
               detail: z.string().nullable(),
               /** The host did not confirm its merge (`BatchHold.unconfirmed`); absent otherwise, and from an older home. */
               unconfirmed: z.literal(true).optional(),

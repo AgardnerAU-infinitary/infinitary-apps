@@ -3,6 +3,7 @@ import type { AttachmentRef } from "@shared/attachments";
 import { isClientIssueReason } from "@shared/claudeClient";
 import { preparedPublicationRemote } from "@shared/contributions";
 import { COMPUTER, HERE } from "@shared/deviceNames";
+import { overridePasses } from "@shared/holds";
 import { type Said, said, saidLine, saidPart } from "@shared/i18n/said";
 import { levelModel, levelModels, levelName } from "@shared/levelWords";
 import { placementNamedModelWait, UNCOMPARED_WAIT } from "@shared/placement";
@@ -35,7 +36,7 @@ import type { TaskGate, TaskRecord } from "../storage/taskRecords";
 import { gateFacts, liveGate } from "../tasks/taskHolds";
 import { TaskService } from "../tasks/taskService";
 import { UNCONFIRMED_START_RETURNED } from "../tasks/taskStarts";
-import { ForgeAuthRequiredError } from "../workspace/forgeAuth";
+import { ForgeAuthRequiredError, OrganizationBlocksError } from "../workspace/forgeAuth";
 import { taskRemoteName } from "../workspace/git";
 import { type TaskBranchStem, taskBranchStem } from "../workspace/taskBranches";
 import type { DispatchBase, WorktreeAcquisition } from "../workspace/workspaceService";
@@ -62,7 +63,7 @@ import { ReasoningHolds } from "./reasoningHolds";
 import { RequestedStarts } from "./requestedStarts";
 import { readsVersion } from "./reviewCopy";
 import { RoomRetries } from "./roomRetries";
-import { sourceCommitHere } from "./sourceCommit";
+import { sourceCommitHere, sourcesPutAway } from "./sourceCommit";
 import { heldForSourceHome, SourceNotHome, stopForSourceHome } from "./sourceHomeHold";
 import { noModelHere, noModelThere, SpentStarts } from "./spentStarts";
 import { StartFailure, StartSettle, startFailureReason } from "./startSettle";
@@ -159,6 +160,11 @@ export function downgradeLine(
 export type DispatchOptions = {
   ignoreAsk?: boolean;
   /**
+   * The captain's Start now on a task that waits for room: this one attempt
+   * passes the `room-wait` hold, and no later one does.
+   */
+  anyway?: true;
+  /**
    * `behind` is a start the first mate's tool answered before it ran
    * (`CrewStarts.startBehind`); `spawned` marks the start of a task it
    * spawned just now, which posts no Starting line, as a spawn never has.
@@ -173,6 +179,14 @@ export type DispatchOptions = {
     backlog?: boolean;
   };
   message?: { attachments: readonly AttachmentRef[]; files: readonly MessageFile[] };
+  /**
+   * Work this start waits for before it reads the record: the close of the
+   * attempt a stronger-model retry replaces. Its claim on the task is
+   * held meanwhile, so a ready sweep passes over the row, asking for no go
+   * and waiting for none of that work, and the start runs by itself once
+   * the work is done. When that work fails, nothing starts and no go is kept.
+   */
+  after?: Promise<unknown>;
 };
 
 /**
@@ -189,6 +203,8 @@ export class CrewStarts {
   private readonly startingBranches = new Map<string, string>();
   /** Dispatches running now, by task, so a sweep never starts the same row twice at once. */
   private readonly dispatching = new Map<string, Promise<boolean | undefined>>();
+  /** The tasks among them whose start still waits for its `after`, which a ready sweep passes over. */
+  private readonly waitingOnAfter = new Set<string>();
   /**
    * Starts the captain asked for that were accepted and wait to reach a
    * crewmate, such as for room on a computer or after a start that went
@@ -448,6 +464,7 @@ export class CrewStarts {
   }): Promise<{ taskId: string; crewmate: string }> {
     const { taskId, title, brief } = spec;
     if (spec.repoId) await this.core.hostOps.projectChange?.inspect(spec.repoId);
+    await sourcesPutAway(this.core, taskId);
     const repoDir = spec.repoId ? this.core.options.repos.get(spec.repoId)?.path : undefined;
     if (spec.repoId && !repoDir) {
       throw new Error(`The repository for task ${taskId} is no longer registered.`);
@@ -837,6 +854,8 @@ export class CrewStarts {
         spec.attachments ?? [],
         spec.messageFiles ?? [],
       );
+      // The brief names each source's work, and one can have closed since this start began.
+      await sourcesPutAway(this.core, taskId);
       minted = await this.core.briefs.mintBrief(
         taskId,
         typeof brief === "string" ? brief : brief(),
@@ -1000,7 +1019,8 @@ export class CrewStarts {
           "ended",
         );
       if (!current) throw new StartFailure(message, { cause: caught });
-      const forge = caught instanceof ForgeAuthRequiredError;
+      const forge =
+        caught instanceof ForgeAuthRequiredError || caught instanceof OrganizationBlocksError;
       // Its answer named the task, or the captain started it from the
       // backlog: the working copy stays for the start that tries again.
       const held = caught instanceof PremiumUnasked || caught instanceof SourceNotHome;
@@ -1217,10 +1237,17 @@ export class CrewStarts {
   ): Promise<boolean | undefined> {
     // The ready sweep finds a row whose start is already running - one the
     // first mate started behind its answer, or the captain's Start - and
-    // waits on that start instead of comparing computers for it again.
+    // waits on that start instead of comparing computers for it again. A
+    // start still waiting for its `after` it passes over: that wait lasts
+    // as long as another task takes to stop, without limit on a computer
+    // out of reach, and every row listed behind this one would wait with it.
     const running = this.dispatching.get(taskId);
-    if (running && !options.requested) return running;
-    const dispatch = keepAskedGo(this.core, taskId, options, this.dispatchOnce(taskId, options));
+    if (running && !options.requested) return this.waitingOnAfter.has(taskId) ? undefined : running;
+    const run = () => keepAskedGo(this.core, taskId, options, this.dispatchOnce(taskId, options));
+    if (options.after) this.waitingOnAfter.add(taskId);
+    const dispatch = options.after
+      ? options.after.finally(() => this.waitingOnAfter.delete(taskId)).then(run)
+      : run();
     this.dispatching.set(taskId, dispatch);
     try {
       return await dispatch;
@@ -1239,6 +1266,11 @@ export class CrewStarts {
   /** The start running behind the first mate's answer, while it runs (`startsBehind.ts`). */
   startingBehind(taskId: string): Promise<void> | undefined {
     return this.startsBehind.startingBehind(taskId);
+  }
+
+  /** Every start running behind an answer now: the quit waits for them (`startsBehind.ts`). */
+  runningBehind(): Iterable<Promise<void>> {
+    return this.startsBehind.running();
   }
 
   /** Resolves once a start of the task has run (`startsBehind.ts`). */
@@ -1348,7 +1380,14 @@ export class CrewStarts {
               repo,
               this.queuedBrief(record, shape),
               shape,
-              { ignoreAsk, images, captainStart: this.captainStarts.has(taskId) },
+              {
+                ignoreAsk,
+                images,
+                captainStart: this.captainStarts.has(taskId),
+                anyway:
+                  options.anyway === true ||
+                  overridePasses(record.delivery, "room-wait", record.delivery?.headSha),
+              },
             )
           : undefined;
       const selected = choice && "computerId" in choice ? choice : undefined;
@@ -1368,11 +1407,14 @@ export class CrewStarts {
               "agent",
             );
       if (automatic && !selected) {
+        // A quit ends the question to a container app, which then reads as missing here: no wait to save.
+        if (this.core.disposed()) return;
         // Automatic declines a task that changed while computers were
         // compared, which is no wait for room.
         if (moved()) return this.dispatchOnce(taskId, options);
         // A wait whose computers were compared says why; another keeps what was said.
         const waiting = choice && "wait" in choice ? choice : undefined;
+        if (waiting?.useOnOnly && heldForUseOn(this.core, record, waiting, ignoreAsk)) return;
         const wait =
           waiting?.wait ??
           this.core.options.tasks.get(taskId)?.shape?.placement_wait ??
@@ -1417,8 +1459,9 @@ export class CrewStarts {
           this.core.facts.broadcastCrewCounts();
         }
         // Only a sign-in where its project lives ends it: held on it and asked for (INF-9012).
-        const { computerId, host, place } = waiting?.signIn ?? {};
-        if (host && place)
+        const { computerId, host, place, block } = waiting?.signIn ?? {};
+        if (block) this.settle.holdForOrganization(taskId, computerId ?? LOCAL_MACHINE_ID, block);
+        else if (host && place)
           this.settle.holdForSignIn(taskId, computerId ?? LOCAL_MACHINE_ID, host, place);
         return;
       }
@@ -1663,6 +1706,11 @@ export class CrewStarts {
     options?: Parameters<RequestedStarts["startQueuedNow"]>[1],
   ): Promise<string> {
     return this.requested.startQueuedNow(taskRef, options);
+  }
+
+  /** The captain's Start now on a task that waits for room (`requestedStarts.ts`). */
+  startAnyway(...args: Parameters<RequestedStarts["startAnyway"]>): Promise<string> {
+    return this.requested.startAnyway(...args);
   }
 
   /** Dropped work started again as a fresh record (`requestedStarts.ts`). */

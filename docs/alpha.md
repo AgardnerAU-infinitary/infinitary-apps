@@ -102,6 +102,7 @@ the speed watch and the choice,
 for a direct Mac copy (`src/main/host/macUpdates.ts`) and for the .deb,
 .rpm,
 AppImage and Windows downloads (`downloadUpdate` in `src/core/update/updateDownload.ts`).
+The downloads of paired computers follow the same rule from the same owner (`docs/devices.md`, "Two places for a paired computer's download").
 
 - **What is trusted.**
   The download host stays the only source of feeds and checksums.
@@ -122,7 +123,7 @@ AppImage and Windows downloads (`downloadUpdate` in `src/core/update/updateDownl
   A file from the download host that does not match its checksum, a disk this computer cannot write and an update the person let go each end the download where it is.
 
 Nothing on the screen names the place, and there is no setting for it; a move starts the progress from the beginning.
-The password-free Linux updater (`packaging/linux/updater`), the downloads of paired computers and a Homebrew copy keep their own sources.
+The password-free Linux updater (`packaging/linux/updater`) and a Homebrew copy keep their own sources.
 
 ## Builds by system and chip
 
@@ -605,6 +606,8 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   Otherwise the watch ends once a reading lists the upload by its name, or once two readings in a row find every other listed job ended, as when the upload skipped and GitHub lists it under its unrendered name, so waiting for the watch adds at most two of its half-minute readings.
 - **Published bytes never change** (`scripts/publish-release-asset.sh`).
   The source release is the record: its tag must name the source commit.
+  It goes on that tag when the tag is already there, and otherwise makes it ("When main's workflow files changed" below).
+  The upload job runs the workflow's own copy of the script, so a stable built from an older alpha records by the same rules.
   When GitHub answers a release's create with a server error,
   the script reads the release again and creates it once more only while it is still missing;
   a second error,
@@ -650,6 +653,27 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   The rehearsal proves the release's metadata construction, not compatibility with a live channel's current target; live publication validates that state before switching.
   No tag, release, cask or feed is published, and no repository visibility changes.
   Its summary names each gate's outcome; a skipped live publication or fetch-back did not pass in that run.
+
+### When main's workflow files changed
+
+GitHub refuses a run's own token any new ref, and any release naming a commit, once a file under `.github/workflows/` at that commit differs from main's.
+It answers HTTP 403, "Resource not accessible by integration", and no `permissions:` line in a workflow grants that right.
+The token may still make a release on a tag that is already there, and upload to it.
+A GitHub sign-in that may change workflow files makes the tag, as the app's does.
+
+- **At the start.**
+  The resolve job compares the source's workflow files with main's newest (`scripts/workflow-files-moved.sh`).
+  An automatic alpha skips ("An alpha with nothing new to build").
+  A requested alpha or a stable is refused, naming the files, the tag and its commit, unless that tag is already there; a tag on any other commit is refused too.
+  Make the tag, then re-run the same run, which keeps an alpha's number.
+  A rehearsal records nothing, so it never stops here.
+- **At the end.**
+  When main changes a workflow file while a release is being cut, the upload job is refused at "Record the zip first", before anything is public.
+  Its error names the tag to make; then re-run the run's failed jobs, which upload the files already signed.
+- **The tag comes last.**
+  Every reader of `v*` tags takes the tag as the release, so make it only when the run follows at once, and delete it if that version is given up before its release exists.
+
+The announcement's refs sit on main's newest commit, so this never stops them ("Announcing a stable"); a refused phone or Android tag is made by hand the same way (`docs/ios.md`, "The phone's tag").
 
 ## Moving the release home
 
@@ -773,13 +797,13 @@ A push that merged an outside contributor's pull request cuts no alpha of its ow
 
 A rolling alpha cuts only when it has something new to ship (INF-2465, the captain: "make it so that the rolling alpha release pipeline on main only runs when there are desktop app code changes").
 The resolve job's first step decides it, before main's proof is read, and when it skips, the run ends green with a summary saying why and no later job runs.
-It skips in three cases:
+It skips in four cases:
 
 1. **An earlier alpha is still being cut.**
    While an earlier rolling alpha run is still going, no new one cuts, whatever either holds (the captain: "as long as there's one main alpha release still happening, don't start any new alpha cuts. doesn't matter what changes are in each").
    An earlier run counts once its notes job exists, so a run still deciding whether to skip never stops another.
 2. **A stable is being promoted or rehearsed.**
-   A promotion tags its version only when it publishes, so an alpha numbered meanwhile takes the newest stable tag before it and can share the promoted stable's numeric core.
+   A promotion usually tags its version only when it publishes, so an alpha numbered meanwhile takes the newest stable tag before it and can share the promoted stable's numeric core.
    A stable outranks every alpha of its own core, so once the stable reaches the alpha feed, subscribers are never offered that alpha, and its update check fails (INF-3648: `0.7.0-alpha.510`, cut while `0.7.0` was promoted).
    While a requested stable run is still going, no rolling alpha cuts; a run counts once its first job exists.
    A stable rehearsal counts too: it publishes nothing, but the promotion it rehearses follows it, and an alpha cut beside the rehearsal is still cutting when that stable publishes (INF-5587: `0.8.5-alpha.12`, cut while `0.8.5` was rehearsed).
@@ -787,6 +811,9 @@ It skips in three cases:
 3. **Nothing the desktop app is built from changed.**
    `node scripts/release-notes.ts desktop-changes --source <commit>` finds the previous release by the notes check's own rule and lists the paths that changed since it on the desktop build list, `scripts/desktop-build.ts`.
    An empty list skips; a source with no previous release cuts.
+4. **Main's workflow files changed since its source.**
+   GitHub would refuse the alpha's tag at the end ("When main's workflow files changed"), so it skips before anything builds.
+   The check that main's newer version starts cuts the next alpha.
 
 The list names what the release installs, builds and packages the app and its Linux packages from: `src/` without its test files, `resources/`, `packaging/`, `vendor/`, `store/`, `patches/`, the package and builder configuration, the design skill and the scripts the build runs.
 Tests, the phone, docs, `.github/`, `release-notes/` and every other script never cut an alpha on their own.
@@ -911,9 +938,13 @@ Read the named job's log on a failure wake; a release run outcome is not a pull 
    `gh workflow run release.yml --ref main -f channel=stable -f promote=<alpha version> -f highlights=<lead>,<second>,<third>` (for example `0.1.31-alpha.40`, and the picked changes' entry ids).
    The resolver refuses unless the alpha has a source tag `v<alpha>`, its numeric core is newer than the latest stable, and it carries a feat, fix or breaking change since that stable.
    It also refuses a live stable without highlights, and highlights that are not one to three different entry ids.
+   When `scripts/workflow-files-moved.sh <alpha's commit>` lists any file,
+   it refuses the stable until the tag `vX.Y.Z` is on the alpha's commit ("When main's workflow files changed"),
+   so the highlights card names that tag as part of the start,
+   and the crewmate makes it just before the dispatch.
    The resolve job then refuses unless the alpha's release run has every lane's latest execution passed, its journeys part passed beside validated exact-source main proof, it ran only some journey lanes, each passed, and main's proof names no journey lane it did not pass, or it ran no lane beside proof that carried every journey ("Full alpha checks, inherited stable checks").
 3. **Release.**
-   The run builds the alpha tag's own commit as the alpha's numeric core, `X.Y.Z`, signs and publishes it, and tags `vX.Y.Z` on that same commit.
+   The run builds the alpha tag's own commit as the alpha's numeric core, `X.Y.Z`, signs and publishes it, and tags `vX.Y.Z` on that same commit unless the tag is already there.
    Its notes job writes the picks into the stable's catalog as its only highlights, in order, and clears every other rank (`docs/release-notes.md` "The release check").
    That step runs the tooling of the workflow's own commit, because the alpha's commit may predate it; the alpha's own `verify-package` then checks the result.
    It refuses a lead with no hero picture, a pick from outside the changes since the last stable, and a count of picks other than its slots: three, or one per change when there are fewer.
@@ -953,7 +984,7 @@ The Discord job follows these checks and steps; the first failed check stops tha
    The message must fit Discord's limits, the card's description included.
 5. A missing Discord webhook stops the Discord job red as `no_webhook` before anything is claimed.
 6. It waits up to 30 minutes for the docs site to serve the version's own page (`https://docs.getinfinitary.com/whats-new/0-8-7/` for 0.8.7), reading past any cache, and otherwise stops red as `whats_new_not_listed`.
-7. It claims the version by creating `refs/announcements/discord/v<version>` at the tag's commit.
+7. It claims the version by creating `refs/announcements/discord/v<version>` at main's newest commit; the ref's name holds the version, and nothing reads its commit.
    GitHub creates a ref only once, so only the run that created it may post.
    If the claim already exists and `refs/announcements/discord-posted/v<version>` does too, the run ends green as `already_announced`; with no posted marker it stops red as `ambiguous`.
    Any other answer, such as a rule refusing the name, stops red as `github_error` with nothing posted.

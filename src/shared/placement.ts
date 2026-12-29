@@ -19,6 +19,7 @@ import {
   saidSchema,
 } from "./i18n/said";
 import { loadDemandSchema } from "./load";
+import { projectBlockSchema } from "./projectBlocks";
 import { computerResourceReadingSchema, RESOURCE_READ_TIMEOUT_MS } from "./resources";
 import { computerSignInsSchema } from "./signIns";
 
@@ -133,6 +134,8 @@ export const placementFactsRequestSchema = z.strictObject({
   tools: z.array(placementRequirementsSchema.shape.tools.unwrap().element).max(RESOLVED_TOOL_LIMIT),
   /** The exact project's origin, stripped of embedded sign-in material. */
   origin: z.string().min(1).max(4096).optional(),
+  /** The host's number for the account the project uses, asked only of a computer that lists `project-organization-block`. */
+  account: z.string().min(1).max(100).optional(),
 });
 export type PlacementFactsRequest = z.infer<typeof placementFactsRequestSchema>;
 export const placementFactsSchema = z.object({
@@ -154,6 +157,12 @@ export const placementFactsSchema = z.object({
    * unavailable. A home that predates it drops it and reads unavailable alone.
    */
   projectSignIn: z.string().min(1).max(255).optional(),
+  /**
+   * What the project's host names as stopping this computer's own sign-in,
+   * with `projectAccess` unavailable and no `projectSignIn`. A home that
+   * predates it drops it and reads unavailable alone.
+   */
+  projectBlock: projectBlockSchema.optional(),
   /**
    * The read ended before the project's host answered, with `projectAccess`
    * unknown for want of time alone, never for a failure of its own. A home
@@ -243,6 +252,11 @@ export const placementSnapshotSchema = z.object({
    * memory"); absent when it had room.
    */
   oneTask: z.literal(true).optional(),
+  /**
+   * No computer had room, and the captain's word started it on this one
+   * (docs/routing.md, "Starting a task that waits for room"); absent otherwise.
+   */
+  anyway: z.literal(true).optional(),
   demand: demandSchema,
   model: modelSchema,
   acceptedFallback: z.boolean(),
@@ -303,7 +317,7 @@ export type CommittedPlacement = z.infer<typeof committedPlacementSchema>;
 
 type PlacementReasonOf = Pick<
   PlacementSnapshot,
-  "computerId" | "computerName" | "basis" | "picked" | "oneTask"
+  "computerId" | "computerName" | "basis" | "picked" | "oneTask" | "anyway"
 >;
 
 /**
@@ -317,6 +331,7 @@ export function placementReasonSaid(snapshot: PlacementReasonOf): Said {
   const computer = snapshot.computerId === null ? PLACE_SAID.this : snapshot.computerName;
   if (snapshot.picked?.direction)
     return said("placeDirectedChose", { computer, direction: snapshot.picked.direction });
+  if (snapshot.anyway) return said("placeChoseAnyway", { computer });
   if (snapshot.picked)
     return snapshot.picked.source
       ? said("placePickedChoseBy", { computer, model: snapshot.picked.source })
@@ -508,6 +523,19 @@ export function placementHoursWait(
  */
 export const placementWaitKindSchema = z.enum(["model", "room", "other"]);
 export type PlacementWaitKind = z.infer<typeof placementWaitKindSchema>;
+
+/** What a computer refused only for room is short of: the Mac's memory level where macOS says one, else memory or processors. */
+export const roomShortSchema = z.enum(["critical", "warning", "memory", "processor"]);
+export type RoomShort = z.infer<typeof roomShortSchema>;
+
+/**
+ * Where Start now would start a task that waits for room, on the task's
+ * wait: the computer by its own name, since the ask that reads it can show
+ * on any computer or phone, and what that computer is short of.
+ */
+export const roomStartSchema = z.object({ computer: z.string(), short: roomShortSchema });
+export type RoomStart = z.infer<typeof roomStartSchema>;
+
 /** The latest Automatic wait: what it waits for, and the words that say why. */
 export const placementWaitSchema = z.object({
   kind: placementWaitKindSchema,
@@ -521,6 +549,8 @@ export const placementWaitSchema = z.object({
   said: saidPartSchema.optional(),
   /** When this kind of placement wait began; unchanged by fresh resource readings. */
   since: z.number().optional(),
+  /** Where the captain's word starts it past the room wait; only a room wait carries one. */
+  start_now: roomStartSchema.optional(),
 });
 export type PlacementWait = z.infer<typeof placementWaitSchema>;
 

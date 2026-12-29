@@ -9,6 +9,7 @@ import { type ReplyRefused, replyRefusedOf, replyRuleSaid } from "./customReplyR
 import { type HoldKind, holdNamedIn } from "./holds";
 import { formatTime } from "./i18n/format";
 import { englishOf, type Said, type SaidPart, said, saidPart } from "./i18n/said.ts";
+import { blockSaidIn } from "./projectBlocks.ts";
 
 /**
  * What a failure means for the person, in the vocabulary's words (roadmap
@@ -107,7 +108,10 @@ type Rule = {
 };
 
 /** A rule whose line is always a catalog message. */
-type WordedRule = Rule & { line: SaidPart };
+type WordedRule = Omit<Rule, "line"> & { line: SaidPart | ((error: string) => SaidPart) };
+
+/** A rule whose catalog message is the same whatever the failure's text names. */
+type FixedRule = Omit<Rule, "line"> & { line: SaidPart };
 
 /**
  * A typed failure: its cut-off class and, for a lost sign-in on Claude
@@ -127,6 +131,12 @@ export type TypedFailure = {
    * words the provider used.
    */
   contextOverflow?: true;
+  /**
+   * Beside `contextOverflow`: the limit came again in the one fresh
+   * conversation the first one opened, so the crewmate stopped, and only
+   * what wakes it next opens a new conversation (`TaskRuntime.contextSpent`).
+   */
+  conversationSpent?: true;
   /**
    * The system had no room to start the crewmate's client for now
    * (`ClientStartShortage`): no model read its words, and the app tries again.
@@ -148,6 +158,13 @@ const ALLOWANCE_LINE = "your plan's allowance ran out - it comes back when it re
  * Keyed on the exact texts those programs print, never on loose words.
  */
 const GIT_RULES: readonly WordedRule[] = [
+  // Before every rule that would say the project is missing or refused: the
+  // organization that stops the sign-in, named (docs/forge.md, "An
+  // organization that blocks the app").
+  {
+    test: (error) => blockSaidIn(error) !== undefined,
+    line: (error) => blockSaidIn(error) ?? saidPart("settleProblemProjectNotFound"),
+  },
   // The app's own sign-in where projects live (git integration PR 1.2):
   // the forge seam's words for no sign-in, and a host's REST answers as the
   // REST forges phrase them (`GitHub answered <status> to <request>`).
@@ -287,13 +304,13 @@ const namesHold =
   };
 
 /** A refusal the boundary already words from the catalog, read back as its message. */
-const wordedBy = (line: SaidPart): WordedRule => ({
+const wordedBy = (line: SaidPart): FixedRule => ({
   test: (error) => error.startsWith(englishOf(line)),
   line,
 });
 
 /** The specific reasons come first; a refusal none of them opens is named by the hold its sentence ends with. */
-const MERGE_HOLD_RULES: readonly WordedRule[] = [
+const MERGE_HOLD_RULES: readonly FixedRule[] = [
   {
     test: opensWith(MERGE_HOLD_REFUSAL.captainWait("")),
     line: saidPart("settleHoldCrewmateWaiting"),
@@ -538,7 +555,7 @@ export function plainProblemSaid(
 export function settleProblemSaid(error: string): SaidPart {
   const raw = error.trim();
   const line = SETTLE_RULES.find((rule) => rule.test(raw))?.line;
-  if (line) return line;
+  if (line) return typeof line === "function" ? line(raw) : line;
   return isConnectionFailure(raw) ? HOST_UNREACHED_LINE : saidPart("settleProblemUnknown");
 }
 
@@ -579,7 +596,9 @@ const MODEL_REFUSAL =
  * reads as the provider refusing the crewmate's request, which the app retries
  * on its own (INF-3714), and so does a model's typed refusal of the
  * conversation; and the model's context limit says the crewmate goes on in
- * a new conversation, since its full one is never prompted again. Only a
+ * a new conversation, since its full one is never prompted again, or, when
+ * the limit came again in that new one, that it stopped and what it is sent
+ * next starts another (`conversationSpent`). Only a
  * crewmate's turn reads it: the first mate's own failure, which keeps its
  * full conversation after a second overflow, and a forge's answer keep
  * `plainProblem`'s words.
@@ -596,7 +615,10 @@ export function crewProblemSaid(
 ): string | SaidPart {
   // Many providers word the limit in ways no rule below names (Pi's
   // `isContextOverflow` reads dozens), and a 400 beside them would read as a refusal.
-  if (typed?.contextOverflow) return CREW_CONVERSATION_FULL_LINE;
+  if (typed?.contextOverflow)
+    return typed.conversationSpent
+      ? saidPart("feedProblemCrewConversationStopped")
+      : CREW_CONVERSATION_FULL_LINE;
   if (typed?.startShortage) return saidPart("feedProblemClientStartShortage");
   if (typed?.refused && !typed.cutOff && !typed.bypassWithheld) return PROVIDER_REFUSED_LINE;
   const line = plainProblemSaid(error, typed);
@@ -765,6 +787,8 @@ export function typedFailureOf(
     ...typed,
     ...(replyRefused ? { replyRefused } : {}),
     ...(data.contextOverflow === true ? { contextOverflow: true as const } : {}),
+    // The full conversation's resume token, which `TaskTurns.conversationFull` compares.
+    ...(typeof data.conversationSpent === "string" ? { conversationSpent: true as const } : {}),
     ...(data.startShortage === true ? { startShortage: true as const } : {}),
   };
 }

@@ -1,6 +1,8 @@
 # The older files a branch check reads
 
-A pushed branch's checkout holds every commit but only the pushed commit's file contents (`docs/testing.md`, "A pushed branch").
+A pushed branch's checkout holds the branch's full history but only the pushed commit's file contents (`docs/testing.md`, "A pushed branch").
+The base step checks ancestry using only local commits: a listed practice commit the checkout lacks cannot be on that history.
+This does not disable the checkout's download of the pushed commit's file contents or the base step's download of older files.
 Git downloads a missing older file when a step reads it,
 with no sign-in,
 since the checkout saves no token,

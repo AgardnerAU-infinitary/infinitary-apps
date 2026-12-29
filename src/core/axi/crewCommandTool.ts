@@ -6,7 +6,7 @@ import { Type } from "typebox";
 import { BROWSER_COMMAND } from "../browser/commandWords";
 import { SECRET_BRING_FLAGS, SECRETS_COMMAND } from "../secrets/commandWords";
 import { serveAnswerFiles } from "../session/answerFiles";
-import type { SessionSpec, TaskShell } from "../session/session";
+import type { InsideFiles, SessionSpec, TaskShell } from "../session/session";
 import { type BoundTool, boundTool, type ToolOutput } from "../session/tools";
 import { CLAUDE_SEAT_TOOL_PREFIX } from "../storage/sessionReader";
 import { type AppToolGrant, answerAppToolOp } from "./appToolCalls";
@@ -562,19 +562,24 @@ function outsideContainer(words: readonly string[]): string | undefined {
   // i18n-exempt: served to a crewmate's model in English
   if (command === STOPS_COMMAND && verb === "keep")
     return `${CONTAINED}, which goes when the task closes with everything running in it, so no job can be kept past the close.`;
-  // i18n-exempt: served to a crewmate's model in English
-  if (command === SECRETS_COMMAND && verb === "inject")
-    return `${CONTAINED}, and a protected run cannot start there yet, so nothing was asked. Say in your report which check needs the secret.`;
   if (command === SECRETS_COMMAND && verb === "bring" && !bringRunsNothing(words.slice(2)))
     // i18n-exempt: served to a crewmate's model in English
     return `${CONTAINED}, and a source's run would start on the computer, so ${SECRETS_COMMAND} bring takes only a --from whose source is {"file":"<absolute path>"} or {"page":"<ref>"} here, and nothing was asked.`;
   return undefined;
 }
 
+// i18n-exempt: served to a crewmate's model in English
+const SHARED_FILES =
+  "your file tools read and write the same working copy and task folders on the computer. A path outside them, a program installed on the computer and its loopback ports are not there.";
+
+// i18n-exempt: served to a crewmate's model in English
+const FILES_INSIDE =
+  "your working copy and task folders are in it too, at the paths your instructions name: your file tools work there, and an app command finds a file you name there and puts there what it writes. No other file of the computer, no program installed on it and none of its loopback ports are there. The skills your instructions list are on the computer: read them with your file tools, not your shell. A git repository you make inside your working copy is kept only as the commit it is at, so commit work in your own repository or copy it to a task folder.";
+
 /** How a crewmate's shell reads when its commands run in a container (`TaskEnvironments`). */
 // i18n-exempt: served to a crewmate's model in English
-const containerWords = (runtime: string) =>
-  `${CONTAINED} (${runtime}, Linux), and your file tools read and write the same working copy and task folders on the computer. A path outside them, a program installed on the computer and its loopback ports are not there. Install what you need inside; it goes when the task closes, and may go when the computer restarts. The shell cannot reach Infinitary: run each line of the app's commands your instructions list through your ${APP_COMMAND_TOOL_NAME} tool, never your shell; it takes the same lines. A page you serve on the container's 127.0.0.1 opens in this task's browser at that address. Git reaches the project's code host with no sign-in inside. Nothing here waits in the line of heavy runs. A protected run with a secret is not available.`;
+const containerWords = (runtime: string, files: string) =>
+  `${CONTAINED} (${runtime}, Linux), and ${files} Install what you need inside; it goes when the task closes, and may go when the computer restarts. The shell cannot reach Infinitary: run each line of the app's commands your instructions list through your ${APP_COMMAND_TOOL_NAME} tool, never your shell; it takes the same lines. A page you serve on the container's 127.0.0.1 opens in this task's browser at that address. Git reaches the project's code host with no sign-in inside. Nothing here waits in the line of heavy runs. A protected run with a secret starts inside too: name its program, folder and files by their paths there.`;
 
 /**
  * A crewmate's spec with its commands in a container: every command enters
@@ -584,7 +589,7 @@ const containerWords = (runtime: string) =>
  */
 export function containedCrewSpec(
   spec: SessionSpec,
-  environment: { enter: string; runtime: string },
+  environment: { enter: string; runtime: string; inside?: InsideFiles },
 ): SessionSpec {
   const { shell } = spec;
   const channel = shell?.env[AXI_ADDRESS_ENV] && shell.env[AXI_KEY_ENV] ? shell : undefined;
@@ -595,10 +600,16 @@ export function containedCrewSpec(
     ...spec,
     // A program's script runs in the app's own process, on the computer.
     tools: [...spec.tools.filter((one) => one.name !== START_PROGRAM), ...added],
-    shell: { env: {}, path: [], ...shell, enter: environment.enter },
+    shell: {
+      env: {},
+      path: [],
+      ...shell,
+      enter: environment.enter,
+      ...(environment.inside ? { inside: environment.inside } : {}),
+    },
     instructions: {
       ...spec.instructions,
-      base: `${spec.instructions.base}\n\n${containerWords(environment.runtime)}`,
+      base: `${spec.instructions.base}\n\n${containerWords(environment.runtime, environment.inside ? FILES_INSIDE : SHARED_FILES)}`,
     },
   };
 }

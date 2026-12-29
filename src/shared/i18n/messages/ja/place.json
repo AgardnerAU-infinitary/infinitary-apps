@@ -1,6 +1,7 @@
 {
   "placeAs": " {user} として",
   "placeChose": "自動は {computer} を選びました。このプロジェクトを実行でき、開始する余裕がありました。",
+  "placeChoseAnyway": "自動は {computer} を選びました。余裕のあるコンピューターはありませんでしたが、あなたの指示で開始しました。",
   "placeChoseBeside": "自動は {computer} を選びました。このプロジェクトを実行でき、開始する余裕がありました。これにより、モデルの優先順位を変えずに、このタスクを元になったタスク {task} のそばに置きました。",
   "placeChoseOneTask": "自動は {computer} を選びました。このプロジェクトを実行できます。macOS のメモリが不足している間、そこで開始するタスクは一度に 1 件です。",
   "placeDirectedAwayWait": "方針どおり {computer} が戻るのを待っています:「{direction}」。既存の作業は始まった場所に残ります。",

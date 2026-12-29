@@ -19,7 +19,6 @@ import type {
   ReadWorkflowInput,
 } from "../../src/core/forge";
 import { GitHubForge } from "../../src/core/forge/providers/github/githubForge";
-import { homeSetAsideWords } from "../../src/core/homeMove/outsideWordsSetAsideHome";
 import { HomeImages } from "../../src/core/image/homeImages";
 import {
   FIRSTMATE_READER,
@@ -296,7 +295,7 @@ export function startPlacedHome(options: {
   const tasks = new TaskService({ db, repos, now });
   const cardStore = new CardStore(db);
   const inbox = new InboxStore(db, { now });
-  inbox.resetInFlight(
+  inbox.holds.resetInFlight(
     tasks
       .listActive()
       .filter((record) => record.deviceId)
@@ -409,8 +408,8 @@ export function startPlacedHome(options: {
     ...(options.updatingOf ? { updatingOf: options.updatingOf } : {}),
     ...(options.browsers ? { browsers: options.browsers } : {}),
     // Late-bound, as `createServices` binds it: the pass is set up below.
-    leftRecordHome: (taskId, from, copy) =>
-      outsideData ? outsideData.leftRecordHome(taskId, from, copy) : copy(),
+    copyReturnedRecord: (copy) =>
+      outsideData ? outsideData.copyReturnedRecord(copy) : copy(async () => {}),
     broadcastEvent: (event) => events.push(event),
     now,
     ...(homePersonalSet ? { personal: homePersonalSet } : {}),
@@ -603,6 +602,8 @@ export function startPlacedHome(options: {
         options.here?.backend === "claude" ? options.here : { ...nothingHere, backend: "claude" },
     },
     machines: placed,
+    prepareReturnedFiles: (taskId, restore) =>
+      outsideData ? outsideData.prepareReturnedFiles(taskId, restore) : restore(),
     recallUpdateCard: (deviceId) => updateCards.push(deviceId),
     ...(knowledge ? { knowledge } : {}),
     ...(options.reachOf ? { reachOf: options.reachOf } : {}),
@@ -630,6 +631,7 @@ export function startPlacedHome(options: {
               const said = machineId === LOCAL_MACHINE_ID ? null : signIns.lastSaid(machineId);
               return said ? signInsNowOf(said, now()) : null;
             },
+            allows: () => true,
             workComputers: () => signIns.deviceIds(),
             sessions: {},
             bindAccount: async () => options.binding,
@@ -692,7 +694,6 @@ export function startPlacedHome(options: {
           paths,
           reads: outsideReads,
           task: (id) => tasks.get(id),
-          tasksWithLeftCopies: () => tasks.withLeftCopies(),
           tasks: () => tasks.list(),
           openTasks: () => tasks.liveOrClosedSinceIds(Number.POSITIVE_INFINITY),
           kept: () => composed.kept(),
@@ -709,14 +710,6 @@ export function startPlacedHome(options: {
           },
           placed: (record, due, files, filesOnly) =>
             placed.deleteOutside(record, due, files, filesOnly),
-          setAside: homeSetAsideWords(
-            paths.userData,
-            devices,
-            options.pairing(),
-            now,
-            { terminalFolder: () => join(options.userData, "claude") },
-            (taskId) => tasks.get(taskId),
-          ),
           outputs: {
             computers: () => ["", ...placed.cleaningOutputs()],
             tasks: () => tasks.list(),
@@ -765,7 +758,7 @@ export function startPlacedHome(options: {
   };
   placed.serve({
     adopt: (taskId) => supervisor.adoptPlaced(taskId),
-    caughtUp: (taskIds) => supervisor.placedCaughtUp(taskIds),
+    caughtUp: (taskIds, ahead) => supervisor.placedCaughtUp(taskIds, ahead),
     settled: (taskId) => supervisor.placedSettled(taskId),
     jobExit: (taskId, exit) =>
       supervisor.watch.deliverJobResult(taskId, jobExitWake(exit, "crewmate")),
@@ -778,6 +771,7 @@ export function startPlacedHome(options: {
     letGo: (taskId, now) =>
       now ? supervisor.placedLetGo(taskId, undefined, now) : supervisor.placedLetGo(taskId),
     awayCopyKept: (taskId) => supervisor.moves.tellAwayCopies(taskId),
+    closedCopyStays: (taskId, copy) => supervisor.settling.closing.tellCopyStays(taskId, copy),
     leftComputer: (taskId, deviceId, report, order) =>
       supervisor.moves.tellLeftComputer(taskId, deviceId, report, order),
     ...(leftovers ? { decideKept: (taskId: string) => leftovers.decideKept(taskId) } : {}),

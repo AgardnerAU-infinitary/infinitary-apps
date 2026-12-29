@@ -1,6 +1,7 @@
 {
   "placeAs": "sous l’utilisateur {user}",
   "placeChose": "Automatique a choisi {computer} : il peut exécuter ce projet et avait de la place pour démarrer.",
+  "placeChoseAnyway": "Automatique a choisi {computer} : aucun ordinateur n’avait de place, et elle a démarré sur votre parole.",
   "placeChoseBeside": "Automatique a choisi {computer} : il peut exécuter ce projet et avait de la place pour démarrer. La tâche est ainsi restée à côté de sa base, {task}, sans changer la préférence de modèle.",
   "placeChoseOneTask": "Automatique a choisi {computer} : il peut exécuter ce projet. Une seule tâche à la fois y démarre tant que macOS manque de mémoire.",
   "placeDirectedAwayWait": "En attente du retour de {computer}, comme le dit votre consigne permanente : « {direction} ». Le travail existant reste là où il a commencé.",

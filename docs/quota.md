@@ -376,6 +376,11 @@ The fact lives on the account's registry row (`cutOff`, additive: a row an older
   Each health or allowance read passes its non-secret projection to `AccountVault.noteCredentialRead`; the vault compares that login and updates Claude's row label from the current identity.
   There is no separate focus-time identity scan; the next ordinary reading observes a swap.
   The first login seen is adopted and an unreadable one is no change; a different one clears whatever cut-off stood on the account and is heard through `AccountVault.onLoginChange`.
+  A Codex account's allowance read notes a login the same way,
+  a hash of the ChatGPT account and user ids its token names (`codexLoginHash`),
+  so a Codex row signed in to another ChatGPT account is a changed login too,
+  and a join folds two rows with one hash into one (`docs/devices.md`,
+  "The work already there").
   The home's quota wiring (`src/core/quota/homeQuota.ts`) then forgets the old login's pushed readings (`PushedQuotaStore.forget`), drops its row from the last snapshot so it is not carried forward (`QuotaService.forgetAccount`), and takes a reading at once (`refresh("account-changed")`, which, like `demand`, chains after a refresh in flight instead of joining it).
   The sensor keeps each Claude answer under the login it was asked with (`createQuotaFetcher`'s `loginOf`): an answer the old login got is never served from the five-minute ledger, and one that lands after the switch is dropped as `skipped`.
   An unchanged login keeps its spacing, its backoff and its genuine refusal.

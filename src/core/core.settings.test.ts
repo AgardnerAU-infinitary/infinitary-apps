@@ -597,11 +597,12 @@ describe("the core, driven with no Electron in the process", () => {
       ).text,
     ).toMatch(/extra/);
     const index = JSON.parse((await state.run({})).text) as { areas: { area: string }[] };
-    const lines = (await Promise.all(index.areas.map(({ area }) => state.run({ area })))).flatMap(
-      (read) => JSON.parse(read.text),
+    const listed = (await Promise.all(index.areas.map(({ area }) => state.run({ area })))).flatMap(
+      (read) => [...read.text.matchAll(/^- ([a-z-]+) \(/gm)].map(([, name]) => name),
     );
-    expect(lines.map((line: { action: string }) => line.action).sort()).toEqual(
-      [...ACTION_NAMES].sort(),
+    expect(listed.sort()).toEqual([...ACTION_NAMES].sort());
+    const lines = await Promise.all(
+      ACTION_NAMES.map(async (action) => JSON.parse((await state.run({ action })).text)),
     );
     expect(
       lines.every(
@@ -627,11 +628,9 @@ describe("the core, driven with no Electron in the process", () => {
     expect((await change.run({ ...scheduler, evidence: "A report asked." })).text).toContain(
       "stays with the captain",
     );
-    expect(
-      JSON.parse((await state.run({ area: "general" })).text).find(
-        (line: { action: string }) => line.action === scheduler.action,
-      ),
-    ).toMatchObject({ allowedNow: false });
+    expect(JSON.parse((await state.run({ action: scheduler.action })).text)).toMatchObject({
+      allowedNow: false,
+    });
     const rule = "A fix for a broken main merges on its own once all of its checks pass.";
     const kept = await change.run({
       action: "direction",
@@ -673,11 +672,9 @@ describe("the core, driven with no Electron in the process", () => {
     await core.dispatch("inf:knowledge:direction:set", [
       { op: "retire", id: "d:window-rule", expectedRevision: 1, reason: "Done with it." },
     ]);
-    const listed = JSON.parse((await state.run({ area: "general" })).text).find(
-      (line: { action: string }) => line.action === "direction",
-    );
-    expect(listed).toMatchObject({ tier: "judgment", firstmateAllowed: true, allowedNow: true });
-    expect(listed.current.directions).toContainEqual(
+    const direction = JSON.parse((await state.run({ action: "direction" })).text);
+    expect(direction).toMatchObject({ tier: "judgment", firstmateAllowed: true, allowedNow: true });
+    expect(direction.current.directions).toContainEqual(
       expect.objectContaining({ id: "d:fix-merge" }),
     );
     // Real dispatcher trail wiring for revise: heard revise of an unheard
@@ -718,9 +715,7 @@ describe("the core, driven with no Electron in the process", () => {
       value: { op: "retire", id: "d:fix-merge", expectedRevision: 3 },
       evidence: "The captain retired it.",
     });
-    const after = JSON.parse((await state.run({ area: "general" })).text).find(
-      (line: { action: string }) => line.action === "direction",
-    );
+    const after = JSON.parse((await state.run({ action: "direction" })).text);
     expect(after.current.directions).not.toContainEqual(
       expect.objectContaining({ id: "d:fix-merge" }),
     );
@@ -1123,8 +1118,7 @@ describe("the core, driven with no Electron in the process", () => {
         (line) => line.text === "First mate · gitlab.example.com signed out",
       ),
     ).toBe(true);
-    const lines = JSON.parse((await state.run({ area: "general" })).text);
-    expect(lines.find((l: { action: string }) => l.action === "purge")).toMatchObject({
+    expect(JSON.parse((await state.run({ action: "purge" })).text)).toMatchObject({
       captainAllowed: true,
       firstmateAllowed: false,
       allowedNow: false,

@@ -36,6 +36,7 @@ import com.getinfinitary.kit.PhoneDraftSync
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneSession
+import com.getinfinitary.kit.PhoneVoiceSection
 import com.getinfinitary.kit.bool
 import com.getinfinitary.kit.get
 import com.getinfinitary.kit.list
@@ -150,6 +151,16 @@ class CardBody(
         data object Unavailable : NoteReveal
     }
 
+    /**
+     * Where a section of the body a call's voice asked for stands, in dp, with the body's height once its folds opened and
+     * what became of the phrase (`PhoneVoiceMoved`).
+     */
+    sealed interface SectionShown {
+        data class Shown(val top: Double, val height: Double, val words: String?) : SectionShown
+        data object NotDrawn : SectionShown
+        data object Overtaken : SectionShown
+    }
+
     private val main = Handler(Looper.getMainLooper())
     private val pages = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(context)).build()
     private var closed = false
@@ -186,6 +197,14 @@ class CardBody(
     private var annotating: ActionMode? = null
     private val reveals = mutableMapOf<Int, CompletableDeferred<NoteReveal>>()
     private var revealSeq = 0
+    private val sections = mutableMapOf<Int, CompletableDeferred<SectionShown>>()
+    private var sectionSeq = 0
+    /** A phrase may be lit in the body, which the person's next scroll or the voice's puts out. */
+    private var sectionLit = false
+    /** The version of the card this body draws. */
+    val version: String? get() = card.version
+    /** The body is born and can be asked where its sections stand. */
+    val answersSections: Boolean get() = ready && !closed && covering == null
 
     /** What came in from the shared card's links, as `inf:card-link-input:card` answered, handed to each mount again. */
     private var voteInput: JsonElement? = null
@@ -253,6 +272,8 @@ class CardBody(
         annotating = null
         reveals.values.forEach { it.complete(NoteReveal.Unavailable) }
         reveals.clear()
+        sections.values.forEach { it.complete(SectionShown.NotDrawn) }
+        sections.clear()
         loading.cancel()
         main.removeCallbacksAndMessages(null)
         stopLoading()
@@ -447,6 +468,36 @@ class CardBody(
             null,
         )
         return withTimeoutOrNull(REVEAL_MS) { answer.await() }.also { reveals.remove(seq) } ?: NoteReveal.Unavailable
+    }
+
+    /**
+     * Opens a section of the body and every fold holding it, lights a phrase in it and says where it stands
+     * (docs/live-voice/sections.md); `sight` is how many dp of the body its scroller shows at once under it.
+     */
+    suspend fun section(section: PhoneVoiceSection, words: String?, sight: Double): SectionShown {
+        if (!answersSections) return SectionShown.NotDrawn
+        val seq = ++sectionSeq
+        val answer = CompletableDeferred<SectionShown>()
+        sections[seq] = answer
+        val named = mapOf(
+            "kind" to JsonPrimitive(section.kind), "name" to JsonPrimitive(section.name),
+            "nth" to JsonPrimitive(section.nth), "of" to JsonPrimitive(section.of),
+        )
+        val ask = mutableMapOf<String, JsonElement>("section" to JsonObject(named), "sight" to JsonPrimitive(sight))
+        if (words != null) { ask["words"] = JsonPrimitive(words); sectionLit = true }
+        evaluateJavascript(
+            "Promise.resolve(window.phoneCard.section(${PhoneJson.write(JsonObject(ask))})).catch(function(){return 'missing'})" +
+                ".then(function(r){window.webkit.messageHandlers.cardHost.postMessage({type:'section-shown',seq:$seq,result:r})})",
+            null,
+        )
+        return withTimeoutOrNull(SECTION_MS) { answer.await() }.also { sections.remove(seq) } ?: SectionShown.NotDrawn
+    }
+
+    /** Puts out a phrase lit in a section. */
+    fun unlight() {
+        if (!sectionLit || closed) return
+        sectionLit = false
+        evaluateJavascript("window.phoneCard?.unlight()", null)
     }
 
     /**
@@ -645,6 +696,17 @@ class CardBody(
                 payload["seq"].numeric?.toInt()?.let { reveals.remove(it)?.complete(revealed) }
                 answer(null)
             }
+            "section-shown" -> {
+                val result = payload["result"]
+                val top = result["top"].numeric; val height = result["height"].numeric
+                val shown = when {
+                    result.text == "overtaken" -> SectionShown.Overtaken
+                    top != null && height != null -> SectionShown.Shown(top, height, result["words"].text)
+                    else -> SectionShown.NotDrawn
+                }
+                payload["seq"].numeric?.toInt()?.let { sections.remove(it)?.complete(shown) }
+                answer(null)
+            }
             else -> answer(null, PhoneMessages.`phoneCardWebCannotDo`())
         }
     }
@@ -705,6 +767,8 @@ class CardBody(
         private const val ANNOTATE_WAIT_MS = 1_500L
         /** The page's own reveal gives up after 3 seconds; this waits a little longer for its answer to come back. */
         private const val REVEAL_MS = 4_000L
+        /** The page waits up to a second on each of its body's four answers about a section. */
+        private const val SECTION_MS = 4_500L
         private val SOUND = Regex("^app-frame://media/[A-Za-z0-9_-]{1,64}-[0-9a-f]{32}\\.(m4a|mp3|wav)$")
         /** The most of its own controls a body claims, which bounds each message the trusted page forwards. */
         private const val MAX_CLAIMS = 256

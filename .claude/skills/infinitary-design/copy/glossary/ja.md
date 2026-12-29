@@ -294,6 +294,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | tag (a project's name for a kind of task) | タグ | The app's own word and the standard loanword in Japanese software; no plural form. 「タグを付ける」 for tagging a task, 「タグ別」 for By tag. |
 | tailnet (a person's Tailscale network) | Tailscale ネットワーク | Never 「tailnet」, as the Tailscale rows already say. |
 | Take back (a listing the person shared) | 取り下げる | Ends the listing only; copies people added stay, so it never reads as deleting. |
+| Take control / Return control (a task's browser) | 操作を引き継ぐ / 操作を返す | The browser's two buttons, and the words around them, on a computer and on a phone. |
 | task | タスク | Standard in Japanese software. |
 | task board | タスクボード | The Tasks panel's board; 列 for its columns. |
 | task key | タスクキー | The letters tasks are numbered with, such as {key}-1, as Japanese project tools say. |

@@ -14,21 +14,19 @@ import type { QuotaSnapshotView } from "@shared/quota";
 import type { RuntimeFact } from "@shared/runsIn";
 import type { SavedResetResult } from "@shared/savedResets";
 import type { UnaskedStop } from "@shared/unaskedStop";
-import type {
-  UsageQuery,
-  UsageReporting,
-  UsageSummary,
-  UsageTaskCosts,
-  UsageTaskCostsQuery,
-  UsageTasks,
-  UsageTasksQuery,
-} from "@shared/usage";
+import type { UsageReporting, UsageSummary, UsageTaskCosts, UsageTasks } from "@shared/usage";
 import type {
   UsageConnectionSave,
   UsageConnectionSaved,
   UsageConnectionView,
 } from "@shared/usageConnection";
-import type { UsageWrapped, UsageWrappedQuery } from "@shared/usageWrapped";
+import type {
+  UsageQuery,
+  UsageTaskCostsQuery,
+  UsageTasksQuery,
+  UsageWrappedQuery,
+} from "@shared/usageReadArgs";
+import type { UsageWrapped, UsageWrappedRefusal } from "@shared/usageWrapped";
 import type { AxiChannel } from "./axi/channel";
 import type { Batches } from "./batches/batches";
 import type { HomeBrowserDoor } from "./browsers/homeBrowserDoor";
@@ -215,8 +213,10 @@ export type CoreServices = {
   stopWorkPresentation: () => void;
   /** Ends the start's reads ahead (`startReadsAhead`), settling once their copy of the record is closed. */
   stopStartReads: () => Promise<void>;
-  /** Closes the git endpoint and deletes its keys, once the crew's git has stopped (docs/forge.md, "Crew git through the app"). */
-  stopGitRoute: () => void;
+  /** Ends every question to a container app as the quit begins, so none starts while the rest lets go; `stopGitRoute` waits for those still finishing. */
+  stopContainerAsks: () => void;
+  /** Closes the git endpoint and deletes its keys, once the crew's git has stopped (docs/forge.md, "Crew git through the app"). Settles once no question to a container app runs. */
+  stopGitRoute: () => Promise<void>;
   corrections?: ReturnType<typeof startCorrections>;
   /** Automatic tagging and Check existing tasks (docs/task-tags.md). */
   tagging?: ReturnType<typeof startTaskTagger>;
@@ -250,6 +250,8 @@ export type CoreServices = {
     taskCosts: (query: UsageTaskCostsQuery) => Promise<UsageTaskCosts>;
     /** Usage's Wrapped numbers for a period (docs/usage.md, "Wrapped"). */
     wrapped: (query: UsageWrappedQuery) => Promise<UsageWrapped>;
+    /** Why the last read of a period failed, until one is read. */
+    wrappedRefusal: (query: UsageWrappedQuery) => UsageWrappedRefusal;
     /** Settings → Usage's line naming where usage is reported (docs/usage-report.md). */
     reporting: () => Promise<UsageReporting>;
     /** The reporting connection the person adds in Settings → Intelligence (docs/usage-report.md). */
@@ -491,7 +493,7 @@ export type CoreServices = {
   /** The home's forge wiring, for its project lists and the read of the person's star on the project. */
   homeForges: Pick<
     import("./forge/homeForges").HomeForges,
-    "projects" | "projectsListed" | "readStar"
+    "projects" | "projectsListed" | "projectBlock" | "readStar"
   >;
   /** The code-host account a project at an origin is added with (`HomeForges.accountToAdd`). */
   forgeAccountToAdd: (origin: string) => Promise<import("./forge/homeForges").AccountToAdd>;

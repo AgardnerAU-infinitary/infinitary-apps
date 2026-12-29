@@ -6,10 +6,10 @@ import {
   CARD_WRITTEN_MAX,
   LAST_QUESTION_ANSWER,
   OPENED_TEXT_ANSWER,
-} from "../cards";
+} from "../cardAnswers";
 import { OWN_SPELLING, SPELLINGS } from "../codeNames";
 import { TYPING_CONTROL_SELECTOR } from "../keyboardOffer";
-import { KNOWLEDGE_ID_IN_TEXT } from "../knowledge";
+import { KNOWLEDGE_ID_IN_TEXT } from "../knowledgeReadArgs";
 import { COMPOSER_COUNT_FROM } from "../limitBand";
 import {
   FRAME_LINK_HREF_MAX,

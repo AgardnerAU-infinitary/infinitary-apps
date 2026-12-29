@@ -80,6 +80,7 @@ export type RefusalState = Pick<
 > & { browserDisabled?: boolean } & Partial<
     Pick<
       ShellState,
+      | "firstmateTurn"
       | "replyNotes"
       | "letThroughCardIds"
       | "letThroughFocus"
@@ -603,6 +604,13 @@ const REFUSALS: Readonly<
   "call.toggle": (s, facts) => (facts.onCall ? null : callRefusal(s)),
   "call.mute": (s, facts) =>
     facts.onCall ? null : s.callsShown ? m.refuseNoCallIsOn() : m.refuseCallsAreNotInThisBuild(),
+  "firstmate.interrupt": (s) => {
+    if (changesOff(s.thisMac) && isView(s.thisMac)) return changesOffWords(s.thisMac);
+    if (s.firstmateTurn) return null;
+    return s.firstmateTurn === undefined && isView(s.thisMac)
+      ? m.shellCardSearchUpdateThere({ mac: s.thisMac.name })
+      : m.refuseFirstMateNotWorking();
+  },
   // Only the newest message, for a minute after it was sent, from a window that may change things.
   "message.take-back": (s) =>
     changesOff(s.thisMac) && isView(s.thisMac)

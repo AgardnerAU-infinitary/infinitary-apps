@@ -66,6 +66,7 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 Quand vous appuyez sur **Créer le lien** ou **Mettre à jour le lien** dans le panneau de partage d’une carte, cette carte part vers notre service de partage, scellée sur votre ordinateur avec une clé qui fait partie du lien, si bien que nous ne pouvons pas la lire.
 Elle ne contient que ce que le panneau vous a montré : ce que vous avez masqué reste masqué, et le fil, la tâche et les fichiers joints restent sur votre ordinateur.
 Les votes et les notes laissés sur la page sont scellés de la même façon, et votre ordinateur les relit pour les afficher sur la carte.
+L’exception est l’image et le titre que le panneau montre sous **Aperçu dans les publications et les discussions** : toute personne qui voit le lien les voit, et notre service de partage peut les lire pendant qu’il répond à une demande du lien.
 **Mettre fin au lien** supprime le tout.
 Voir [Partager une carte sous forme de lien](/fr/share-a-card/).
 

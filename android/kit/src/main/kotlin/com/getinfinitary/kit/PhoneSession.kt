@@ -23,6 +23,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import java.lang.ref.WeakReference
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.math.min
@@ -138,6 +139,7 @@ class PhoneSession(
     private val _taskBoard = MutableStateFlow<PhoneBoard?>(null)
     val taskBoard: StateFlow<PhoneBoard?> = _taskBoard.asStateFlow()
     private var syncedBoard: PhoneBoard? = null
+    val asks = PhoneSessionAsks({ read -> follow(PhoneSessionAsks.POLL_MS, read) }, { read(PhoneRequest.`asks`.raw) }, { listOf(reaches, syncedBoard?.seq ?: -1) }, { _mac.value.name })
     private val _intents = MutableStateFlow<List<PhoneIntent>>(emptyList())
     /** The person's changes still waiting on the computer, which the task record draws over its own read. */
     val intents: StateFlow<List<PhoneIntent>> = _intents.asStateFlow()
@@ -273,6 +275,15 @@ class PhoneSession(
      * Send waits.
      */
     val homeTakesReports: StateFlow<Boolean> = _homeTakesReports.asStateFlow()
+    private val _homePacesBrowsers = MutableStateFlow(false)
+    /**
+     * The computer paces a task's browser for this phone (docs/android/task-browser.md); without it the phone says
+     * to update it.
+     */
+    val homePacesBrowsers: StateFlow<Boolean> = _homePacesBrowsers.asStateFlow()
+    private val browserHolds = PhoneBrowserHolds()
+    /** The browser pages shown now, one for each task, which hear its pictures; a page no screen holds goes. */
+    private val browserPages = mutableMapOf<String, WeakReference<PhoneBrowserPage>>()
     private val _cardLinks = MutableStateFlow<PhoneCardLinks.View?>(null)
     /**
      * The computer's card links (`card-links`): null while it lists no such change or has not answered, so no card offers
@@ -284,6 +295,7 @@ class PhoneSession(
     val cardLinkCounts: StateFlow<Map<String, PhoneCardLinks.Counts>> = _cardLinkCounts.asStateFlow()
     private var homeSharesCards = false
     private var homeCountsLinkInput = false
+    private var homePreviewsLinks = false
     private val _homeOffersCalls = MutableStateFlow(false)
     private var homeSaysCalls = false
     /** The home keeps where a call's voice plays in its trace (`call-output`). */
@@ -310,10 +322,11 @@ class PhoneSession(
     var homePreviewsRule = false; private set
 
     /**
-     * Whether the computer reads the public list of shared runbooks and panels and adds from it (`community-lists`);
-     * Community asks an older one for neither.
+     * Whether the computer searches the public list of shared runbooks and panels (`community-find`), and whether it says
+     * how the person's own stand in it (`community-tabs`); Community asks an older one for neither.
      */
-    var homeSharesLists = false; private set
+    var homeFindsShared = false; private set
+    var homeKeepsOwn = false; private set
 
     /**
      * A sign-in page the computer would open for its view, heard live, and a sign-in there that stopped waiting, heard
@@ -858,6 +871,7 @@ class PhoneSession(
             "live" -> when (frame["channel"].text) {
                 PhoneContract.callLive -> PhoneCallLive.read(frame["payload"])?.let { (id, live) -> call.heard(id, live) }
                 "inf:cards:draft" -> frame["payload"]?.let(PhoneCardDraft::read)?.let(drafts::heard)
+                PhoneContract.browserFrame -> decoded.browserPicture?.let { browserPages[it.taskId]?.get()?.heard(it) }
                 // The computers that keep a copy, and the routes, as the home now lists them.
                 PhoneStandbyContract.routes -> PhoneTakeOver.routed(_mac.value, frame["payload"])?.let(::updateMac)
                 // The home checks a move's addresses from this phone before the move (`home-move-reach-phone`).
@@ -914,7 +928,7 @@ class PhoneSession(
         sceneObservations = major >= PhoneContract.sceneObservationsSince || PhoneContract.sceneObservations in changes
         cardNotes = folded || PhoneContract.cardAnnotations in changes
         homeLeavesClosed = folded || PhoneContract.boardWithoutClosed in changes
-        closedRowsWanted = false
+        closedRowsWanted = false; asks.welcomed(changes)
         homeHearsWhileReading = folded || PhoneContract.messagesWhileReading in changes
         homeHoldsTranscripts = PhoneContract.crewmateTranscriptHeld in changes
         homeReadsSkips = PhoneContract.cardAnswerSkipped in changes
@@ -929,8 +943,10 @@ class PhoneSession(
         _homeTakesPictureSets.value = PhoneContract.pictureSets in changes
         _homeTakesBack.value = PhoneContract.takeBackMessage in changes
         _homeTakesReports.value = PhoneContract.outputReport in changes
+        _homePacesBrowsers.value = PhoneContract.browserPictures in changes
         homeSharesCards = PhoneContract.cardLinks in changes && !isSample
         homeCountsLinkInput = PhoneContract.cardLinkInput in changes && !isSample
+        homePreviewsLinks = PhoneContract.cardLinkPreviews in changes && !isSample
         if (!homeSharesCards) _cardLinks.value = null
         if (!homeCountsLinkInput) _cardLinkCounts.value = emptyMap()
         homeSaysCalls = PhoneContract.callsOffered in changes && !isSample
@@ -939,7 +955,8 @@ class PhoneSession(
         _homeTakesChoiceAttachments.value = PhoneContract.choiceAttachments in changes
         _homeWorksOwnThemes.value = PhoneContract.ownThemesWorked in changes
         homePreviewsRule = PhoneContract.automationPreviewRule in changes
-        homeSharesLists = PhoneContract.communityLists in changes
+        homeFindsShared = PhoneContract.communityFind in changes
+        homeKeepsOwn = PhoneContract.communityTabs in changes
         panels.welcomed(changes, folded, reload = catchUp == "reload", full = _access.value == "full")
         homeTakesSignInReturn = folded || PhoneGoogleWords.signInReturn in changes
         update.welcomed(frame["protocolVersion"].text, changes)
@@ -1062,6 +1079,7 @@ class PhoneSession(
 
     private suspend fun event(event: JsonElement, replayed: Boolean, holding: Boolean, socket: PhoneSocket, feedChanged: Boolean) {
         val type = event["type"].text ?: return
+        asks.heard(type)
         if (type == "firstmate_state") event["busy"].bool?.let { busy ->
             if (holding) held?.busy = busy else { _firstmateBusy.value = busy; _firstmateObserved.value = true }
             if (sceneObservations) supersede(PhoneRequest.`conversationState`.raw)
@@ -1300,6 +1318,22 @@ class PhoneSession(
     suspend fun ask(channel: PhoneRequest, args: List<JsonElement> = emptyList(), waits: Boolean = true): JsonElement =
         invoke(channel.raw, changes = channel.changes, args, waits)
 
+    private val browsers = PhoneSessionBrowser(this)
+
+    /** The one page of a task's browser on this phone, which the record's tab and the full screen both show. */
+    fun browserPage(task: String, gate: PhoneBrowserGate): PhoneBrowserPage {
+        browserPages[task]?.get()?.let { return it }
+        browserPages.values.removeAll { it.get() == null }
+        return PhoneBrowserPage(task, browsers, gate, browserHolds, scope).also { browserPages[task] = WeakReference(it) }
+    }
+
+    /**
+     * A request card's open-browser press: it takes control on the computer and leaves the card up until Return control,
+     * so it shows no choice made.
+     */
+    suspend fun pressOpenBrowser(args: List<JsonElement>, gate: PhoneBrowserGate): String? =
+        gate.openBrowser(browserHolds) { change(PhoneCardRequest.`act`, args) }
+
     /**
      * A change shown at the tap: `kind` is drawn over the computer's snapshot at once and kept until the computer's own
      * snapshot holds it; a refusal takes it back and says why, and `restore` puts back what the tap cleared.
@@ -1341,6 +1375,12 @@ class PhoneSession(
 
     suspend fun sharePreview(cardId: String, choices: PhoneCardLinks.Choices?, look: JsonObject): PhoneCardLinks.Answer<PhoneCardLinks.Preview> =
         linkAsks.preview(cardId, choices, look)
+
+    /** What posts and chats would show for the link; null when the computer or the share service offers no preview. */
+    suspend fun linkPost(cardId: String, choices: PhoneCardLinks.Choices, look: JsonObject): PhoneCardLinks.Post? =
+        if (homePreviewsLinks) linkAsks.post(cardId, choices, look) else null
+
+    suspend fun switchLinkPosts(on: Boolean): Boolean = linkAsks.switchPosts(on)
 
     suspend fun createLink(cardId: String, choices: PhoneCardLinks.Choices, look: JsonObject): PhoneCardLinks.Answer<PhoneCardLinks.Link> =
         linkAsks.create(cardId, choices, look)
@@ -1527,7 +1567,7 @@ class PhoneSession(
         waitingReads.wake()
         moving.drain()
         syncedCards = emptyList(); syncedThreads = emptyMap(); ledger.clear(); restorers.clear()
-        syncedBoard = null
+        syncedBoard = null; asks.clear()
         attention.clear()
         _cards.value = emptyList(); _threads.value = emptyMap(); _pastCards.value = emptyList(); _taskBoard.value = null; _computers.value = emptyList(); _intents.value = emptyList(); _feed.value = null; _lastTurn.value = null; syncedTurn = null; _firstRun.value = null
         strip.clear()

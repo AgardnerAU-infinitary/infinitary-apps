@@ -97,6 +97,9 @@ class ConversationKept(cards: Boolean = false, opened: String? = null, shown: Bo
     /** A tile opened `card` on Home, which may already show it. */
     fun tileOpened(card: String) { opened = card; shown = false }
 
+    /** Lets the tile's card go, so the Conversation stays away once Home shows another. */
+    fun letGo() { opened = null; shown = false }
+
     /**
      * Home shows `card`, the computer's card in view or null, and `onHome` says whether Home is on screen at all. True once
      * the card a tile opened has shown and Home no longer shows it, when the Conversation comes back; leaving Home for

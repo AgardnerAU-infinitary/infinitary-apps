@@ -73,6 +73,24 @@ public enum PhoneWords {
         return counts[name] == nil ? String(format: "\u{200F}" + message, locale: locale, arguments: fills) : "\u{200F}" + line
     }
 
+    /// What each message fills, its count included, in the order its Apple format numbers them: the Mac's `MESSAGE_FILLS`.
+    static let fills = messageTable.fills
+
+    /// The fill whose count picks each plural message's form.
+    static let counts = messageTable.counts
+
+    /// `messageFills` read once, by bytes: splitting it by characters takes many times as long.
+    private static let messageTable: (fills: [String: [String]], counts: [String: String]) = {
+        var fills: [String: [String]] = [:]
+        var counts: [String: String] = [:]
+        for line in messageFills.utf8.split(separator: UInt8(ascii: "\n")) {
+            let columns = line.split(separator: UInt8(ascii: "\t"), omittingEmptySubsequences: false).map { String(Substring($0)) }
+            fills[columns[0]] = columns[1].utf8.split(separator: UInt8(ascii: ",")).map { String(Substring($0)) }
+            if !columns[2].isEmpty { counts[columns[0]] = columns[2] }
+        }
+        return (fills, counts)
+    }()
+
     /// The parts of a row the phone joins in one text, such as a project's name and where its task runs, as pieces that
     /// each keep a style of their own and joined are the row.
     ///

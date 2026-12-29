@@ -96,6 +96,12 @@ export type ReportFacts =
        * critique's, a repair assessment's or advice on a finding - so only its filings wake.
        */
       filedOnly?: true;
+      /**
+       * It answered its program's call and the sort left the part open for what
+       * else held it. Never in the words served: a replay after a quit reads it
+       * from the record, since what held the part may have moved on by then.
+       */
+      heldPart?: true;
       /** The work its task waits on that nobody has started (FI3-671). */
       waits?: WakeWait[];
       /**

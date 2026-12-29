@@ -7,7 +7,7 @@ import type { TaskPlanItem } from "../src/shared/taskPlan.ts";
 import type { TaskDetail, TaskView } from "../src/shared/tasks.ts";
 import { BATCH_GATE } from "../src/shared/batchGate.ts";
 import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
-import type { PanelFoundTask, PanelTaskBoard, PanelTaskRow } from "../src/shared/personal/contracts.ts";
+import type { PanelFoundTask, PanelTaskAsks, PanelTaskBoard, PanelTaskRow } from "../src/shared/personal/contracts.ts";
 import { ANDROID_APP_FIXTURES, ANDROID_ASSETS, ANDROID_KIT_FIXTURES, keepGenerated } from "./phone-android.ts";
 
 /**
@@ -46,6 +46,14 @@ type BoardMoves = {
   dropAskOf(key: string, effects: unknown, questions: unknown): unknown;
   stopSentenceOf(key: string, questions: unknown): string;
 };
+/** The parts of the Mac board's Your asks (src/panels/now/boardAsks.ts) this reads. */
+type BoardAsks = {
+  boardAsksOf(read: PanelTaskAsks, board: PanelTaskBoard, filter: { query: string; projectId: string | null; tag: string | null },
+    open: ReadonlySet<string>): Array<{
+      ask: { id: string }; words: string; done: number; tasks: readonly unknown[];
+      lines: Array<{ kind: "task"; task: PanelTaskRow; release: string; folded: boolean } | { kind: "done"; count: number; open: boolean; keys: string }>;
+    }>;
+};
 type BoardTiles = { boardLaneOf(task: PanelTaskRow): string | null };
 
 /** INF-1066: native drawing shares desktop geometry and tuning, not a web runtime.
@@ -78,7 +86,7 @@ try {
   const { CAPTAIN_BREATH_MS, CrewOrbit, DEFAULT_ORBIT, PLANES_GLYPH_PX, REMOTE_TRIP, WAIT_ARC_RATE } = await runner.import<typeof import("../src/renderer/src/character/crew/orbit.ts")>(join(character, "crew/orbit.ts"));
   const { CORNERS, FIXED_STARS, JITTER, NARROW_STEP_DEG, REACH_DEG, RHO, ROOM_PX, STEP_DEG, skyPlaces } = await runner.import<typeof import("../src/renderer/src/character/crew/fixedStars.ts")>(join(character, "crew/fixedStars.ts"));
   const { CONSTELLATION } = await runner.import<typeof import("../src/renderer/src/character/crew/constellation.ts")>(join(character, "crew/constellation.ts"));
-  const { FIRSTMATE_SESSION_ID } = await runner.import<typeof import("../src/shared/observe.ts")>(join(REPO_ROOT, "src/shared/observe.ts"));
+  const { FIRSTMATE_SESSION_ID } = await runner.import<typeof import("../src/shared/firstmateSession.ts")>(join(REPO_ROOT, "src/shared/firstmateSession.ts"));
   const { DEPENDENCY_VISUAL } = await runner.import<typeof import("../src/shared/dependencyVisual.ts")>(join(REPO_ROOT, "src/shared/dependencyVisual.ts"));
   const { taskFactsOf } = await runner.import<typeof import("../src/shared/taskFacts.ts")>(join(REPO_ROOT, "src/shared/taskFacts.ts"));
   const { taskMatchLine } = await runner.import<typeof import("../src/shared/taskMatch.ts")>(join(REPO_ROOT, "src/shared/taskMatch.ts"));
@@ -89,11 +97,12 @@ try {
   const { clipPlanLine, foldPlan, planCounts } = await runner.import<typeof import("../src/shared/taskPlan.ts")>(join(REPO_ROOT, "src/shared/taskPlan.ts"));
   const { earlierRowsOf, failedStartCount, newFilingCount, NOW_GROUPS, OPEN_BY_DEFAULT, rowsOf, rowTrailing, rowWaitLine, tagChipsOf, wordOf } = await runner.import<NowRows>(join(REPO_ROOT, "src/panels/now/rows.ts"));
   const { failedCountWords, newCountWords } = await runner.import<typeof import("../src/panels/now/words.ts")>(join(REPO_ROOT, "src/panels/now/words.ts"));
-  const { recordBarOf } = await runner.import<typeof import("../src/shared/recordBar.ts")>(join(REPO_ROOT, "src/shared/recordBar.ts"));
+  const { recordBarOf } = await runner.import<typeof import("../src/shared/recordBarRule.ts")>(join(REPO_ROOT, "src/shared/recordBarRule.ts"));
   const { partsSentenceSpeaks, partsStatusOf, recordAttentionOf, recordClosedLineOf } = await runner.import<typeof import("../src/shared/recordAttention.ts")>(join(REPO_ROOT, "src/shared/recordAttention.ts"));
   const { recordStartOf } = await runner.import<typeof import("../src/shared/recordStart.ts")>(join(REPO_ROOT, "src/shared/recordStart.ts"));
   const { taskWaitStatus } = await runner.import<typeof import("../src/shared/taskWaits.ts")>(join(REPO_ROOT, "src/shared/taskWaits.ts"));
   const { boardMenuOf, boardMoveOf, dropAskOf, stopSentenceOf, moveContextOf } = await runner.import<BoardMoves>(join(REPO_ROOT, "src/panels/now/boardMoves.ts"));
+  const { boardAsksOf } = await runner.import<BoardAsks>(join(REPO_ROOT, "src/panels/now/boardAsks.ts"));
   const { boardLaneOf } = await runner.import<BoardTiles>(join(REPO_ROOT, "src/panels/now/boardTiles.ts"));
   const { taskMovesOf } = await runner.import<typeof import("../src/shared/taskMoves.ts")>(join(REPO_ROOT, "src/shared/taskMoves.ts"));
   const { rowControlsOf, rowStartOf } = await runner.import<{
@@ -106,7 +115,7 @@ try {
   // JSX in the head), so these name only the shapes this reading takes from them.
   const { taskTabFactsOf, taskTabsOf } = await runner.import<{
     taskTabFactsOf: (task: TaskDetail) => unknown;
-    taskTabsOf: (browser: null, facts: unknown) => Array<{ kind: string; label: string; count?: number }>;
+    taskTabsOf: (browser: TaskDetail["browser"], facts: unknown) => Array<{ kind: string; label: string; count?: number }>;
   }>(join(REPO_ROOT, "src/renderer/src/cards/taskTabs.ts"));
   const { taskFilesOf } = await runner.import<typeof import("../src/shared/taskFiles.ts")>(join(REPO_ROOT, "src/shared/taskFiles.ts"));
   const { TASK_TIME_LANES, taskTimeOf, UNSPLIT_TIME_LANES } = await runner.import<typeof import("../src/shared/taskTime.ts")>(join(REPO_ROOT, "src/shared/taskTime.ts"));
@@ -162,6 +171,7 @@ try {
     "ios/Infinitary/InfinitaryTests/PhoneCrewWeb.generated.json": crewWebReadings(),
     "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneTaskFacts.generated.json": taskFactReadings(),
     "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneTaskList.generated.json": taskListReadings(),
+    "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneAskList.generated.json": taskAskReadings(),
     "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneTaskRecord.generated.json": taskRecordReadings(),
     "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneRowMoves.generated.json": taskMoveReadings(),
     "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneCardDeparture.generated.json": departureReadings(),
@@ -742,6 +752,72 @@ try {
         beforeBoard: cards.filter((card) => holdsBack(card, focus, null)).map((card) => card.id) })),
     };
   }
+  /**
+   * The Mac board's Your asks over one answer of the read (`boardAsksOf`, docs/task-board.md, "Your asks"), for the
+   * phones' Tasks tab to replay: which asks the project, the tag and the words keep, their order, each line and its
+   * note, and the done fold closed and open.
+   */
+  function taskAskReadings() {
+    const { now, min, project, row, started, idle, running, flags, done } = boardRows();
+    const tag = (name: string) => ({ id: `tag-${name}`, name, by: "captain" as const });
+    const waitsOn = (key: string, waitChain: Record<string, unknown>) => ({ blockedBy: [key], waitChain });
+    const tasks = [
+      row(3101, "Give each computer its hours", { ...started(60), ...idle("dependency"), ...waitsOn("INF-3107", { on: "INF-3107", end: "INF-3108" }) }),
+      row(3102, "Read the clock once", { ...waitsOn("INF-3101", { on: "INF-3101" }), ...flags(true, false) }),
+      row(3103, "Plan the working hours", { ...done(50), tags: [tag("hours")] }),
+      row(3104, "Show disk space on each row", { shortTitle: "Free room", startPolicy: "on-request", projectId: "p-har" }),
+      row(3105, "Pick the row's height", { priority: 0, ...started(20), ...idle("captain"), waitingCardId: "card-3105" }),
+      row(3106, "Draw the compact row", { priority: 1, ...started(90), ...running }),
+      row(3107, "Move the clock to one owner", { priority: 3, ...started(30), ...idle("inactive"), waitChain: { on: "INF-3108", update: true } }),
+      row(3108, "Ship the clock", { ...done(5), closedReason: "merged" }),
+      row(3109, "Keep secrets across restarts", { ...done(40), closedReason: "merged" }),
+      row(3110, "Name the approving computer", { ...done(30), closedReason: "merged" }),
+      row(3111, "Paint the harbour map", { ...done(25), closedReason: "merged", projectId: "p-har" }),
+      row(3112, "Print the harbour map", { ...done(24), closedReason: "merged", projectId: "p-har" }),
+      row(3113, "Try the old layout", { status: "dropped", closedReason: "dropped", closedAt: now - 9 * min }),
+    ];
+    // Merged work the board no longer lists rides the read itself.
+    const kept = [row(3001, "Prompts reach the controlling window", { ...done(12000), closedReason: "merged" })];
+    const build = (holds: boolean, lacking: string[] = []) => ({ kind: "build" as const, holds, version: "0.8.21-alpha.247", lacking });
+    const asks = {
+      seq: 7, at: now, tasks: kept,
+      asks: [
+        { id: "ask-hours", at: now - 300 * min, words: "tell me which hours a computer takes work", taskIds: ["t-3103", "t-3101", "t-3102"] },
+        { id: "ask-rows", at: now - 200 * min, words: "I want the computers panel’s rows redrawn, with disk space", cut: true as const,
+          taskIds: ["t-3104", "t-3105", "t-3106", "t-3107", "t-3113"] },
+        { id: "ask-secrets", at: now - 100 * min, words: "make secrets work from any computer", taskIds: ["t-3001", "t-3109", "t-3110", "t-3108"] },
+        { id: "ask-map", at: now - 400 * min, words: "a map of the harbour", taskIds: ["t-3111", "t-3112", "t-3103"] },
+        { id: "ask-gone", at: now - 50 * min, words: "an ask whose work the board does not hold", taskIds: ["t-9999", "t-3113"] },
+      ],
+      releases: { "t-3001": build(false), "t-3109": build(true), "t-3110": build(true, ["MacBook Pro", "Studio"]),
+        "t-3111": { kind: "tag" as const, tag: "v1.4.0" }, "t-3112": { kind: "tag" as const, tag: null } },
+    };
+    const board = { at: now, tasks, projects: [project("p-inf", "INF", "Infinitary", "infinitary"), project("p-har", "HAR", "Harbour", "harbour")] };
+    const read = (name: string, query = "", projectId: string | null = null, tagId: string | null = null, open: string[] = []) => ({
+      name, query, project: projectId, tag: tagId, open,
+      rows: boardAsksOf(asks as unknown as PanelTaskAsks, board as unknown as PanelTaskBoard, { query, projectId, tag: tagId }, new Set(open))
+        .map((shown) => ({ id: shown.ask.id, words: shown.words, done: shown.done, total: shown.tasks.length,
+          lines: shown.lines.map((line) => {
+            if (line.kind === "done") return { fold: line.count, open: line.open, keys: line.keys };
+            const status = taskStatusOf(line.task as never, now);
+            return { key: line.task.key, mark: status.mark, priority: taskPriorityMarkOf(line.task) ?? undefined, folded: line.folded,
+              note: [taskStatusLabel(status), line.release].filter(Boolean).join(" · ") };
+          }) })),
+    });
+    return { now, board: { seq: 1, ...board }, asks, readings: [
+      read("every ask, folds closed"),
+      read("every fold open", "", null, null, ["ask-hours", "ask-rows", "ask-secrets", "ask-map"]),
+      read("an ask's own words", "PANEL'S ROWS"),
+      read("a task's title", "clock"),
+      read("a task's short name", "free room"),
+      read("a task's key", "inf-3112"),
+      read("a focused project", "", "p-har"),
+      read("a focused project and words only another project's task holds", "height", "p-har"),
+      read("a pressed tag", "", null, "tag-hours"),
+      read("no tag", "", null, "none"),
+      read("words nothing holds", "submarine"),
+    ] };
+  }
   function taskListReadings() {
     const { now, min, project, row, started, idle, running, flags, done } = boardRows();
     const tasks: TaskView[] = [
@@ -1047,6 +1123,12 @@ try {
         startNotice: { reason: "This Mac has no subscription that can take this task now.", retries: true },
         queueWait: { line: "Could not start. This Mac has no subscription that can take this task now. · since 4:20 PM", since: now - 40 * min },
         waits: [wait("w-7", "backlog", "Waiting for Start")] }, null],
+      // Each shortage Start now can name: the bar offers it, and asks once in the shortage's own words.
+      ...(["warning", "critical", "memory", "processor"] as const).map((short): [string, Record<string, unknown>, null] => [
+        `queued, waiting for room: ${short}`, { ...unstarted, startPolicy: "when-ready",
+          queueWait: { line: "Waiting for a computer with room", since: now - 6 * min, startNow: { computer: "Harbour Mac", short } } }, null]),
+      ["queued, waiting for something other than room", { ...unstarted, startPolicy: "when-ready",
+        queueWait: { line: "Waiting for a computer with a sign-in", since: now - 6 * min } }, null],
       ["back in the backlog, waiting on a task", { activity: "idle", workPosture: { state: "idle", reason: "dependency" }, backlogSince: now - 15 * min,
         startPolicy: "on-request", blockedBy: ["INF-3010"] }, null],
       ["its browser in your hands", { activity: "idle", workPosture: { state: "idle", reason: "inactive" },
@@ -1137,7 +1219,8 @@ try {
       const question = end && !refusal ? dropQuestionOf(row.key, end, effects, row.openQuestions) : null;
       return { name, row, live: live ? { text: "", since: live.since } : null, bar, pillTone: recordPillToneOf(row),
         status: { mark: read.mark, word: read.word, reason }, notice: start.notice,
-        tabs: taskTabsOf(null, taskTabFactsOf(row)).map((tab) => ({ kind: tab.kind, label: tab.label, count: tab.count })),
+        // The phone draws one tab named Browser for every page, so its pages and titles stay out of the reading.
+        tabs: taskTabsOf(row.browser?.state === "stopped" ? row.browser : row.browser && { ...row.browser, title: "", pages: undefined }, taskTabFactsOf(row)).map((tab) => ({ kind: tab.kind, label: tab.label, count: tab.count })),
         files: filesReading(row),
         crew: crewStateOf(row, live ? { taskId: row.id, text: "", since: live.since } : null),
         attention: recordAttentionOf(row, now),
@@ -1181,6 +1264,12 @@ try {
         workPosture: { state: "idle", reason: "dependency" }, backlogSince: now - 15 * min, blockedBy: ["INF-3101"] })],
       ["queued", row(3110, "Count the buoys", { startPolicy: "when-ready" })],
       ["queued, waiting on a task", row(3111, "Light the buoys", { startPolicy: "when-ready", ...flags(true, false), blockedBy: ["INF-3110"] })],
+      // Each shortage Start now can name, since the phone words the question itself.
+      ...(["warning", "critical", "memory", "processor"] as const).map((short, at): [string, PanelTaskRow] => [
+        `queued, waiting for room: ${short}`, row(3130 + at, "Weigh the anchor", { startPolicy: "when-ready",
+          queueWait: { line: "Waiting for a computer with room", since: now - 6 * min, startNow: { computer: "Harbour Mac", short } } })]),
+      ["queued, waiting for something other than room", row(3134, "Weigh the kedge", { startPolicy: "when-ready",
+        queueWait: { line: "Waiting for a computer with a sign-in", since: now - 6 * min } })],
       ["queued, starting", row(3112, "Ring the bell", { startPolicy: "when-ready", startAttempt: { phase: "preparing", since: now - 5_000 } })],
       // INF-8452: a task handed to the first mate lists under Working with nothing to start or queue.
       ["handed to the first mate", row(3128, "Draft the harbour notice", { startPolicy: "on-request", assignee: "firstmate", firstmate: "handed" })],

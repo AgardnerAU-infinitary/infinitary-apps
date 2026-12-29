@@ -18,12 +18,14 @@ import {
   type WorkflowJobList,
   type WorkflowRun,
 } from "../forge";
+import { logItem, readingRun, runItem } from "../forge/hostCalls";
 import { type JobLog, KeptJobLogs } from "../forge/jobLogs";
 import { type ForgeWorkflows, WORKFLOW_ARTIFACT_MAX_BYTES } from "../forge/workflows";
 import { zipFile } from "../forge/zipFile";
 import { isUnder, packedBytes, type ZipEntry, zipEntries, zipOf } from "../forge/zipParts";
 import { evidenceDirectory, writeEvidenceFile } from "../tasks/evidenceFile";
 import { sha256OfFile } from "../tasks/handoverFiles";
+import { isOwnRun } from "../tasks/ownRuns";
 import { TaskService } from "../tasks/taskService";
 import { ArtifactFolderError, writeArtifact } from "../workspace/artifacts";
 import type { RepoRegistry } from "../workspace/repoRegistry";
@@ -95,8 +97,11 @@ export class WorkflowEvidenceService {
           "save takes jobId and saves that job's whole log, without offset or limit.",
         );
       if (input.jobId === undefined) {
-        const { run, workflows } = await this.resolveRun(context, runId);
-        const list = await workflows.jobs(runId);
+        const { run, list } = await this.asking(taskId, context, runId, undefined, async () => {
+          const { run, workflows } = await this.resolveRun(context, runId);
+          const list = await workflows.jobs(runId);
+          return { value: { run, list }, finished: runFinished(run) };
+        });
         return `${formatShortRunRead(run, list)}\n${this.observe(taskId, { run, list })}`;
       }
       const jobId = integer(input.jobId, "jobId");
@@ -105,8 +110,11 @@ export class WorkflowEvidenceService {
       if (input.save) this.refuseUnlessFilesReach(context.deviceId);
       // Read on every page, kept log or not: it proves this sign-in still
       // reads the run, and GitHub does not count an unchanged answer.
-      const { run, workflows, logsOf } = await this.resolveRun(context, runId);
-      const { job, text } = await this.jobLog(workflows, logsOf, run, jobId);
+      const { run, job, text } = await this.asking(taskId, context, runId, jobId, async () => {
+        const { run, workflows, logsOf } = await this.resolveRun(context, runId);
+        const log = await this.jobLog(workflows, logsOf, run, jobId);
+        return { value: { run, ...log }, finished: log.job.conclusion !== null };
+      });
       const lines = text.split(/\r?\n/);
       if (input.save) {
         const saved = await this.saveLog(taskId, context.deviceId, runId, jobId, text);
@@ -138,6 +146,39 @@ export class WorkflowEvidenceService {
         2,
       );
     });
+  }
+
+  /**
+   * One read of a run, or of a job's log, as the task's own calls, each asking
+   * before it is sent (`readingRun`). The task's own run and a log already
+   * kept are no part of its bulk reading.
+   */
+  private asking<T>(
+    taskId: string,
+    context: ReturnType<WorkflowEvidenceService["context"]>,
+    runId: number,
+    jobId: number | undefined,
+    read: () => Promise<{ value: T; finished: boolean }>,
+  ): Promise<T> {
+    const { forge, project, logsOf, forkSource } = context;
+    const own = isOwnRun(this.options.tasks.get(taskId)?.delivery, runId);
+    const kept =
+      jobId !== undefined &&
+      [logsOf, forkSource?.()?.logsOf].some(
+        (of) => of !== undefined && this.jobLogs.holds([of, runId, jobId].join("\n")),
+      );
+    // Bitbucket numbers its runs within a project and its steps within a run.
+    const within = forge.kind === "bitbucket" ? project : undefined;
+    const item =
+      jobId === undefined ? runItem(runId, within) : logItem(jobId, within && `${within}:${runId}`);
+    return readingRun(
+      {
+        caller: taskId,
+        place: forge.place ?? forge.host ?? "",
+        item: own || kept ? undefined : item,
+      },
+      read,
+    );
   }
 
   /** A job's log, from the kept ones where nothing can have changed it since. */

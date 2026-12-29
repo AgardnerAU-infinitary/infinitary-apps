@@ -54,3 +54,12 @@ export function startBystander(name: string): () => void {
 }
 
 export const readInside = (name: string, file: string): string => run("exec", name, "cat", file);
+
+/** How many folders of this computer a container has. */
+export function mountCount(name: string): number {
+  const [found] = JSON.parse(run("inspect", name)) as {
+    Mounts?: unknown[];
+    configuration?: { mounts?: unknown[] };
+  }[];
+  return (found?.Mounts ?? found?.configuration?.mounts ?? []).length;
+}

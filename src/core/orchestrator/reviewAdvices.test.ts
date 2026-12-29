@@ -14,7 +14,7 @@ import { DECLINE_ACTION_ID } from "@shared/cardLeave";
 import { onStage } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { REVIEW_ADVICE_ACTION, REVIEW_ADVICE_SOURCE } from "@shared/reviewAdvice";
-import { workPostureLabel } from "@shared/workPosture";
+import { workPostureLabel } from "@shared/workPostureWords";
 import { describe, expect, it, vi } from "vitest";
 import {
   endTurn,

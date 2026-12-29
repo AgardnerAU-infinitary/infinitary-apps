@@ -19,6 +19,7 @@ description: 連結 GitHub、GitLab、Bitbucket、Google 和 MCP 伺服器，讓
 **專案所在處** 為你的每台電腦各列一組，大副的電腦排在最前面。
 每一組會顯示那台電腦在 GitHub、GitLab、GitHub Enterprise 或 Bitbucket 的登入，並在每個登入下方顯示 **提交身分**：新任務提交在那裡使用的姓名和電子郵件。
 **連線** 包含你的大副和船員會使用的其他所有東西，來自每一台電腦。
+你要求製作的面板如果向船員提供動作，在那裡也會有一列（見[面板](/zh-hant/panels/#let-your-crew-use-a-panel)）。
 
 每一列是一個連線。
 列上會顯示連線的名稱、它以誰的身分登入或在哪裡執行，以及有幾個動作是開啟的。
@@ -43,6 +44,7 @@ Infinitary 如何用它來複製專案、提出變更，請看 [專案](/zh-hant
 
 - **GitHub**：在瀏覽器裡的 GitHub 頁面輸入一組代碼。
   如果大副所在的電腦上有 GitHub CLI，而你的組織封鎖了 Infinitary 這類應用程式，**使用 GitHub CLI** 會沿用 GitHub CLI 已有的登入。
+  屆時你會看到什麼，以及另一種方法，請參閱[封鎖 Infinitary 的組織](/zh-hant/projects/#an-organization-that-blocks-infinitary)。
 - **GitLab**：在瀏覽器裡登入，或貼上一把金鑰，gitlab.com 或你自己的 GitLab 伺服器都可以。
 - **GitHub Enterprise**：在你自己的伺服器上產生一把金鑰，貼到這裡。
 - **Bitbucket**：在你的 Atlassian 帳號產生一個 API token，貼到這裡，用於 bitbucket.org。
@@ -133,6 +135,9 @@ Google 列上的 **登出並移除** 會刪除 Infinitary 從所有 Google 帳�
 所以 Google 的讀取和變更動作一開始是 **Google 詢問**：Infinitary 不詢問，只有 Google 提問。
 加標籤、撰寫草稿，以及變更你自己的活動、文件和試算表，都會直接進行，不再詢問。
 寄出郵件仍然一開始是 **詢問你**，所以每次寄出前 Infinitary 都會詢問。
+你同意後，Infinitary 會把郵件存成草稿，讀回 Gmail 保存的內容，只有收件者看到的仍是你核准的字詞時才傳送這份草稿。
+網站名稱會以連結形式寄出，字詞不變；點選它會先開啟 Google 的提示頁面，再通往該網址：Gmail 為 AI 代理程式提供的伺服器會在每個連結後面加上這個頁面，核准卡片上也會說明。
+如果 Gmail 改動了其他任何內容，就什麼也不寄出：任務會說明哪些字詞變了、草稿在哪裡，由你在 Gmail 中改正並從那裡寄出。
 把任何動作設為 **詢問你**，Infinitary 也會在它之前詢問；這時 **在此任務中允許** 只適用於一份文件或一份試算表。
 
 Google 提問時，Infinitary 會在一張註明由 Gmail、日曆、雲端硬碟、文件或試算表提問的卡片上顯示問題，附上大副或船員提供的理由，並把 Google 的每個選項依 Google 的原話做成一個按鈕。

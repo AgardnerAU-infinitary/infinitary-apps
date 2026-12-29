@@ -42,6 +42,7 @@ import { startHomeSignIns } from "./forge/signInValues";
 import { startHomeAccounts } from "./homeAccountStartup";
 import { sweepHomeContainers } from "./homeMove/joinedContainers";
 import { clearHomeSignIns } from "./homeMove/ownSignIns";
+import { removeLeftStores } from "./homeMove/setAsideTasks";
 import { startHomeNotifier } from "./homeNotifier";
 import { attachHomeProjectGit, homeProjectWorkspace, openHomeProjectGit } from "./homeProjectGit";
 import { startHomeProjects } from "./homeProjects";
@@ -81,7 +82,7 @@ import { printSlowPass } from "./orchestrator/ticker";
 import type { TypedWake } from "./orchestrator/wakes";
 import { WatchGate } from "./orchestrator/watchGate";
 import { initOverflowDir } from "./overflow";
-import { appPathsFor, crewmateCardPicturesDir } from "./paths";
+import { appPathsFor, crewmateCardPicturesDir, crewmateSessionsDir } from "./paths";
 import { watchHomeLaunch } from "./personal/homeLaunchWatch";
 import { homePanelFiles, startHomePersonal } from "./personal/homePersonal";
 import { PanelOutsideData } from "./personal/panelOutsideData";
@@ -94,6 +95,7 @@ import { startHomeComputerWatches } from "./placed/homeComputerWatches";
 import { servePlacedToCrew } from "./placed/homePlacedCrew";
 import { startHomePlacedSessions } from "./placed/homePlacedSessions";
 import type { PlacedBrowsers } from "./placed/placedBrowsers";
+import { removeInterruptedReturns } from "./placed/recordCopy";
 import { startHomePlugins } from "./plugins/homePlugins";
 import { createMediatedFetch } from "./plugins/mediatedFetch";
 import { actionGateAtHome } from "./policy/actionGateAtHome";
@@ -130,6 +132,7 @@ import { DecisionStore } from "./storage/decisionStore";
 import { usageReads } from "./storage/homeUsage";
 import { readLiveTasksAhead } from "./storage/liveTasksAhead";
 import { OnDisk } from "./storage/onDisk";
+import { tasksWithPendingAwayCopies } from "./storage/savedWork";
 import { startReadsAhead } from "./storage/startReads";
 import { startHomeTailscale } from "./tailscale/homeTailscale";
 import { CrewLiveText } from "./tasks/crewTranscript";
@@ -176,6 +179,7 @@ async function buildServices(
   assertSavedDataCompatible(paths.userData);
   startTimings.mark("saved-data-check");
   options.accepted?.();
+
   // A message-length cap that truncates spills its full text here (2026-09-04
   // captain decision) rather than just dropping it - wire the app-scoped dir
   // before anything can call capWithOverflow.
@@ -588,6 +592,15 @@ async function buildServices(
   // The browsers of tasks there, composed below with this Mac's own.
   let browsersThere: PlacedBrowsers | undefined;
   const homeOwn = openHomeHooks(settings, paths.userData, repos, ticker.now, policy);
+  try {
+    await removeInterruptedReturns(
+      tasksWithPendingAwayCopies(db).map((taskId) => crewmateSessionsDir(paths, taskId)),
+      (error) =>
+        console.warn("[record copy] could not remove interrupted returning history:", error),
+    );
+  } catch (error) {
+    console.warn("[record copy] could not find interrupted returns:", error);
+  }
   const placed = startHomePlacedSessions({
     tasks,
     paths,
@@ -595,7 +608,7 @@ async function buildServices(
     onDisk,
     homeDevices,
     browsers: () => browsersThere,
-    leftRecordHome: (...left) => savedOutsideData.leftRecordHome(...left),
+    copyReturnedRecord: (...record) => savedOutsideData.copyReturnedRecord(...record),
     sessionFactories,
     repos,
     workspace,
@@ -640,6 +653,7 @@ async function buildServices(
     tasks,
     repos,
     cardStore,
+    stack: () => supervisor.cards.ended.stack(),
     board: () => taskProtocol.builtBoard(),
     homeName,
   });
@@ -702,6 +716,7 @@ async function buildServices(
     panelAsks,
     outsideReads,
     moveKeys: moveIntegrationKeys,
+    offerPanels,
   } = startHomeIntegrations({
     host,
     paths,
@@ -749,6 +764,7 @@ async function buildServices(
     preferences,
     sql,
     integrations,
+    offerPanels,
     panelAsks,
     crew: () => supervisor,
     pluginRecords,
@@ -783,6 +799,7 @@ async function buildServices(
     runsInside: (taskId) => Boolean(tasks.get(taskId)?.runsIn),
     load: loadLine,
     sample: sampleHere,
+    copyInside: standIns.copyInside,
     log: (line) => console.warn(`[environments] ${line}`),
   });
   const { browserData, readBrowsers, browserDisabled } = startHomeBrowsers({
@@ -843,9 +860,11 @@ async function buildServices(
       homeRouting,
       supervisor: () => supervisor,
       forgeSignIns,
+      projectReading: forges.projectReading,
       homeName,
       decisions,
       knowledge,
+      environments,
     });
   const { keptRunning, leftoverPrograms, leftBehind } = startHomeLeftovers({
     paths,
@@ -951,6 +970,8 @@ async function buildServices(
     classifier,
     workspace,
     gitCreated: gitRoute.endpoint,
+    prepareReturnedFiles: (taskId, restore) =>
+      savedOutsideData.prepareReturnedFiles(taskId, restore),
     repos,
     crewRecords,
     ...taskReads,
@@ -1030,6 +1051,7 @@ async function buildServices(
     beforeAct,
     supervisor,
     tasks,
+    environments,
     emit,
     homeName,
     deviceById,
@@ -1141,7 +1163,7 @@ async function buildServices(
     },
   });
   sweepAtBoot({ supervisor, workspace, now: ticker.now, version: host.app.version });
-  sweepHomeContainers({ environments, tasks, homeData: paths.userData });
+  void sweepHomeContainers({ environments, tasks, homeData: paths.userData });
   // What a closed task left on disk goes on its owners' clocks (docs/task-retention.md).
   const keptFiles = startHomeTaskFiles(homeDevices, homeName, supervisor, jobs, {
     paths,
@@ -1246,6 +1268,7 @@ async function buildServices(
     setUseSavedResets: credits.setUseSavedResets,
     savedResetsSpent: credits.savedResetsSpent,
     broadcastEvent,
+    turnTold: (turn) => emit("inf:firstmate:turn", { turn }),
     sessionFactories,
     localSeat,
     routing: homeRouting,
@@ -1312,6 +1335,7 @@ async function buildServices(
     ],
     version: host.app.version,
     created: () => sharing.record({ name: "card_link_created", data: {} }),
+    ...(host.linkPreview ? { drawer: host.linkPreview } : {}),
     ...(standIns.shareServiceUrl ? { serviceAddress: standIns.shareServiceUrl } : {}),
   });
   supervisor.cards.setAnsweredListener((card, said) => void cardLinks.answered(card.id, said));
@@ -1358,6 +1382,7 @@ async function buildServices(
     ticker,
     broadcast: broadcastEvent,
   });
+  void removeLeftStores(paths.userData, (line) => console.warn(`[infinitary] ${line}`));
   const savedOutsideData = startHomeSavedOutsideData({
     paths,
     outsideReads,
@@ -1369,7 +1394,6 @@ async function buildServices(
     firstmate,
     supervisor,
     placed,
-    setAside: homeDevices.setAsideWords(ticker.now, () => settings.getFirstmateClaudeSession()),
     scheduleStore,
     inbox,
     jobs,
@@ -1458,7 +1482,7 @@ async function buildServices(
     step,
   });
   workComputers = () => deviceSignIns.deviceIds().map((deviceId) => computerPort.at(deviceId));
-  crewTools.attachSignIns((machineId) => computerPort.atMachine(machineId).signIns.now());
+  crewTools.attachComputers((machineId) => computerPort.atMachine(machineId));
   firstmate.startDeliveryAtBoot();
   const homeCredits = startHomeCredits({
     homeQuota,
@@ -1596,7 +1620,8 @@ async function buildServices(
       stopTailscalePolicy();
       if (!options.policy) policy.stop();
       stopAccountIntervals();
-      // The daily read of each phone's box of letters (docs/phone-push.md, "Letters").
+      // The daily read of each phone's box of letters (docs/phone-push.md, "Letters"), and every card notice
+      // still held or due a later try, which would read the record this quit closes.
       notifier.stop();
       // Each shared card's owner connection to the share service.
       cardLinkInput.stop();
@@ -1607,10 +1632,12 @@ async function buildServices(
     },
     stopWorkPresentation: () => workPresentation.dispose(),
     stopStartReads: startReads.stop,
+    stopContainerAsks: () => void environments.questions.end(),
     stopGitRoute: () => {
       // Each container's relay carries to that endpoint, so it goes first.
-      environments.dispose();
-      return gitRoute.close();
+      const asksEnded = environments.dispose();
+      gitRoute.close();
+      return asksEnded;
     },
     supervisor,
     tasks,

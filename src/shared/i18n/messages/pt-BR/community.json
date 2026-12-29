@@ -8,6 +8,8 @@
   "communityAllFiles": "Todos os arquivos",
   "communityAllKinds": "Tudo",
   "communityAwayAdd": "{computer} está fora de alcance, então nada pode ser adicionado agora.",
+  "communityAwayChange": "{computer} está fora de alcance, então nada pode ser alterado agora.",
+  "communityAwayOwn": "{computer} está fora de alcance. O que você adicionou e criou aparecerá quando ele voltar.",
   "communityAwayRead": "{computer} está fora de alcance. O que as pessoas compartilham aparecerá quando ele voltar.",
   "communityBackTo": "Voltar para {tab}",
   "communityBy": "por {author} · v{version}",
@@ -138,7 +140,6 @@
     "many": "Mostrar as {count} versões",
     "other": "Mostrar as {count} versões"
   },
-  "communityShowMore": "Mostrar mais",
   "communityShowMoreCount": {
     "plural": "count",
     "one": "Mostrar mais {count}",

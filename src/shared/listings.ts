@@ -2,7 +2,7 @@ import { z } from "zod";
 import { LISTING_WITHDRAWN_REASONS } from "./addedItems";
 import type { MineItem } from "./listingShare";
 import { newestListed } from "./newestListed";
-import { PERSONAL_ID_MAX_LENGTH, PERSONAL_ID_PATTERN } from "./personal/manifest";
+import { PERSONAL_ID_MAX_LENGTH, PERSONAL_ID_PATTERN } from "./personal/storeRequest";
 
 /**
  * One panel or runbook in the public registry: the one owner of what its
@@ -342,7 +342,7 @@ export type ListedAddAnswer = z.infer<typeof listedAddAnswerSchema>;
 
 /** The window's requests about the public list (`FirstmateApi.listings`). */
 export type ListingsApi = {
-  /** The whole list, which the phone apps and windows from before `find` read. */
+  /** The whole list, which windows and phone apps from before `find` read. */
   get: (fresh?: boolean) => Promise<ListingsView>;
   /** The items a question finds, a page at a time. */
   find: (ask: ListedAsk) => Promise<ListedFound>;

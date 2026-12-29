@@ -43,6 +43,7 @@ import { conversationHeading } from "./lastTurnWords";
 import { conversationFocus, focusHoldsBack, useProjectFocus } from "./projectFocus";
 import type { ConversationEntry, ConversationView } from "./stack";
 import { useShellStore } from "./store";
+import { TryAgain } from "./TryAgain";
 import { replyText } from "./takeBack";
 import "./conversation.css";
 
@@ -298,12 +299,16 @@ function Mate({
   problem = false,
   working = false,
   who = "firstmate",
+  tryAgain,
 }: {
   words: string | null;
   problem?: boolean;
   working?: boolean;
   who?: "firstmate" | "crewmate";
+  /** The message an interrupt set aside, which these words answer. */
+  tryAgain?: string | undefined;
 }) {
+  const stopping = useShellStore((s) => s.firstmateTurn?.stopping === true);
   return (
     <div className="conversation-mate" data-conversation-mate={who}>
       {who === "firstmate" ? (
@@ -316,8 +321,9 @@ function Mate({
         data-conversation-words=""
         data-state={words === null ? "working" : problem ? "problem" : "reply"}
       >
-        {words ?? m.shellLastTurnWorking()}
+        {words ?? (stopping ? m.shellInterrupting() : m.shellLastTurnWorking())}
       </div>
+      {tryAgain && <TryAgain askId={tryAgain} />}
     </div>
   );
 }
@@ -359,6 +365,7 @@ function TurnView({
           key={id}
           words={replyText(reply, reply.words ?? reply.text)}
           problem={reply.problem === true}
+          tryAgain={reply.interrupted && !takenBack ? id : undefined}
           working={(busy || working) && index === replies.length - 1}
         />
       ))}
@@ -398,6 +405,7 @@ function RoundView({
           <Mate
             words={replyText(reply, reply.words ?? reply.text)}
             problem={reply.problem === true}
+            tryAgain={reply.interrupted && !round.takenBack ? round.id : undefined}
             working={working}
           />
         ) : working ? (
@@ -436,6 +444,7 @@ function RoundView({
         <Mate
           words={replyText(reply, reply.words ?? reply.text)}
           problem={reply.problem === true}
+          tryAgain={reply.interrupted ? round.id : undefined}
           working={working}
         />
       ) : working ? (

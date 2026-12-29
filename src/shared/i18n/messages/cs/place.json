@@ -1,6 +1,7 @@
 {
   "placeAs": "jako {user}",
   "placeChose": "Režim „Automaticky“ vybral {computer}: může spustit tento projekt a měl volnou kapacitu ke spuštění.",
+  "placeChoseAnyway": "Režim „Automaticky“ vybral {computer}: žádný počítač neměl volnou kapacitu a úkol se spustil na vaše slovo.",
   "placeChoseBeside": "Režim „Automaticky“ vybral {computer}: může spustit tento projekt a měl volnou kapacitu ke spuštění. Úkol tak zůstal u svého výchozího úkolu {task}, aniž by se změnila preference modelu.",
   "placeChoseOneTask": "Režim „Automaticky“ vybral {computer}: může spustit tento projekt. Dokud má macOS málo paměti, spouští se tam vždy jen jeden úkol.",
   "placeDirectedAwayWait": "Čeká, až se počítač {computer} vrátí, jak říká vaše trvalá zásada: „{direction}“. Rozpracovaná práce zůstává tam, kde začala.",

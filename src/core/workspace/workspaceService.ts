@@ -75,6 +75,7 @@ import {
 import {
   bindCloneRemote,
   bringTaskBranch,
+  checkOutClone,
   forgetTaskClone,
   giveToClone,
   makeTaskClone,
@@ -834,8 +835,7 @@ export class WorkspaceService {
       // file it shares again (`shareFiles`), where `reset --keep` refuses it
       // unread (INF-17839). It also refuses an edit that raced the clean check
       // in `worktreePlace`, and takes the branch along from a detached HEAD.
-      if (place.moveTo) await git(cwd, ["checkout", "--quiet", "-B", branch, place.moveTo]);
-      else if (place.attach) await git(cwd, ["checkout", "--quiet", branch]);
+      if (place.moveTo || place.attach) await checkOutClone(cwd, branch, place.moveTo);
       if (remote) await inheritWorktreeRemotes(repo, cwd, remote);
       await bindCloneRemote(cwd, remote, branch);
       await syncTaskClone(cwd);
@@ -1363,13 +1363,15 @@ export class WorkspaceService {
    * landed (its repository's checked-out HEAD or a tracked integration
    * ref, `trackedIntegrationRefs`) nor are in `kept`. Without `strict`, a
    * missing worktree or branch counts as nothing to lose, so a discard can
-   * still clean up the bookkeeping.
+   * still clean up the bookkeeping. Naming `kept`, null included, is a
+   * removal's last reading, so it also refuses, with `CopyHoldsUnreadFiles`,
+   * a container's copy with files that can be neither read nor kept.
    */
   async taskWorkStatus(
     workspace: TaskWorkspace,
     options: { strict?: boolean; kept?: string | null } = {},
   ): Promise<UnmergedWork> {
-    await syncTaskClone(workspace.cwd);
+    await syncTaskClone(workspace.cwd, { whole: options.kept !== undefined });
     let mainLine: string[];
     try {
       mainLine = await trackedIntegrationRefs(

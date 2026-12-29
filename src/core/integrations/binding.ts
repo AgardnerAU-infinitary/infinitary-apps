@@ -12,7 +12,7 @@ import type {
 import type { McpServerFacts } from "@shared/mcpPolicy";
 import { appWords } from "@shared/outsideData";
 import type { PanelIntegrationUse } from "@shared/personal/contracts";
-import type { IntegrationScope } from "@shared/writeAsk";
+import type { IntegrationAsk, IntegrationScope } from "@shared/writeAsk";
 import type { z } from "zod";
 import type { GivenKey, KeyPlace, KeyPlaceRefused, KeyPlaceTarget } from "../secrets/keyPlaces";
 import type { HostReading } from "./answerWatch";
@@ -121,6 +121,11 @@ export type IntegrationActionSpec = {
    * connection.
    */
   scope?: (input: unknown) => IntegrationScope;
+  /**
+   * What the captain's yes to a checked input brings that the input itself
+   * does not show, for the approval card to say (`IntegrationAsk.warns`).
+   */
+  warns?: (input: unknown) => IntegrationAsk["warns"];
 };
 
 /**
@@ -299,6 +304,12 @@ export type IntegrationAnswer = {
   refused?: "refused" | "invalid";
   /** A refusal's words from the place itself, which end `text` after the app's own (`PlaceError`). */
   said?: string;
+  /**
+   * A send the app stopped because the place holds something other than what
+   * was approved: the person is told too, on their click's line or, when a
+   * standing yes let it run, on one of its own. No agent reads this fact.
+   */
+  heldBack?: true;
   /** A task's call kept for the captain's approval card: the id of the ask that waits there. */
   asking?: string;
   /**
@@ -473,6 +484,13 @@ export type IntegrationBinding = {
    * one connection for each account.
    */
   one?: IntegrationOneConnection;
+  /**
+   * Its connections are the person's own panels
+   * (docs/integrations.md, "A panel's own actions"): they come and go with
+   * the panels, so nothing adds or removes one here, and no panel reaches
+   * one, since a panel never calls another.
+   */
+  panels?: true;
   /**
    * A kind whose identity exists even while signed out. Its id, default
    * name and saved name belong to it; another connection cannot take them

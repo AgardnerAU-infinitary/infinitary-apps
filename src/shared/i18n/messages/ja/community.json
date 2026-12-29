@@ -8,6 +8,8 @@
   "communityAllFiles": "すべてのファイル",
   "communityAllKinds": "すべて",
   "communityAwayAdd": "{computer} と連絡がつかないため、今は何も追加できません。",
+  "communityAwayChange": "{computer} と連絡がつかないため、今は何も変更できません。",
+  "communityAwayOwn": "{computer} と連絡がつきません。連絡がついたら、追加したものと作ったものが表示されます。",
   "communityAwayRead": "{computer} と連絡がつきません。連絡がついたら、みんなが共有しているものが表示されます。",
   "communityBackTo": "{tab}に戻る",
   "communityBy": "作者 {author} · v{version}",
@@ -116,7 +118,6 @@
     "plural": "count",
     "other": "{count}件のバージョンをすべて表示"
   },
-  "communityShowMore": "さらに表示",
   "communityShowMoreCount": {
     "plural": "count",
     "other": "さらに{count}件表示"

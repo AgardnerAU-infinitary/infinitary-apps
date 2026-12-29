@@ -19,6 +19,7 @@ The tab has two lists.
 **Where your projects live** has one group for each of your computers, your first mate's computer first.
 Each group shows that computer's sign-ins to GitHub, GitLab, GitHub Enterprise or Bitbucket, and under each sign-in, **Commits as**: the name and email new task commits carry there.
 **Connections** has everything else your first mate and crew reach, from every computer.
+A panel you asked for that offers actions to your crew has a row there too (see [Panels](/panels/#let-your-crew-use-a-panel)).
 
 Each row is one connection.
 It shows the connection's name, who it is signed in as or where it runs, and how many of its actions are on.
@@ -43,6 +44,7 @@ See [Projects](/projects/#your-github-gitlab-or-bitbucket-sign-in) for how Infin
 
 - **GitHub**: you enter a code on GitHub's page in your browser.
   If GitHub CLI is on the computer where your first mate lives and your organization blocks apps like Infinitary, **Use GitHub CLI** uses the sign-in GitHub CLI already holds.
+  See [An organization that blocks Infinitary](/projects/#an-organization-that-blocks-infinitary) for what you see then, and the other way on.
 - **GitLab**: you sign in in your browser or paste a key, on gitlab.com or on your own GitLab server.
 - **GitHub Enterprise**: you make a key on your own server and paste it here.
 - **Bitbucket**: you make an API token on your Atlassian account and paste it here, for bitbucket.org.
@@ -133,6 +135,9 @@ Google asks you itself before your first mate or crew reads or changes what othe
 So Google's reads and changes start at **Google asks**: Infinitary does not ask, and Google's question is the only one.
 Labels, drafts and changes to your own events, docs and sheets then go with no question.
 Sending a message still starts at **Asks you**, so Infinitary asks before each send.
+After your yes, Infinitary saves the message as a draft, reads back what Gmail kept, and sends that draft only if its reader gets the words you approved.
+A website's name goes out as a link with those same words, and a click on it opens a Google notice page first, which leads to the address: Gmail's server for AI agents puts that page behind every link, and the approval card says so.
+If Gmail changed anything else, nothing is sent: the task says which words changed and where the draft is, and you correct it in Gmail and send it from there.
 Set any action to **Asks you** to have Infinitary ask before it too; **Allow for this task** then covers one doc or one sheet.
 
 When Google asks, Infinitary shows the question on a card that names Gmail, Calendar, Drive, Docs or Sheets as asking, with the reason your first mate or crewmate gave, and each of Google's choices as its own button, in Google's words.

@@ -1,6 +1,7 @@
 {
   "placeAs": "as {user}",
   "placeChose": "Automatic chose {computer}: it can run this project and had room to start.",
+  "placeChoseAnyway": "Automatic chose {computer}: no computer had room, and it started on your word.",
   "placeChoseBeside": "Automatic chose {computer}: it can run this project and had room to start. This kept the task beside its basis, {task}, without changing model preference.",
   "placeChoseOneTask": "Automatic chose {computer}: it can run this project. One task starts there at a time while macOS is short on memory.",
   "placeDirectedAwayWait": "Waiting for {computer} to come back, as your standing direction says: “{direction}”. Existing work stays where it started.",

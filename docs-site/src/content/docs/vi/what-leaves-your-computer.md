@@ -66,6 +66,7 @@ Xem [Các máy tính khác của bạn](/vi/your-other-computers/).
 Khi bạn nhấn **Tạo liên kết** hoặc **Cập nhật liên kết** trong bảng Chia sẻ của một thẻ, thẻ đó được gửi đến dịch vụ chia sẻ của chúng tôi, được niêm phong trên máy tính của bạn bằng một khóa là một phần của liên kết, nên chúng tôi không đọc được.
 Nó chỉ mang theo những gì bảng đã hiện cho bạn: những gì bạn đã ẩn vẫn được ẩn, còn chuỗi trao đổi, tác vụ và tệp đính kèm ở lại trên máy tính của bạn.
 Các phiếu và ghi chú trên trang được niêm phong theo cùng cách, và máy tính của bạn đọc lại chúng để hiện trên thẻ.
+Ngoại lệ là hình và tiêu đề mà bảng hiện trong **Xem trước trong bài đăng và cuộc trò chuyện**: ai thấy liên kết cũng thấy chúng, và dịch vụ chia sẻ của chúng tôi đọc được chúng trong lúc trả lời một yêu cầu mở liên kết.
 **Kết thúc liên kết** xóa tất cả.
 Xem [Chia sẻ thẻ dưới dạng liên kết](/vi/share-a-card/).
 

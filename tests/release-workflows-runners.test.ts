@@ -545,7 +545,12 @@ describe("each Mac job's kind", () => {
             ? [
                 ...new Set(
                   [{}, { MAC_QUEUES: JSON.stringify(queues) }].flatMap(
-                    (vars) => workflowValue(values, { inputs: {}, vars }) as unknown[],
+                    (vars) =>
+                      workflowValue(values, {
+                        github: { event_name: "push" },
+                        inputs: {},
+                        vars,
+                      }) as unknown[],
                   ),
                 ),
               ]
@@ -940,6 +945,7 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
       "ci.yml:code-checks",
       "ci.yml:reached-tests",
       "ci.yml:reached-tests-parts",
+      "ci.yml:reached-tests-later-parts",
       "ci.yml:reached-tests-wide-parts",
       "ci.yml:browser-tests",
       "ci.yml:build",

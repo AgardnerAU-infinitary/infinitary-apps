@@ -37,7 +37,17 @@
   },
   "feedBatchFormedOne": "{project}: an approved change went up as {label}.",
   "feedBatchHeldChecks": "{project}: {label} is held because {checks} failed. Changes approved meanwhile wait for it.",
+  "feedBatchHeldFirst": {
+    "plural": "count",
+    "one": "{project}: {label} is held: {check} failed first, and {count} more after it. Changes approved meanwhile wait for it.",
+    "other": "{project}: {label} is held: {check} failed first, and {count} more after it. Changes approved meanwhile wait for it."
+  },
   "feedBatchHeldNoWay": "{project}: {label} is held because the project allows no merge that keeps one commit for each change.",
+  "feedBatchHeldNotPassed": {
+    "plural": "count",
+    "one": "{project}: {label} is held because {count} check did not pass. Changes approved meanwhile wait for it.",
+    "other": "{project}: {label} is held because {count} checks did not pass. Changes approved meanwhile wait for it."
+  },
   "feedBatchHeldRefused": "{project}: {label} is held because the merge was refused where the project lives: {detail}",
   "feedBatchHeldRemoved": "{project}: {label} is held because the merge was refused where the project lives: {place} removed the pull request from its merge queue without merging it; its page there says why.",
   "feedBatchHeldRemovedHost": "{project}: {label} is held because the merge was refused where the project lives: the project's host removed the pull request from its merge queue without merging it; its page there says why.",
@@ -62,6 +72,16 @@
   "feedBatchStoryTooLong": "{project}: {label} is open without the story of {titles}: it is longer than one description or comment holds where the project lives, so the batch cannot carry it.",
   "feedBatchTrial": "{project}: {label} runs its checks with its declared fix before the fix is approved. Once the fix is approved at this version and these checks pass, the batch merges as it is.",
   "feedBatchTrialFailed": "{project}: {label} stays held because {checks} failed with its declared fix. The fix's crewmate repairs it in a new version.",
+  "feedBatchTrialFailedFirst": {
+    "plural": "count",
+    "one": "{project}: {label} stays held: with its declared fix, {check} failed first, and {count} more after it. The fix's crewmate repairs it in a new version.",
+    "other": "{project}: {label} stays held: with its declared fix, {check} failed first, and {count} more after it. The fix's crewmate repairs it in a new version."
+  },
+  "feedBatchTrialFailedNotPassed": {
+    "plural": "count",
+    "one": "{project}: {label} stays held because {count} check did not pass with its declared fix. The fix's crewmate repairs it in a new version.",
+    "other": "{project}: {label} stays held because {count} checks did not pass with its declared fix. The fix's crewmate repairs it in a new version."
+  },
   "feedBatchTrialFailedUnnamed": "{project}: {label} stays held because its checks failed with its declared fix. The fix's crewmate repairs it in a new version.",
   "feedBatchWaitsForWords": "{project}: {label} passed its checks and waits for {task}, whose crewmate has not yet answered your newer words. It merges once they answer, or goes on without {task} after 30 minutes.",
   "feedBranchPushed": "Pushed the branch",
@@ -214,6 +234,7 @@
   "feedPersonalized": "First mate · personalized: {text}",
   "feedProblem": "Problem: {problem}",
   "feedProblemClientStartShortage": "the computer had no room to start the crewmate's program - try again shortly",
+  "feedProblemCrewConversationStopped": "the conversation grew too long for the model, so it stopped - a message or Nudge starts a new one",
   "feedProblemFirstMateTold": "something went wrong - your first mate is told",
   "feedProblemNamedFirstMateTold": "{problem} - your first mate is told",
   "feedProblemRetriedOnItsOwn": "{problem} - the app tries again on its own",

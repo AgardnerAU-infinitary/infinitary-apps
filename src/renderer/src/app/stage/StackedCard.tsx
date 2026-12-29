@@ -1,3 +1,4 @@
+import { mergeEffectOf } from "@shared/cardActionEffects";
 import { NOTE_DONE_ACTION_ID, wordedNoteDone } from "@shared/cardLeave";
 import { queuedNotesWords } from "@shared/cardNotes";
 import { openCardGrant } from "@shared/cardReads";
@@ -13,7 +14,6 @@ import {
   cardTakesReplies,
   firstmateOwnCard,
   MERGE_CLOSES_MARK,
-  mergeEffectOf,
   splitMergeClosesLine,
 } from "@shared/cards";
 import { carriedWithChoiceWords } from "@shared/choiceCarried";

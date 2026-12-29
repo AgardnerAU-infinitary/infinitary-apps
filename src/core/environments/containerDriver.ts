@@ -1,7 +1,10 @@
 import type { ContainerRuntime } from "@shared/runsIn";
 import { ContainerDriver } from "../../../worker-environments/drivers/container/driver.ts";
 import { FileLedger, ledgerFolder } from "../../../worker-environments/drivers/container/ledger.ts";
-import { RUNTIMES } from "../../../worker-environments/drivers/container/runtimes.ts";
+import {
+  type Questions,
+  RUNTIMES,
+} from "../../../worker-environments/drivers/container/runtimes.ts";
 import { hostEnv } from "../hostEnv";
 import { type Connection, DriverHost } from "./driverHost";
 
@@ -13,6 +16,8 @@ export type ContainerHostOptions = {
   execScript: string;
   owner: string;
   log?: (line: string) => void;
+  /** Holds the runtime's questions, which end together (`RUNTIMES`). */
+  questions?: Questions;
 };
 
 /** A driver's serve face without its process: the same methods, called here. */
@@ -36,7 +41,7 @@ export function inProcess(driver: ContainerDriver): Connection {
 export function containerHost(options: ContainerHostOptions): DriverHost {
   const folder = ledgerFolder(options.runtime, { WORKENV_DRIVER_STATE: options.stateDir });
   const driver = new ContainerDriver(
-    RUNTIMES[options.runtime](() => hostEnv()),
+    RUNTIMES[options.runtime](() => hostEnv(), options.questions),
     new FileLedger(folder),
   );
   return new DriverHost({

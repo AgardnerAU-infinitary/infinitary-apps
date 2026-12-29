@@ -1,6 +1,7 @@
 import type { AfterMergeShown } from "@shared/afterMerge";
+import { mergeEffectOf } from "@shared/cardActionEffects";
 import type { CardPlace } from "@shared/cardPlace";
-import { type Card, type CardThread, mergeEffectOf } from "@shared/cards";
+import type { Card, CardThread } from "@shared/cards";
 import type { FmEvent } from "@shared/events";
 import type { FolderNoticed, FolderRefreshRefusal } from "@shared/folderRefresh";
 import { mergeActionsOf } from "@shared/mergeHeld";
@@ -323,6 +324,8 @@ export type SettleServiceHost = {
   directionsHeard?: import("./mergeDirections").MergeDirections["heard"];
   /** Asks the merge question again for a direction-issued approval whose facts changed. */
   recheckMergeDecision?: import("./mergeDirections").MergeDirections["recheck"];
+  /** Asks it again for a setting-issued approval whose answer an earlier version of the question gave. */
+  askMergeAgain?: import("./mergeDirections").MergeDirections["askAgain"];
   resolveTaskRef(ref: string, param: string): TaskRecord;
   notifyOp(wake: TypedWake, origin: ServedWakeOrigin, ref?: string): void;
   pokeInbox(): void;

@@ -179,15 +179,35 @@ and while that computer is away,
 with “out of reach”.
 
 Routing reads Use on wherever it binds an account: a spawn, a review, a project decision, a reopened conversation, a run-out move and the switch card's offer (`AccountSelector.allows`, `candidatesFor`, `offers`), the same selector on this Mac and on each computer that runs work.
+A picture or a video reads it too:
+an account that leaves the task's project out is neither offered to that task's crewmate nor sent its prompt (`docs/image-generation.md`,
+`docs/video-generation.md`).
+A question the app asks a model by itself,
+a decision or a program's,
+passes to the next model when no account of a provider may take it,
+and never opens on that provider with no account (`QuestionTurns`,
+`managed`).
 A provider with no allowed account offers the task no model.
-When no model is left, the task waits as on spent allowance, and the feed says no account may run the project and where to allow one (`placementUseOnWait`).
+Leaving accounts out never brings in a model under Not in use:
+the levels are read with the left-out models in and those models then taken out (`ModelSlots.routable`),
+so a task whose placed models are all on accounts that leave its project out waits,
+whatever else is signed in where it runs.
+When no model is left,
+wherever the task may run,
+one whose computer the app picks included,
+the task waits as on spent allowance,
+and the feed says no account may run the project and where to allow one (`placementUseOnWait`).
 A move by hand onto an account whose Use on leaves out the task's project is refused in a sentence (`TaskMoves.switchAccount`).
 A limit saved while a conversation is open takes hold at its next turn: a conversation whose account now leaves its project out takes no turn there and lets go with its words kept; its reopen binds an account the project allows, a sibling included, or waits, and only then says the wait once, so no line asks for a Settings change while the task carries on (`CrewTurns.runTurn`, `CrewSessions.openResumed`, `leftOutUnsaid`).
 A reopen that finds no account at all waits the same way when Use on is why, every account on that serves its model leaving the project out (`ResumeAccount.leftOut`); with no such account it opens as it did before.
 The same holds when a computer refuses the turn because its own account's Use on changed before this home heard: the task goes idle with the words waiting and its browser turn ended, and once that computer refuses the reopen too for Use on (`leftOut` on its open's answer), this home says the wait in its own words; a reopen that fails there for another reason says nothing of Use on.
 The Use on wait is said once whether routing or a computer's refusal finds it first, until the task opens a conversation or moves (`ModelReroutes.firstUseOnWait`).
 That record is kept in memory, so after the app restarts, a wait still in effect is said once more.
-A start's wait is read from routing itself, so it is said only when Use on alone leaves the task no model, judged by the accounts that serve each model rather than by provider (`RouteResult.useOnOnly`, `AccountSelector.servesProject`).
+A start's wait is read from routing itself,
+so it is said only when Use on alone leaves the task no model,
+or none its levels hold,
+judged by the accounts that serve each model rather than by provider (`RouteResult.useOnOnly`,
+`AccountSelector.servesProject`).
 A review routes as a task of its builder's project before its own row is filed (`expectTaskProject`).
 A computer's own account is saved from home only once that computer's rows read the new Use on back (`DeviceSignIns.setUseOn`).
 The first mate's own account stays the captain's pick, whatever its Use on; its seat never moves by itself onto an account on Selected projects (`Flagship.sibling`).
@@ -207,6 +227,7 @@ Pi offers it no browser sign-in, so its chip asks no browser-or-key question and
 Under the prompt a line says the key is on the OpenCode Console (`accountsConnectKeyWhere`, naming `keySignIn.site`).
 The key comes only from the account's own store: an `OPENCODE_API_KEY` in the computer's environment signs nothing in.
 The same holds for every key sign-in, Grok's, OpenRouter's, Kimi Code's and Copilot's included: with `XAI_API_KEY`, `OPENROUTER_API_KEY`, `KIMI_API_KEY` or `COPILOT_GITHUB_TOKEN` set, an account with no stored sign-in reads signed out with its Sign in button, reads no allowance, and no account lists that provider's models (`docs/architecture.md` §5, "Provider set"; `tests/e2e/computer-keys.spec.ts`).
+Nor does any account list a provider Infinitary does not offer, such as Google with `GEMINI_API_KEY` set, unless the app's `models.json` defines it (`src/core/pi/computerKeys.bounded.test.ts`).
 
 ## A code sign-in
 

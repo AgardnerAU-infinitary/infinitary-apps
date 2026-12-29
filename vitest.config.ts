@@ -213,6 +213,8 @@ const isolatedUnit = [
   // The multi-account seat fixture loads the Claude SDK, which writes a process environment variable.
   "src/core/orchestrator/firstmateCardAuthor.test.ts",
   "src/core/orchestrator/firstmateAgent.lateTurn.test.ts",
+  // Importing the Claude SDK writes a process environment variable.
+  "src/core/orchestrator/crewTurns.unreadPrompt.realSession.test.ts",
   // Both mock the allowance HTTP client (`src/core/quota/http`).
   "src/core/orchestrator/firstmateSpentAttempt.test.ts",
   "src/core/quota/homeQuota.test.ts",
@@ -270,11 +272,15 @@ const isolatedUnit = [
   "src/main/commandStarter.test.ts",
   // It puts its Electron stand-in in Node's module cache for the updater library.
   "src/main/host/macUpdateFeed.test.ts",
+  "src/main/host/macStagingLimit.test.ts",
   "src/main/host/macUpdates.test.ts",
   // Its electron and platform mocks must reach pageClipboard.ts, which a shared
   // worker may already hold unmocked, with no clipboard, through another file's
   // import, such as reset/screen.test.ts's through windows.ts and taskBrowser.ts.
   "src/main/host/pageClipboard.test.ts",
+  // Its electron, platform and native-call mocks must reach installedCopy.ts, which a shared
+  // worker may already hold unmocked through app code that imports it.
+  "src/main/installedCopy.test.ts",
   "src/main/voice/voiceHelper.test.ts",
   "src/main/voice/voiceProtocol.test.ts",
   // Its electron mock must reach windows.ts, which a shared worker may already
@@ -370,6 +376,9 @@ const isolatedUnit = [
   "src/core/standby/peers.test.ts",
   // Its smaller frame must reach the modules that weigh orders, which other files load unmocked.
   "src/core/orchestrator/crewSteer.frameEnvelope.test.ts",
+  // Relays 64 MiB of unbroken text through the redaction patterns, whose stack overflowed on it
+  // in a shared worker that had run other files first, and in no worker of its own.
+  "src/core/orchestrator/crewSteer.frameRefusal.test.ts",
   // Its utilityQos mock must reach the seat, and the first mate's harness loads the Claude SDK.
   "src/core/orchestrator/firstmateRunout.test.ts",
   // Each loads the Claude SDK through the first mate's harness.

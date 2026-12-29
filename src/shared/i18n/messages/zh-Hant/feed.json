@@ -35,7 +35,15 @@
   },
   "feedBatchFormedOne": "{project}：一項已核准的變更已作為 {label} 送出。",
   "feedBatchHeldChecks": "{project}：以下檢查失敗，{label} 已暫緩：{checks}。期間核准的變更會等它。",
+  "feedBatchHeldFirst": {
+    "plural": "count",
+    "other": "{project}：{label} 已暫緩：{check} 最先失敗，之後還有 {count} 項失敗。期間核准的變更會等它。"
+  },
   "feedBatchHeldNoWay": "{project}：專案不允許每項變更保留一個提交的合併方式，{label} 已暫緩。",
+  "feedBatchHeldNotPassed": {
+    "plural": "count",
+    "other": "{project}：{count} 項檢查沒有通過，{label} 已暫緩。期間核准的變更會等它。"
+  },
   "feedBatchHeldRefused": "{project}：合併在專案所在處遭到拒絕，{label} 已暫緩：{detail}",
   "feedBatchHeldRemoved": "{project}：合併在專案所在處遭到拒絕，{label} 已暫緩：{place} 沒有合併就把 pull request 移出合併佇列；原因見那裡的頁面。",
   "feedBatchHeldRemovedHost": "{project}：合併在專案所在處遭到拒絕，{label} 已暫緩：專案的主機沒有合併就把 pull request 移出合併佇列；原因見那裡的頁面。",
@@ -59,6 +67,14 @@
   "feedBatchStoryTooLong": "{project}：{label} 已開啟，但缺少 {titles} 的變更說明：它超出專案所在處一則描述或留言能容納的長度，因此這個批次無法帶上它。",
   "feedBatchTrial": "{project}：{label} 在宣告的修正核准前，就帶著這個修正執行檢查。修正在這個版本核准且這些檢查通過後，這批變更會原樣合併。",
   "feedBatchTrialFailed": "{project}：帶著宣告的修正，以下檢查失敗，所以 {label} 仍暫緩：{checks}。修正的船員會用新版本修好它。",
+  "feedBatchTrialFailedFirst": {
+    "plural": "count",
+    "other": "{project}：{label} 仍暫緩：帶著宣告的修正，{check} 最先失敗，之後還有 {count} 項失敗。修正的船員會用新版本修好它。"
+  },
+  "feedBatchTrialFailedNotPassed": {
+    "plural": "count",
+    "other": "{project}：帶著宣告的修正，{count} 項檢查沒有通過，所以 {label} 仍暫緩。修正的船員會用新版本修好它。"
+  },
   "feedBatchTrialFailedUnnamed": "{project}：帶著宣告的修正，檢查失敗，所以 {label} 仍暫緩。修正的船員會用新版本修好它。",
   "feedBatchWaitsForWords": "{project}：{label} 已通過檢查，正在等 {task}，它的船員還沒回答你的新話。船員回答後就會合併，30 分鐘後則不帶 {task} 繼續。",
   "feedBranchPushed": "已推送分支",
@@ -210,6 +226,7 @@
   "feedPersonalized": "大副 · 已個人化：{text}",
   "feedProblem": "問題：{problem}",
   "feedProblemClientStartShortage": "電腦暫時沒有餘裕啟動船員的程式，請稍後再試",
+  "feedProblemCrewConversationStopped": "對話對模型來說太長了，所以它停了下來，傳一則訊息或按「催促」即可開始新對話",
   "feedProblemFirstMateTold": "出了點問題，已告知你的大副",
   "feedProblemNamedFirstMateTold": "{problem}，已告知你的大副",
   "feedProblemRetriedOnItsOwn": "{problem}，應用程式會自動重試",

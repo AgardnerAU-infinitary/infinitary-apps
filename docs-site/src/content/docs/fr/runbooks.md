@@ -67,6 +67,7 @@ Sept restent désactivées jusqu’à ce que vous les activiez : **Demandes de 
   Voir [Une étape qui attend du travail](/fr/tasks-and-crewmates/#a-step-that-waits-on-work).
 - **Battement de cœur** : quand un travail commencé n’avance pas vraiment pendant 2 heures, ou après un long calme, votre second regarde ce qui le retient, le fait avancer ou vous pose la question une fois.
   Il regarde de nouveau chaque fois que cette attente double, et ne reparle jamais d’un travail que vous avez remis à plus tard, sauf si quelque chose y a changé.
+  Quand quelque chose qui échappe à votre équipage, comme un service qui refuse chaque demande, bloque un travail en cours depuis plus d’un jour, il vous dit une fois ce qui le bloque, depuis combien de temps, et les solutions de rechange avec leur coût.
   Elle apporte une automatisation que vous pouvez mettre en pause dans Réglages → **Automatisation**, et désactiver la procédure la retire.
 - **Auto-amélioration** : des revues du déroulement de votre travail qui proposent des changements à votre configuration, chacune sur une carte où vous choisissez ce qu’il advient de chaque constat.
   Elle apporte une revue hebdomadaire de l’équipage le lundi matin, et une carte de planification où votre second propose à chacun de vos projets de code une revue du développement, une revue de l’architecture et un entretien du backlog, chacune un jour de semaine différent.

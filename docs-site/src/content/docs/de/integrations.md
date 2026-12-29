@@ -19,6 +19,7 @@ Der Tab hat zwei Listen.
 **Wo deine Projekte liegen** hat eine Gruppe für jeden deiner Computer, den Computer deines ersten Offiziers zuerst.
 Jede Gruppe zeigt die Anmeldungen dieses Computers bei GitHub, GitLab, GitHub Enterprise oder Bitbucket und unter jeder Anmeldung **Commits als**: den Namen und die E-Mail-Adresse, die neue Aufgaben-Commits dort tragen.
 **Verbindungen** enthält alles andere, was dein erster Offizier und deine Crew erreichen, von jedem Computer aus.
+Ein Panel, um das du gebeten hast und das deiner Crew Aktionen anbietet, hat dort ebenfalls eine Zeile (siehe [Panels](/de/panels/#let-your-crew-use-a-panel)).
 
 Jede Zeile ist eine Verbindung.
 Sie zeigt den Namen der Verbindung, als wer sie angemeldet ist oder wo sie läuft und wie viele ihrer Aktionen eingeschaltet sind.
@@ -43,6 +44,7 @@ Unter [Projekte](/de/projects/#your-github-gitlab-or-bitbucket-sign-in) steht, w
 
 - **GitHub**: Du gibst auf der Seite von GitHub in deinem Browser einen Code ein.
   Wenn GitHub CLI auf dem Computer ist, auf dem dein erster Offizier lebt, und deine Organisation Apps wie Infinitary blockiert, nutzt **GitHub CLI verwenden** die Anmeldung, die GitHub CLI schon hat.
+  Unter [Eine Organisation, die Infinitary blockiert](/de/projects/#an-organization-that-blocks-infinitary) steht, was du dann siehst, und der andere Weg.
 - **GitLab**: Du meldest dich in deinem Browser an oder fügst einen Schlüssel ein, auf gitlab.com oder auf deinem eigenen GitLab-Server.
 - **GitHub Enterprise**: Du erstellst auf deinem eigenen Server einen Schlüssel und fügst ihn hier ein.
 - **Bitbucket**: Du erstellst in deinem Atlassian-Konto ein API-Token und fügst es hier ein, für bitbucket.org.
@@ -133,6 +135,9 @@ Google fragt dich selbst, bevor dein erster Offizier oder deine Crew liest oder 
 Deshalb beginnen die Lese- und Änderungsaktionen von Google bei **Google fragt**: Infinitary fragt nicht, und die Frage von Google ist die einzige.
 Labels, Entwürfe und Änderungen an deinen eigenen Terminen, Dokumenten und Tabellen laufen dann ohne Rückfrage.
 Eine Nachricht zu senden beginnt weiterhin bei **Fragt dich**, also fragt Infinitary vor jedem Senden.
+Nach deinem Ja speichert Infinitary die Nachricht als Entwurf, liest zurück, was Gmail behalten hat, und sendet diesen Entwurf nur, wenn beim Empfänger die Wörter ankommen, die du genehmigt hast.
+Der Name einer Website geht als Link mit genau diesen Wörtern hinaus, und ein Klick darauf öffnet zuerst eine Hinweisseite von Google, die zu der Adresse führt: Der Gmail-Server für KI-Agenten setzt diese Seite hinter jeden Link, und die Genehmigungskarte sagt es dir.
+Hat Gmail etwas anderes geändert, wird nichts gesendet: Die Aufgabe sagt, welche Wörter sich geändert haben und wo der Entwurf liegt, und du korrigierst ihn in Gmail und sendest ihn von dort.
 Stell eine Aktion auf **Fragt dich**, damit auch Infinitary vorher fragt; **Für diese Aufgabe erlauben** gilt dann für ein Dokument oder eine Tabelle.
 
 Wenn Google fragt, zeigt Infinitary die Frage auf einer Karte, die Gmail, Kalender, Drive, Docs oder Tabellen als Fragenden nennt, mit dem Grund, den dein erster Offizier oder dein Crewmitglied angegeben hat, und mit jeder von Googles Antwortmöglichkeiten als eigener Schaltfläche, in Googles Worten.

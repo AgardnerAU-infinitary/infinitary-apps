@@ -1,10 +1,11 @@
 import { type CardPlace, keepsCaptainTurn, ON_STACK, shownToCaptain } from "@shared/cardPlace";
-import { type Card, cardWord, mergeHeldOn } from "@shared/cards";
+import { mergeHeldOn } from "@shared/cardStanding";
+import { type Card, cardWord } from "@shared/cards";
+import { formatDurationShort } from "@shared/durationWords";
 import { said } from "@shared/i18n/said";
 import type { ProofAwaitingReader } from "@shared/liveValidation";
 import { answeringAgainSaid, isSpentAllowance, providerOutageFold } from "@shared/plainProblem";
 import type { KeptPutOff } from "@shared/putOff";
-import { formatDurationShort } from "@shared/quotaSignals";
 import type { WorkWait } from "@shared/recovery";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
 import { capWithOverflow } from "../overflow";
@@ -18,6 +19,7 @@ import { cardEmitter } from "./cardEmit";
 import { routineRepairReviewDeferred } from "./carefulRepair";
 import {
   type CarefulReviewOwed,
+  type CommittedVersion,
   carefulReviewOwed,
   refusedReviewStart,
   type UnstartedReview,
@@ -348,9 +350,15 @@ export class IdleLadder {
    * the report's sort and the reconciler read the same facts the same way.
    * Cards are read by task, never by id; guidance is what its lane holds that
    * a turn would serve, inside its bound (`CrewFacts.servesTurn`); a job
-   * counts inside its bound.
+   * counts inside its bound. `committed` is the version a replayed report
+   * was made at, which no runtime holds after a quit.
    */
-  witnesses(taskId: string, now: number, reportingWait?: boolean): Witnesses {
+  witnesses(
+    taskId: string,
+    now: number,
+    reportingWait?: boolean,
+    committed?: CommittedVersion,
+  ): Witnesses {
     const record = this.host.tasks.get(taskId);
     const { decision, continuation } = liveGates(record);
     const finished = record?.delivery?.finishedAt !== undefined;
@@ -377,7 +385,11 @@ export class IdleLadder {
     // An ordinary read can start its author's next turn; aside and saved-
     // answer reads cannot. A marked saved answer waits for explicit Done.
     const finishedCardUp = finished && screen.own;
-    const { proofUnread, carefulUnreviewed, unstartedReview } = this.reviewHolds(record, now);
+    const { proofUnread, carefulUnreviewed, unstartedReview } = this.reviewHolds(
+      record,
+      now,
+      committed,
+    );
     const waiting = this.host.threadsAwaitingAuthor(taskId);
     return {
       threadAwaitingAuthor: waiting.length > 0,
@@ -442,9 +454,9 @@ export class IdleLadder {
     return runtime !== undefined && isQuietTurn(runtime);
   }
 
-  reviewHolds(record: TaskRecord | undefined, now: number) {
+  reviewHolds(record: TaskRecord | undefined, now: number, committed?: CommittedVersion) {
     const proofUnread = record ? this.proofUnread(record) : undefined;
-    const carefulUnreviewed = record ? this.carefulUnreviewed(record) : undefined;
+    const carefulUnreviewed = record ? this.carefulUnreviewed(record, committed) : undefined;
     const unstartedReview =
       record && (proofUnread || carefulUnreviewed) ? this.unstartedReview(record, now) : undefined;
     // Unread proof needs the reviewer even while the builder still has a job running.
@@ -515,8 +527,10 @@ export class IdleLadder {
    * review open and no pass covering it (INF-7116 fix 3; `carefulReviewOwed`).
    * The report's sort and the crew status read it.
    */
-  carefulUnreviewed(record: TaskRecord): CarefulReviewOwed | undefined {
-    const committed = this.host.runtime(record.id)?.committed;
+  carefulUnreviewed(
+    record: TaskRecord,
+    committed = this.host.runtime(record.id)?.committed,
+  ): CarefulReviewOwed | undefined {
     if (committed && routineRepairReviewDeferred(record, committed.head)) return undefined;
     return carefulReviewOwed({
       rigor: this.host.tasks.policiesOf(record)?.rigor.value,
@@ -1088,10 +1102,10 @@ export class IdleLadder {
     )
       return;
     // A lane stuck at its provider was told once, with its ways out.
-    if (this.host.inbox.stuck(record.id)) return;
+    if (this.host.inbox.holds.stuck(record.id)) return;
     // A lane waiting on its computer's lost connection: another task's wake speaks for it.
     if (this.computerOutages.quiet(record.id)) return;
-    const outage = this.host.inbox.outage(record.id);
+    const outage = this.host.inbox.holds.outage(record.id);
     if (outage.failures === 0 || outage.since === null) return;
     if (now - outage.since < STILL_DOWN_MS) return;
     if (this.host.inbox.woken(record.id, stillDownOnce(outage.since))) return;
@@ -1129,7 +1143,7 @@ export class IdleLadder {
     since: number | null = null,
     spokenFor = false,
   ): void {
-    this.host.inbox.endOutage(task.id);
+    this.host.inbox.holds.endOutage(task.id);
     if (since !== null)
       this.host.tasks.note(task.id, answeringAgainSaid(failures), {
         news: false,

@@ -25,6 +25,13 @@ A sandboxed frame runs isolated in a process of its own, and Chromium leaves a s
 A standalone Electron probe broke 12 of 35 such swaps made 0-50 ms after insertion, none on a frame without `sandbox` and none on a frame already loaded; waiting for the first `load` broke none.
 It is reached when a card's body changes just after its frame mounts, as when opening the thread beside a lone card remounts the body and an instant revision follows (`tests/e2e/card-threads.spec.ts`, the first-mate-card reply).
 
+A page can draw a frame before it has been read whole, as a long card's does on a busy computer, and it reports the height of the part it has.
+Once a card's body has had a page read whole, a later page shortens its frame only when it has been read whole too (`nextBodyFrameHeight`).
+The browser cuts the card's scroll to a shorter frame, and the captain's reading place would go with it (INF-21472).
+A revision that moves the body between the static and the scripted vehicle draws a new frame, which starts as tall as the frame it replaces (`useBodyFrameHeight`).
+The first page of a body, a prepared card's included, sizes its frame with every height it reports.
+`tests/browser/card-revised-place.test.tsx` checks the place, the new frame and a revision that is shorter.
+
 ## The one scroll bar
 
 Every scroller in the window,

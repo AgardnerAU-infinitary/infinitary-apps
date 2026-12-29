@@ -52,7 +52,15 @@ import {
   FOLD_STATES_FILE,
   foldStatesFromZero,
 } from "./android-devices.ts";
-import { adbAsync, adbThroughDrop, BACK_MS, type DeviceList, type LinkWatch, watchLink } from "./android-adb-link.ts";
+import {
+  type AdbAnswer,
+  adbAsync,
+  adbThroughDrop,
+  BACK_MS,
+  type DeviceList,
+  type LinkWatch,
+  watchLink,
+} from "./android-adb-link.ts";
 import { keepAndroidJourneyPass, readAndroidJourneyPasses } from "./android-journey-passes.ts";
 import {
   DEVICE_BRIDGE_APK,
@@ -409,7 +417,8 @@ const TEST_APK = join(REPO, "android/app/build/outputs/apk/androidTest/debug/app
  * Runs one instrumented class on the emulator, detached from the adb link (scripts/android-instrument.ts): the app is
  * installed fresh, the class's script starts in a session of its own, and the runner asks each second whether it is
  * done. A drop only fails that question; the runner waits for the emulator to come back and asks again, so the class
- * runs on through it and is never run twice. Its raw output and the bridge's log are kept beside its JUnit report.
+ * runs on through it and is never run twice. Its raw output and the bridge's log are kept beside its JUnit report, and
+ * a class that failed keeps its pictures there too (`keepJourneyPictures`).
  */
 async function runOnDevice(
   testClass: string,
@@ -448,7 +457,34 @@ async function runOnDevice(
   writeFileSync(join(kept, `TEST-${testClass}.xml`), instrumentReport(testClass, read));
   for (const test of read.tests) console.log(`${test.className}.${test.name}: ${outcomeWord(test.code)}`);
   if (read.runFailure) console.error(`${testClass}: ${read.runFailure}`);
-  return instrumentPassed(read) ? 0 : 1;
+  if (instrumentPassed(read)) return 0;
+  await keepJourneyPictures(testClass, kept);
+  return 1;
+}
+
+/** Where `picture(name)` in Journey.kt and StylusJourney.kt writes: the app's external files folder on the emulator. */
+const DEVICE_PICTURES = `/sdcard/Android/data/${PACKAGE}/files/journey-pictures`;
+
+/**
+ * Copies a failed class's pictures off the emulator into `journey-pictures` beside its report, so the job's
+ * `android-journeys-job-<n>` artifact holds them. It runs before the next class's reinstall, which deletes the app's
+ * external files. A class that took no picture leaves no folder; a copy that fails is named in the log and fails nothing.
+ */
+export async function keepJourneyPictures(
+  testClass: string,
+  kept: string,
+  run: (args: readonly string[]) => Promise<AdbAnswer> = adbAsync,
+): Promise<number> {
+  const listed = await run(["shell", `ls ${DEVICE_PICTURES} 2>/dev/null`]);
+  const names = listed.status === 0 ? listed.stdout.split(/\s+/).filter((name) => name.endsWith(".png")) : [];
+  if (names.length === 0) return 0;
+  const pulled = await run(["pull", DEVICE_PICTURES, kept]);
+  if (pulled.status !== 0) {
+    console.error(`${testClass}: its ${names.length} pictures could not be copied off the emulator: ${pulled.stderr.trim()}`);
+    return 0;
+  }
+  console.log(`${testClass}: kept ${names.length} pictures in ${join(kept, "journey-pictures")}`);
+  return names.length;
 }
 
 const outcomeWord = (code?: number) =>
@@ -546,7 +582,7 @@ async function main() {
   for (const testClass of classes) {
     const started = Date.now();
     const row = rowOf(testClass);
-    const starts = [...(row?.settings ? ["--settings"] : []), ...(row?.call ? ["--call"] : [])];
+    const starts = [...(row?.settings ? ["--settings"] : []), ...(row?.call ? ["--call"] : []), ...(row?.browser ? ["--browser"] : [])];
     const { child, control } = await startHome(scratch, row?.live === true, starts);
     let watch: LinkWatch | undefined;
     try {

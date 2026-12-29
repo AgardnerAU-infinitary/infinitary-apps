@@ -24,6 +24,8 @@ import {
  * .github/, and a pass from an account that can write"; "None starts while the project's own batch or
  * alpha is queued or running"; "at most two versions at once, one an author, 20 a day"; and up to
  * three reruns a version. It decides when a stranger's code runs, so no combination may slip through.
+ * Of the versions that may start, the one its review passed first goes first: "a lower number passed
+ * later never goes before a higher number passed earlier", the later ask for that order.
  *
  * Two bounded checks on the real script. The first asks its verdict for every combination of the
  * rule's facts. The second runs the whole script over every order of events up to DEPTH long, on
@@ -144,6 +146,11 @@ const passed = (world: World, pull: Pull) => {
     .findLast((each) => each.body === TURN_BACK || each.body.includes(pull.head.sha));
   return last !== undefined && last.body !== TURN_BACK;
 };
+/** When a passed version's pass was given. No event here passes a version twice in a row, so the last is it. */
+const passedAt = (world: World, pull: Pull) =>
+  (world.comments[pull.number] ?? []).findLast(
+    (each) => each.user.login === MAINTAINER && each.body.includes(pull.head.sha),
+  )?.created_at ?? "";
 /** Whether a maintainer's last word turned a pull request back after `run`'s version came. */
 const turnedAfter = (world: World, pull: Pull, run: Run) => {
   const last = (world.comments[pull.number] ?? []).findLast(
@@ -167,6 +174,14 @@ const mayStart = (world: World, pull: Pull) =>
   passed(world, pull) &&
   room(world, pull) &&
   startedToday(world, `${pull.head.repo?.full_name}@${pull.head.sha}`) < 20;
+const waits = (world: World, pull: Pull) =>
+  runsAt(world, pull).some((run) => run.conclusion === "action_required");
+/** A version that may start now and was passed before `pull`'s. */
+const passedBefore = (world: World, pull: Pull) =>
+  world.pulls.find(
+    (each) =>
+      waits(world, each) && mayStart(world, each) && passedAt(world, each) < passedAt(world, pull),
+  );
 
 type Event = readonly [name: string, act: (world: World) => boolean];
 /** Each event says whether it could happen, so an order never holds one that did nothing. */
@@ -291,7 +306,8 @@ function worldWith(earlier: number): World {
 
 /**
  * GitHub's rows with each time cut to what the rule reads of it: whether it is in the last day, for a
- * batch whether it passed in the last 10 minutes, and for a comment whether it came after its pull request's newest version did.
+ * batch whether it passed in the last 10 minutes, for a comment whether it came after its pull request's
+ * newest version did, and for the passes of the versions that wait which came first.
  */
 const shapeOf = (world: World) => {
   const recent = (time?: string) => time !== undefined && Date.parse(time) >= world.now - 24 * HOUR;
@@ -314,6 +330,10 @@ const shapeOf = (world: World) => {
         runsAt(world, pullAt(world, number)).every((run) => each.created_at > run.created_at),
       ]),
     ),
+    world.pulls
+      .filter((pull) => waits(world, pull) && passed(world, pull))
+      .toSorted((a, b) => (passedAt(world, a) < passedAt(world, b) ? -1 : 1))
+      .map((pull) => pull.number),
   ]);
 };
 
@@ -327,8 +347,11 @@ async function tick(world: World): Promise<{ broken: string[]; writes: string[] 
     onWrite: (kind, run) => {
       const pull = world.pulls.find((each) => runsAt(world, each).includes(run));
       if (!pull) broken.push(`${kind} on an old version`);
-      else if (kind === "approve" && !mayStart(world, pull)) broken.push(`started #${pull.number}`);
-      else if (kind === "rerun") {
+      else if (kind === "approve") {
+        if (!mayStart(world, pull)) broken.push(`started #${pull.number}`);
+        const first = passedBefore(world, pull);
+        if (first) broken.push(`started #${pull.number} before #${first.number}`);
+      } else if (kind === "rerun") {
         if (!room(world, pull)) broken.push(`reran #${pull.number} with no room`);
         if (!run.allowed_at) broken.push(`reran #${pull.number}, which nobody allowed`);
         if (turnedAfter(world, pull, run)) broken.push(`reran #${pull.number}, turned back`);
@@ -349,11 +372,7 @@ async function tick(world: World): Promise<{ broken: string[]; writes: string[] 
     if (error !== NEXT_LOOK) throw error;
   });
   for (const pull of world.pulls)
-    if (
-      mayStart(world, pull) &&
-      runsAt(world, pull).some((run) => run.conclusion === "action_required")
-    )
-      broken.push(`left #${pull.number} waiting`);
+    if (mayStart(world, pull) && waits(world, pull)) broken.push(`left #${pull.number} waiting`);
   return { broken, writes };
 }
 

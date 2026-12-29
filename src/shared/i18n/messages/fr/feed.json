@@ -39,7 +39,19 @@
   },
   "feedBatchFormedOne": "{project} : une modification approuvée est partie en tant que {label}.",
   "feedBatchHeldChecks": "{project} : {label} est retenu, car ces vérifications ont échoué : {checks}. Les modifications approuvées entre-temps l’attendent.",
+  "feedBatchHeldFirst": {
+    "plural": "count",
+    "one": "{project} : {label} est retenu : {check} a échoué en premier, puis {count} autre. Les modifications approuvées entre-temps l’attendent.",
+    "many": "{project} : {label} est retenu : {check} a échoué en premier, puis {count} autres. Les modifications approuvées entre-temps l’attendent.",
+    "other": "{project} : {label} est retenu : {check} a échoué en premier, puis {count} autres. Les modifications approuvées entre-temps l’attendent."
+  },
   "feedBatchHeldNoWay": "{project} : {label} est retenu, car le projet n’autorise aucune fusion qui garde un commit par modification.",
+  "feedBatchHeldNotPassed": {
+    "plural": "count",
+    "one": "{project} : {label} est retenu, car {count} vérification n’a pas réussi. Les modifications approuvées entre-temps l’attendent.",
+    "many": "{project} : {label} est retenu, car {count} vérifications n’ont pas réussi. Les modifications approuvées entre-temps l’attendent.",
+    "other": "{project} : {label} est retenu, car {count} vérifications n’ont pas réussi. Les modifications approuvées entre-temps l’attendent."
+  },
   "feedBatchHeldRefused": "{project} : {label} est retenu, car la fusion a été refusée là où le projet est hébergé : {detail}",
   "feedBatchHeldRemoved": "{project} : {label} est retenu, car la fusion a été refusée là où le projet est hébergé : {place} a retiré la demande de tirage de sa file de fusion sans la fusionner ; sa page là-bas dit pourquoi.",
   "feedBatchHeldRemovedHost": "{project} : {label} est retenu, car la fusion a été refusée là où le projet est hébergé : l’hébergeur du projet a retiré la demande de tirage de sa file de fusion sans la fusionner ; sa page là-bas dit pourquoi.",
@@ -65,6 +77,18 @@
   "feedBatchStoryTooLong": "{project} : {label} est ouvert sans le récit de {titles} : il est plus long que ce que contient une description ou un commentaire là où le projet est hébergé, donc le lot ne peut pas le porter.",
   "feedBatchTrial": "{project} : {label} exécute ses vérifications avec son correctif déclaré, avant l’approbation du correctif. Une fois le correctif approuvé à cette version et ces vérifications réussies, le lot est fusionné tel quel.",
   "feedBatchTrialFailed": "{project} : {label} reste retenu, car ces vérifications ont échoué avec son correctif déclaré : {checks}. L’équipier du correctif le répare dans une nouvelle version.",
+  "feedBatchTrialFailedFirst": {
+    "plural": "count",
+    "one": "{project} : {label} reste retenu : avec son correctif déclaré, {check} a échoué en premier, puis {count} autre. L’équipier du correctif le répare dans une nouvelle version.",
+    "many": "{project} : {label} reste retenu : avec son correctif déclaré, {check} a échoué en premier, puis {count} autres. L’équipier du correctif le répare dans une nouvelle version.",
+    "other": "{project} : {label} reste retenu : avec son correctif déclaré, {check} a échoué en premier, puis {count} autres. L’équipier du correctif le répare dans une nouvelle version."
+  },
+  "feedBatchTrialFailedNotPassed": {
+    "plural": "count",
+    "one": "{project} : {label} reste retenu, car {count} vérification n’a pas réussi avec son correctif déclaré. L’équipier du correctif le répare dans une nouvelle version.",
+    "many": "{project} : {label} reste retenu, car {count} vérifications n’ont pas réussi avec son correctif déclaré. L’équipier du correctif le répare dans une nouvelle version.",
+    "other": "{project} : {label} reste retenu, car {count} vérifications n’ont pas réussi avec son correctif déclaré. L’équipier du correctif le répare dans une nouvelle version."
+  },
   "feedBatchTrialFailedUnnamed": "{project} : {label} reste retenu, car ses vérifications ont échoué avec son correctif déclaré. L’équipier du correctif le répare dans une nouvelle version.",
   "feedBatchWaitsForWords": "{project} : {label} a réussi ses vérifications et attend {task}, dont l’équipier n’a pas encore répondu à tes nouveaux mots. Il sera fusionné dès sa réponse, ou continuera sans {task} après 30 minutes.",
   "feedBranchPushed": "Branche poussée",
@@ -218,6 +242,7 @@
   "feedPersonalized": "Second · personnalisé : {text}",
   "feedProblem": "Problème : {problem}",
   "feedProblemClientStartShortage": "l’ordinateur n’avait pas la place de lancer le programme de l’équipier – réessayez dans un instant",
+  "feedProblemCrewConversationStopped": "la conversation est devenue trop longue pour le modèle, donc il s’est arrêté – un message ou Relancer en commence une nouvelle",
   "feedProblemFirstMateTold": "un problème est survenu – votre second est prévenu",
   "feedProblemNamedFirstMateTold": "{problem} – votre second est prévenu",
   "feedProblemRetriedOnItsOwn": "{problem} – l’app réessaie automatiquement",

@@ -236,7 +236,10 @@ const HOME_SIGNED_OUT = {
 };
 const WORK_KEY = "github.com+96e8e841738464d4";
 const OCTO_WORK = { ...OCTO, key: WORK_KEY, user: "583231", login: "octo-work", since: 2 } as const;
-type GitHubRow = Omit<typeof OCTO | typeof OCTO_WORK, "state"> & { state: "ok" | "needs_reauth" };
+type GitHubRow = Omit<typeof OCTO | typeof OCTO_WORK, "state"> & {
+  state: "ok" | "needs_reauth";
+  way?: "cli";
+};
 
 /** A computer signed in to these GitHub accounts, with its rows drawn and its flows to publish. */
 function gitHubAccounts(signIns: GitHubRow[], extra: Partial<DeviceSignIns> = {}) {
@@ -362,6 +365,29 @@ test("a waiting task's card starts the sign-in for its own account, not the one 
     await expect.poll(() => foot?.getAttribute("data-setting-landed")).toBe("on");
   } finally {
     at.done();
+  }
+});
+
+// The card for an organization that has not approved the app opens this row on
+// a computer already signed in, where the code it starts carries Use GitHub
+// CLI (docs/forge.md, "An organization that blocks the app").
+test("a card's button starts a code on a computer already signed in, unless GitHub CLI signs it in", async () => {
+  const cli = gitHubAccounts([{ ...OCTO, way: "cli" }, OCTO_WORK]);
+  const press = async (account: string) => {
+    useShellStore.setState({
+      pendingDeviceForgeSignIn: { deviceId: "work", host: "github.com", account },
+    });
+    await expect.poll(() => useShellStore.getState().pendingDeviceForgeSignIn).toBeNull();
+  };
+  try {
+    await accountRow(WORK_KEY);
+    await press(OCTO.user);
+    await press(OCTO_WORK.user);
+    await expect
+      .poll(() => cli.bridge.requests("inf:forges:sign-in"))
+      .toEqual([[WORK_KEY, "work"]]);
+  } finally {
+    cli.done();
   }
 });
 

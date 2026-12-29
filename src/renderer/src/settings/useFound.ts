@@ -1,15 +1,8 @@
-import {
-  LISTED_ROWS,
-  LISTED_WORDS_MAX,
-  type ListedAsk,
-  type ListedFound,
-  type ListedRow,
-} from "@shared/listings";
+import { LISTED_ROWS, LISTED_WORDS_MAX, type ListedAsk, type ListedFound } from "@shared/listings";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useShellStore } from "../app/store";
+import { joinedFound, type Question } from "./communityWords";
 
-/** What Find is asked: the words typed, and one kind when the person chose it. */
-export type Question = { words: string; kind?: ListedRow["kind"] };
 export type Answered = { question: Question; found: ListedFound };
 
 const OPENING: Question = { words: "" };
@@ -58,7 +51,7 @@ export function useFound(older: boolean) {
       let found = await window.infinitary.listings.find(ask);
       while (found.next !== undefined && found.rows.length < depth.current) {
         const more = await window.infinitary.listings.find({ ...ask, after: found.next });
-        found = joined(found, more);
+        found = joinedFound(found, more);
       }
       if (mine < drawn.current) return;
       drawn.current = mine;
@@ -102,7 +95,7 @@ export function useFound(older: boolean) {
       const page = await window.infinitary.listings.find({ ...asks(answered.question), after });
       // Another answer was drawn meanwhile, or its question changed, so these rows may not follow its last.
       if (was !== drawn.current || asked.current !== answered.question) void look();
-      else draw({ ...answered, found: joined(answered.found, page) });
+      else draw({ ...answered, found: joinedFound(answered.found, page) });
     } catch {
       setFailed(true);
     } finally {
@@ -134,11 +127,4 @@ export function useFound(older: boolean) {
     look,
     refresh,
   };
-}
-
-/** The rows of both, in order; an item whose own place moved between the two is drawn once. */
-function joined(before: ListedFound, { rows, ...rest }: ListedFound): ListedFound {
-  const held = new Set(before.rows.map((one) => one.id));
-  const { next: _next, ...said } = before;
-  return { ...said, ...rest, rows: [...before.rows, ...rows.filter((one) => !held.has(one.id))] };
 }

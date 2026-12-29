@@ -94,7 +94,7 @@ export function Rail({
       const ownPadding =
         Number.parseFloat(probed.marginTop) + Number.parseFloat(probed.marginBottom);
       probe.remove();
-      const readings = panels.flatMap((panel) => {
+      const shown = panels.flatMap((panel) => {
         const node = rail.querySelector<HTMLElement>(`[data-side-panel="${CSS.escape(panel.id)}"]`);
         if (!node || node.hasAttribute("data-side-panel-off-rail")) return [];
         const body = node.querySelector<HTMLElement>("[data-side-panel-body]");
@@ -112,6 +112,8 @@ export function Rail({
           },
         ];
       });
+      const newest = railStore.newestExpanded(shown.map((panel) => panel.id));
+      const readings = shown.map((panel) => ({ ...panel, newest: panel.id === newest }));
       const slot = rail.querySelector<HTMLElement>("[data-create-panel-slot]:not([hidden])");
       const slotRoom = slot ? slot.offsetHeight + gap : 0;
       const height = rail.clientHeight - px("padding-top") - px("padding-bottom") - slotRoom;

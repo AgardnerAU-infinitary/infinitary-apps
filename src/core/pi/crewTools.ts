@@ -467,7 +467,7 @@ const SHAPE_FIELD_RULES = {
   runs_on_ask: "As update_task's runs_on.",
   internal_step: INTERNAL_STEP_DESCRIPTION,
   unsafe_data_reader:
-    "True only on a read-only task, given the read-only constraint, whose brief reads words strangers can write, such as its project's issues and pull requests. Its crewmate gets no shell or browser and reads only its own project (or with no repo_id an empty folder of its own), the integrations' reads the captain set to Always allow, and public web pages, each new address waiting for the captain's click once it holds something of theirs; every other call it makes waits for the captain's click. It has no folder for files, so it can never open an email's attachment or any other file an integration saves: a brief that needs one is not a reader's.",
+    "True only on a read-only task, given the read-only constraint, whose brief reads words strangers can write. Read task-settings before choosing it.",
   in_folder: "Operate in the project's folder; ships nothing.",
   skipped_plan_because:
     "For a direct build without a chosen basis, which sequences test parts passed. The host shows it unjudged.",
@@ -711,7 +711,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       leave_merging_to_project: Type.Optional(
         Type.Boolean({
           description:
-            "True when no heard direction lets this change's kind merge on its own, so its merging stays with its project and the merge offer. While the merge decision use is on and a direction heard from the captain is served to it, a change started now in a project that asks first, with neither this nor autonomy_ask, is refused: such a direction sets merging only as work starts.",
+            "See the delivery guide before setting merging from a direction or leaving it to the project.",
         }),
       ),
       goal: Type.String({
@@ -1148,8 +1148,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       leave_behind: Type.Optional(Type.Boolean()),
       stay_from: Type.Optional(
         Type.String({
-          description:
-            "Alone, instead of a move: keeps this task on its computer, off the app's own moves of Automatic work waiting in line. The card or d: id its wake names, or report once its crewmate's report says its next steps need that computer; a move the captain asks for still goes. Never for a computer's hours: the move card skips it.",
+          description: "Keep this task on its computer (task-settings guide).",
         }),
       ),
     }),

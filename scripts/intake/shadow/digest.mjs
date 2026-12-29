@@ -17,14 +17,15 @@ const STATUS_STATES = ["success", "failure", "error", "pending", "missing"];
 const TEXT = 1_500;
 const QUOTE = 600;
 const LIST = 20;
-/** Raw links in items stay with the reader ("The read"). */
-const LINK = /\bhttps?:\/\/|\bwww\.[a-z0-9-]+\.[a-z]/i;
 /**
- * A whole address, up to white space, a quote mark, an angle bracket or a backslash, so the error's
- * words after it stay. Unlike `LINK` it needs no word boundary before it: GitHub draws a link in
- * `_https://…_` too.
+ * Raw links in items stay with the reader ("The read"). No word boundary before the address:
+ * GitHub draws a link in `_https://…_` and right after a letter or digit too. The reproduce agent's
+ * answer check reads this same pattern.
  */
-const ADDRESS = /(?:https?:\/\/|www\.[a-z0-9-]+\.[a-z])[^\s"'`<>\\]*/gi;
+export const LINK = /https?:\/\/|www\.[a-z0-9-]+\.[a-z]/i;
+/** The rest of an address, up to white space, a quote mark, an angle bracket or a backslash, so the error's words after it stay. */
+const ADDRESS_REST = /[^\s"'`<>\\]*/;
+const ADDRESS = new RegExp(`(?:${LINK.source})${ADDRESS_REST.source}`, "gi");
 
 class Refused extends Error {}
 
@@ -160,12 +161,19 @@ export function checkDigest(answer, batch) {
 }
 
 /**
- * The digest with each item's `actAt`, the newest outside act fetch-items.mjs had read when the
- * reader saw the item, never the reader's own word. A reply answers no act after it.
+ * The digest with what fetch-items.mjs had read of each item, never the reader's own word: `actAt`,
+ * the newest outside act when the reader saw it, since a reply answers no act after it, and whose
+ * an issue filed from Discord is.
  */
 export function dateDigest(digest, read) {
-  const acts = new Map(read.items.map((item) => [item.number, item.actAt]));
-  return { ...digest, items: digest.items.map((item) => ({ ...item, actAt: acts.get(item.number) ?? null })) };
+  const known = new Map(read.items.map((item) => [item.number, item]));
+  return {
+    ...digest,
+    items: digest.items.map((item) => {
+      const { actAt = null, fromDiscord, author } = known.get(item.number) ?? {};
+      return { ...item, ...(fromDiscord ? { author, authorCanWrite: false, fromDiscord } : {}), actAt };
+    }),
+  };
 }
 
 function main() {

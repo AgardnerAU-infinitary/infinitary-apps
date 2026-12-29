@@ -179,7 +179,7 @@
     },
     {
       "name": "share service",
-      "about": "The service that keeps sealed shared cards and relays their votes and notes"
+      "about": "The service that keeps sealed shared cards, shows a link's preview and relays votes and notes"
     },
     {
       "name": "container runtimes",
@@ -440,7 +440,7 @@
     {
       "from": "core",
       "to": "share service",
-      "why": "sends a card the person shares as a link, sealed, reads its votes and notes as the owner, and ends its link"
+      "why": "sends a card the person shares as a link, sealed, with the preview they saw, reads its votes and notes as the owner, and ends its link"
     },
     {
       "from": "browser page",

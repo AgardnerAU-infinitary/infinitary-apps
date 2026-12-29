@@ -374,6 +374,7 @@ when a push came and about how long it is,
 never a word of it.
 A push the service cannot deliver is kept for a day, and a newer one about the same card takes its place.
 When a service asks for a pause or does not answer, `BrowserPushes` (`src/core/browsers/browserPushes.ts`) tries once more after it, unless the card was seen meanwhile.
+It asks that of the card stack as the try comes due.
 A later answer can move a service's pause on; a card that comes due inside it waits for the rest, and that wait spends no try.
 
 `BrowserPushRecords` (`src/core/browsers/browserPushRecords.ts`) is the one writer of `userData/browsers/push.json`, kept 0600 and holding the computer's keys and each browser's address and keys.

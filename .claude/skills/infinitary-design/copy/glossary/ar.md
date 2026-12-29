@@ -307,6 +307,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | tag (a project's name for a kind of task) | وسم | The word the catalog already uses ("الوسوم", "إضافة وسم"); masculine, plural "وسوم". A task carries one ("تحمله"), and tagging a task is "وضع وسم على مهمة". |
 | tailnet (a person's Tailscale network) | شبكة Tailscale الخاصة بك | Never "tailnet", as the Tailscale rows already say. |
 | Take back (a listing the person shared) | سحب | Ends the listing only; copies people added stay, so it never reads as deleting. |
+| Take control / Return control (a task's browser) | تولّي التحكم / إعادة التحكم | The browser's two buttons, and the words around them, on a computer and on a phone. |
 | take over (another computer's first mate) | التولّي | |
 | task | مهمة | Feminine, plural "مهام"; feed lines about a task agree in the feminine. |
 | task key (a project's task numbering, "INF") | رمز المهام | "رمزه" for a project's own; kept apart from "مفتاح", which unlocks something. |

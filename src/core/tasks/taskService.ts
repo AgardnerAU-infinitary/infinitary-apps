@@ -684,6 +684,11 @@ export class TaskService {
     return this.writer.store.listWithComputerMove();
   }
 
+  /** Active rows holding places a move left in a heavy-run line, oldest first, read without the rest. */
+  listActiveWithLinePlaces(): TaskRecord[] {
+    return this.writer.store.listActiveWithLinePlaces();
+  }
+
   /** What `read` answers from task records and stays, kept until a write (`TaskStore.keptUntilWrite`). */
   keptUntilWrite<T>(key: string, read: () => T): T {
     return this.writer.store.keptUntilWrite(key, read);
@@ -691,11 +696,6 @@ export class TaskService {
 
   movingOffComputer(computerId: string): string[] {
     return this.writer.store.shapes.movingOffComputer(computerId);
-  }
-
-  /** The tasks with a copy of their folder on a computer they left (`TaskOwnedShapeStore.withLeftCopies`). */
-  withLeftCopies(): string[] {
-    return this.writer.store.shapes.withLeftCopies();
   }
 
   /** Closed plans whose declared chain was never filed nor reminded of. */

@@ -1,8 +1,8 @@
 /**
  * What the task record says of outside items (docs/outside-intake.md, "The list"): which are
- * already in flight, which got news from a finished step, and which wait on work of their own; from
- * the answers the list step saved with `infinitary-task-axi tasks ... > file`. It never prints a
- * goal: a follow-up's goal can quote a stranger.
+ * already in flight, which got news from a finished step, which wait on work of their own, and
+ * which a round owed nothing; from the answers the list step saved with `infinitary-task-axi`. It
+ * never prints a goal: a follow-up's goal can quote a stranger.
  */
 
 import { readdirSync, readFileSync } from "node:fs";
@@ -38,7 +38,39 @@ const UNHELD_READ = (items) => {
 };
 const NEWS_GOAL = /^Outside request \(#(\d+)\)/;
 const CLOSED = new Set(["done", "dropped"]);
-const ANSWER_FILE = /^(?:tasks-(?:items|waiting|news|unheld)-\d+|goal-[A-Z][A-Z0-9]*-\d+)$/;
+const ANSWER_FILE = /^(?:tasks-(?:items|waiting|news|unheld|rounds)-\d+|goal-[A-Z][A-Z0-9]*-\d+)$/;
+
+/** Opens the line in which a round's report names the items it owes nothing ("Nothing owed" in the method). */
+const NOTHING_OWED = "Nothing owed: ";
+const ENTRY = /^#(\d+)(?: held by #(\d+)| (waits for review))?$/;
+/**
+ * The list's start counts this much earlier, since the record's times are this computer's and an
+ * item's are GitHub's: a clock ahead of GitHub's by less hides no change.
+ */
+const CLOCK_MARGIN = 60_000;
+/** An item's number in a goal, never the digits of a task key, a file name or a hash. */
+const ITEM_NUMBER = /(?<!\w|[A-Za-z]-)\d+\b/g;
+/** Where the rounds' rows go: an answer in the shell shows 8,000 characters, a file all of them. */
+const ROUNDS_ROWS = "rounds-1.jsonl";
+/**
+ * Every list, read, round, finished step and review, newest first, each round with the line of its
+ * newest report. One order for all of them, since an answer too large is cut at its end: a line
+ * counts only with its list's row, and whatever could end it since then sorts before that row, a
+ * live review with no end first of all.
+ */
+const ROUNDS_READ = (() => {
+  const lists = "('Outside intake list','Outside intake read','Outside intake round')";
+  const from = `substr(words, instr(words, char(10) || '${NOTHING_OWED}') + 1)`;
+  return [
+    `WITH t AS MATERIALIZED (SELECT task_id, key, title, status, created_at, closed_at, closed_reason, goal FROM v_tasks_v1 WHERE title IN ${lists} OR title LIKE 'Review outside pull request #%' OR goal LIKE '${NEWS_TEXT}%'),`,
+    "said AS (SELECT t.task_id, max(e.at) AS at, char(10) || e.text || char(10) AS words FROM t CROSS JOIN v_task_events_v1 e ON e.task_id = t.task_id WHERE t.title = 'Outside intake round' AND t.status = 'done' AND e.kind = 'report' GROUP BY t.task_id),",
+    `line AS (SELECT task_id, at, substr(${from}, 1, instr(${from}, char(10)) - 1) AS line FROM said WHERE instr(words, char(10) || '${NOTHING_OWED}'))`,
+    `SELECT substr(t.title, 16) AS step, t.created_at AS at, t.key, CASE WHEN t.title <> 'Outside intake list' THEN t.goal END AS goal, line.at AS said_at, line.line, NULL AS number FROM t LEFT JOIN line USING (task_id) WHERE t.title IN ${lists}`,
+    "UNION ALL SELECT 'review', closed_at, key, NULL, NULL, NULL, CAST(substr(title, 30) AS INTEGER) FROM t WHERE title LIKE 'Review outside pull request #%'",
+    `UNION ALL SELECT 'finished', closed_at, key, NULL, NULL, NULL, CAST(substr(goal, ${NEWS_TEXT.length + 1}) AS INTEGER) FROM t WHERE goal LIKE '${NEWS_TEXT}%' AND status = 'done' AND coalesce(closed_reason, '') NOT IN ('merged','superseded')`,
+    "ORDER BY 2 DESC NULLS FIRST",
+  ].join(" ");
+})();
 
 /** One saved `infinitary-task-axi tasks` answer, decoded; an unreadable or refused one throws. */
 export function parseTaskAnswer(text, file = "answer") {
@@ -106,6 +138,47 @@ function goalOf(answer, file) {
 }
 
 /**
+ * What the rounds' rows say: `quiet`, each item whose newest reading ended with a round that owed it
+ * nothing, with what holds it and `since`, from when any change on it counts; and each pull
+ * request's review, `live` or `ended` with when.
+ *
+ * `since` is the start of the list that led to the round, so what happened while it was read and
+ * judged counts as a change. A line ends once a later read or round names the item, whatever that
+ * one said, since it may have found an answer owed that never reached GitHub, and once a step on
+ * the item finished.
+ */
+export function roundsFrom(rows) {
+  const lists = rows.filter((row) => row.step === "list").map((row) => row.at);
+  const readings = rows.filter((row) => row.step === "read" || row.step === "round");
+  const readAt = new Map(readings.filter((row) => row.step === "read").map((row) => [row.key, row.at]));
+  const named = new Map();
+  for (const row of readings) {
+    for (const [digits] of String(row.goal ?? "").matchAll(ITEM_NUMBER)) named.set(Number(digits), Math.max(named.get(Number(digits)) ?? 0, row.at));
+  }
+  const finished = new Map();
+  const reviews = { live: [], ended: {} };
+  for (const { step, number, at } of rows) {
+    if (step === "finished") finished.set(number, Math.max(finished.get(number) ?? 0, at));
+    else if (step === "review" && at === null) reviews.live.push(number);
+    else if (step === "review") reviews.ended[number] = Math.max(reviews.ended[number] ?? 0, at);
+  }
+  const quiet = new Map();
+  for (const row of readings.filter((reading) => reading.line).sort((a, b) => a.said_at - b.said_at)) {
+    const reads = [...String(row.goal ?? "").matchAll(/[A-Z][A-Z0-9]*-\d+/g)].map(([key]) => readAt.get(key) ?? Infinity);
+    const began = Math.min(row.at, ...reads);
+    const listed = Math.max(...lists.filter((at) => at <= began));
+    if (listed === -Infinity) continue;
+    const since = listed - CLOCK_MARGIN;
+    for (const entry of row.line.slice(NOTHING_OWED.length).trim().replace(/\.$/, "").split(/, */)) {
+      const [, number, holder, review] = entry.match(ENTRY) ?? [];
+      if (number) quiet.set(Number(number), { number: Number(number), holder: holder ? Number(holder) : null, review: review !== undefined, since, saidAt: row.said_at });
+    }
+  }
+  const lasting = [...quiet.values()].filter(({ number, since, saidAt }) => (named.get(number) ?? 0) <= saidAt && (finished.get(number) ?? 0) < since);
+  return { quiet: lasting.map(({ saidAt, ...item }) => item), reviews };
+}
+
+/**
  * The items in flight from the saved answers, keyed by file name: `tasks-<kind>-<page>` list reads
  * and `goal-<KEY>` goal reads. `reads` names each read still to save, in order.
  *
@@ -113,9 +186,11 @@ function goalOf(answer, file) {
  * a step that merged is left out, since the item hears of it when a release holds the work ("When
  * the work ends"), and so is one dropped or replaced, which found nothing. Given `waitingTasks`, `waiting` holds each item a live waiting task names in its
  * title, and `unnamed` the keys of those whose title names none. Given `accepted`, item numbers,
- * `unheld` holds each that no live task holds or names.
+ * `unheld` holds each that no live task holds or names. Given `rounds`, `quiet` and `reviews` hold
+ * what `roundsFrom` finds; its read never holds a round back, since without it the list only holds
+ * more: `roundsUnread` is then true.
  */
-export function inFlightFrom(answers, { newsSince = null, waitingTasks = false, accepted = null } = {}) {
+export function inFlightFrom(answers, { newsSince = null, waitingTasks = false, accepted = null, rounds = false } = {}) {
   const reads = [];
   const asked = ({ rows, read }) => {
     if (read) reads.push(read);
@@ -165,14 +240,28 @@ export function inFlightFrom(answers, { newsSince = null, waitingTasks = false, 
       unheld = (Array.isArray(answer.rows) ? answer.rows : []).map((row) => Number(row.item)).filter((number) => accepted.includes(number) && !items.includes(number));
     }
   }
-  return { items, tasks, unheld, news, waiting: [...waiting].sort((a, b) => a - b), unnamed, reads };
+  const said = answers["tasks-rounds-1"];
+  if (rounds && !said) reads.push({ file: "tasks-rounds-1", command: `infinitary-task-axi sql --query "${ROUNDS_READ}"`, rows: ROUNDS_ROWS });
+  const { quiet, reviews } = roundsFrom((rounds && said?.rows) || []);
+  return { items, tasks, unheld, news, waiting: [...waiting].sort((a, b) => a - b), unnamed, quiet, reviews, roundsUnread: rounds && !said?.rows, reads };
+}
+
+/** The rounds' rows, or none when the record refused the read or its file cannot be read. */
+function roundsAnswer(dir) {
+  try {
+    const text = readFileSync(join(dir, ROUNDS_ROWS), "utf8");
+    return { rows: text.split("\n").filter(Boolean).map((line) => JSON.parse(line)) };
+  } catch {
+    return { rows: null };
+  }
 }
 
 /** Every saved task record answer in `dir`, decoded, by file name. */
 export function readTaskAnswers(dir) {
   const answers = {};
   for (const name of readdirSync(dir).sort()) {
-    if (ANSWER_FILE.test(name)) answers[name] = parseTaskAnswer(readFileSync(join(dir, name), "utf8"), name);
+    if (!ANSWER_FILE.test(name)) continue;
+    answers[name] = name === "tasks-rounds-1" ? roundsAnswer(dir) : parseTaskAnswer(readFileSync(join(dir, name), "utf8"), name);
   }
   return answers;
 }

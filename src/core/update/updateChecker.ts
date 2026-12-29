@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { join } from "node:path";
-import type { AppFollowReason, AppFollowResult } from "@shared/appFollow";
+import type { AppFollowReason, AppFollowResult, FollowedInstallResult } from "@shared/appFollow";
 import type { DeviceChip } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
 import * as m from "@shared/i18n/messages.generated";
@@ -148,7 +148,7 @@ export type UpdateChecker = {
    * before the app quits: false keeps the app running and answers `later`,
    * with nothing staged or, past staging, staged for the next start.
    */
-  installFollowed?: (version: string, stillWanted: () => boolean) => Promise<UpdateInstallResult>;
+  installFollowed?: (version: string, stillWanted: () => boolean) => Promise<FollowedInstallResult>;
   /** Stops following a version, so the channel's own newest is the offer again. */
   unfollow?: () => void;
   /**

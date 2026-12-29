@@ -292,6 +292,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | tag (a project's name for a kind of task) | Tag | The loanword the app's catalog already uses and German software commonly says; neuter ("das Tag", "ein Tag"), plural "Tags". Tagging a task is "taggen" ("getaggt"), and a task "trägt" its tags. |
 | tailnet (a person's Tailscale network) | dein Tailscale-Netzwerk | Never "Tailnet", as the Tailscale rows already say. |
 | Take back (a listing the person shared) | Zurücknehmen | Ends the listing only; copies people added stay, so it never reads as deleting. |
+| Take control / Return control (a task's browser) | Kontrolle übernehmen / Kontrolle zurückgeben | The browser's two buttons, and the words around them, on a computer and on a phone. |
 | task | Aufgabe | Feminine. |
 | task board | Aufgabenboard | "Board" alone for the board itself. |
 | task key (a project's task numbering, "INF") | Aufgabenkürzel, Kürzel | Kept apart from "Schlüssel", which is a key that unlocks something. |

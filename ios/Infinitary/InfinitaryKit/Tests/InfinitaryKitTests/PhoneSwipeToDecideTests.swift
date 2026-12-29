@@ -312,6 +312,20 @@ import Testing
         #expect(PhoneSwipeDecision.resolve(card, side: .towardOther, state: PhoneSwipeCardState()) == .pressAction(notNow))
     }
 
+    /// The captain's answer on the phone browser's plan, "Ask for Face ID, a fingerprint or the passcode each time": the
+    /// press takes a page, so only its own button presses it, never a throw.
+    @Test func aThrowNeverOpensTheTasksBrowser() throws {
+        let waiting = action("later", label: "Leave waiting", declines: true)
+        let open = action("open", label: "Open browser and sign in", default: true,
+                          effect: .object(["kind": .string("open"), "target": .string("browser")]))
+        #expect(PhoneSwipeDecision.resolve(try makeCard(actions: [waiting, open]), side: .towardMain, state: PhoneSwipeCardState()) == .resist(.takesATap))
+
+        let approve = action("ok", label: "Approve", default: true)
+        let beside = action("open", label: "Open browser", effect: .object(["kind": .string("open"), "target": .string("browser")]))
+        let thrown = PhoneSwipeDecision.resolve(try makeCard(actions: [beside, approve]), side: .towardOther, state: PhoneSwipeCardState())
+        #expect(thrown != .pressAction(beside))
+    }
+
     @Test func menuPlacesDangerFirstThenMiddleThenNo() throws {
         let no = action("not-now", label: "Not now", declines: true)
         let middle = action("review", label: "Review carefully")

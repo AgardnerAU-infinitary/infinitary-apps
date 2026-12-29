@@ -12,6 +12,7 @@ import { mkdir, readdir, readFile, realpath, rename, rm, writeFile } from "node:
 import { basename, dirname, isAbsolute, join, relative } from "node:path";
 import { forgeOf, forgePlace, type KnownForgeHost } from "@shared/forge";
 import { type SaidPart, saidLine, saidPart } from "@shared/i18n/said";
+import type { ProjectBlock } from "@shared/projectBlocks";
 import type { ContainerRuntime, RuntimeFact } from "@shared/runsIn";
 import { cutText } from "@shared/textCut";
 import {
@@ -27,7 +28,7 @@ import type { LANDING_REFUSED_THERE } from "@shared/workCopyOrders";
 import { z } from "zod";
 import { SaidError } from "../../shared/i18n/saidError";
 import { checkKeptFile, refuseUnkeptWork } from "../computers/copies";
-import { runtimeFact, runtimeRefusal } from "../environments/runtimeFacts";
+import { runtimeRefusal } from "../environments/runtimeFacts";
 import { writePiece } from "../files/pieces";
 import type { GitEndpoint } from "../forge/gitEndpoint/gitEndpoint";
 import type { KeyOwner } from "../forge/gitEndpoint/keys";
@@ -40,7 +41,12 @@ import { bundleRef, commitOf, sha256Of, takeBundle } from "../workspace/bundles"
 import { changeFileStats } from "../workspace/changeFileStats";
 import { cloneProject, objectFormatOf, originAnswers } from "../workspace/clone";
 import { copyKeeper } from "../workspace/copyKeeper";
-import { ForgeAuthRequiredError, forgeAuthRequired } from "../workspace/forgeAuth";
+import {
+  ForgeAuthRequiredError,
+  forgeAuthRequired,
+  OrganizationBlocksError,
+  projectRefused,
+} from "../workspace/forgeAuth";
 import {
   checkoutOf,
   git,
@@ -67,6 +73,7 @@ import {
   type WorkspaceService,
   type WorkspaceServiceOptions,
 } from "../workspace/workspaceService";
+import { ProjectAccounts } from "./projectAccounts";
 
 /** A clone's folder name here, by the origin it was cloned from. */
 function cloneKey(origin: string): string {
@@ -151,6 +158,10 @@ export type WorkingCopiesOptions = Pick<WorkspaceServiceOptions, "pnpm" | "pool"
    * kind, so a refused clone there reads as that host's sign-in being needed.
    */
   knownHosts?: () => readonly KnownForgeHost[];
+  /** The work mode's record of the account each project uses; one of its own when absent. */
+  projectAccounts?: ProjectAccounts;
+  /** What a project's host names as stopping this computer's own sign-in, by `account` where one is named, from it. */
+  projectBlock?: (origin: string, account?: string) => Promise<ProjectBlock | undefined>;
   /** The free disk space where working copies go, in bytes; the disk's own reading unless named. */
   freeBytes?: (dir: string) => number;
   /**
@@ -159,7 +170,7 @@ export type WorkingCopiesOptions = Pick<WorkspaceServiceOptions, "pnpm" | "pool"
    * Absent, as with no endpoint, a move carries none.
    */
   gitCreated?: Pick<GitEndpoint, "createdBy" | "carryCreated">;
-  /** What a container runtime here says of itself; its own program's answer unless named. */
+  /** What a container runtime here says of itself, needed only for a task that runs in one. */
   runtimeFact?: (runtime: ContainerRuntime) => Promise<RuntimeFact>;
 };
 
@@ -205,14 +216,12 @@ export class WorkingCopies {
   /** Tasks whose commands run in a container, as the order making their copy said. */
   private readonly contained = new Set<string>();
   private readonly signedInTo: (host: string) => boolean;
+  private readonly projectBlock: WorkingCopiesOptions["projectBlock"];
   private readonly gitCreated: WorkingCopiesOptions["gitCreated"];
-  private readonly runtimeFact: NonNullable<WorkingCopiesOptions["runtimeFact"]>;
+  private readonly runtimeFact: WorkingCopiesOptions["runtimeFact"];
   private readonly signedInAs: (host: string, account: string) => boolean;
-  /**
-   * The account each origin's project uses, as the home last named it: a
-   * clone's requests are made before any task's note names it.
-   */
-  private readonly originAccounts = new Map<string, string | undefined>();
+  /** A clone's requests are made before any task's note names the project's account. */
+  private readonly projectAccounts: ProjectAccounts;
   private readonly knownHosts: () => readonly KnownForgeHost[];
   /** Tasks whose branch is left in a repository here with no folder, as last found (`findLeftovers`). */
   private readonly leftoverTasks = new Set<string>();
@@ -229,9 +238,11 @@ export class WorkingCopies {
   constructor(dataDir: string, options: WorkingCopiesOptions = {}) {
     this.signedInTo = options.signedInTo ?? (() => false);
     this.gitCreated = options.gitCreated;
-    this.runtimeFact = options.runtimeFact ?? ((runtime) => runtimeFact(runtime));
+    this.runtimeFact = options.runtimeFact;
+    this.projectBlock = options.projectBlock;
     this.signedInAs = options.signedInAs ?? (() => true);
     this.knownHosts = options.knownHosts ?? (() => []);
+    this.projectAccounts = options.projectAccounts ?? new ProjectAccounts(this.knownHosts);
     this.worktreesDir = worktreesDirOf(dataDir);
     this.reposDir = join(dataDir, "repos");
     this.defaultWorkspaceDir = join(dataDir, "default-workspace");
@@ -303,13 +314,13 @@ export class WorkingCopies {
     repository: string,
   ): Promise<{ account?: string } | undefined> {
     const of = (account: string | undefined) => (account ? { account } : {});
-    if (owner.kind === "task") {
+    if (owner.kind === "task" || owner.kind === "cleanup") {
       const note = await this.branchNote(owner.taskId);
       // A task's fork and its project are on one host and use one account.
       if (note?.origin && forgeOf(note.origin).host === host.toLowerCase()) return of(note.account);
     }
-    for (const [origin, account] of this.originAccounts)
-      if (isRepository(origin, host, repository)) return of(account);
+    const named = this.projectAccounts.at(host, repository);
+    if (named) return named;
     const names = await readdir(this.branchesDir).catch(() => [] as string[]);
     for (const name of names) {
       const note = await this.branchNote(name.replace(/\.json$/, ""));
@@ -331,13 +342,21 @@ export class WorkingCopies {
     );
   }
 
+  /** The organization that stops this computer's git from a project, asked with the account that git used. */
+  private async blockOf(origin: string): Promise<ProjectBlock | undefined> {
+    const { host, owner, name } = forgeOf(origin, this.knownHosts());
+    if (!host || !owner || !name) return undefined;
+    const project = await this.accountFor({ kind: "fetch" }, host, `${owner}/${name}`);
+    return this.projectBlock?.(origin, project?.account);
+  }
+
   /**
    * Notes the account the home named for a project, so its clone's
    * requests use it; a project that names an account this computer holds
    * no sign-in to waits for that sign-in here, never using another.
    */
   private requireAccount(project: { origin: string; account?: string }): void {
-    this.originAccounts.set(project.origin, project.account);
+    this.projectAccounts.name(project.origin, project.account);
     const where = forgeOf(project.origin, this.knownHosts());
     if (
       project.account &&
@@ -552,6 +571,7 @@ export class WorkingCopies {
       this.contained.delete(task);
       return;
     }
+    if (!this.runtimeFact) throw new Error(`Nothing here can ask ${runsIn} how it is.`);
     const fact = await this.runtimeFact(runsIn);
     const refused = runtimeRefusal(fact, null);
     if (refused) throw new RuntimeNotReady(refused, fact);
@@ -798,7 +818,12 @@ export class WorkingCopies {
       return { dir, cloned: true };
     } catch (caught) {
       await rm(making, { recursive: true, force: true }).catch(() => undefined);
-      throw forgeAuthRequired(origin, caught, this.knownHosts()) ?? caught;
+      const signIn = forgeAuthRequired(origin, caught, this.knownHosts());
+      if (signIn) throw signIn;
+      const block = projectRefused(origin, caught, this.knownHosts())
+        ? await this.blockOf(origin).catch(() => undefined)
+        : undefined;
+      throw block ? new OrganizationBlocksError(block) : caught;
     }
   }
 
@@ -1126,7 +1151,7 @@ export class WorkingCopies {
       const workspace = await this.workspaceOf(task);
       if (!workspace) throw new Error("No working copy is here for this task.");
       const branch = workspace.branch || (await branchOfTask(workspace.repoDir, task));
-      await bringTaskBranch(workspace.cwd);
+      await bringTaskBranch(workspace.cwd, { whole: true });
       const { manifest, pack } = await packWork(
         workspace.cwd,
         branch,

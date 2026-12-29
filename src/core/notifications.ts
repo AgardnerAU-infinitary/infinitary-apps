@@ -1,3 +1,4 @@
+import { mergeEffectOf } from "@shared/cardActionEffects";
 import {
   COMPLETION_CARD_HEADINGS,
   type DomNode,
@@ -6,14 +7,7 @@ import {
   NON_COPY,
   textOf,
 } from "@shared/cardHeadings";
-import {
-  type Card,
-  type CardMessage,
-  cardPresentation,
-  isStoryNote,
-  mergeEffectOf,
-  onStage,
-} from "@shared/cards";
+import { type Card, type CardMessage, cardPresentation, isStoryNote, onStage } from "@shared/cards";
 import { endedLineWords } from "@shared/endedCard";
 import * as m from "@shared/i18n/messages.generated";
 import { cutText } from "@shared/textCut";

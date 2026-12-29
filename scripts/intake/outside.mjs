@@ -48,13 +48,13 @@ const FEEDBACK_LABEL = "from-app";
 
 /**
  * Why intake leaves an item alone, or null when it answers it. `labels` are the item's label names,
- * `canWrite` whether its author can write, and `base` a pull request's base branch, which names a
- * listing before its label does.
+ * `canWrite` whether its author can write, `base` a pull request's base branch, which names a
+ * listing before its label does, and `fromDiscord` whether it has a `discordAuthor` (discord-mark.mjs).
  */
-export function leftAlone(item, { labels, canWrite, base }) {
+export function leftAlone(item, { labels, canWrite, base, fromDiscord = false }) {
   if (isRegistryItem(labels) || base === REGISTRY_BRANCH) return "registry";
   if (isAutomation(item)) return "automation";
-  return canWrite && !labels.includes(FEEDBACK_LABEL) ? "canWrite" : null;
+  return canWrite && !fromDiscord && !labels.includes(FEEDBACK_LABEL) ? "canWrite" : null;
 }
 
 /** Whether an item's author is an outside person, from GitHub's collaborator permission for that login. */

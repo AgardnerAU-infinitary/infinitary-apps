@@ -1,6 +1,7 @@
 {
   "placeAs": "jako {user}",
   "placeChose": "Automatycznie wybrano {computer}: można na nim uruchomić ten projekt i było miejsce na start.",
+  "placeChoseAnyway": "Automatycznie wybrano {computer}: żaden komputer nie miał miejsca, a zadanie uruchomiło się na twoje słowo.",
   "placeChoseBeside": "Automatycznie wybrano {computer}: można na nim uruchomić ten projekt i było miejsce na start. Dzięki temu zadanie zostało obok swojej podstawy, {task}, bez zmiany preferencji modelu.",
   "placeChoseOneTask": "Automatycznie wybrano {computer}: można na nim uruchomić ten projekt. Gdy macOS ma mało pamięci, uruchamia się tam jedno zadanie naraz.",
   "placeDirectedAwayWait": "Oczekiwanie na powrót komputera {computer}, zgodnie z twoją stałą wytyczną: „{direction}”. Rozpoczęta praca zostaje tam, gdzie się zaczęła.",

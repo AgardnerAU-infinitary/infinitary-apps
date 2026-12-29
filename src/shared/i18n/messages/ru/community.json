@@ -8,6 +8,8 @@
   "communityAllFiles": "Все файлы",
   "communityAllKinds": "Все",
   "communityAwayAdd": "Компьютер {computer} вне досягаемости, поэтому сейчас ничего нельзя добавить.",
+  "communityAwayChange": "Компьютер {computer} вне досягаемости, поэтому сейчас ничего нельзя изменить.",
+  "communityAwayOwn": "Компьютер {computer} вне досягаемости. То, что вы добавили и создали, появится, когда он снова будет на связи.",
   "communityAwayRead": "Компьютер {computer} вне досягаемости. То, чем делятся люди, появится, когда он снова будет на связи.",
   "communityBackTo": "Назад: {tab}",
   "communityBy": "автор {author} · v{version}",
@@ -149,7 +151,6 @@
     "many": "Показать все версии ({count})",
     "other": "Показать все версии ({count})"
   },
-  "communityShowMore": "Показать больше",
   "communityShowMoreCount": {
     "plural": "count",
     "one": "Показать ещё {count}",

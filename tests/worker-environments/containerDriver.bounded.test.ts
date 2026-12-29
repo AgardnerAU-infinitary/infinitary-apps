@@ -161,6 +161,46 @@ describe("the container driver, in every order", () => {
     }
   });
 
+  it("starts a stopped environment again for its owner alone, and never one that was destroyed", async () => {
+    const stop = (computer: MemoryComputer) => {
+      const one = computer.containers.get(nameOf(ID));
+      if (one) one.running = false;
+    };
+    const stopped: Act = async (driver, computer) => {
+      await driver.create(ID, SPEC);
+      stop(computer);
+      computer.events.length = 0;
+    };
+    const start =
+      (owner: string): Act =>
+      (driver) =>
+        driver.start(ID, owner);
+    await together(
+      { first: start("mine"), second: start("mine"), other: start("theirs") },
+      (computer, { first, second, other }) => {
+        expect([first?.value, second?.value]).toMatchObject([
+          { state: "ready" },
+          { state: "ready" },
+        ]);
+        expect(other?.refusedAs).toBe("owner");
+        expect(did(computer, "create")).toEqual([]);
+      },
+      stopped,
+    );
+    await together(
+      { first: start("mine"), second: destroy("mine") },
+      (computer, { first, second }) => {
+        expect(second).toEqual({ value: undefined });
+        // A start the destroy overtook is told so, and not that the runtime failed.
+        if (first?.value === undefined) expect(first).toEqual({ kind: "spec", refusedAs: "id" });
+        expect(computer.containers.has(nameOf(ID))).toBe(false);
+        const answered = computer.events.findIndex((event) => event.did === "answered");
+        expect(computer.events.slice(answered).map((event) => event.did)).not.toContain("start");
+      },
+      stopped,
+    );
+  });
+
   it("removes nothing for a caller that is not the owner", async () => {
     await together(
       { first: create(SPEC), second: destroy("theirs") },

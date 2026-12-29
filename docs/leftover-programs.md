@@ -38,8 +38,22 @@ A stop deletes what the task created, such as a machine or a simulator it made, 
 
 Every record close goes through `TaskClosing.closeAndPurge`, which begins the sweep as the record closes, after the crewmate's session and shell commands have ended (`LeftoverPrograms`, `src/core/tasks/leftoverPrograms.ts`): a finished, discarded, cancelled or failed task, a stronger-model retry's earlier attempt, and a task dropped before it started alike.
 The working copy's retirement and the temporary folder's removal (`TaskTempFiles`) wait for the sweep, so nothing that holds a folder is moved away under it.
+Neither holds the close's answer (`docs/task-record.md`, "After the close answers").
 
 1. Each registered stop runs once, newest first, in its own process group with the host's environment, for at most a minute; the file is emptied first, so a close asked again runs none, and a stop that failed or did not finish is kept (see "What a close leaves").
+   The task's own git key already opens nothing then,
+   and the key every other child carries only fetches,
+   so before the stops run the close marks each one with the branches the task created through the computer's git endpoint (`git`,
+   `stampGitBranches`),
+   which the endpoint then forgets.
+   Each run of a marked stop,
+   a hand-over's or a cleanup look's `rerun` included,
+   carries a key that may only delete those branches and closes when the stop ends (`docs/forge.md`,
+   "Crew git through the app");
+   a push the endpoint refused under it fails the stop even when its command exits cleanly,
+   as one ending in `|| true` does.
+   A stop handed on from another task keeps that task's branches.
+   A task's branches stay on the computer whose endpoint they were pushed through: a stop that runs on another computer gets a key for none of them there.
    The task's keeps follow the stops: a merged or answered close leaves each job running, and any other close runs each keep's remove once, in the job's kept folder (see "A job the captain asked to keep").
 2. The app lists the programs that hold a file open under the working copy or the temporary folder, or work in one of them: through `lsof` on a Mac, `/proc` on Linux, and on Windows each program's working folder and program file as the system lists them (`src/core/placed/folderHolders.ts`).
    Only the names under those folders are kept from what the system lists.

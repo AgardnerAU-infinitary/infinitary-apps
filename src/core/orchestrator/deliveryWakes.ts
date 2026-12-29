@@ -13,8 +13,8 @@ import type {
   FirstmateAfterMergeStep,
   RaisedRequiredAction,
 } from "@shared/afterMerge";
+import { formatDurationShort } from "@shared/durationWords";
 import { INTEGRATION_APPROVAL_WORDS } from "@shared/integrations";
-import { formatDurationShort } from "@shared/quotaSignals";
 import { appTool, inSeatCommands, seatTool } from "../axi/appToolWords";
 import { behindNotePlain, type LineBehind } from "../batches/lineBehind";
 import { INTEGRATIONS_COMMAND } from "../integrations/commandWords";

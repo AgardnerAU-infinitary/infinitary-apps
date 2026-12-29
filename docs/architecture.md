@@ -13,7 +13,17 @@ Releases are **properly signed and notarized**, never ad-hoc signed (captain-dir
 - Production-quality **Electron** desktop app.
 - **Local-only.**
   No SaaS, no hosted backend, no account system of ours.
-  Two services of ours carry the person's work, both sealed: the share service, reached only when the person shares a card as a link (INF-14427, `docs/card-links.md`), and the card-push relay (captain-approved 2026-11-17, INF-4774's direction A): reached only for a paired phone that asked for pushes, it forwards cards sealed so only that phone can read them (`docs/phone-push.md`).
+  Two services of ours carry the person's work,
+  both sealed:
+  the share service,
+  reached only when the person shares a card as a link (INF-14427,
+  `docs/card-links.md`),
+  which can open only the link's preview,
+  and only while answering a request for the link,
+  and the card-push relay (captain-approved 2026-11-17,
+  INF-4774's direction A):
+  reached only for a paired phone that asked for pushes,
+  it forwards cards sealed so only that phone can read them (`docs/phone-push.md`).
   Outbound network is limited to: the vendor’s installer and its downloads on the person’s Install Claude Code or Install Codex CLI click (`docs/subscriptions-tab.md`), first-party provider APIs (via Pi, including quota/usage endpoints using Infinitary-managed keys), Pi's model catalog at `pi.dev` (unauthenticated `GET /api/models/providers/<id>`, ETag-revalidated, ~4h cache - captain-approved 2026-08-17, and for Anthropic and OpenAI also while a custom connection is set up or saved - captain-approved 2026-11-17, and once more for an account's provider on each press of that account's Check for new models, inside the cache window too - captain-approved 2026-12-03, see §16.3), each signed-in Codex or Grok account's own model list (`chatgpt.com/backend-api/codex/models`, `api.x.ai/v1/models`, with that account's credential exactly as its quota read sends it - `docs/model-lists.md`), each signed-in OpenCode Go account's usage reading (`opencode.ai/inference/go/v1/usage`, with that account's own pasted key - `docs/quota.md`), the pinned voice-model download, the public tap's update targets file, builds file and GitHub releases metadata for the update indicator, and on Linux the offered build's download from the tap's release when the person presses Install, the Web search list's sources while their switches are on (`docs/web-search.md`): Exa Free's public search (`mcp.exa.ai`, the query alone), and a search service the person adds with their own API key (Brave Search at `api.search.brave.com`, Exa at `api.exa.ai`, the query with that key, applied inside Secrets), a native decision model's endpoint (`api.typesafe.ai/v1/systemone` with the person's TypeSafe key, `generativelanguage.googleapis.com/v1beta/decisions` with the person's Gemini key, each applied inside Secrets where Secrets runs, or a signed-in provider's decision address through the selected account's Pi runtime: `openrouter.ai/api/v1/systemone` for OpenRouter, and `opencode.ai/inference/go/systemone/v1/systemone` for OpenCode Go, reached only through the selected Go account with its own key), only while the user has turned it on and accepted its approval screen - it carries the facts of the decision model uses listed in `docs/decision-models.md` that are switched on, and nothing reaches it on a default install -, OpenRouter browser sign-in at `openrouter.ai/auth` and its `POST openrouter.ai/api/v1/auth/keys` key exchange, with a local loopback callback listener only while sign-in is underway, the diagnostics endpoint (§12), only while the person has turned the Diagnostics switch on and seen the payload once, and no administrator's policy turns Diagnostics off (`docs/sharing.md`, `docs/managed-policy.md`); nothing reaches it on a default install either - and the host a project lives on, only for a project whose changes are offered there (the forge seam, `docs/forge.md`): git's own fetch and push to that project's approved origin and owned contribution fork, and on GitHub its API (`api.github.com`, with the person's in-app GitHub sign-in, listed like the quota endpoints) plus GitHub's device-flow sign-in at `github.com/login/device/code` and `github.com/login/oauth/access_token`, only when the person starts a sign-in in Settings -> Integrations (§16.7, `docs/integrations.md`).
   GitLab discovery, merge-request delivery, a crewmate's pipeline evidence and API calls, and the open-changes read reach `https://<host>/api/v4` on gitlab.com or a self-hosted server the person names, only through the app's own per-host sign-in (`docs/forge.md`, "GitLab sign-in and projects", "GitLab merge requests", "Workflow logs and artifacts", "The gateway"); a job's artifacts archive is then fetched, without the key, from the storage GitLab redirects it to: gitlab.com's artifacts CDN or Google Cloud Storage, or Amazon S3, Azure Blob or Google Cloud Storage for a self-hosted server.
   GitLab browser sign-in reaches `https://<host>/oauth/authorize_device` and `/oauth/token` for a public application the person registers there; it uses the existing browser-and-code flow with no listener or application secret (`docs/forge.md`, "Browser sign-in and renewal").
@@ -23,7 +33,10 @@ Releases are **properly signed and notarized**, never ad-hoc signed (captain-dir
   A copy updating itself fetches the same release file from `https://github.com/infinitary-labs/infinitary-apps/releases/download/`,
   following GitHub's redirect to its release-asset storage,
   when that host crawls or fails (`docs/alpha.md`,
-  "An update that crawls").
+  "An update that crawls"),
+  and so does a paired Mac or Windows PC downloading its own copy,
+  or this computer getting one for it (`docs/devices.md`,
+  "Two places for a paired computer's download").
   When the person presses Add or Update for a Mac reached by its address, that Mac may download this computer's published version from that download service or the public tap's GitHub release, following HTTPS redirects to its release-asset storage and checking the published SHA-256 and the release publisher's signature before starting the app.
   The same download, with the same checks, is made by a Mac a command added when the person presses Update and it takes the download order, and by the command for another Mac after the person there types yes (`docs/devices.md`, "Downloading over the connection" and "Joining by a command").
   A call with the first mate reaches the live voice model the person picked,
@@ -232,7 +245,7 @@ within about 5 seconds,
 even one that ignores its stop,
 and the same conversation goes on from its saved id (`docs/firstmate-runaway-hardening.md`,
 "The person's stop").
-No surface offers it yet: there is no `inf:firstmate:abort`.
+A window asks with `inf:firstmate:interrupt`, which names the turn it showed (`docs/composer.md`, "Interrupting your first mate"); no agent can call it.
 Crewmate task abort exists (`inf:task:abort` → supervisor cancel; the first mate also has `interrupt_crewmate`).
 The captain chose the interrupt on 2026-12-27, which replaces their 2026-08-14 choice that a live first mate turn could be redirected and not stopped.
 Nothing the app does by itself ends a turn that ignores its limit (their answer the same day).
@@ -279,7 +292,7 @@ or a git older than 2.38, which cannot say what a merge commit was writing.
 The refusal then says the folder was not put back and where copies of the replaced ignored files are.
 Any other failure that leaves no unmerged paths, such as a project filter that fails on the change's files, is refused with git's own reason and never as a conflict.
 A merge commit is signed when the project's own `commit.gpgsign` asks for it,
-which every other git command the app runs leaves off (`MergeSigner` in `src/core/workspace/signedMerge.ts`).
+which every other git command the app runs leaves off, a new project's first commit aside (`MergeSigner` in `src/core/workspace/signedMerge.ts`; `docs/fleet.md`, "A new project's first commit").
 It is signed before the folder or the branch changes,
 with the person's own signing program asking in its own window for at most 60 seconds,
 while Activity says so and later merges into the project wait.
@@ -437,7 +450,28 @@ A Pi-served session - the seat, a crewmate or a question - is a Pi `AgentSession
 - **Auth (decision D-5, generalized by rev-7)**: **app-scoped auth stores under `userData`, using Pi's own `login()` flows** via `ModelRuntime.create({ authPath })` - Pi implements the OAuth dance (external browser + loopback callback) per provider; auto-refresh is Pi's.
   We hand-roll nothing.
   Since the account broker (§16) there is one store *per account* under `userData/accounts/`, each with its own `ModelRuntime`; the base `userData/auth/` runtime serves custom providers (models.json) and account-less sessions.
-- **Provider set (current offering)**: **Codex, xAI, Kimi Code, GitHub Copilot and OpenCode Go** are Pi subscriptions (OpenCode Go signs in only with a pasted key); a key sign-in to any of them or to OpenRouter is read from the account's own store and never from a variable on the computer such as `XAI_API_KEY`, `OPENROUTER_API_KEY`, `KIMI_API_KEY`, `COPILOT_GITHUB_TOKEN` or `OPENCODE_API_KEY`, so such a variable signs no account in and lends no account's runtime that provider's models (`storedKeyOnly`, registered for every catalog Pi provider but Amazon Bedrock in `src/core/pi/modelRuntime.ts`); every runtime, the catalog runtime included, also registers Infinitary's own `google-ai-plan` and `google-ai-ultra` providers with no sign-in and no models in place of Pi's, so no runtime offers a Google sign-in through Pi's own Google client (`googleAiPlanGuards`); **Claude** runs on its own client and serves the first mate as well as crew (rev-9), and **Antigravity** runs crewmates only on the person's installed program (`docs/antigravity-client.md`); **OpenRouter** connects either by signing in with a browser or with an API key (labeled "API key", the same words as every other API-key sign-in).
+- **Provider set (current offering)**:
+  **Codex,
+  xAI,
+  Kimi Code,
+  GitHub Copilot and OpenCode Go** are Pi subscriptions (OpenCode Go signs in only with a pasted key);
+  a key sign-in to any of them or to OpenRouter is read from the account's own store and never from a variable on the computer such as `XAI_API_KEY`,
+  `OPENROUTER_API_KEY`,
+  `KIMI_API_KEY`,
+  `COPILOT_GITHUB_TOKEN` or `OPENCODE_API_KEY`,
+  so such a variable signs no account in and lends no account's runtime that provider's models (`storedKeyOnly`,
+  registered in `src/core/pi/modelRuntime.ts` for every provider Pi builds in but Amazon Bedrock);
+  a provider Pi builds in and Infinitary does not offer,
+  such as OpenAI with `OPENAI_API_KEY`,
+  takes the computer's variable only while the app's `models.json` defines it;
+  every runtime,
+  the catalog runtime included,
+  also registers Infinitary's own `google-ai-plan` and `google-ai-ultra` providers with no sign-in and no models in place of Pi's,
+  so no runtime offers a Google sign-in through Pi's own Google client (`googleAiPlanGuards`);
+  **Claude** runs on its own client and serves the first mate as well as crew (rev-9),
+  and **Antigravity** runs crewmates only on the person's installed program (`docs/antigravity-client.md`);
+  **OpenRouter** connects either by signing in with a browser or with an API key (labeled "API key",
+  the same words as every other API-key sign-in).
   Amazon Bedrock serves Claude models through the built-in agent after connecting a named AWS profile or a Bedrock API key with an AWS region, sent straight to AWS or through the organization's own address; with that address it may connect with no key (§1).
   Browser sign-in opens `openrouter.ai/auth`, exchanges the returned authorization with `POST openrouter.ai/api/v1/auth/keys`, and listens on a local loopback callback while sign-in is underway.
   The standing rule (captain, 2026-09-24, widened 2026-11-11 and 2026-12-11): supported subscriptions are only those that run through Pi; Claude, Antigravity and Cursor (through Grok Build, crew only) are the three exceptions (`docs/principles.md`).
@@ -878,6 +912,7 @@ The app's own release workflows and Homebrew cask distribution carry the release
   It escapes once the bundle is complete, after Vite's own last pass, which prints every chunk again in UTF-8 for any target but `esnext`, as every Electron target is, and it escapes the worker scripts and the scripts imported by `?url` that the bundle holds as files.
   The build then reads every script in its folder and fails, naming each file and letter, when one still holds a letter past ASCII, such as a file copied as it is from a public folder (`tests/ascii-source.test.ts`).
   The escape reaches only what the build writes, so a package it leaves outside keeps its letters.
+  The panel frame library under `out/frame-lib/` escapes and refuses the same way, its word catalog's chunk aside (`docs/ui-plugins.md`, "The frame realm").
   The Claude agent SDK, one file already, is bundled for this alone: its `sdk.mjs` holds letters past ASCII.
   The main build minifies each chunk once the bundle is complete, keeping function and class names (`scripts/minify-main.ts`): every process that loads the main code holds its whole source, so a smaller source is less memory in each, while stack traces and the freeze watchdog's call paths still name functions as the source does.
   Code another thread or window runs is written as string text, which minifying leaves as written; a function's own source taken with `toString()` would carry a call to the name-keeping helper without the helper, so the main code sends none.
@@ -1072,6 +1107,10 @@ A Claude subscription is reachable only through Claude's own client - its OAuth 
   `resolveModel` (`firstmateModelPick.ts`) derives only a model that can answer the first mate (its role, and an account the seat can stand on), and ranks high → medium → premium → low across Pi and Claude without provider preference; within a level a model whose description says it reads pictures goes first, so a pasted picture reaches a first mate that can read it, while the level still outranks pictures.
   An Auto derivation may choose Claude, while a later cross-provider move still asks the captain.
   A saved model on a provider that no longer serves the first mate is replaced at the next attach by the Auto pick, which is saved; when the build still offers that provider for crewmates only (Antigravity), one card also names the new model and the first turn gets the `seat-moved` wake carrying the recent turns (`crewOnlyFirstmate`, `firstmateCrewOnlyCard`, `FirstmateSeat.leaveCrewOnly`); with no other model, the first-run gate asks for a subscription.
+  A saved model of a provider Pi builds in and Infinitary does not offer is replaced the same way, with no card, when only a key set on the computer could ever have served it (`savedPick`).
+  That is so when no sign-in to the provider is stored and `models.json` was read and does not define it (`onlyComputerKeyServed`).
+  A saved model its definition or sign-in cannot serve right now stays, such as one whose variable is unset or whose `models.json` cannot be read for one start.
+  The bare `anthropic` provider is the exception: a saved model on it is replaced even when `models.json` defines it (`resolveModel`).
   The first-run gate counts the same models, and stays down while an account the seat could stand on is only paused by a typed cut-off (`Flagship.standsOnCutOff`): the pause card speaks for it.
   Before rev-9 the same gate made Claude crewmate-only.
   Asserted in `flagship.test.ts` and e2e.
@@ -1281,7 +1320,20 @@ The app's own sign-in to the host a project lives on - GitHub, for now - is a SI
 - **GitHub CLI's sign-in.**
   A GitHub host may instead sign in through the person's own GitHub CLI, for an organization that blocks third-party OAuth apps: the file then names the way (`cli`) and the program's path, never a token, and `ForgeSignIns.token` and the git helper ask the program at the moment a sign-in is needed (`docs/forge.md`, "GitHub CLI's sign-in").
   Everything above `token` stays as it is.
-- **Health, through the five rules** (§16.4) on the supervisor's tick: `GET /user` 200 is `ok`; a 401 is `needs_reauth` only on proof - no refresh token, a refused renewal, or a 401 that survived a real renewal (GitHub's OAuth App sign-ins are eight-hour sign-ins with a refresh token by default since 2026-08-14; the app renews them, `docs/forge.md`) - and raises the one host card `card-forge-<host>`, which takes itself down when GitHub answers again; a 403 on a spent allowance, a 5xx or no network is `unavailable`, retried, never a sign-out; an unreadable store is `unknown`.
+- **Health,
+  through the five rules** (§16.4) on the supervisor's tick:
+  `GET /user` 200 is `ok`;
+  a 401 is `needs_reauth` only on proof - no refresh token,
+  a refused renewal,
+  or a 401 that survived a real renewal (GitHub's OAuth App sign-ins are eight-hour sign-ins with a refresh token by default since 2026-08-14;
+  the app renews them,
+  `docs/forge.md`) - and raises the one host card `card-forge-<host>`,
+  which takes itself down when GitHub answers again;
+  a 403 for reaching the rate limit,
+  a 5xx or no network is `unavailable`,
+  retried,
+  never a sign-out;
+  an unreadable store is `unknown`.
   A forge request refused with 401 asks for a health read at once rather than trusting one refusal.
 - **Git never prompts, and holds no sign-in.**
   Every child the core starts carries `GIT_TERMINAL_PROMPT=0` and reaches a host the app signs in to only through the app's git endpoint on loopback, which adds the sign-in in the app's own process (rev-18; `docs/forge.md`, "Crew git through the app"); `GIT_CONFIG_PARAMETERS` empties the credential helpers for each host git answers with the app's sign-in alone (on the home, github.com, gitlab.com, bitbucket.org and each host on the person's own server with a sign-in; on a computer that runs work, github.com and each host it holds a sign-in for), so neither the keychain helper nor another program's sign-in ever answers for them under the app, while every other host keeps the person's own helpers.

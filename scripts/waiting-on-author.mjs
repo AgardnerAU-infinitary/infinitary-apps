@@ -13,11 +13,16 @@
  * (scripts/intake/whose-turn.mjs), so a label left on by a failed or late run
  * never reminds or closes an item that waits on the maintainers.
  *
+ * An issue the crew filed from Discord waits on a person with no account here,
+ * so its reminder names nobody and only a comment that carries their words
+ * over starts the count again (scripts/intake/discord-mark.mjs).
+ *
  * The workflow that runs it (waiting-on-author.yml) checks out only this
  * project's own copy of this file and the scripts it reads.
  */
 
 import { WAITING } from "./intake-labels.mjs";
+import { discordAuthor, relayedFor } from "./intake/discord-mark.mjs";
 import { turnReader } from "./intake/turn-facts.mjs";
 import { whoseTurn } from "./intake/whose-turn.mjs";
 
@@ -31,6 +36,11 @@ const BOT = "github-actions[bot]";
 const kind = (item) => (item.pull_request ? "pull request" : "issue");
 
 export function reminderComment(item) {
+  if (discordAuthor(item))
+    return [
+      REMINDER_MARK,
+      `This issue is waiting on the person who wrote the Discord post it came from: the newest reply above says what it needs. If nothing changes in the next ${CLOSE_DAYS - REMIND_DAYS} days, it closes on its own. An answer in the Discord thread is carried over here, starts that count again, and puts it back in line for a maintainer.`,
+    ].join("\n");
   return [
     REMINDER_MARK,
     `@${item.user.login}, this ${kind(item)} is waiting on you: the newest reply above says what it needs. If nothing changes in the next ${CLOSE_DAYS - REMIND_DAYS} days, it closes on its own. Any reply from you starts that count again, and puts it back in line for a maintainer${item.pull_request ? " unless a failed check on it still needs a change" : ""}.`,
@@ -38,6 +48,11 @@ export function reminderComment(item) {
 }
 
 export function closeComment(item) {
+  if (discordAuthor(item))
+    return [
+      CLOSE_MARK,
+      `This issue closes because it waited ${CLOSE_DAYS} days on the person who wrote the Discord post it came from. Thank you for it. You are welcome to pick it up again: write in the Discord thread, or open a new issue that links this one.`,
+    ].join("\n");
   return [
     CLOSE_MARK,
     `This ${kind(item)} closes because it waited on its author for ${CLOSE_DAYS} days. Thank you for it. You are welcome to pick it up again: open a new ${kind(item)} that links this one.`,
@@ -47,10 +62,13 @@ export function closeComment(item) {
 /** When an item started waiting, from its timeline, as milliseconds; null when the label's addition is not found. */
 export function waitingSince(item, timeline) {
   const author = item.user?.id;
+  const onDiscord = discordAuthor(item);
   const times = timeline.flatMap((event) => {
     if (event.event === "labeled" && event.label?.name === WAITING) return [event.created_at];
     if (event.event === "committed") return [event.committer?.date];
     const actor = event.actor ?? event.user;
+    if (onDiscord)
+      return event.event === "commented" && relayedFor({ user: actor, body: event.body }, onDiscord) === onDiscord ? [event.created_at] : [];
     if (
       actor?.id === author &&
       ["commented", "reopened", "head_ref_force_pushed"].includes(event.event)

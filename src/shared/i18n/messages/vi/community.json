@@ -8,6 +8,8 @@
   "communityAllFiles": "Tất cả tệp",
   "communityAllKinds": "Tất cả",
   "communityAwayAdd": "{computer} đang ngoài tầm với nên hiện chưa thể thêm gì.",
+  "communityAwayChange": "{computer} đang ngoài tầm với nên hiện chưa thể thay đổi gì.",
+  "communityAwayOwn": "{computer} đang ngoài tầm với. Những gì bạn đã thêm và tạo sẽ hiện khi máy trở lại.",
   "communityAwayRead": "{computer} đang ngoài tầm với. Những gì mọi người chia sẻ sẽ hiện khi máy trở lại.",
   "communityBackTo": "Quay lại {tab}",
   "communityBy": "của {author} · v{version}",
@@ -116,7 +118,6 @@
     "plural": "count",
     "other": "Hiện tất cả {count} phiên bản"
   },
-  "communityShowMore": "Xem thêm",
   "communityShowMoreCount": {
     "plural": "count",
     "other": "Xem thêm {count}"

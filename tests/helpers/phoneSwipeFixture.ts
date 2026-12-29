@@ -664,7 +664,8 @@ function rewriteSwipeStrip(core: Core): Record<string, string> {
   if (before.body === after.body) throw new Error("The checks line did not change");
   if (before.same !== after.same) throw new Error("More than the checks line changed");
   cards.addFirstmateCard({
-    id: "strip-arrival",
+    // Its own for each merge card: a card the phone showed before is not new again under the same id.
+    id: `${seeded.taskId}-arrival`,
     title: strip.arrival,
     body: "<p>The rowing club asks for the radio on Sunday.</p>",
     actions: [{ id: "lend", label: "Lend it", default: true }],
@@ -675,11 +676,39 @@ function rewriteSwipeStrip(core: Core): Record<string, string> {
   return { arrival: strip.arrival };
 }
 
+/** The tall card is seeded once for each place its question opens from, each time as a card of its own. */
+let tallBuoys = 0;
+
+/** One merge card whose Discard asks first. `key` names its task and card, which a home seeds once. */
+async function seedSwipeDiscardFixture(
+  core: Core,
+  key: string,
+  body: string,
+): Promise<Record<string, string>> {
+  await clearPhoneCards(core);
+  const title = "The chart shows the buoy";
+  const id = raiseMergeCard(core, {
+    task: { id: `${key}-chart`, title: "Mark the buoy on the chart" },
+    id: `${key}-merge`,
+    title,
+    body,
+    other: {
+      id: "discard",
+      label: "Discard",
+      danger: true,
+      effect: { kind: "settle", mode: "discard" },
+    },
+  });
+  seededCardIds.set(core, new Map([[`${key}-merge`, id]]));
+  core.services.supervisor.cards.flushBroadcast();
+  return { title };
+}
+
 /**
  * Handles `POST swipe-decide-fixture`, `POST swipe-deck-order-fixture`, `POST swipe-held-deck-fixture`,
  * `POST swipe-held-arrival`, `POST swipe-held-change`, `POST swipe-plan-fixture`, `GET swipe-plan-critique`,
  * `POST swipe-finding-fixture`, `GET swipe-finding-advice`, `POST swipe-careful-fixture`, `GET swipe-review-presses`,
- * `POST swipe-discard-fixture`, `POST swipe-strip-fixture`, `POST swipe-strip-rewrite`,
+ * `POST swipe-discard-fixture`, `POST swipe-discard-tall-fixture`, `POST swipe-strip-fixture`, `POST swipe-strip-rewrite`,
  * `POST swipe-stopped-note-fixture` and `GET swipe-decide-state` for the `cards-swipe` journey part.
  */
 export async function phoneSwipeCommand(core: Core, route: string): Promise<unknown> {
@@ -694,24 +723,18 @@ export async function phoneSwipeCommand(core: Core, route: string): Promise<unkn
   }
   if (route === "POST swipe-held-arrival") return raiseHeldDeckArrival(core);
   if (route === "POST swipe-held-change") return changeHeldDeckFirst(core);
-  if (route === "POST swipe-discard-fixture") {
-    await clearPhoneCards(core);
-    const title = "The chart shows the buoy";
-    const id = raiseMergeCard(core, {
-      task: { id: "buoy-chart", title: "Mark the buoy on the chart" },
-      id: "buoy-merge",
-      title,
-      body: "<p>The chart marks the test buoy outside the channel.</p>",
-      other: {
-        id: "discard",
-        label: "Discard",
-        danger: true,
-        effect: { kind: "settle", mode: "discard" },
-      },
-    });
-    seededCardIds.set(core, new Map([["buoy-merge", id]]));
-    core.services.supervisor.cards.flushBroadcast();
-    return { title };
+  if (route === "POST swipe-discard-fixture")
+    return await seedSwipeDiscardFixture(
+      core,
+      "buoy",
+      "<p>The chart marks the test buoy outside the channel.</p>",
+    );
+  if (route === "POST swipe-discard-tall-fixture") {
+    const marks = Array.from(
+      { length: 6 },
+      (_, at) => `<p>Buoy ${at + 1} stands outside the channel, as the harbour office asked.</p>`,
+    );
+    return await seedSwipeDiscardFixture(core, `tall-buoy-${++tallBuoys}`, marks.join(""));
   }
   if (route === "POST swipe-strip-fixture") return await seedSwipeStripFixture(core);
   if (route === "POST swipe-strip-rewrite") return rewriteSwipeStrip(core);

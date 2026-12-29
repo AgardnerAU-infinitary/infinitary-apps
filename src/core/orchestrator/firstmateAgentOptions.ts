@@ -2,6 +2,7 @@ import type { ActionActor, ActionName } from "@shared/actions";
 import type { CutOff } from "@shared/authFailure";
 import type { TurnFailureReason, TurnTrigger } from "@shared/diagnostics";
 import type { FmEvent, FmUsage } from "@shared/events";
+import type { FirstmateTurnView } from "@shared/firstmateTurn";
 import type { ForgeSignInState } from "@shared/forges";
 import type { ModelSlotsView } from "@shared/modelSlots";
 import type { ModelsCatalogView, QuotaSnapshotView, Slot } from "@shared/quota";
@@ -118,6 +119,12 @@ export type FirstmateAgentOptions = {
   localOrchestrator?: LocalOrchestratorSeat;
   availableModels: () => { provider: string; id: string }[];
   /**
+   * Whether nothing but a key set on the computer could ever have served a
+   * provider (`onlyComputerKeyServed`, modelRuntime.ts), so a pick saved on it
+   * was never the person's. Omitted means every saved pick is theirs (tests).
+   */
+  onlyComputerKeyServed?: (providerId: string) => boolean;
+  /**
    * The listed part of that pool (docs/model-lists.md): what the fallbacks
    * that fall through every slot may pick when nothing else answers, so an
    * unslotted catalog's first id - an old model nobody chose - never
@@ -204,6 +211,8 @@ export type FirstmateAgentOptions = {
    */
   secretAsks?: SecretAskReach;
   broadcastEvent: (event: FmEvent) => void;
+  /** The turn a window can interrupt reads differently, null once none runs. Absent in tests of anything else. */
+  turnTold?: (turn: FirstmateTurnView | null) => void;
   /** Synchronous acceptance witness; applies to main input and card-thread turns alike. */
   onCaptainTurnAccepted?: () => void;
   correctionCase?: (request: CorrectionCaseRequest) => Promise<unknown>;

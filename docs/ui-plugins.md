@@ -423,7 +423,11 @@ The bar says nothing of its own at rest: the status reason beside the pill says 
 The one exception is a start that could not begin: Could not start and its reason sit between Drop task and Try again, never in the title row (`RecordPaneFooter`'s `notice`).
 The shared `recordStartOf` (`src/shared/recordStart.ts`) reads that line and the pill's reason while a start is in flight from the task's typed start fields and the time, for the record and for the phone's record alike.
 It also says, as a typed fact, whether that reason is a start in flight, which the record's title row draws in the plain color rather than the quiet one in every language (`RecordPaneChrome`'s `startInFlight`).
-Its state is read only from the task's typed fields through the shared `recordBarOf` (`src/shared/recordBar.ts`), never its prose; Done records and rows with no button have no bar; eligible dropped work offers Start again in the next slot (`docs/task-record.md`, "Starting dropped work again").
+Its state is read only from the task's typed fields through the shared `recordBarOf` (`src/shared/recordBarRule.ts`),
+never its prose;
+Done records and rows with no button have no bar;
+eligible dropped work offers Start again in the next slot (`docs/task-record.md`,
+"Starting dropped work again").
 The design skill's `TaskRecord` owns the layout and the attention box's words.
 
 | Task (typed, through the shared status) | End slot | Next slot |
@@ -433,6 +437,7 @@ The design skill's `TaskRecord` owns the layout and the attention box's words.
 | Backlog or Queued with live blockers, or a dropped dependency edge | Drop task | Start, disabled; the attention box names what it waits on |
 | Backlog or Queued with parts of its own | Drop task. Open parts refuse the drop. | empty: the attention box says what its open parts wait on, or on a queued parent or a program its queue line, Waiting for its parts |
 | Queued: when-ready work, held for a later start or not | Drop task | empty: no Start now |
+| Queued: when-ready work that waits for a computer with room, one of them refused for room alone | Drop task | Start now (primary), which asks once, naming the computer and what it is short of |
 | Working or Idle | Drop task | empty: nothing needs the captain |
 | Interrupted | Drop task | Continue (primary) |
 | Waiting on you: a ready decision card | Drop task | Show the card (primary) |
@@ -573,7 +578,11 @@ The host's own cards declare none.
 The card keeps both on its row (`cards.live_reads_json`), and a revision passes them again, as it passes its actions.
 A write on someone else's card passes neither: it is refused naming the card's own, which stay (`docs/card-threads.md`, "Shared cards").
 
-The window grants them only while the card is open: the stack passes a card's reads to its body through `openCardGrant` (`src/shared/cardReads.ts`), then `cardFrameSpec` in `PrototypeBody.tsx` through `frameReads` in `src/shared/reads.ts`, the same helper a personal panel's mount uses, and an ended card or a past card passes none.
+The window grants them only while the card is open:
+the stack passes a card's reads to its body through `openCardGrant` (`src/shared/cardReads.ts`),
+then `cardFrameSpec` in `PrototypeBody.tsx` through `frameReads` in `src/shared/plugins/frameReads.ts`,
+the same helper a personal panel's mount uses,
+and an ended card or a past card passes none.
 `tests/card-read-grant.test.ts` runs that path for every declaration of three reads and two views, both authors, open and ended, and every ask.
 When a card's declaration changes under a mounted frame - the card closed, or a revision dropped a read or changed its views - the frame controller ends each subscription the new declaration no longer grants and tells the script's `onError` with `read_not_declared`; the body keeps what it last drew.
 An older desktop view reads a card without the two fields (`liveReads` in `src/core/connection/cardCompatibility.ts`, the `card-live-reads` contract change); the phone's card page answers them through the same executor, catalog and subscription owner (`docs/ios.md`, "Cards on the phone"; `docs/android.md`, "Home").
@@ -592,6 +601,7 @@ The security review is `docs/live-prototype-security.md`, "Live reads on a card"
 | control | `personalize` moves or hides it | the switch, safe mode, `personalize remove` | consent, the switch, safe mode, `personalize remove` |
 
 **One manifest** (items 1 and 5; PR 326): the personal `manifest.json` is the plugin manifest (`personalManifestSchema`); its capability keys `reads`, `sql`, `integrations`, `storage`, `moves` and `actions` are the grant block `manifestCapabilities` reads, and the retired `net` and `secrets` are refused for every source.
+`offers` is no capability: it lets the crew run the panel's own actions, and only the captain's own panel may name it (`docs/personal-panels.md`, "What a panel offers").
 The host stamps `source` (`yours` | `installed`) from the root it found the plugin in.
 `personalPlugins.ts` registers both sources from one snapshot through `registerPlugin`, the captain's own unattributed and an added one by the maker it names, if any, with the grants it is served.
 
@@ -647,6 +657,17 @@ Four pieces:
   Every file's SHA-256 is baked into the main bundle (`virtual:fm-frame-lib`, read by `src/main/frames/frameLibFiles.ts`).
   The shell serves `app-frame://lib/<file>` only for a pinned name whose bytes still match its pin (`frameProtocol.ts`); nothing else exists under the host.
   It is a production build in dev too, and a change to it needs the app restarted.
+  Every script it writes,
+  the app's own panels and the file viewer included,
+  is plain ASCII before its pin is taken,
+  as the main build's are (`docs/architecture.md`,
+  "Loading the main code"),
+  except the one chunk that holds the word catalog:
+  it carries every language's words,
+  and escaping them saved little of its memory while its file grew by half and took longer to compile;
+  the build fails,
+  naming the file,
+  when any other script holds a letter past ASCII (`tests/frame-lib.test.ts`).
   The app's own file viewer is built beside it into `viewer/` (`buildFileViewer`): its entry, `src/renderer/src/frameRealm/viewer/view.ts`, and PDF.js, pinned the same way and loaded by no panel; a view of a card's file mounts at a host of its own, `app-frame://view-<32 hex>/`, under a policy that admits only `app-frame://lib/viewer/` and its one file (`fileViewerCsp`; `docs/live-prototype-security.md`, "The file viewer's frame").
 - **The mount** (`FrameMountRegistry.mountPanel`, `inf:frames:mount` with `kind: "panel"`, `PROTOCOL_VERSION` 1.31.0): a document at a host of its own, `app-frame://panel-<random id>/` - its own site, so its own renderer process, like a scripted card.
   For an added panel or one of the captain's own the shell asks the first mate for the compiled graph's files (`inf:plugins:files`, answered through `PersonalExtensions.framePanelDir`: only a panel of that source it serves right now, at exactly that version, and a crewmate's draft only when the mount asks for the draft), and serves exactly those bytes under the mount's host.
@@ -977,7 +998,11 @@ actions callable by name;
 background tasks on that process's timers with the cadence clamped up to `MIN_BACKGROUND_INTERVAL_MS` = 60 s,
 a run in flight skipped rather than overlapped,
 a throw logged and the timer kept),
-watches the workspace with `watchFolder` recursive and a 150 ms debounce (`workspaceWatch.ts` beside it),
+watches the workspace with `watchTree` (`src/core/treeWatch.ts`:
+recursive,
+never entering `node_modules` or `.git`,
+and on a thread of its own on Linux,
+where Node's recursive watch on the main thread held it for seconds while a large folder was removed) and a 150 ms debounce (`workspaceWatch.ts` beside it),
 scanning source mtimes on a short clock only while no watch holds,
 so a workspace at rest wakes nothing,
 and pushes ONE snapshot (`inf:plugins:personal`,
@@ -1163,6 +1188,11 @@ Settings' tabs run down a column on its left (the design skill's `components/cor
 
 `Rail.tsx` measures the rail’s available height, excluding padding and the create-panel invitation, and reads the minimum from the design skill’s `--rail-body-min-height` token.
 `railRoom.ts` folds panels nearest the middle first, keeping an explicit expand (the existing false collapse record) until unpinned panels fold.
+The rail's newest explicit expand folds after every other panel,
+older expands included,
+so the panel just expanded opens and another folds in its place;
+`collapsedPanels` keeps its keys in the order they were last pressed,
+which is how a relaunch still knows the newest (`railStore.ts`).
 Top and bottom groups keep their anchored ends; equal distances fold the top panel first.
 Bodies with less than four rows of content need only their full content height.
 A fold never writes collapse or visibility settings, and room returning restores the panel.

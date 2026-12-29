@@ -50,6 +50,7 @@ export function startOverlayStore(): Promise<void> {
   // The box takes nothing while the first-launch gate is up, as the window's does (`mainInputHeld`).
   void get().loadFirstRun();
   void get().loadLastTurn();
+  window.infinitary.conversation.onTurn((turn) => get().applyFirstmateTurn(turn));
   void get().loadFirstmateBusy();
   return readCardsAgain(get, () => set({ cardsSnapshotLoaded: true }));
 }

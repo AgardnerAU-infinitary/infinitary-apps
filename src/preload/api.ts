@@ -10,10 +10,10 @@ import {
   pushContract,
 } from "@shared/ipc";
 import { readKeepingUnknown } from "@shared/openLists";
+import type { ReadGrant } from "@shared/plugins/frameReads";
 import {
   type ReadArgs,
   type ReadEntry,
-  type ReadGrant,
   type ReadName,
   type ReadResult,
   readCatalog,
@@ -199,6 +199,9 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       state: () => invoke("inf:conversation:state"),
       thread: (request) => invoke("inf:conversation:thread", request),
       takeBack: (askId) => invoke("inf:conversation:take-back", { askId }),
+      onTurn: (listener) => subscribe("inf:firstmate:turn", ({ turn }) => listener(turn)),
+      interrupt: (turnId) => invoke("inf:firstmate:interrupt", { turnId }),
+      tryAgain: (askId) => invoke("inf:firstmate:try-again", { askId }),
       sentPicture: (owner, number) => invoke("inf:pictures:sent", owner, number),
     },
     task: {
@@ -748,6 +751,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       getUsageConnection: () => invoke("inf:settings:usage-connection:get"),
       saveUsageConnection: (input) => invoke("inf:settings:usage-connection:save", input),
       removeUsageConnection: () => invoke("inf:settings:usage-connection:remove"),
+      getUsageWrappedRefusal: (query) => invoke("inf:usage:wrapped-refusal", query),
       getNotifications: () => invoke("inf:settings:notifications:get"),
       setNotifications: (enabled) =>
         readableRequest("inf:settings:notifications:set", () =>
@@ -879,6 +883,8 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       get: () => invoke("inf:card-links:get"),
       card: (cardId) => invoke("inf:card-links:card", cardId),
       preview: (cardId, choices, look) => invoke("inf:card-links:preview", cardId, choices, look),
+      post: (cardId, choices, look) => invoke("inf:card-links:post", cardId, choices, look),
+      postSwitch: (on) => invoke("inf:card-links:post-switch", on),
       create: (cardId, choices, look) => invoke("inf:card-links:create", cardId, choices, look),
       update: (linkId, choices, look) => invoke("inf:card-links:update", linkId, choices, look),
       end: (linkId) => invoke("inf:card-links:end", linkId),

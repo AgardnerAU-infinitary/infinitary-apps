@@ -20,6 +20,7 @@ import {
   NO_DRAG,
   tabRing,
   useViewerFade,
+  useViewerKeys,
   VIEWER_ICON,
   ViewerShell,
 } from "../design/cards/ViewerShell";
@@ -224,11 +225,7 @@ export function FileViewer({
     [close, view, pages, media, failed, command, pressPlay, seek],
   );
 
-  // The listener stays put while the viewer is open and reads the newest handler: one swapped while
-  // a key is being dispatched, as an earlier window listener's state change can make React do, never
-  // hears that key, and an Esc goes on to close what is under the viewer.
-  const keyHandler = useRef<(event: KeyboardEvent) => void>(() => {});
-  keyHandler.current = (event) => {
+  useViewerKeys(leaving, (event) => {
     const over =
       event.target instanceof HTMLElement ? event.target.closest('[role="dialog"]') : null;
     if (over && over !== dialogRef.current) return;
@@ -240,13 +237,7 @@ export function FileViewer({
     if (!onKey(event.key, event.shiftKey, event.target)) return;
     event.preventDefault();
     event.stopPropagation();
-  };
-  useEffect(() => {
-    if (leaving) return;
-    const onKeyDown = (event: KeyboardEvent) => keyHandler.current(event);
-    window.addEventListener("keydown", onKeyDown, true);
-    return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [leaving]);
+  });
 
   // What the frame says, from its own window alone and only in the bridge's shapes.
   useEffect(() => {

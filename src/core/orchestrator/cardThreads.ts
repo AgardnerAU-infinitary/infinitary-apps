@@ -4,6 +4,7 @@ import { ANYTHING_ELSE_MAX_CHARS, withAnythingElse } from "@shared/cardAnswers";
 import { ANSWER_DONE, buttonLabel, SIGNED_OFF_ACTION_ID } from "@shared/cardLeave";
 import type { CardNote } from "@shared/cardNotes";
 import { cardPlaceWords, shownToCaptain } from "@shared/cardPlace";
+import { takesTaskFacts } from "@shared/cardStanding";
 import {
   CARD_REPLY_MAX_CHARS,
   type Card,
@@ -20,7 +21,6 @@ import {
   cardWord,
   onStage,
   type PastCard,
-  takesTaskFacts,
 } from "@shared/cards";
 import type { CrewResponse } from "@shared/crewResponses";
 import {
@@ -28,9 +28,9 @@ import {
   putOffLineOf,
   SETTLED_BY_REPLY_ACTION_ID,
 } from "@shared/endedCard";
+import { FIRSTMATE_SESSION_ID } from "@shared/firstmateSession";
 import * as m from "@shared/i18n/messages.generated";
 import type { Said } from "@shared/i18n/said";
-import { FIRSTMATE_SESSION_ID } from "@shared/observe";
 import type { PutOffUntil } from "@shared/putOff";
 import type { RequiredActionText } from "@shared/requiredActions";
 import { cutText } from "@shared/textCut";

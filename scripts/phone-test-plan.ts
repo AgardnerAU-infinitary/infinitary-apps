@@ -119,11 +119,13 @@ export const PHONE_PARTS = [
   { name: "cards-top-bar", test: "testCardTopBar", photos: false },
   // INF-6865: a long card revised in place into folded sections while read at its end still scrolls to its choices.
   { name: "cards-revised-scroll", test: "testRevisedCardScrollsToItsChoices", photos: false },
+  // INF-20685: a long note scrolled to its end, slowly and by a fast swipe, with and without a row under the top bar.
+  { name: "cards-end", test: "testCardEnd", photos: false },
   // INF-2820 piece 2: the phone's own project focus, picked from Filter, narrows Tasks, its tag row, Activity and messages.
   { name: "project-filter", test: "testProjectFilter", photos: false, keys: true, devices: ["ipad"], why: "on its side the iPad keeps the release note's hero pair, Tasks narrowed under the focus row beside the wide layout's sidebar" },
   // INF-2820 piece 3: the phone's project focus holds other projects' cards off Home until All projects or a notice's tap.
   { name: "project-filter-cards", test: "testProjectFilterCards", photos: false },
-  // INF-7344: started work only someone outside can move, and the captain's own put-off, list last in Working under sub-lines.
+  // INF-7344: started work only someone outside can move, and the captain's own put-off, list last in Working under sub-lines, and Your asks lists them under the message that started them (INF-16976).
   { name: "tasks-rest", test: "testTasksRestAtWorkingsEnd", photos: false, devices: ["ipad"], why: "the iPad's wider Tasks list lays out each sub-line and its rows at its own width" },
   // INF-7472: the first mate stays where the captain dragged the crew scene as each card closes.
   { name: "scene-drift", test: "testFirstMateStaysWhereDraggedAfterCards", photos: false },
@@ -168,6 +170,8 @@ export const PHONE_PARTS = [
   // INF-3563: Settings' pages on a home that holds accounts, rules, usage, projects and runbooks: what each shows,
   // what the phone may change, and the keys that reach it.
   { name: "settings-pages", test: "testSettingsPages", photos: false, devices: ["ipad"], why: "the project amount field gets the iPad's numbers-and-punctuation keyboard in place of its pop-up number pad" },
+  // INF-19239's plan: Settings' Community with Find, Added and Mine, on the same home's public list and made runbooks.
+  { name: "settings-community", test: "testSettingsCommunity", photos: false, devices: ["ipad"], why: "the switch and each row's buttons lay out at the width of the iPad's Settings sheet" },
   // INF-3675 piece 4: the phone in each catalog language, Arabic right to left, Apple's pseudo-languages on Settings →
   // Appearance and its Language row opening iOS Settings by keys.
   { name: "languages", test: "testLanguages", photos: false },
@@ -186,6 +190,9 @@ export const PHONE_PARTS = [
   // INF-4207 piece 9: Take over from the phone, against a computer that keeps a copy beside the test home
   // (tests/helpers/phoneTakeOver.ts); it confirms with Face ID and then follows the home at number 2.
   { name: "take-over", test: "testTakeOverFromThePhone", photos: false },
+  // Outside request #1382: a person signs in to a site in a task's browser from the phone and gives it back. The test
+  // home drives the Google Chrome installed on its computer (tests/helpers/phoneBrowser.ts); each take asks for Face ID.
+  { name: "browser", test: "testSignInFromTheTasksBrowser", photos: false, keys: true, devices: ["ipad"], why: "the page is laid out for the iPad's own room, and a keyboard's Command-L types an address" },
   // Outside request #386: the phone answers a move's reach check through the test home's real core, and while out of
   // reach takes another address, kept only where the computer's own key answered (tests/helpers/phoneMoveReach.ts).
   { name: "move-reach", test: "testMoveReachFromThePhone", photos: false, keys: true, devices: ["ipad"], why: "Your computer opens as the iPad's own sheet, where Reach it at another address opens its field in the computer's row and is driven by keys" },
@@ -761,9 +768,24 @@ export function phonePassesLeft(jobs: readonly PhoneJob[], passed: readonly stri
   return jobs.filter((job) => !passed.includes(phonePassName(job)));
 }
 
+/** The record's name for the phone's Swift package tests, which a gate that runs them keeps beside its passes once they
+ * passed. No pass is named so (`phonePassName` starts with a device), so a reader of passes never matches it. */
+export const PHONE_PACKAGE_TESTS_PASS = "swift package tests";
+
+/** What a gate's attempt runs, given the record of its run's earlier attempts: the passes left, and the Swift package
+ * tests when this gate runs them and no earlier attempt passed them. A rerun whose every pass already passed still runs
+ * failed package tests, so it cannot end green without them; a record from before the package tests were kept names no
+ * such pass, so they run again. */
+export function phoneAttemptWork(jobs: readonly PhoneJob[], passed: readonly string[], runsPackageTests: boolean):
+  { left: PhoneJob[]; packageTests: boolean } {
+  return { left: phonePassesLeft(jobs, passed), packageTests: runsPackageTests && !passed.includes(PHONE_PACKAGE_TESTS_PASS) };
+}
+
+/** Keeps the record of every pass the run has passed, and the package tests when this attempt passed them. */
 export function keepPhonePasses(path: string, earlier: readonly string[], jobs: readonly PhoneJob[],
-  ends: readonly (PhonePassEnd | undefined)[]): void {
+  ends: readonly (PhonePassEnd | undefined)[], packageTestsPassed = false): void {
   const passed = jobs.filter((_, index) => ends[index]?.outcome === "passed").map(phonePassName);
+  if (packageTestsPassed) passed.push(PHONE_PACKAGE_TESTS_PASS);
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, `${JSON.stringify({ passed: [...new Set([...earlier, ...passed])] }, null, 2)}\n`);
 }

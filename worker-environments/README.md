@@ -99,7 +99,7 @@ When its input ends, a driver finishes the requests it has begun and exits, and 
 
 | Method | Takes | Returns |
 | --- | --- | --- |
-| `initialize` | The caller's protocol version | The driver's name, version, platforms, isolation and capabilities |
+| `initialize` | The caller's protocol version | The driver's name, version, provider, platforms, isolation and capabilities |
 | `environment/create` | The caller's id and a spec | The environment |
 | `environment/get` | An id | The environment |
 | `environment/list` | An owner | That owner's environments |
@@ -107,7 +107,8 @@ When its input ends, a driver finishes the requests it has begun and exits, and 
 
 `initialize` comes first on each connection.
 Each optional method a driver answers is named in its capabilities: `environment/stop`, `environment/start`, `environment/pause`, `environment/resume`, `environment/snapshot`, `environment/fork`, `lease/renew`, `file/read`, `file/write`, `port/open`, `network/set` and `template/prepare`.
-This draft has schemas for the five required methods and for `lease/renew`.
+This draft has schemas for the five required methods, for `environment/start` and for `lease/renew`.
+`environment/start` takes an id and its owner, starts a `stopped` environment again with every file it held and a new lease, and returns the environment.
 
 An answer to `initialize`:
 
@@ -115,6 +116,7 @@ An answer to `initialize`:
 {
   "protocolVersion": "0.1",
   "driver": { "name": "docker", "version": "0.1.0" },
+  "provider": null,
   "platforms": [{ "os": "linux", "arch": "amd64" }],
   "isolation": "container",
   "capabilities": {
@@ -127,10 +129,14 @@ An answer to `initialize`:
     "paid": false,
     "setup": true,
     "disk": false,
-    "methods": ["lease/renew"]
+    "methods": ["environment/start", "lease/renew"]
   }
 }
 ```
+
+`provider` says whose machines the environments run on, by the name a person knows, such as `E2B`.
+It is `null` when they run on the computer the driver runs on.
+What a command receives in an environment with a provider reaches that provider's machine, so an orchestrator should name the provider when it asks for consent, and a driver must never answer `null` for one.
 
 An answer to `environment/create`:
 
@@ -195,7 +201,8 @@ The process's input, output, error stream and exit code are the command's own.
 - Ending the exec process with TERM, INT or HUP ends the command and the processes it started.
   An exec process that is killed outright cannot do that, and may leave the command running until the environment ends.
 - `--env NAME` passes one variable, any number of times.
-  The driver reads the value from its own environment.
+  The driver reads the value from its own environment and hands it on unchanged.
+  It refuses a name it cannot hand on, such as one its own programs read or a shell sets for itself, with a `spec` failure on `env.NAME`.
   The value must not appear in any process's arguments or in what the provider stores.
 - `--failure-file PATH` tells the driver's failures from the command's.
   When the command never ran or its environment went away, the driver writes a failure there and exits with 125.
@@ -267,6 +274,25 @@ A worker started with a journal folder appends every outgoing message to `outbox
 
 After a dropped stream or a restart, the orchestrator attaches again from the last number it saw.
 It must see every later message once and in order.
+A message counts once its line is whole, so one still being written waits.
+The helper ends with 65 when the outbox holds fewer messages than were seen, as when a new environment took the old one's place.
+The orchestrator then starts a session anew, since no later attach can fill the gap.
+A message sent to a stream that then drops may not have arrived, so a sender that needs an answer waits for it and sends again.
+
+The worker must run in a session of its own, so that the end of the exec that started it does not end it.
+[`lib/journal.ts`](lib/journal.ts) starts a worker that way with `setsid`, attaches, and follows a journal across drops.
+
+## Files and work over exec
+
+An orchestrator needs nothing beyond the exec face to work with a workspace whose mode is `inside`:
+
+- Git moves commits both ways with the driver as its transport, as [`lib/git.ts`](lib/git.ts) writes the address.
+  The orchestrator runs both the push in and the fetch out, so the inside starts neither.
+- [`lib/files.ts`](lib/files.ts) reads, writes and lists files with a POSIX shell inside.
+  Bytes must read back as they were written, and a write whose bytes arrived only in part must leave the old file as it was.
+  Once every byte is inside, a dropped stream no longer stops the write; a kill or a full disk in its last copy can still cut the file short.
+
+`file/read` and `file/write` are for a provider whose own interface does this faster.
 
 ## Carried services
 
@@ -346,7 +372,7 @@ The numbered checks:
 10. Reach one of the orchestrator's services from inside.
 11. Find the environment by owner, then destroy it.
 
-The named checks hold the six rules and the exec face's promises.
+The named checks hold the six rules, the exec face's promises, files over exec, and the start of a stopped environment.
 An optional capability is checked whenever a driver claims it, and reported as not claimed otherwise.
 
 ## The driver in this folder

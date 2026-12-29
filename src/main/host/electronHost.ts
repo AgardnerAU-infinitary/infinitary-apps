@@ -16,6 +16,7 @@ import {
 import { hostDesktop, hostPlatform, hostPlatformProfile } from "../../core/platform";
 import { relaunchInstalledCopy } from "../appImageRestart";
 import { electronAwakePort } from "../awakeHold";
+import { createLinkPreviewDrawer } from "../linkPreview/draw";
 import { noteNoticedCard, noteNotifiedCard } from "../notifiedCard";
 import { followProcessesGone } from "../processesGone";
 import { needsLinger } from "../startAtBootContext";
@@ -379,6 +380,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     keychain: createDesktopKeychain(keychainProcessPath, Boolean(isolatedUserDataDir)),
     capture: { capturePanel: captureDockedPanel },
     ...hostProbes(),
+    linkPreview: createLinkPreviewDrawer(),
     // Electron's private footprint, in kilobytes: macOS's phys_footprint, which
     // counts compressed and swapped memory that resident size leaves out.
     processFootprint: () =>

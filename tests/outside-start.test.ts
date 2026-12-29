@@ -18,7 +18,13 @@ import {
   say,
   type World,
 } from "./helpers/outsideGitHub";
-import { githubScript, loadYamlFile, root, workflowValue } from "./helpers/releaseWorkflows";
+import {
+  firstTry,
+  githubScript,
+  loadYamlFile,
+  root,
+  workflowValue,
+} from "./helpers/releaseWorkflows";
 
 // Part 2 of INF-20364's approved plan, from the captain's ask to move "things like approving CI
 // checks" to GitHub, with their pick "After a review passes it; only .github/ changes still ask
@@ -336,6 +342,80 @@ describe("starting a reviewed outside version", () => {
     expect(said).toContain("#1901: not started: 20 outside versions started in the last 24 hours");
   });
 
+  // "A lower number passed later never goes before a higher number passed earlier", from the ask for
+  // this order. On Dec 28 reviews passed #2722, then #1598, then #766 while a batch ran, and run
+  // 52297317295 started #766 and #1598 once it ended, because GitHub lists pull requests by number.
+  describe("in the order their reviews passed them", () => {
+    const [LATE, MIDDLE, EARLY] = [766, 1598, 2722];
+    const TURN_BACK =
+      "Please add a test.\n<!-- infinitary-triage v1 disposition=changes-requested -->";
+    it.each<[string, (word: (number: number, body?: string, user?: string) => void) => void]>([
+      [
+        "a lower number passed later",
+        (word) => {
+          word(EARLY);
+          word(MIDDLE);
+          word(LATE);
+        },
+      ],
+      [
+        "one whose author typed the pass before every review",
+        (word) => {
+          word(LATE, undefined, "author766");
+          word(EARLY);
+          word(MIDDLE);
+          word(LATE);
+        },
+      ],
+      [
+        "one passed first, turned back and passed again",
+        (word) => {
+          word(LATE);
+          word(EARLY);
+          word(LATE, TURN_BACK);
+          word(MIDDLE);
+          word(LATE);
+        },
+      ],
+      [
+        "one passed before the longest waiting was passed a second time",
+        (word) => {
+          word(EARLY);
+          word(MIDDLE);
+          word(LATE);
+          word(EARLY);
+        },
+      ],
+    ])("starts %s last", async (_name, speak) => {
+      const world = emptyWorld();
+      const pulls = [LATE, MIDDLE, EARLY].map((number) =>
+        addPull(world, number, `author${number}`),
+      );
+      const shaOf = (number: number) =>
+        pulls.find((pull) => pull.number === number)?.head.sha ?? "";
+      const batch = addRun(world, "batch", {
+        head_branch: "infinitary-batch/40753345",
+        status: "in_progress",
+        conclusion: null,
+      });
+      speak((number, body = passMark(shaOf(number)), user) => {
+        world.now += HOUR;
+        say(world, number, body, user);
+      });
+      const { writes } = await run(world, {
+        meanwhile: [
+          () => Object.assign(batch, { status: "completed", conclusion: "success" }),
+          () => end(world, shaOf(EARLY), "success"),
+        ],
+      });
+      const started = writes.map((write) => {
+        const sha = world.runs.find((each) => write === `approve ${each.id}`)?.head_sha;
+        return pulls.find((pull) => pull.head.sha === sha)?.number;
+      });
+      expect(started).toEqual([EARLY, EARLY, MIDDLE, MIDDLE, LATE, LATE]);
+    });
+  });
+
   it("fails its job naming the pull request when GitHub refuses, and finishes a half-started version later", async () => {
     const { world, pull } = passed();
     const cut = await run(world, { refuse: (_kind, each) => each.name === "ci" });
@@ -591,7 +671,7 @@ describe("outside-start.yml", () => {
       "utf8",
     );
     expect(text).not.toMatch(/secrets\./);
-    expect(job.steps.filter((step) => step.run)).toEqual([]);
+    expect(firstTry(job.steps).filter((step) => step.run)).toEqual([]);
     const checkout = job.steps[0]?.with ?? {};
     expect(Object.keys(checkout).toSorted()).toEqual([
       "persist-credentials",

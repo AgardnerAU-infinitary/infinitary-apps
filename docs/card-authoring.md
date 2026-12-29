@@ -90,7 +90,12 @@ It is not a separate kind.
 **When a card shows options, the options are that card's actions.**
 
 Such a card is a decision because it has actions: the same chrome, exactly the declared actions, one `default`.
-What reads the body's shape instead is whether it is a playable preview (`isPlayableBody` in `src/shared/cards.ts`: the body carries a `<canvas>` or a `<script>` outside every `<figure>`): the change bars and the revision's question comparison leave it alone, the first mate's on-screen and open-card lines quote no excerpt from it, and an internal step's run card draws it on its own card, never as a row.
+What reads the body's shape instead is whether it is a playable preview (`isPlayableBody` in `src/shared/cardBodyShape.ts`:
+the body carries a `<canvas>` or a `<script>` outside every `<figure>`):
+the change bars and the revision's question comparison leave it alone,
+the first mate's on-screen and open-card lines quote no excerpt from it,
+and an internal step's run card draws it on its own card,
+never as a row.
 A body without one of those is prose, and is held to the prose rules however it is laid out, its own `<style>` sheet included (INF-16969, the captain's pick on INF-16680's review); the first mate's excerpts leave its sheet and scripts out, and a run card's row draws it without its sheet, which would restyle every row.
 A style sheet alone changes only the card's layout (`isPreviewBody`: a sheet, or a playable preview): the card asks to be wide and, maximized, keeps the layout its author wrote ("Card width" below).
 A named control is a question on every card, whatever its shape (INF-8777's approved plan): on a preview it arrives unpicked, a skippable one marks the option a skip sends and is tagged Default, it ends with a Something else row, it is a step for the keys and the footer, and the footer counts it in a decision's words.
@@ -301,6 +306,9 @@ The strip is at most two parts: the status line, and under it what needs the cap
 - What needs the captain stands under the status line, in the open (`inf-foot-needs`), and only under a state that is not passing.
   A batch check that failed or paused says its batch's own words there, wrapped whole, followed by the link to the batch's pull request (`data-why="batch"`, `docs/forge.md` "Batches of your own").
   Checks the app could not read say why there (`data-why="checks"`).
+  A change its batches sent back carries one line saying how often (`data-history="batch"`), which opens on each send-back's batch, reason and the batch checks that never ran there, oldest first.
+  Its `data-inf-disclosure` identity is the same in every reading, so an opened one stays open through a refresh, even one that adds a send-back.
+  A line that appears above it still closes it, since the bridge matches elements by position (`morphChildren` in `src/shared/plugins/frameScript.ts`).
   A failed reading adds one row per failed check at the offered version (`checkVerdicts`, `src/core/orchestrator/checkVerdicts.ts`; nightly session audit finding 3).
   The row leads with the crewmate's recorded `check_change` classification - Caused by this change, Broken on main too, Suspected intermittent failure, or Cause not established - then the check's name in mono, on one line, the name cut by an ellipsis where the card is too narrow, so no verdict breaks inside a word.
   A check without a diagnosis says Not diagnosed yet; the host never infers a verdict from a report or the logs, and a suspected flake is not presented as a proven intermittent failure.
@@ -367,7 +375,10 @@ The app's merge decision reads the same declaration at the merge offer.
 
 The app validates the declaration and adds no measurements of the change.
 The assessment rides the card (`Card.risk`, `cards.risk_json`) and the task's delivery facts (`delivery.risk`), and a revision replaces both.
-A self-merging task's story note keeps them the same way; it is the one card with a risk and no actions, which is how the host and the stage know it takes the fact strip (`takesTaskFacts`, `src/shared/cards.ts`).
+A self-merging task's story note keeps them the same way;
+it is the one card with a risk and no actions,
+which is how the host and the stage know it takes the fact strip (`takesTaskFacts`,
+`src/shared/cardStanding.ts`).
 
 **The chart.**
 The card's chrome draws it (`RiskChart` in `src/renderer/src/design/cards/`), never the body: 128 px tall, level with the headline's top and flush with the card's content edge, as wide as its labels need (216 px for the seven names), with rings 80 px across (`riskRadarGeometry`).
@@ -758,7 +769,8 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
   A JSON block named by a URL, such as another card's `app-frame://data/` address, is left as written, and the bridge answers it as a name the body carries, as with pictures.
   The copies never ride the body, SQLite or the `inf:cards` push; they stay beside the task's pictures until the Settings purge.
   A first mate card names one only from a task it names ("A first mate card's files", above).
-  A crewmate on a computer that runs work has each file checked there and sent home before the card as a card's media (`inf:work:media`).
+  A crewmate on a computer that runs work has each file checked there and sent home before the card as a card's media (`inf:work:media`),
+  and before a change story whose free-form part or sections name it (`src/core/helper/placedStoryMedia.ts`).
   A paired view and the phone read the home's copy by name (`inf:cards:data`, `docs/view.md`, `docs/ios.md`); a view or phone too old to know the verb draws the card with its script unable to read the file.
 - **Code and binary files by reference.**
   A card's own code can bring a library and the files it needs, as a website's does: a tracker of a face, hands or a body, or a game engine.

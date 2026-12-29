@@ -850,6 +850,21 @@ describe("why a window command cannot run now", () => {
   });
 });
 
+// The approved plan: the first mate's stop is in command search too, and says
+// so when there is nothing to stop (docs/composer.md, "Interrupting your first mate").
+describe("why Interrupt your first mate cannot run now", () => {
+  const refusal = (state: Partial<RefusalState>) =>
+    commandRefusal("firstmate.interrupt", { ...HOME, ...state }, CLEAR);
+
+  it("runs while a turn runs, before its button shows too", () => {
+    expect(refusal({ firstmateTurn: { id: "turn-1", offered: false } })).toBeNull();
+  });
+
+  it("says the first mate is not working when no turn runs", () => {
+    expect(refusal({ firstmateTurn: null })).toBe("Your first mate is not working");
+  });
+});
+
 describe("why a panel's command cannot run now", () => {
   const id = panelCommandId("reading", "find");
   const facts: WindowFacts = {

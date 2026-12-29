@@ -243,17 +243,17 @@
   "recordDeliveredCopyClean": "A cópia de trabalho dela não tem alterações",
   "recordDeliveredCopyCommits": {
     "plural": "count",
-    "one": "{count} commit fora do branch principal, salvo",
-    "many": "{count} commits fora do branch principal, salvos",
-    "other": "{count} commits fora do branch principal, salvos"
+    "one": "{count} commit fora do branch principal, mantido",
+    "many": "{count} commits fora do branch principal, mantidos",
+    "other": "{count} commits fora do branch principal, mantidos"
   },
   "recordDeliveredCopyCommitsEdits": {
     "plural": "count",
-    "one": "{count} commit fora do branch principal e edições sem commit, salvos",
-    "many": "{count} commits fora do branch principal e edições sem commit, salvos",
-    "other": "{count} commits fora do branch principal e edições sem commit, salvos"
+    "one": "{count} commit fora do branch principal e edições sem commit, mantidos",
+    "many": "{count} commits fora do branch principal e edições sem commit, mantidos",
+    "other": "{count} commits fora do branch principal e edições sem commit, mantidos"
   },
-  "recordDeliveredCopyEdits": "Edições sem commit, salvas",
+  "recordDeliveredCopyEdits": "Edições sem commit, mantidas",
   "recordDeliveredCopyUnread": "Não foi possível ler a cópia de trabalho dela",
   "recordDeliveredOwnPullMerged": "A solicitação de pull {change} da própria tarefa foi mesclada",
   "recordDeliveredOwnPullOpen": "A solicitação de pull {change} da própria tarefa continua aberta",
@@ -549,6 +549,7 @@
   "recordNoteHostBrowserTakeOverWithdrawn": "retirou o pedido para você assumir o navegador dela em {site}",
   "recordNoteHostCopyKept": "cópia de trabalho mantida - não foi possível salvar o trabalho dela antes; descarte a tarefa para removê-la",
   "recordNoteHostCopyLeftOn": "cópia de trabalho deixada em {computer} - o computador foi removido enquanto estava fora de alcance, então todo trabalho não mesclado fica lá",
+  "recordNoteHostCopyNotRemoved": "cópia de trabalho mantida - não foi possível removê-la; o app tenta de novo sempre que é aberto",
   "recordNoteHostCopyRemoved": "cópia de trabalho removida, depois de salvar {saved}",
   "recordNoteHostCopyRemovedThere": "cópia de trabalho em {computer} removida, depois de salvar aqui {saved}",
   "recordNoteHostDraftReadinessHeld": "A marcação do rascunho como pronto para revisão está retida: {problem}",
@@ -731,6 +732,7 @@
   "recordNoteReviewRepairAssessmentStarted": "Uma avaliação independente do reparo em {head} começou: {title}.",
   "recordNoteReviewReturnWaitsForComputer": "{computer} ficou fora de alcance enquanto a correção era lida para o revisor; ela vai para o revisor assim que {computer} voltar",
   "recordNoteReviewSameChange": "a revisão em {reviewed} cobre {head}: a mesma mudança",
+  "recordNoteSendHeldBack": "{call} em {place} não enviou nada: {why}",
   "recordNoteTaskBacklogFirstmate": "Seu imediato moveu esta tarefa iniciada de volta para o Backlog. O trabalho dela fica guardado, e ela aguarda sua palavra.",
   "recordNoteTaskBacklogFirstmateWhy": "Seu imediato moveu esta tarefa iniciada de volta para o Backlog. O trabalho dela fica guardado, e ela aguarda sua palavra. {why}",
   "recordNoteTaskBacklogYou": "Você moveu esta tarefa iniciada de volta para o Backlog. O trabalho dela fica guardado, e ela aguarda sua palavra.",
@@ -934,6 +936,7 @@
   "recordSourceGone": "Esta fonte histórica não está mais disponível.",
   "recordStart": "Iniciar",
   "recordStartAgain": "Iniciar de novo",
+  "recordStartNow": "Iniciar agora",
   "recordStarted": "{who} começou.",
   "recordStartedCrewmate": "Um tripulante começou.",
   "recordStartedCrewmateOn": "Um tripulante começou com {model}.",

@@ -4,7 +4,7 @@ import type {
   PanelSummaryPart,
   StoreValue,
 } from "@shared/personal/contracts";
-import { PANEL_CARD_KEPT_MAX_BYTES, panelCardKeptSchema } from "@shared/plugins/panelCards";
+import { PANEL_CARD_KEPT_MAX_BYTES, panelCardKeptSchema } from "@shared/plugins/panelCardEmit";
 import { panelSummaryOf } from "@shared/plugins/panelSummary";
 import { feedRelativeAge } from "@shared/relativeAge";
 import { useSyncExternalStore } from "react";

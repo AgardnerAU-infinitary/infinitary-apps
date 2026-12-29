@@ -235,7 +235,7 @@ export function useFrameController(
         },
         onAction: (id, value) =>
           specRef.current.onAction(id, value, frameRef.current?.getBoundingClientRect()),
-        onResize: (height) => specRef.current.onResize?.(height),
+        onResize: (height, initialized) => specRef.current.onResize?.(height, initialized),
         onDrawn: (height, width, held) => specRef.current.onDrawn?.(height, width, held),
         onReady: () => specRef.current.onReady?.(),
         onBorn: () => specRef.current.onBorn?.(),
@@ -577,12 +577,12 @@ export function FrameMount({
         if (mount) setDrawnDocument(mount.mountId);
         spec.onDrawn?.(height, width, held);
       },
-      onResize: (reported) => {
+      onResize: (reported, initialized) => {
         // The document viewport is pixel-rounded. Auto-height panel documents
         // leave scrolling to their host; round up so the full fractional
         // content also fits that viewport without clipping its bottom edge.
         setHeight(Math.min(maxAutoHeight, Math.max(minAutoHeight, Math.ceil(reported))));
-        spec.onResize?.(reported);
+        spec.onResize?.(reported, initialized);
       },
       onScrollsItself: setScrolls,
       ...(spec.onUnresponsive

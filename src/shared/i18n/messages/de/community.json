@@ -8,6 +8,8 @@
   "communityAllFiles": "Alle Dateien",
   "communityAllKinds": "Alle",
   "communityAwayAdd": "{computer} ist außer Reichweite, daher kann gerade nichts hinzugefügt werden.",
+  "communityAwayChange": "{computer} ist außer Reichweite, daher kann gerade nichts geändert werden.",
+  "communityAwayOwn": "{computer} ist außer Reichweite. Was du hinzugefügt und erstellt hast, erscheint, sobald er wieder erreichbar ist.",
   "communityAwayRead": "{computer} ist außer Reichweite. Was andere teilen, erscheint, sobald er wieder erreichbar ist.",
   "communityBackTo": "Zurück zu {tab}",
   "communityBy": "von {author} · v{version}",
@@ -127,7 +129,6 @@
     "one": "{count} Version anzeigen",
     "other": "Alle {count} Versionen anzeigen"
   },
-  "communityShowMore": "Mehr anzeigen",
   "communityShowMoreCount": {
     "plural": "count",
     "one": "{count} weitere anzeigen",

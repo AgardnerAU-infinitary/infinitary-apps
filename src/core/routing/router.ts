@@ -511,8 +511,16 @@ export class Router {
           )
         : [];
     // The levels are read from the whole pool, so a model `only` passes over
-    // never lets the starter map stand in; `only` then narrows what they hold.
-    const levels = this.options.slots?.routable(pooled);
+    // or Use on leaves out never lets the starter map stand in; `only` then
+    // narrows what they hold.
+    const levels = this.options.slots?.routable(
+      options.pool || !forTask ? pooled : pooled.filter(forTask),
+      options.pool
+        ? (options.pool.leftOut ?? []).filter((model) => !without || model.provider !== without)
+        : forTask
+          ? pooled.filter((model) => !forTask(model))
+          : [],
+    );
     const routable =
       levels && only ? { ...levels, models: levels.models.filter((model) => only(model)) } : levels;
     const tier = tierFor(shape);
@@ -526,6 +534,14 @@ export class Router {
     const useOnOnly = modelId
       ? !askPin && findNamedOffering(modelId, leftOut) !== undefined
       : available.length === 0 && leftOut.length > 0;
+    // The levels hold models for this task, and Use on keeps every one from it.
+    const levelsLeftOut =
+      !modelId &&
+      levels !== undefined &&
+      kept(levels.models).length === 0 &&
+      levels.leftOut?.some((model) =>
+        leftOut.some((out) => offeringKey(out) === offeringKey(model)),
+      ) === true;
     // R0's tier is whichever slot the named model sits in; a model in no
     // slot (off, but still pinnable) leaves the engine's medium default.
     const bucket = tier.bucket ?? (askPin ? this.slotOf(askPin) : undefined);
@@ -577,6 +593,7 @@ export class Router {
       askPin,
       without,
       useOnOnly,
+      levelsLeftOut,
       preferMissing: Boolean(shape.review_model && !prefer),
       pooled,
     };
@@ -594,6 +611,7 @@ export class Router {
       askPin,
       without,
       useOnOnly,
+      levelsLeftOut,
       preferMissing,
       pooled,
     } = this.inputFor(prompt, shape, options);
@@ -677,7 +695,8 @@ export class Router {
       ...(picturesUnread ? { picturesUnread: true as const } : {}),
       ...(decision.choice ? { choice: decision.choice } : {}),
       ...(decision.preferPassed ? { preferPassed: decision.preferPassed } : {}),
-      ...(useOnOnly ? { useOnOnly: true as const } : {}),
+      // A Settings pin outside the levels may still serve it.
+      ...(useOnOnly || (levelsLeftOut && !decision.choice) ? { useOnOnly: true as const } : {}),
       ...(spent ? { spent } : {}),
     };
     // A named model first, then saved pins in their order, then the existing
@@ -791,29 +810,32 @@ export class Router {
    * model that left every level"): a Settings pin names it, a level in
    * Settings → Intelligence → Models holds it, or, while the starter map or
    * the listed models stand in for placements of the person's own
-   * (`ModelSlots.routable`), those defaults include it among `available` -
-   * this Mac's models, or a computer's own pool. With no slot record every
+   * (`ModelSlots.routable`), those defaults include it among this Mac's
+   * models, or those of `pool`, a computer's own. With no slot record every
    * model counts as held; a pool known to be empty - a computer's, or this
    * Mac's once every account said what it serves - holds none but a pin or
    * level. Undefined: this Mac's pool is not read yet - empty, or with the
    * defaults leaving the model out while an account has not said what it
    * serves - so whether the defaults hold it is not known until it is.
    */
-  holdsAtALevel(ref: PiModelRef, available?: readonly PiModelRef[]): boolean | undefined {
+  holdsAtALevel(
+    ref: PiModelRef,
+    pool?: Pick<RoutingPool, "available" | "leftOut">,
+  ): boolean | undefined {
     const key = servedModelKey(ref);
     if (this.options.settings.getRoutingSettings().pins.some((pin) => servedModelKey(pin) === key))
       return true;
     const slots = this.options.slots;
     if (!slots || slots.slotsOf(ref).length > 0) return true;
-    const models = [...(available ?? this.options.availableModels())];
+    const models = pool?.available ?? this.options.availableModels();
     // Nothing read here yet: not known; a pool known to be empty holds it not.
     if (models.length === 0)
-      return available === undefined && this.options.poolRead?.() !== true ? undefined : false;
-    const routable = slots.routable(models);
+      return pool === undefined && this.options.poolRead?.() !== true ? undefined : false;
+    const routable = slots.routable(models, pool?.leftOut);
     if (routable.placed === true) return false;
     if (routable.models.some((model) => servedModelKey(model) === key)) return true;
     // Left out while an account here has not said what it serves: not known.
-    return available === undefined && this.options.poolRead?.() === false ? undefined : false;
+    return pool === undefined && this.options.poolRead?.() === false ? undefined : false;
   }
 
   /**

@@ -435,7 +435,7 @@ private fun ThreadScroller(
  * time will be (INF-2553).
  */
 @Composable
-private fun ThreadLine(session: PhoneSession, message: JsonElement, onNote: (suspend (JsonElement) -> CardBody.NoteReveal)?) {
+internal fun ThreadLine(session: PhoneSession, message: JsonElement, onNote: (suspend (JsonElement) -> CardBody.NoteReveal)?) {
     val palette = LocalPalette.current
     if (message["text"].text == null) return
     val who = message["who"].text ?: "host"

@@ -437,6 +437,44 @@ import SwiftUI
         return .revealed(top: top, height: height)
     }
 
+    /// Where a section of the body a call's voice asked for stands, in the body view's points, with the body's height once
+    /// its folds opened and what became of the phrase (`PhoneVoiceMoved`).
+    enum SectionShown: Equatable { case shown(top: CGFloat, height: CGFloat, words: String?), notDrawn, overtaken }
+    /// A phrase may be lit in the body, which the captain's next scroll or the voice's puts out.
+    @ObservationIgnored private var sectionLit = false
+    /// The body's scroller has room to show it: none while Home is away, or while the keyboard covers all of the card.
+    var hasRoom: Bool { (view as? CardBodyView)?.hasRoom ?? false }
+    /// How much of the body its scroller shows at once under a section brought to the top.
+    private var sight: CGFloat { (view as? CardBodyView)?.sight ?? 0 }
+    /// Opens a section of the body and every fold holding it, lights a phrase in it and says where it stands
+    /// (docs/live-voice/sections.md).
+    func section(_ section: PhoneVoiceSection, words: String?) async -> SectionShown {
+        guard drawn, failure == nil, let view else { return .notDrawn }
+        var ask: [String: Any] = ["sight": sight, "section": ["kind": section.kind, "name": section.name, "nth": section.nth, "of": section.of]]
+        if let words { ask["words"] = words; sectionLit = true }
+        let result = try? await view.callAsyncJavaScript("return await window.phoneCard.section(ask)", arguments: ["ask": ask],
+                                                         in: nil, contentWorld: .page)
+        guard let value = try? PhoneJSON.read(result as Any) else { return .notDrawn }
+        if value.text == "overtaken" { return .overtaken }
+        guard let top = value["top"].numeric, let height = value["height"].numeric else { return .notDrawn }
+        return .shown(top: top, height: height, words: value["words"].text)
+    }
+    /// Puts out a phrase lit in a section.
+    func unlight() {
+        guard sectionLit else { return }
+        sectionLit = false
+        view?.evaluateJavaScript("window.phoneCard?.unlight()", completionHandler: nil)
+    }
+    /// Brings a place in the body to the top of the room its scroller shows, once the body's view stands `height` tall: a
+    /// fold that opened makes the body taller, and a scroll before the view has grown would stop at its old end. False when
+    /// `here` no longer holds or there is no room to show it in.
+    func showAtTop(_ top: CGFloat, height: CGFloat, animated: Bool, here: @MainActor () -> Bool) async -> Bool {
+        let clock = ContinuousClock(), until = clock.now + .seconds(1)
+        while let view, view.bounds.height + 1 < height, clock.now < until { try? await Task.sleep(for: .milliseconds(16)) }
+        guard here(), let view = view as? CardBodyView else { return false }
+        return view.bringToTop(top, animated: animated)
+    }
+
     /// Where a step through the body's questions went, in the body view's points: the question it marked, past the last one,
     /// or nowhere when the body asks none or does not answer.
     enum QuestionStep: Equatable { case moved(top: CGFloat, height: CGFloat), end, none }
@@ -712,8 +750,26 @@ final class CardBodyView: PhoneTypingWebView {
     /// top when it is taller than the room. The scroller is moved directly, as for a typing caret, within the content
     /// it really holds: a SwiftUI scroll to a marker in the body stopped short of a question near a long body's end.
     func reveal(_ place: CGRect, animated: Bool) {
-        guard let window, let scroller = enclosingScroller() else { return }
-        let box = convert(place, to: window)
+        guard let room = room() else { return }
+        let box = convert(place, to: room.window), top = room.top, foot = room.foot
+        let move = box.height <= foot - top ? box.midY - (top + foot) / 2 : box.minY - top
+        scroll(room.scroller, by: move, animated: animated)
+    }
+    /// The space a section keeps over it at the top of the room.
+    static let topGap: CGFloat = PhoneTheme.space4
+    /// How much of the body shows at once under a section brought to the top.
+    var sight: CGFloat { room().map { max(0, $0.foot - $0.top - 2 * Self.topGap) } ?? 0 }
+    var hasRoom: Bool { room() != nil }
+    /// A place in the body comes to the top of the room, or as near as the end of the card lets it; false with no room.
+    func bringToTop(_ y: CGFloat, animated: Bool) -> Bool {
+        guard let room = room() else { return false }
+        scroll(room.scroller, by: convert(CGPoint(x: 0, y: y), to: room.window).y - Self.topGap - room.top, animated: animated)
+        return true
+    }
+    /// The room the card's scroller shows the body in, in the window: under its top inset, above its bottom one and the
+    /// keyboard.
+    private func room() -> (window: UIWindow, scroller: UIScrollView, top: CGFloat, foot: CGFloat)? {
+        guard let window, let scroller = enclosingScroller() else { return nil }
         let frame = scroller.convert(scroller.bounds, to: window)
         let inset = scroller.adjustedContentInset
         let top = max(frame.minY + inset.top, window.bounds.minY)
@@ -722,8 +778,10 @@ final class CardBodyView: PhoneTypingWebView {
             let keys = window.convert(keyboardFrame, from: window.screen.coordinateSpace)
             if keys.minY < window.bounds.maxY - 1 { foot = min(foot, keys.minY) }
         }
-        guard foot > top else { return }
-        let move = box.height <= foot - top ? box.midY - (top + foot) / 2 : box.minY - top
+        return foot > top ? (window, scroller, top, foot) : nil
+    }
+    private func scroll(_ scroller: UIScrollView, by move: CGFloat, animated: Bool) {
+        let inset = scroller.adjustedContentInset
         let lowest = max(-inset.top, scroller.contentSize.height + inset.bottom - scroller.bounds.height)
         let y = min(max(scroller.contentOffset.y + move, -inset.top), lowest)
         guard abs(y - scroller.contentOffset.y) > 0.5 else { return }

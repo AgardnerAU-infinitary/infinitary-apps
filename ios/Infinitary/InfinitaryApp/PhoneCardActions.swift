@@ -70,6 +70,7 @@ extension PhoneCardPane {
         guard host.cardReady else { return }
         deckBridge?.flushBeforeTap?()
         if onMac(action) { host.notice = PhoneMessages.phoneCardsDoThisOn(computer: session.mac.name); return }
+        if PhoneSwipeDecision.opensBrowser(action) { openBrowser(action); return }
         if PhoneSecretAsk.isKeep(action) {
             if let ask = PhoneSecretAsk.of(card) { CharacterCues.pressed(card.id); keepSecrets(ask) }
             return
@@ -90,9 +91,32 @@ extension PhoneCardPane {
         }
     }
 
+    /// The press takes control on the computer and leaves the card up until Return control, so the card stays, its words
+    /// with it, and the page shows over the app.
+    private func openBrowser(_ action: PhoneJSON) {
+        guard session.showsBrowsers else {
+            host.notice = PhoneMessages.phoneBrowserUpdateThere(computer: session.mac.name)
+            return
+        }
+        let label = card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback()
+        perform {
+            pending = action["id"].text
+            defer { pending = nil }
+            let prepared = try await buildSwipeRequest(.action(action, label: label))
+            if let task = try await session.pressOpenBrowser(prepared.args, gate: .phone) {
+                messageContext.browser = PhoneBrowserOpening(task: task, card: card)
+            } else {
+                // Its browser was gone, and the press answered the card instead, words and all.
+                if replyWords == prepared.words { reply = "" }
+                host.chosen = true; onSent()
+            }
+        }
+    }
+
     /// The answers as the home reads them: one that does not list `card-answer-skipped` reads them strictly, so each skip's
     /// mark is left out and its Default goes as an answer kept as proposed (the Mac's `skippedAnswersFor`, INF-4425).
-    func sendable(_ answers: [PhoneJSON]) -> [PhoneJSON] {
+    func sendable(_ answers: [PhoneJSON]) -> [PhoneJSON] { Self.sendable(answers, session) }
+    static func sendable(_ answers: [PhoneJSON], _ session: ReadOnlySession) -> [PhoneJSON] {
         guard !session.homeReadsSkips else { return answers }
         return answers.map { answer in
             guard case .object(var fields) = answer else { return answer }

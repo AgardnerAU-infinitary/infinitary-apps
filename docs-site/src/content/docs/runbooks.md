@@ -67,6 +67,7 @@ Seven start off until you turn them on: **Batched pull requests**, **Pull reques
   See [A step that waits on work](/tasks-and-crewmates/#a-step-that-waits-on-work).
 - **Heartbeat**: when started work makes no real progress for 2 hours, or after a long quiet spell, your first mate looks at what holds it up, moves it on or asks you once.
   It looks again each time that wait doubles, and never raises work you put off unless something about it changed.
+  When something outside your crew's control, such as a service refusing every request, has blocked running work for more than a day, it tells you once what blocks it, for how long, and the ways around it with their cost.
   It brings an automation you can pause in Settings → **Automation**, and turning the runbook off removes it.
 - **Self-improvement**: reviews of how your work went that propose changes to your setup, each on one card where you choose what happens to every finding.
   It brings a weekly crew review on Monday mornings, and a planning card where your first mate offers each of your code projects a development review, an architecture review and backlog upkeep, each on its own weekday.

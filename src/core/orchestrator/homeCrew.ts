@@ -19,6 +19,7 @@ import type { HomeDevices } from "../devices/homeDevices";
 import type { CoreEventSink } from "../events";
 import { type FeedbackHost, taskFeedback } from "../feedback/feedbackCommand";
 import type { startHomeFiles } from "../files/homeFiles";
+import { callsByTask } from "../forge/callOwners";
 import { projectCommitNames } from "../forge/commitAs";
 import type { HomeForges } from "../forge/homeForges";
 import type { HostCapabilities } from "../host";
@@ -123,6 +124,7 @@ export function startHomeCrew({
   classifier,
   workspace,
   gitCreated,
+  prepareReturnedFiles,
   repos,
   crewRecords,
   taskTime,
@@ -213,6 +215,7 @@ export function startHomeCrew({
   classifier: DecisionKindClassifier;
   workspace: WorkspaceService;
   gitCreated: CrewSupervisorOptions["gitCreated"];
+  prepareReturnedFiles: NonNullable<CrewSupervisorOptions["prepareReturnedFiles"]>;
   repos: RepoRegistry;
   crewRecords: Pick<ReturnType<typeof startHomeCrewRecords>, "timeline" | "crewTranscripts">;
   taskTime: ReturnType<typeof startHomeTaskProtocol>["taskReads"]["taskTime"];
@@ -339,6 +342,8 @@ export function startHomeCrew({
     ...(later.projectPanels ? { projectPanels: later.projectPanels } : {}),
     forgeAccounts: (host) => forgeSignIns.accounts(host),
     theirStories,
+    projectReading: (computerId, origin, account) =>
+      automaticPlacement.projectReading(computerId, origin, account),
     forgeAccountOf: (host, user) => {
       const key = forgeSignIns.keyOfUser(host, user);
       const login = forgeSignIns.loginOfUser(host, user);
@@ -453,6 +458,7 @@ export function startHomeCrew({
     classifier,
     workspace,
     gitCreated,
+    prepareReturnedFiles,
     repos,
     tasks,
     taskTimeline: crewRecords.timeline,
@@ -539,6 +545,7 @@ export function startHomeCrew({
       void credentialHealth.tick(now);
       // The sign-ins where projects live, on the same tick (PR 1.2).
       void forgeSignIns.checkHealth();
+      supervisor.organizationWaits.tick();
     },
     jobEnds,
     hasRunningJobs: (taskId) =>
@@ -571,6 +578,7 @@ export function startHomeCrew({
         effect?.();
       });
     },
+    heldPartSince: (taskId, since) => ledger.heldPartSince(taskId, since),
     ...changeDelivery.settleHooks,
     sendDraftOnly: changeDelivery.sendDraftOnly,
     // An integration's ask runs through its binding, a reader's web page
@@ -597,16 +605,20 @@ export function startHomeCrew({
       changeDelivery.merges.pullState(taskId, prNumber, mergeTask, place),
     mergedStory: (taskId, pull) => changeDelivery.merges.mergedStory(taskId, pull),
     closePullRequest: (taskId) => changeDelivery.merges.close(taskId),
-    checkCi: (taskId) => changeDelivery.checks.readForOffer(taskId),
+    checkCi: (taskId) => callsByTask(taskId, () => changeDelivery.checks.readForOffer(taskId)),
     prepareChange: (taskId, input) => changeDelivery.publication.preparePresentation(taskId, input),
-    openChange: (taskId, input) => changeDelivery.publication.open(taskId, input),
-    mergeCardSteps: (taskId, story) => changeDelivery.mergeCard.walk(taskId, story),
+    openChange: (taskId, input) =>
+      callsByTask(taskId, () => changeDelivery.publication.open(taskId, input)),
+    mergeCardSteps: (taskId, story) =>
+      callsByTask(taskId, () => changeDelivery.mergeCard.walk(taskId, story)),
     completionPresentation: (taskId, revision, selectedRequest) =>
       changeDelivery.publication.completionPresentation(taskId, revision, selectedRequest),
     validateLocalStory: (taskId) => changeDelivery.publication.validateLocalStory(taskId),
-    checkChange: (taskId, input) => changeDelivery.checkTool.checkForCrew(taskId, input),
+    checkChange: (taskId, input) =>
+      callsByTask(taskId, () => changeDelivery.checkTool.checkForCrew(taskId, input)),
     readWorkflow: (taskId, input) => workflowEvidence.read(taskId, input),
-    downloadArtifact: (taskId, input) => workflowEvidence.download(taskId, input),
+    downloadArtifact: (taskId, input) =>
+      callsByTask(taskId, () => workflowEvidence.download(taskId, input)),
     githubRead: (taskId, input) => githubGateway.readForCrew(taskId, input),
     githubWrite: (taskId, input) => githubGateway.write(taskId, input),
     webRead: (taskId, input, signal) => readerWeb.read(taskId, input, signal),

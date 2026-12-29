@@ -37,7 +37,7 @@ describe("appCommandLines", () => {
     ).toEqual([
       [
         "- `infinitary-task-axi`: Report finished work, note timeline progress, start programs, and query the task record.",
-        '  - `infinitary-task-axi report --text "<The report: outcome first, then what you verified; plain prose>" --summary "<summary>" [--check-back-minutes <minutes> --check-back-waiting-for "<What you wait for.>"] [--needs-firstmate "<needs_firstmate>"]`',
+        '  - `infinitary-task-axi report --text "<The report: outcome first, then what you verified>" --summary "<summary>" [--check-back-minutes <minutes> --check-back-waiting-for "<What you wait for.>"] [--needs-firstmate "<needs_firstmate>"]`',
         "  - `infinitary-task-axi progress --text \"<One line, sentence case, factual>\" --plan-json <{label: string; short: string; state: 'done'|'current'|'next'|'skipped'}[]>`",
         `    ${NOTE_PROGRESS_TOOL_DESCRIPTION}`,
         "  - `infinitary-task-axi program`",
@@ -176,11 +176,16 @@ describe("appCommandLines", () => {
   // followup command", and a crewmate files from the template with no help read. The opening
   // sentence alone says only that one of these must be true, so the whole test sits there. Its
   // standing direction adds a finding an open task covers to that task, so the search sits there too.
-  it("shows followup's priority and puts the search and the whole test for high under its template", () => {
-    const [, template, search, rule, ...more] = (
+  // INF-21687's plan and the captain's choice to add the line: filings copied a code comment's
+  // "number" for GitHub's repository id until this rule sat under the template.
+  it("shows followup's priority and puts the names, the search and the whole test for high under its template", () => {
+    const [, template, names, search, rule, ...more] = (
       appCommandLines(holding("file_followup"))[0] ?? ""
     ).split("\n");
     expect(template).toMatch(/ \[--priority <high\|normal>\]`$/);
+    expect(names).toBe(
+      "    The code and its comments may misname a thing: in the title and goal write the name its maker's documentation uses.",
+    );
     expect(search).toBe(
       "    Search infinitary-task-axi tasks first (text, project); if matched, report its key instead.",
     );

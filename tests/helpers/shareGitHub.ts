@@ -98,7 +98,7 @@ export class ShareGitHubStandIn {
     return repo;
   }
 
-  /** Its owner renaming a repository, which keeps its number. */
+  /** Its owner renaming a repository, which keeps its repository id. */
   rename(from: string, to: string): void {
     renameSync(this.dir(from), this.dir(to));
     this.repos.set(to.toLowerCase(), this.repos.get(from.toLowerCase()) as Repo);

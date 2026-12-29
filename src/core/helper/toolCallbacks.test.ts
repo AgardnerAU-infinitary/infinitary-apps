@@ -199,13 +199,18 @@ describe("toolCallbacks", () => {
 
   // INF-17658's plan, section 3: a card carries its own code library and binary files, and a merge
   // card draws a story's markup, so that markup's files reach the home before the story does.
-  it("sends a story's code library and engine before the story, only to a home that keeps them", async () => {
+  // A story's data files go the same way (INF-17751), and need no newer home: work admission
+  // already requires the major that keeps a card's data files.
+  it("sends a story's data file, code library and engine before the story", async () => {
     const tasks = new PlacedTasks(scratchDir("infinitary-tool-callbacks-"));
     const folders = tasks.ensure(TASK);
     const code = keptLibraryName(TASK, HARBOUR_LIBRARY, "js");
     const binary = keptLibraryName(TASK, ADDING_ENGINE, "bin");
+    const tides = JSON.stringify({ high: [6, 18] });
+    const data = `${TASK}-${createHash("sha256").update(tides).digest("hex").slice(0, 32)}.json`;
     writeFileSync(join(folders.cards, code), HARBOUR_LIBRARY);
     writeFileSync(join(folders.cards, binary), ADDING_ENGINE);
+    writeFileSync(join(folders.cards, data), tides);
     const { taskId: _task, revision: _revision, destination: _place, ...saved } = storyFixture();
     const story = {
       ...saved,
@@ -215,7 +220,7 @@ describe("toolCallbacks", () => {
           title: "The engine",
           heading: "after" as const,
           text: "The engine adds two numbers.",
-          card: `<script type="application/octet-stream" src="app-frame://binary/${binary}"></script>`,
+          card: `<script type="application/json" src="app-frame://data/${data}"></script><script type="application/octet-stream" src="app-frame://binary/${binary}"></script>`,
         },
       ],
     } as unknown as Parameters<NonNullable<ReturnType<typeof toolCallbacks>["onPrepareChange"]>>[0];
@@ -255,6 +260,7 @@ describe("toolCallbacks", () => {
         file: code,
         bytes: Buffer.from(HARBOUR_LIBRARY).toString("base64"),
       },
+      { channel: "inf:work:media", file: data, bytes: Buffer.from(tides).toString("base64") },
       { channel: "inf:work:media", file: binary, bytes: ADDING_ENGINE.toString("base64") },
     ];
     await current.onPrepareChange?.(story);

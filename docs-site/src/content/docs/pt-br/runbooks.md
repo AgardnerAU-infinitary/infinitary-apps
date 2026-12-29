@@ -67,6 +67,7 @@ Sete começam desativados até você ativá-los: **Batched pull requests**, **Pu
   Veja [Um passo que espera o trabalho](/pt-br/tasks-and-crewmates/#a-step-that-waits-on-work).
 - **Heartbeat**: quando um trabalho iniciado não avança de verdade por 2 horas, ou depois de um longo período de calma, seu imediato olha o que o está segurando, faz ele avançar ou pergunta a você uma vez.
   Ele olha de novo cada vez que essa espera dobra, e nunca traz de volta um trabalho que você adiou, a menos que algo nele tenha mudado.
+  Quando algo fora do controle da sua tripulação, como um serviço que recusa todos os pedidos, bloqueia um trabalho em andamento por mais de um dia, ele diz a você uma vez o que o bloqueia, há quanto tempo, e quais são as alternativas e o custo de cada uma.
   Ele traz uma automação que você pode pausar em Ajustes → **Automação**, e desativar o manual a remove.
 - **Self-improvement**: revisões de como foi o seu trabalho que propõem mudanças na sua configuração, cada uma em um cartão em que você escolhe o que acontece com cada achado.
   Ele traz uma revisão semanal da tripulação nas manhãs de segunda-feira, e um cartão de planejamento em que o seu imediato oferece a cada projeto de código seu uma revisão de desenvolvimento, uma revisão de arquitetura e uma manutenção do backlog, cada uma em um dia útil próprio.

@@ -123,6 +123,7 @@ export class ContainerDriver {
         await this.destroy(id, owner);
         return {};
       },
+      "environment/start": ({ id, owner }) => this.start(id, owner),
       "lease/renew": ({ id, owner }) => this.renew(id, owner),
     };
   }
@@ -135,6 +136,7 @@ export class ContainerDriver {
     return {
       protocolVersion: PROTOCOL_VERSION,
       driver: { name: this.#runtime.name, version: DRIVER_VERSION },
+      provider: null,
       platforms: [{ os: "linux", arch: host.arch }],
       isolation: this.#runtime.isolation,
       capabilities: {
@@ -147,7 +149,7 @@ export class ContainerDriver {
         paid: false,
         setup: true,
         disk: false,
-        methods: ["lease/renew"],
+        methods: ["environment/start", "lease/renew"],
       },
     };
   }
@@ -285,8 +287,7 @@ export class ContainerDriver {
     if (failed !== undefined) throw new EnvironmentError(JSON.parse(failed));
     if ((await this.#ledger.marked(id, "ready")) !== undefined) return;
 
-    const first = await this.#runtime.run(handle, FIRST_COMMAND, [workspace.path]);
-    if (first.code !== 0) throw providerFailed(`the first command: ${first.stderr.trim()}`, true);
+    await this.#firstCommand(handle, workspace.path);
     const written = [];
     for (const share of shares) written.push(await this.#seeShared(handle, share));
     if (written.includes("another user")) {
@@ -294,6 +295,11 @@ export class ContainerDriver {
     }
     if (spec.setup?.length) await this.#setup(id, handle, workspace.path, spec.setup);
     await this.#ledger.mark(id, "ready");
+  }
+
+  async #firstCommand(handle: string, path: string): Promise<void> {
+    const { code, stderr } = await this.#runtime.run(handle, FIRST_COMMAND, [path]);
+    if (code !== 0) throw providerFailed(`the first command: ${stderr.trim()}`, true);
   }
 
   /**
@@ -425,12 +431,37 @@ export class ContainerDriver {
     }
   }
 
-  async renew(id: string, owner: string): Promise<Environment> {
+  /** Starts a stopped environment again with everything in it, and its lease anew. A running one is left as it is. */
+  async start(id: string, owner: string): Promise<Environment> {
     await this.#refuseDestroyed(id);
+    const { found, facts } = await this.#owned(id, owner);
+    if (found.running) return this.get(id);
+    if ((await this.#ledger.marked(id, "ready")) === undefined) {
+      throw refused("id", "this environment was never ready");
+    }
+    if (facts.leaseSeconds) await this.#ledger.setLeaseEnd(id, after(facts.leaseSeconds));
+    try {
+      await this.#runtime.start(found.handle);
+      // A runtime can write the hosts file anew at each start.
+      await this.#firstCommand(found.handle, facts.workspace.path);
+    } catch (error) {
+      await this.#refuseDestroyed(id);
+      throw error;
+    }
+    return this.get(id);
+  }
+
+  async #owned(id: string, owner: string): Promise<{ found: Found; facts: Facts }> {
     const found = await this.#runtime.inspect(nameOf(id));
     const facts = found && factsOf(found);
     if (!facts) throw refused("id", "no such environment");
     if (facts.owner !== owner) throw refused("owner", "this environment has another owner");
+    return { found, facts };
+  }
+
+  async renew(id: string, owner: string): Promise<Environment> {
+    await this.#refuseDestroyed(id);
+    const { found, facts } = await this.#owned(id, owner);
     if (!facts.leaseSeconds) throw refused("id", "this environment has no lease");
     const end = after(facts.leaseSeconds);
     const { code } = await this.#runtime.run(found.handle, "kill -USR1 1");

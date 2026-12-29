@@ -243,17 +243,17 @@
   "recordDeliveredCopyClean": "Sa copie de travail ne contient aucune modification",
   "recordDeliveredCopyCommits": {
     "plural": "count",
-    "one": "{count} commit absent de la branche principale, enregistré",
-    "many": "{count} commits absents de la branche principale, enregistrés",
-    "other": "{count} commits absents de la branche principale, enregistrés"
+    "one": "{count} commit absent de la branche principale, conservé",
+    "many": "{count} commits absents de la branche principale, conservés",
+    "other": "{count} commits absents de la branche principale, conservés"
   },
   "recordDeliveredCopyCommitsEdits": {
     "plural": "count",
-    "one": "{count} commit absent de la branche principale et modifications non validées, enregistrés",
-    "many": "{count} commits absents de la branche principale et modifications non validées, enregistrés",
-    "other": "{count} commits absents de la branche principale et modifications non validées, enregistrés"
+    "one": "{count} commit absent de la branche principale et modifications non validées, conservés",
+    "many": "{count} commits absents de la branche principale et modifications non validées, conservés",
+    "other": "{count} commits absents de la branche principale et modifications non validées, conservés"
   },
-  "recordDeliveredCopyEdits": "Modifications non validées, enregistrées",
+  "recordDeliveredCopyEdits": "Modifications non validées, conservées",
   "recordDeliveredCopyUnread": "Sa copie de travail n’a pas pu être lue",
   "recordDeliveredOwnPullMerged": "Sa propre demande de tirage {change} est fusionnée",
   "recordDeliveredOwnPullOpen": "Sa propre demande de tirage {change} est toujours ouverte",
@@ -549,6 +549,7 @@
   "recordNoteHostBrowserTakeOverWithdrawn": "a retiré sa demande de prise en main de son navigateur, sur {site}",
   "recordNoteHostCopyKept": "copie de travail conservée – son travail n’a pas pu être enregistré d’abord ; abandonnez la tâche pour la supprimer",
   "recordNoteHostCopyLeftOn": "copie de travail laissée sur {computer} – l’ordinateur a été retiré alors qu’il était hors de portée, tout travail non fusionné y reste donc",
+  "recordNoteHostCopyNotRemoved": "copie de travail conservée – elle n’a pas pu être supprimée ; l’app réessaie à chaque ouverture",
   "recordNoteHostCopyRemoved": "copie de travail supprimée, après enregistrement de {saved}",
   "recordNoteHostCopyRemovedThere": "copie de travail supprimée sur {computer}, après enregistrement ici de {saved}",
   "recordNoteHostDraftReadinessHeld": "Le passage du brouillon en prêt pour la revue est retenu : {problem}",
@@ -731,6 +732,7 @@
   "recordNoteReviewRepairAssessmentStarted": "Une évaluation indépendante de la réparation à {head} a démarré : {title}.",
   "recordNoteReviewReturnWaitsForComputer": "{computer} est passé hors de portée pendant la lecture du correctif destiné à son relecteur ; il parviendra au relecteur dès que {computer} sera de retour",
   "recordNoteReviewSameChange": "la revue à {reviewed} couvre {head} : la même modification",
+  "recordNoteSendHeldBack": "{call} sur {place} n’a rien envoyé : {why}",
   "recordNoteTaskBacklogFirstmate": "Votre second a remis cette tâche démarrée dans la réserve. Son travail est conservé, et elle attend votre feu vert.",
   "recordNoteTaskBacklogFirstmateWhy": "Votre second a remis cette tâche démarrée dans la réserve. Son travail est conservé, et elle attend votre feu vert. {why}",
   "recordNoteTaskBacklogYou": "Vous avez remis cette tâche démarrée dans la réserve. Son travail est conservé, et elle attend votre feu vert.",
@@ -934,6 +936,7 @@
   "recordSourceGone": "Cette source historique n’est plus disponible.",
   "recordStart": "Démarrer",
   "recordStartAgain": "Redémarrer",
+  "recordStartNow": "Démarrer maintenant",
   "recordStarted": "{who} a démarré.",
   "recordStartedCrewmate": "Un équipier a démarré.",
   "recordStartedCrewmateOn": "Un équipier a démarré avec {model}.",

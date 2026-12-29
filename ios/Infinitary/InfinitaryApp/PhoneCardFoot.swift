@@ -129,8 +129,9 @@ extension PhoneCardPane {
     /// A question is taller than the choices it replaces, so in the face's scroller it opens with its buttons in view.
     /// Keyed to the question's own height, never the card's: a fold opened or a body still growing while the question
     /// waits must not move what the captain reads, and a question on the thread's back must not move the face behind it.
+    /// The card losing room is the one other change that brings it back (PhoneQuestionHold).
     func showsWhole(back: Bool) -> PhoneLaidOut {
-        PhoneLaidOut { if !back { questionLaidOut += 1 } }
+        PhoneLaidOut { if !back { questionMoves += 1 } }
     }
 
     @ViewBuilder func ordinaryChoices(back: Bool) -> some View {
@@ -407,7 +408,7 @@ extension PhoneCardPane {
             .foregroundStyle(attention ? PhoneTheme.danger : card.actions.isEmpty || card.isPast ? PhoneTheme.secondary : PhoneTheme.accent)
             .padding(.horizontal, PhoneTheme.space2).padding(.vertical, 4)
             .background(PhoneTheme.background, in: RoundedRectangle(cornerRadius: PhoneTheme.controlRadius))
-            .fixedSize().accessibilityIdentifier("card-kind")
+            .lineLimit(1).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("card-kind")
     }
     var ending: String {
         let end = card.endingForWords

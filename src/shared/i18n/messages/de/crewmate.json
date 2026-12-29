@@ -20,6 +20,7 @@
   "crewmateContainerNoAntigravity": "Antigravity führt seine Befehle auf dem Computer selbst aus, und die Befehle dieser Aufgabe laufen in einem Container. Wähle ein anderes Modell dafür.",
   "crewmateContainerStopped": "{runtime} läuft auf {computer} nicht, und die Befehle dieser Aufgabe laufen darin. Starte es dort und versuche die Aufgabe dann erneut.",
   "crewmateContainerStoppedHere": "{runtime} läuft auf diesem Computer nicht, und die Befehle dieser Aufgabe laufen darin. Starte es und versuche die Aufgabe dann erneut.",
+  "crewmateContainerUnread": "Git im Container dieser Aufgabe kann {names} nicht lesen, deshalb bleibt der Container mit seinem Inhalt bestehen.",
   "crewmateContainerWindows": "{computer} läuft mit Windows, wo Infinitary noch keinen Container öffnen kann, und die Befehle dieser Aufgabe laufen in einem. Verschiebe die Aufgabe auf einen Mac oder einen Linux-Computer.",
   "crewmateContainerWindowsHere": "Dieser Computer läuft mit Windows, wo Infinitary noch keinen Container öffnen kann, und die Befehle dieser Aufgabe laufen in einem. Verschiebe die Aufgabe auf einen Mac oder einen Linux-Computer.",
   "crewmateCut": {
@@ -48,6 +49,7 @@
   "crewmateField": "Nachricht an das Crewmitglied",
   "crewmateFirstmate": "Erster Offizier",
   "crewmateFold": "einklappen",
+  "crewmateGitTookTooLong": "Git hat zu lange nicht geantwortet, deshalb hat Infinitary es gestoppt.",
   "crewmateIdle": "Frei",
   "crewmateInterruptHint": "zum Unterbrechen",
   "crewmateModelChoiceKeptCaptain": "du hast {choice} gewählt, damit bleibt sie bei {running}",

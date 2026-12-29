@@ -577,7 +577,7 @@ export class PluginInstaller {
     if (listed && listedElsewhere(existing, listed))
       return refused("moved", notListedWords("moved", id));
     const identity = `${request.source}:${fetched.identity}`;
-    // Two listings are told apart by their repository's number alone: an address can change hands.
+    // Two listings are told apart by their repository id alone: an address can change hands.
     const sameSource = (record: PluginRecord) =>
       listed && record.listing
         ? isOfListing(record.listing, listed.added)
@@ -893,7 +893,7 @@ function identityOf(record: PluginRecord): string | null {
 
 /**
  * Whether an item was added by this listing: the same id over the same
- * repository, by GitHub's number for it, since its address may change.
+ * repository, by its GitHub repository id, since its address may change.
  */
 function isOfListing(
   kept: AddedListing,

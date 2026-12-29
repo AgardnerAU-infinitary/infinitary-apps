@@ -1,5 +1,6 @@
 import { join } from "node:path";
-import { type CardMutation, isRoutineMergeCard, mergeEffectOf } from "@shared/cards";
+import { mergeEffectOf } from "@shared/cardActionEffects";
+import { type CardMutation, isRoutineMergeCard } from "@shared/cards";
 import { readyPresentation } from "@shared/changePresentation";
 import { waitingForMaintainers } from "@shared/contributions";
 import type { CrewSpeed } from "@shared/crewSpeed";
@@ -53,7 +54,7 @@ import { CrewTurns } from "./crewTurns";
 import { CrewUpdates } from "./crewUpdates";
 import { CrewWatch } from "./crewWatch";
 import { secondReadHolds } from "./critiqueHold";
-import { ForgeSignInWaits } from "./forgeSignInWaits";
+import { type ForgeSignInWaits, forgeSignInWaitsOf } from "./forgeSignInWaits";
 import { HoldRules } from "./holdRules";
 import { premiumRetryPossible } from "./holds";
 import { HostOps } from "./hostOps";
@@ -67,6 +68,7 @@ import { mergeHold, standingAuthorization } from "./mergeAuthorization";
 import { MergeDirections } from "./mergeDirections";
 import { approvalOwner } from "./mergeIssuerWords";
 import { momentsUnsaid } from "./momentsUnsaid";
+import { type OrganizationWaits, organizationWaitsOf } from "./organizationWaits";
 import { endCritiqueAway, PLAN_CRITIQUE } from "./planCritiques";
 import {
   checkPlanDeclaration,
@@ -230,6 +232,8 @@ export class CrewSupervisor {
   private readonly stopReportsHeard: () => void;
   /** Takes a sign-in card where projects live down once nothing waits on it (#2089). */
   readonly forgeSignInWaits: ForgeSignInWaits;
+  /** Tasks an organization keeps from starting, their cards and the recheck that ends them. */
+  readonly organizationWaits: OrganizationWaits;
   /** A rule's notes as a file: bound once the Scheduler exists, which is built after the crew. */
   private ruleNotes: RuleNotes | undefined;
 
@@ -318,6 +322,9 @@ export class CrewSupervisor {
       },
       get inPlaceWork() {
         return supervisor.inPlaceWork;
+      },
+      get organizationWaits() {
+        return supervisor.organizationWaits;
       },
       get intake() {
         return supervisor.intake;
@@ -468,7 +475,7 @@ export class CrewSupervisor {
           jobRunning: (taskId) => this.holdReadable && this.ladder.jobInBound(taskId, this.now()),
           witnesses: (taskId) =>
             this.holdReadable ? this.ladder.witnesses(taskId, this.now()) : undefined,
-          stuck: (taskId) => options.inbox.stuck(taskId) !== undefined,
+          stuck: (taskId) => options.inbox.holds.stuck(taskId) !== undefined,
           waitsForUpdate: (taskId) => this.updates.waitsForUpdateThere(taskId),
         }),
       readAfterTurn: (taskId) => {
@@ -690,6 +697,7 @@ export class CrewSupervisor {
       ...(this.mergeDirections
         ? {
             recheckMergeDecision: this.mergeDirections.recheck.bind(this.mergeDirections),
+            askMergeAgain: this.mergeDirections.askAgain.bind(this.mergeDirections),
             approvalsRead: this.mergeDirections.approvalsRead.bind(this.mergeDirections),
             directionsHeard: this.mergeDirections.heard.bind(this.mergeDirections),
           }
@@ -732,15 +740,9 @@ export class CrewSupervisor {
       sweepTaskLane: (taskId, at) => this.watch.sweepTaskLane(taskId, at),
       captainCaption: (cardId, messageId) => options.cardStore.captainCaption(cardId, messageId),
     });
-    this.forgeSignInWaits = new ForgeSignInWaits({
-      tasks: options.tasks,
-      repos: options.repos,
-      cards: {
-        values: () => this.cards.values(),
-        withdraw: (id, reason) => this.cards.hostCards.withdrawHostCard(id, reason),
-      },
-      disposed: () => this.disposed,
-    });
+    const clock = { now: this.now, disposed: () => this.disposed };
+    this.forgeSignInWaits = forgeSignInWaitsOf(options, this, clock);
+    this.organizationWaits = organizationWaitsOf(options, this, clock);
     this.stopReportsHeard = options.inbox.onHandled((rows) => {
       for (const { recipient, facts } of rows)
         if (
@@ -907,7 +909,7 @@ export class CrewSupervisor {
       tasks: options.tasks,
       spawner: options.programProcess,
       filePart: (program, part) => this.crewPrograms.fileProgramPart(program, part),
-      closePart: (partId) => this.crewPrograms.closeProgramPart(partId),
+      replayPart: (partId) => this.turns.replayProgramPart(partId),
       ask: (program, prompt, schema) => this.crewPrograms.programAsk(program, prompt, schema),
       finish: (program, end) => this.crewPrograms.finishProgram(program, end),
       bounded: (program, calls) => this.crewPrograms.programBounded(program, calls),
@@ -1587,8 +1589,8 @@ export class CrewSupervisor {
     this.placedSessions.placedWorkHome();
   }
 
-  placedCaughtUp(taskIds: readonly string[]): void {
-    this.placedSessions.placedCaughtUp(taskIds);
+  placedCaughtUp(taskIds: readonly string[], ahead?: boolean): void {
+    this.placedSessions.placedCaughtUp(taskIds, ahead);
   }
 
   placedSettled(taskId: string): void {
@@ -1726,9 +1728,9 @@ export class CrewSupervisor {
   /**
    * The quit: every crewmate is let go of, a running turn cut, and nothing
    * more starts. The returned promise waits, at most `QUIT_SETTLE_MS`, for
-   * the cut turns to settle so their usage is kept, and for a ready sweep
-   * already running and moves already in flight to end, so their writes
-   * land before the database closes.
+   * the cut turns to settle so their usage is kept, and for a ready sweep, a
+   * start behind an answer and moves already in flight to end, so their
+   * writes land before the database closes.
    */
   disposeAll(): Promise<void> {
     this.disposed = true;
@@ -1738,6 +1740,7 @@ export class CrewSupervisor {
     this.stopDirectionWatch();
     this.stopMergeUseWatch?.();
     this.forgeSignInWaits.dispose();
+    this.organizationWaits.dispose();
     // Each program runs again from its record at the next start.
     this.programs.dispose();
     this.watch.stopWatchdog();
@@ -1769,13 +1772,15 @@ export class CrewSupervisor {
 
   /**
    * Resolves once every session let go of mid-turn is gone and every ready
-   * sweep and computer move has ended, or `boundMs`, when given, has passed. A failed
-   * operation is its caller's to hear, never the quit's.
+   * sweep, start behind an answer and computer move has ended, or `boundMs`,
+   * when given, has passed. A failed operation is its caller's to hear,
+   * never the quit's.
    */
   private settled(boundMs?: number): Promise<void> {
     const pending = [
       ...this.sessions.releases(),
       ...this.watch.sweeps(),
+      ...this.starts.runningBehind(),
       ...this.moves.operations(),
     ];
     if (pending.length === 0) return Promise.resolve();

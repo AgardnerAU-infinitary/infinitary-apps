@@ -66,6 +66,7 @@ Consulta [Tus otras computadoras](/es/your-other-computers/).
 Cuando presionas **Crear enlace** o **Actualizar enlace** en el panel para compartir de una tarjeta, esa tarjeta sale hacia nuestro servicio para compartir, sellada en tu computadora con una clave que forma parte del enlace, así que no podemos leerla.
 Solo lleva lo que el panel te mostró: lo que ocultaste sigue oculto, y el hilo, la tarea y los archivos adjuntos se quedan en tu computadora.
 Los votos y las notas de la página se sellan de la misma forma, y tu computadora los vuelve a leer para mostrarlos en la tarjeta.
+La excepción son la imagen y el título que el panel muestra en **Vista previa en publicaciones y chats**: quien vea el enlace los ve, y nuestro servicio para compartir puede leerlos mientras responde a una solicitud del enlace.
 **Terminar enlace** lo borra todo.
 Consulta [Compartir una tarjeta como enlace](/es/share-a-card/).
 

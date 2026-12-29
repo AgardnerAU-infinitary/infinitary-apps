@@ -39,7 +39,19 @@
   },
   "feedBatchFormedOne": "{project}: un cambio aprobado se subió como {label}.",
   "feedBatchHeldChecks": "{project}: {label} está retenido porque fallaron estas comprobaciones: {checks}. Los cambios aprobados mientras tanto lo esperan.",
+  "feedBatchHeldFirst": {
+    "plural": "count",
+    "one": "{project}: {label} está retenido: {check} falló primero, y {count} más después. Los cambios aprobados mientras tanto lo esperan.",
+    "many": "{project}: {label} está retenido: {check} falló primero, y {count} más después. Los cambios aprobados mientras tanto lo esperan.",
+    "other": "{project}: {label} está retenido: {check} falló primero, y {count} más después. Los cambios aprobados mientras tanto lo esperan."
+  },
   "feedBatchHeldNoWay": "{project}: {label} está retenido porque el proyecto no permite ninguna fusión que conserve una confirmación por cada cambio.",
+  "feedBatchHeldNotPassed": {
+    "plural": "count",
+    "one": "{project}: {label} está retenido porque {count} comprobación no se superó. Los cambios aprobados mientras tanto lo esperan.",
+    "many": "{project}: {label} está retenido porque {count} comprobaciones no se superaron. Los cambios aprobados mientras tanto lo esperan.",
+    "other": "{project}: {label} está retenido porque {count} comprobaciones no se superaron. Los cambios aprobados mientras tanto lo esperan."
+  },
   "feedBatchHeldRefused": "{project}: {label} está retenido porque la fusión se rechazó donde se aloja el proyecto: {detail}",
   "feedBatchHeldRemoved": "{project}: {label} está retenido porque la fusión se rechazó donde se aloja el proyecto: {place} quitó la solicitud de incorporación de cambios de su cola de fusión sin fusionarla; su página allí explica por qué.",
   "feedBatchHeldRemovedHost": "{project}: {label} está retenido porque la fusión se rechazó donde se aloja el proyecto: el sitio que aloja el proyecto quitó la solicitud de incorporación de cambios de su cola de fusión sin fusionarla; su página allí explica por qué.",
@@ -65,6 +77,18 @@
   "feedBatchStoryTooLong": "{project}: {label} está abierto sin la historia de {titles}: es más larga de lo que cabe en una descripción o un comentario donde se aloja el proyecto, así que el lote no puede llevarla.",
   "feedBatchTrial": "{project}: {label} ejecuta sus comprobaciones con su corrección declarada antes de que se apruebe la corrección. Cuando la corrección se apruebe en esta versión y estas comprobaciones pasen, el lote se fusiona tal como está.",
   "feedBatchTrialFailed": "{project}: {label} sigue retenido porque fallaron estas comprobaciones con su corrección declarada: {checks}. El tripulante de la corrección la repara en una nueva versión.",
+  "feedBatchTrialFailedFirst": {
+    "plural": "count",
+    "one": "{project}: {label} sigue retenido: con su corrección declarada, {check} falló primero, y {count} más después. El tripulante de la corrección la repara en una nueva versión.",
+    "many": "{project}: {label} sigue retenido: con su corrección declarada, {check} falló primero, y {count} más después. El tripulante de la corrección la repara en una nueva versión.",
+    "other": "{project}: {label} sigue retenido: con su corrección declarada, {check} falló primero, y {count} más después. El tripulante de la corrección la repara en una nueva versión."
+  },
+  "feedBatchTrialFailedNotPassed": {
+    "plural": "count",
+    "one": "{project}: {label} sigue retenido porque {count} comprobación no se superó con su corrección declarada. El tripulante de la corrección la repara en una nueva versión.",
+    "many": "{project}: {label} sigue retenido porque {count} comprobaciones no se superaron con su corrección declarada. El tripulante de la corrección la repara en una nueva versión.",
+    "other": "{project}: {label} sigue retenido porque {count} comprobaciones no se superaron con su corrección declarada. El tripulante de la corrección la repara en una nueva versión."
+  },
   "feedBatchTrialFailedUnnamed": "{project}: {label} sigue retenido porque fallaron sus comprobaciones con su corrección declarada. El tripulante de la corrección la repara en una nueva versión.",
   "feedBatchWaitsForWords": "{project}: {label} superó sus comprobaciones y espera a {task}, cuyo tripulante aún no ha respondido a tus palabras más recientes. Se fusiona en cuanto responda, o sigue sin {task} pasados 30 minutos.",
   "feedBranchPushed": "Insertó la rama",
@@ -218,6 +242,7 @@
   "feedPersonalized": "Primer oficial · personalizó: {text}",
   "feedProblem": "Problema: {problem}",
   "feedProblemClientStartShortage": "la computadora no tenía espacio para iniciar el programa del tripulante: inténtalo de nuevo en un momento",
+  "feedProblemCrewConversationStopped": "la conversación se volvió demasiado larga para el modelo, así que se detuvo: un mensaje o Empujar inicia una nueva",
   "feedProblemFirstMateTold": "algo salió mal: tu primer oficial ya lo sabe",
   "feedProblemNamedFirstMateTold": "{problem}: tu primer oficial ya lo sabe",
   "feedProblemRetriedOnItsOwn": "{problem}: la app lo vuelve a intentar sola",

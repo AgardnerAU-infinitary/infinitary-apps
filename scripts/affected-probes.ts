@@ -40,6 +40,7 @@ export const LANE = [
   ".github/workflows/ci.yml",
   "tests/helpers/vitestGlobalSetup.ts",
   "tests/helpers/scratchDirs.ts",
+  "tests/helpers/removeFolder.ts",
   "tests/helpers/scratchDirCleanup.ts",
   "tests/helpers/runTempRoot.ts",
 ] as const;

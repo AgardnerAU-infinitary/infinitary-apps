@@ -66,6 +66,7 @@ Siehe [Deine anderen Computer](/de/your-other-computers/).
 Wenn du im Teilen-Fenster einer Karte auf **Link erstellen** oder **Link aktualisieren** drückst, geht diese Karte an unseren Teilen-Dienst, auf deinem Computer mit einem Schlüssel versiegelt, der Teil des Links ist, sodass wir sie nicht lesen können.
 Sie trägt nur, was dir das Fenster gezeigt hat: Was du ausgeblendet hast, bleibt ausgeblendet, und der Verlauf, die Aufgabe und angehängte Dateien bleiben auf deinem Computer.
 Stimmen und Notizen auf der Seite werden genauso versiegelt, und dein Computer liest sie zurück, um sie auf der Karte zu zeigen.
+Die Ausnahme sind das Bild und der Titel, die das Fenster unter **Vorschau in Beiträgen und Chats** zeigt: Wer den Link sieht, sieht sie, und unser Teilen-Dienst kann sie lesen, während er eine Anfrage nach dem Link beantwortet.
 **Link beenden** löscht das alles.
 Siehe [Eine Karte als Link teilen](/de/share-a-card/).
 

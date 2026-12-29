@@ -1,7 +1,7 @@
 import { DECLINE_LABEL } from "@shared/cardLeave";
 import { inLanguage } from "@shared/i18n/current";
-import type { RecordBar } from "@shared/recordBar";
 import { MOVE_LABELS } from "@shared/recordBar";
+import type { RecordBar } from "@shared/recordBarRule";
 import { closeDoneLabel, recordOffersCloseDone } from "@shared/recordCloseDone";
 import { DROP_TASK_LABEL, HIDE_RECORD_LABEL } from "@shared/recordDrop";
 import { recordStartOf } from "@shared/recordStart";

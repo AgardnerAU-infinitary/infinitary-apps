@@ -11,7 +11,7 @@ import { parseArgs } from "node:util";
 import { HANDOFF_LABELS, PR_WELCOME } from "../../intake-labels.mjs";
 import { readMethodTemplates } from "../draft-check.mjs";
 import { isBotCrewReply } from "../outside.mjs";
-import { loginsToRead, owedItems } from "../owed-items.mjs";
+import { loginsToRead, markDiscord, owedItems } from "../owed-items.mjs";
 import { GITHUB_HANDS_OVER, onGitHubsList } from "../sending.mjs";
 import { dropAlreadyRead, sinceFrom } from "./cursor.mjs";
 import { DAY_ZONE, dayOf } from "./day.mjs";
@@ -164,7 +164,7 @@ export async function readListMetadata(gh, { since, now }) {
   );
   const { crewmateLine } = readMethodTemplates();
   const marked = comments.map((comment) => (isBotCrewReply(comment, crewmateLine) ? { ...comment, crewReply: true } : comment));
-  const saved = { open, closed, comments: marked, pulls, pushes, permissions: {} };
+  const saved = { ...markDiscord({ open, closed, comments: marked }, { item: (item) => item.body, comment: (comment) => comment.body }), pulls, pushes, permissions: {} };
   for (const login of loginsToRead(saved)) {
     const answer = await gh.read(`/{repo}/collaborators/${encodeURIComponent(login)}/permission`);
     saved.permissions[login] = answer.permission ?? "none";

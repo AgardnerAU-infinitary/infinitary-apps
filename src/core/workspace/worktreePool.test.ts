@@ -204,8 +204,16 @@ describe("warm worktree pool: a closed task's tree is reused, never dirty", () =
 
     expect(existsSync(task.cwd)).toBe(false);
     expect(readdirSync(paths.worktreeTrashDir)).toEqual([]);
-    const copies = await git(repo, ["worktree", "list", "--porcelain"]);
-    expect(copies.match(/^worktree /gm)).toHaveLength(1);
+    // The returned copy is moved into the pool before it is deleted, so git
+    // would keep it under a pool path, not the task's own. Only the main
+    // checkout may stay, beside the seed checkout a Mac clones new copies from.
+    const seeds = join(realpathSync(dirname(paths.worktreeSeedsDir)), "worktree-seeds");
+    const left = (await git(repo, ["worktree", "list", "--porcelain"]))
+      .split("\n")
+      .filter((line) => line.startsWith("worktree "))
+      .map((line) => line.slice("worktree ".length))
+      .filter((tree) => !tree.startsWith(seeds));
+    expect(left).toEqual([realpathSync(repo)]);
   });
 
   it("keeps the newest trees within the budget and retires the rest", async () => {

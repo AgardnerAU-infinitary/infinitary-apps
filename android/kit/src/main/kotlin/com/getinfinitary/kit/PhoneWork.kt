@@ -172,6 +172,8 @@ data class PhoneTask(
     val startNotice: StartNotice? = null,
     val waitingCardMerges: Boolean? = null,
     val blockedSince: Map<String, Double>? = null,
+    /** Where its lone wait on other work stops (`taskViewSchema.waitChain`), which Your asks names (`PhoneTaskFacts.waitChainWords`). */
+    val waitChain: WaitChain? = null,
     val model: String? = null,
     val delivery: Delivery? = null,
     val activityLog: List<ActivityRow>? = null,
@@ -261,7 +263,25 @@ data class PhoneTask(
     /** The clock the Timeline tab draws, or null when there is none the phone can read. */
     val timeRead: PhoneTaskTime? get() = PhoneTaskTime.read(splitTime) ?: PhoneTaskTime.read(time)
 
-    data class QueueWait(val line: String, val since: Double?) {
+    /** The computer Start now starts on, and what it is short of (the Mac's `roomStartSchema`). */
+    data class RoomStart(val computer: String, val short: Short) {
+        enum class Short { critical, warning, memory, processor }
+
+        companion object {
+            /** Null for a shortage a newer Mac names, which this phone cannot ask about: it offers no Start now. */
+            fun read(value: JsonElement): RoomStart? {
+                val f = PhoneFields.of(value)
+                val short = f.stringOr("short")
+                return Short.entries.firstOrNull { it.name == short }?.let { RoomStart(f.string("computer"), it) }
+            }
+        }
+    }
+
+    /**
+     * `startNow` is where Start now would start a task that waits for a computer with room; null on every other wait, and
+     * from a computer whose app does not offer it.
+     */
+    data class QueueWait(val line: String, val since: Double?, val startNow: RoomStart? = null) {
         companion object {
             /**
              * A wait the Mac saved with its fact reads in the phone's language, with when it began (the Mac's
@@ -276,7 +296,8 @@ data class PhoneTask(
                     return QueueWait(PhoneMessages.taskQueueWaitStarts(time = PhoneFormats.monthDayTime(it)), since)
                 }
                 val fact = runCatching { f.objOr("said", PhoneSaid::read) }.getOrNull()
-                return QueueWait(worded(f.string("line"), fact, since), since)
+                val startNow = runCatching { f.objOr("startNow", RoomStart::read) }.getOrNull()
+                return QueueWait(worded(f.string("line"), fact, since), since, startNow)
             }
 
             internal fun worded(line: String, said: PhoneSaid?, since: Double?): String {
@@ -355,6 +376,8 @@ data class PhoneTask(
     data class Wait(val id: String, val kind: String, val label: String, val since: Double?, val next: Next?) {
         data class Next(val kind: String, val at: Double)
     }
+
+    data class WaitChain(val on: String, val end: String?, val until: Double?, val update: Boolean?)
 
     data class Repo(
         val name: String,
@@ -703,6 +726,10 @@ data class PhoneTask(
                 startNotice = f.objOr("startNotice") { StartNotice.read(it, home) },
                 waitingCardMerges = f.boolOr("waitingCardMerges"),
                 blockedSince = f.mapOr("blockedSince", PhoneFields::readDouble),
+                waitChain = f.objOr("waitChain") {
+                    val c = PhoneFields.of(it)
+                    WaitChain(c.string("on"), c.stringOr("end"), c.doubleOr("until"), c.boolOr("update"))
+                },
                 model = f.stringOr("model"),
                 delivery = f.objOr("delivery", Delivery::read),
                 activityLog = f.listOr("activityLog") { ActivityRow.read(it, home) },

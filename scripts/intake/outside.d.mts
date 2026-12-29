@@ -16,7 +16,7 @@ export function mayWrite(thing: Account & { author_association?: string }): bool
 /** Why intake leaves an item alone, or null when it answers it. */
 export function leftAlone(
   item: Account,
-  facts: { labels: readonly string[]; canWrite: boolean; base?: string },
+  facts: { labels: readonly string[]; canWrite: boolean; base?: string; fromDiscord?: boolean },
 ): "registry" | "automation" | "canWrite" | null;
 /** Whether an item's author is an outside person, from GitHub's collaborator permission for that login. */
 export function isOutside(thing: Account, permission: string): boolean;

@@ -8,12 +8,21 @@ A project can keep its crew's commands in a local container (below, "In the app"
 ## What is where
 
 - `worker-environments/schemas/`: one JSON schema for each part, which the drivers, the host and the kit all read through `lib/schema.ts`.
-- `worker-environments/lib/`: the protocol's types and rules, both ends of the serve and exec faces, and the outside half of carried services.
+- `worker-environments/lib/`:
+  the protocol's types and rules,
+  both ends of the serve and exec faces,
+  the outside half of carried services,
+  and what an orchestrator does over the exec face alone:
+  files inside (`files.ts`),
+  git's address for a repository inside (`git.ts`) and a worker's journal (`journal.ts`).
 - `worker-environments/helpers/`: the scripts an orchestrator copies inside, in shell and one in Perl, for the journal, for a carried service and for one connection to a port inside.
 - `worker-environments/drivers/container/`: the driver for the `docker`, `podman` and Apple `container` command lines.
 - `worker-environments/kit/`: the checks that run against any driver.
 - `src/core/environments/driverHost.ts`: the one way the app's code reaches a driver.
 - `src/core/environments/taskEnvironments.ts`: the containers of one computer's tasks.
+- `src/core/workspace/insideCopy.ts`: a working copy that lives inside, and its mirror here.
+- `src/core/environments/taskFiles.ts`: the task's folders that live inside.
+- `src/core/pi/insideTools.ts`: a Pi session's file tools on files inside.
 
 Plain Node starts the driver and the kit from their TypeScript, so everything under `worker-environments/` imports with `.ts` endings and uses no package.
 Nothing there imports the app.
@@ -63,12 +72,19 @@ so a later change of the setting moves no started task.
 Each container app not installed or not running on the project's chosen computer is marked in the list.
 The window asks `inf:computers:container-apps`, the home answers for itself or asks that computer (`containerAppsOf`), and Automatic or a computer that cannot say marks nothing.
 A mark refuses nothing: each start reads the app again.
+The start of a quit ends a container app's program that is still answering, and what it started, and no question starts after it (`stopContainerAsks`).
+On Linux, Podman tests its store in the person's home as it answers and,
+ended by force there,
+can leave a folder a plain delete cannot remove,
+so the quit gives it up to ten seconds to finish and only then ends it (`Questions`).
+The quit leaves `catatonit -P` running: any Podman command starts it, and the person's other Podman commands share it.
 The personal workspace, a folder repair and a reader of unsafe data never have a container.
 
 ### What is inside and what stays out
 
 Only the crew's commands run inside.
 The conversation, the model, the file tools, the app's own commands and every key stay on the computer.
+The files are the computer's own, in folders the container shares, unless the task's copy is inside (below, "The copy inside").
 
 - **Every command enters one way.**
   `TaskEnvironments` writes `enter/<task>` in the app's own folder, which stands in for `bash`: `enter -c <command>` runs the command inside.
@@ -80,7 +96,8 @@ The conversation, the model, the file tools, the app's own commands and every ke
   Its wrapper records the working folder in a file in the task's temporary folder, which is shared, so `cd` carries to the next command.
   Its snapshot of the person's shell is in a folder that is not shared, so the wrapper goes on without it: aliases, functions and `PATH` inside are the image's own.
 - **The app's commands** come through one tool, `app_command`, since no key or launcher is inside.
-  Those that start a program on the computer are refused by name there: a protected run, a program script, a run in the line of heavy runs and a job kept after the task.
+  A protected run with a secret starts inside too (`docs/secrets.md`, "In a task's environment").
+  Those that start a program on the computer are refused by name there: a program script, a run in the line of heavy runs and a job kept after the task.
 - **Git** reaches the code host over an exec stream.
   A relay listens on loopback inside,
   and `gitCarrier` on the computer adds the task's key and passes each connection to the app's git endpoint,
@@ -141,6 +158,50 @@ and the container never writes to the project.
   It looks before each command, so a link made while a command runs is not caught.
 - Dependencies are not installed ahead: what the computer installs can be wrong for the container's system, so the crewmate installs them inside.
 
+### The copy inside
+
+A task's working copy is in one of the standard's two places.
+`shared` is the one above: the clone's folder appears inside, and it is what a task gets wherever its driver can share a folder.
+`inside` shares no folder at all, for an environment that is not on this computer's disk.
+`TaskEnvironments` takes it where the driver cannot share, and every runtime the app offers today can,
+so for now only the stand-in `INFINITARY_WORKSPACE_INSIDE=1` of a development build puts a task there.
+
+A Claude session needs `shared`, since its client's own file tools work where the client runs.
+Where a driver cannot share, such a session is refused by the field's name, `workspace.mode`;
+where it can, a task that was inside has its work brought out and gets a container that shares.
+
+- **The copy and its mirror.**
+  The copy inside is at the same path as the clone here, so one path means one file to the crewmate, the app and git.
+  The clone becomes a mirror in which no command runs, and everything the app reads of a task's work it reads there, as it does any clone's.
+  `enterInside` lays the clone down inside with its commits, branches, saved work and uncommitted edits.
+  `environment.json` says so with `entered` only once that has ended, and until then the clone is the copy that counts, so an entry cut short starts over.
+- **Git carries the work both ways**, over the driver's exec stream (`gitAddress`).
+  `syncTaskClone` first makes the mirror what the copy is (`bringOut`), then brings its commits to the project as it does any clone's.
+  The app fetches and nothing inside pushes, so the inside names no ref the app did not ask for, and no hook or setting of the copy is read here.
+- **A Pi session's file tools** read, write, list and search inside through the exec face.
+  Only the folders of the skills the session was given are read on the computer, and none of them can be written.
+- **The task's folders** are inside too, at the same paths, and `TaskFiles` keeps the two sides alike around each of the app's commands.
+  Evidence, card bodies, the hand-over and the source cards come here whole.
+  Of the temporary folder, and of files git ignores in the copy, only what a command names comes, since they can be large.
+  What the command wrote goes inside after it.
+  A crossing that fails is said in the command's answer, with why.
+  Left out with no word are links and what lies behind them, files in a git folder, names with a line break, and the names past 2,000 in one command.
+- **A close** runs the stops, brings the work and the folders out, and then destroys the container.
+  Work that cannot be read keeps both the container and its record, and the next sweep tries again.
+  So does a single file or folder that git inside has no right to read, and the close's failure names it.
+  What git can read is saved as at any close, but the clone stays with the container, a move to another computer waits, and only a discard lets that file go.
+- **A container that stopped** holds the only copy, so it is started again (`environment/start`), never replaced.
+  One that is gone is made again from the mirror, which is as new as the last app command or turn.
+  Only the driver's own word that there is no such environment counts as gone; a runtime that does not answer does not.
+
+What does not come back with the work:
+
+- A git repository made inside the copy, such as a submodule's checkout, comes as the commit it is at, not its files.
+- Staging, hooks, settings and a half-finished merge or rebase stay in the copy, and are lost if it is made again.
+- An edit a person makes in the mirror's folder is replaced at the next reading.
+
+A conversation stays on the computer, so nothing of the app's speaks through the journal yet: the standard's kit and its bounded check do.
+
 ### Where it ends
 
 A container is not a promise of safety from hostile code.
@@ -151,7 +212,7 @@ Files written inside are also the ones a person opens, builds or merges later.
 ### Its life
 
 One task has one container, made as its conversation opens and found again after a restart from `environment.json` in the task's folder.
-One that stopped, as with its computer, is replaced: the clone and the folders stay, and only what a command installed is lost.
+One that stopped, as with its computer, is replaced, unless the copy is inside it: the clone and the folders stay, and only what a command installed is lost.
 A close runs the stops registered inside there,
 then destroys that container and no other;
 a runtime that does not answer keeps the record,
@@ -188,10 +249,14 @@ The same workflow runs `tests/containers/task-container.spec.ts` on Docker and o
 the real app opens a crewmate's container, its command, commit, push, page and stop run inside, and closing its task removes that container and no other.
 `tests/containers/placed-container.spec.ts` does the same with the app as another computer that runs work:
 Claude's client works in a container there, the task's commit comes home as it closes, and a runtime that does not answer there refuses the task by that computer's name.
+`tests/containers/secret-run.spec.ts` asks Secrets for a run that starts inside:
+the program there receives a stand-in value, and nothing the crewmate or the saved data reads holds it.
 `tests/containers/moved-container.spec.ts` moves a task's work from one such app to another and back,
 then closes it:
 each stop runs in the container it was registered in,
 and no container stays behind.
+`tests/containers/inside-container.spec.ts` has the copy inside a container that shares no folder:
+an edit the crewmate's file tools make there comes back as a commit on the task's base, and its evidence as the task closes.
 The journey suite's machines have no container runtime, so it has a configuration of its own, and `INFINITARY_CONTAINER_RUNTIME` names the runtime.
 A change to the container driver also runs it on Apple `container`, after `pnpm build`:
 
@@ -206,3 +271,7 @@ The rules that must hold in every order of events are bounded checks:
 and `src/core/environments/driverHost.bounded.test.ts` the real host over a careless driver.
 `tests/helpers/everyOrder.ts` lets one waiting step through at a time and tries every choice.
 The driver's checks let the actors run between choices only until their promise jobs are done (`settle: "microtasks"`), since the memory runtime answers through promises alone.
+
+Two rules of the exec stream are bounded checks on real shells in the same folder:
+bytes written inside read back the same (`files.bounded.test.ts`),
+and a journal replays in order with no gap and no duplicate, wherever the stream drops (`journal.bounded.test.ts`).

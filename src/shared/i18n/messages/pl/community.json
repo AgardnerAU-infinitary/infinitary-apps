@@ -8,6 +8,8 @@
   "communityAllFiles": "Wszystkie pliki",
   "communityAllKinds": "Wszystko",
   "communityAwayAdd": "Komputer {computer} jest poza zasięgiem, więc teraz nie można niczego dodać.",
+  "communityAwayChange": "Komputer {computer} jest poza zasięgiem, więc teraz nie można niczego zmienić.",
+  "communityAwayOwn": "Komputer {computer} jest poza zasięgiem. To, co masz dodane i utworzone, pojawi się, gdy wróci.",
   "communityAwayRead": "Komputer {computer} jest poza zasięgiem. To, co udostępniają inni, pojawi się, gdy wróci.",
   "communityBackTo": "Wróć do: {tab}",
   "communityBy": "od {author} · v{version}",
@@ -149,7 +151,6 @@
     "many": "Pokaż wszystkie wersje ({count})",
     "other": "Pokaż wszystkie wersje ({count})"
   },
-  "communityShowMore": "Pokaż więcej",
   "communityShowMoreCount": {
     "plural": "count",
     "one": "Pokaż jeszcze {count}",

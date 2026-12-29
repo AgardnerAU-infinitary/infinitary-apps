@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { mergeEffectOf } from "@shared/cardActionEffects";
 import { needsOwnSettings } from "@shared/cardShellClicks";
 import {
   anythingElseOf,
@@ -7,7 +8,6 @@ import {
   type CardAnswer,
   type CardThread,
   cardAnswerer,
-  mergeEffectOf,
   onStage,
   type ShellEffect,
   scriptChooser,

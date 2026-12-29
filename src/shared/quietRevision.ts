@@ -1,5 +1,6 @@
+import { isPlayableBody } from "./cardBodyShape";
 import { cardFormKey } from "./cardQuestions";
-import { type CardAction, isPlayableBody } from "./cards";
+import type { CardAction } from "./cards";
 import { asksSecondRead } from "./reviewAdvice";
 
 /**

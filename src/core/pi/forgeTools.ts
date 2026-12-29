@@ -280,7 +280,7 @@ export const SHOW_MERGE_CARD_TOOL = crewmateTool({
   description: showMergeCardToolDescription(),
   parameters: Type.Object({
     id: Type.String({
-      description: "The merge card's stable kebab-case id, such as merge-footer-fix.",
+      description: "The merge card's stable kebab-case id",
     }),
     // A command's schema is only its help, read when needed, and a bare object
     // here left the shape unread, so it carries the whole shape.

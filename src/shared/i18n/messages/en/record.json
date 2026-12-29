@@ -238,15 +238,15 @@
   "recordDeliveredCopyClean": "Its working copy holds no change",
   "recordDeliveredCopyCommits": {
     "plural": "count",
-    "one": "{count} commit not on the main branch, saved",
-    "other": "{count} commits not on the main branch, saved"
+    "one": "{count} commit not on the main branch, kept",
+    "other": "{count} commits not on the main branch, kept"
   },
   "recordDeliveredCopyCommitsEdits": {
     "plural": "count",
-    "one": "{count} commit not on the main branch and uncommitted edits, saved",
-    "other": "{count} commits not on the main branch and uncommitted edits, saved"
+    "one": "{count} commit not on the main branch and uncommitted edits, kept",
+    "other": "{count} commits not on the main branch and uncommitted edits, kept"
   },
-  "recordDeliveredCopyEdits": "uncommitted edits, saved",
+  "recordDeliveredCopyEdits": "uncommitted edits, kept",
   "recordDeliveredCopyUnread": "Its working copy could not be read",
   "recordDeliveredOwnPullMerged": "Its own pull request {change} merged",
   "recordDeliveredOwnPullOpen": "Its own pull request {change} is still open",
@@ -532,6 +532,7 @@
   "recordNoteHostBrowserTakeOverWithdrawn": "withdrew its request for you to take over its browser at {site}",
   "recordNoteHostCopyKept": "working copy kept - its work could not be saved first; discard to remove it",
   "recordNoteHostCopyLeftOn": "working copy left on {computer} - it was removed while out of reach, so any unmerged work stays there",
+  "recordNoteHostCopyNotRemoved": "working copy kept - it could not be removed; the app tries again each time it opens",
   "recordNoteHostCopyRemoved": "working copy removed - {saved} saved first",
   "recordNoteHostCopyRemovedThere": "working copy on {computer} removed - {saved} saved here first",
   "recordNoteHostDraftReadinessHeld": "Draft readiness is held: {problem}",
@@ -710,6 +711,7 @@
   "recordNoteReviewRepairAssessmentStarted": "An independent assessment of the repair to {head} started: {title}.",
   "recordNoteReviewReturnWaitsForComputer": "{computer} went out of reach while the fix was read for its reviewer; it goes to the reviewer once {computer} is back",
   "recordNoteReviewSameChange": "review at {reviewed} covers {head}: the same change",
+  "recordNoteSendHeldBack": "{place}'s {call} sent nothing: {why}",
   "recordNoteTaskBacklogFirstmate": "Your first mate moved this started task back to the backlog. Its work is kept, and it waits for your word.",
   "recordNoteTaskBacklogFirstmateWhy": "Your first mate moved this started task back to the backlog. Its work is kept, and it waits for your word. {why}",
   "recordNoteTaskBacklogYou": "You moved this started task back to the backlog. Its work is kept, and it waits for your word.",
@@ -899,6 +901,7 @@
   "recordSourceGone": "This historical source is no longer available.",
   "recordStart": "Start",
   "recordStartAgain": "Start again",
+  "recordStartNow": "Start now",
   "recordStarted": "{who} started.",
   "recordStartedCrewmate": "A crewmate started.",
   "recordStartedCrewmateOn": "A crewmate started on {model}.",

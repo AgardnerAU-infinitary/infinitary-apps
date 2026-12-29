@@ -35,7 +35,15 @@
   },
   "feedBatchFormedOne": "{project}：承認済みの変更が {label} として出されました。",
   "feedBatchHeldChecks": "{project}：{label} は保留中です。失敗したチェック：{checks}。その間に承認された変更は、これを待ちます。",
+  "feedBatchHeldFirst": {
+    "plural": "count",
+    "other": "{project}：{label} は保留中です。最初に {check} が失敗し、その後さらに{count}件が失敗しました。その間に承認された変更は、これを待ちます。"
+  },
   "feedBatchHeldNoWay": "{project}：変更ごとに1つのコミットを残すマージをプロジェクトが許可していないため、{label} は保留中です。",
+  "feedBatchHeldNotPassed": {
+    "plural": "count",
+    "other": "{project}：{count}件のチェックが合格しなかったため、{label} は保留中です。その間に承認された変更は、これを待ちます。"
+  },
   "feedBatchHeldRefused": "{project}：プロジェクトの保管先でマージが拒否されたため、{label} は保留中です：{detail}",
   "feedBatchHeldRemoved": "{project}：プロジェクトの保管先でマージが拒否されたため、{label} は保留中です：{place} がプルリクエストをマージせずにマージキューから外しました。理由はそこのページにあります。",
   "feedBatchHeldRemovedHost": "{project}：プロジェクトの保管先でマージが拒否されたため、{label} は保留中です：プロジェクトのホストがプルリクエストをマージせずにマージキューから外しました。理由はそこのページにあります。",
@@ -59,6 +67,14 @@
   "feedBatchStoryTooLong": "{project}：{label} は {titles} のストーリーなしで開いています。ストーリーがプロジェクトの保管先で説明やコメント1件に収まる長さを超えているため、この一括プルリクエストには含められません。",
   "feedBatchTrial": "{project}：{label} は、宣言された修正が承認される前に、その修正を含めてチェックを実行しています。修正がこのバージョンで承認され、これらのチェックが通れば、バッチはそのままマージされます。",
   "feedBatchTrialFailed": "{project}：宣言された修正を含めて次のチェックが失敗したため、{label} は保留のままです：{checks}。修正の乗組員が新しいバージョンで直します。",
+  "feedBatchTrialFailedFirst": {
+    "plural": "count",
+    "other": "{project}：{label} は保留のままです。宣言された修正を含めて最初に {check} が失敗し、その後さらに{count}件が失敗しました。修正の乗組員が新しいバージョンで直します。"
+  },
+  "feedBatchTrialFailedNotPassed": {
+    "plural": "count",
+    "other": "{project}：宣言された修正を含めて{count}件のチェックが合格しなかったため、{label} は保留のままです。修正の乗組員が新しいバージョンで直します。"
+  },
   "feedBatchTrialFailedUnnamed": "{project}：宣言された修正を含めてチェックが失敗したため、{label} は保留のままです。修正の乗組員が新しいバージョンで直します。",
   "feedBatchWaitsForWords": "{project}：{label} はチェックに合格し、{task} を待っています。その担当の乗組員はまだあなたの新しい言葉に答えていません。答えがあればマージされ、30 分たつと {task} を外して進みます。",
   "feedBranchPushed": "ブランチをプッシュしました",
@@ -210,6 +226,7 @@
   "feedPersonalized": "一等航海士 · パーソナライズ：{text}",
   "feedProblem": "問題：{problem}",
   "feedProblemClientStartShortage": "コンピューターに乗組員のプログラムを起動する余裕がありませんでした - 少し待ってからもう一度お試しください",
+  "feedProblemCrewConversationStopped": "会話がモデルには長くなりすぎたため停止しました - メッセージか「促す」で新しい会話が始まります",
   "feedProblemFirstMateTold": "問題が発生しました - 一等航海士に伝えました",
   "feedProblemNamedFirstMateTold": "{problem} - 一等航海士に伝えました",
   "feedProblemRetriedOnItsOwn": "{problem} - アプリが自動的にもう一度試します",

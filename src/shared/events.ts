@@ -250,7 +250,7 @@ export const turnFailedSchema = z.object({
   /**
    * The computer that ran the turn stopped or crashed before it ended, as
    * the home's own quit cuts one: no provider failed it, so its messages go
-   * again with their attempt given back (`InboxStore.releaseCut`). Set by
+   * again with their attempt given back (`LaneHolds.releaseCut`). Set by
    * the home on a conversation held on another computer (`cut-turn.md`).
    */
   cut: z.literal(true).optional(),
@@ -258,7 +258,7 @@ export const turnFailedSchema = z.object({
    * Beside `cut`: the computer stopped without its stop, a crash, a kill or
    * a power loss, rather than a stop, quit or update (`unexpected-end.md`).
    * Two in a row while one lane's turn runs hold that lane
-   * (`InboxStore.releaseCut`).
+   * (`LaneHolds.releaseCut`).
    */
   unexpected: z.literal(true).optional(),
   /**

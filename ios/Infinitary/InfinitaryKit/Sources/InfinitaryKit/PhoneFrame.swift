@@ -26,6 +26,8 @@ struct PhoneFrame: Sendable {
     let answer: Data?
     /// A push the computer's panels hear, read into the form they take, when the session asked for it (`panels`).
     let panelPayload: PhoneJSON?
+    /// A picture of a task's browser, read here so its bytes never cross the main thread as text.
+    let browserPicture: PhoneBrowserPicture?
     /// Whether the parsing ran on the main thread, kept so a test can show the session's decoding left it.
     let onMain = Thread.isMainThread
 
@@ -66,13 +68,17 @@ struct PhoneFrame: Sendable {
             let answer = try? JSONSerialization.data(withJSONObject: value, options: .fragmentsAllowed)
             let payload = reads[id].flatMap { payload($0, value: value, pushed: false, home: home, held: held) }
             return PhoneFrame(object: object, payload: payload, answer: answer)
+        case "live":
+            guard object["channel"] as? String == PhoneContract.browserFrame else { break }
+            return PhoneFrame(object: object, payload: nil, answer: nil, browserPicture: PhoneBrowserPicture.read(object["payload"]))
         default: break
         }
         return PhoneFrame(object: object, payload: nil, answer: nil)
     }
 
-    private init(object: [String: Any], payload: Payload?, answer: Data?, panelPayload: PhoneJSON? = nil) {
+    private init(object: [String: Any], payload: Payload?, answer: Data?, panelPayload: PhoneJSON? = nil, browserPicture: PhoneBrowserPicture? = nil) {
         self.object = object; self.payload = payload; self.answer = answer; self.panelPayload = panelPayload
+        self.browserPicture = browserPicture
     }
 
     private static func payload(_ channel: String, value: Any, pushed: Bool, home: String?, held: [PhoneCard]) -> Payload? {

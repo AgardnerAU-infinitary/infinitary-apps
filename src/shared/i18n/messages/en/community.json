@@ -8,6 +8,8 @@
   "communityAllFiles": "All files",
   "communityAllKinds": "All",
   "communityAwayAdd": "{computer} is out of reach, so nothing can be added now.",
+  "communityAwayChange": "{computer} is out of reach, so nothing can be changed now.",
+  "communityAwayOwn": "{computer} is out of reach. What you added and made shows once it is back.",
   "communityAwayRead": "{computer} is out of reach. What people share shows once it is back.",
   "communityBackTo": "Back to {tab}",
   "communityBy": "by {author} · v{version}",
@@ -127,7 +129,6 @@
     "one": "Show {count} version",
     "other": "Show all {count} versions"
   },
-  "communityShowMore": "Show more",
   "communityShowMoreCount": {
     "plural": "count",
     "one": "Show {count} more",

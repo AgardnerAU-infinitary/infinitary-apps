@@ -20,6 +20,7 @@
   "crewmateContainerNoAntigravity": "يشغّل Antigravity أوامره على الحاسوب نفسه، وأوامر هذه المهمة تعمل داخل حاوية. اختر لها نموذجًا آخر.",
   "crewmateContainerStopped": "{runtime} لا يعمل على {computer}، وأوامر هذه المهمة تعمل داخله. شغّله هناك، ثم جرّب المهمة من جديد.",
   "crewmateContainerStoppedHere": "{runtime} لا يعمل على هذا الحاسوب، وأوامر هذه المهمة تعمل داخله. شغّله، ثم جرّب المهمة من جديد.",
+  "crewmateContainerUnread": "لا يستطيع Git داخل حاوية هذه المهمة قراءة {names}، لذلك تبقى الحاوية بما فيها.",
   "crewmateContainerWindows": "يعمل {computer} بنظام Windows، ولا يستطيع Infinitary فتح حاوية عليه بعد، وأوامر هذه المهمة تعمل داخل حاوية. انقل المهمة إلى Mac أو حاسوب Linux.",
   "crewmateContainerWindowsHere": "يعمل هذا الحاسوب بنظام Windows، ولا يستطيع Infinitary فتح حاوية عليه بعد، وأوامر هذه المهمة تعمل داخل حاوية. انقل المهمة إلى Mac أو حاسوب Linux.",
   "crewmateCut": {
@@ -56,6 +57,7 @@
   "crewmateField": "رسالة إلى فرد الطاقم",
   "crewmateFirstmate": "نائب القبطان",
   "crewmateFold": "طي",
+  "crewmateGitTookTooLong": "استغرق Git وقتًا طويلًا جدًا للرد، لذلك أوقفه Infinitary.",
   "crewmateIdle": "خامل",
   "crewmateInterruptHint": "للمقاطعة",
   "crewmateModelChoiceKeptCaptain": "اخترت {choice}، فتبقى المهمة على {running}",

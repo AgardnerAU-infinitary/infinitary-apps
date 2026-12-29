@@ -287,6 +287,7 @@ What is left to a command's own first mate is its window's absence:
 
 Every account on a computer runs the one installed app, so updating it in one account replaces the program a command runs in another.
 Once a minute the run reads which file the installed program is - its device, inode and time, so a replaced file reads as another whatever its version says - and once it is another, it says "Infinitary here was updated, so this run ends." and "Start it again to run the new version.", stops as it does on a signal, and exits 75 (`EX_TEMPFAIL`), so a starter that starts it again only after a failure starts the new version too (`followInstalledProgram`, `src/main/runCommand.ts`).
+On an installed Mac app the file it started from is the one macOS says it runs (`runningProgram`, `src/main/installedCopy.ts`), so a command started while an update moved the old app away ends too.
 The program is the app's executable, or the AppImage file its runtime names (`APPIMAGE`).
 A program that cannot be read, as while an update moves the app into place, is read again a minute later.
 A development run may stand in the program with `INFINITARY_RUN_PROGRAM` and how often it is read with `INFINITARY_RUN_PROGRAM_EVERY_MS`; an installed app reads neither.
@@ -534,7 +535,23 @@ While the first mate is out of reach the window reads the command's own records 
   The window waits under the notice that its first mate is starting again, joins the command that comes back, and offers Restart it again should that one not answer either.
   Until the owned run's note says so, the window reads the records again once a second and the notice offers Start it here alone; while the notice is up it keeps reading them once a second, so a note that stops saying it takes Restart it away from a notice already shown.
   The starter reads the note again as it acts, and asks no force stop of a run whose note no longer says one can end it.
-  Start it here stops that command first, its notice saying the first mate is being stopped and that the window starts it here once it has, with only Quit to press meanwhile: where the notice is the window's own the run ends itself by force through the starter, and the service manager is asked nothing, so a run its job started again meanwhile keeps going and is joined; otherwise, for a run started by hand, the run is asked to stop by `run-stop-for.json` as above; either way the window waits, as long as a command waits for a stopped run, until that run let the folder go.
+  Start it here stops that command first,
+  its notice saying the first mate is being stopped and that the window starts it here once it has,
+  with only Quit to press meanwhile:
+  where the notice is the window's own the run ends itself by force through the starter,
+  and the service manager is asked nothing,
+  so a run its job started again meanwhile keeps going and is joined,
+  unless the silent run was stuck on a startup step:
+  its job's next run would stop on that same step and take the folder first,
+  so once the force stop ended it the window lets the job go and stops whatever run the job started,
+  as for a background start that did not last ("Start it here",
+  above);
+  otherwise,
+  for a run started by hand,
+  the run is asked to stop by `run-stop-for.json` as above;
+  either way the window waits,
+  as long as a command waits for a stopped run,
+  until that run let the folder go.
   Once it has, the app starts again as this computer's own first mate.
   Only after a force stop of its own agent's run,
   or where its service manager would not let the job go for a background start that did not last,

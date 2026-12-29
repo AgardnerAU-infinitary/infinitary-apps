@@ -67,6 +67,7 @@ Sieben sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**,
   Siehe [Ein Schritt, der auf Arbeit wartet](/de/tasks-and-crewmates/#a-step-that-waits-on-work).
 - **Herzschlag**: Wenn begonnene Arbeit 2 Stunden lang nicht wirklich vorankommt, oder nach langer Ruhe, sieht dein erster Offizier nach, was sie aufhält, bringt sie voran oder fragt dich einmal.
   Er sieht jedes Mal wieder nach, wenn sich diese Wartezeit verdoppelt, und spricht Arbeit, die du aufgeschoben hast, nie an, solange sich daran nichts geändert hat.
+  Wenn etwas außerhalb der Kontrolle deiner Crew, etwa ein Dienst, der jede Anfrage ablehnt, laufende Arbeit länger als einen Tag blockiert, sagt er dir einmal, was sie blockiert, seit wann, und welche Auswege es gibt und was sie kosten.
   Er bringt eine Automatisierung mit, die du in Einstellungen → **Automatisierung** pausieren kannst; schaltest du den Leitfaden aus, verschwindet sie.
 - **Selbstverbesserung**: Rückblicke darauf, wie deine Arbeit lief, die Änderungen an deinem Setup vorschlagen, jeder auf einer Karte, auf der du für jeden Befund wählst, was passiert.
   Er bringt einen wöchentlichen Crew-Rückblick am Montagmorgen mit und eine Planungskarte, auf der dein erster Offizier jedem deiner Code-Projekte einen Entwicklungs-Rückblick, einen Architektur-Rückblick und eine Backlog-Pflege anbietet, jeden an seinem eigenen Wochentag.

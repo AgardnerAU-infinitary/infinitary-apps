@@ -24,13 +24,13 @@ import {
   type FrameLibPins,
   frameLibUrl,
   isFrameLibPath,
+  panelCardViewModule,
 } from "@shared/plugins/frameLib";
 import {
   FRAME_VOTE_AUTHOR_SCRIPT,
   FRAME_VOTE_AUTHOR_SHA256,
 } from "@shared/plugins/frameVoteScript";
 import { guardScript } from "@shared/plugins/frameWebRtc";
-import { panelCardViewModule } from "@shared/plugins/panelCards";
 import { cardLibraryTexts } from "./cardLibraries";
 
 /**

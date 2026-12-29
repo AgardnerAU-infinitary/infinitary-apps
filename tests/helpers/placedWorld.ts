@@ -427,6 +427,7 @@ export function signedInTo(
     },
     signOut: () => {},
     checkHealth: async () => {},
+    projectBlock: async () => undefined,
     // No sign-in where projects live there: its git endpoint adds none.
     git: { gitSignIn: async () => undefined, rejected: () => {} },
     close: () => {},
@@ -884,14 +885,14 @@ export async function world(
      */
     restartHome: async (
       whileStopped?: () => void | Promise<void>,
-      beforeListen?: (home: PlacedHome) => void,
+      beforeListen?: (home: PlacedHome) => void | Promise<void>,
     ) => {
       await home.quit();
       pairing?.dispose();
       pairing = undefined;
       await whileStopped?.();
       home = startHome(userData, port, pairingNow, forgeFor, homeOptions);
-      beforeListen?.(home);
+      await beforeListen?.(home);
       await home.listen();
     },
     /**

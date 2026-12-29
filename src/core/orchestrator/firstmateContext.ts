@@ -1,13 +1,8 @@
 import { cardAnswerLines } from "@shared/cardAnswerLines";
+import { isPlayableBody } from "@shared/cardBodyShape";
 import { ANSWER_DONE_ACTION_ID } from "@shared/cardLeave";
 import { cardPlaceWords } from "@shared/cardPlace";
-import {
-  type Card,
-  cardMessageText,
-  cardPresentation,
-  cardWord,
-  isPlayableBody,
-} from "@shared/cards";
+import { type Card, cardMessageText, cardPresentation, cardWord } from "@shared/cards";
 import { HOME } from "@shared/deviceNames";
 import { forgePlace } from "@shared/forge";
 import { inLanguage } from "@shared/i18n/current";

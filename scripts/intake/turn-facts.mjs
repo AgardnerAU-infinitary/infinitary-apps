@@ -3,12 +3,13 @@
  * One GraphQL query reads a page of items with their comments, acts and required checks, so a pass
  * over every open item spends a small part of the 1,000 points an hour GitHub gives a workflow's
  * token; the same facts over REST need several requests an item. It reads the triage, update and
- * failed-check marks in comments as data and keeps no other words.
+ * failed-check marks in comments, and the Discord marks, as data and keeps no other words.
  */
 
 import { readUpdates, REQUIRED } from "../intake-labels.mjs";
 import { readNote } from "../failed-checks.mjs";
 import { readMark } from "../triage-mark.mjs";
+import { discordAuthor, relayedFor } from "./discord-mark.mjs";
 import { readMethodTemplates } from "./draft-check.mjs";
 import { isBotCrewReply, leftAlone, mayWrite, WORKFLOW_BOT, WRITES } from "./outside.mjs";
 
@@ -21,7 +22,7 @@ const commentsBefore = (cursor) => `comments(last: 100${cursor ? `, before: ${JS
 const EVENT = "createdAt actor { __typename login }";
 /** `types` are GitHub's names for the author's acts other than comments, pushes and description edits. */
 const item = (types, events) => `
-  __typename id number createdAt authorAssociation lastEditedAt
+  __typename id number createdAt authorAssociation lastEditedAt body
   author { __typename login } editor { __typename login }
   labels(first: 100) { nodes { name } }
   ${commentsBefore(null)}
@@ -113,8 +114,10 @@ async function factsOf(node, { canWrite, crewmateLine, comments, editsOf }) {
   if (node.__typename === "PullRequest" && !node.isCrossRepository) return null;
   const from = { ...account(node.author), author_association: node.authorAssociation };
   const writes = mayWrite(from) && (await canWrite(loginIn(node.author)));
-  if (leftAlone(from, { labels, canWrite: writes, base: node.baseRefName })) return null;
-  const author = loginIn(node.author);
+  const onDiscord = discordAuthor({ ...from, labels, body: node.body, pull_request: node.__typename === "PullRequest" });
+  if (leftAlone(from, { labels, canWrite: writes, base: node.baseRefName, fromDiscord: onDiscord !== null })) return null;
+  // The account that filed a Discord issue is the crew's, so none of its own acts there is the author's.
+  const author = onDiscord ? "" : loginIn(node.author);
   const own = (actor) => author !== "" && loginIn(actor) === author;
   const marks = [];
   const updates = [];
@@ -128,9 +131,14 @@ async function factsOf(node, { canWrite, crewmateLine, comments, editsOf }) {
       if (own(editor) && time(editedAt) > time(text.createdAt)) authorActs.push(time(editedAt));
   };
   for (const comment of comments) {
+    const from = { ...account(comment.author), body: comment.body };
+    const relayed = relayedFor(from, onDiscord);
+    if (relayed) {
+      if (relayed === onDiscord) authorActs.push(time(comment.createdAt));
+      continue;
+    }
     const disposition = readMark(comment.body);
     const marked = readUpdates(comment.body);
-    const from = { ...account(comment.author), body: comment.body };
     const crew =
       (disposition !== null || marked.length > 0) &&
       (from.user.type === "Bot" ? isBotCrewReply(from, crewmateLine) : await canWrite(from.user.login));

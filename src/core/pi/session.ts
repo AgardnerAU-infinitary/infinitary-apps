@@ -45,6 +45,7 @@ export { PI_CONTROL_PROFILE } from "./controlProfile";
 
 import { createEventBashTool, type EventBashInput } from "./bashTool";
 import { fencedPiReadTools } from "./fencedTools";
+import { insidePiTools } from "./insideTools";
 import { LOCAL_CONTEXT_RESERVE } from "./ollamaStream";
 import { PiOneShotSession } from "./oneShotSession";
 import { gatePiCalls } from "./piGate";
@@ -414,6 +415,7 @@ async function openCoding(
   await resourceLoader.reload();
 
   const runBash = deps.runBash;
+  const inside = spec.shell?.inside;
   // Pi's own call events start and end each command; the bash runner adds
   // its exit code, or the job it became and that job's end.
   const shellCalls = new ShellCalls({ workingCopy: spec.cwd });
@@ -423,9 +425,15 @@ async function openCoding(
     ...piToolsOf(spec.tools),
     ...ownTools,
     ...(spec.fenced ? fencedPiReadTools(spec.cwd) : []),
+    ...(inside && !spec.fenced
+      ? insidePiTools(spec.cwd, inside, () =>
+          resourceLoader.getSkills().skills.map(({ baseDir }) => baseDir),
+        )
+      : []),
     ...(runBash && !spec.fenced
       ? [
           createEventBashTool(async (input, callId) => {
+            await inside?.give();
             const outcome = await runBash({
               ownerId: spec.owner,
               command: input.command,

@@ -67,6 +67,7 @@ Bảy quy trình bắt đầu ở trạng thái tắt cho đến khi bạn bật
   Xem [Một bước chờ công việc](/vi/tasks-and-crewmates/#a-step-that-waits-on-work).
 - **Nhịp kiểm tra**: khi công việc đã bắt đầu không thật sự tiến triển trong 2 giờ, hoặc sau một khoảng yên lặng dài, thuyền phó xem điều gì đang giữ nó lại, đẩy nó tiếp hoặc hỏi bạn một lần.
   Thuyền phó xem lại mỗi khi thời gian chờ đó tăng gấp đôi, và không bao giờ nhắc lại công việc bạn đã gác lại, trừ khi có gì đó về nó thay đổi.
+  Khi có điều gì ngoài tầm kiểm soát của thủy thủ đoàn, chẳng hạn một dịch vụ từ chối mọi yêu cầu, chặn công việc đang chạy hơn một ngày, thuyền phó báo bạn một lần điều gì đang chặn nó, đã bao lâu, và các cách khác cùng chi phí của chúng.
   Nó mang theo một tự động hóa mà bạn có thể tạm dừng trong Cài đặt → **Tự động hóa**, và tắt quy trình này sẽ gỡ bỏ tự động hóa đó.
 - **Tự cải thiện**: các buổi rà soát xem công việc của bạn đã diễn ra thế nào và đề xuất thay đổi cho thiết lập của bạn, mỗi buổi trên một thẻ nơi bạn chọn điều gì xảy ra với từng phát hiện.
   Nó mang theo một buổi rà soát thủy thủ đoàn hằng tuần vào sáng thứ Hai, và một thẻ lập kế hoạch nơi thuyền phó đề xuất cho từng dự án mã của bạn một buổi rà soát phát triển, một buổi rà soát kiến trúc và việc dọn danh sách việc chờ, mỗi việc vào một ngày làm việc riêng.

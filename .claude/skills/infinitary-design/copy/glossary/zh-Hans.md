@@ -297,6 +297,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | tag (a project's name for a kind of task) | 标签 | The app's own word in Settings → Projects and in Tasks, and GitHub's Simplified Chinese word for a label; counted with 个. A tab is written 标签页 to keep the two apart. |
 | tailnet (a person's Tailscale network) | 你的 Tailscale 网络 | Never “tailnet”, as the Tailscale rows already say. |
 | Take back (a listing the person shared) | 撤回 | Ends the listing only; copies people added stay, so it never reads as deleting. |
+| Take control / Return control (a task's browser) | 接管控制 / 交还控制 | The browser's two buttons, and the words around them, on a computer and on a phone. |
 | take over (another computer's first mate) | 接手 | The app's own button. |
 | task | 任务 | |
 | task board | 任务看板 | 看板 alone for the Board view. |

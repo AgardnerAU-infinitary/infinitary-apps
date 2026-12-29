@@ -1,5 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
-import { LISTED_EACH_ROWS, LISTED_ROWS, LISTED_WORDS_MAX, type ListedRow } from "@shared/listings";
+import { LISTED_WORDS_MAX, type ListedRow } from "@shared/listings";
 import type React from "react";
 import { useEffect, useRef } from "react";
 import { Button } from "../design/core/Button";
@@ -7,7 +7,16 @@ import { GroupedPills } from "../design/core/GroupedPills";
 import { Input } from "../design/core/Input";
 import { focusWithRing } from "../design/focus";
 import { Chevron } from "./Chevron";
-import { noSharedItems, type SharedKind, sharedKindName, staleListWords } from "./communityWords";
+import {
+  foundHeading,
+  moreWords,
+  noSharedItems,
+  nothingFound,
+  offersKinds,
+  type SharedKind,
+  sharedKindName,
+  staleListWords,
+} from "./communityWords";
 import { useListedStands } from "./ListedStands";
 import { ROW_GAP, SECTION_GAP, SETTINGS_QUIET_TEXT, SectionLabel } from "./settingRows";
 import type { Community } from "./useCommunity";
@@ -41,7 +50,6 @@ export function CommunityLists({
     const pill = pills.current?.querySelector<HTMLElement>(`input[value="${next}"]`);
     if (pill) focusWithRing(pill);
   };
-  const long = found && Math.max(found.shared.runbook, found.shared.panel) > LISTED_EACH_ROWS;
   const nothing = words !== "" && found && found.found.runbook + found.found.panel === 0;
   const kinds: SharedKind[] = kind ? [kind] : ["runbook", "panel"];
   const listOf = (one: SharedKind) => (
@@ -90,7 +98,7 @@ export function CommunityLists({
           {m.communityUpdateThere({ computer: listsOlder })}
         </p>
       )}
-      {listsOlder === null && (long || question.kind) && (
+      {listsOlder === null && offersKinds(found, question) && (
         <div ref={pills} style={{ marginTop: ROW_GAP }}>
           <GroupedPills
             name={m.communityWhichKind()}
@@ -109,11 +117,7 @@ export function CommunityLists({
       )}
       {listsOlder !== null ? null : nothing ? (
         <p role="status" data-community-none="" style={LINE}>
-          {kind === undefined
-            ? m.communityNoMatch({ words })
-            : kind === "runbook"
-              ? m.communityNoMatchRunbooks({ words })
-              : m.communityNoMatchPanels({ words })}
+          {nothingFound({ words, ...(kind ? { kind } : {}) })}
         </p>
       ) : (
         kinds.map((one) => {
@@ -217,7 +221,7 @@ function SharedList({
   const left = total - rows.length;
   return (
     <section ref={box} aria-label={name}>
-      <SectionLabel>{headingOf({ kind, total, alone, searched }) ?? name}</SectionLabel>
+      <SectionLabel>{foundHeading(kind, total, { alone, searched }) ?? name}</SectionLabel>
       {rows.length === 0 ? (
         <p style={{ ...LINE, margin: 0 }}>{empty}</p>
       ) : (
@@ -252,41 +256,11 @@ function SharedList({
             onMore();
           }}
         >
-          {alone
-            ? m.communityShowMoreCount({ count: Math.min(left, LISTED_ROWS) })
-            : kind === "runbook"
-              ? m.communityShowAllRunbooks({ count: total })
-              : m.communityShowAllPanels({ count: total })}
+          {moreWords(kind, total, rows.length, alone)}
         </Button>
       )}
     </section>
   );
-}
-
-/** What the rows under it are and in which order, or nothing when the kind's name alone says it. */
-function headingOf({
-  kind,
-  total,
-  alone,
-  searched,
-}: {
-  kind: SharedKind;
-  total: number;
-  alone: boolean;
-  searched: boolean;
-}): string | undefined {
-  if (total === 0 || (searched && !alone)) return undefined;
-  if (kind === "runbook")
-    return !alone
-      ? m.communityNewestRunbooks()
-      : searched
-        ? m.communityRunbooksBest({ count: total })
-        : m.communityRunbooksNewest({ count: total });
-  return !alone
-    ? m.communityNewestPanels()
-    : searched
-      ? m.communityPanelsBest({ count: total })
-      : m.communityPanelsNewest({ count: total });
 }
 
 function SharedRow({

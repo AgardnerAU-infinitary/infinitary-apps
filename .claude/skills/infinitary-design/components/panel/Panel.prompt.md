@@ -1,4 +1,4 @@
-The panel primitives: the five looks every side panel is built from - `Row`, `FeedLine`, `MicroLabel`, `Empty`, `Disclosure`.
+The panel primitives: the five looks every side panel is built from - `Row`, `FeedLine`, `MicroLabel`, `Empty`, `Disclosure` - and three for what is long in a card: `Fold`, `ShowMore`, `CheckList`.
 They are the now panel's and the activity feed's own vocabulary, named and separated so a panel that is neither can still read like both.
 The app is the reference implementation (`src/renderer/src/design/panel/`), and it is what `@infinitary/ui` serves to a personal panel; `components/now/NowPanel` and `components/mate/ActivityFeed` remain the composed specs these came out of.
 
@@ -26,12 +26,25 @@ The shared reduced-motion durations cut the reveal.
 The collapsed state is the calm default.
 Everything richer hides behind a click.
 
+**Fold** - a row of a card or of Settings that says what it holds and opens to it: the caret leads and turns a quarter on open, the label in `--fg-1`, and what a reader learns without opening it, mostly counts, in `--fg-3` beside it or at the row's far end.
+Folds stack under 1 px `--line-1` rules, the last closed by the list's own.
+Counts of different things stand apart, each in its own words, and only a failure's is `--danger`.
+Use it where a card would otherwise list more than a person reads: say the one line that matters above it, and fold the rest.
+
+**ShowMore** - the end of a list drawn short: "Show 17 more" in `--accent`, "Show fewer" once open.
+A list shows five rows before it, and it draws nothing for a list of five or fewer; it cuts a long passage the same way, with words of its own.
+
+**CheckList** - checks that did not pass, by name, never a comma list: the failed ones first behind a `--danger` dot, the cancelled ones under their own heading, each name short with the whole one on rest.
+Six names or more are grouped by kind with a count, and a group opens to its checks.
+
 ```jsx
 <MicroLabel count={3}>Working</MicroLabel>
 <Row title="Refactor the auth middleware" tone="warn" trailing="FM3K-9" />
 <Row title="Add the retry test" tone="ok" trailing="FM3K-10" depth={1} />
 <Empty>Nothing working</Empty>
 <Disclosure label="Landed" count={7}>{...}</Disclosure>
+<Fold label="Changes" trailing="23">{...}</Fold>
+<ShowMore more={17} open={open} onToggle={setOpen} />
 <FeedLine kind="report" tone="ok" time="4m" taskKey="FM3K-9">Test matrix green across three machines</FeedLine>
 ```
 

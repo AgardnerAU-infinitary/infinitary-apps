@@ -11,7 +11,7 @@ import {
   cardPlaceWords,
 } from "@shared/cardPlace";
 import { type QuestionForm, questionForms } from "@shared/cardQuestions";
-import { ANYTHING_ELSE_ANSWER, type CardAnswer, type TaskLifecycleOp } from "@shared/cards";
+import { ANYTHING_ELSE_ANSWER, type CardAnswer } from "@shared/cards";
 import { inLanguage } from "@shared/i18n/current";
 import {
   NOW_GROUP_LABELS,
@@ -26,6 +26,7 @@ import type { QuotaProviderView, QuotaSnapshotView, QuotaWindowView } from "@sha
 import { classifyProviderWindows } from "@shared/quotaSignals";
 import { dropReviewKeys } from "@shared/recordDrop";
 import { foldForSearch } from "@shared/searchText";
+import type { TaskLifecycleOp } from "@shared/taskLifecycleOps";
 import { closedPastWeek, type DropEffects } from "@shared/tasks";
 import { cutText } from "@shared/textCut";
 import { encode } from "@toon-format/toon";

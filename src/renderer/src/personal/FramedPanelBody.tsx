@@ -7,8 +7,8 @@ import {
 } from "@shared/personal/manifest";
 import type { PanelBodySaid, PanelFrameConfig, PanelModule } from "@shared/plugins/frameDocument";
 import type { BuiltinFramePanel } from "@shared/plugins/frameLib";
+import { frameReads } from "@shared/plugins/frameReads";
 import type { SidePanelSize } from "@shared/plugins/manifest";
-import { frameReads } from "@shared/reads";
 import type React from "react";
 import {
   type ComponentType,

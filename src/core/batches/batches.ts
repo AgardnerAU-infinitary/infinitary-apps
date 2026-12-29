@@ -19,20 +19,15 @@ import {
   repairTrialOf,
   SQUASH_ONLY_WORDS,
 } from "@shared/batches";
-import {
-  type CheckItem,
-  checkSnapshotSummary,
-  checksThatRan,
-  isRedCheckState,
-  queuedSince,
-  waitsInQueue,
-} from "@shared/checkSnapshot";
+import { checkSnapshotSummary, checksThatRan, isRedCheckState } from "@shared/checkSnapshot";
 import { englishOf, type Said, wordSaid } from "@shared/i18n/said";
 import type { RepoView } from "@shared/repos";
 import { resolvedWorkBranch } from "@shared/workingBranch";
 import {
   type Forge,
   type ForgeChange,
+  type ForgeCheck,
+  type ForgeChecks,
   ForgeError,
   type ForgePull,
   type ForgeReadiness,
@@ -41,6 +36,7 @@ import {
   requestLinkAtRepo,
 } from "../forge";
 import { awaitingWorkflows } from "../forge/awaitedWorkflows";
+import { callsByBatchLine } from "../forge/callOwners";
 import type { MergeWait } from "../storage/taskRecordTypes";
 import { gitFailure } from "../workspace/git";
 import type { RepoRegistry } from "../workspace/repoRegistry";
@@ -110,10 +106,11 @@ import {
 } from "./line";
 import { behindNoteWords } from "./lineBehind";
 import { BatchMerges, memberName } from "./merge";
-import { BATCH_NO_CHECKS_WAKE_MS, batchRunsNoChecks, noneStartedOn, notRun } from "./noChecks";
+import { BATCH_NO_CHECKS_WAKE_MS, batchRunsNoChecks, noneStartedOn } from "./noChecks";
 import { BatchPractice, type BatchPracticeSnapshot } from "./practice";
 import { type PushOwner, pushingOf, resumePush, sendPush } from "./pushing";
 import { BatchRebuilds, type RebuildFacts, untoldStack } from "./rebuild";
+import { checksReading, heldChecks } from "./redChecks";
 import { type AheadOwner, SentAhead } from "./sentAhead";
 import { type StackDisposition, stackReady } from "./stackPractice";
 import { BatchStories, batchTitle, trialMark } from "./stories";
@@ -488,21 +485,13 @@ export class Batches {
   };
 
   /** Keeps a pass's reading of the open batch's checks, and says so only when it changed. */
-  private read(repoId: string, head: string, items: readonly CheckItem[]): void {
-    const failed = items.filter((item) => isRedCheckState(item.state));
-    const running = items.filter((item) => item.state === "pending").length;
-    const queued = items.filter(waitsInQueue).length;
-    const since = queuedSince(items);
-    const reading: BatchChecksReading = {
-      head,
-      at: this.options.now(),
-      passed: items.length - failed.length - running,
-      failed: failed.length,
-      running,
-      ...(queued > 0 ? { queued } : {}),
-      ...(queued > 0 && since !== undefined ? { queuedSince: since } : {}),
-      failedNames: failed.map((item) => item.name),
-    };
+  private read(
+    repoId: string,
+    head: string,
+    items: readonly ForgeCheck[],
+    checks: ForgeChecks,
+  ): void {
+    const reading = checksReading(head, this.options.now(), items, checks);
     const before = this.readings.get(repoId);
     this.readings.set(repoId, reading);
     const { at: _at, ...now } = reading;
@@ -693,7 +682,7 @@ export class Batches {
       recombine: (repo, record, join) => this.recombine(repo, record, join),
       follow: (repo, record) => this.follow(repo, record),
       pushedHead: (forge, branch) => this.batchBranch.pushedHead(forge, branch),
-      read: (repoId, head, items) => this.read(repoId, head, items),
+      read: (repoId, head, items, checks) => this.read(repoId, head, items, checks),
       label: (repo, open) => this.label(repo, open),
       atBatchAddress: (repo, open) => this.atBatchAddress(repo, open),
       stillAt: (repo) => this.stillAt(repo),
@@ -881,7 +870,9 @@ export class Batches {
   pass(repoId: string): Promise<void> {
     const phases = passPhases(repoId, () => this.options.now());
     return this.turns.pass(repoId, () =>
-      this.step(repoId, phases).catch((caught: unknown) => this.turnFailed(repoId, caught)),
+      callsByBatchLine(() => this.step(repoId, phases)).catch((caught: unknown) =>
+        this.turnFailed(repoId, caught),
+      ),
     );
   }
 
@@ -929,7 +920,7 @@ export class Batches {
     run: () => Promise<T>,
     taskId?: string,
   ): Promise<T> {
-    return this.turns.take(repoId, kind, run, taskId);
+    return this.turns.take(repoId, kind, () => callsByBatchLine(run), taskId);
   }
 
   private async step(repoId: string, phases: ReturnType<typeof passPhases>): Promise<void> {
@@ -1187,7 +1178,7 @@ export class Batches {
         headSha: pull.headSha,
         title: pull.title ?? this.stories.title(open.members),
       });
-      this.read(repo.id, pull.headSha, checks.items);
+      this.read(repo.id, pull.headSha, checks.items, checks);
       return record;
     }
     if (sent) return this.merges.settleUnconfirmed(repo, record, forge, open);
@@ -1289,18 +1280,15 @@ export class Batches {
         now: this.options.now(),
       }),
     });
-    const failed = items.filter((item) => isRedCheckState(item.state));
-    this.read(repo.id, open.head, items);
+    this.read(repo.id, open.head, items, checks);
     if (summary.overall === "pending" && noneStartedOn(checks))
       record = this.noneStarted(repo, record);
     if (summary.overall === "red") {
-      const never = notRun(checks);
       const held = hold(record, {
         at: this.options.now(),
         head: open.head,
         reason: "checks",
-        checks: failed.map((item) => item.name),
-        ...(never ? { notRun: never } : {}),
+        ...heldChecks(items, checks),
       });
       // Failed again with its approved fix waiting: the fix joins now, and no repair is woken.
       if (fixWaits(held.record))
@@ -1620,7 +1608,7 @@ export class Batches {
   /** A fresh hold of failed checks: its one change's own crewmate, or the first mate once. */
   private heldNow(repo: RepoView, record: BatchRecord): void {
     const open = record.open as OpenBatch;
-    this.options.note(BATCH_WORDS.held(repo.name, this.label(repo, open), open.hold?.checks ?? []));
+    this.options.note(BATCH_WORDS.held(repo.name, this.label(repo, open), open.hold));
     if (open.members.length === 1) this.options.settle([(open.members[0] as BatchMember).taskId]);
     else
       this.options.held({

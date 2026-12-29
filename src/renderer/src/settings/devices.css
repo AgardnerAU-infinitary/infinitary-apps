@@ -734,9 +734,11 @@ select.fm-runs-on {
   gap: var(--space-3);
 }
 
-/* This computer's row is no column of parts, so its margins collapse and the line keeps its own room below. */
+/* This computer's row is no column of parts, so its margins collapse and the line keeps its own room below;
+   Change hours keeps a row's end padding, as the home's switches do. */
 .fm-devices-work-hours[data-device-work-hours="this"] {
   margin-bottom: var(--space-3);
+  margin-inline-end: 18px;
 }
 
 /* The hours editor takes the line's place, so its hairline keeps the line's room above it. */
@@ -841,10 +843,12 @@ select.fm-runs-on {
   min-width: 0;
 }
 
-/* The home's own groups sit above its Ways panel, which draws no top margin of its own. */
+/* The home's own groups sit above its Ways panel, which draws no top margin of its own. They sit in the
+   box itself, not in a row, so they keep a row's end padding to end in line with the rows under them. */
 .fm-device-abilities[data-device-abilities="this"],
 .fm-device-abilities[data-device-while="this"] {
   margin-bottom: var(--space-3);
+  margin-inline-end: 18px;
 }
 
 /* The add form's switches lead the form, flush with its question, above the address, link and command. */

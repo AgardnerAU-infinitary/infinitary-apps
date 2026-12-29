@@ -131,7 +131,10 @@ describe("AutomaticPlacement's room set aside for starting tasks", () => {
 
       await vi.advanceTimersByTimeAsync(150_000);
       const header = w.task("header", "Fix the ledger header");
-      expect(await w.start(header)).toEqual({ wait: HELD_ROOM_WAIT });
+      // Set-aside room is memory, so the captain may start it here anyway (INF-18586).
+      expect(await w.start(header)).toEqual({
+        wait: { ...HELD_ROOM_WAIT, start_now: { computer: "This computer", short: "memory" } },
+      });
       expect(w.tasks.get(footer.id)?.placement?.reservation).toBe("pending");
       expect(w.tasks.get(totals.id)?.placement?.reservation).toBe("pending");
       expect(w.tasks.get(header.id)?.placement).toBeNull();

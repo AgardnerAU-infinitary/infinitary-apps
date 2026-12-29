@@ -8,6 +8,8 @@
   "communityAllFiles": "كل الملفات",
   "communityAllKinds": "الكل",
   "communityAwayAdd": "{computer} خارج المتناول، لذا لا يمكن إضافة أي شيء الآن.",
+  "communityAwayChange": "{computer} خارج المتناول، لذا لا يمكن تغيير أي شيء الآن.",
+  "communityAwayOwn": "{computer} خارج المتناول. سيظهر ما أضفته وما صنعته عند عودته.",
   "communityAwayRead": "{computer} خارج المتناول. سيظهر ما يشاركه الآخرون عند عودته.",
   "communityBackTo": "العودة إلى {tab}",
   "communityBy": "من {author} · v{version}",
@@ -171,7 +173,6 @@
     "many": "عرض كل النسخ ({count})",
     "other": "عرض كل النسخ ({count})"
   },
-  "communityShowMore": "عرض المزيد",
   "communityShowMoreCount": {
     "plural": "count",
     "zero": "عرض {count} أخرى",

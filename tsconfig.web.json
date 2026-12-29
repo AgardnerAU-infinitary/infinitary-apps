@@ -63,6 +63,8 @@
     "tests/fixtures/phone-panels/**/*.tsx",
     "tests/fixtures/personal-skills/**/*.ts",
     "tests/fixtures/personal-skills/**/*.tsx",
+    "tests/fixtures/personal-offers/**/*.ts",
+    "tests/fixtures/personal-offers/**/*.tsx",
     "tests/fixtures/frame-realm/**/*.tsx",
     // The browser layer's tests draw the window in a page (docs/testing.md,
     // "The browser layer"); their Node side is under tests/helpers/.

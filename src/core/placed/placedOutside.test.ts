@@ -1445,10 +1445,8 @@ describe("Google content on a computer that runs work", () => {
     expect(hits().map(hitLine)).toEqual([]);
   });
 
-  // INF-17476: Google content also goes "from the task folders a move or join
-  // set aside under moved-away", on the computer the first mate left too. The
-  // folder set aside there is a copy of what a real read and save left.
-  it("goes from a task folder set aside there on the captain's delete, a saved attachment with it", async () => {
+  // INF-20701 limits Delete to the live record, including when a worker holds an old copy.
+  it("counts only the live task on Delete and leaves the worker's set-aside copy byte for byte", async () => {
     const { google, at, outsideData } = await withGoogle();
     const id = google.deliver({
       ...LENA,
@@ -1473,12 +1471,12 @@ describe("Google content on a computer that runs work", () => {
     writeFileSync(handedOver, "from the captain");
     expect(filesHolding(aside, LENA.subject)).not.toEqual([]);
 
-    // The live conversation, and the closed task's whose set-aside copy that computer cleaned.
-    expect(await outsideData.deleteNow()).toEqual({ conversations: 2, waiting: 0 });
-    expect(filesHolding(aside, LENA.subject)).toEqual([]);
-    expect(filesHolding(aside, NOTE)).not.toEqual([]);
-    expect(filesHolding(aside, "Lena's message is answered.")).not.toEqual([]);
-    expect(readdirSync(dirname(handedOver))).toEqual(["00112233445566aa-brief.pdf"]);
+    const before = join(scratchDir("infinitary-placed-aside-before-delete-"), "copy");
+    cpSync(aside, before, { recursive: true });
+
+    expect(await outsideData.deleteNow()).toEqual({ conversations: 1, waiting: 0 });
+    expect(sameFiles(aside, before)).toEqual({ missing: [], differing: [] });
+    expect(sameFiles(before, aside).missing).toEqual([]);
   });
 
   it("counts a computer on an older major as unreachable until updated, then replaces its content", async () => {

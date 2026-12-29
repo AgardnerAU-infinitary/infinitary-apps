@@ -16,8 +16,10 @@ import {
  * What the app keeps in a task's folder for itself, never removed here:
  * the session record (D2), the host's copies of card pictures, card body
  * files, the source cards a brief named, a placed conversation's state,
- * panel captures and what its close could not stop (`leftovers.json`,
- * docs/leftover-programs.md). Everything else in the folder is the crewmate's.
+ * panel captures, what its close could not stop (`leftovers.json`,
+ * docs/leftover-programs.md) and the record of a container still standing,
+ * which goes with that container and can name the only copy of the task's
+ * work (`environment.json`, docs/worker-environments.md). Everything else in the folder is the crewmate's.
  */
 export const APP_KEPT_PARTS: ReadonlySet<string> = new Set([
   "sessions",
@@ -27,13 +29,14 @@ export const APP_KEPT_PARTS: ReadonlySet<string> = new Set([
   "placed",
   "captures",
   "leftovers.json",
+  "environment.json",
 ]);
 
 /**
  * What the app itself derives in a task's folder and never keeps past the
  * week, whatever the person chose: the completions journal its follower
  * reads (with SQLite's sidecars), the task browser's last page, the
- * registered stops, its container's record and the captain's words the merge question last read
+ * registered stops and the captain's words the merge question last read
  * (with the file their next words are written to).
  * Nobody reads them as working files.
  */
@@ -43,7 +46,6 @@ export const NEVER_KEPT_PARTS: ReadonlySet<string> = new Set([
   "completions.sqlite-shm",
   "browser.json",
   "stops.json",
-  "environment.json",
   CAPTAIN_WORDS_FILE,
   CAPTAIN_WORDS_NEXT_FILE,
 ]);

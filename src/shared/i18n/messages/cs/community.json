@@ -8,6 +8,8 @@
   "communityAllFiles": "Všechny soubory",
   "communityAllKinds": "Vše",
   "communityAwayAdd": "Počítač {computer} je mimo dosah, takže teď nelze nic přidat.",
+  "communityAwayChange": "Počítač {computer} je mimo dosah, takže teď nelze nic změnit.",
+  "communityAwayOwn": "Počítač {computer} je mimo dosah. Co jste přidali a vytvořili, se zobrazí, až bude zpět.",
   "communityAwayRead": "Počítač {computer} je mimo dosah. Co lidé sdílejí, se zobrazí, až bude zpět.",
   "communityBackTo": "Zpět na {tab}",
   "communityBy": "od {author} · v{version}",
@@ -149,7 +151,6 @@
     "many": "Zobrazit všechny verze ({count})",
     "other": "Zobrazit všechny verze ({count})"
   },
-  "communityShowMore": "Zobrazit více",
   "communityShowMoreCount": {
     "plural": "count",
     "one": "Zobrazit {count} další",

@@ -8,7 +8,9 @@ import { join } from "node:path";
 import type { Readable, Writable } from "node:stream";
 import { promisify } from "node:util";
 import { carryServices } from "../lib/carry.ts";
-import { execArgs } from "../lib/client.ts";
+import { listFilesInside, readFileInside, writeFileInside } from "../lib/files.ts";
+import { gitAddress } from "../lib/git.ts";
+import { attachJournal, startWithJournal } from "../lib/journal.ts";
 import {
   type DriverFacts,
   type EnvironmentSpec,
@@ -44,13 +46,6 @@ async function git(folder: string, ...args: string[]): Promise<string> {
   const who = ["-c", "user.name=kit", "-c", "user.email=kit@example.invalid"];
   const { stdout } = await run("git", ["-C", folder, ...quiet, ...who, ...args], { env });
   return stdout.trim();
-}
-
-/** Git's address for a repository inside, reached through the driver's exec face alone. */
-function insideUrl(bench: Bench, id: string, path: string): string {
-  const { command, args } = bench.driver;
-  const words = [command, ...args, ...execArgs(id, ["git"])];
-  return `ext::${[...words.map((word) => word.replaceAll("%", "%%").replaceAll(" ", "% ")), "%s", path].join(" ")}`;
 }
 
 /** Ends an exec process whose command has started a child: neither may run on. */
@@ -243,7 +238,7 @@ const numbered: Check[] = [
           folder,
           "push",
           "--quiet",
-          insideUrl(bench, bench.shared.id, "repo"),
+          gitAddress(bench.driver, bench.shared.id, "repo"),
           "main:refs/heads/work",
         );
         await bench.sh(bench.shared.id, "cd repo && git checkout --quiet work");
@@ -308,7 +303,13 @@ const numbered: Check[] = [
       try {
         await git(folder, "init", "--quiet");
         const ref = "refs/workenv/task-1";
-        await git(folder, "fetch", "--quiet", insideUrl(bench, id, "done"), `work/task-1:${ref}`);
+        await git(
+          folder,
+          "fetch",
+          "--quiet",
+          gitAddress(bench.driver, id, "done"),
+          `work/task-1:${ref}`,
+        );
         expect((await git(folder, "rev-parse", ref)) === head, "another commit arrived");
         expect((await git(folder, "show", `${ref}:result.txt`)) === "result", "its file differs");
         return undefined;
@@ -325,28 +326,21 @@ const numbered: Check[] = [
     async run(bench) {
       const { id } = bench.shared;
       await putWorker(bench);
-      const worker = `sh ${WORKER_HOME}/worker.sh ${JOURNAL}`;
-      const detached = `mkdir -p ${JOURNAL} && : >${JOURNAL}/inbox.ndjson && { setsid ${worker} </dev/null >/dev/null 2>&1 & }`;
-      const started = await bench.run(id, workerCommand(detached));
-      expect(started.code === 0, `the worker did not start: ${started.stderr}`);
+      const start = bench.starter(id);
+      const worker = workerCommand(`exec sh ${WORKER_HOME}/worker.sh ${JOURNAL}`);
+      await startWithJournal(start, JOURNAL, worker);
 
       const messages: Message[] = [];
+      const place = { helper: `${WORKER_HOME}/attach.sh`, folder: JOURNAL };
       const attach = async (last: number, answers: readonly object[]) => {
-        const command = ["sh", `${WORKER_HOME}/attach.sh`, JOURNAL, String(messages.length)];
-        const { child, ended } = await bench.start(id, command);
-        const input = child.stdin as Writable;
-        input.on("error", () => {});
-        for (const answer of answers) input.write(`${JSON.stringify(answer)}\n`);
-        const line = lineReader(child.stdout as Readable);
-        while (messages.length < last) {
-          const frame = JSON.parse(await line());
-          requireShape(frame, "journal.schema.json", "frame");
-          expect(frame.seq === messages.length + 1, `${frame.seq} came after ${messages.length}`);
-          messages.push(frame.message);
-          if (frame.message.id === "ask") input.write(`${JSON.stringify(ALLOW)}\n`);
+        const stream = await attachJournal(start, place, messages.length);
+        for (const answer of answers) stream.send(answer);
+        for await (const { message } of stream.frames) {
+          messages.push(message);
+          if (message.id === "ask") stream.send(ALLOW);
+          if (messages.length === last) break;
         }
-        child.kill("SIGTERM");
-        await ended;
+        await stream.detach();
       };
       await attach(DROP_AFTER, REQUESTS);
       await attach(MESSAGES, []);
@@ -811,6 +805,49 @@ const rules: Check[] = [
         clearInterval(timer);
       }
       return renews ? "one left to end, one renewed" : "one left to end";
+    },
+  },
+  {
+    id: "files",
+    level: "core",
+    title:
+      "Files of any bytes and any name read back as they were written, over the exec face alone",
+    async run(bench) {
+      const start = bench.starter((await bench.create(bench.spec())).id);
+      const every = Buffer.from(Array.from({ length: 256 }, (_, index) => index));
+      const files = new Map([
+        ["/tmp/kit-files/every byte", every],
+        ["/tmp/kit-files/-n é '$HOME\"", randomBytes(300_000)],
+        ["/tmp/kit-files/deep/er/empty", Buffer.alloc(0)],
+      ]);
+      for (const [path, bytes] of files) await writeFileInside(start, path, bytes);
+      for (const [path, bytes] of files) {
+        const back = await readFileInside(start, path);
+        expect(Buffer.isBuffer(back) && back.equals(bytes), `${path} came back changed`);
+      }
+      const listed = [...(await listFilesInside(start, ["/tmp/kit-files", "/no-such"])).keys()];
+      expect(listed.sort().join() === [...files.keys()].sort().join(), `it lists ${listed}`);
+      expect((await readFileInside(start, "/no-such")) === "missing", "a missing file was read");
+      return undefined;
+    },
+  },
+  {
+    id: "start",
+    level: "core",
+    title: "A stopped environment starts again with its files",
+    claimed: ({ capabilities }) =>
+      capabilities.methods.includes("environment/start") && capabilities.lease !== "none",
+    async run(bench) {
+      const seconds = 4;
+      const { id } = await bench.create(bench.spec({ lease: { seconds } }));
+      await bench.sh(id, "echo kept >kept.txt");
+      const state = async () => (await bench.connection.request("environment/get", { id })).state;
+      await until(async () => (await state()) === "stopped", seconds + 15, "the end of the lease");
+      const { owner } = bench;
+      const again = await bench.connection.request("environment/start", { id, owner });
+      expect(again.state === "ready", `its state is ${again.state}`);
+      expect((await bench.sh(id, "cat kept.txt")) === "kept", "its file is gone");
+      return undefined;
     },
   },
   {

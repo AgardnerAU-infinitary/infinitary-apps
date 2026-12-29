@@ -124,6 +124,7 @@ export type TaskIntakeHost = {
     options: {
       requested: { by: "firstmate"; spawned: true };
       message: { attachments: readonly AttachmentRef[]; files: readonly MessageFile[] };
+      after?: Promise<unknown>;
     },
   ): Promise<void>;
   /**
@@ -566,12 +567,19 @@ export class TaskIntake {
     );
     if (input.origin)
       this.options.tasks.capture.saveOrigin(taskId, input.origin, crewStarted.internal_step);
-    if (escalation) await this.applyEscalation(escalation, taskId);
     this.announcePlanSkip(shape);
+    // The spawn is the row's go (docs/task-graph.md, "A queued task's go"),
+    // so its start is claimed before the attempt an escalation replaces first
+    // waits while it closes: the ready sweep that close runs passes over
+    // the claimed row instead of asking the first mate for the go again, and
+    // the start reads the record once the attempt is closed.
+    const superseded = escalation ? this.applyEscalation(escalation, taskId) : undefined;
     const started = this.host.startBehind(taskId, {
       requested: { by: "firstmate", spawned: true },
       message: { attachments: input.attachments ?? [], files: input.messageFiles ?? [] },
+      ...(superseded ? { after: superseded } : {}),
     });
+    if (superseded) await superseded;
     this.host.broadcastCrewCounts();
     return { taskId, crewmate: "starting", started };
   }
@@ -977,8 +985,8 @@ export class TaskIntake {
     const fresh = this.options.tasks.get(freshId);
     if (!fresh) return;
     // The captain's chosen link: provenance only. A discovered-from edge
-    // gates no readiness and holds no close, so the fresh attempt starts
-    // although its origin is still being closed below.
+    // gates no readiness and holds no close; the fresh attempt's start waits
+    // for the close below through the spawn's `after` instead.
     this.options.tasks.graph.link(fresh.id, plan.previous.id, "discovered-from", "captain");
     this.options.tasks.turns.recordEscalation({
       from: { id: plan.previous.id, key: plan.previous.key || plan.previous.id },
@@ -995,7 +1003,8 @@ export class TaskIntake {
    * interrupts one; the record closes dropped with `escalated_to`, its
    * lane and cards go with it; and the worktree retires like every closed
    * task's (2026-09-22), its work always saved on the kept ref the fresh
-   * attempt's brief names.
+   * attempt's brief names. Nothing here waits for that: the fresh attempt's
+   * start does (`sourcesPutAway`).
    *
    * The close's own feed line is suppressed: the `escalated` line already
    * says this row was replaced and names its successor.
@@ -1029,15 +1038,16 @@ export class TaskIntake {
           data: { escalated_to: continuesAs },
         }),
       );
+      void this.host.settling.closing.retireWorkspace(taskId, { keepAlways: true });
       await this.host.settling.closing.closeOpenPullRequest(taskId);
     } else {
+      void this.host.settling.closing.retireWorkspace(taskId, { keepAlways: true });
       this.options.inbox.purgeTask(taskId);
     }
     this.host.cards.retireTaskCards(taskId, "superseded");
     this.host.cards.scheduleBroadcast();
     this.host.broadcastCrewCounts();
     await this.host.settling.closing.retireDeliveryChildren(taskId, record.title);
-    await this.host.settling.closing.retireWorkspace(taskId, { keepAlways: true });
     void this.host.sweepGates(this.host.now());
   }
 

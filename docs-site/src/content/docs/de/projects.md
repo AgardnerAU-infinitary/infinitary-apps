@@ -69,6 +69,20 @@ Deine Anmeldung bleibt auf dem Computer, auf dem dein erster Offizier lebt.
 Wenn eine Anmeldung nicht mehr funktioniert, bittet dich eine Karte, dich erneut anzumelden.
 Arbeit, die sie braucht, wartet, bis du das getan hast.
 
+### Eine Organisation, die Infinitary blockiert {#an-organization-that-blocks-infinitary}
+
+Eine GitHub-Organisation kann einschränken, welche Apps ihre privaten Projekte öffnen, und GitHub verbirgt sie vor Infinitary, bis die Organisation es genehmigt.
+Wenn GitHub die Organisation nennt, nennen auch **Projekt hinzufügen** und dein erster Offizier sie, und eine Aufgabe, die nicht starten kann, wartet auf einer Karte, die sie nennt.
+Es gibt zwei Wege weiter:
+
+- Ein Owner der Organisation genehmigt Infinitary auf dessen Seite bei GitHub, auf die die Karte verlinkt.
+  Ein Mitglied kann auf derselben Seite darum bitten.
+- Du wählst **GitHub CLI verwenden** unter **Einstellungen → Integrationen**, auf dem Computer, auf dem die Aufgabe läuft.
+  Infinitary fragt GitHub CLI erst nach seiner Anmeldung, wenn du das gewählt hast.
+
+Wenn die Organisation stattdessen ihr Single Sign-on verlangt, verlinkt die Karte auf diese Seite bei GitHub.
+Die Aufgabe startet von selbst, sobald GitHub das Projekt öffnet.
+
 ### Mehrere Konten bei einem Code-Host {#several-accounts-on-one-host}
 
 Du kannst dich bei GitHub, GitLab, GitHub Enterprise oder Bitbucket mit mehr als einem Konto anmelden, und jedes Projekt nutzt für alles genau eines davon: zum Klonen, zum Pushen, für seine Pull Requests und für den Namen, den seine Commits tragen.
@@ -235,7 +249,8 @@ Diese Zeile sagt auch, wie viele mit einer anderen Änderung oder mit dem Branch
 Das Ergebnis jeder Änderung erscheint, sobald ihr eigener Versuch endet, und bleibt stehen, bis ihr nächster Versuch endet.
 Die Zahlen bleiben nach einem Neustart und nach dem Zusammenführen eines Bündels stehen: Die Zeile endet dann damit, wie lange die Prüfung her ist, etwa **vor 8 Min. geprüft**, bis eine neue Prüfung sie ersetzt.
 Während die Überprüfungen eines angehaltenen Bündels erneut mit seiner Korrektur laufen, zählt diese Zeile die wartenden Änderungen gegen die Version dieses Laufs, markiert mit **auf frühem Lauf**, und bittet keine Änderung um einen Neubau, bis dieser Lauf die Version des Bündels wird; ohne einen solchen Lauf sagt sie, wie viele auf die Reparatur des Bündels warten.
-Seine Detailkarte, über die Schaltfläche im Kopf des Panels oder die Zeile eines Bündels, die sie bei diesem Bündel öffnet, listet jede fehlgeschlagene Überprüfung, die Korrektur und die Änderungen im Bündel auf und wie jede wartende Änderung ins nächste Bündel passt, auch wenn gegen den Stand eines angehaltenen Bündels geprüft wird, ohne wartende Arbeit in dessen Reparatur zu mischen.
+Seine Detailkarte, über die Schaltfläche im Kopf des Panels oder die Zeile eines Bündels, die sie bei diesem Bündel öffnet, sagt, welche Überprüfung zuerst fehlgeschlagen ist und wie viele danach, wer sie mit welcher Korrektur behebt und wie jede wartende Änderung ins nächste Bündel passt, auch wenn gegen den Stand eines angehaltenen Bündels geprüft wird, ohne wartende Arbeit in dessen Reparatur zu mischen.
+**Überprüfungen** und **Änderungen** sind darunter mit ihrer Anzahl eingeklappt, und längere Listen zeigen fünf Zeilen, bis du den Rest anzeigst.
 
 Wenn die Überprüfungen deines Projekts seine generierten Dateien in einem Bündel neu schreiben (die Dateien, die seine `.gitattributes` als `linguist-generated` markiert), kommt eine Änderung, die nur in solchen Dateien mit dem Bündel kollidiert, trotzdem hinein.
 Diese Dateien behalten die Fassung des Bündels, das Bündel schreibt sie neu, und die Beschreibung des Pull Requests des Bündels nennt sie.

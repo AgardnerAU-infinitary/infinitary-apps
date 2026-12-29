@@ -1,41 +1,73 @@
 import { agoShown } from "@shared/ago";
-import { currentLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
-import type { ListedRefusal, Listing, ListingsView } from "@shared/listings";
+import type { MineItem, ShareAskKind, ShareStart } from "@shared/listingShare";
+import {
+  LISTED_EACH_ROWS,
+  LISTED_ROWS,
+  type ListedFound,
+  type ListedRefusal,
+  type ListedRow,
+  type ListingsView,
+} from "@shared/listings";
 import { DISCORD_INVITE_URL, STAR_PAGE_URL, X_PAGE_URL } from "@shared/releaseTracking";
 
 /**
- * What Settings' Community lists and says, for the window's tab
- * (./CommunityLists.tsx, ./CommunityTab.tsx) and the phone's page
- * (./phonePages.ts) alike. The window's rows arrive already searched; the
- * phone holds the whole list, so `sharedItems` finds and orders its rows.
+ * What Settings' Community says and the order it says it in, for the window's
+ * tabs (./CommunityTab.tsx) and the phone's page (./phonePages.ts) alike.
  */
 
-export type SharedKind = Listing["kind"];
+export type SharedKind = ListedRow["kind"];
 
-/** Rows the phone draws first of each kind, and how many its Show more adds. */
-export const FIRST_ROWS = 6;
-export const MORE_ROWS = 20;
+/** What Find is asked: the words typed, and one kind when the person chose it. */
+export type Question = { words: string; kind?: SharedKind };
 
-/** The words typed in the find field, each of which an item has to hold. */
-export function wordsAsked(text: string): string[] {
-  return text.toLowerCase().split(/\s+/).filter(Boolean);
+/** The rows of both answers, in order; an item whose own place moved between the two is drawn once. */
+export function joinedFound(before: ListedFound, { rows, ...rest }: ListedFound): ListedFound {
+  const held = new Set(before.rows.map((one) => one.id));
+  const { next: _next, ...said } = before;
+  return { ...said, ...rest, rows: [...before.rows, ...rows.filter((one) => !held.has(one.id))] };
 }
 
-/** The items of a kind still shared that hold every word asked for, by name. */
-export function sharedItems(
-  listings: readonly Listing[],
+/** Whether Find offers one kind at a time: a kind has more than its first rows, or one is chosen. */
+export function offersKinds(found: ListedFound | undefined, { kind }: Question): boolean {
+  const most = found ? Math.max(found.shared.runbook, found.shared.panel) : 0;
+  return most > LISTED_EACH_ROWS || kind !== undefined;
+}
+
+/** What the rows under it are and in which order, or nothing when the kind's name alone says it. */
+export function foundHeading(
   kind: SharedKind,
-  asked: readonly string[],
-): Listing[] {
-  return listings
-    .filter((one) => one.kind === kind && !one.withdrawn && matches(one, asked))
-    .sort((a, b) => a.name.localeCompare(b.name, currentLanguage()));
+  total: number,
+  { alone, searched }: { alone: boolean; searched: boolean },
+): string | undefined {
+  if (total === 0 || (searched && !alone)) return undefined;
+  if (kind === "runbook")
+    return !alone
+      ? m.communityNewestRunbooks()
+      : searched
+        ? m.communityRunbooksBest({ count: total })
+        : m.communityRunbooksNewest({ count: total });
+  return !alone
+    ? m.communityNewestPanels()
+    : searched
+      ? m.communityPanelsBest({ count: total })
+      : m.communityPanelsNewest({ count: total });
 }
 
-function matches({ id, name, description, author }: Listing, words: readonly string[]): boolean {
-  const own = `${id} ${name} ${description} ${author}`.toLowerCase();
-  return words.every((word) => own.includes(word));
+/** What a search that found nothing says. */
+export function nothingFound({ words, kind }: Question): string {
+  if (kind === undefined) return m.communityNoMatch({ words });
+  return kind === "runbook"
+    ? m.communityNoMatchRunbooks({ words })
+    : m.communityNoMatchPanels({ words });
+}
+
+/** The way to the rows left out: the next ones of the kind shown alone, or that kind alone. */
+export function moreWords(kind: SharedKind, total: number, shown: number, alone: boolean): string {
+  if (alone) return m.communityShowMoreCount({ count: Math.min(total - shown, LISTED_ROWS) });
+  return kind === "runbook"
+    ? m.communityShowAllRunbooks({ count: total })
+    : m.communityShowAllPanels({ count: total });
 }
 
 export function sharedKindName(kind: SharedKind): string {
@@ -118,4 +150,62 @@ export function communityLinks(starred: boolean): CommunityLink[] {
       name: m.settingsCommunityXOpen(),
     },
   ];
+}
+
+/** How an item the person made stands in the public list, or what its open share task does. */
+export function mineStandsLine({ open, stands, version = "" }: MineItem): string {
+  if (open === "share") return m.communityMineSharing();
+  if (open === "take-back") return m.communityMineTakingBack();
+  switch (stands) {
+    case "unshared":
+      return m.communityMineNotShared();
+    case "shared":
+      return m.communityMineShared({ version });
+    case "taken-back":
+      return m.communityMineTakenBack();
+    case "harmful":
+      return m.communityMineHarmful();
+    case "gone":
+      return m.communityMineGone();
+    case "signed-out":
+      return m.communityMineSignedOut();
+    case "unread":
+      return m.communityNotRead();
+  }
+}
+
+export type MinePress = { ask: ShareAskKind; label: string; name: string };
+
+/** The presses an item the person made has, each with its button's word and the name a screen reader hears. */
+export function minePresses({ name, open, stands, version }: MineItem): MinePress[] {
+  // The registry lists nothing again that was withdrawn as harmful.
+  if (open !== undefined || stands === "harmful") return [];
+  const share: MinePress =
+    version === undefined
+      ? { ask: "share", label: m.listingShareButton(), name: m.listingShareNamed({ name }) }
+      : {
+          ask: "share",
+          label: m.communityShareNewVersion(),
+          name: m.communityShareNewVersionNamed({ name }),
+        };
+  if (stands !== "shared") return [share];
+  return [
+    share,
+    {
+      ask: "take-back",
+      label: m.communityTakeBack(),
+      name: m.communityTakeBackNamed({ name }),
+    },
+  ];
+}
+
+/** Why a press on an item the person made started nothing; null is a request that came to nothing. */
+export function shareRefusal(
+  answer: Extract<ShareStart, { started: false }> | null,
+  ask: ShareAskKind,
+): string {
+  if (answer?.why === "runbook-off")
+    return m.listingShareRunbookOff({ runbook: m.settingsRunbookShareName() });
+  if (answer?.why === "not-yours") return m.listingShareNotYours();
+  return ask === "take-back" ? m.communityTakeBackFailed() : m.listingShareFailed();
 }

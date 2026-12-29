@@ -41,6 +41,12 @@ export type Program = {
   input?: string;
   /** Leads a process group of its own, which a stop then ends whole. */
   ownGroup?: boolean;
+  /**
+   * How long it may run, in milliseconds, before it is stopped as `late`.
+   * Counted where it runs: time the main thread is held is never the
+   * program's, and a program that answered meanwhile keeps its answer.
+   */
+  limitMs?: number;
 };
 
 /** How a program ended, and what it wrote. */
@@ -51,6 +57,8 @@ export type ProgramEnd = {
   signal: NodeJS.Signals | null;
   /** Whether its caller's stop reached it while it ran. */
   stopped: boolean;
+  /** Set when its own `limitMs` stopped it. */
+  late?: true;
   /** The stream that went past `maxBuffer`, which stopped it. */
   over?: "stdout" | "stderr";
   /** Why it could not start, or that the thread ended before it did. */
@@ -92,14 +100,18 @@ function programs(spawn, answer) {
     let over;
     let ending = false;
     let stopped = false;
+    let late = false;
+    let limit;
     let answered = false;
     function settle(code, signal, error) {
       if (answered) return;
       answered = true;
+      clearTimeout(limit);
       running.delete(order.id);
       const text = (stream) => Buffer.concat(written[stream]).toString("utf8");
       const end = { id: order.id, stdout: text("stdout"), stderr: text("stderr"), code, signal, stopped };
       if (over) end.over = over;
+      if (late) end.late = true;
       if (error) Object.assign(end, { error, facts: { ...error } });
       answer(end);
     }
@@ -132,6 +144,17 @@ function programs(spawn, answer) {
         if (end()) stopped = true;
       },
     });
+    if (order.limitMs) {
+      // A start of another program can hold this thread past the limit. The
+      // check after the next poll sees a program that ended in that time.
+      limit = setTimeout(() => {
+        setImmediate(() => {
+          if (!end()) return;
+          stopped = true;
+          late = true;
+        });
+      }, order.limitMs);
+    }
     child.on("error", (error) => {
       letGo();
       settle(null, null, error);

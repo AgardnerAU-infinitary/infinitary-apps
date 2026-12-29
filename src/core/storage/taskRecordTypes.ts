@@ -911,6 +911,8 @@ export type TaskDelivery = {
   branchAbsence?: import("@shared/mergeReview").AbsentChecksDeclaration & { branch: string };
   /** Non-PR run watches, saved until their named terminal wake or a crewmate outcome read. */
   runWatches?: RunWatch[];
+  /** Runs the task watched, and those its change's failed checks ran in, newest last (`ownRuns.ts`). */
+  ownRuns?: number[];
   /** Contract 4.66's unversioned kept click; retired at boot, never run. */
   mergeOrder?: MergeOrder;
   /**

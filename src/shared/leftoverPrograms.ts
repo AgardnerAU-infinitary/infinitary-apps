@@ -48,6 +48,18 @@ export const taskStopSchema = z.object({
   at: z.number().int().nonnegative(),
   /** Registered by a task whose commands run in a container: it runs in one, and never on the computer. */
   inside: z.literal(true).optional(),
+  /**
+   * The task whose close took the stop and the branches it had created
+   * through that computer's git endpoint, by repository: each run of the
+   * stop, a later look's or a successor's close included, gets a key that
+   * deletes only these (docs/leftover-programs.md, "At the close").
+   */
+  git: z
+    .object({
+      task: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
+      branches: z.record(z.string().max(512), z.array(z.string().min(1).max(512)).max(500)),
+    })
+    .optional(),
 });
 export type TaskStop = z.infer<typeof taskStopSchema>;
 

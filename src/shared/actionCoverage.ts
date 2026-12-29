@@ -166,6 +166,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "destructive",
     "Ends a shared card's link; the service deletes its copy and the link stops opening",
   ],
+  "inf:card-links:post-switch": [
+    "consent",
+    "The person's choice to let apps and our server read a shared card's preview picture and title",
+  ],
   "inf:card-link-input:remove": [
     "destructive",
     "Removes a viewer's note and its replies from a shared card's page and from the app",
@@ -181,6 +185,14 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   "inf:task:interrupt": [
     "consent",
     "The captain's own key or click in a task's Crewmate tab; nothing is set",
+  ],
+  "inf:firstmate:interrupt": [
+    "consent",
+    "The captain's own key or click on the first mate's turn, which no agent may end; nothing is set",
+  ],
+  "inf:firstmate:try-again": [
+    "consent",
+    "The captain's own click on a message whose turn they interrupted; nothing is set",
   ],
   "inf:task:switch-model": [
     "consent",

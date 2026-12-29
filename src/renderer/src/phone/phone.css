@@ -109,7 +109,7 @@ html[data-phone] body {
   inset-inline-end: 9px;
   width: 6px;
   height: 6px;
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   background: var(--accent);
 }
 .phone-reach {
@@ -282,7 +282,7 @@ html[data-phone] body {
   flex: none;
   width: 6px;
   height: 6px;
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
 }
 
 /* The foot: the pager and the message box in one row, the notices under it */
@@ -489,7 +489,7 @@ button.phone-row:active {
   width: 5px;
   height: 5px;
   margin-top: 0.6em;
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   background: var(--fg-3);
 }
 .phone-activity-row > i[data-kind="info"] {

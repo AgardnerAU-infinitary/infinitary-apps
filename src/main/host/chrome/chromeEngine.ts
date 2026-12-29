@@ -1593,6 +1593,7 @@ type CdpCookie = {
   secure: boolean;
   session: boolean;
   sameSite?: "Strict" | "Lax" | "None";
+  partitionKey?: HostCookie["partitionKey"];
 };
 
 const SAME_SITE_IN = { Strict: "strict", Lax: "lax", None: "no_restriction" } as const;
@@ -1625,6 +1626,7 @@ export function contextCookies(
           httpOnly: cookie.httpOnly,
           ...(cookie.session || cookie.expires < 0 ? {} : { expirationDate: cookie.expires }),
           sameSite: cookie.sameSite ? SAME_SITE_IN[cookie.sameSite] : "unspecified",
+          ...(cookie.partitionKey ? { partitionKey: cookie.partitionKey } : {}),
         }),
       );
     },
@@ -1648,6 +1650,7 @@ export function contextCookies(
                 ...(cookie.sameSite === "unspecified"
                   ? {}
                   : { sameSite: SAME_SITE_OUT[cookie.sameSite] }),
+                ...(cookie.partitionKey ? { partitionKey: cookie.partitionKey } : {}),
               },
             ],
           });
@@ -1660,7 +1663,7 @@ export function contextCookies(
     },
     remove: async (cookies) => {
       for (const cookie of cookies) {
-        // A cookie written again as already expired is gone.
+        // A cookie written again as already expired is gone, in the partition the write names alone.
         await pipe
           .send("Storage.setCookies", {
             browserContextId,
@@ -1674,6 +1677,7 @@ export function contextCookies(
                 secure: cookie.secure,
                 httpOnly: cookie.httpOnly,
                 expires: 1,
+                ...(cookie.partitionKey ? { partitionKey: cookie.partitionKey } : {}),
               },
             ],
           })

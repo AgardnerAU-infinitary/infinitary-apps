@@ -85,6 +85,7 @@ export function createOwnBatches(owners: {
     };
   };
   mergeDecision?: import("./mergeDirections").MergeDirections["current"];
+  mergeOutdated?: import("./mergeDirections").MergeDirections["outdated"];
   approvalsRead?: import("./mergeDirections").MergeDirections["approvalsRead"];
   firstmate: () => Pick<FirstmateAgent, "notifyOp"> | undefined;
   /** A line for the Activity feed, as a fact so it follows the language. */
@@ -131,21 +132,11 @@ export function createOwnBatches(owners: {
       ...(entry.notRun ? { notRun: entry.notRun } : {}),
     };
   };
-  // The approvals whose run was started to ask their question again, by approval and answer row.
+  // The approvals whose run was started to ask their question again, by approval and the answer row or version asked about.
   const rechecking = new Set<string>();
-  const covers = (record: TaskRecord | undefined, kept: MergeAuthorization, head: string) => {
-    if (!askedHead(kept)) return true;
-    const pinned = offerHead(kept);
-    if (!record || (pinned && pinned !== head)) return false;
-    const reading = owners.mergeDecision?.(record, kept.review?.id, head);
-    if (reading === "checking") return reading;
-    if (kept.issuer !== "direction") return !(reading && answerAsks(reading));
-    if (!kept.direction || kept.direction.head !== head) return false;
-    if (kept.direction.row === reading?.row) return true;
-    // The answer no longer matches, as when the directions changed: the kept
-    // merge's run asks again at this version and keeps or ends the approval,
-    // and the batch waits for that rather than leaving the change out.
-    const asked = `${kept.id}:${kept.direction.row}`;
+  // The kept merge's run asks again at this version and keeps or ends the approval. The change keeps
+  // its place meanwhile: in line, or in an open batch, which waits for it.
+  const recheck = (record: TaskRecord, asked: string) => {
     if (!rechecking.has(asked)) {
       rechecking.add(asked);
       void owners
@@ -156,6 +147,24 @@ export function createOwnBatches(owners: {
         });
     }
     return "checking" as const;
+  };
+  const covers = (record: TaskRecord | undefined, kept: MergeAuthorization, head: string) => {
+    if (!askedHead(kept)) return true;
+    const pinned = offerHead(kept);
+    if (!record || (pinned && pinned !== head)) return false;
+    const reading = owners.mergeDecision?.(record, kept.review?.id, head);
+    if (reading === "checking") return reading;
+    if (kept.issuer !== "direction") {
+      if (!reading || !answerAsks(reading)) return true;
+      // An update that changed the question holds it on what its answer never weighed.
+      return owners.mergeOutdated?.(record, kept.review?.id, head)
+        ? recheck(record, `${kept.id}:${head}`)
+        : false;
+    }
+    if (!kept.direction || kept.direction.head !== head) return false;
+    if (kept.direction.row === reading?.row) return true;
+    // The answer no longer matches, as when the directions changed.
+    return recheck(record, `${kept.id}:${kept.direction.row}`);
   };
   /**
    * Every version the task under a change pushed: the change may have been built on any of them.

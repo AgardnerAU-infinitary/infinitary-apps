@@ -53,7 +53,13 @@ A new kind of wait goes in that rule, so it holds a step's card as it holds a st
 `CrewWatch.sweepGates` runs it on the shared 60 s tick, after any close (`closeTask` sweeps), after any graph change (`graphChanged`), on quota refresh, and once at boot.
 The sweep reads in one projection (`docs/task-record.md`, "Specifications and composed records"), so it opens a write only for a change it makes: `TaskGraph.carryAnswers` and the container repair (`reopenHeldContainers`) look for their moves first and open none when nothing moves, since a write reads no kept record and clears the projection's lists and facts for the rest of the sweep.
 Its open-work lists (`listReady`, `listAwaitingApproval`, `listDeadBlocked`) and the work an approval starts (`TaskGraph.approvedCandidates`) are read once per projection, and a waiting task's delivery policy, which reads its project's settings, only once one of its waits is approved (INF-15078).
-The quit (`CrewSupervisor.disposeAll`) runs no new sweep and starts nothing, a start still waiting before its claim included, and it waits, at most `QUIT_SETTLE_MS`, for a sweep already running to end, so a host closes its database only after the sweep's last write; the next launch's sweep starts what the quit left.
+The quit (`CrewSupervisor.disposeAll`) runs no new sweep and starts nothing,
+a start still waiting before its claim included,
+and it waits,
+at most `QUIT_SETTLE_MS`,
+for a sweep or a start behind an answer already running to end,
+so a host closes its database and lets go of its folder only after their last write;
+the next launch's sweep starts what the quit left.
 A start the quit stops part way, whoever began it - the sweep, a computer's new sign-in, the captain's Start or the first mate - did not fail: `dispatchQueuedTask` neither settles nor tells its failure, since the database may already be closed, and the next launch starts it, a claimed row that began nothing back in the queue first (`TaskStarts.releaseUnstartedDispatches`).
 If a task closes during the workspace lookup, its start sends no session-open request.
 If it closes while its conversation opens, the start disposes the late session before it can record a dispatch.

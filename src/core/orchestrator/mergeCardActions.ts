@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { type Card, MERGE_ANYWAY_ACTION, mergeEffectOf } from "@shared/cards";
+import { mergeEffectOf } from "@shared/cardActionEffects";
+import { type Card, MERGE_ANYWAY_ACTION } from "@shared/cards";
 import { readyPresentation } from "@shared/changePresentation";
 import { everyFailureDiagnosed } from "@shared/checkRepair";
 import { currentCheckStatus, everyFailureOnMain, failedBatch } from "@shared/checkSnapshot";

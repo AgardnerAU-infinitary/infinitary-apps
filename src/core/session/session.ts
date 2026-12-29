@@ -9,6 +9,7 @@ import type { SourceIdentity } from "@shared/selfSource";
 import type { SkippedProjectFile } from "@shared/skippedProjectFiles";
 import type { ToolObservation } from "@shared/toolCompletion";
 import type { z } from "zod";
+import type { Start } from "../../../worker-environments/lib/files.ts";
 import type { RunbookSkillFiles, ServedRunbook } from "../../shared/runbooks";
 import type { JobOutput } from "../jobs/jobManager";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
@@ -249,6 +250,15 @@ export type TaskShell = {
    * it, no command of the session starts on the computer itself.
    */
   enter?: string;
+  /** The files such a session's own file tools work on, when its working copy is in there too. */
+  inside?: InsideFiles;
+};
+
+export type InsideFiles = {
+  /** Starts a command inside, with no shell between. */
+  start: Start;
+  /** Puts inside what the app wrote in the task's folders since, for the session to find it there. */
+  give: () => Promise<void>;
 };
 
 /**

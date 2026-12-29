@@ -6,11 +6,13 @@ import { BrowserViews } from "@core/browser/browserViews";
 import { HIDDEN_PAGE_WORDS } from "@core/browser/crewmateCommands";
 import { decidePageRequest, headersOf } from "@core/browser/destinations";
 import { TaskBrowsers } from "@core/browser/taskBrowsers";
+import { cookiesOfSite, siteOrigins } from "@core/browser/webSignIns";
 import {
   FORM_RESEND,
   type HostAskKind,
   type HostBrowserOpen,
   type HostBrowserPage,
+  type HostCookie,
   type HostDialogAnswer,
   type HostPageDialog,
 } from "@core/host";
@@ -764,6 +766,101 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     await two.load(local("/show"));
     expect(await until(() => textOf(two, "stored"))).toBe("stored null");
     two.close();
+  });
+
+  // INF-21928: Remove said a site was signed out while the cookie it set in a
+  // frame on another site's page stayed, so that frame was still signed in.
+  it.each(["running", "stopped"])(
+    "signs the kept profile out of a site signed in inside another site's page, with its Chrome %s",
+    async (chromeIs) => {
+      const dir = scratchDir("chrome-engine-");
+      const { open } = await opening();
+      const names = ["localhost", "127.0.0.1"];
+      /** The cookies each name was sent in its frame on the other's page. */
+      const sentEmbedded = async (page: HostBrowserPage): Promise<Record<string, string>> => {
+        seen.length = 0;
+        for (const name of names) await page.load(`http://${name}:${site.port}/embeds-account`);
+        const asked = await until(() => {
+          const frames = seen.filter((request) => request.path === "/embedded-account");
+          return frames.length === names.length ? frames : undefined;
+        });
+        return Object.fromEntries(
+          asked.map(({ headers }) => [
+            String(headers?.host).replace(`:${site.port}`, ""),
+            headers?.cookie ?? "",
+          ]),
+        );
+      };
+      const signedIn = engine(dir, { kept: true });
+      const one = await signedIn.open(open);
+      for (const name of names) await one.load(`http://${name}:${site.port}/embeds-sign-in`);
+      expect(await sentEmbedded(one)).toEqual({ localhost: "sid=sam", "127.0.0.1": "sid=sam" });
+      one.close();
+      if (chromeIs === "stopped") await signedIn.stop();
+      const removing = chromeIs === "stopped" ? engine(dir, { kept: true }) : signedIn;
+      const removed = `localhost:${site.port}`;
+      await removing.forget?.((all) => cookiesOfSite(all, removed), siteOrigins(removed));
+      const two = await removing.open(open);
+      expect(await sentEmbedded(two)).toEqual({ localhost: "", "127.0.0.1": "sid=sam" });
+      two.close();
+    },
+  );
+
+  // INF-21928's rule, over every kind of cookie a site can hold: whichever
+  // page a cookie was set inside, Remove takes the site's and no other site's.
+  it("takes every cookie of a removed site and none of another's, whichever page each was set inside", async () => {
+    const kept = engine(undefined, { kept: true });
+    const { open } = await opening();
+    const page = await kept.open(open);
+    const own = "https://club.example";
+    const partitions: HostCookie["partitionKey"][] = [
+      undefined,
+      { topLevelSite: own, hasCrossSiteAncestor: false },
+      // Its own page again, in a frame inside another site's frame.
+      { topLevelSite: own, hasCrossSiteAncestor: true },
+      { topLevelSite: "https://shop.example", hasCrossSiteAncestor: true },
+      { topLevelSite: "https://news.example", hasCrossSiteAncestor: true },
+    ];
+    const tomorrow = Math.floor(Date.now() / 1_000) + 86_400;
+    const cookies = ["club.example", "members.club.example", "shop.example"].flatMap((host) =>
+      partitions.flatMap((partitionKey) =>
+        [true, false].flatMap((hostOnly) =>
+          ["/", "/account"].flatMap((path) =>
+            [true, false].map(
+              (lasting): HostCookie => ({
+                // One name in every partition, as a site signing in on several pages has.
+                name: lasting ? "remembered" : "session",
+                value: "sam",
+                domain: hostOnly ? host : `.${host}`,
+                hostOnly,
+                path,
+                secure: true,
+                httpOnly: lasting,
+                ...(lasting ? { expirationDate: tomorrow } : {}),
+                sameSite: "no_restriction",
+                ...(partitionKey ? { partitionKey } : {}),
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+    const listed = (some: readonly HostCookie[]): string[] =>
+      some
+        .map(({ name, domain, path, partitionKey }) =>
+          [name, domain, path, partitionKey?.topLevelSite, partitionKey?.hasCrossSiteAncestor].join(
+            " ",
+          ),
+        )
+        .sort();
+    await page.cookies.set(cookies);
+    expect(cookies).toHaveLength(120);
+    expect(listed(await page.cookies.all())).toEqual(listed(cookies));
+    await kept.forget?.((all) => cookiesOfSite(all, "club.example"), siteOrigins("club.example"));
+    expect(listed(await page.cookies.all())).toEqual(
+      listed(cookies.filter((cookie) => cookie.domain.endsWith("shop.example"))),
+    );
+    page.close();
   });
 });
 

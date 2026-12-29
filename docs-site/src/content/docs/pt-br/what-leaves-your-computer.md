@@ -66,6 +66,7 @@ Veja [Seus outros computadores](/pt-br/your-other-computers/).
 Quando você pressiona **Criar link** ou **Atualizar link** no painel de compartilhamento de um cartão, esse cartão vai para o nosso serviço de compartilhamento, lacrado no seu computador com uma chave que faz parte do link, então não conseguimos lê-lo.
 Ele leva só o que o painel mostrou a você: o que você ocultou continua oculto, e a conversa, a tarefa e os arquivos anexados ficam no seu computador.
 Os votos e as notas na página são lacrados do mesmo jeito, e o seu computador os lê de volta para mostrá-los no cartão.
+A exceção são a imagem e o título que o painel mostra em **Prévia em posts e chats**: quem vê o link vê os dois, e o nosso serviço de compartilhamento pode lê-los enquanto responde a um pedido do link.
 **Encerrar link** apaga tudo isso.
 Veja [Compartilhar um cartão como link](/pt-br/share-a-card/).
 

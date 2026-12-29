@@ -1142,6 +1142,22 @@ describe("signInHold when no computer took the task", () => {
     expect(hold([signedOut, busyMini])).toBeUndefined();
   });
 
+  // Outside issue #1731: signed in, and the project's organization stops the sign-in.
+  it("waits on the organization that stops this computer's sign-in", () => {
+    const block = {
+      kind: "not-approved",
+      host: "github.com",
+      organization: "acme",
+      page: "https://github.com/settings/connections/applications/Ov23li7sdJT3pjNDf3E7",
+    } as const;
+    const { projectSignIn: _, ...signedIn } = signedOut;
+    expect(hold([{ ...signedIn, projectBlock: block }])).toEqual({
+      computerId: null,
+      host: "github.com",
+      block,
+    });
+  });
+
   it("waits on no sign-in when the project answered unknown, as a slow host does", () => {
     expect(hold([{ ...thisMac, projectAccess: "unknown" }])).toBeUndefined();
   });

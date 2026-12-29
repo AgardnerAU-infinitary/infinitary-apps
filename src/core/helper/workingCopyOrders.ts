@@ -4,7 +4,7 @@ import { cutText } from "@shared/textCut";
 import type { WorkOrderChannel, WorkOrderRequest, WorkOrderResponse } from "@shared/work";
 import type { ModelSession } from "../session/session";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
-import { ForgeAuthRequiredError } from "../workspace/forgeAuth";
+import { ForgeAuthRequiredError, OrganizationBlocksError } from "../workspace/forgeAuth";
 import type { MovedFolders } from "../workspace/workMove";
 import type { PlacedTaskState, PlacedTasks } from "./placedTasks";
 import { RuntimeNotReady, type WorkingCopies } from "./workingCopies";
@@ -176,6 +176,7 @@ export async function workingCopyOrder<H extends CopyingConversation>(
               refused: "preparation-failed",
               message: cutText(caught instanceof Error ? caught.message : String(caught), 2000),
               ...(caught instanceof RuntimeNotReady ? { runtime: caught.fact } : {}),
+              ...(caught instanceof OrganizationBlocksError ? { block: caught.block } : {}),
             };
             break;
           }

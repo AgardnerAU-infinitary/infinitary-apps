@@ -19,6 +19,7 @@ import { unitFiles } from "../scripts/unit-files.ts";
 import { directUnitReach, TWO_HOP_IMPORTER_CAP } from "../scripts/unit-reach.ts";
 import { PNPM_LOCKFILE } from "../scripts/unit-reach-links.ts";
 import { selectLinuxReach } from "../scripts/unit-repeats.ts";
+import lateReach from "./fixtures/late-unit-reach.json";
 
 // INF-2394 measure 3: exercise the actual consumers that motivated local
 // direct reach, without a synthetic graph or a transitive dependency sweep.
@@ -375,6 +376,23 @@ describe("local direct unit reach", () => {
       expect(directUnitReach(["src/shared/voice.ts"], broke, root)).toEqual([]);
       // An edited reader keeps its own three rounds.
       expect(directUnitReach([owner, ...broke], broke, root)).toEqual([]);
+    },
+  );
+
+  // INF-22089 moved the backoff these tests import out of inboxStore.ts with no test lost: an
+  // edit to the store, or to an owner only it imports, still selects them.
+  it.each(["inboxStore.ts", "laneRefusals.ts"])(
+    "selects the tests that read a lane's rows after a failed turn when %s changes",
+    (file) => {
+      const readers = [
+        "src/core/orchestrator/crewTurns.ownTurnRetry.test.ts",
+        "src/core/orchestrator/crewTurns.startShortage.test.ts",
+        "src/core/orchestrator/firstmateAgent.commandWaits.test.ts",
+      ];
+      expect(directUnitReach([`src/core/storage/${file}`], readers, root, "", noReads)).toEqual(
+        readers,
+      );
+      expect(directUnitReach(["src/shared/voice.ts"], readers, root, "", noReads)).toEqual([]);
     },
   );
 
@@ -1163,6 +1181,23 @@ describe("local direct unit reach", () => {
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });
 
+  // docs/testing.md, "What a task branch requests": the release handoff and fetch-back tests run
+  // the fetch-back and patience scripts from copies they place, never naming them in their text.
+  it("selects the release handoff and fetch-back tests for the release scripts they run", () => {
+    const fetchBack = "tests/release-workflows-fetch-back.test.ts";
+    const handoff = "tests/release-workflows-handoff.test.ts";
+    const readers = [fetchBack, handoff];
+    const selections: Array<[string, string[]]> = [
+      ["scripts/fetch-back-copies.sh", [fetchBack, handoff]],
+      ["scripts/fetch-without-credential.sh", [fetchBack, handoff]],
+      ["scripts/gh-patience.sh", [handoff]],
+    ];
+    for (const [owner, selected] of selections) {
+      expect(directUnitReach([owner], readers, root)).toEqual(selected);
+      expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(selected));
+    }
+  });
+
   // docs/testing.md, "What a task branch requests": the owners the protected Secrets owner keeps
   // behind its own methods select the tests that drive them, which reach them only through that hub.
   it("keeps the protected Secrets owner's readers selected for the owners behind its methods", () => {
@@ -1421,6 +1456,44 @@ describe("local direct unit reach", () => {
     expect(directUnitReach([path], readers, root)).toEqual(readers.toSorted());
   });
 
+  // INF-21240: isolate only the named path from each change the audit blamed.
+  it.each(lateReach.unit)(
+    "selects the Dec 28 audit readers for $fault when $path changes",
+    ({ path, readers }) => {
+      expect(
+        directUnitReach([path], [...readers, "tests/phone-order.test.ts"], root, "", noReads),
+      ).toEqual(readers);
+    },
+  );
+
+  it("routes each of the Dec 28 audit's text-bundled tests to Windows from its own inputs", () => {
+    // INF-17473 and INF-14317: the Electron entries are strings, not module imports.
+    const readers = [...new Set(lateReach.windows.map((entry) => entry.reader))];
+    for (const { path, reader } of lateReach.windows) {
+      expect(directUnitReach([path], readers, root, "", noReads)).toEqual([reader]);
+      expect(selectLinuxReach([path], root).windows).toContain(reader);
+    }
+  });
+
+  it("selects whole catalog quotations but not longer strings around them (INF-20760)", () => {
+    // In 557a207f939 the event label includes " in Discord" in the test, but the field is quoted as-is.
+    const { path, header, event, field } = lateReach.catalog;
+    const reader = "src/renderer/src/settings/automationParts.test.ts";
+    for (const eventPatch of ["", event]) {
+      for (const fieldPatch of ["", field]) {
+        for (const reversed of [false, true]) {
+          const hunks = eventPatch + fieldPatch;
+          const patch =
+            header +
+            (reversed ? hunks.replace(/^[+-]/gm, (sign) => (sign === "+" ? "-" : "+")) : hunks);
+          expect(directUnitReach([path], [reader], root, "", noReads, patch)).toEqual(
+            fieldPatch ? [reader] : [],
+          );
+        }
+      }
+    }
+  });
+
   // The app-builder-lib dependency hunk from 31641ea79d (INF-12522) changed asar's API.
   // The semver-only hunk from 409bee92cf changes the same consumer, but not its asar resolution.
   it.each([
@@ -1621,6 +1694,82 @@ describe("the read ledger", () => {
     expect(
       directUnitReach(["src/core/orchestrator/computerMoves.ts"], readers, root, "", empty),
     ).not.toContain("src/core/storage/cardStore.test.ts");
+  });
+});
+
+// A browser test reaches a browser command's helper by the command's name, never by an import:
+// INF-20641's change to tests/helpers/pageGuardMedia.ts alone passed a branch check that ran
+// neither page guard test calling it.
+describe("browser command reach", () => {
+  it("selects the browser tests that call a command when only its helper changes", () => {
+    const browserTests = [
+      "tests/browser/crew-idle-helper.test.ts",
+      "tests/browser/layout-invariants.test.ts",
+      "tests/browser/page-guard-captures.test.ts",
+      "tests/browser/page-guard-copy.test.ts",
+      "tests/browser/page-guard-media.test.ts",
+    ];
+    const noReads = ledgerFromReports([], undefined, () => true, unitFiles(root));
+    const reach = (changed: string) => directUnitReach([changed], browserTests, root, "", noReads);
+    expect(reach("tests/helpers/pageGuardMedia.ts")).toEqual([
+      "tests/browser/page-guard-captures.test.ts",
+      "tests/browser/page-guard-media.test.ts",
+    ]);
+    expect(reach("tests/helpers/pageGuardCopies.ts")).toEqual([
+      "tests/browser/page-guard-copy.test.ts",
+    ]);
+    expect(reach("tests/helpers/journeyHelperPages.ts")).toEqual([
+      "tests/browser/crew-idle-helper.test.ts",
+      "tests/browser/layout-invariants.test.ts",
+    ]);
+  });
+
+  it("follows a command written in the table's file and a module that calls a command", () => {
+    const fixture = mkdtempSync(join(tmpdir(), "browser-command-reach-"));
+    const write = (file: string, text: string) => {
+      mkdirSync(join(fixture, file, ".."), { recursive: true });
+      writeFileSync(join(fixture, file), text);
+    };
+    try {
+      write("tsconfig.node.json", "{}");
+      write("tsconfig.web.json", "{}");
+      write("src/index.ts", "export {};\n");
+      write("tests/helpers/mediaHelper.ts", "export const media = () => 1;\n");
+      write("tests/helpers/shots.ts", "export const shotOf = () => 2;\n");
+      write("tests/helpers/unused.ts", "export const unused = () => 3;\n");
+      write(
+        "tests/helpers/browserCommands.ts",
+        [
+          'import { media } from "./mediaHelper";',
+          'import { shotOf } from "./shots";',
+          'import type { unused } from "./unused";',
+          "const read = () => shotOf();",
+          "function tick() { return read(); }",
+          "const plain = (value: typeof unused) => value;",
+          "export const browserCommands = { media, tick, plain };",
+        ].join("\n"),
+      );
+      const calls = (name: string) =>
+        `import { commands } from "vitest/browser";\nawait commands.${name}();\n`;
+      write("tests/browser/media.test.ts", calls("media"));
+      write("tests/browser/tick.test.ts", calls("tick"));
+      write("tests/browser/plain.test.ts", calls("plain"));
+      write("tests/browser/clock.ts", calls("tick"));
+      write("tests/browser/beat.test.ts", 'import "./clock";\n');
+      // A `commands` of its own is no browser command.
+      write("tests/browser/own.test.ts", "const commands = { media() {} };\ncommands.media();\n");
+      const files = unitFiles(fixture);
+      const noReads = ledgerFromReports([], undefined, () => true, files);
+      const reach = (changed: string) => directUnitReach([changed], files, fixture, "", noReads);
+      expect(reach("tests/helpers/mediaHelper.ts")).toEqual(["tests/browser/media.test.ts"]);
+      expect(reach("tests/helpers/shots.ts")).toEqual([
+        "tests/browser/beat.test.ts",
+        "tests/browser/tick.test.ts",
+      ]);
+      expect(reach("tests/helpers/unused.ts")).toEqual([]);
+    } finally {
+      rmSync(fixture, { recursive: true, force: true });
+    }
   });
 });
 

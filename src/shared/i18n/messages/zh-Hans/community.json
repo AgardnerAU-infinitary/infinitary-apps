@@ -8,6 +8,8 @@
   "communityAllFiles": "所有文件",
   "communityAllKinds": "全部",
   "communityAwayAdd": "{computer} 无法连接，现在无法添加任何内容。",
+  "communityAwayChange": "{computer} 无法连接，现在无法更改任何内容。",
+  "communityAwayOwn": "{computer} 无法连接。它恢复连接后，会显示你添加和制作的内容。",
   "communityAwayRead": "{computer} 无法连接。它恢复连接后，会显示大家分享的内容。",
   "communityBackTo": "返回{tab}",
   "communityBy": "作者 {author} · v{version}",
@@ -116,7 +118,6 @@
     "plural": "count",
     "other": "显示全部 {count} 个版本"
   },
-  "communityShowMore": "显示更多",
   "communityShowMoreCount": {
     "plural": "count",
     "other": "再显示 {count} 个"

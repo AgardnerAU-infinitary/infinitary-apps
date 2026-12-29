@@ -1,9 +1,9 @@
 import { WRITE_ANSWERED_LEAD } from "../../../src/core/orchestrator/deliveryWakes";
 import { SHARE_COMMAND } from "../../../src/shared/listingShare";
 import type { ScriptedCall } from "../../helpers/scriptedCalls";
-import { shellJobsRunning } from "../browserScript";
+import { shellAnswers } from "../browserScript";
 import type { Scenario, ScenarioAnswer } from "../mockProvider";
-import { sinceLastUser } from "../providerRequest";
+import { providerToolCalls, sinceLastUser } from "../providerRequest";
 
 /**
  * The crewmate of a share started from Settings (docs/listing-share.md).
@@ -33,7 +33,7 @@ const report = (text: string, more: Record<string, unknown> = {}) =>
 
 export const shareItem: Scenario =
   () =>
-  ({ body, isFirstmate, wantsStream, latestUserTail }) => {
+  ({ body, isFirstmate, wantsStream }) => {
     if (!wantsStream) return undefined;
     if (isFirstmate) {
       const { user, results } = sinceLastUser(body);
@@ -54,27 +54,31 @@ export const shareItem: Scenario =
     const told = /its folder on this computer is ([^"\\]+?)\. Copy it before/.exec(body)?.[1];
     if (!item || !(back ? listed : told || body.includes(SHARE_ASKED))) return undefined;
     const [, kind, name = ""] = item;
+    const { asked, answers } = shellAnswers(body, (words) => words.includes(WRITE_ANSWERED_LEAD));
+    const said = answers.filter((one) => one !== undefined);
+    // A command that became a background job answers on the turn its end starts.
+    if (said.length < answers.length) return { text: "" };
     // An answer past the shell's limit is kept for the task's next share command, which reads it.
     const late = (one: string) =>
       /running: (?:draft|list|status|withdraw)|is still running, so this/.test(one);
-    const said = sinceLastUser(body).results;
     if (late(said.at(-1) ?? "")) return bash(`${SHARE_COMMAND} status`);
     const results = said.filter((one) => !late(one));
     const last = results.at(-1) ?? "";
-    if (latestUserTail.includes(WRITE_ANSWERED_LEAD)) {
-      if (results.length === 0)
-        return report(`${name} is public and waits for its review.`, {
+    if (body.includes(WRITE_ANSWERED_LEAD)) {
+      const waits = () =>
+        report(`${name} is public and waits for its review.`, {
           check_back: { minutes: 1, waiting_for: "the listing's review" },
         });
-      return { text: "Waiting for the review." };
-    }
-    if (body.includes(WRITE_ANSWERED_LEAD)) {
-      if (results.length === 0) return bash(`${SHARE_COMMAND} status`);
-      if (back)
-        return /state: \W*taken back/.test(last)
-          ? report(`${name} is taken back.`, { finished: true })
-          : { text: `${name} is not taken back yet.` };
-      if (results.length === 1 && last.includes("state: listed"))
+      if (results.length === 0)
+        return asked.includes(WRITE_ANSWERED_LEAD) ? waits() : bash(`${SHARE_COMMAND} status`);
+      const done = providerToolCalls(body).at(-1);
+      if (done?.name === "report")
+        return { text: done.args.check_back ? "Waiting for the review." : "Done." };
+      if (done?.name === "emit_card" && last.includes("Card shown"))
+        return report(`${name} is live.`);
+      const state = /^state: "?([a-z ]+)/m.exec(last)?.[1];
+      if (state === "taken back") return report(`${name} is taken back.`, { finished: true });
+      if (state === "listed" && !back)
         return call({
           name: "emit_card",
           args: {
@@ -84,16 +88,14 @@ export const shareItem: Scenario =
             actions: [],
           },
         });
-      if (results.length <= 2) return report(`${name} is live.`);
-      return { text: "Done." };
+      if (state === "waiting") return waits();
+      throw new Error(`${name} is not ${back ? "taken back" : "live"}: ${last}`);
     }
     let folder = told;
     if (!back && !folder) {
       const list = results.shift();
       if (list === undefined) return bash(`${SHARE_COMMAND} list`);
       folder = new RegExp(`^\\s*${kind},[^,]+,${name},"?([^"\\n]+)`, "m").exec(list)?.[1];
-      // A list that became a background job is read again on the turn its end starts.
-      if (!folder && shellJobsRunning(body)) return { text: "" };
       if (!folder) throw new Error(`The list names no folder for ${name}: ${list}`);
     }
     if (results.length === 0) {

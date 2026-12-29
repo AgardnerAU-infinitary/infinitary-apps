@@ -245,17 +245,30 @@ export class KeptMerge {
         decision: authorization.direction?.row,
       });
       if (held) {
+        // An update that changed the question holds a setting's merge on what its answer never
+        // weighed, so it is asked again at this version before anything ends.
+        const review = authorization.review?.id;
+        const asked = await this.host.askMergeAgain?.(record, review, authorization.approvedHead);
+        if (asked) {
+          const kept = standingAuthorization(this.host.tasks.get(taskId)?.delivery);
+          if (kept?.id !== authorization.id || kept.generation !== authorization.generation)
+            return true;
+          this.locks.retryWhenFree(taskId);
+          return false;
+        }
         const now = this.host.mergeDecision?.(
           record,
           authorization.review?.id,
           authorization.approvedHead,
         );
-        const asks = now && now !== "checking" && answerAsks(now) ? now.direction : undefined;
+        const asks = now && now !== "checking" && answerAsks(now) ? now : undefined;
+        const { start } = asks ?? {};
+        const id = asks?.direction?.id ?? (start?.hold === "unpermitted" ? start.id : undefined);
         this.approvals.endAuthorization(
           taskId,
           "revoked",
-          asks
-            ? saidPart("mergeDirectionHolds", { id: `d:${asks.id}` })
+          id
+            ? saidPart("mergeDirectionHolds", { id: `d:${id}` })
             : saidPart("recordNoteMergeWhyNotOwnMerge"),
         );
         this.reportEnded(taskId, title);

@@ -233,13 +233,13 @@
   "recordDeliveredCopyClean": "Bản sao làm việc của nó không có thay đổi nào",
   "recordDeliveredCopyCommits": {
     "plural": "count",
-    "other": "{count} commit không nằm trên nhánh chính, đã lưu"
+    "other": "{count} commit không nằm trên nhánh chính, đã giữ lại"
   },
   "recordDeliveredCopyCommitsEdits": {
     "plural": "count",
-    "other": "{count} commit không nằm trên nhánh chính và thay đổi chưa commit, đã lưu"
+    "other": "{count} commit không nằm trên nhánh chính và thay đổi chưa commit, đã giữ lại"
   },
-  "recordDeliveredCopyEdits": "Thay đổi chưa commit, đã lưu",
+  "recordDeliveredCopyEdits": "Thay đổi chưa commit, đã giữ lại",
   "recordDeliveredCopyUnread": "Không thể đọc bản sao làm việc của nó",
   "recordDeliveredOwnPullMerged": "Pull request {change} của chính tác vụ đã được gộp",
   "recordDeliveredOwnPullOpen": "Pull request {change} của chính tác vụ vẫn đang mở",
@@ -515,6 +515,7 @@
   "recordNoteHostBrowserTakeOverWithdrawn": "đã rút lại yêu cầu nhờ bạn tiếp quản trình duyệt của nó tại {site}",
   "recordNoteHostCopyKept": "bản sao làm việc được giữ lại - không thể lưu công việc của nó trước; hãy hủy bỏ để gỡ bản sao này",
   "recordNoteHostCopyLeftOn": "bản sao làm việc được để lại trên {computer} - máy tính này đã bị gỡ bỏ khi đang ngoài tầm với, nên mọi công việc chưa gộp vẫn ở đó",
+  "recordNoteHostCopyNotRemoved": "bản sao làm việc được giữ lại - không thể gỡ bỏ bản sao này; ứng dụng thử lại mỗi lần được mở",
   "recordNoteHostCopyRemoved": "bản sao làm việc đã được gỡ bỏ - trước đó đã lưu {saved}",
   "recordNoteHostCopyRemovedThere": "bản sao làm việc trên {computer} đã được gỡ bỏ - trước đó đã lưu {saved} tại đây",
   "recordNoteHostDraftReadinessHeld": "Việc đánh dấu bản nháp là sẵn sàng đang bị tạm giữ: {problem}",
@@ -689,6 +690,7 @@
   "recordNoteReviewRepairAssessmentStarted": "Một lượt đánh giá độc lập cho bản sửa ở {head} đã bắt đầu: {title}.",
   "recordNoteReviewReturnWaitsForComputer": "{computer} đã ra ngoài tầm với trong lúc bản sửa đang được đọc cho người rà soát; bản sửa sẽ đến người rà soát khi {computer} quay lại",
   "recordNoteReviewSameChange": "lượt rà soát ở {reviewed} áp dụng cho cả {head}: cùng một thay đổi",
+  "recordNoteSendHeldBack": "{call} trên {place} không gửi gì: {why}",
   "recordNoteTaskBacklogFirstmate": "Thuyền phó của bạn đã chuyển tác vụ đã bắt đầu này về Kho chờ. Công việc của nó được giữ lại, và tác vụ chờ lệnh của bạn.",
   "recordNoteTaskBacklogFirstmateWhy": "Thuyền phó của bạn đã chuyển tác vụ đã bắt đầu này về Kho chờ. Công việc của nó được giữ lại, và tác vụ chờ lệnh của bạn. {why}",
   "recordNoteTaskBacklogYou": "Bạn đã chuyển tác vụ đã bắt đầu này về Kho chờ. Công việc của nó được giữ lại, và tác vụ chờ lệnh của bạn.",
@@ -864,6 +866,7 @@
   "recordSourceGone": "Nguồn lịch sử này không còn khả dụng.",
   "recordStart": "Bắt đầu",
   "recordStartAgain": "Bắt đầu lại",
+  "recordStartNow": "Bắt đầu ngay",
   "recordStarted": "{who} đã bắt đầu.",
   "recordStartedCrewmate": "Một thủy thủ đã bắt đầu.",
   "recordStartedCrewmateOn": "Một thủy thủ đã bắt đầu trên {model}.",

@@ -1,11 +1,12 @@
 import { windowFrameMessage } from "@shared/browserFrames";
+import { type CardAnswer, questionAnswers } from "@shared/cardAnswers";
 import type { CardSection } from "@shared/cardSectionName";
-import { type CardAnswer, type CardWidth, questionAnswers } from "@shared/cards";
+import type { CardWidth } from "@shared/cardWidth";
 import type { MoveKey } from "@shared/keyboard";
 import {
   PERSONAL_STORE_VALUE_MAX_BYTES,
   personalStoreRequestSchema,
-} from "@shared/personal/manifest";
+} from "@shared/personal/storeRequest";
 import type { FrameAnnotationTarget } from "@shared/plugins/bridge";
 import {
   ACTION_VALUE_MAX_BYTES,
@@ -30,7 +31,7 @@ import {
 } from "@shared/plugins/bridge";
 import type { CaptureAsk, CapturePermissions } from "@shared/plugins/capture";
 import { type FrameTheme, PANEL_SERVER_ACTION } from "@shared/plugins/frameDocument";
-import type { ReadGrant } from "@shared/reads";
+import type { ReadGrant } from "@shared/plugins/frameReads";
 import type { FrameBirthSpec } from "./frameBirth";
 import {
   captureAnswer,
@@ -128,8 +129,11 @@ export type FrameMountSpec = DocumentSpec & {
    * action's result (a panel's `cards.emit` answers the card's id).
    */
   onAction: (actionId: string, value: unknown, frame?: DOMRect) => unknown;
-  /** The page's height, measured at a width: a reading at width 0 is never passed on. */
-  onResize?: (height: number) => void;
+  /**
+   * The page's height, measured at a width: a reading at width 0 is never passed on. Until
+   * `initialized`, a page can report the height of only the part it has read so far.
+   */
+  onResize?: (height: number, initialized: boolean) => void;
   /** Beside each `onResize`: the width a card's facts take on one line, or none when they need more lines. */
   onFactsLine?: (width: number | undefined) => void;
   /** Whether the page scrolls a list of its own, with each reading of its height. */
@@ -839,7 +843,7 @@ export class FrameController {
         // every frame's width under its drawing (INF-4619). The page
         // reports again once it has its width.
         if (message.width !== 0) {
-          this.spec.onResize?.(message.height);
+          this.spec.onResize?.(message.height, message.initialized === true);
           this.spec.onFactsLine?.(message.line);
         }
         this.spec.onScrollsItself?.(message.scrolls === true);

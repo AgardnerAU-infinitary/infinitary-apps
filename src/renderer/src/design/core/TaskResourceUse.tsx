@@ -1,11 +1,8 @@
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { loadRunUnavailableWords, loadRunWords } from "@shared/load";
-import {
-  type ComputerResourcesView,
-  RESOURCE_DEMAND_RENEW_MS,
-  taskResourceWords,
-} from "@shared/resources";
+import { RESOURCE_DEMAND_RENEW_MS } from "@shared/panelResources";
+import { type ComputerResourcesView, taskResourceWords } from "@shared/resources";
 import { Fragment, useEffect, useState } from "react";
 import { useHereAs } from "../../devices/useFirstMatePlace";
 import { resourcePushes } from "../../plugins/reads/appExecutor";

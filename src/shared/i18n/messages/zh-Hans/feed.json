@@ -35,7 +35,15 @@
   },
   "feedBatchFormedOne": "{project}：一个已批准的改动已作为 {label} 提交。",
   "feedBatchHeldChecks": "{project}：以下检查失败，{label} 已暂缓：{checks}。期间批准的改动会等它。",
+  "feedBatchHeldFirst": {
+    "plural": "count",
+    "other": "{project}：{label} 已暂缓：{check} 最先失败，之后还有 {count} 项失败。期间批准的改动会等它。"
+  },
   "feedBatchHeldNoWay": "{project}：项目不允许每个改动保留一个提交的合并方式，{label} 已暂缓。",
+  "feedBatchHeldNotPassed": {
+    "plural": "count",
+    "other": "{project}：{count} 项检查没有通过，{label} 已暂缓。期间批准的改动会等它。"
+  },
   "feedBatchHeldRefused": "{project}：合并在项目托管处被拒绝，{label} 已暂缓：{detail}",
   "feedBatchHeldRemoved": "{project}：合并在项目托管处被拒绝，{label} 已暂缓：{place} 未合并就把拉取请求移出了合并队列；原因见那里的页面。",
   "feedBatchHeldRemovedHost": "{project}：合并在项目托管处被拒绝，{label} 已暂缓：项目的托管平台未合并就把拉取请求移出了合并队列；原因见那里的页面。",
@@ -59,6 +67,14 @@
   "feedBatchStoryTooLong": "{project}：{label} 已打开，但缺少 {titles} 的改动说明：它超出了项目托管处一条描述或评论能容纳的长度，因此这批改动无法带上它。",
   "feedBatchTrial": "{project}：{label} 在声明的修正获批前，就带着这个修正运行检查。修正在这个版本获批且这些检查通过后，这批改动会原样合并。",
   "feedBatchTrialFailed": "{project}：带着声明的修正，以下检查失败，所以 {label} 仍暂缓：{checks}。修正的船员会用新版本修好它。",
+  "feedBatchTrialFailedFirst": {
+    "plural": "count",
+    "other": "{project}：{label} 仍暂缓：带着声明的修正，{check} 最先失败，之后还有 {count} 项失败。修正的船员会用新版本修好它。"
+  },
+  "feedBatchTrialFailedNotPassed": {
+    "plural": "count",
+    "other": "{project}：带着声明的修正，{count} 项检查没有通过，所以 {label} 仍暂缓。修正的船员会用新版本修好它。"
+  },
   "feedBatchTrialFailedUnnamed": "{project}：带着声明的修正，检查失败，所以 {label} 仍暂缓。修正的船员会用新版本修好它。",
   "feedBatchWaitsForWords": "{project}：{label} 已通过检查，正在等 {task}，它的船员还没回答你的新话。船员回答后就会合并，30 分钟后则不带 {task} 继续。",
   "feedBranchPushed": "已推送分支",
@@ -210,6 +226,7 @@
   "feedPersonalized": "大副 · 已个性化：{text}",
   "feedProblem": "问题：{problem}",
   "feedProblemClientStartShortage": "电脑暂时没有余量启动船员的程序——请稍后重试",
+  "feedProblemCrewConversationStopped": "对话对模型来说太长了，所以它停了下来——发一条消息或点“催促”即可开始新对话",
   "feedProblemFirstMateTold": "出了点问题——已告知你的大副",
   "feedProblemNamedFirstMateTold": "{problem}——已告知你的大副",
   "feedProblemRetriedOnItsOwn": "{problem}——应用会自动重试",

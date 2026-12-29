@@ -1,6 +1,7 @@
 {
   "placeAs": "como {user}",
   "placeChose": "O Automático escolheu {computer}: ele pode executar este projeto e tinha espaço para começar.",
+  "placeChoseAnyway": "O Automático escolheu {computer}: nenhum computador tinha espaço, e ela começou porque você mandou.",
   "placeChoseBeside": "O Automático escolheu {computer}: ele pode executar este projeto e tinha espaço para começar. Assim a tarefa ficou junto à sua base, {task}, sem mudar a preferência de modelo.",
   "placeChoseOneTask": "O Automático escolheu {computer}: ele pode executar este projeto. Lá começa uma tarefa por vez enquanto o macOS está com pouca memória.",
   "placeDirectedAwayWait": "Aguardando {computer} voltar, como diz sua diretriz permanente: “{direction}”. O trabalho existente fica onde começou.",

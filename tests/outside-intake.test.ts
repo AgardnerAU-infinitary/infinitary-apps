@@ -20,7 +20,7 @@ import {
   tick,
 } from "../scripts/waiting-on-author.mjs";
 import { FEEDBACK_FORM } from "../src/core/feedback/diagnostics";
-import { loadYamlFile } from "./helpers/releaseWorkflows";
+import { firstTry, loadYamlFile } from "./helpers/releaseWorkflows";
 import { CREWMATE_LINE } from "./helpers/turnWorld";
 
 // Piece 2 of INF-6358's approved plan (docs/public-ci.md, "Intake"): issue
@@ -805,6 +805,7 @@ const TURN_RULE = [
   "scripts/check-file-flag.mjs",
   "scripts/ci-job-names.mjs",
   "scripts/failed-checks.mjs",
+  "scripts/intake/discord-mark.mjs",
   "scripts/intake/draft-check.mjs",
   "scripts/intake/outside.mjs",
   "scripts/intake/turn-facts.mjs",
@@ -817,7 +818,12 @@ const CHECK_READS = { checks: "read", statuses: "read" };
 // These workflows hold a write token where strangers write, so they run no
 // pull request's code (docs/public-ci.md, "Outside contributors").
 describe.each([
-  ["triage-mark.yml", ["issue_comment"], ["scripts/triage-mark.mjs"], {}],
+  [
+    "triage-mark.yml",
+    ["issue_comment"],
+    ["scripts/triage-mark.mjs", "scripts/intake/discord-mark.mjs"],
+    {},
+  ],
   [
     "waiting-on-author.yml",
     ["schedule", "workflow_dispatch"],
@@ -845,7 +851,7 @@ describe.each([
   it("checks out only its scripts from the default branch, on GitHub's machines", () => {
     expect(Object.keys(workflow.on).toSorted()).toEqual(events);
     expect(Object.values(workflow.jobs).map((job) => job["runs-on"])).toEqual(["ubuntu-24.04"]);
-    const checkouts = steps.filter((step) => step.uses?.startsWith("actions/checkout@"));
+    const checkouts = firstTry(steps).filter((step) => step.uses?.startsWith("actions/checkout@"));
     expect(checkouts).toHaveLength(1);
     for (const step of checkouts) {
       expect(Object.keys(step.with ?? {}).toSorted()).toEqual([
@@ -858,7 +864,7 @@ describe.each([
         [...scripts, "scripts/intake-labels.mjs"].toSorted(),
       );
     }
-    expect(steps.filter((step) => step.run)).toEqual([]);
+    expect(firstTry(steps).filter((step) => step.run)).toEqual([]);
   });
 
   it("holds only issue and pull request writes, and no secret", () => {

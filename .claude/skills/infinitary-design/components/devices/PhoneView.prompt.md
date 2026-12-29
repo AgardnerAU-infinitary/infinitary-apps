@@ -198,9 +198,23 @@ A failed body with a saved reading says that choices use the last saved answers 
 The thread opens below the card, with plain messages labelled you, crew, mate or app with their times, a captain's settings folded on one line and a working line, never message bubbles; it opens when a new message arrives.
 A body's links open in the device's default browser, its task keys open their records and its draft buttons fill the message box, unsent.
 Past cards show their last-seen body, submitted answers and the chosen button at full contrast with an accent edge, the words sent with it, Hide instead of Close and no reply field or working actions.
-A crewmate's browser shows as a strip naming Browser, the site and who is driving.
-A Settings or browser door says to do it on the named computer and keeps the card open.
+A crewmate's browser shows as a strip naming Browser, the site and who is driving, with Open browser beside it.
+A Settings door says to do it on the named computer and keeps the card open.
 Using a signed-in site is a normal choice sent to that computer, not a request to open its browser here.
+
+**A task's browser** (INF-18544, "Part 2") covers the whole screen, from a request card's own button, a card's strip or the record's Browser tab.
+Taking control asks for Face ID, a fingerprint or the passcode each time, before anything is sent.
+A page the captain took on another screen keeps the violet row and its size, with an outlined Take control and a line above the page (`phoneBrowserHeldElsewhere`) that says to press it to use the page here too.
+Its bar holds Close, the site in the headline face and a `•••` menu; the site opens the address field while the captain holds the page.
+The row under it holds the driver's dot and words on the desktop's tint (`../cards/TaskBrowser.prompt.md`), violet while the captain holds the page and ember while the crewmate waits for help, with the keyboard button while the captain holds it, and Take control or Return control at its end.
+Take control is filled only while the crewmate waits; otherwise it is outlined, on the whole screen and in the record's Browser tab, where Open browser stands beside it.
+Every line that applies then stacks above the page: a site's ask with its answers, an address that did not open, and `The crewmate cannot see this page.` while it is hidden from them.
+The page is a picture on the void, fitted, never drawn past its edges; watching keeps the size the crewmate works at, and control lays the page out for the phone.
+The foot holds only the line that opens the request card's steps and its reply.
+Return control opens a sheet with the desktop's question about later tasks, Hide this page where it applies, the return notice and Return control.
+The keyboard covers the picture's foot and the picture moves so the field stays in sight; the page never changes size for it.
+A browser that stopped, and a computer too old to show it, draw the desktop's words with no page.
+The app switcher shows a plain cover in the page's place.
 While out of reach, the shown body remains readable, actions and the dimmed reply row are unavailable, and no change waits to be sent later.
 A stalled body leaves the native card controls usable and offers Retry in its place.
 An empty stage shows the native first mate and the desktop's crew formations, home at full size and other computers at half, panned continuously rather than paged or shrunk to fit.

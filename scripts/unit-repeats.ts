@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { changedPaths, PROBE_FILES } from "./affected-probes.ts";
+import { catalogPatch } from "./catalog-reach.ts";
 import { choosingTurnFolder, takeChoosingTurn } from "./choosing-turn.ts";
 import {
   mayAskLine,
@@ -56,7 +57,7 @@ import {
  *   node scripts/unit-repeats.ts --reach [--base <ref>] --later-parts   (the code checks job: the parts past
  *     REACH_PARTS_AT_ONCE, as the job matrix that runs them)
  *   node scripts/unit-repeats.ts --reach [--base <ref>] --windows   (the journeys list job: the selected files
- *     windows.yml's tests job runs, as its `tests` output, for the branch check's Windows job)
+ *     windows.yml's tests job runs; add --branch-parts for the deferred Linux part matrix and browser decision)
  *   node scripts/unit-repeats.ts --owed --root <checkout> [--base <ref>] --all-parts | --part <index>/<count> [--end-history] --run
  *     (ci.yml's `edited_rounds` request, for another checkout's version: only the edited files' rounds and the
  *     unedited probes, what a branch check from before INF-17739 left to local rounds, so its branch needs no new push)
@@ -126,9 +127,10 @@ export function selectLocalUnits(
   changed: readonly string[],
   root = ROOT,
   lockfilePatch = "",
+  catalogDiff = "",
 ): LocalPick {
   const edited = selectRepeats(changed, (file) => existsSync(join(root, file)));
-  const readers = directUnitReach(changed, unitFiles(root), root, lockfilePatch);
+  const readers = directUnitReach(changed, unitFiles(root), root, lockfilePatch, undefined, catalogDiff);
   const once = readers.filter((file) => MAC_LISTED.has(file));
   const repeat = edited.repeat.filter((file) => linuxCannotProve(file, root) !== undefined);
   return {
@@ -179,6 +181,7 @@ export function selectLinuxReach(
   changed: readonly string[],
   root = ROOT,
   lockfilePatch = "",
+  catalogDiff = "",
 ): LinuxReach {
   // The paths step's own verdict on the same change (scripts/pr-paths.ts).
   // This list leaves out a rename's old path, which that step reads too, so
@@ -187,7 +190,7 @@ export function selectLinuxReach(
   const reach: LinuxReach = { run: [], repeat: [], elsewhere: [], windows: [] };
   const windowsListed = windowsOnly(root);
   const edited = new Set(selectRepeats(changed, (file) => existsSync(join(root, file))).repeat);
-  const readers = directUnitReach(changed, unitFiles(root), root, lockfilePatch);
+  const readers = directUnitReach(changed, unitFiles(root), root, lockfilePatch, undefined, catalogDiff);
   for (const file of [...new Set([...edited, ...readers])].toSorted()) {
     if (windowsListed.has(file)) reach.windows.push(file);
     // Linux runs every file, a Mac-listed one's portable cases included
@@ -335,30 +338,29 @@ export function reachParts(
   return balanceShards(files, fewest, timings).map((part) => part.toSorted());
 }
 
-/**
- * How many parts start beside the first, before anything counts them: ci.yml's reached-tests-parts lists parts 2 to
- * this one, and each machine counts the parts itself and ends after its install when the version needs fewer. They
- * once waited for the code checks job to count them, which started them a median 3.2 minutes after the first part in
- * 13 multi-part checks (INF-8593's velocity review); an unneeded one now costs about a minute of a hosted machine.
- * Parts 5 to 8 waited for the code checks too, a median 3.2 minutes per wide check, once refreshed test times made
- * more selections need more than four parts (INF-10719's velocity review, the captain's pick "start branch-check parts
- * 5 to 8 with 2 to 4"). The code checks still count and start any part past it (`laterParts`).
- */
+/** Pull requests start eight parts before any count is available. */
 export const REACH_PARTS_AT_ONCE = 8;
 
-/**
- * The most parts the floor spreads a selection over (`reachParts`), fewer than start at once: a selection that four
- * parts of REACH_PART_SECONDS hold takes no more than four, as before parts 5 to 8 started at once, so a light change
- * adds no Chromium, test tools and Vitest start on the machines past these, which end after counting.
- */
+/** The floor can split a selection across the four machines a pushed branch starts immediately. */
 export const REACH_SPREAD_PARTS = 4;
 
+/** Branch checks always start parts 1 through 4 without waiting for selection. */
+export function branchReaderParts(parts: readonly string[][]): string {
+  return partMatrix(parts, REACH_SPREAD_PARTS) || "[]";
+}
+
 /**
- * The files of the part `--part <index>[/<count>]` names. The count, when given, is the one the code checks job
- * counted for the matrix that starts the parts past REACH_PARTS_AT_ONCE: a machine that counts otherwise fails rather
- * than leave a part unrun.
+ * The files of the part `--part <index>[/<count>]` names. A runner that counts differently from its matrix fails
+ * rather than leaving a selected part unrun.
  */
 export function reachPart(parts: readonly string[][], spec: string): string[] {
+  // When both planners fail to publish a count, the runners themselves
+  // count again. The overflow runner needs no precomputed upper bound.
+  const fallback = /^([1-9]\d*)([?+])$/.exec(spec);
+  if (fallback) {
+    const index = Number(fallback[1]) - 1;
+    return fallback[2] === "+" ? parts.slice(index).flat() : [...(parts[index] ?? [])];
+  }
   const match = /^([1-9]\d*)(?:\/([1-9]\d*))?$/.exec(spec);
   if (!match) throw new Error(`Invalid reader step part: ${spec}`);
   const index = Number(match[1]);
@@ -783,11 +785,13 @@ async function main(): Promise<void> {
         { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
       )
     : "";
+  const catalogDiff = catalogPatch(changed, [`${base}...${comparedHead}`], root);
   const owed = args.includes("--owed");
   if (owed || args.includes("--reach")) {
-    const whole = selectLinuxReach(changed, root, lockfilePatch);
+    const whole = selectLinuxReach(changed, root, lockfilePatch, catalogDiff);
     const reach = owed ? owedRounds(whole) : whole;
     const { run, repeat, elsewhere, windows } = reach;
+    const branchParts = args.includes("--branch-parts");
     if (args.includes("--windows")) {
       console.log(
         windows.length > 0
@@ -795,13 +799,23 @@ async function main(): Promise<void> {
           : "The change reaches no Windows-only test file.",
       );
       if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `tests=${windows.join(" ")}\n`);
-      return;
+      if (!branchParts) return;
     }
     const selected = [...run, ...repeat];
     const timings = reachSeconds(reach, reachTimings());
     const parts = reachParts(selected, timings);
     const seconds = (files: readonly string[]) =>
       Math.round(files.reduce((sum, file) => sum + (timings[file] ?? 0), 0));
+    if (branchParts) {
+      if (process.env.GITHUB_OUTPUT) {
+        appendFileSync(
+          process.env.GITHUB_OUTPUT,
+          `reader-parts=${branchReaderParts(parts)}\nbrowser=${prRuns(changed).browser}\n`,
+        );
+      }
+      console.log(`The change reaches ${parts.length} Linux reader parts.`);
+      return;
+    }
     if (args.includes("--all-parts")) {
       const matrix = selected.length > 0 ? partMatrix(parts) : "";
       console.log(
@@ -830,10 +844,10 @@ async function main(): Promise<void> {
       const later = laterParts(parts);
       console.log(
         later
-          ? `The ${selected.length} selected files hold about ${seconds(selected)} measured seconds, so they run as ${parts.length} parts; the code checks start parts ${REACH_PARTS_AT_ONCE + 1} to ${parts.length}: ${later}`
+          ? `The ${selected.length} selected files hold about ${seconds(selected)} measured seconds, so they run as ${parts.length} parts; the fallback count lists parts ${REACH_PARTS_AT_ONCE + 1} to ${parts.length}: ${later}`
           : `The ${selected.length} selected files hold about ${seconds(selected)} measured seconds, ${parts.length} part${parts.length === 1 ? "" : "s"}, which start without waiting for this count.`,
       );
-      if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `later=${later}\n`);
+      if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `later=${later || "[]"}\n`);
       return;
     }
     let mine: string[];
@@ -899,7 +913,7 @@ async function main(): Promise<void> {
     args.includes("--run") && !ownHoldPayload() && mayAskLine() && process.execve
       ? await takeChoosingTurn(choosingTurnFolder(ROOT))
       : undefined;
-  const whole = selectLocalUnits(changed, ROOT, lockfilePatch);
+  const whole = selectLocalUnits(changed, ROOT, lockfilePatch, catalogDiff);
   const shard = args.includes("--shard") ? value("--shard", "") : undefined;
   const workers = args.includes("--workers") ? value("--workers", "") : undefined;
   // The tree as the run starts: an edit made while it runs differs from it, so the next run runs what that edit reaches.
@@ -967,7 +981,9 @@ function sinceKeptPass(
           whole,
           kept,
           since,
-          (paths) => directUnitReach(paths, unitFiles(ROOT), ROOT),
+          (paths) => directUnitReach(
+            paths, unitFiles(ROOT), ROOT, "", undefined, catalogPatch(paths, [kept.tree, tree], ROOT),
+          ),
           wholeRunFiles(ROOT),
         );
   if (narrowed.kind === "whole")

@@ -233,13 +233,13 @@
   "recordDeliveredCopyClean": "它的工作副本没有任何改动",
   "recordDeliveredCopyCommits": {
     "plural": "count",
-    "other": "{count} 个不在主分支上的提交，已保存"
+    "other": "{count} 个不在主分支上的提交，已保留"
   },
   "recordDeliveredCopyCommitsEdits": {
     "plural": "count",
-    "other": "{count} 个不在主分支上的提交和未提交的改动，已保存"
+    "other": "{count} 个不在主分支上的提交和未提交的改动，已保留"
   },
-  "recordDeliveredCopyEdits": "未提交的改动，已保存",
+  "recordDeliveredCopyEdits": "未提交的改动，已保留",
   "recordDeliveredCopyUnread": "无法读取它的工作副本",
   "recordDeliveredOwnPullMerged": "它自己的拉取请求 {change} 已合并",
   "recordDeliveredOwnPullOpen": "它自己的拉取请求 {change} 仍处于打开状态",
@@ -515,6 +515,7 @@
   "recordNoteHostBrowserTakeOverWithdrawn": "撤回了请你接管它在 {site} 的浏览器的请求",
   "recordNoteHostCopyKept": "工作副本已保留——它的工作未能先保存；丢弃即可移除它",
   "recordNoteHostCopyLeftOn": "工作副本留在 {computer} 上——它是在无法联系时移除的，所以任何未合并的工作都留在那里",
+  "recordNoteHostCopyNotRemoved": "工作副本已保留——未能将其移除；应用每次打开时都会再试一次",
   "recordNoteHostCopyRemoved": "工作副本已移除——已先保存{saved}",
   "recordNoteHostCopyRemovedThere": "{computer} 上的工作副本已移除——已先在这里保存{saved}",
   "recordNoteHostDraftReadinessHeld": "把草稿标记为可供审查的操作已暂缓：{problem}",
@@ -689,6 +690,7 @@
   "recordNoteReviewRepairAssessmentStarted": "对修复后的版本 {head} 进行的独立评估已开始：{title}。",
   "recordNoteReviewReturnWaitsForComputer": "为审查者读取修正时，{computer} 无法联系；{computer} 恢复联系后，修正会交给审查者",
   "recordNoteReviewSameChange": "在 {reviewed} 进行的审查涵盖 {head}：同一项改动",
+  "recordNoteSendHeldBack": "{place} 的 {call} 没有发送任何内容：{why}",
   "recordNoteTaskBacklogFirstmate": "你的大副把这个已开始的任务移回了待办列表。它的工作已保留，正在等你发话。",
   "recordNoteTaskBacklogFirstmateWhy": "你的大副把这个已开始的任务移回了待办列表。它的工作已保留，正在等你发话。{why}",
   "recordNoteTaskBacklogYou": "你把这个已开始的任务移回了待办列表。它的工作已保留，正在等你发话。",
@@ -864,6 +866,7 @@
   "recordSourceGone": "这个历史来源已不可用。",
   "recordStart": "开始",
   "recordStartAgain": "重新开始",
+  "recordStartNow": "立即开始",
   "recordStarted": "{who} 已开始。",
   "recordStartedCrewmate": "一位船员已开始。",
   "recordStartedCrewmateOn": "一位船员已使用 {model} 开始。",

@@ -35,7 +35,15 @@
   },
   "feedBatchFormedOne": "{project}: một thay đổi đã duyệt được đưa lên thành {label}.",
   "feedBatchHeldChecks": "{project}: {label} đang tạm giữ vì {checks} thất bại. Các thay đổi được duyệt trong lúc này sẽ chờ lô này.",
+  "feedBatchHeldFirst": {
+    "plural": "count",
+    "other": "{project}: {label} đang tạm giữ: {check} thất bại đầu tiên, sau đó thêm {count} kiểm tra nữa. Các thay đổi được duyệt trong lúc này sẽ chờ lô này."
+  },
   "feedBatchHeldNoWay": "{project}: {label} đang tạm giữ vì dự án không cho phép kiểu gộp nào giữ một commit cho mỗi thay đổi.",
+  "feedBatchHeldNotPassed": {
+    "plural": "count",
+    "other": "{project}: {label} đang tạm giữ vì {count} kiểm tra không đạt. Các thay đổi được duyệt trong lúc này sẽ chờ lô này."
+  },
   "feedBatchHeldRefused": "{project}: {label} đang tạm giữ vì lệnh gộp bị từ chối tại nơi lưu trữ dự án: {detail}",
   "feedBatchHeldRemoved": "{project}: {label} đang tạm giữ vì lệnh gộp bị từ chối tại nơi lưu trữ dự án: {place} đã gỡ pull request khỏi hàng chờ gộp mà không gộp; trang của nó ở đó có nêu lý do.",
   "feedBatchHeldRemovedHost": "{project}: {label} đang tạm giữ vì lệnh gộp bị từ chối tại nơi lưu trữ dự án: máy chủ dự án đã gỡ pull request khỏi hàng chờ gộp mà không gộp; trang của nó ở đó có nêu lý do.",
@@ -59,6 +67,14 @@
   "feedBatchStoryTooLong": "{project}: {label} đang mở mà chưa có bản mô tả của {titles}: bản mô tả này dài hơn mức một phần mô tả hoặc một nhận xét tại nơi lưu trữ dự án có thể chứa, nên lô không thể mang theo nó.",
   "feedBatchTrial": "{project}: {label} đang chạy các kiểm tra cùng bản sửa đã khai báo trước khi bản sửa được duyệt. Khi bản sửa được duyệt ở phiên bản này và các kiểm tra này đạt, lô sẽ được gộp nguyên trạng.",
   "feedBatchTrialFailed": "{project}: {label} vẫn đang tạm giữ vì {checks} thất bại với bản sửa đã khai báo. Thủy thủ phụ trách bản sửa đang sửa lại ở một phiên bản mới.",
+  "feedBatchTrialFailedFirst": {
+    "plural": "count",
+    "other": "{project}: {label} vẫn đang tạm giữ: với bản sửa đã khai báo, {check} thất bại đầu tiên, sau đó thêm {count} kiểm tra nữa. Thủy thủ phụ trách bản sửa đang sửa lại ở một phiên bản mới."
+  },
+  "feedBatchTrialFailedNotPassed": {
+    "plural": "count",
+    "other": "{project}: {label} vẫn đang tạm giữ vì {count} kiểm tra không đạt với bản sửa đã khai báo. Thủy thủ phụ trách bản sửa đang sửa lại ở một phiên bản mới."
+  },
   "feedBatchTrialFailedUnnamed": "{project}: {label} vẫn đang tạm giữ vì các kiểm tra thất bại với bản sửa đã khai báo. Thủy thủ phụ trách bản sửa đang sửa lại ở một phiên bản mới.",
   "feedBatchWaitsForWords": "{project}: {label} đã đạt các kiểm tra và đang chờ {task}, thủy thủ của nó chưa trả lời lời mới của bạn. Lô sẽ được gộp khi thủy thủ trả lời, hoặc tiếp tục mà không có {task} sau 30 phút.",
   "feedBranchPushed": "Đã đẩy nhánh lên",
@@ -210,6 +226,7 @@
   "feedPersonalized": "Thuyền phó · đã cá nhân hóa: {text}",
   "feedProblem": "Sự cố: {problem}",
   "feedProblemClientStartShortage": "máy tính không còn chỗ để khởi động chương trình của thủy thủ - hãy thử lại sau ít phút",
+  "feedProblemCrewConversationStopped": "cuộc trò chuyện đã quá dài với mô hình nên đã dừng - một tin nhắn hoặc Nhắc sẽ bắt đầu cuộc trò chuyện mới",
   "feedProblemFirstMateTold": "đã có lỗi xảy ra - thuyền phó của bạn đã được báo",
   "feedProblemNamedFirstMateTold": "{problem} - thuyền phó của bạn đã được báo",
   "feedProblemRetriedOnItsOwn": "{problem} - ứng dụng sẽ tự thử lại",

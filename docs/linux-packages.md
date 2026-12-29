@@ -326,6 +326,11 @@ Each installs only a version a person chose: the one clicked to install, or for 
 - **How the app reads it.**
   `sudo -n -k <updater> check` answers whether the account may run it with no password: the updater itself answers, so a password typed for `sudo` a moment ago never reads as the yes, nor does a rule `sudo` lists but would not run, and a read that takes over three seconds counts as no (`src/core/update/rootUpdater.ts`).
   An account whose own `sudo` needs no password reads as allowed too.
+  When the rule is gone by the time an update runs,
+  `sudo -n <updater>` says it needs the password,
+  in classic `sudo`'s "a password is required" or `sudo-rs`'s "interactive authentication is required" (`sudoAsksPassword`,
+  `src/core/devices/ubuntuPackage.ts`),
+  and the update says this computer asks for the password for updates again.
 - **Turn off.**
   Settings → General's Turn off runs `sudo -n infinitary-allow-updates off`, which the rule itself allows; `sudo /opt/infinitary/resources/updater/infinitary-allow-updates off` does the same at the computer.
   A rule file the command did not write is left as it is.

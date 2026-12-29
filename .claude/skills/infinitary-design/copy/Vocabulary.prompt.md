@@ -106,6 +106,7 @@ The standard's dictionary was not adopted: it has no "pass", "fail", "fix", "now
 1. One fact per sentence, in at most 25 words.
 2. One thing keeps one name.
    Where two things share a number, each takes its full name: "stable 1.4" and "alpha 1.4-alpha.2", never "1.4" for both.
+   That name is the one its maker or documentation uses: a repository's id, never its number (INF-21687).
 3. A sentence names who or what did the work: "I updated three tests", not "three tests were updated".
    A state ("the pull request is merged") is not a hidden doer.
 4. Say the thing literally.

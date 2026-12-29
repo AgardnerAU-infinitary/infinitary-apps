@@ -248,19 +248,19 @@
   "recordDeliveredCopyClean": "Jego kopia robocza nie ma zmian",
   "recordDeliveredCopyCommits": {
     "plural": "count",
-    "one": "{count} commit spoza gałęzi głównej, zapisany",
-    "few": "{count} commity spoza gałęzi głównej, zapisane",
-    "many": "{count} commitów spoza gałęzi głównej, zapisane",
-    "other": "{count} commita spoza gałęzi głównej, zapisane"
+    "one": "{count} commit spoza gałęzi głównej, zachowany",
+    "few": "{count} commity spoza gałęzi głównej, zachowane",
+    "many": "{count} commitów spoza gałęzi głównej, zachowane",
+    "other": "{count} commita spoza gałęzi głównej, zachowane"
   },
   "recordDeliveredCopyCommitsEdits": {
     "plural": "count",
-    "one": "{count} commit spoza gałęzi głównej i zmiany bez commita, zapisane",
-    "few": "{count} commity spoza gałęzi głównej i zmiany bez commita, zapisane",
-    "many": "{count} commitów spoza gałęzi głównej i zmiany bez commita, zapisane",
-    "other": "{count} commita spoza gałęzi głównej i zmiany bez commita, zapisane"
+    "one": "{count} commit spoza gałęzi głównej i zmiany bez commita, zachowane",
+    "few": "{count} commity spoza gałęzi głównej i zmiany bez commita, zachowane",
+    "many": "{count} commitów spoza gałęzi głównej i zmiany bez commita, zachowane",
+    "other": "{count} commita spoza gałęzi głównej i zmiany bez commita, zachowane"
   },
-  "recordDeliveredCopyEdits": "Zmiany bez commita, zapisane",
+  "recordDeliveredCopyEdits": "Zmiany bez commita, zachowane",
   "recordDeliveredCopyUnread": "Nie udało się odczytać jego kopii roboczej",
   "recordDeliveredOwnPullMerged": "Jego własny pull request {change} jest scalony",
   "recordDeliveredOwnPullOpen": "Jego własny pull request {change} jest nadal otwarty",
@@ -566,6 +566,7 @@
   "recordNoteHostBrowserTakeOverWithdrawn": "wycofano prośbę o przejęcie przez ciebie przeglądarki zadania na stronie {site}",
   "recordNoteHostCopyKept": "zachowano kopię roboczą – nie udało się najpierw zapisać jej pracy; odrzuć, aby ją usunąć",
   "recordNoteHostCopyLeftOn": "kopia robocza została na komputerze ({computer}) – komputer usunięto, gdy był poza zasięgiem, więc cała niescalona praca zostaje tam",
+  "recordNoteHostCopyNotRemoved": "zachowano kopię roboczą – nie udało się jej usunąć; aplikacja próbuje ponownie przy każdym otwarciu",
   "recordNoteHostCopyRemoved": "usunięto kopię roboczą – najpierw zapisano {saved}",
   "recordNoteHostCopyRemovedThere": "usunięto kopię roboczą na komputerze {computer} – najpierw zapisano tutaj {saved}",
   "recordNoteHostDraftReadinessHeld": "Oznaczenie wersji roboczej jako gotowej do recenzji jest wstrzymane: {problem}",
@@ -752,6 +753,7 @@
   "recordNoteReviewRepairAssessmentStarted": "Rozpoczęła się niezależna ocena naprawy w wersji {head}: {title}.",
   "recordNoteReviewReturnWaitsForComputer": "{computer} – poza zasięgiem podczas odczytywania poprawki dla recenzenta; poprawka trafi do recenzenta, gdy {computer} wróci",
   "recordNoteReviewSameChange": "recenzja wersji {reviewed} obejmuje wersję {head}: to ta sama zmiana",
+  "recordNoteSendHeldBack": "Wywołanie {call} w {place} niczego nie wysłało: {why}",
   "recordNoteTaskBacklogFirstmate": "Twój pierwszy oficer przeniósł to uruchomione zadanie z powrotem do backlogu. Jego praca jest zachowana, a zadanie czeka na twoje polecenie.",
   "recordNoteTaskBacklogFirstmateWhy": "Twój pierwszy oficer przeniósł to uruchomione zadanie z powrotem do backlogu. Jego praca jest zachowana, a zadanie czeka na twoje polecenie. {why}",
   "recordNoteTaskBacklogYou": "Uruchomione zadanie przeniesione przez ciebie z powrotem do backlogu. Jego praca jest zachowana, a zadanie czeka na twoje polecenie.",
@@ -969,6 +971,7 @@
   "recordSourceGone": "To historyczne źródło nie jest już dostępne.",
   "recordStart": "Uruchom",
   "recordStartAgain": "Uruchom ponownie",
+  "recordStartNow": "Uruchom teraz",
   "recordStarted": "{who} rozpoczął pracę.",
   "recordStartedCrewmate": "Członek załogi rozpoczął pracę.",
   "recordStartedCrewmateOn": "Członek załogi rozpoczął pracę na modelu {model}.",

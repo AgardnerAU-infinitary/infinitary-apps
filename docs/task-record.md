@@ -605,8 +605,12 @@ A task running on another computer carries its result home on the report order; 
 `branch_from` names, by key, the task whose last commit a task's working copy starts at: that task's branch head while its working copy is present on this Mac, else the kept ref its work was saved on.
 A close saves the work,
 deletes the branch and only then records the copy as removed,
-so a start that finds the branch gone waits for that close to finish and reads the record again (`sourceCommitHere`,
+so a start waits for a close still putting that copy away before it reads where the work is,
+even one that began after the start did (`sourceCommitHere`,
 `src/core/orchestrator/sourceCommit.ts`).
+A source can still close once the start has taken its commit, which saves its uncommitted edits as a later one, and a start that is tried again reuses the copy the failed one left.
+So the brief asks the copy whether it holds the source's last commit;
+when it does not, the brief names the commit the copy is at and has the crewmate merge the saved work first (`renderBranchFromEarlierLine`).
 The host checks it when it is named and again when the task starts, and refuses as tool text an unknown task, the task itself, a task in another project, a working copy on another computer that is still open or running, or a task with neither a branch nor saved work (`handOffShape` in `workShape.ts`).
 A step filed behind work with no working copy yet, open or just claimed for its start while its copy is made, may name it; work running with no working copy, such as a personal-workspace task, is refused; a start that then finds nothing to branch from fails in those words.
 A task whose crewmate has closed while its working copy is still on the computer that ran it, with nothing of it saved here yet, may be named too (`sourceComingHome`): its record closes before that computer saves its work home (`PlacedCopies.retire`), so a program's next part, or a shipping task the first mate names after a program's branch, can be filed in that gap.
@@ -957,8 +961,13 @@ The record stays shown and reads Done with its facts; a refusal is the bar's inl
 Discard and Drop task end a task by one set of rules (`TaskDrop`, `src/core/orchestrator/taskDrop.ts`): the first mate's `settle_task` discard, a card's Discard button, and the captain's Drop task on started and on never-started work all run it.
 Discard records the close as `discarded` and Drop task as `cancelled`, so each surface keeps its own word.
 The drop refuses outright only what no choice changes: a task that is not here, a decision, another settle of the same task still running, a task already closed with neither a kept copy nor a failure's pull request, and a record that changed since the captain reviewed it on the record.
-A drop stops a working crewmate, closes the task's own open pull request and waits for that close, filing the task that closes it when the host refuses, and saves its commits and edits on the task's kept ref, as every close does.
-A copy whose work cannot be saved stays on disk, and the record says so; dropping the closed task again removes it.
+A drop stops a working crewmate,
+closes the task's own open pull request and waits for that close,
+filing the task that closes it when the host refuses,
+and saves its commits and edits on the task's kept ref,
+as every close does ("After the close answers").
+A copy that stays on disk is removed by dropping the closed task again, and that drop waits for the removal it asks for.
+While the copy is still being saved and removed, a drop of the closed task is refused, since nobody can yet choose to throw away what it holds; a failed task's then closes its pull request alone.
 A failed task's pull request stays open when it fails; discarding the failed task closes it, unless an open task, such as its stronger-model retry, now delivers through it, which the discard's answer names.
 Open parts stay planned, and a part that started keeps working.
 The captain's own drop, by Drop task or Discard, passes every hold.
@@ -980,6 +989,39 @@ the first mate's own stop of a turn,
 and `update_task drop` on open work keep their own closes;
 the first mate's `update_task drop` meets the same hold on a card that still asks.
 Drop task's confirm line names each card still asking before anything else the drop does ("A question a close takes down").
+
+## After the close answers
+
+A close answers once its record is closed, its cards are off the stack and its delivery tasks' records are closed.
+Its working copy goes behind that answer (`TaskClosing.putAway`,
+`src/core/orchestrator/taskClose.ts`),
+whichever way the task closed:
+ending what it left running,
+saving its work and removing the copy can take minutes on a busy computer.
+
+- **The order stays.**
+  The programs the task left are ended first (`docs/leftover-programs.md`), then what never merged is saved on the kept ref, and only then is the copy deleted.
+- **The answer says only what is so.**
+  A close as done says what the copy held as kept, which is so before the save, after it, and when the save fails and the copy stays.
+- **A copy that stays is told.**
+  When the save or the removal fails,
+  the task's record says so on the feed and the first mate gets a `closed-copy-stays` wake naming why,
+  in one write (`tellCopyStays`,
+  `src/core/orchestrator/copyStays.ts`).
+  Each reason is told once until the task is dropped again, though every start tries the copy again.
+  A start names every copy whose work it could not save in one feed line of its own, so that task's line stays off the feed then.
+- **Work that builds on it waits.**
+  A start whose task branches from, combines, continues or retries a closed task waits until that task's copy has gone or stayed (`sourcesPutAway`), so it finds the saved work.
+  It looks again before it takes that work or its brief names it,
+  since the task can close while the start is under way.
+  A retry is filed without waiting,
+  and its brief names the earlier attempt's work only when that attempt's record says it was saved (`CrewBrief.carryPreviousWork`).
+- **A quit forgets nothing.**
+  The record names the copy until it is gone, and the next start saves and removes each one left (`TaskClosing.retireLeftCopies`).
+  A first mate's move and a reset wait for the copies still going.
+
+A copy on another computer goes the same way (`docs/helper.md`, "Its working copies").
+There only a failed save is told: a removal that fails is tried again the next time that computer is back.
 
 ## A question a close takes down
 
@@ -1803,6 +1845,9 @@ A tag-moment task with nothing merged, with work merged in more than one project
 ## A task waiting to start
 
 Every open work row waiting to start carries `queueWait`, derived by `src/core/tasks/queueWait.ts` from its prerequisites, parts, gate, start policy and recorded placement wait.
+A wait for room also carries `startNow`,
+the computer Start now would start it on and what that computer is short of (`docs/task-board.md`,
+"Start now on a task that waits for room").
 The desktop Tasks panel shows its dated line in Queued,
 and under any row whose start failed,
 so a Backlog row says why (`rowWaitLine`);
