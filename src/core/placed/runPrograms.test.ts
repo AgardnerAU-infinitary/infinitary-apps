@@ -41,8 +41,12 @@ const run = (id: string, pid: number): Held => ({
   demand: { cpu: 2, memoryBytes: 4 * 1024 ** 3 },
   state: "running",
 });
-const pids = (programs: Map<string, ProcessReading[]>) =>
-  Object.fromEntries([...programs].map(([id, rows]) => [id, rows.map((row) => row.pid)]));
+/** Each run's programs in one table, by number. */
+const read = (programs: RunPrograms, held: Held[], rows: ProcessReading[]) => {
+  const byPid = new Map(rows.map((row) => [row.pid, row]));
+  const read = programs.read(held, rows, byPid);
+  return Object.fromEntries([...read].map(([id, listed]) => [id, listed.map((row) => row.pid)]));
+};
 /** The table without some programs, each program one of them started now under `parent`. */
 const ended = (rows: ProcessReading[], gone: number[], parent: number) =>
   rows
@@ -51,14 +55,14 @@ const ended = (rows: ProcessReading[], gone: number[], parent: number) =>
 
 describe("the programs a run started", () => {
   it("counts every one, in whatever group, and none above the run", () => {
-    expect(pids(new RunPrograms().read([run("check", OUTER)], table(RECORDED)))).toEqual({
+    expect(read(new RunPrograms(), [run("check", OUTER)], table(RECORDED))).toEqual({
       check: STARTED,
     });
   });
 
   it("counts a program below two runs once, for the nearer one", () => {
     const held = [run("check", OUTER), run("nested", 2388222)];
-    expect(pids(new RunPrograms().read(held, table(RECORDED)))).toEqual({
+    expect(read(new RunPrograms(), held, table(RECORDED))).toEqual({
       check: STARTED.slice(0, 8),
       nested: [2388222, 2388273, 3935444],
     });
@@ -68,27 +72,50 @@ describe("the programs a run started", () => {
     const programs = new RunPrograms();
     const held = [run("check", OUTER)];
     const rows = table(RECORDED);
-    programs.read(held, rows);
+    read(programs, held, rows);
     const orphaned = [
       ...ended(rows, [2388097, 2388222], 1),
       ...table("3939181 2388273 2388222 00:00:00 31232 Tue Dec 29 15:11:16 2026 Rl"),
     ];
     const left = [...STARTED.filter((pid) => pid !== 2388097 && pid !== 2388222), 3939181];
-    expect(pids(programs.read(held, orphaned))).toEqual({ check: left });
-    expect(pids(programs.read(held, orphaned))).toEqual({ check: left });
-    expect(pids(programs.read([], orphaned))).toEqual({});
+    expect(read(programs, held, orphaned)).toEqual({ check: left });
+    expect(read(programs, held, orphaned)).toEqual({ check: left });
+    expect(read(programs, [], orphaned)).toEqual({});
+  });
+
+  it("keeps a program with its run when a run further up becomes its parent", () => {
+    const programs = new RunPrograms();
+    const held = [run("check", OUTER), run("nested", 2439476)];
+    const rows = table(RECORDED);
+    read(programs, held, rows);
+    // A Linux subreaper takes in what an ended program below it leaves behind.
+    expect(read(programs, held, ended(rows, [2388097], 2439364))).toEqual({
+      check: [250318, 250657, 2439364, 2439484],
+      nested: [2439476, 2439485, 2388094, 2388222, 2388273, 3935444],
+    });
+  });
+
+  it("never counts a program below one born after it, which took its parent's number", () => {
+    const rows = [
+      ...table(RECORDED).filter((row) => row.pid !== 2388273),
+      ...table("2388273 2388222 2388222 00:00:00 31232 Tue Dec 29 15:11:14 2026 R"),
+    ];
+    // 3935444 was read as a child of the earlier 2388273, a second before the later one's birth.
+    expect(new Set(read(new RunPrograms(), [run("check", OUTER)], rows).check)).toEqual(
+      new Set(STARTED.filter((pid) => pid !== 3935444)),
+    );
   });
 
   it("never counts a later program given an earlier one's number", () => {
     const programs = new RunPrograms();
     const held = [run("check", OUTER)];
     const rows = table(RECORDED);
-    programs.read(held, rows);
+    read(programs, held, rows);
     const later = [
       ...rows.filter((row) => row.pid !== 3935444),
       ...table("3935444    2970 3935444 00:00:09 90000 Tue Dec 29 15:40:00 2026 R"),
     ];
-    expect(pids(programs.read(held, later))).toEqual({
+    expect(read(programs, held, later)).toEqual({
       check: STARTED.filter((pid) => pid !== 3935444),
     });
   });

@@ -543,7 +543,8 @@ turbo and Xcode's build,
 and on Windows an app execution alias starts one outside the run's job,
 so the run's own group can hold only programs that wait.
 A program counts as the run whose group it is in, or else as the run of the nearest program above it that is in one, so a program below two runs counts once, for the nearer.
-Once counted, it stays its run's after its parent ends and the system gives it another, known by its number and birth, until the run leaves the line.
+Once counted, it stays its run's after its parent ends and the system gives it another, a program of a run further up included, known by its number and birth, until the run leaves the line.
+A parent born after its child is a later program that took the number, so it leads to no run.
 That is kept in memory only, so a program whose parent ended before any reading listed the program, or before a restart, is no longer counted.
 A program the run only asks to work, such as a container, a simulator or a build service that was already running, is never below it and is not counted.
 The group alone still says how long a run stays in the line and what `processesLeft` counts ("A whole group's lifetime"), and what a cancel signals ("Cancelling a run").
@@ -1177,6 +1178,8 @@ and that no such hold sends a quiet-run notice or credits its task with another 
 every one it started in whatever group,
 one below two runs once for the nearer,
 one its parent left behind until the run leaves,
+even when a run further up becomes its parent,
+none below a later program that took its parent's number,
 and never a later program given an earlier one's number.
 `src/core/placed/quietRun.test.ts` covers a running run's quiet stretch from recorded process tables,
 beginning again when its processes work,

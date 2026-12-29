@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "crewmates",
       "title": "A busy check is no longer reported to its crewmate as doing nothing",
-      "body": "When a crewmate runs a big build or check, the app now counts every program it started. Before, tools such as pnpm could start the real work where the app did not look, so a check working hard could be reported as using almost no processor, with advice to stop it if it was stuck, and its memory use could read far too low. Those low figures could also make crewmates ask for too little memory the next time.",
+      "body": "When a crewmate runs a big build or check, the app now also counts the programs it sees that build or check start outside its own group. Before, tools such as pnpm could start the real work where the app did not look, so a check working hard could be reported as using almost no processor, with advice to stop it if it was stuck, and its memory use could read far too low. Those low figures could also make crewmates ask for too little memory the next time.",
       "noPicture": "No screen changes: what changes is the use the app measures for a build or check and what its crewmate is told.",
       "noDocsSite": "The docs site does not describe how a crewmate's builds and checks are measured or wait for room, so no page needs to change.",
       "provenance": { "origin": "change" }

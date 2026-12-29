@@ -602,8 +602,8 @@ export class LoadLine {
     // An unreadable table leaves no older one to verify callers by.
     this.table = processes ? { rows: processes, at: this.latest.at } : undefined;
     try {
+      const byPid = new Map((processes ?? []).map((row) => [row.pid, row]));
       if (processes) {
-        const byPid = new Map(processes.map((row) => [row.pid, row]));
         const app = appGroupsOf(processes, this.options.owners);
         const possible = this.held.filter((held) => !neverATasks(held.pid, app));
         this.commit(possible, NEVER_A_TASKS_WHY, false, null);
@@ -659,7 +659,7 @@ export class LoadLine {
       this.memoryMeasured = !!processes && observation.status === "sampled";
       if (processes && observation.status === "sampled") {
         // Memory is a reading of this table alone; processor use needs a window.
-        const programs = this.programs.read(this.held, processes);
+        const programs = this.programs.read(this.held, processes, byPid);
         for (const [id, rows] of programs) this.measuredMemory.set(id, groupSize(rows));
         this.measureStretches(programs, this.latest.at, observation);
         for (const held of this.held) {
