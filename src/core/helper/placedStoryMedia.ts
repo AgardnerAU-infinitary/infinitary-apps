@@ -52,6 +52,14 @@ export async function sendPictures(
   }
 }
 
+/** The sound clips of this task's own that a card body plays. */
+export function ownCardSounds(task: string, body: string) {
+  return cardSoundNames(body).flatMap((name) => {
+    const clip = parseCardMediaFileName(name);
+    return clip?.taskId === task ? [clip] : [];
+  });
+}
+
 /**
  * Each sound clip of this task's own that a card body plays
  * (docs/card-authoring.md, "Sound clips"), sent before the card as a card's
@@ -63,10 +71,8 @@ export async function sendCardSounds(
   body: string,
   signal: AbortSignal,
 ): Promise<void> {
-  for (const name of cardSoundNames(body)) {
-    const clip = parseCardMediaFileName(name);
-    if (clip?.taskId !== media.task) continue;
-    const id = name.slice(0, name.lastIndexOf("."));
+  for (const clip of ownCardSounds(media.task, body)) {
+    const id = clip.fileName.slice(0, clip.fileName.lastIndexOf("."));
     const bytes = media.tasks.recording(media.task, id, clip.kind);
     for (let offset = 0; offset < bytes.length; offset += CARD_MEDIA_PIECE_BYTES) {
       await media.call(

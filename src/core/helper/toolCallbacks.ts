@@ -3,9 +3,7 @@ import { closeSync, openSync, readFileSync, readSync } from "node:fs";
 import { join } from "node:path";
 import {
   CARD_MEDIA_PIECE_BYTES,
-  cardSoundNames,
   cardTypefaceNames,
-  parseCardMediaFileName,
   parseCardTypefaceFileName,
 } from "@shared/cardPictures";
 import type { StagedChangePresentation } from "@shared/changePresentation";
@@ -33,6 +31,7 @@ import { CALL_REPLACES_REFUSAL, integrationsAskedOfHome } from "./integrationsTh
 import {
   carryStory,
   ownCardLibraries,
+  ownCardSounds,
   type PlacedMedia,
   sendCardData,
   sendCardLibraries,
@@ -188,9 +187,7 @@ function olderHomeStoryRefusal(
   // As a card's own clips are refused below: an older home keeps none.
   if (
     story &&
-    storyBodies(story).some((body) =>
-      cardSoundNames(body).some((name) => parseCardMediaFileName(name)?.taskId === task),
-    ) &&
+    storyBodies(story).some((body) => ownCardSounds(task, body).length > 0) &&
     !listsChange(homeChanges, CARD_SOUND_CLIPS)
   )
     // i18n-exempt: served to the crewmate as a tool answer
@@ -278,11 +275,8 @@ export function toolCallbacks(
           }
           // A card with a sound clip of this task's own goes only to a home that
           // keeps one (`card-sound-clips.md`): an older home is told nothing.
-          const sounds = cardSoundNames(card.body).filter(
-            (name) => parseCardMediaFileName(name)?.taskId === asks.task,
-          );
           if (
-            sounds.length > 0 &&
+            ownCardSounds(asks.task, card.body).length > 0 &&
             !listsChange(options.homeChanges?.() ?? null, CARD_SOUND_CLIPS)
           ) {
             throw new Error(
