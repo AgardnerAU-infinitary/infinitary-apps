@@ -93,6 +93,29 @@ describe("a quiet heavy run", () => {
     expect(f.run("lab").quietMs).toBe(0);
   });
 
+  // #1763 and a full check on a Linux work computer: pnpm 12 starts a script in a process
+  // group of its own, so the run's own group only waits while the test workers work.
+  it("counts the workers a run started in a process group of their own, working or stuck", async () => {
+    const f = fixture();
+    const worker = (cpuTime: string) => [
+      ...group(5102, "0:01.03"),
+      ...(processesFromPs(` 5140  5102  5140 ${cpuTime}  425644 Tue Nov  3 21:25:12 2026\n`) ?? []),
+    ];
+    f.set(group(5102, "0:00.03"));
+    f.observe(0);
+    await f.line.forTask("lab").claim({ pid: 5102, demand: { cpu: 1, memoryBytes: 2 * gib } });
+    f.observe(2_000);
+    f.set(worker("0:00.90"));
+    f.observe(4_000);
+    // Over ten minutes of processor time in eleven, while the run's own group stands still.
+    f.set(worker("10:12.00"));
+    f.observe(4_000 + 11 * minute);
+    expect(f.run("lab").quietMs).toBe(0);
+    // The worker stops working: ten more minutes pass with no processor time.
+    f.observe(4_000 + 21 * minute);
+    expect(f.run("lab").quietMs).toBe(10 * minute);
+  });
+
   // A stretch lives in memory: after a restart, or a table it could not read, the line
   // first reads a run that may have stopped working long before.
   it("counts a run quiet from the first table that shows it already used seconds of processor time", async () => {
@@ -212,8 +235,8 @@ describe("a quiet heavy run", () => {
   });
 
   // INF-11500: most runs place themselves, holding their place with `cat` while the work
-  // runs in another process group, so the held group never works.
-  it("never counts a run quiet whose own group has not been seen working", async () => {
+  // runs in the program that asked for it, so what the run started never works.
+  it("never counts a run quiet whose programs have not been seen working", async () => {
     const f = fixture();
     const steered: string[] = [];
     const quiet = new QuietRun({

@@ -2,24 +2,24 @@ import type { ProcessReading } from "./processResources";
 
 /**
  * The processor use, in processor equivalents, under which a running run counts
- * as quiet: its group's processes together used at most this on average since
+ * as quiet: the programs it started (`RunPrograms`) together used at most this on average since
  * its quiet stretch began (INF-11418, "a run that uses almost no processor").
  */
 export const QUIET_CPU = 0.05;
 
 /**
- * The processor time a group's processes have used in all, at the first table
+ * The processor time a run's programs have used in all, at the first table
  * the line reads it in, from which it counts as having worked, as after a
- * restart. A held group whose program is only a placeholder stays far under it:
+ * restart. A run whose program is only a placeholder stays far under it:
  * on a Mac mini the wrapper of a hold that waited 45 minutes had used 0.41 s.
  */
 export const WORKED_TOTAL_MS = 5_000;
 
 /**
  * A running run's quiet stretch, on the line's monotonic clock: when it began,
- * the reading it was last moved on at, the processor time its group spent since
+ * the reading it was last moved on at, the processor time its programs spent since
  * it began, each process's processor time at that reading, by process number
- * and birth, and whether the group has been seen working.
+ * and birth, and whether they have been seen working.
  */
 export type QuietStretch = {
   since: number;
@@ -30,7 +30,7 @@ export type QuietStretch = {
 };
 
 /**
- * Each process's processor or graphics time in one table of a group, by process
+ * Each process's processor or graphics time in one table of a run's programs, by process
  * number and birth; undefined when one's could not be read.
  */
 export function groupTimes(
@@ -41,7 +41,7 @@ export function groupTimes(
   return new Map(rows.map((row) => [`${row.pid}:${row.started}`, row[key] ?? 0]));
 }
 
-/** The time a group spent between two tables; a process new since the last counts all it ever spent. */
+/** The time a run's programs spent between two tables; a process new since the last counts all it ever spent. */
 export function spentSince(
   times: ReadonlyMap<string, number>,
   last: ReadonlyMap<string, number>,
@@ -52,17 +52,17 @@ export function spentSince(
 }
 
 /**
- * Moves a run's quiet stretch on by one process table of its group: the
+ * Moves a run's quiet stretch on by one process table of its programs: the
  * processor time its processes spent since the last table, a process new since
  * then counting all it ever spent. A stretch whose average use goes over
- * `QUIET_CPU` begins again at this reading. A group with no process in the
+ * `QUIET_CPU` begins again at this reading. A run with no program in the
  * table, or one whose processor time could not be read, has no stretch, since
  * not knowing is not quiet.
  *
- * Nothing counts as quiet until the group has been seen working: at least
+ * Nothing counts as quiet until the programs have been seen working: at least
  * `WORKED_TOTAL_MS` in all at the first table, or more than `QUIET_CPU`
  * between two tables. A run may hold its place with a placeholder program,
- * such as `cat`, while its work runs in another process group the line does
+ * such as `cat`, while its work runs in programs it did not start, which the line does
  * not see, and that placeholder never works.
  */
 export function nextQuietStretch(

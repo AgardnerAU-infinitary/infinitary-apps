@@ -17,23 +17,8 @@ import {
 import type { ProcessReading } from "./processResources";
 import { nextQuietStretch, type QuietStretch } from "./quietStretch";
 
-type Groups = ReadonlyMap<string, readonly ProcessReading[]>;
-
-/** Each hold's programs in one process table, by hold id; a hold with none is left out. */
-export function heldGroups(
-  held: readonly Held[],
-  processes: readonly ProcessReading[],
-): Map<string, ProcessReading[]> {
-  const groups = new Map<string, ProcessReading[]>();
-  for (const row of processes) {
-    const id = held.find((one) => one.pid === row.group)?.id;
-    if (!id) continue;
-    const rows = groups.get(id);
-    if (rows) rows.push(row);
-    else groups.set(id, [row]);
-  }
-  return groups;
-}
+/** Each hold's programs in one process table (`RunPrograms`), by hold id. */
+type Programs = ReadonlyMap<string, readonly ProcessReading[]>;
 
 /**
  * How long each running hold has been quiet, how long over its ask, and how long
@@ -48,10 +33,10 @@ export class RunStretches {
   private readonly graphics = new Map<string, GraphicsStretch>();
 
   /** Moves the quiet stretch of each of `running` on by one process table (`nextQuietStretch`). */
-  readQuiet(running: readonly Held[], groups: Groups, at: number): void {
+  readQuiet(running: readonly Held[], programs: Programs, at: number): void {
     const live = new Set<string>();
     for (const { id } of running) {
-      const next = nextQuietStretch(this.quiet.get(id), groups.get(id) ?? [], at);
+      const next = nextQuietStretch(this.quiet.get(id), programs.get(id) ?? [], at);
       if (!next) continue;
       live.add(id);
       this.quiet.set(id, next);
@@ -65,7 +50,7 @@ export class RunStretches {
    */
   readOver(
     running: readonly Held[],
-    measured: { groups: Groups; memory: ReadonlyMap<string, MemorySize> } | undefined,
+    measured: { programs: Programs; memory: ReadonlyMap<string, MemorySize> } | undefined,
     at: number,
   ): void {
     const live = new Set<string>();
@@ -73,7 +58,7 @@ export class RunStretches {
       live.add(id);
       const last = this.over.get(id);
       const memory = nextMemoryStretch(last?.memory, demand, measured?.memory.get(id), at);
-      const rows = measured?.groups.get(id) ?? [];
+      const rows = measured?.programs.get(id) ?? [];
       const processors = nextProcessorWindow(last?.processors, rows, at);
       this.over.set(id, {
         ...(memory ? { memory } : {}),
@@ -89,13 +74,13 @@ export class RunStretches {
    */
   readGraphics(
     running: readonly Held[],
-    measured: (Omit<GraphicsReading, "rows"> & { groups: Groups }) | undefined,
+    measured: (Omit<GraphicsReading, "rows"> & { programs: Programs }) | undefined,
     at: number,
   ): void {
     const live = new Set<string>();
     for (const { id } of running) {
       live.add(id);
-      const reading = measured && { ...measured, rows: measured.groups.get(id) ?? [] };
+      const reading = measured && { ...measured, rows: measured.programs.get(id) ?? [] };
       const next = nextGraphicsStretch(this.graphics.get(id), reading, at);
       if (next) this.graphics.set(id, next);
     }

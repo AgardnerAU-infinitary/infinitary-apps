@@ -81,7 +81,8 @@ import { type ProcessReading, readProcesses } from "./processResources";
 import { processRoots } from "./processRoots";
 import { emptyCapacity, pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
 import type { CpuWindow, ProcessWindow } from "./resourceSampler";
-import { heldGroups, RunStretches } from "./runStretches";
+import { RunPrograms } from "./runPrograms";
+import { RunStretches } from "./runStretches";
 import { windowsJobs } from "./windowsProcesses";
 
 export { PASSING_WINDOW_MS } from "./loadFront";
@@ -209,12 +210,13 @@ export class LoadLine {
   private cpuEnd = -Infinity;
   private cpuSequence = -Infinity;
   private readonly retiredEpochs = new Set<string>();
-  /** Each held group's memory in the newest reading; the room arithmetic takes its resident part alone. */
+  private readonly programs = new RunPrograms();
+  /** The memory of each hold's programs in the newest reading; the room arithmetic takes its resident part alone. */
   private measuredMemory = new Map<string, MemorySize>();
-  /** Whether the newest sampled reading came with a process table to measure groups by. */
+  /** Whether the newest sampled reading came with a process table to measure programs by. */
   private memoryMeasured = false;
   /**
-   * Memory counted as used outside every held group, read when each running run was
+   * Memory counted as used outside every hold's programs, read when each running run was
    * first seen running with a measured table. Insertion order is admission order.
    * Never restored: a run restored after a restart starts its baseline at its first reading.
    */
@@ -657,9 +659,9 @@ export class LoadLine {
       this.memoryMeasured = !!processes && observation.status === "sampled";
       if (processes && observation.status === "sampled") {
         // Memory is a reading of this table alone; processor use needs a window.
-        const groups = heldGroups(this.held, processes);
-        for (const [id, rows] of groups) this.measuredMemory.set(id, groupSize(rows));
-        this.measureStretches(groups, this.latest.at, observation);
+        const programs = this.programs.read(this.held, processes);
+        for (const [id, rows] of programs) this.measuredMemory.set(id, groupSize(rows));
+        this.measureStretches(programs, this.latest.at, observation);
         for (const held of this.held) {
           const size = this.measuredMemory.get(held.id);
           if (held.state !== "running" || this.uncollected.has(held.id) || size === undefined)
@@ -708,30 +710,30 @@ export class LoadLine {
   }
 
   /**
-   * Moves each running hold's stretches on by one reading, or, with no groups, by one that measured
+   * Moves each running hold's stretches on by one reading, or, with no programs, by one that measured
    * none. A hold not shown to be its task's counts no program as that task's, so it has none.
    */
   private measureStretches(
-    groups: Map<string, ProcessReading[]> | undefined,
+    programs: Map<string, ProcessReading[]> | undefined,
     at: number,
     observation?: Extract<ResourceObservation, { status: "sampled" }>,
   ): void {
     const running = this.held.filter(
       (held) => held.state === "running" && shownTheTasks(held, this.options.owners),
     );
-    if (groups) {
+    if (programs) {
       const working = running.filter((held) => !this.exited.has(held.id));
-      this.stretches.readQuiet(working, groups, at);
+      this.stretches.readQuiet(working, programs, at);
     }
     // A run that left what its program started still counts: those processes hold the
-    // memory and use the graphics chip, and its cancel stops them.
+    // memory and use the graphics chip.
     const collected = running.filter((held) => !this.uncollected.has(held.id));
-    this.stretches.readOver(collected, groups && { groups, memory: this.measuredMemory }, at);
+    this.stretches.readOver(collected, programs && { programs, memory: this.measuredMemory }, at);
     this.stretches.readGraphics(
       collected,
-      groups &&
+      programs &&
         observation && {
-          groups,
+          programs,
           busyFraction: observation.graphics?.busyFraction,
           someoneUsing: observation.someoneUsing,
         },
@@ -1003,8 +1005,8 @@ export class LoadLine {
   }
 
   /**
-   * Memory counted as used less every held group's measured resident memory, from a
-   * fresh reading with a process table. Without the table a group's own memory cannot
+   * Memory counted as used less the measured resident memory of every hold's programs, from
+   * a fresh reading with a process table. Without the table a run's own memory cannot
    * be told from memory outside it, so there is no figure.
    */
   private outsideUsed(): number | undefined {
@@ -1078,16 +1080,16 @@ export class LoadLine {
         // Aggregate idle already excludes all real use. Only starts not yet
         // covered by a complete post-verification interval retain a CPU charge.
         if (!this.covered.has(held.id)) remaining.cpu -= held.demand.cpu;
-        // The memory reading already lacks a running group's resident memory: add
+        // The memory reading already lacks a running run's resident memory: add
         // it back, then reserve the larger of declared and resident once (INF-2165).
-        // An unmeasured group reserves its declaration with nothing added back.
+        // An unmeasured run reserves its declaration with nothing added back.
         const resident = this.measuredMemory.get(held.id)?.residentBytes ?? 0;
         remaining.memoryBytes += resident - Math.max(held.demand.memoryBytes, resident);
         reserved += Math.max(held.demand.memoryBytes, resident);
         unused.set(held.id, Math.max(0, held.demand.memoryBytes - resident));
       }
-      // Memory a run uses outside its group, such as a model server's or GPU-only buffers,
-      // is in the reading but not in its resident memory, so the line above charged it
+      // Memory a run uses outside the programs it started, such as a model server's or GPU-only
+      // buffers, is in the reading but not in its resident memory, so the line above charged it
       // once as used and again inside the declaration (INF-7518). Growth in that outside
       // memory since a run's admission is credited back up to its unused declaration,
       // newest run first, so no growth is credited twice and none from before its start.

@@ -72,7 +72,7 @@ export function nextMemoryStretch(
 
 /**
  * A run's processor time over the last `OVER_CPU_WINDOW_MS`: each process's total
- * at the newest table, by process number and birth, and the group's running sum
+ * at the newest table, by process number and birth, and their running sum
  * at each table back to the last one at least that old.
  */
 export type ProcessorWindow = {
@@ -81,9 +81,9 @@ export type ProcessorWindow = {
 };
 
 /**
- * Moves the window on by one table of the run's group. A table without the group,
+ * Moves the window on by one table of the run's programs. A table without them,
  * or without its processor time, changes nothing: the totals are cumulative, so
- * the next table counts what the group spent meanwhile.
+ * the next table counts what they spent meanwhile.
  */
 export function nextProcessorWindow(
   last: ProcessorWindow | undefined,

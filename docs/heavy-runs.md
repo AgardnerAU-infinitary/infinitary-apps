@@ -40,7 +40,7 @@ They include `waitedMinutes`, the whole minutes since the run joined the line; t
 When a run that waited starts, the wrapper prints one `state: running` line naming the whole minutes it waited, counted to its admission, before the program starts, so a crewmate reading the last line never takes a started run for one still waiting; a run admitted at its first claim prints no start line.
 When a run's program has started and then ends, however it ends, the outer wrapper prints one last line on standard error after everything the program printed: the run's peak memory as the line measured it beside its declaration, such as `peak memory 3994 MiB measured of 2048 MiB declared (summed resident memory of the run's processes, highest of 41 readings, one every 2 seconds)`.
 On a Mac the line reads what the run's programs hold instead, and says so: `(summed memory, graphics and compressed memory included, of the run's processes, …)` ("What a program holds").
-The line keeps the most memory each running hold's programs held together from every reading that lists its group,
+The line keeps the most memory each running hold's programs held together from every reading that lists one ("Which programs are a run's"),
 the same figure measured Use counts,
 and how many readings measured it;
 the figure is in memory only,
@@ -275,15 +275,20 @@ Until coverage the full startup declaration remains, even when aggregate use alr
 A covered living group still counts as admitted for the no-admitted-run exception.
 Later processor bursts may slow running work; admission neither predicts them nor stops existing work.
 Memory counts each admitted run once (INF-2165).
-The available-memory reading already lacks a running group's resident memory, so the line adds that measured resident memory back to the headroom and then reserves the larger of the run's declared and resident memory.
+The available-memory reading already lacks the resident memory of a running run's programs,
+so the line adds that measured resident memory back to the headroom and then reserves the larger of the run's declared and resident memory.
 Resident memory comes from the same process-table reading and needs no processor window.
 A run with no measured memory reserves its declaration with nothing added back.
 This arithmetic keeps resident memory where the line reads what programs hold too, since resident memory is the figure the available-memory reading lacks.
 Memory a run uses outside its own processes' resident memory,
-such as a local model server running in another process group,
+such as a local model server it did not start,
 compressed memory or memory the graphics chip filled,
-is in the reading but not in the group's measurement (INF-7518).
-So the line remembers, when it first sees each run running with a readable process table, the memory counted as used outside every held group, and credits growth in that figure back to running runs, each up to its declaration less its resident memory.
+is in the reading but not in the run's measurement (INF-7518).
+So the line remembers,
+when it first sees each run running with a readable process table,
+the memory counted as used outside every run's programs,
+and credits growth in that figure back to running runs,
+each up to its declaration less its resident memory.
 Runs take that credit newest first, each only from growth since its own start that newer runs did not take, so no growth is credited twice; without a process table there is no credit.
 Growth from programs outside the line can be taken for a run's declared memory, but never beyond the declarations of the runs running.
 This memory starts again at a restart: a restored run's credit counts from its first reading after it.
@@ -522,13 +527,46 @@ A finished task's folder in Claude's scratch folder is a finished task's leftove
 It offers finished tasks' leftovers, recommended, and files a tool makes again, never recommended; anything else large with no established owner, the first mate's record, open tasks' files and personal files are named, never offered.
 It deletes only the captain's explicit picks, after reading each owner's status again and checking the folder is the one it measured, and then measures the free space again against the short figure.
 
+## Which programs are a run's
+
+Every measure of a run counts the programs it started,
+in whatever process group they are (`RunPrograms`,
+`src/core/placed/runPrograms.ts`):
+its memory in the room arithmetic,
+its peak,
+its quiet stretch,
+its use past its ask and its part of the graphics chip (#1763).
+Many tools start a program in a process group of its own,
+such as pnpm 12 without a terminal,
+GNU `timeout`,
+turbo and Xcode's build,
+and on Windows an app execution alias starts one outside the run's job,
+so the run's own group can hold only programs that wait.
+A program counts as the run whose group it is in, or else as the run of the nearest program above it that is in one, so a program below two runs counts once, for the nearer.
+Once counted, it stays its run's after its parent ends and the system gives it another, known by its number and birth, until the run leaves the line.
+That is kept in memory only, so a program whose parent ended before any reading listed the program, or before a restart, is no longer counted.
+A program the run only asks to work, such as a container, a simulator or a build service that was already running, is never below it and is not counted.
+The group alone still says how long a run stays in the line and what `processesLeft` counts ("A whole group's lifetime"), and what a cancel signals ("Cancelling a run").
+
 ## A quiet run
 
 A running run whose processes use almost no processor for 10 minutes while another run waits in its line wakes its task's crewmate once (INF-11418, the captain's "the stuck-run wake").
-The line measures each running run's quiet stretch from its group's processor time in each process table: the stretch goes on while the group's processes together used at most `QUIET_CPU` (5 percent of one processor, `src/core/placed/quietStretch.ts`) on average since it began, and begins again at the reading where they used more.
-A process new since the last table counts all the processor time it ever used, a run whose program exited has no stretch, and a group with a process whose processor time could not be read has none, since not knowing is not quiet.
-A stretch begins only once the group has been seen working: its processes had used at least `WORKED_TOTAL_MS` (5 seconds) in all at the first table the line reads them in, as after a restart, or used more than `QUIET_CPU` between two tables.
-A run that holds its place with a placeholder program while its work runs in another process group, as a listed command may ("A listed command"), never works in its own group and so is never quiet; nor is a run that used under 5 seconds before the line first read it and nothing since.
+The line measures each running run's quiet stretch from its programs' processor time in each process table ("Which programs are a run's"):
+the stretch goes on while they together used at most `QUIET_CPU` (5 percent of one processor,
+`src/core/placed/quietStretch.ts`) on average since it began,
+and begins again at the reading where they used more.
+A process new since the last table counts all the processor time it ever used,
+a run whose program exited has no stretch,
+and a run with a process whose processor time could not be read has none,
+since not knowing is not quiet.
+A stretch begins only once the run's programs have been seen working:
+they had used at least `WORKED_TOTAL_MS` (5 seconds) in all at the first table the line reads them in,
+as after a restart,
+or used more than `QUIET_CPU` between two tables.
+A run that holds its place with a placeholder program while the program that asked for the place does the work,
+as a listed command may ("A listed command"),
+starts nothing that works and so is never quiet;
+nor is a run that used under 5 seconds before the line first read it and nothing since.
 The stretch lives in memory, so a restart starts it again, and it rides the run as `quietMs`.
 The home reads it from the resource feed (`QuietRun`, `src/core/placed/quietRun.ts`): once a fresh line reading shows a running run quiet for `QUIET_RUN_BOUND_MS` (10 minutes) and at least one run waiting there, the run's open or active task hears a `heavy-run-quiet` wake through its own lane, once per run, remembered across restarts by `heavy-run-quiet:<computer or home>:<hold>`.
 It names the computer, the run's hold, its declaration, how long it has been quiet and has run, and how many runs wait, and tells the crewmate to cancel the run with its own command if its program is stuck, or leave it if it is still working.
@@ -589,7 +627,7 @@ or a gap longer than a reading stays fresh,
 such as a sleep,
 neither adds nor starts again.
 The processor average starts at the newest reading at least five minutes old, and counts what the processes spent across a reading that could not be taken.
-A run whose program has ended while processes it left live on still counts, since they hold the memory and the run's cancel stops them.
+A run whose program has ended while processes it left live on still counts, since they hold the memory.
 Both live in memory, so a restart starts the minute and the five minutes again.
 The computer that owns the line measures it and carries it on the run as `overAsk` (`heavy-run-over-ask.md`): the level, what the run uses now, and for how long.
 The home reads it from the resource feed (`OverAskNotice`,
@@ -603,7 +641,7 @@ or to leave it and declare more next time,
 and to say which in its next report.
 On a Mac it names `taskpolicy -m`, which ends a program that passes a memory limit, as the crewmate's own choice.
 The app only informs: it never stops, pauses, limits or re-queues the run (INF-1621).
-Memory outside the run's own process group, such as a simulator's, a container's or a separate model server's, is not counted.
+Memory of a program the run did not start, such as a simulator's, a container's or a separate model server's, is not counted.
 
 A Claude crewmate that waits on a command in its shell reads nothing until the command ends or moves to the client's background.
 A client from 2.1.354 moves it by itself after two minutes and keeps the run's time limit ([Claude client](claude-client.md),
@@ -651,7 +689,7 @@ No reading starts a program:
 the chip's own `Device Utilization %` on `AGXAccelerator`,
 and each connection's `accumulatedGPUTime` with the process number of the program that opened it.
 The time goes on each program's row of the resource sampler's own process table as `graphicsMs`.
-A program a run asks to draw for it from outside its own process group,
+A program a run asks to draw for it but did not start,
 such as a simulator or a separate model server,
 is not counted as the run's.
 An Intel Mac,
@@ -1135,7 +1173,18 @@ that the line asks the system whether a saved run's group exists only under that
 that a hold on the system's first process leaves as the app opens and keeps no ended run,
 and that no such hold sends a quiet-run notice or credits its task with another program's use.
 `src/core/core.lineOwners.integration.test.ts` starts the home and a computer that runs work and checks that each one's own line refuses a real program until its shells name it as the asking task's.
-`src/core/placed/quietRun.test.ts` covers a running run's quiet stretch from recorded process tables, beginning again when its processes work and absent while their processor time cannot be read, and the crewmate's one wake with what the run holds and how many wait, only while another run waits, never for a closed task or a run its lane already heard.
+`src/core/placed/runPrograms.test.ts` checks which programs of a recorded full check count as a run's:
+every one it started in whatever group,
+one below two runs once for the nearer,
+one its parent left behind until the run leaves,
+and never a later program given an earlier one's number.
+`src/core/placed/quietRun.test.ts` covers a running run's quiet stretch from recorded process tables,
+beginning again when its processes work,
+those in a process group of their own included,
+and absent while their processor time cannot be read,
+and the crewmate's one wake with what the run holds and how many wait,
+only while another run waits,
+never for a closed task or a run its lane already heard.
 `src/core/placed/loadLineScheduler.test.ts` covers a line whose scheduler is off: a claim with no reading, or larger than its computer, starting at its first claim with its id and a `scheduler-off` journal entry, the line's answer and a task's read saying so, the load command's help naming it, and the runs it started counting once it is turned on.
 `src/core/placed/waitAnswers.bounded.test.ts` checks on the real line, in every sequence of 4 events among the first waiting run leaving, room for one run, memory pressure rising or easing, 50 ms and a whole hold passing, that a held claim hears a start or an exit at once and any other wait in its turn, and that in lines of 188 and 600 runs one change spreads the asks that follow.
 `src/core/placed/loadLineScheduler.bounded.test.ts` checks on the real line, in every sequence of 4 events among a new run's claim, every waiting wrapper claiming again, turning the scheduler off or on, a running run ending and a reading under critical pressure, that each running run keeps running and that while it is off every run that claimed is running.
@@ -1156,7 +1205,18 @@ starting a claim there at once.
 `src/core/placed/uncollectedAdmissions.test.ts` covers an admission no claim collected: it lapses at two minutes and the run behind it starts, and it rejoins in its place on its wrapper's verified claim; it checks every order of five events (a reading, a timer pass, a verified claim, a claim on an unreadable table, two minutes passing and a restart) on the real line against three rules: a run its wrapper may have been told to start stays running, an uncollected admission stops counting at a pass two minutes after it, and a lapsed run waits until its wrapper's verified claim.
 `src/core/placed/loadCancel.test.ts` checks on the real line that only a run's own task can cancel or list it, every asking task against every hold, and that a cancelled waiting run keeps no place and its wrapper cannot join again, in every order of the sampler's pass and a held claim; it also covers the kill after the grace, a group that outlives the kill, a run that ends while its cancel reads the table, a reused process number, which is never signalled, and a bounded check that a cancel signals a group only while a process in it lives and the run leaves, in every leader and group state up to two other processes, with Mac and Linux signal answers, and a Mac refusal over another user's living process still refusing.
 `src/core/placed/loadOwnPlace.integration.test.ts` runs the real wrapper through the task channel in a working copy whose settings file lists one of its scripts, and checks that the listed script starts at once from a folder inside it with no hold or journal entry, keeping its output and exit status, while an unlisted program and a project listing none still take a hold.
-`src/core/placed/loadPeak.test.ts` checks on the real line that the peak a wrapper reads is the one its release entry writes, in every order of readings, the program's end, the request and the group's end, that a run no reading measured says so, that a cancelled run's release keeps the cancel as its reason when the request sees its group end first, and a bounded check that the answer says the task cancelled the run exactly when the cancel found its program running, for a program running or already ended at the cancel and every order of the group's end, the request, a sampler's pass and a second passing; `src/core/placed/loadPeak.integration.test.ts` runs real native wrappers through the task channel with real process readings and checks the end line after the program's output and its release entry.
+`src/core/placed/loadPeak.test.ts` checks on the real line that the peak a wrapper reads is the one its release entry writes,
+in every order of readings,
+the program's end,
+the request and the group's end,
+that a run no reading measured says so,
+that a cancelled run's release keeps the cancel as its reason when the request sees its group end first,
+and a bounded check that the answer says the task cancelled the run exactly when the cancel found its program running,
+for a program running or already ended at the cancel and every order of the group's end,
+the request,
+a sampler's pass and a second passing;
+`src/core/placed/loadPeak.integration.test.ts` runs real native wrappers through the task channel with real process readings and checks the end line after the program's output and its release entry,
+for a program in the run's process group and one leading a group of its own.
 `src/core/placed/loadCancel.integration.test.ts` runs real native wrappers through the task channel: each task's listing shows only its own runs with their commands and folders, another task's cancel is refused, its own cancel stops a waiting and a running run with the ended line each, and a real `pkill -f` prints the ended line; with a real keeper outside a run's group that never collects the processes it moves there, a run whose group holds only zombies when its program ends leaves the line with its peak, and a run whose program left a living process says so in its end line and listing and its cancel ends it.
 `tests/windows/powershellAxiCheck.ts`, from the installed Windows check, reads each PowerShell's running payload through the command door's caller check as the crew's from its run's own job, and cancels a run in each PowerShell after listing it and expects exit status 143 with the ended line, then the line saying the peak was not measured beside its declaration, since the check feeds the line readings without a process table.
 `src/core/placed/overAsk.bounded.test.ts` checks the rule of "A run past its ask" over every order of six stretches of memory readings and of seven processor readings,
