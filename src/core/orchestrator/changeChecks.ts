@@ -143,6 +143,7 @@ export function hostChecks<T extends { items: ForgeCheck[] }>(reading: T): T {
 
 class SupersededCheckError extends Error {}
 class OvertakenByWatch extends SupersededCheckError {}
+// i18n-exempt: a diagnostic returned to the model that requested the check
 const CONTRIBUTION_SUPERSEDED = "A newer contribution observation superseded this check reading.";
 
 function numberedPullFor(forge: Forge, { number }: ForgeChange) {
