@@ -22,6 +22,6 @@ Served sentences changed:
   The sentence before it now opens "An answer to these findings with no new commit" where it said "A report with no new commit", and "a fix or answer without a check-back still returns" replaces "a report without a check-back still returns".
 - `REVIEW_HANDOFF_NEXT.reread`: a new commit, evidence, validation state or answer of the captain's always takes a typed review; at an unchanged version only a report that answers the findings takes one, and "A report that answers none of them, such as a follow-up filed or a status, takes none: your verdict and the fixes already sent stand, so record no review and say that in one line."
   It said every unchanged report is the builder's answer.
-- The reviewer's brief: "A builder's report the host returns to you at the same version takes one only as the handoff beside it says: when it answers your findings, never for a status."
-  It said such a report always takes a verdict.
+- The reviewer's brief: "When the host returns a builder's report to you, the handoff beside it says whether it takes a verdict, at the same version too. Any other message with no changed head, evidence revision or validation state needs none: never restate one."
+  It said a message with nothing changed takes no verdict and a report returned at the same version always takes one; the handoff now owns that rule, a new answer of the captain's included.
 - The first mate's `returned` and `due` lines say the reviewer "records any verdict it calls for" where they said it records a verdict.
