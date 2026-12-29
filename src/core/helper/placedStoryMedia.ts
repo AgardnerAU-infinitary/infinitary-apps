@@ -197,10 +197,13 @@ export async function carryStory(
   } finally {
     if (story)
       await media.tasks
-        .discardCardCopies(
-          media.task,
-          story.assets.map((asset) => asset.file),
-        )
+        .discardCardCopies(media.task, [
+          ...story.assets.map((asset) => asset.file),
+          // A markup's sound clips are staged copies too, though no asset names them.
+          ...storyBodies(story).flatMap((body) =>
+            ownCardSounds(media.task, body).map((clip) => clip.fileName),
+          ),
+        ])
         .catch(() => {
           console.warn("Could not remove transferred story staging copies", media.task);
         });

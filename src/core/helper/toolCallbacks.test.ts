@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { inflateRawSync } from "node:zlib";
 import { PLACED_COPY_CHUNK_BYTES, workRequests } from "@shared/work";
@@ -273,16 +273,20 @@ describe("toolCallbacks", () => {
   // Issue #3340: a merge card draws a story's markup, so that markup's sound
   // clips reach the home before the story does, and an older home that keeps no
   // clip is refused in words, as it is for an ordinary card (docs/card-authoring.md,
-  // "Sound clips").
-  it("sends a story's sound clips before the story, and only to a home that keeps them", async () => {
+  // "Sound clips"). The staged copies go once sent, or once the send fails, as
+  // the pictures' do.
+  it("sends a story's sound clips before the story, only to a home that keeps them, and keeps no copy", async () => {
     const tasks = new PlacedTasks(scratchDir("infinitary-tool-callbacks-"));
     const folders = tasks.ensure(TASK);
     const tone = readFileSync("tests/fixtures/sound/tone.m4a");
     const speech = readFileSync("tests/fixtures/sound/speech-16k.wav");
     const inPart = `${TASK}-${createHash("sha256").update(tone).digest("hex").slice(0, 32)}.m4a`;
     const inSection = `${TASK}-${createHash("sha256").update(speech).digest("hex").slice(0, 32)}.wav`;
-    writeFileSync(join(folders.cards, inPart), tone);
-    writeFileSync(join(folders.cards, inSection), speech);
+    // Each call stages its own copies, so each one below starts from them.
+    const stage = () => {
+      writeFileSync(join(folders.cards, inPart), tone);
+      writeFileSync(join(folders.cards, inSection), speech);
+    };
     const clip = (name: string) =>
       `<figure data-inf-sound="app-frame://media/${name}" data-inf-sound-duration="2000"><figcaption>Narration</figcaption></figure>`;
     const { taskId: _task, revision: _revision, destination: _place, ...saved } = storyFixture();
@@ -325,13 +329,32 @@ describe("toolCallbacks", () => {
       { channel: "inf:work:media", file: inPart, bytes: tone.toString("base64") },
       { channel: "inf:work:media", file: inSection, bytes: speech.toString("base64") },
     ];
+    stage();
     await current.onPrepareChange?.(story);
     expect(asked).toEqual([...clips, { channel: "inf:work:prepare-change" }]);
+    expect(readdirSync(folders.cards)).toEqual([]);
     asked.length = 0;
+    stage();
     await current.onShowMergeCard?.(shown);
     expect(asked).toEqual([...clips, { channel: "inf:work:show-merge-card" }]);
+    expect(readdirSync(folders.cards)).toEqual([]);
+
+    const dropped = toolCallbacks(
+      {
+        ...asks,
+        call: async () => {
+          throw new Error("The connection dropped.");
+        },
+      },
+      folders,
+      { tasks, homeChanges: () => [...known, "card-sound-clips"] },
+    );
+    stage();
+    await expect(dropped.onShowMergeCard?.(shown)).rejects.toThrow("The connection dropped.");
+    expect(readdirSync(folders.cards)).toEqual([]);
 
     asked.length = 0;
+    stage();
     const older = toolCallbacks(asks, folders, { tasks, homeChanges: () => known });
     const refusal =
       "Refused: the computer where your first mate lives runs an older Infinitary that cannot play a story's sound clips. Nothing was sent; say what each clip says in words until it is updated.";
