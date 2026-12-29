@@ -688,6 +688,49 @@ test("a Timeline list longer than its room scrolls there to its end, by pointer 
       await expect.poll(reading).toEqual({ stretches: 60, atEnd: true });
       await rowsStill();
     });
+
+    await test.step("another app coming to the front leaves the list open where it was", async () => {
+      // Playwright holds the page's focus, so the event Chromium sends here is given by hand:
+      // the focused element blurs to nothing and stays the document's active one.
+      await list.evaluate((el) => el.dispatchEvent(new FocusEvent("focusout", { bubbles: true })));
+      await page.evaluate(() => new Promise((drawn) => requestAnimationFrame(drawn)));
+      expect(await reading()).toEqual({ stretches: 60, atEnd: true });
+    });
+  } finally {
+    await launched.close();
+  }
+});
+
+/**
+ * The same review's "with the keyboard", for a list that fits its room when it
+ * opens and outgrows it while it shows: Tab still reaches it, and End its end.
+ */
+test("a Timeline list that outgrows its room as the card narrows becomes a Tab stop", async () => {
+  const userDataDir = scratchDir("infinitary-task-timeline-narrow-");
+  const task = seedManyTurns(userDataDir, { count: 22, every: 4 });
+  const launched = await launchApp({ userDataDir });
+  try {
+    const { app, page } = launched;
+    await resizeWindow(app, page, { width: 1728, height: 1080 });
+    await expandDock(page, "now");
+    await openGroup(page, "landed");
+    await openRecord(page, task.key, task.id);
+    await runFromSearch(app, page, "cards.show-timeline");
+    const list = timeline(page).locator("[data-time-stretches]");
+    const outgrown = () => list.evaluate((el) => el.scrollHeight > el.clientHeight + 1);
+    await focusOn(lane(page, "working"));
+    await expect(list).not.toBeEmpty();
+    expect(await outgrown()).toBe(false);
+    await expect(list).toHaveAttribute("tabindex", "-1");
+
+    await resizeWindow(app, page, { width: 1280, height: 1080 });
+    await expect.poll(outgrown).toBe(true);
+    await page.keyboard.press("Tab");
+    await expect(list).toBeFocused();
+    await page.keyboard.press("End");
+    await expect
+      .poll(() => list.evaluate((el) => el.scrollTop + el.clientHeight >= el.scrollHeight - 1))
+      .toBe(true);
   } finally {
     await launched.close();
   }

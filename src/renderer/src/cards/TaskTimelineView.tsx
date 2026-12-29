@@ -57,13 +57,23 @@ export function TaskTimelineView({ time }: { time: TaskTime }) {
   // Kept across renders: every row the pointer crosses renders, and a long task has hundreds of stretches.
   const lists = useMemo(() => time.lanes.map((lane) => stretchWords(lane, time)), [time]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the drawn list is measured, so each newly shown one starts at its top.
+  const shownWords = shownLane === null ? undefined : lists[shownLane];
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each newly shown lane's list starts at its top; new words in the same lane keep the reader's place.
   useLayoutEffect(() => {
-    const el = list.current;
-    if (!el) return;
-    el.scrollTop = 0;
-    setScrolls(el.scrollHeight > el.clientHeight);
+    if (list.current) list.current.scrollTop = 0;
   }, [shownLane]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: new words in a full room resize nothing, so measure again
+  useLayoutEffect(() => {
+    const element = list.current;
+    if (!element) return;
+    const measure = () => setScrolls(element.scrollHeight > element.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [shownWords]);
 
   const move = (event: KeyboardEvent<HTMLUListElement>) => {
     const last = time.lanes.length - 1;
@@ -91,6 +101,9 @@ export function TaskTimelineView({ time }: { time: TaskTime }) {
       data-open={time.open || undefined}
       onFocus={() => setFocusInside(true)}
       onBlur={(event) => {
+        // The window losing its focus blurs the element and leaves it the active one, to
+        // focus again on return: the list stays open meanwhile.
+        if (event.target === document.activeElement) return;
         if (!event.currentTarget.contains(event.relatedTarget as Node | null))
           setFocusInside(false);
       }}
@@ -184,7 +197,7 @@ export function TaskTimelineView({ time }: { time: TaskTime }) {
             if (shownLane !== null) setFocused(shownLane);
           }}
         >
-          {shownLane === null ? null : lists[shownLane]}
+          {shownWords}
         </p>
       </div>
       <p className="overlap">{m.taskTimeOverlap()}</p>
