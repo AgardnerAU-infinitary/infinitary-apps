@@ -1,7 +1,7 @@
 import { formatDateTime, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { TaskTime } from "@shared/taskTime";
-import { type KeyboardEvent, useMemo, useRef, useState } from "react";
+import { type KeyboardEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { laneWords, timeWords } from "./taskTimeWords";
 import "./taskTimeline.css";
 
@@ -14,6 +14,10 @@ const DATED: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", ...C
 /** A moment on the clock: the time alone when the whole is within a day, the date too past it. */
 const momentWords = (at: number, whole: TaskTime) =>
   whole.to - whole.from < DAY_MS ? formatTime(at, CLOCK) : formatDateTime(at, DATED);
+
+/** A lane's name and total, as its row and its list are read out. */
+const laneRead = (lane: TaskTime["lanes"][number]) =>
+  m.taskTimeLaneRead({ lane: laneWords(lane.lane), duration: timeWords(lane.totalMs) });
 
 /** A lane's stretches on one line of words; an empty lane has none. */
 const stretchWords = (lane: TaskTime["lanes"][number], time: TaskTime) =>
@@ -31,13 +35,15 @@ const stretchWords = (lane: TaskTime["lanes"][number], time: TaskTime) =>
  * A task record's Timeline tab (the design skill's TaskRecord, "The Timeline
  * tab"; docs/task-record.md, "Where a task's time went"): every lane on one
  * clock from created to closed or now, each lane's total in mono, and the
- * focused or hovered lane's stretches under the clock.
+ * focused or hovered lane's stretches under the clock, scrolled there when long.
  */
 export function TaskTimelineView({ time }: { time: TaskTime }) {
   const [focused, setFocused] = useState(0);
   const [hovered, setHovered] = useState<number | null>(null);
-  const [listFocused, setListFocused] = useState(false);
+  const [focusInside, setFocusInside] = useState(false);
+  const [scrolls, setScrolls] = useState(false);
   const rows = useRef<(HTMLLIElement | null)[]>([]);
+  const list = useRef<HTMLParagraphElement>(null);
   const span = Math.max(1, time.to - time.from);
   const whole = timeWords(time.to - time.from);
   // The length sits wherever the language puts it in the sentence, drawn in mono.
@@ -46,9 +52,18 @@ export function TaskTimelineView({ time }: { time: TaskTime }) {
       ? m.taskTimeWholeOpen({ duration: LENGTH_MARK })
       : m.taskTimeWholeClosed({ duration: LENGTH_MARK })
   ).split(LENGTH_MARK);
-  const shownLane = hovered ?? (listFocused ? focused : null);
+  const shownLane = hovered ?? (focusInside ? focused : null);
+  const shown = shownLane === null ? undefined : time.lanes[shownLane];
   // Kept across renders: every row the pointer crosses renders, and a long task has hundreds of stretches.
   const lists = useMemo(() => time.lanes.map((lane) => stretchWords(lane, time)), [time]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the drawn list is measured, so each newly shown one starts at its top.
+  useLayoutEffect(() => {
+    const el = list.current;
+    if (!el) return;
+    el.scrollTop = 0;
+    setScrolls(el.scrollHeight > el.clientHeight);
+  }, [shownLane]);
 
   const move = (event: KeyboardEvent<HTMLUListElement>) => {
     const last = time.lanes.length - 1;
@@ -69,7 +84,18 @@ export function TaskTimelineView({ time }: { time: TaskTime }) {
   };
 
   return (
-    <div className="fm-task-timeline" data-task-timeline="" data-open={time.open || undefined}>
+    // biome-ignore lint/a11y/noStaticElementInteractions: it only hears the pointer and the focus leave its lanes and their list.
+    <div
+      className="fm-task-timeline"
+      data-task-timeline=""
+      data-open={time.open || undefined}
+      onFocus={() => setFocusInside(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+          setFocusInside(false);
+      }}
+      onMouseLeave={() => setHovered(null)}
+    >
       <p className="whole" data-time-whole="">
         {wholeBefore}
         <span className="whole-length">{whole}</span>
@@ -86,12 +112,11 @@ export function TaskTimelineView({ time }: { time: TaskTime }) {
         className="lanes"
         aria-label={m.taskTimeTitle()}
         onKeyDown={move}
-        onFocus={() => setListFocused(true)}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null))
-            setListFocused(false);
+        // The way down to a list crosses other lanes: a pressed lane takes its list back
+        // there, and with none pressed the last lane crossed keeps its own.
+        onMouseLeave={() => {
+          if (focusInside) setHovered(null);
         }}
-        onMouseLeave={() => setHovered(null)}
       >
         {time.lanes.map((lane, index) => {
           const total = timeWords(lane.totalMs);
@@ -104,9 +129,13 @@ export function TaskTimelineView({ time }: { time: TaskTime }) {
               className="lane"
               data-time-lane={lane.lane}
               data-total-ms={lane.totalMs}
+              data-shown={index === shownLane || undefined}
               tabIndex={index === focused ? 0 : -1}
-              aria-label={m.taskTimeLaneRead({ lane: laneWords(lane.lane), duration: total })}
-              onFocus={() => setFocused(index)}
+              aria-label={laneRead(lane)}
+              onFocus={() => {
+                setFocused(index);
+                setHovered(null);
+              }}
               onMouseEnter={() => setHovered(index)}
             >
               <span className="label" aria-hidden="true">
@@ -134,14 +163,27 @@ export function TaskTimelineView({ time }: { time: TaskTime }) {
       </ul>
       {/* The card is centred, so a place that grew with the shown list would move the
           lanes under a resting pointer. Unseen copies of every list hold it at the
-          longest; the shown one stays a single live region, as they are never read. */}
+          longest, up to the limit past which the shown one scrolls; that one stays a single
+          live region, as the copies are never read. */}
       <div className="stretches">
         {time.lanes.map((lane, index) => (
           <p key={lane.lane} className="held" aria-hidden="true">
             {lists[index]}
           </p>
         ))}
-        <p data-time-stretches="" aria-live="polite">
+        {/* biome-ignore lint/a11y/useSemanticElements: a fieldset groups form fields, and this one holds words. */}
+        <p
+          ref={list}
+          data-time-stretches=""
+          role="group"
+          aria-label={shown && laneRead(shown)}
+          aria-live="polite"
+          // Always pressable, so a press in the list never closes it; a Tab stop only when it scrolls.
+          tabIndex={shownLane === null ? undefined : scrolls ? 0 : -1}
+          onFocus={() => {
+            if (shownLane !== null) setFocused(shownLane);
+          }}
+        >
           {shownLane === null ? null : lists[shownLane]}
         </p>
       </div>

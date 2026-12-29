@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { CardService } from "../../src/core/orchestrator/cardService";
 import { appPathsFor, crewmateSessionsDir } from "../../src/core/paths";
 import { CardStore } from "../../src/core/storage/cardStore";
@@ -504,13 +504,19 @@ test("a task's Timeline tells why it waited, and a step only you can do waits on
 });
 
 /**
- * A finished task of 26 short turns with a quiet gap after each, so Working and
- * Nothing recorded each list 26 stretches, many lines of them. Finished, because
- * an open task's clock and start notices redraw its card on their own.
+ * A finished task of short turns, one every `every` minutes with a quiet gap
+ * after each, so Working and Nothing recorded each list `count` stretches. It
+ * ended a quarter of an hour ago, however long it ran, so the window still lists
+ * it. Finished, because an open task's clock and start notices redraw its card
+ * on their own.
  */
-function seedManyTurns(userDataDir: string): { id: string; key: string } {
+function seedManyTurns(
+  userDataDir: string,
+  { count, every }: { count: number; every: number },
+): { id: string; key: string } {
   const db = openDatabase(userDataDir);
-  let clock = T0;
+  const from = 105 - count * every;
+  let clock = at(from);
   const tasks = new TaskService({ db, strict: true, now: () => clock });
   const task = seedTask(tasks, {
     id: "tides",
@@ -530,17 +536,17 @@ function seedManyTurns(userDataDir: string): { id: string; key: string } {
     timestamp: new Date(at(minutes)).toISOString(),
     message: { role, content: [{ type: "text", text }] },
   });
-  const turns = Array.from({ length: 26 }, (_, turn) => [
-    line(turn * 4, "user", "Read the next tide."),
-    line(turn * 4 + 2, "assistant", "Read."),
+  const turns = Array.from({ length: count }, (_, turn) => [
+    line(from + turn * every, "user", "Read the next tide."),
+    line(from + turn * every + every / 2, "assistant", "Read."),
   ]);
   writeFileSync(
-    join(sessions, `${new Date(T0).toISOString().replace(/[:.]/g, "-")}_pi-tides.jsonl`),
+    join(sessions, `${new Date(at(from)).toISOString().replace(/[:.]/g, "-")}_pi-tides.jsonl`),
     `${[{ type: "session", version: 3, id: "pi-tides", cwd: "/work/tides" }, ...turns.flat()]
       .map((entry) => JSON.stringify(entry))
       .join("\n")}\n`,
   );
-  clock = at(26 * 4);
+  clock = at(105);
   tasks.close(task.id, { status: "done", reason: "answered", actor: "host" });
   db.close();
   return { id: task.id, key: task.key };
@@ -554,7 +560,7 @@ function seedManyTurns(userDataDir: string): { id: string; key: string } {
  */
 test("resting the pointer on a Timeline lane opens its list once and moves no lane", async () => {
   const userDataDir = scratchDir("infinitary-task-timeline-hover-");
-  const task = seedManyTurns(userDataDir);
+  const task = seedManyTurns(userDataDir, { count: 26, every: 4 });
   const launched = await launchApp({ userDataDir });
   try {
     const { app, page } = launched;
@@ -605,6 +611,83 @@ test("resting the pointer on a Timeline lane opens its list once and moves no la
         expect(listed.split(" · ").filter(Boolean)).toHaveLength(stretches);
       });
     }
+  } finally {
+    await launched.close();
+  }
+});
+
+/**
+ * The maintainers' review of pull request #3071: "keep room for about eight
+ * lines at most, with the rows still never moving, and keep the whole of a
+ * longer list readable with the pointer and with the keyboard."
+ */
+test("a Timeline list longer than its room scrolls there to its end, by pointer and by keys", async () => {
+  const userDataDir = scratchDir("infinitary-task-timeline-long-");
+  const task = seedManyTurns(userDataDir, { count: 60, every: 40 });
+  const launched = await launchApp({ userDataDir });
+  try {
+    const { app, page } = launched;
+    await resizeWindow(app, page, { width: 1728, height: 1080 });
+    await expandDock(page, "now");
+    await openGroup(page, "landed");
+    await openRecord(page, task.key, task.id);
+    await runFromSearch(app, page, "cards.show-timeline");
+    await expect(timeline(page)).toBeVisible();
+    await atRest(timeline(page));
+
+    const list = timeline(page).locator("[data-time-stretches]");
+    const working = lane(page, "working");
+    const nothing = lane(page, "nothing-recorded");
+    const boxOf = async (at: Locator) => {
+      const box = await at.boundingBox();
+      if (!box) throw new Error("not on screen");
+      return box;
+    };
+    const rest = await boxOf(working);
+    const room = await boxOf(list);
+    /** How many stretches are listed, and whether the last line is the one in view. */
+    const reading = () =>
+      list.evaluate((el) => ({
+        stretches: (el.textContent ?? "").split(" · ").filter(Boolean).length,
+        atEnd: el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 1,
+      }));
+    const rowsStill = async () => {
+      expect(await boxOf(working)).toEqual(rest);
+      expect(await boxOf(list)).toEqual(room);
+    };
+
+    await test.step("at rest the room is eight lines at most", async () => {
+      const line = await list.evaluate((el) => Number.parseFloat(getComputedStyle(el).lineHeight));
+      expect(room.height).toBeLessThanOrEqual(8 * line);
+    });
+
+    await test.step("a pressed lane's list stays its own past the other lanes, and the wheel reaches its end", async () => {
+      await working.click();
+      await expect.poll(reading).toEqual({ stretches: 60, atEnd: false });
+      const words = await list.textContent();
+      const below = await boxOf(nothing);
+      await page.mouse.move(below.x + below.width / 2, below.y + below.height / 2);
+      await expect(list).not.toHaveText(words ?? "");
+      await page.mouse.move(room.x + room.width / 2, room.y + room.height / 2);
+      await expect(list).toHaveText(words ?? "");
+      await page.mouse.wheel(0, 5000);
+      await expect.poll(reading).toEqual({ stretches: 60, atEnd: true });
+      await rowsStill();
+    });
+
+    await test.step("Tab goes from a lane into its list, and End reaches the list's end", async () => {
+      await page.mouse.move(5, 300);
+      await focusOn(working);
+      await page.keyboard.press("ArrowDown");
+      await expect.poll(reading).toEqual({ stretches: 0, atEnd: false });
+      await page.keyboard.press("Home");
+      await expect.poll(reading).toEqual({ stretches: 60, atEnd: false });
+      await page.keyboard.press("Tab");
+      await expect(list).toBeFocused();
+      await page.keyboard.press("End");
+      await expect.poll(reading).toEqual({ stretches: 60, atEnd: true });
+      await rowsStill();
+    });
   } finally {
     await launched.close();
   }
