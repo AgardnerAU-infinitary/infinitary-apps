@@ -189,7 +189,12 @@ export class ReportSorting {
     }
     if (builder && hands) {
       try {
-        returned = await this.core.reviews.returnToReview(builder, report, turn.heard);
+        returned = await this.core.reviews.returnToReview(
+          builder,
+          report,
+          turn.heard,
+          declared?.leavesFindings,
+        );
         if (
           returned === "returned" &&
           !declared?.needsFirstmate &&
@@ -359,6 +364,7 @@ export class ReportSorting {
               record,
               this.answers(task.id, declared, closingText === true),
               task.explicitHeard,
+              declared?.leavesFindings,
             ) ?? "none")
           : "none"),
     };

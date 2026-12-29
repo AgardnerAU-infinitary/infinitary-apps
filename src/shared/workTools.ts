@@ -164,6 +164,8 @@ export const WORK_TOOL_REQUESTS = {
           wait: z.object({ reason: z.string(), cardId: z.string().optional() }).optional(),
           finished: z.boolean().optional(),
           needsFirstmate: z.string().optional(),
+          /** It answers none of its open review's findings (`report-leaves-findings.md`). */
+          leavesFindings: z.boolean().optional(),
           /** Where the captain typed the words it passes on (major 15); the home reads them. */
           captainWordsFrom: z.string().optional(),
           /** When it looks at its running job again (major 15); the home keeps it. */

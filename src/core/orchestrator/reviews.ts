@@ -1418,12 +1418,15 @@ export class Reviews {
    * captain's answer or click decides, and a reread then would re-review
    * a version the captain holds. A report whose builder had `heard` no more
    * than an earlier verdict is `early`: it answers none of these findings.
+   * One that `leaves` them, as its builder declared, is `standing`: the
+   * verdict and its fixes stand, and its one return waits for the answer.
    */
   answerReturn(
     builder: TaskRecord,
     answer: boolean,
     heard: number | undefined,
-  ): "due" | "spent" | "early" | "held" | "captain" | "backlog" | undefined {
+    leaves = false,
+  ): "due" | "spent" | "early" | "standing" | "held" | "captain" | "backlog" | undefined {
     const review = this.openReviewOf(builder.id);
     if (!review) return undefined;
     // A change waiting in the backlog returns no version to review until a recorded start (#357).
@@ -1433,6 +1436,7 @@ export class Reviews {
     if (!once) return undefined;
     if (this.captainDecides(review, builder)) return "captain";
     if (heard !== builder.delivery?.reviewedAt) return "early";
+    if (leaves) return "standing";
     return this.options.inbox.woken(review.id, once) ? "spent" : "due";
   }
 
@@ -1470,12 +1474,15 @@ export class Reviews {
    * that never heard it). `spent` says an answer against this verdict
    * already went and nothing changed since; `again` says this version
    * already went to the reviewer since its verdict. `heard` is the verdict
-   * the builder knew when it wrote the report (`verdictHeard`).
+   * the builder knew when it wrote the report (`verdictHeard`). `leaves` is
+   * the builder's word that the report answers no finding: it holds back
+   * only a report with nothing new, never a new version or a captain's answer.
    */
   async returnToReview(
     reported: TaskRecord,
     excerpt: string,
     heard: number | undefined,
+    leaves = false,
   ): Promise<ReviewReturn> {
     if (!this.openReviewOf(reported.id) || !reported.delivery?.reviewedAt) return "none";
     if (reported.status === "active" && reported.backlogSince != null) return "backlog";
@@ -1535,7 +1542,7 @@ export class Reviews {
       return "none";
     let once = `review-return:${review.id}:${facts.headSha}:${revision}:${state}${answered ? `:${answered.id}` : ""}`;
     if (!answered && unchanged) {
-      const due = this.answerReturn(builder, true, heard);
+      const due = this.answerReturn(builder, true, heard, leaves);
       if (due !== "due") return due ?? "none";
       once = this.answerOnce(review, builder) ?? once;
     } else if (this.options.inbox.woken(review.id, once)) {

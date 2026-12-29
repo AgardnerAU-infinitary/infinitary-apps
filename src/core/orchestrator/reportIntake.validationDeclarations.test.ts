@@ -166,6 +166,11 @@ const CASES: Record<Field, Case> = {
         "Start the firmware task so the count check can run.",
       ),
   },
+  leavesFindings: {
+    text: "Planned the count check; the debounce fault is filed as a follow-up.",
+    declare: async () => ({ leavesFindings: true }),
+    kept: (env) => expect(env.reportEvent()?.data?.leavesFindings).toBe(true),
+  },
   captainWordsFrom: {
     text: "Planned the count check the captain asked for in the Crewmate tab.",
     declare: async (env) => {

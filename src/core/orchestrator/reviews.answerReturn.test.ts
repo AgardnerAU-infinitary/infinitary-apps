@@ -76,6 +76,8 @@ const SCENARIO: ValidationScenario = {
 type Event =
   | "call"
   | "ask"
+  | "leaves"
+  | "leavesAsk"
   | "closing"
   | "checkBack"
   | "checkBackAsk"
@@ -148,6 +150,11 @@ async function reviewedBuilder(options: { card?: boolean; ask?: boolean } = {}) 
     inTurn = false;
     if (kind === "call") await specs[0]?.onReport?.(text);
     if (kind === "ask") await specs[0]?.onReport?.(text, undefined, { needsFirstmate: text });
+    if (kind === "leaves" || kind === "leavesAsk")
+      await specs[0]?.onReport?.(text, undefined, {
+        leavesFindings: true,
+        ...(kind === "leavesAsk" ? { needsFirstmate: text } : {}),
+      });
     if (kind === "checkBack" || kind === "checkBackAsk")
       await specs[0]?.onReport?.(text, undefined, {
         checkBack: { minutes: 20, waitingFor: "the other repair's checks" },
@@ -262,6 +269,53 @@ describe("a builder's no-commit answer to its review's findings (INF-9867)", () 
       expect(env.rereads()).toHaveLength(1);
       expect(sorts.at(-1)?.rule).toBe("review-reread");
       expect(ops.slice(second)).toEqual([expect.stringContaining(REVIEW_NEW_HEAD_NEXT.spent)]);
+    } finally {
+      env.repo.dispose();
+    }
+  });
+
+  // The ask this serves: a builder with three findings still to fix reported
+  // only a follow-up it had filed, at the same head and evidence; its reviewer
+  // was asked for another verdict, which it could not give without repeating,
+  // dropping or escalating findings that had not changed.
+  it("leaves the verdict and its fixes in place on a report that answers no finding, and still returns the answer after it", async () => {
+    const env = await reviewedBuilder();
+    try {
+      const { ops, tasks, taskId, reviewId } = env;
+      const verdict = tasks.get(taskId)?.delivery?.reviewedAt;
+      const reviews = tasks.get(taskId)?.delivery?.liveValidation?.reviews;
+      expect(reviews).toHaveLength(1);
+
+      for (const [kind, filed] of [
+        ["leaves", "Filed the partial summary as a follow-up; it blocks nothing here."],
+        ["leavesAsk", "Filed the partial summary as a follow-up; please rank it."],
+      ] as const) {
+        const before = ops.length;
+        await env.builderReports(kind, filed);
+        expect(env.rereads()).toEqual([]);
+        // The first mate hears it once, told that the verdict stands.
+        expect(ops.slice(before)).toEqual([expect.stringContaining(filed)]);
+        expect(ops.at(-1)).toContain(REVIEW_NEW_HEAD_NEXT.standing);
+      }
+      expect(tasks.get(taskId)?.delivery?.reviewedAt).toBe(verdict);
+      expect(tasks.get(taskId)?.delivery?.liveValidation?.reviews).toEqual(reviews);
+      expect(env.fixes()).toHaveLength(1);
+
+      await env.builderReports("call", HAND_OVER);
+      expect(env.rereads()).toEqual([expect.stringContaining(`at ${env.head}: ${HAND_OVER}`)]);
+      expect(tasks.get(reviewId)?.delivery?.headSha).toBe(env.head);
+    } finally {
+      env.repo.dispose();
+    }
+  });
+
+  // The mark speaks for the words alone: a new version is still the reviewer's to read.
+  it("returns a new commit whose report says it answers no finding", async () => {
+    const env = await reviewedBuilder();
+    try {
+      const next = await commit(env, "fix: hand the coordination over");
+      await env.builderReports("leaves", "Committed the hand-over and filed a follow-up.");
+      expect(env.rereads()).toEqual([expect.stringContaining(`at ${next}: Committed`)]);
     } finally {
       env.repo.dispose();
     }

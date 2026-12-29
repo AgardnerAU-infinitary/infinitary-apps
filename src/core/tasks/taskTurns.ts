@@ -80,6 +80,12 @@ export type ReportDeclaration = {
   wait?: { reason: string; cardId?: string };
   finished?: boolean;
   needsFirstmate?: string;
+  /**
+   * The report answers none of its open review's findings (`leaves_findings`),
+   * so at the version that verdict read it returns to no reviewer
+   * (`Reviews.returnToReview`).
+   */
+  leavesFindings?: boolean;
   /** The whole words of each ask whose delivered copy here was cut, kept on the report's event. */
   whole?: WholeAsks;
   /**
@@ -519,6 +525,7 @@ export class TaskTurns {
           ...(input.declared?.needsFirstmate
             ? { needsFirstmate: input.declared.needsFirstmate }
             : {}),
+          ...(input.declared?.leavesFindings ? { leavesFindings: true } : {}),
           ...(checkBack
             ? { checkBack: { until: checkBack.until, waitingFor: checkBack.waitingFor } }
             : {}),

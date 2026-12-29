@@ -888,6 +888,7 @@ export class ReportIntake {
       ...(workWait ? { workWait } : {}),
       ...(recoveryWays ? { recoveryWays } : {}),
       ...(ask ? { needsFirstmate: kept(ask, "needs_firstmate", "needsFirstmate") } : {}),
+      ...(declared?.leavesFindings ? { leavesFindings: true } : {}),
       ...(captainWords ? { captainWordsFrom: captainWords.from, captainWords } : {}),
       ...(result ? { result } : {}),
       ...(checkBack ? { checkBack } : {}),

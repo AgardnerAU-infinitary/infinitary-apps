@@ -551,7 +551,15 @@ describe("renderWake", () => {
     expect(report({ key: "FI3-9", verdict: "findings", head: "0123456789ab" })).toContain(
       `Its open review FI3-9 last returned findings at 0123456. ${REVIEW_NEW_HEAD_NEXT.none}`,
     );
-    for (const returned of ["returned", "due", "spent", "captain", "backlog", "none"] as const)
+    for (const returned of [
+      "returned",
+      "due",
+      "spent",
+      "standing",
+      "captain",
+      "backlog",
+      "none",
+    ] as const)
       expect(
         report({ key: "FI3-9", verdict: "findings", head: "0123456789ab", returned }),
       ).toContain(REVIEW_NEW_HEAD_NEXT[returned]);

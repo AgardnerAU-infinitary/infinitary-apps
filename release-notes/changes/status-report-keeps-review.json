@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "status-report-keeps-review",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A status update no longer sends a review around again",
+      "body": "When a review has found something to fix and the crewmate only reports a status or a follow-up it filed, the reviewer is no longer asked to judge the same version again. The findings stay with the crewmate, and its fix or answer still goes to the reviewer.",
+      "noPicture": "The findings and the cards look the same; the review only skips a turn it did not need.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

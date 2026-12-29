@@ -504,6 +504,12 @@ export const REPORT_TOOL = crewmateTool({
           "Relay captain-approved builds by reply, merges, discards, stronger models or unrelated work (exact words/spec), or unrunnable checks/other-computer work (computer, need, destination). Wakes the first mate even with a card or wait; authorizes nothing. Requested answers use responses, not progress or news.",
       }),
     ),
+    leaves_findings: Type.Optional(
+      Type.Boolean({
+        description:
+          "True when your open review's findings stand and this report answers none of them, such as a follow-up filed or a status: with nothing new to read, it goes to no reviewer. Never for a fix, answer or dispute.",
+      }),
+    ),
     captain_words_from: Type.Optional(
       Type.String({
         description:
@@ -595,6 +601,7 @@ export const REPORT_TOOL = crewmateTool({
             ...(params.needs_firstmate !== undefined
               ? { needsFirstmate: params.needs_firstmate }
               : {}),
+            ...(params.leaves_findings ? { leavesFindings: true } : {}),
             ...(params.captain_words_from !== undefined
               ? { captainWordsFrom: params.captain_words_from }
               : {}),

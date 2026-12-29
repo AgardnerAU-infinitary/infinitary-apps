@@ -889,6 +889,16 @@ The host never infers a stop from a wait on the captain and keeps no round count
    A report naming a check-back, or a turn's closing words while the builder's work still moves, returns nothing to the reviewer, even with a new commit, since its work still runs; the builder's next report without one returns its newest version once.
    So the builder puts progress in `note_progress` and reports a version ready without a check-back once it is committed, even while its own test run continues in the background (`REVIEW_HANDOFF_NEXT.fix`).
    After a findings verdict, an unchanged report returns too, once per verdict, as the builder's answer at the same version, and the reviewer records a verdict on it (INF-9867), except while the decision is the captain's: the verdict holds an ask-user finding, the reviewer's question card is up, the builder's merge card is, the captain's merge click came after the verdict, or the builder closed, and the builder restates that answer after the captain's answer; `needs_firstmate` beside it still wakes the first mate for work only it routes.
+   A report that answers none of the findings,
+   such as a follow-up the builder filed or a status it was asked for,
+   says so with `leaves_findings`:
+   while the version,
+   evidence and validation state are the ones the verdict read and no answer of the captain's is new,
+   it returns to no reviewer,
+   the verdict and its routed fixes stand,
+   and the verdict's one return still waits for the builder's answer.
+   The builder makes that judgment, never the host, and a report without the field returns as an answer does.
+   A reviewer that is handed such a report without the field records no review, and its verdict stands.
    A report answers only findings that had reached the builder when it wrote the report:
    one made earlier,
    such as mid-turn before the verdict or before the running turn read the fix handoff,
@@ -908,6 +918,7 @@ The host never infers a stop from a wait on the captain and keeps no round count
    The host matches findings by their typed id, so a reviewer that renames a finding it already sent is not caught; the served words name the rule instead.
    A later unchanged report against the same verdict,
    one written before that verdict's findings reached the builder,
+   one that says it answers none of them (`leaves_findings`),
    a blocked verdict's,
    one naming a check-back,
    or one closing a turn while the builder's work still moves,
