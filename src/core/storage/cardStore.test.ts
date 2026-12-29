@@ -584,7 +584,7 @@ describe("a task's put-off cards", () => {
     store.keepPutOff(id, { action: "later", at: createdAt, until, ...(task ? { task } : {}) });
   };
 
-  it("are the ones their put-off names, oldest first, less an open card and one it cannot read", () => {
+  it("are the ones their put-off names, oldest first, less an open card and an unreadable put-off", () => {
     const db = openInMemoryDatabase();
     const store = new CardStore(db);
     put(store, "newer", 3000, "waiting");

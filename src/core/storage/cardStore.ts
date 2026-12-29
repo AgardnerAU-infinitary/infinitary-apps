@@ -239,20 +239,21 @@ function fromRow(row: Row): Card | undefined {
   return parsed.success ? parsed.data : undefined;
 }
 
+/** A closed card's row beside the put-off kept on it, the card itself not decoded yet. */
+type PutOffRow = { row: Row; putOff: KeptPutOff };
 type PutOffRows = {
-  rows: readonly Row[];
+  all: readonly PutOffRow[];
   /** The rows whose put-off names a task, by that task. */
-  byTask: ReadonlyMap<string, readonly Row[]>;
+  byTask: ReadonlyMap<string, readonly PutOffRow[]>;
 };
 
-/** A closed card and its kept put-off; none for an open card or a row that does not parse. */
-function putOffOfRow(row: Row): { card: Card; putOff: KeptPutOff }[] {
-  if (row.resolved_at === null) return [];
+/** The card and its put-off; none when the card's schema refuses the row. */
+function putOffCard({ row, putOff }: PutOffRow): { card: Card; putOff: KeptPutOff }[] {
   const card = fromRow(row);
-  const putOff = keptPutOffOf(row.put_off_json);
-  return card && putOff ? [{ card, putOff }] : [];
+  return card ? [{ card, putOff }] : [];
 }
 
+/** A put-off as saved; none when its JSON or its schema refuses it. */
 function keptPutOffOf(json: string | null | undefined): KeptPutOff | undefined {
   if (!json) return undefined;
   try {
@@ -480,17 +481,17 @@ export class CardStore {
 
   /** Every closed card with a kept put-off, oldest first. */
   listPutOff(): { card: Card; putOff: KeptPutOff }[] {
-    return this.putOffRows().rows.flatMap(putOffOfRow);
+    return this.putOffRows().all.flatMap(putOffCard);
   }
 
   /**
    * The put-offs on one task's closed cards, oldest first. Every live task's
    * posture asks several times a pass and most tasks have none, so only the
-   * rows naming the task are decoded: decoding each kept card, body and all,
-   * for every live task took most of a pass's time.
+   * cards whose put-off names the task are decoded: decoding each kept card,
+   * body and all, for every live task took most of a pass's time.
    */
   listPutOffOn(taskId: string): { card: Card; putOff: KeptPutOff }[] {
-    return (this.putOffRows().byTask.get(taskId) ?? []).flatMap(putOffOfRow);
+    return (this.putOffRows().byTask.get(taskId) ?? []).flatMap(putOffCard);
   }
 
   private putOffRows(): PutOffRows {
@@ -499,12 +500,19 @@ export class CardStore {
         this.db,
         "SELECT * FROM cards WHERE put_off_json IS NOT NULL ORDER BY created_at",
       ).all() as Row[];
-      const byTask = new Map<string, Row[]>();
+      const all: PutOffRow[] = [];
+      const byTask = new Map<string, PutOffRow[]>();
       for (const row of rows) {
-        const task = keptPutOffOf(row.put_off_json)?.task;
-        if (task) byTask.set(task, [...(byTask.get(task) ?? []), row]);
+        const putOff = row.resolved_at === null ? undefined : keptPutOffOf(row.put_off_json);
+        if (!putOff) continue;
+        const entry = { row, putOff };
+        all.push(entry);
+        if (!putOff.task) continue;
+        const onTask = byTask.get(putOff.task);
+        if (onTask) onTask.push(entry);
+        else byTask.set(putOff.task, [entry]);
       }
-      return { rows, byTask };
+      return { all, byTask };
     });
   }
 
