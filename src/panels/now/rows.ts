@@ -86,6 +86,20 @@ export function closedGroupsOf(value: unknown): PanelGroup[] {
     : [];
 }
 
+/**
+ * Whether a status group shows its rows, outside a search: `closed` holds the
+ * groups of `STARTS_OPEN` left collapsed, `expanded` the others opened by hand.
+ */
+export function groupOpen(
+  group: PanelGroup,
+  closed: ReadonlySet<PanelGroup>,
+  expanded: ReadonlySet<PanelGroup>,
+): boolean {
+  return (
+    ALWAYS_OPEN.has(group) || (STARTS_OPEN.has(group) ? !closed.has(group) : expanded.has(group))
+  );
+}
+
 /** How deep a child row indents at most. */
 export const MAX_DEPTH = 3;
 

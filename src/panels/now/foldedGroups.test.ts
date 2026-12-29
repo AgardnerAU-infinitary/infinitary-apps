@@ -1,7 +1,7 @@
 import type { PanelTaskRow } from "@infinitary/contracts";
 import { describe, expect, it } from "vitest";
 import { board, task } from "../../../tests/helpers/panelTasks";
-import { ALWAYS_OPEN, closedGroupsOf, foldedRowsOf, rowsOf, STARTS_OPEN } from "./rows";
+import { closedGroupsOf, foldedRowsOf, groupOpen, rowsOf } from "./rows";
 
 const noFilter = { query: "", projectId: null };
 
@@ -28,7 +28,7 @@ describe("folding the groups by status", () => {
   ] as const satisfies readonly Partial<PanelTaskRow>[];
   const states = kinds.flatMap((kind) => [kind, { ...kind, pinnedAt: 1 }]);
 
-  it("never hides a task waiting on you: every board of 3 tasks, every saved fold", () => {
+  it("never hides a task waiting on you: every board of 3 tasks in the ten states without parents, every saved fold", () => {
     const folds = ["pinned", "waiting", "working", "queued", "backlog", "landed"] as const;
     const saved = Array.from({ length: 2 ** folds.length }, (_, mask) =>
       folds.filter((_group, at) => mask & (1 << at)),
@@ -41,11 +41,9 @@ describe("folding the groups by status", () => {
           const rows = rowsOf(board({ tasks }), noFilter);
           const asking = tasks.filter((t) => t.waitingCardId).map((t) => t.id);
           for (const stored of saved) {
-            const closed = closedGroupsOf(stored);
+            const closed = new Set(closedGroupsOf(stored));
             const listed = [...rows].flatMap(([group, all]) => {
-              // Backlog and Done start collapsed; the others close only if saved so.
-              const open =
-                ALWAYS_OPEN.has(group) || (STARTS_OPEN.has(group) && !closed.includes(group));
+              const open = groupOpen(group, closed, new Set());
               return (open ? all : foldedRowsOf(group, all)).map((row) => row.task.id);
             });
             expect(listed, `${JSON.stringify([a, b, c])} ${stored}`).toEqual(

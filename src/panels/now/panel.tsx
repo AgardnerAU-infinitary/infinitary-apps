@@ -47,6 +47,7 @@ import {
   gatheredGroupBarOf,
   gatheredNavGroupsOf,
   groupingOf,
+  groupOpen,
   hasSingleRegisteredRepoProject,
   isGatheredGroup,
   isPinned,
@@ -247,20 +248,18 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     },
     [peek],
   );
-  // The row focus rests on, and whether it shows the ring. A row React
-  // removes while it has focus hears no blur, so this still names it once
-  // its task's row is drawn again in another group.
-  const focused = useRef<{ row: HTMLElement; task: PanelTaskRow; ring: boolean } | null>(null);
-  // A group's header leaves the page with its last task, and hears no blur
-  // either.
-  const focusedHeader = useRef<{ header: HTMLElement; ring: boolean } | null>(null);
-  // Set while focus follows a row that left: its summary was closed, so the
-  // row focus lands on keeps it closed.
+  // The row or group header focus rests on, and whether it shows the ring.
+  // One React removes while it has focus hears no blur, so this still names
+  // it once its task's row is drawn again in another group, or its group
+  // has no task left.
+  const focused = useRef<{ element: HTMLElement; task?: PanelTaskRow; ring: boolean } | null>(null);
+  // Set while focus follows one that left with no summary open on it, so the
+  // row focus lands on keeps its own closed.
   const quiet = useRef(false);
   const focusRow = useCallback(
     (row: HTMLElement, task: PanelTaskRow) => {
       const ring = row.matches(":focus-visible");
-      focused.current = { row, task, ring };
+      focused.current = { element: row, task, ring };
       // The keyboard rests on a row as the pointer does: its summary opens beside it.
       if (ring && !quiet.current) peek(row, task, true);
     },
@@ -268,7 +267,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   );
   const blurRow = useCallback(
     (row: HTMLElement) => {
-      if (focused.current?.row === row) focused.current = null;
+      if (focused.current?.element === row) focused.current = null;
       leave(row);
     },
     [leave],
@@ -276,7 +275,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   // Focus on a row's Start stands for its row: a task that starts moves to
   // Queued, and focus follows it to its row there, with no summary.
   const focusStart = useCallback((start: HTMLElement, row: HTMLElement, task: PanelTaskRow) => {
-    focused.current = { row, task, ring: start.matches(":focus-visible") };
+    focused.current = { element: row, task, ring: start.matches(":focus-visible") };
   }, []);
   // The last press on a row's Start, for the row as it stood then: busy until
   // the app answers, then the app's refusal, if any, until the row changes.
@@ -753,10 +752,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
       (group) => (rows.get(group) ?? []).length > 0 || (group === "landed" && doneLeftOut > 0),
     ).map((group) => ({
       group: group as ListGroup,
-      open:
-        narrowed ||
-        ALWAYS_OPEN.has(group) ||
-        (STARTS_OPEN.has(group) ? !closedGroups.has(group) : expanded.has(group)),
+      open: narrowed || groupOpen(group, closedGroups, expanded),
       collapsible: !ALWAYS_OPEN.has(group),
       taskIds: (folded.get(group)?.shown ?? []).map((row) => row.task.id),
       foldedTaskIds: foldedRowsOf(group, rows.get(group) ?? []).map((row) => row.task.id),
@@ -805,23 +801,22 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     else stopElement?.focus(options);
   };
 
-  // The rows as just drawn. A row focus rested on that left the page - its
-  // task moved to another group, or off the list - took focus with it:
-  // focus goes to the list's stop as it now stands, the task's row where
-  // the list draws it now, else the header of the closed group holding it,
-  // else the first stop. A summary open on it moves with it; one closed
-  // stays closed. A group header that left under focus hands it to the stop
-  // too. Then a row arriving or leaving, or a group opening, moves
-  // the list under a still pointer, so the row it rested on lets go; the
-  // keyboard's rest goes with its row.
+  // The rows as just drawn. A row or group header focus rested on that left
+  // the page - its task moved to another group or off the list, or its group
+  // emptied - took focus with it: focus goes to the list's stop as it now
+  // stands, the task's row where the list draws it now, else the header of
+  // the closed group holding it, else the first stop. A summary open on it
+  // moves with it; one closed stays closed. Then a row arriving or leaving,
+  // or a group opening, moves the list under a still pointer, so the row it
+  // rested on lets go; the keyboard's rest goes with its row.
   useLayoutEffect(() => {
     const was = focused.current;
     const active = document.activeElement;
-    if (was && !was.row.isConnected && (!active || active === document.body)) {
+    if (was && !was.element.isConnected && (!active || active === document.body)) {
       focused.current = null;
       if (document.hasFocus()) {
         const at = peeked.current;
-        quiet.current = !(at?.keyboard && at.task.id === was.task.id);
+        quiet.current = !(at?.keyboard && at.task.id === was.task?.id);
         try {
           // Preserve modality through both Starting and Working: default
           // focus can turn pointer focus into keyboard focus on the first
@@ -834,11 +829,6 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
           quiet.current = false;
         }
       }
-    }
-    const gone = focusedHeader.current;
-    if (gone && !gone.header.isConnected && (!active || active === document.body)) {
-      focusedHeader.current = null;
-      if (document.hasFocus()) focusStop(stop, gone.ring, { focusVisible: gone.ring });
     }
     const at = peeked.current;
     if (!at || (at.row.isConnected && boxKey(at.row) === at.box)) return;
@@ -1135,13 +1125,14 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
           ref={groupsRef}
           onKeyDown={onListKey}
           onFocus={(event) => {
-            const header = event.target as HTMLElement;
-            focusedHeader.current = header.hasAttribute("data-now-group-header")
-              ? { header, ring: header.matches(":focus-visible") }
-              : null;
+            // Rows name themselves; a header is heard here.
+            const element = event.target as HTMLElement;
+            if (element.hasAttribute("data-now-group-header")) {
+              focused.current = { element, ring: element.matches(":focus-visible") };
+            }
           }}
-          onBlur={() => {
-            focusedHeader.current = null;
+          onBlur={(event) => {
+            if (focused.current?.element === event.target) focused.current = null;
           }}
           style={edges.length > 0 ? { paddingInlineStart: DEPENDENCY_VISUAL.gutterPx } : undefined}
         >

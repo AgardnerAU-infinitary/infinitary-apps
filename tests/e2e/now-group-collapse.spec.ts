@@ -5,9 +5,10 @@ import { TaskService } from "../../src/core/tasks/taskService";
 import { scratchDir } from "../helpers/scratchDirs";
 import { waitForFirstmateIdle } from "./crew";
 import { launchApp } from "./launch";
+import { resizeWindow } from "./layout";
 import { DISCARD_PROMPT_MARKER, SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
-import { expandDock, nowFrame, taskKey } from "./rails";
+import { expandDock, nowFrame, openRowSummary, taskKey } from "./rails";
 import { EMIT_CARDS_PROMPT_MARKER, everyCardKind } from "./scenarios/everyCardKind";
 import { focusedRegion, focusOn, pressKey, regionAfter } from "./windowKeys";
 
@@ -16,15 +17,18 @@ import { focusedRegion, focusOn, pressKey, regionAfter } from "./windowKeys";
  * and Done do, by press and by keys, and a restart finds them as they were
  * left. Waiting on you never folds (pull request 3037's review).
  *
- * Data: a queued task held until next month and a backlog task, seeded; a
- * working task and a task waiting on a card, dispatched through the scripted
- * first mate.
- * Completion: each header's aria-expanded, and its rows leaving and returning.
+ * Data: a queued task held until next month, a finished task and a long
+ * backlog, seeded; a working task and a task waiting on a card, dispatched
+ * through the scripted first mate.
+ * Completion: each header's aria-expanded, and its rows leaving and returning;
+ * where focus, the scroll and the summary are once a focused header leaves.
  * Platforms: any; no Mac-only part. Shared resources: none beyond the app.
  */
 
 const GROUPS = ["working", "queued"] as const;
 const WORKING_ASK = "draft the welcome email";
+/** Enough backlog rows that the open list scrolls in an 800 px high window. */
+const BACKLOG = Array.from({ length: 30 }, (_, at) => `old-${at + 1}`);
 
 function seeded(): string {
   const userDataDir = scratchDir("infinitary-now-groups-");
@@ -41,7 +45,12 @@ function seeded(): string {
     status: "queued",
     gate: { kind: "at-time", until: Date.now() + 30 * 24 * 60 * 60_000 },
   });
-  seed({ id: "icons", title: "Retire the old icons", status: "queued", startPolicy: "on-request" });
+  tasks.create({ id: "invite", title: "Send the invites", prompt: "p", repoId: null });
+  tasks.close("invite", { status: "done", reason: "settled", actor: "host" });
+  for (const [at, id] of BACKLOG.entries()) {
+    const title = `Retire old icon set ${at + 1}`;
+    seed({ id, title, status: "queued", startPolicy: "on-request" });
+  }
   db.close();
   return userDataDir;
 }
@@ -139,17 +148,65 @@ test("Working and Queued collapse by press and keys and stay collapsed after a r
       for (const group of GROUPS) await isClosed(group);
     });
 
-    await test.step("a focused header that leaves with its last task hands focus to the list", async () => {
-      await focusOn(header("working"));
-      await expect(header("working")).toBeFocused();
+    const summary = () => openRowSummary(page);
+    const inList = () => list().locator("[data-now-nav]:focus");
+    const pin = (ids: readonly string[], pinned: boolean) =>
+      page.evaluate(
+        async ([taskIds, on]) => {
+          for (const id of taskIds) await window.infinitary.task.pin(id, on);
+        },
+        [ids, pinned] as const,
+      );
+
+    await test.step("a pointer-focused Working that empties leaves the scroll where it was", async () => {
+      await press("backlog");
+      await expect(rows("backlog")).toHaveCount(BACKLOG.length);
+      const restore = await resizeWindow(app, page, { width: 1280, height: 800 });
+      await focusOn(header("working"), { focusVisible: false, preventScroll: true });
+      // The panel's body scrolls, not the frame inside it.
+      const scroller = page.locator('[data-side-panel="now"] [data-side-panel-body]');
+      const fromBottom = () =>
+        scroller.evaluate((body) =>
+          Math.round(body.scrollHeight - body.clientHeight - body.scrollTop),
+        );
+      await scroller.evaluate((body) => {
+        body.scrollTop = body.scrollHeight;
+      });
+      expect(await scroller.evaluate((body) => body.scrollTop)).toBeGreaterThan(0);
+      await expect.poll(fromBottom).toBe(0);
       // Sent from the window's own page, so focus stays on the header.
       await page.evaluate(
         (text) => window.infinitary.conversation.send(text),
         `${DISCARD_PROMPT_MARKER}${WORKING_ASK}`,
       );
       await expect(header("working")).toHaveCount(0, { timeout: 30_000 });
-      await expect(list().locator("[data-now-nav]:focus")).toHaveCount(1);
+      await expect(inList()).toHaveCount(1);
+      await expect.poll(fromBottom).toBe(0);
       await waitForFirstmateIdle(page);
+      await resizeWindow(app, page, restore);
+      await press("backlog");
+    });
+
+    await test.step("Backlog and Done that empty under keyboard focus hand it on, and open no summary", async () => {
+      // A pinned task lists in Pinned alone, so pinning a group's last task empties it.
+      for (const [group, ids] of [
+        ["backlog", BACKLOG],
+        ["landed", ["invite"]],
+      ] as const) {
+        await focusOn(header(group), { focusVisible: true });
+        await pin(ids, true);
+        await expect(header(group)).toHaveCount(0);
+        await expect(inList()).toHaveCount(1);
+        // A summary opens a beat after focus: one more pin, listed, gives it
+        // that time and leaves the focused row where it is.
+        await pin(["venue"], true);
+        await expect(list().locator('[data-now-group="pinned"] [data-now-row]')).toHaveCount(
+          ids.length + 1,
+        );
+        await expect(summary()).toHaveCount(0);
+        await pin([...ids, "venue"], false);
+        await expect(header(group)).toHaveCount(1);
+      }
     });
 
     await test.step("a restart keeps what was folded, and then what was opened again", async () => {
