@@ -442,7 +442,7 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
       "Your assignment carries what was decided so far on this change, when anything was, written by the app from the record, and a later handoff in this conversation carries what was decided since: honor it, and do not re-report a finding the captain declined unless the current code genuinely introduces a new, materially different problem.",
     );
     expect(brief).toContain(
-      "A message with no changed head, evidence revision or validation state needs no verdict: never restate one. A builder's report the host returns to you at the same version is its answer to your findings and takes a verdict.",
+      "A message with no changed head, evidence revision or validation state needs no verdict: never restate one. A builder's report the host returns to you at the same version takes one only as the handoff beside it says: when it answers your findings, never for a status.",
     );
     expect(brief).toContain(`The builder's report:\n${facts.builderReport}`);
     expect(brief).toContain(

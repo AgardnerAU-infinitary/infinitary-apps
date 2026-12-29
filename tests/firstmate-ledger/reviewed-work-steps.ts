@@ -50,7 +50,7 @@ export default [
   {
     rule: "the host owns routine re-review handoffs",
     home: { wake: "builder report" },
-    says: "The host returned this report to that reviewer, which reads it next and records a verdict.",
+    says: "The host returned this report to that reviewer, which reads it next and records any verdict it calls for.",
   },
   {
     rule: "after a pass the builder follows its brief's delivery",

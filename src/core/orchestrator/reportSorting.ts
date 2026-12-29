@@ -281,7 +281,8 @@ export class ReportSorting {
   }
 
   /**
-   * Whether a report hands its version to its open review: every report but
+   * Whether a report may go to its open review, which `Reviews.returnToReview`
+   * then decides from what is new: every report but
    * one whose work still runs (`workStillRuns`), so the report row 0c would
    * wake the first mate about goes to the reviewer instead (INF-9867). A
    * check-back sets the task's at-time gate, a moving witness, so a report

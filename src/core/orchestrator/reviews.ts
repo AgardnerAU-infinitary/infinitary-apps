@@ -1419,7 +1419,8 @@ export class Reviews {
    * a version the captain holds. A report whose builder had `heard` no more
    * than an earlier verdict is `early`: it answers none of these findings.
    * One that `leaves` them, as its builder declared, is `standing`: the
-   * verdict and its fixes stand, and its one return waits for the answer.
+   * verdict and its fixes stand, and it uses up no return, even once one
+   * went.
    */
   answerReturn(
     builder: TaskRecord,
