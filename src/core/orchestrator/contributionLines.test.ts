@@ -363,6 +363,7 @@ describe("approved contribution totals through checks, storage and rendered fact
     { headSha: CONTRIBUTION_DIFF.target },
     { number: 51 },
     { url: "https://code.example.com/x/y/pull/50" },
+    { url: "https://github.com/other/y/pull/50", baseRepoId: undefined },
     { base: "release" },
     { baseRepoId: 2 },
   ])("does not show a response for a different comparison: %j", async (other) => {
