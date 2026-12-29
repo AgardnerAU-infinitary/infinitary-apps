@@ -888,7 +888,19 @@ The host never infers a stop from a wait on the captain and keeps no round count
    An effect's lifecycle records (started, succeeded, failed or unknown) are no new validation state, so they return nothing, while a new effect request, a new proof run and the captain's answer still return, except a run the proof read holds, which returns nothing at the version the reviewer already read unless an effect asked at that version waits for its clearance (`proofReadHold`).
    A report naming a check-back, or a turn's closing words while the builder's work still moves, returns nothing to the reviewer, even with a new commit, since its work still runs; the builder's next report without one returns its newest version once.
    So the builder puts progress in `note_progress` and reports a version ready without a check-back once it is committed, even while its own test run continues in the background (`REVIEW_HANDOFF_NEXT.fix`).
-   After a findings verdict, an unchanged report returns too, once per verdict, as the builder's answer at the same version, and the reviewer records a verdict on it when it answers a finding (INF-9867), except while the decision is the captain's: the verdict holds an ask-user finding, the reviewer's question card is up, the builder's merge card is, the captain's merge click came after the verdict, or the builder closed, and the builder restates that answer after the captain's answer; `needs_firstmate` beside it still wakes the first mate for work only it routes.
+   After a findings verdict,
+   an unchanged report returns too,
+   once per verdict,
+   as the builder's answer at the same version,
+   and the reviewer records a verdict on it when it answers a finding (INF-9867),
+   except while the decision is the captain's:
+   the verdict holds an ask-user finding,
+   the reviewer's question card is up,
+   the builder's merge card is,
+   the captain's merge click came after the verdict,
+   or the builder closed,
+   and the builder restates that answer after the captain's answer;
+   `needs_firstmate` beside it still wakes the first mate for work only it routes.
    A report that answers none of the findings,
    such as a follow-up the builder filed or a status it was asked for,
    says so with `leaves_findings`:

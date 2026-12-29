@@ -298,7 +298,11 @@ so they record nothing here either.
 The host returns a builder's changed head, evidence revision or validation state to the same reviewer before the ordinary sort, once per version: a report that names a check-back, or a turn's closing text while a row 3 witness moves, returns nothing at any version, and the next report without one returns the newest version.
 After a findings verdict, a report with nothing changed since that verdict returns too, once per verdict, as the builder's answer at the same version, such as a dispute or a fix only the first mate can route (`Reviews.answerReturn`, INF-9867): a report that names a check-back, or a turn's closing text, while a row 3 witness moves does not, as row 0c's exception reads (a check-back sets the task's at-time gate, so a report naming one never returns), nor one made while the decision is the captain's: that verdict holds an ask-user finding (from the verdict on, so a report landing before the reviewer's card turn is not read early), the reviewer's own question card is up, or the builder's merge card is, or the captain's merge click came after that verdict, or the builder closed, as after the captain's words stop the review and the merge click takes the card down, read from the builder's record as it stands once the host has read the branch for the reviewer, so a click landing during that read counts too (an override alone does not stop the return, since its words may pass only holds the review never touches); its wake says the next decision is the captain's and asks the first mate not to steer the reviewer with it.
 A later report against the same verdict is not returned, nor is one the builder wrote before that verdict's findings reached it, which answers none of them.
-Nor is one that says it answers none of them (`leaves_findings`), while no commit, evidence revision, validation state or answer of the captain's is new; it does not count as that verdict's one returned answer.
+Nor is one that says it answers none of them (`leaves_findings`),
+while no commit,
+evidence revision,
+validation state or answer of the captain's is new;
+it does not count as that verdict's one returned answer.
 The report wake says which it was (`returned` on its `review`):
 returned,
 returned when a mid-turn relay's turn ends,
