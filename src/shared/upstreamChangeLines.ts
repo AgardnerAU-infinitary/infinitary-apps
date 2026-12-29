@@ -92,11 +92,11 @@ export function contributionRequestMatches(
   if (!contributesUpstream(route) || !route || delivery?.prNumber !== number) return false;
   const target = forgeOf(route.upstream.origin);
   if (baseRepoId !== undefined) {
-    const { host, owner, name } = forgeOf(url);
+    const project = url?.replace(/\/pull\/\d+\/?(?:[?#].*)?$/i, "");
     return (
       baseRepoId === route.upstream.id &&
-      host === target.host &&
-      sameRequestLink(url, `https://${host}/${owner}/${name}/pull/${number}`)
+      forgeOf(project).host === target.host &&
+      sameRequestLink(url, `${project}/pull/${number}`)
     );
   }
   return (
