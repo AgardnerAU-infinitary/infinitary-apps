@@ -72,10 +72,10 @@ export const PANEL_GROUP_LABELS: Readonly<Record<PanelGroup, string>> = {
 };
 
 /** The groups with a label and no control: they are open whenever they are listed. */
-export const ALWAYS_OPEN: ReadonlySet<PanelGroup> = new Set(["pinned", "earlier"]);
+export const ALWAYS_OPEN: ReadonlySet<PanelGroup> = new Set(["pinned", "waiting", "earlier"]);
 
 /** The groups that start open and collapse on a press; Backlog and Done start collapsed. */
-export const STARTS_OPEN: ReadonlySet<PanelGroup> = new Set(["waiting", "working", "queued"]);
+export const STARTS_OPEN: ReadonlySet<PanelGroup> = new Set(["working", "queued"]);
 
 /** The panel store's key for the groups of `STARTS_OPEN` left collapsed, so a restart finds them so. */
 export const CLOSED_GROUPS_KEY = "closedGroups";

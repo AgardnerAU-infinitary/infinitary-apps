@@ -384,7 +384,8 @@ Minimal by default: a counts line, a Search tasks button and, while the panel is
 The search takes a key or title, project chips and, while one project's tags apply, tag chips.
 It is the document's own state, so the header is never rebuilt.
 Group tasks offers By status, By tag or By priority (`docs/task-tags.md`).
-By status, Waiting on you, Working and Queued start open, Backlog and Done start collapsed to a count, and all five fold.
+By status, Waiting on you always lists its rows, Working and Queued start open and fold, and Backlog and Done start collapsed to a count.
+Working's header counts as the collapsed panel does, leaving resting tasks out (`countsAsWorking`).
 Typed text opens every group that holds a match, so a key or title the search finds is always a row in view.
 Close search beside the field, Esc once its words are empty, and Search tasks close the search, and closing lets go of its words, project and tag, so every task is listed again.
 A row is a status dot, the task key in dim mono at the start of the title, and the project name in dim mono (ellipsized so the title is not crushed), with at most one dim word (`blocked`, `held`, `checks`, `waiting`); a child indents under its parent when both are in the same group.

@@ -26,7 +26,7 @@ export interface NowRowProps {
 export interface NowGroupProps {
   group: NowGroupId;
   rows: NowTask[];
-  /** Every group folds; waiting, working and queued are passed open until the captain folds them. */
+  /** Every group but waiting folds; working and queued are passed open until the captain folds them. */
   open?: boolean;
   onToggle?: () => void;
   onOpen?: (task: NowTask) => void;

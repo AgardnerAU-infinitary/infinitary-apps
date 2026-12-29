@@ -251,6 +251,9 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   // removes while it has focus hears no blur, so this still names it once
   // its task's row is drawn again in another group.
   const focused = useRef<{ row: HTMLElement; task: PanelTaskRow; ring: boolean } | null>(null);
+  // A group's header leaves the page with its last task, and hears no blur
+  // either.
+  const focusedHeader = useRef<{ header: HTMLElement; ring: boolean } | null>(null);
   // Set while focus follows a row that left: its summary was closed, so the
   // row focus lands on keeps it closed.
   const quiet = useRef(false);
@@ -807,7 +810,8 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   // focus goes to the list's stop as it now stands, the task's row where
   // the list draws it now, else the header of the closed group holding it,
   // else the first stop. A summary open on it moves with it; one closed
-  // stays closed. Then a row arriving or leaving, or a group opening, moves
+  // stays closed. A group header that left under focus hands it to the stop
+  // too. Then a row arriving or leaving, or a group opening, moves
   // the list under a still pointer, so the row it rested on lets go; the
   // keyboard's rest goes with its row.
   useLayoutEffect(() => {
@@ -830,6 +834,11 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
           quiet.current = false;
         }
       }
+    }
+    const gone = focusedHeader.current;
+    if (gone && !gone.header.isConnected && (!active || active === document.body)) {
+      focusedHeader.current = null;
+      if (document.hasFocus()) focusStop(stop, gone.ring, { focusVisible: gone.ring });
     }
     const at = peeked.current;
     if (!at || (at.row.isConnected && boxKey(at.row) === at.box)) return;
@@ -1046,7 +1055,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
               onChange={(event) => setQuery(event.currentTarget.value)}
               onKeyDown={(event) => {
                 if (event.key !== "ArrowDown" || event.nativeEvent.isComposing) return;
-                // As a list entered afresh, so Down passes the open headers of Waiting on you, Working and Queued.
+                // As a list entered afresh, so Down passes the headers of the open `STARTS_OPEN` groups.
                 const first = rovingKey(navItems, null);
                 if (first === null) return;
                 event.preventDefault();
@@ -1125,6 +1134,15 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
           data-now-edges={edges.length > 0 ? "" : undefined}
           ref={groupsRef}
           onKeyDown={onListKey}
+          onFocus={(event) => {
+            const header = event.target as HTMLElement;
+            focusedHeader.current = header.hasAttribute("data-now-group-header")
+              ? { header, ring: header.matches(":focus-visible") }
+              : null;
+          }}
+          onBlur={() => {
+            focusedHeader.current = null;
+          }}
           style={edges.length > 0 ? { paddingInlineStart: DEPENDENCY_VISUAL.gutterPx } : undefined}
         >
           {edges.length > 0 && (

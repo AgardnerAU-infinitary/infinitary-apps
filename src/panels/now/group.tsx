@@ -1,5 +1,10 @@
 import type { PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
-import { PanelExpandChevron, TaskPriorityGlyph, useInPlaceReveal } from "@infinitary/ui";
+import {
+  countsAsWorking,
+  PanelExpandChevron,
+  TaskPriorityGlyph,
+  useInPlaceReveal,
+} from "@infinitary/ui";
 import { useMemo } from "react";
 import { groupNavKey, rowNavKey } from "./nav";
 import { barSegments, barWords, PartsBar, useBarRest } from "./partsBar";
@@ -242,7 +247,9 @@ export function Group({
           // Every group that collapses keeps its count, open or not.
           <>
             <span className="n" data-now-count={group}>
-              {rows.length + leftOut}
+              {group === "working"
+                ? rows.filter((row) => countsAsWorking(row.task)).length
+                : rows.length + leftOut}
             </span>
             {group === "backlog" && failedStartCount(rows.map((row) => row.task)) > 0 && (
               <span className="n" data-now-failed={group}>

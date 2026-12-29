@@ -5,16 +5,16 @@ import { TaskService } from "../../src/core/tasks/taskService";
 import { scratchDir } from "../helpers/scratchDirs";
 import { waitForFirstmateIdle } from "./crew";
 import { launchApp } from "./launch";
-import { SPAWN_PROMPT_MARKER } from "./mockProvider";
+import { DISCARD_PROMPT_MARKER, SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
 import { expandDock, nowFrame, taskKey } from "./rails";
 import { EMIT_CARDS_PROMPT_MARKER, everyCardKind } from "./scenarios/everyCardKind";
 import { focusedRegion, focusOn, pressKey, regionAfter } from "./windowKeys";
 
 /**
- * Issue 2211: the Tasks panel's Waiting on you, Working and Queued groups
- * collapse as Backlog and Done do, by press and by keys, and a restart finds
- * them as they were left.
+ * Issue 2211: the Tasks panel's Working and Queued groups collapse as Backlog
+ * and Done do, by press and by keys, and a restart finds them as they were
+ * left. Waiting on you never folds (pull request 3037's review).
  *
  * Data: a queued task held until next month and a backlog task, seeded; a
  * working task and a task waiting on a card, dispatched through the scripted
@@ -23,7 +23,7 @@ import { focusedRegion, focusOn, pressKey, regionAfter } from "./windowKeys";
  * Platforms: any; no Mac-only part. Shared resources: none beyond the app.
  */
 
-const GROUPS = ["waiting", "working", "queued"] as const;
+const GROUPS = ["working", "queued"] as const;
 const WORKING_ASK = "draft the welcome email";
 
 function seeded(): string {
@@ -53,7 +53,7 @@ async function send(page: Page, text: string): Promise<void> {
   await input.press("Enter");
 }
 
-test("Waiting on you, Working and Queued collapse by press and keys, and stay collapsed after a restart", async () => {
+test("Working and Queued collapse by press and keys and stay collapsed after a restart; Waiting on you never does", async () => {
   test.setTimeout(240_000);
   const options = {
     userDataDir: seeded(),
@@ -81,7 +81,7 @@ test("Waiting on you, Working and Queued collapse by press and keys, and stay co
       await expect(count(group)).toHaveText("1");
     };
 
-    await test.step("all three start open", async () => {
+    await test.step("Working and Queued start open; Waiting on you has no fold control", async () => {
       await send(page, `${SPAWN_PROMPT_MARKER} ${WORKING_ASK}`);
       await taskKey(page, WORKING_ASK);
       await waitForFirstmateIdle(page);
@@ -90,6 +90,8 @@ test("Waiting on you, Working and Queued collapse by press and keys, and stay co
       await expect(rows("waiting")).toHaveCount(1, { timeout: 30_000 });
       await waitForFirstmateIdle(page);
       for (const group of GROUPS) await isOpen(group);
+      await expect(header("waiting")).not.toHaveAttribute("aria-expanded", /./);
+      await expect(count("waiting")).toHaveCount(0);
     });
 
     await test.step("a press collapses each to its count, and another opens it", async () => {
@@ -137,18 +139,32 @@ test("Waiting on you, Working and Queued collapse by press and keys, and stay co
       for (const group of GROUPS) await isClosed(group);
     });
 
-    await test.step("a restart keeps what was folded and what was opened again", async () => {
+    await test.step("a focused header that leaves with its last task hands focus to the list", async () => {
+      await focusOn(header("working"));
+      await expect(header("working")).toBeFocused();
+      // Sent from the window's own page, so focus stays on the header.
+      await page.evaluate(
+        (text) => window.infinitary.conversation.send(text),
+        `${DISCARD_PROMPT_MARKER}${WORKING_ASK}`,
+      );
+      await expect(header("working")).toHaveCount(0, { timeout: 30_000 });
+      await expect(list().locator("[data-now-nav]:focus")).toHaveCount(1);
+      await waitForFirstmateIdle(page);
+    });
+
+    await test.step("a restart keeps what was folded, and then what was opened again", async () => {
+      const restart = async () => {
+        await launched.close();
+        launched = await launchApp(options);
+        ({ app, page } = launched);
+        await expandDock(page, "now");
+      };
+      await restart();
+      await isClosed("queued");
       await press("queued");
       await isOpen("queued");
-      await launched.close();
-      launched = await launchApp(options);
-      ({ app, page } = launched);
-      await expandDock(page, "now");
-      await isClosed("waiting");
-      // The working crewmate returns to the queue at launch: Working has no row
-      // to show, and Queued holds the seeded venue among others.
-      await expect(header("queued")).toHaveAttribute("aria-expanded", "true");
-      await expect(rows("queued").filter({ hasText: "Book the venue" })).toHaveCount(1);
+      await restart();
+      await isOpen("queued");
       await expect(header("backlog")).toHaveAttribute("aria-expanded", "false");
     });
   } finally {
