@@ -307,6 +307,29 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       leftComputer: (task, deviceId, report, order) =>
         this.host?.leftComputer?.(task, deviceId, report, order),
       decideKept: (task) => this.host?.decideKept?.(task),
+      crewmatesDir: options.paths.crewmatesDir,
+      unrecorded: (deviceId, task, report) => {
+        const name = this.nameOf(deviceId);
+        const quoted = (labels: string[]) => labels.map((label) => `"${label}"`).join(", ");
+        const lines = [
+          report.stops.length
+            ? said("feedUnrecordedTaskStops", {
+                name,
+                task,
+                stops: quoted(report.stops.map((stop) => stop.label)),
+              })
+            : null,
+          report.kept?.length
+            ? said("feedUnrecordedTaskJobs", {
+                name,
+                task,
+                jobs: quoted(report.kept.map((keep) => keep.label)),
+              })
+            : null,
+        ];
+        for (const line of lines)
+          if (line) this.options.broadcastEvent({ type: "firstmate_note", ...saidLine(line) });
+      },
       log: this.log,
     });
     this.copies = new PlacedCopies({

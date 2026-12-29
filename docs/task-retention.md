@@ -317,7 +317,15 @@ While the choice is longer than a week and its time has not ended, the two momen
 
 Three things are never kept:
 - the app's own parts of the task folder (`APP_KEPT_PARTS`), which never move;
-- what the app derives there: the completions journal and its SQLite sidecars, the task browser's `browser.json`, `stops.json`, and the captain's words the merge question last read, `captain-words.json` with its `captain-words.json.next` (`NEVER_KEPT_PARTS`), which go at that moment as today;
+- what the app derives there:
+  the completions journal and its SQLite sidecars,
+  the task browser's `browser.json`,
+  `stops.json`,
+  the stops set aside for a home taken over from,
+  `stops-left-with.json`,
+  and the captain's words the merge question last read,
+  `captain-words.json` with its `captain-words.json.next` (`NEVER_KEPT_PARTS`),
+  which go at that moment as today;
 - words from outside:
   each hand-over file the outside-data ledger names is deleted and leaves the ledger,
   and `temp/answers/` goes,

@@ -177,6 +177,9 @@ public enum PhoneWords {
             guard let note = numbered(said, 0, locale: locale) else { return nil }
             return word(PhoneSaid(m: "feedNoted", a: ["text": .words(note)]), locale: locale)
         }
+        // A list or a tally can stand as the whole fact, such as the Automatic wait naming each computer's reasons.
+        if said.m == PhoneContract.saidList { return list(said, locale: locale) }
+        if said.m == PhoneContract.saidTally { return tally(said, locale: locale) }
         guard let blanks = fills[said.m] else { return nil }
         let count = counts[said.m]
         var filled: [CVarArg] = []
@@ -206,15 +209,17 @@ public enum PhoneWords {
         return format(said.m, filled, locale: locale)
     }
 
-    /// A list fill in the phone's language, as the Mac's `saidList` shapes it and `formatList` words it: the listed
-    /// messages under "0", "1" and on, each with no blanks of its own, or nil when any is not one this catalog words.
+    /// A list in the phone's language, as the Mac's `saidList` shapes it and `formatList` words it: the listed messages
+    /// under "0", "1" and on, each one's own fills under its number and a dot, or nil when the list is empty or any
+    /// message is not one this catalog words.
     private static func list(_ part: PhoneSaid, locale: Locale) -> String? {
         let given = part.a ?? [:]
         var items: [String] = []
-        for at in 0..<given.count {
-            guard case .words(let name)? = given[String(at)], let item = word(PhoneSaid(m: name, a: nil), locale: locale)
-            else { return nil }
+        var at = 0
+        while given[String(at)] != nil {
+            guard let item = numbered(part, at, locale: locale) else { return nil }
             items.append(item)
+            at += 1
         }
         return items.isEmpty ? nil : PhoneFormats.list(items, locale: locale)
     }

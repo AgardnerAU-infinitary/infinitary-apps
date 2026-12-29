@@ -363,6 +363,7 @@ The main process's own commands, the size keys, are never refused by the page.
   It refuses when the shown entry has no buttons (a note, a task's record, a past card), while the card is still being written and while a recording runs.
   Like the reply, both act on the entry shown when they ran, never another one shown since.
 - `cards.choice-1` through `cards.choice-4` press the shown card's footer buttons (`choiceOrder` in `src/renderer/src/cards/footerGroups.ts`). ⌘1 is always the card's default, wherever it is drawn, so a person can learn one key for the recommended step (the captain's ask: "the default should always be cmd+1, and the number should grow from the right to the left"). ⌘2, ⌘3 and ⌘4 take the other buttons from the right edge leftward, quiet actions included; a card with no default starts ⌘1 at its rightmost button.
+  An ended card holding something unsent has Send my answers on ⌘1 and Close on ⌘2; with nothing unsent, Close is ⌘1 (`docs/card-authoring.md`, "What you left on a card that ended").
   On Linux Ctrl takes ⌘'s place.
   A fifth button has no key.
   A task record's buttons take the same keys by the same order (`RecordPaneFooter`):
@@ -400,7 +401,9 @@ The main process's own commands, the size keys, are never refused by the page.
   The resting list's title bar minus is a Tab stop before the listbox: ↑, ↓, Home and End light a row, Enter or Space opens it, and Esc on an entry opened from it shows the list again; the pager's commands light rows, and `cards.minimize` and `cards.done` act on the lit row.
   Its arrows go round past either end as the pager's do: ↓ on the last row lights the first, ↑ on the first lights the last, and any key given Move down or Move up, such as Vim's j and k, does the same; Home and End stop at the ends.
 - `cards.minimize`, Put card aside (⇧⌘M), puts a decision aside, reads a note or hides a window panel through its shared corner; it never ends work.
+  On an ended card it presses Close, or puts the card aside while something on it is unsent (`docs/card-authoring.md`, "What you left on a card that ended").
 - `cards.minimize-all`, Put every card aside or bring them back (⌥⇧⌘M, INF-4002), puts every card in the stack aside in one move while a card is shown, each through its own corner as `cards.minimize` would, and lands focus in the main message.
+  An ended card with something you have not sent is put aside too, never closed (`docs/card-authoring.md`, "What you left on a card that ended").
   On an empty stage it brings back every card put aside; cards the project focus holds back are neither put aside nor brought back.
   It refuses while Settings is open, in a view with changes off, and when no card is shown or put aside.
   When the only cards put aside are ones the project focus holds back, its words say how many are put aside in other projects (#1690).
@@ -637,7 +640,8 @@ A list is one Tab stop, and the arrows move through it, as lists do on a Mac.
 - Settings -> Community's four tabs (`docs/personal-panels.md`,
   "In Community") are the same `TabStrip`,
   one Tab stop before the shown tab's own controls;
-  Shift+Tab from Find's search field reaches it.
+  Shift+Tab from Find's search field reaches it, and Tab from the field reaches **Order**,
+  a native menu: ↑ and ↓ or a first letter pick, as in every other select.
   In Mine, a press on Share or Take back puts focus on the line that says it started, since its buttons go until the task closes.
 - Settings -> Devices' Browsers list (`docs/browser-door.md`) is one stop,
   the Remove of the row last focused or else the first:
@@ -967,6 +971,7 @@ When the control holding focus goes away, as when the shown card pages, is answe
    Escape in the main message still leaves it for the empty card area, where plain keys work ("Keys used when not typing").
 
 The card overlay's panel runs the same fallback (`docs/card-overlay.md`): focus lands on the shown card whole, typing or not, and its message box takes focus when no card is left, its caret at the end of its words, or when the panel opened with no card.
+While the last card's press waits for its answer, focus waits on the card area there too, so no key is typed into the box.
 
 Focus that rests anywhere else, such as in a side panel, stays there when a card changes: the card stack never asks for the main message.
 Closing something that opened over the work returns focus where it was: command search gives back the control it remembered ("Command search"), and leaving Settings lands by the fact from before Settings opened, in the main message when no card is left.

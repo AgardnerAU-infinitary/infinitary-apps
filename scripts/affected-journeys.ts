@@ -266,6 +266,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
       "src/core/orchestrator/cardThreadLines.ts",
     ],
     specs: [
+      "card-presses.spec.ts",
       "check-list-card.spec.ts",
       "forge-signin-reads.spec.ts",
       "older-profile-delivery.spec.ts",
@@ -558,6 +559,19 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     // The dependency-wait stand-in reads the served prompt, not its builder (INF-10609).
     paths: ["src/core/orchestrator/promptContext.ts"],
     specs: ["dependency-wait.spec.ts"],
+    request: true,
+  },
+  {
+    // The feedback journey presses inside a card's body and refuses it after the card left;
+    // the running app alone joins it to what draws a press and what keeps that body (INF-20505).
+    paths: [
+      "src/renderer/src/app/cardActions.ts",
+      "src/renderer/src/app/predictedCards.ts",
+      "src/renderer/src/app/pressLedger.ts",
+      "src/renderer/src/app/stage/CardLayer.tsx",
+      "src/renderer/src/cards/stageSlots.ts",
+    ],
+    specs: ["card-action-feedback.spec.ts"],
     request: true,
   },
   {

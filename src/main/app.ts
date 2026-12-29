@@ -122,6 +122,7 @@ import { WorkLocalYes } from "./localYesWork";
 import { openMainWindow } from "./mainWindow";
 import { removeOldCompileCache } from "./oldCompileCache";
 import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
+import { createPanelPreviewer } from "./panelPreviewWindow";
 import { choosePresenceReading, presenceWatch } from "./presence";
 import { followSecondLaunches, watchRefusedLaunch } from "./refusedLaunch";
 import { resetsFor } from "./reset/wiring";
@@ -982,10 +983,16 @@ export async function startApp(
         sourceOnOwnData,
         flavor: work.place.flavor,
         frameLib,
+        panelPreviewer: createPanelPreviewer({
+          mainDir,
+          devServerUrl: rendererSource.devServerUrl,
+          lib: frameLib,
+          fonts: frameFontFiles,
+          version: app.getVersion(),
+        }),
         keychainProcessPath: join(mainDir, "keychainProcessMain.js"),
         sqlProcessPath: join(mainDir, "sqlProcess.js"),
         diskVolumeProcessPath: join(mainDir, "diskVolumeProcess.js"),
-        graphicsProcessPath: join(mainDir, "graphicsProcess.js"),
         recordProcessPath: join(mainDir, "recordProcess.js"),
         axiProcessPath: join(mainDir, "axiProcess.js"),
         programProcessPath: join(mainDir, "programProcess.js"),

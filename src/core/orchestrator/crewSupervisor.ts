@@ -510,6 +510,7 @@ export class CrewSupervisor {
       chooseAutomatically: (card) => this.cardActions.chooseAutomatically(card.id),
       recommendAgain: (card) => this.cardActions.recommendAgain(card.id),
       ...(options.keptCardDraft ? { keptDraft: options.keptCardDraft } : {}),
+      ...(options.endedCardDrafts ? { endedDrafts: options.endedCardDrafts } : {}),
       ...(options.giveBackCardDraft ? { giveBackDraft: options.giveBackCardDraft } : {}),
       checkCardResponse: (_taskId, response, card) =>
         this.reportIntake.checkCardResponse(response, card),
@@ -1027,6 +1028,8 @@ export class CrewSupervisor {
     // Firstmate wake path is attached, so its eventual outcome is not lost.
     queueMicrotask(() => {
       this.recoverPolicyNotices();
+      // Before the next card of each chain comes up, so none comes up for a connection replaced meanwhile.
+      this.integrationAsks.withdrawFromNowOn();
       // A stop between a click taking a card's asks and the next card coming
       // up leaves that card down: it comes up now, and a card up is redrawn.
       for (const record of this.options.tasks.listLive())
@@ -1687,8 +1690,7 @@ export class CrewSupervisor {
 
   /** The corner only puts a card aside (INF-2794); it never reaches the card's author. */
   close(cardId: string): void {
-    // An ended card's minus closes it: nothing on it can wait (INF-3071).
-    if (this.cards.ended.closedByCaptain(cardId)) return;
+    if (this.cards.ended.leftByCaptain(cardId)) return;
     const card = this.cards.shown(cardId);
     if (card) this.cards.dismiss(card);
   }

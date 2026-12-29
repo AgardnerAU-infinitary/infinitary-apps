@@ -213,6 +213,8 @@ export type WriteAskSent = {
    * "A reader's offer rows").
    */
   pick?: { offer: string; choice?: string };
+  /** The app took the ask off its card before anyone chose (`IntegrationAsks.withdrawReplaced`). */
+  withdrawn?: true;
 };
 
 export class GithubGatewayService {
@@ -784,10 +786,12 @@ export class GithubGatewayService {
    * exactly what was kept, through the sign-in it was asked through. A call
    * that may have reached the host without an answer is unknown, and like
    * every taken ask it is never sent again. The click's call takes nothing
-   * of the task's share (`HostCallShare.admit`).
+   * of the task's share (`HostCallShare.admit`). It is taken as a press of
+   * its own (`WriteAsk.untold`), so a stop before its crewmate hears is told
+   * at the next start.
    */
   sendAsk(taskId: string, askId: string): Promise<WriteAskSent> {
-    return this.sendTaken(taskId, this.options.tasks.delivery.takeWriteAsk(taskId, askId));
+    return this.sendTaken(taskId, this.options.tasks.delivery.takeWriteAsk(taskId, askId, askId));
   }
 
   /**

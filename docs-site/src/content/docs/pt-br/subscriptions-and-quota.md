@@ -184,6 +184,8 @@ Quando nenhuma conta pode rodar um projeto, o trabalho dele espera, e uma linha 
 
 Quando você tem duas ou mais contas do provedor que seu imediato usa, os Ajustes deixam você escolher em qual delas seu imediato responde.
 Uma etiqueta **imediato** marca essa conta.
+O trabalho da tripulação usa essa conta por último.
+O novo trabalho da tripulação só a usa quando nenhuma outra conta desse provedor pode fazer o trabalho, ou enquanto todas as outras que podem têm 10% ou menos restante e ela tem mais de 15%.
 
 ## Modelos novos {#new-models}
 

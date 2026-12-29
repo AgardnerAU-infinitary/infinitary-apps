@@ -1,5 +1,5 @@
 import type { Card } from "../../../src/shared/cards";
-import { type CardAnswer, cardAnswersSchema, cardQuestionsSchema } from "../../../src/shared/cardAnswers";
+import { answersWith, type CardAnswer, cardAnswersSchema, cardQuestionsSchema } from "../../../src/shared/cardAnswers";
 import { splitSettleFacts } from "../../../src/shared/settleFacts";
 import { isPlayableBody } from "../../../src/shared/cardBodyShape";
 import { takesTaskFacts } from "../../../src/shared/cardStanding";
@@ -237,7 +237,10 @@ const subscriptions = new FrameSubscriptions(reads.executor, (message) => frame?
  * never takes the frame back; bounded, as the Mac's frame controller bounds its own.
  */
 const retired = new Set<string>();
-/** The answers the body last reported, which a document the body's own code reloaded starts from instead of the mount's. */
+/**
+ * The answers the body last reported, with each another screen has changed since, which a document the body's own code
+ * reloaded starts from instead of the mount's.
+ */
 let heard: CardAnswer[] | undefined;
 function reborn(gone: string) {
   retired.add(gone);
@@ -615,7 +618,8 @@ window.phoneCard = {
     const answers = cardAnswersSchema.safeParse(value);
     if (!answers.success || input.readOnly || input.expanded) return false;
     if (!documentID) { input = { ...input, fill: answers.data }; return false; }
-    heard = answers.data;
+    // Only the changed answers come, and a reload before the body reads them back keeps the rest.
+    heard = answersWith(heard ?? cardAnswersSchema.parse(input.fill ?? []), answers.data);
     send({ type: "fill", answers: answers.data });
     return true;
   },

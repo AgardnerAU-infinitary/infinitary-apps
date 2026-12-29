@@ -13,6 +13,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { openEnvironmentHere } from "../../../tests/helpers/containersHere";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { earlierAllow } from "../../../tests/helpers/earlierDecision";
+import { waitCap } from "../../../tests/helpers/loadClock";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { CONTRACT_CHANGES } from "../connection/contractChanges";
 import type { TaskEnvironments } from "../environments/taskEnvironments";
@@ -326,7 +327,17 @@ describe("Secrets used from a computer that runs work", () => {
       const stop = join(cwd, "stop");
       const started = join(cwd, "started");
       const script = join(cwd, "wait.sh");
-      await writeFile(script, `: > '${started}'; while [ ! -f '${stop}' ]; do sleep 0.05; done\n`);
+      // Only this test's last lines write `stop`. After a failed test the folder is removed, which
+      // ends the loop. Nothing removes it once a run's worker is killed too, so the loop also
+      // counts down, for longer than the load clock ever lets this test run.
+      const polls = waitCap(BUDGET.timeout) / 50;
+      await writeFile(
+        script,
+        `: > '${started}'
+left=${polls}
+while [ ! -f '${stop}' ] && [ -d '${cwd}' ] && [ $left -gt 0 ]; do sleep 0.05; left=$((left - 1)); done
+`,
+      );
       const asked = await there.inject({
         id: "deploy-gone",
         reason: "Deploy the site",

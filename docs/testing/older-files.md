@@ -12,9 +12,13 @@ the second-copies check then compares with nothing,
 and the Release notes and Languages on main steps take it for a merge conflict and read the branch without `main`.
 
 So the `Find the change's base` step (`.github/actions/change-base`) downloads those files with the run's token before any other step reads one.
-Every job gets the files that differ at the change's base, `CHANGE_BASE`.
-The code checks, which set the step's `main-files` input, also get the ones that differ where the branch left `main` and at `main`'s current version,
-and the ones at `SIZE_BASE`.
+Every job gets the files that differ at the change's base, `CHANGE_BASE`,
+and,
+when it runs its steps on a batch's or practice version,
+the ones that differ where the branch left `main`,
+which a failed step's generators read ([Stale generated files](stale-generated-files.md)).
+The code checks, which set the step's `main-files` input, get those on every branch,
+and the ones at `main`'s current version and at `SIZE_BASE`.
 A download refused three times fails the step with an `Older files unread` error, so the check is run again.
 
 A request for a version's edited tests (`edited_rounds`) uses no base step: its own checkout downloads the files that differ at the version's base the same way, before it drops the token.

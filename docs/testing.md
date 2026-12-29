@@ -193,7 +193,10 @@ Retention applies to new uploads only; existing artifacts keep their expiry date
 
 ## The Actions cache's room
 
-The repository's Actions cache holds 20 GB, under the enterprise's and the organization's ceilings of 20 GB; GitHub bills what it stores above 10 GB, and past the limit it removes the least recently used entries first.
+The repository's Actions cache holds 30 GB,
+under the enterprise's and the organization's ceilings of 30 GB;
+GitHub bills what it stores above 10 GB,
+and past the limit it removes the least recently used entries first.
 Main's own entries take about 11.4 GB: the 13 Linux check images (about 5.1 GB) and the emulator's SDK packages (2.3 GB) from `check-images.yml`, the pnpm store for each Linux chip (1.7 GB), Gradle's cache (1.3 GB) and Robolectric's framework (0.2 GB) from `android-cache.yml`, and the Electron, git, Swift and other downloads (0.8 GB).
 That is more than GitHub's free 10 GB, where main's entries would evict each other, Gradle's and Robolectric's among them, and every Android job would fetch its libraries from Maven Central.
 Another branch or a pull request restores only its own entries and main's, so what it saves helps only its own later runs: Gradle's cache, Robolectric's framework, the Tailscale library and the Linux check images are saved only on main ("The Android check on request"; `docs/linux-packages.md`, "The images").
@@ -515,7 +518,7 @@ A full run never stops at its first failure: it reports every failure, later tes
 ## Journey waits and check limits
 
 A journey's waits run on the load clock and end by their wall cap, 20 times their budget and at most 10 minutes or their own budget where that is longer; a graded run keeps the wall clock (`docs/e2e-contracts.md`, "Waits run on the load clock").
-A unit test's limits and waits run on the same clock and cap, and each `ci.yml` test step ends at 30 minutes (`docs/test-cohorts.md`, "Budgets").
+A unit test's limits and waits run on the same clock and cap, and each `ci.yml` test step ends at 60 minutes, the browser tests' at 30 (`docs/test-cohorts.md`, "Budgets").
 Above every wait sit the whole check's limits (INF-1083, the captain's check limits).
 A pull request's journeys and journeys on request end their run at 75 minutes (Playwright's `globalTimeout`, which `playwright.config.ts` reads from the workflow's `INFINITARY_E2E_RUN_MINUTES`) and their command at 90 (the step's `timeout-minutes`), on the Mac and on the Linux overflow alike.
 Each journey job of the full Mac check in `verify.yml` ends its run at 150 minutes and its command at 180.
@@ -2301,7 +2304,7 @@ The proved list is the proved version's own chooser's, read in a worktree of tha
 A success a covering request posts before the last job stays: the step and the last job each read the status again before holding the change.
 A branch the base step leaves to the batch's run, a held batch's fix or a told rebuild, skips the step and posts nothing, as a held batch's fix requests none; a new change built on another change's version above a batch's or practice version runs it ("A pushed branch").
 Only the three jobs that post it may write statuses (`statuses: write`),
-and `tests/release-workflows-pr-checks.test.ts` holds the step,
+and `tests/release-workflows-journey-hold.test.ts` holds the step,
 the last job,
 their conditions and those permissions,
 and `tests/journey-hold-proof.test.ts` holds when the last job skips.

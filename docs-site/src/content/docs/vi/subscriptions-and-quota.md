@@ -184,6 +184,8 @@ Khi không tài khoản nào được phép chạy một dự án, công việc 
 
 Khi bạn có từ hai tài khoản trở lên của nhà cung cấp mà thuyền phó đang dùng, Cài đặt cho phép bạn chọn tài khoản mà thuyền phó trả lời trên đó.
 Một nhãn **thuyền phó** đánh dấu tài khoản đó.
+Công việc của thủy thủ đoàn dùng tài khoản đó sau cùng.
+Công việc mới của thủy thủ đoàn chỉ dùng tài khoản đó khi không tài khoản nào khác của nhà cung cấp này làm được việc, hoặc trong lúc mọi tài khoản khác làm được đều còn 10% hoặc ít hơn và tài khoản đó còn hơn 15%.
 
 ## Mô hình mới {#new-models}
 

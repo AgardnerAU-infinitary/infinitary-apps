@@ -437,6 +437,12 @@ export class CardStore {
       .run(ended ? JSON.stringify(ended) : null, cardId);
   }
 
+  /** Puts an ended card aside or brings it back: its row is resolved, so no revision writes it whole (`upsert`). */
+  moveEnded(cardId: string, aside: boolean): void {
+    // i18n-exempt: SQL, never shown
+    prepared(this.db, "UPDATE cards SET minimized = ? WHERE id = ?").run(aside ? 1 : null, cardId);
+  }
+
   /**
    * The put-off a captain's click left on a closed card (INF-3846 piece 3),
    * kept until the card is raised again; `undefined` clears it.

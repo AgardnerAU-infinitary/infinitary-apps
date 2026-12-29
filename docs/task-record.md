@@ -591,6 +591,14 @@ The crewmate's `report` takes `result`, a JSON object, checked with the JSON Sch
 A result that does not fit, or a missing one where a schema stands, is refused as tool text naming the first failing field, such as `result.files[0] must be string`, so the crewmate reports again; a report that declares `waiting_on_captain` or `needs_firstmate` is taken without one.
 A task with no schema keeps whatever object its report carried.
 A checked result is stored on the report's event (`data.result`) and nowhere else: the report event is the one record of a report and the result it carried.
+A turn counts one report:
+when its crewmate calls `report` more than once,
+the turn's report holds every call's words in the order sent,
+each after a blank line,
+so a correction never drops the full report before it,
+while its summary,
+declarations and result are the newest call's (`ReportIntake.recordExplicitReport`);
+the receipt of each later call says so.
 `reportEntryOf` (`src/core/tasks/reportEntry.ts`) reads a report event as a typed, versioned entry - its words, summary, result and what it declared - and leaves out, never guesses, a field an older writer stored in another shape.
 A report's `needs_firstmate`, `waiting_on_captain` reason and `check_back` `waiting_for` reach the first mate and the task's wait up to 4,000 characters (`DELIVERED_ASK_LIMIT`).
 A longer one is delivered as its first 4,000 characters followed by a mark naming how many it shows, its whole length and the read that returns the rest; the crewmate's receipt says the same, and the report's event keeps the whole words in `data.whole`.
@@ -1040,7 +1048,11 @@ A task's cards leave with it, so a close can take down a question nobody answere
   Its `data.lostQuestion` holds the card's id, title and choices, and compaction keeps it.
   Activity words it from the catalog (`recordNoteQuestionLost`).
 - **What stays in front of the captain.**
-  A question they had seen stays on the stack, marked ended with what ended it, until they close it (`docs/card-authoring.md`, "A question its task's close took down").
+  A question they had seen stays on the stack,
+  marked ended with what ended it,
+  until they close it,
+  and so does any crew card holding something they entered and never sent (`docs/card-authoring.md`,
+  "A question its task's close took down").
 - **What the first mate is told.**
   The answers of `settle_task`,
   `interrupt_crewmate` cancel and `update_task drop`,
@@ -1172,6 +1184,7 @@ saved as English text,
 keeps the same figures in English (`englishUse` in `src/core/placed/resourcePressure.ts`).
 The row stays live while the record is open, including when a background job continues after the model turn ends, and changes no task status or idle clock.
 The cell reads as a Use cell (`resourcesForUse`), so while it is all that asks and no crew work goes on its figure refreshes every four seconds, and every two while crew work runs or anything else reads (`docs/helper.md`, "Shared live readings").
+It asks for nothing while its window cannot be seen, and at once when it can again.
 The sampler and pressure notices are owned by `docs/helper.md`, "Running tasks’ resource use".
 A separate Run cell beside Use shows each caller-declared heavy run's computer, waiting or admitted state, and declared processor and memory amounts (`docs/heavy-runs.md`).
 A waiting run says what it awaits or how many runs are ahead; unavailable remote facts keep the last-known run explicitly unavailable, never completed.

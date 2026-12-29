@@ -424,8 +424,22 @@ The one way a follow-up holds its origin up is `blocks_me`, which adds a `blocks
 While nobody has started it, every report from the origin wakes the first mate and names it (`docs/report-sort.md`, row 2a).
 Migration 26 detaches the redundant parent edge from every live row whose parent is also its discovered-from origin, recording each in `followup_parent_backfill`; `blocks` edges are untouched, and closed rows keep their history.
 
+A task the first mate files for what a change's story leaves open,
+or an existing task that already holds it,
+is linked to that change the same way (`found_on` on `create_task`,
+`spawn_crewmate` and `update_task`,
+`TaskGraph.linkFound`).
+The report the app records from the story asks the first mate for it by the change's key.
+The link only lists the task: neither one ever waits on the other for it, which `src/core/tasks/foundLink.bounded.test.ts` checks for every pair of states.
+Its `linked` line saves whether the task was `filed` for the finding or already existed:
+a task filed for it reads `found on` the change and carries no New mark,
+and one that already existed keeps its own origin;
+the timeline of both says which change left it open.
+A merge step that later names such a task takes the link over as the host's, so its brief still reads the merged work.
+
 A detached follow-up must stay findable, so its origin is shown wherever the parent used to place it: `found on SCR-1` in the context-block index (`indexGraphNote`), `discovered_from` and `follow_ups` on a by-key `tasks` read, and rows under the settle card's strip, labelled "Filed while working on this", one per open follow-up with its key, title and one word (must close first, starts once this merges, “after this merges, waits for your Start”, working, queued, backlog) chosen from the links, status and start policy, never the title (`followupNotice`) - the one moment those follow-ups bear on the decision to land.
 A follow-up waiting for this merge reads its start policy first: on request it reads “after this merges, waits for your Start”, since the merge frees it for the captain's Start and never starts it; when ready it reads starts once this merges.
+The rows follow the links while the card is up: a card that went up with none gains them when a task is linked, and loses them as those tasks close (`settleCardFacts`).
 Each row's hover sentence adds a crew filing's standing with the first mate,
 as its Backlog wait reads it (`crewFilingStateOf`):
 the first mate's verdict,

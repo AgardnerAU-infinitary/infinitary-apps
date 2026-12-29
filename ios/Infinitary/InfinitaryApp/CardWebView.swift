@@ -48,6 +48,8 @@ import SwiftUI
     /// The page was handed the body, and the body was born and can take answers (INF-5445 piece 2).
     @ObservationIgnored private var mounted = false
     @ObservationIgnored private var bodyReady = false
+    /// The born body has read its answers, so its next reading says what it made of another screen's.
+    @ObservationIgnored private var bodyRead = false
     private let heightLag: TimeInterval
     /// INF-1524: a settle card draws its fact strip in a second, read-only host pinned above its choices, as the Mac does.
     /// INF-3881: a cover draws one part of the same body live and read-only, filling the screen (`covering`).
@@ -245,7 +247,7 @@ import SwiftUI
         votes = on
         if !on { voteInput = nil }
         guard mounted, let view else { return }
-        mounted = false; bodyReady = false
+        mounted = false; bodyReady = false; bodyRead = false
         page = Self.pageHTML
         if view.window != nil { loadOnWindow() }
     }
@@ -283,15 +285,16 @@ import SwiftUI
 
     /// INF-5445 piece 2: lets go of the card's draft when the body closes.
     @ObservationIgnored var detachDraft: (@MainActor () -> Void)?
-    /// Another screen changed the card's draft: a born body takes the answers by name and reads them back, and true says
-    /// so. A body not yet born starts with them, and false asks the draft to keep them for the next body too.
+    /// Another screen changed the card's draft: a body that has read its answers takes these by name and reads them back,
+    /// and true says so. One not yet born, or born and not read yet, starts with them, and false asks the draft to keep
+    /// them for the next body too.
     func fill(_ answers: PhoneJSON) -> Bool {
         guard part == .body, !card.isPast, failure == nil else { return false }
         if !bodyReady { fill = .array(PhoneDraftSync.withDraftAnswers(fill.list, answers.list)) }
         // Before its birth the page takes the whole fill, the mount's answers with every one that arrived since.
         guard mounted, let view, let argument = try? (bodyReady ? answers : fill).foundation else { return false }
         view.callAsyncJavaScript("window.phoneCard?.fill(answers)", arguments: ["answers": argument], in: nil, in: .page, completionHandler: nil)
-        return bodyReady
+        return bodyReady && bodyRead
     }
     private func fail() { failure = PhoneMessages.phoneCardWebStopped(); close() }
 
@@ -554,6 +557,7 @@ import SwiftUI
         }
         switch type {
         case "answers":
+            bodyRead = true
             reading = payload["reading"]; onReading?(reading); replyHandler(true, nil)
             // A field that grows as it types, such as a text area, keeps its caret in view.
             (view as? CardBodyView)?.queueReveal()

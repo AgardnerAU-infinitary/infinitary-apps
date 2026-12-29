@@ -29,6 +29,14 @@ A rename, a renewal, a restart or signing in again as the same account keeps the
 Removing the connection through the service forgets it, so whatever comes next under that id gets a new one, and so does a connection that answers for another account than the one it was first signed in as.
 An unreadable file reads as none, so every connection gets a new reference and nothing kept before is sent.
 A kept ask carries the reference as `connection` (`IntegrationAsk`), and the captain's click runs it only while its id still stands for that connection: otherwise it is refused as removed or replaced, and an ask kept before references existed is refused as kept before the app could tell connections apart.
+Once the references kept change,
+as when a connection is removed,
+its command edited or it answers for another account,
+each waiting ask kept for a reference no longer kept is refused before anyone presses it:
+its card is drawn without it or comes down,
+and its asker hears once that the app took it off the card and to ask again (`IntegrationAsks.withdrawReplaced`,
+also run as the app starts).
+It never moves to the connection now under its id; a signed-out connection's reference is still kept, so its asks wait.
 An Automation rule keeps it the same way (`docs/automation.md`, "Events").
 Discovery gives each row's reference as `connection` (the roster, `show`), and a caller may pass it in place of a name to reach exactly that connection ("Names").
 

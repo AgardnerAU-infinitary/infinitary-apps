@@ -20,6 +20,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | administrative template (Windows) | modèle d’administration | Windows’s own French name; the Group Policy editor shows « Modèles d’administration ». |
 | administrator password | Mot de passe administrateur | The account password for sudo, not a password to sign in over SSH. |
 | advice (on a review's findings) | conseil | The Advise button: "Conseiller". |
+| adviser (the model an Advise press asks) | conseiller | On its finding card's Advice block. |
 | agent plugins | plugins d’agent | Only the plugins turned on in the person's coding agent; a panel stays "panneau". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agent basé sur l’IA | "agents d’IA" for AI agents in general. |
 | Allow (secrets approval button) | « Autoriser » |  |
@@ -187,6 +188,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | middle half (Usage, Cost per task) | moitié centrale | The band between the quarter and three-quarter marks of a week's tasks. |
 | Mine (Community's tab, and the mark on the person's own item) | De moi | What the person made, whether or not it is shared; tab and mark read the same. |
 | model | modèle | |
+| Most added (an order of Community's Find) | Les plus ajoutés | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | montage | "limite de montages" for FUSE's limit. |
 | Move to a computer (the button on a task's record) | Déplacer vers un ordinateur | Opens the picker beside Déplacer vers; its confirm button is Déplacer. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Déplacer sans cela | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
@@ -196,6 +198,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | offline, disconnected (never said) | hors de portée | |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | À la demande / Difficile / Normale / Simple, Difficulté | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
 | Only this time (secrets approval button) | Seulement cette fois | Gives the secret to one run. |
+| Order (the menu that sorts Community's Find) | Ordre | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | hors de portée | Never "hors ligne" or "déconnecté". |
 | Override (a merge card's state where your words pass a hold) | Dérogation | The formal word for an exception to a rule; "exception" reads as an error. |
 | Overruled (the Wrapped number) | Corrigées | |

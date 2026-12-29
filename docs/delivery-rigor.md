@@ -608,7 +608,7 @@ otherwise the reviewer question's,
 then the usual review route,
 which prefers a provider other than both the reviewer's and the builder's,
 then one other than the reviewer's (`reviewAvoids`).
-With no model to take it, nothing starts and the card's line says so.
+With no model to take it, nothing starts and the card's block says so.
 
 Its one report carries a typed verdict (`REVIEW_ADVICE_VERDICT_SCHEMA`):
 advised or blocked and,
@@ -617,36 +617,45 @@ whether the finding is correct (yes,
 partly or no) with evidence,
 the option it would pick,
 up to two new options with their size,
-and one sentence why.
+and one sentence why, which its brief caps at 30 words because the card shows it.
 A card whose body asks no question of its own is one question, `choice`, whose options are the card's buttons.
 The host records the counts, sends the advice to the reviewer once in a `review-advice` notice and closes the advice.
 The reviewer revises the same card:
 where it agrees it moves Recommended,
-adds the option with its tradeoff row,
+adds the option, under the id the adviser gave it, with its tradeoff row,
 or withdraws a wrong finding into what it settled without asking;
 where it disagrees it says why under the question;
-and a folded Advice section holds each point with what it did about it.
+and a folded section, What I did with the advice, says so for each point and repeats none of the advice, which the app shows.
 A review's passing close keeps its running advice,
 as it keeps its card;
 with no reviewer left to answer,
-the card shows the advice unchanged in a block at the body's end,
-where a new option is chosen by writing it in.
-It does so for advice on an earlier version too when no reviewer heard it (no `toldAt`), as when the reviewer closed first or its notice never reached them;
-a revision after the reviewer heard it is their answer, so the card shows only the line, which still counts what the advice said.
+the card shows the advice and says the review closed before it could answer.
 The builder's close ends the advice with the card.
 
-The card carries one Advice line once the captain pressed Advise,
-in the app's words:
-running with the model,
-done with the model and its counts (findings,
-correct ones,
-picks that differ from the recommended option,
-new options),
-done on an earlier version that no reviewer heard it for,
-or not run and why.
-The host redraws the line, the button and the unanswered advice through `redrawSecondRead`.
+Once the captain pressed Advise, the card opens with one Advice block, above everything its reviewer wrote (`adviceBlock` in `src/core/orchestrator/reviewAdviceDraw.ts`, drawn by `outcomeBlock.ts`).
+Its headline says whether the adviser agrees, picks another option, offers a new one or finds the finding wrong, and what the reviewer did about it;
+under it are its pick against the card's recommendation, its reason in its own words, whether the finding is true and what else changed on the card, with what it checked folded.
+A card with several questions gets one row for each, and past three the ones the adviser agrees on fold.
+While advice runs the block says who is reading, and when it did not run, why.
+
+The block's words come from typed facts alone (`adviceOutcome` in `reviewAdviceOutcome.ts`):
+the kept verdict, and the options and recommendations at the press (`run.asked`) against those on the card now.
+A version later than the one the reviewer was told on (`run.toldVersion`) is the reviewer's answer.
+It never reads what the reviewer wrote, and says nothing where a fact is missing, as on advice from before the press kept its options:
+once the reviewer changed the options without the adviser's new one under its id, they may have added it under a value of their own,
+so the block says neither that it was left out, nor how to write it in, nor that a recommendation moved to the added option missed the adviser's pick.
+It says agrees only when every finding is true,
+every pick is the option the card recommended at the press and recommends now,
+and no option is new (`reviewAdviceDraw.bounded.test.ts` checks every combination).
+
+The adviser's pick and the option the card recommended before are tagged on the options and on the tradeoff chart's marks.
+The block carries which options those are in a template,
+and the frame draws the tags (`tagAdvice` in `src/shared/plugins/frameTagScript.ts`),
+so they never enter the reviewer's markup or the recorded answer.
+A finding card its reviewer turns into a note, its last question withdrawn, keeps the block of finished advice and offers no Advise.
+The host redraws the block and the button through `redrawSecondRead`.
 The code-review machinery leaves the advice out, as it does a critique (`isHostAssessment`).
-The advisor's words and its answer shape are scored by the evaluation kept in `tests/review-advice-eval/`.
+The adviser's words and its answer shape are scored by the evaluation kept in `tests/review-advice-eval/`.
 
 ### Choosing the model that reviews
 
@@ -685,7 +694,7 @@ It holds on that card only.
 The press sends it as `reviewModel` on the action's value (`review-model-menu` contract change).
 A named model runs as named, with no reviewer question; a level routes at that level, where a standing direction may still prefer a model.
 A picked model the menu no longer lists as able to take the run starts nothing:
-the Critique or Advice line says it did not run on that model and why,
+the Critique line or the Advice block says it did not run on that model and why,
 and Review carefully undoes the press as any start it cannot carry out.
 On iPhone, iPad and Android the same three buttons carry the chevron,
 and holding the button's words opens the menu too;

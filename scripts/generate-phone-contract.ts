@@ -195,8 +195,9 @@ try {
   // INF-4794: the computer pushes cards to a phone that hands it a registration once its welcome lists this change.
   // INF-5445 piece 2: each open card's unsent draft follows the captain to and from the phone once both list this change,
   // sent once they pause for the Mac's own quiet period.
-  const { CARD_DRAFTS: cardDraftsChange } = await runner.import<typeof import("../src/shared/cardDrafts.ts")>(join(REPO_ROOT, "src/shared/cardDrafts.ts"));
-  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${cardDraftsChange}.md`))) throw new Error(`No contract change ${cardDraftsChange}`);
+  const { CARD_DRAFTS: cardDraftsChange, ENDED_CARD_DRAFTS: endedCardDraftsChange } = await runner.import<typeof import("../src/shared/cardDrafts.ts")>(join(REPO_ROOT, "src/shared/cardDrafts.ts"));
+  for (const name of [cardDraftsChange, endedCardDraftsChange])
+    if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${name}.md`))) throw new Error(`No contract change ${name}`);
   // The phone draws a review button's model menu, sends its pick and shares the pick with the card's draft, once both list
   // this change: a home without it reads a press and a draft strictly.
   const { REVIEW_MODEL_MENU: reviewModelMenuChange } = await runner.import<typeof import("../src/shared/reviewModels.ts")>(join(REPO_ROOT, "src/shared/reviewModels.ts"));
@@ -457,6 +458,7 @@ public enum PhoneContract {
     public static let settingsCurrent = ${JSON.stringify(settingsCurrentChange)}
     public static let cardDrafts = ${JSON.stringify(cardDraftsChange)}
     public static let reviewModelMenu = ${JSON.stringify(reviewModelMenuChange)}
+    public static let endedCardDrafts = ${JSON.stringify(endedCardDraftsChange)}
     public static let feedPushStamp = ${JSON.stringify(feedPushStampChange)}
     public static let choiceAttachments = ${JSON.stringify(choiceAttachmentsChange)}
     public static let catchUpShown = ${JSON.stringify(catchUpShownChange)}
@@ -768,7 +770,7 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
       frameParts: partsChange, cardAnnotations: annotationsChange, boardWithoutClosed: boardWithoutClosedChange,
       secretsAsk: secretsAskChange, secretsBring: secretsBringChange, secretBringCardPrefix: bringCardPrefix,
       cardAnswerSkipped: answerSkippedChange, cardAnsweredByCrewmate: answeredByCrewmateChange, settingsCurrent: settingsCurrentChange,
-      cardDrafts: cardDraftsChange, reviewModelMenu: reviewModelMenuChange, feedPushStamp: feedPushStampChange, choiceAttachments: choiceAttachmentsChange, catchUpShown: catchUpShownChange,
+      cardDrafts: cardDraftsChange, endedCardDrafts: endedCardDraftsChange, reviewModelMenu: reviewModelMenuChange, feedPushStamp: feedPushStampChange, choiceAttachments: choiceAttachmentsChange, catchUpShown: catchUpShownChange,
       removalNotice: removalNoticeChange,
     }).map(([name, value]) => ktConst(name, value)),
     ktConst("draftQuietMs", DRAFT_QUIET_MS),

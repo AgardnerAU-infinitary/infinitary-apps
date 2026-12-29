@@ -332,6 +332,8 @@
     "other": "{project}: {count} tarefas verificadas quanto a etiquetas; {missed} ficaram sem resposta e continuam sem verificação."
   },
   "feedUndelivered": "Mensagem não entregue: {why}",
+  "feedUnrecordedTaskJobs": "As rotinas mantidas da tarefa {task}, da qual seu imediato não tem registro, continuam rodando em {name} e aparecem em Continua rodando: {jobs}.",
+  "feedUnrecordedTaskStops": "{name} rodou os comandos de parada da tarefa {task}, da qual seu imediato não tem registro: {stops}.",
   "feedUnsafeDataReaderReported": "O leitor de dados não seguros relatou; as palavras dele estão no registro.",
   "feedUpdated": "Atualizada: {text}",
   "feedWorkHoursCleared": "{who}{computer} volta a aceitar a qualquer hora o trabalho que o app envia para ele por conta própria",

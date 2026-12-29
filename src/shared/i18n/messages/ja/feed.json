@@ -306,6 +306,8 @@
     "other": "{project}: {count} 件のタスクのタグを確認しました。{missed} 件は回答がなく、未確認のままです。"
   },
   "feedUndelivered": "メッセージ未送達：{why}",
+  "feedUnrecordedTaskJobs": "一等航海士に記録のないタスク {task} の残したジョブは {name} で実行が続き、継続中のジョブに表示されます: {jobs}。",
+  "feedUnrecordedTaskStops": "{name} がタスク {task} の停止処理を実行しました。一等航海士にはこのタスクの記録がありません: {stops}。",
   "feedUnsafeDataReaderReported": "安全でないデータの読み手が報告しました。その内容は記録にあります。",
   "feedUpdated": "更新：{text}",
   "feedWorkHoursCleared": "{who}{computer} はアプリが自ら送る作業を再びいつでも引き受けます",

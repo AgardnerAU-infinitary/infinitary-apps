@@ -21,7 +21,7 @@ export const BOUNDED_TABLES: Record<string, string> = {
   ask_thread_carries:
     "filled once by its migration with the messages open at the update to one thread per message; nothing adds a row after",
   card_drafts:
-    "rows only for open cards: its triggers delete a card's rows when the card is resolved or removed",
+    "rows only for cards in front of the captain: its triggers delete a card's rows when the card is resolved, closed after it ended there, or removed",
   task_search_queue:
     "TaskSearchIndex.prune deletes the changes the index took in once a second when more than 50 stand; only those and the ones not yet taken in stay",
   task_event_sets: "one row per timeline set TASK_EVENT_SETS defines (taskEventSets.ts)",

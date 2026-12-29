@@ -98,4 +98,6 @@ jobs:
       - name: Run a Claude crewmate against its real managed tier
         env:
           INFINITARY_CLAUDE_MANAGED_TIER_FILE: /etc/claude-code/managed-settings.json
+        # A session of its own (docs/testing/step-own-session.md).
+        shell: setsid --wait bash --noprofile --norc -eo pipefail {0}
         run: pnpm test --project integration src/core/claude/claudeHooks.integration.test.ts

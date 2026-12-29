@@ -351,6 +351,12 @@ export const frameAnswersSchema = z.object({
   /** Named questions with a control the frame can step to. */
   steps: answerCount.optional(),
   answers: z.array(frameAnswerSchema).max(CARD_MAX_ANSWERS),
+  /**
+   * The preview settings among the answers that the page set itself - as it
+   * opened, from a draft, or with the captain having done nothing in it -
+   * by name. A draft never takes one as the captain's own (INF-21585).
+   */
+  pageSet: z.array(frameAnswerSchema.shape.name).max(CARD_MAX_ANSWERS).optional(),
 });
 /**
  * A reading of the form. The one a footer click asked for (`collect`) also

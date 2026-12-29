@@ -123,7 +123,7 @@ An unknown runway has no verdict, while an already empty scope still reports emp
 
 Two account choices sit on this tab, and each names whose work it steers.
 An account row's menu holds "Prefer for crew work",
-the provider's account pin (`AccountVault.setPin`) that account selection for crewmates and decisions reads (crew work passes over it at 10% or less left when another crew account has more:
+the provider's account pin (`AccountVault.setPin`) that account selection for crewmates and decisions reads (crew work passes over it at 10% or less left when another account may take over:
 `docs/quota.md`,
 "Which account serves");
 its row carries a ✱ that says "Crew work prefers this account" on rest and in its accessible name,

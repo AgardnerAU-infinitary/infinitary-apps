@@ -52,12 +52,20 @@ import {
   shown,
   signedIn,
   siteOf,
+  tellPages,
   titleOf,
   toldApp,
 } from "./browserRecord";
 import { CaptainInput } from "./captainInput";
 import { type ConnectionGuardHandle, startConnectionGuard } from "./connectionGuard";
-import { CrewmateCommands, refused } from "./crewmateCommands";
+import {
+  type BrowserAnswer,
+  CrewmateCommands,
+  refused,
+  stoppedFirst,
+  stoppedOpening,
+} from "./crewmateCommands";
+import { type CrewmateTurn, CrewmateTurns } from "./crewmateTurns";
 import { checkOpenable, decidePageRequest, headersOf, originKey, pageBlock } from "./destinations";
 import { PageDiagnostics } from "./diagnostics";
 import { captainEngineRefusal } from "./engineRefusal";
@@ -115,7 +123,8 @@ export type {
  * reach (each browser's own connection guard, `connectionGuard.ts`), what
  * the crewmate reads (`outline.ts`), and every refusal's words. One command
  * runs at a time per task, each within a bound, so a stuck page answers in
- * words rather than holding the crewmate's turn. Its owners each hold one
+ * words rather than holding the crewmate's turn; its stop alone goes ahead
+ * (`crewmateTurns.ts`). Its owners each hold one
  * typed view of it (`BrowsersCore`, `browserRecord.ts`): the crewmate's
  * commands (`crewmateCommands.ts`), its actions on a page
  * (`pageActions.ts`), the signed-in sites it allows and the kept profile
@@ -261,8 +270,10 @@ export class TaskBrowsers {
   private readonly viewSizes = new Map<string, { sink: BrowserFrameSink; size: TaskBrowserSize }>();
   /** Browsers with a resize waiting: it takes the newest size when it runs. */
   private readonly resizing = new WeakSet<Browser>();
-  /** One command at a time per task, in the order they came. */
+  /** One command at a time per task, in the order they came but for a stop that ends the running one. */
   private readonly queues = new Queues<string>();
+  /** What each task's crewmate asked and has not been answered, so its stop can end it. */
+  private readonly turns = new CrewmateTurns();
   /**
    * A click at a control's place, or a resize, one at a time per browser:
    * neither starts while the other runs, so a page never moves between a
@@ -671,59 +682,69 @@ export class TaskBrowsers {
   forTask(taskId: string): CrewmateBrowser {
     const commands = this.commands;
     const policy = () => (this.disabled() ? browserPolicyRefusal() : undefined);
-    return {
-      navigate: async ({ start: asked, ...input }) => {
-        if (this.disabled()) return browserPolicyRefusal();
-        const cancelled = this.policyCancellation();
-        const { starts } = this.options;
-        const probe = answerProbeOf(this.options, taskId);
-        // A saved start runs before the queue: the captain's moves never wait behind a build.
-        const before =
-          asked && !this.control.held(taskId)
-            ? await startBeforeOpen({ taskId, url: input.url, asked, starts, probe, cancelled })
-            : undefined;
+    const queued = (work: () => Promise<BrowserAnswer>) => this.queues.run(taskId, work);
+    const ask = (ends: boolean, run: () => BrowserAnswer | Promise<BrowserAnswer>) =>
+      this.turns.ask(
+        taskId,
+        ends,
+        queued,
+        async () => policy() ?? this.control.held(taskId) ?? run(),
+        stoppedFirst,
+      );
+    const open = async (
+      turn: CrewmateTurn,
+      { start: asked, ...input }: Parameters<CrewmateBrowser["navigate"]>[0],
+      inOrder: (work: () => Promise<BrowserAnswer>) => Promise<BrowserAnswer>,
+    ): Promise<BrowserAnswer> => {
+      if (this.disabled()) return browserPolicyRefusal();
+      const off = this.policyCancellation();
+      const cancelled = () => off() || turn.stopped();
+      const { starts } = this.options;
+      const probe = answerProbeOf(this.options, taskId);
+      // A saved start runs before the queue: the captain's moves never wait behind a build.
+      const before =
+        asked && !this.control.held(taskId)
+          ? await startBeforeOpen({ taskId, url: input.url, asked, starts, probe, cancelled })
+          : undefined;
+      if (off()) return browserPolicyRefusal();
+      if (before && "refused" in before) return refused(before.refused);
+      const answer = await inOrder(async () => {
         if (cancelled()) return browserPolicyRefusal();
-        if (before && "refused" in before) return refused(before.refused);
-        return this.queues
-          .run(taskId, async () => {
-            if (cancelled()) return browserPolicyRefusal();
-            const answer =
-              this.control.held(taskId) ?? (await commands.navigate(taskId, input, cancelled));
-            if (cancelled()) return browserPolicyRefusal();
-            const open = this.browsers.has(taskId);
-            return startAfterOpen(taskId, answer, before, open, this.options.starts);
-          })
-          .finally(() => this.outages.answeredAgain(taskId));
-      },
-      inspect: (input) =>
-        this.queues.run(
-          taskId,
-          async () => policy() ?? this.control.held(taskId) ?? commands.inspect(taskId, input),
-        ),
-      act: (input) =>
-        this.queues.run(
-          taskId,
-          async () => policy() ?? this.control.held(taskId) ?? this.actions.act(taskId, input),
-        ),
-      capture: (input) =>
-        this.queues.run(
-          taskId,
-          async () => policy() ?? this.control.held(taskId) ?? commands.capture(taskId, input),
-        ),
+        return this.control.held(taskId) ?? (await commands.navigate(taskId, input, cancelled));
+      });
+      if (off()) return browserPolicyRefusal();
+      return startAfterOpen(taskId, answer, before, this.browsers.has(taskId), starts);
+    };
+    return {
+      navigate: (input) =>
+        this.turns
+          .open(taskId, queued, (turn, inOrder) => open(turn, input, inOrder), stoppedFirst)
+          .finally(() => this.outages.answeredAgain(taskId)),
+      inspect: (input) => ask(true, () => commands.inspect(taskId, input)),
+      act: (input) => ask(false, () => this.actions.act(taskId, input)),
+      capture: (input) => ask(false, () => commands.capture(taskId, input)),
       // A crewmate whose request still waits may withdraw it, keeping the browser, or stop it.
-      close: (input) =>
-        this.queues.run(
-          taskId,
-          async () =>
-            policy() ??
-            this.control.held(taskId, { waiting: false }) ??
-            (input?.withdraw ? this.control.withdraw(taskId) : commands.close(taskId, input?.page)),
-        ),
-      pages: () =>
-        this.queues.run(
-          taskId,
-          async () => policy() ?? this.control.held(taskId) ?? commands.pages(taskId),
-        ),
+      close: (input) => {
+        const refusal = () => policy() ?? this.control.held(taskId, { waiting: false });
+        if (input?.withdraw || input?.page !== undefined) {
+          return this.turns.ask(
+            taskId,
+            false,
+            queued,
+            async () =>
+              refusal() ??
+              (input.withdraw ? this.control.withdraw(taskId) : commands.close(taskId, input.page)),
+            stoppedFirst,
+          );
+        }
+        return this.turns.stop(taskId, queued, {
+          refusal,
+          open: () => this.browsers.has(taskId),
+          close: () => commands.close(taskId),
+          opening: stoppedOpening,
+        });
+      },
+      pages: () => ask(true, () => commands.pages(taskId)),
     };
   }
 
@@ -1153,6 +1174,7 @@ export class TaskBrowsers {
           notices.tunnels.set(refusal.host, refusal);
           notices.block(refusal.host, refusal.noRoute ? "no-route" : refusal.kind);
         },
+        onCertificateAsked: (asker) => tellPages(browser, asker),
         ...(this.options.lookup ? { lookup: this.options.lookup } : {}),
         ...(this.options.localDialProcess
           ? { localDialProcess: this.options.localDialProcess }
@@ -1231,6 +1253,9 @@ export class TaskBrowsers {
           browser.notices.tunnels.set(refusal.host, refusal);
           browser.notices.block(refusal.host, refusal.noRoute ? "no-route" : refusal.kind);
         }
+      },
+      onCertificateAsked: (asker) => {
+        for (const browser of kept()) tellPages(browser, asker);
       },
       ...(this.options.lookup ? { lookup: this.options.lookup } : {}),
       ...(this.options.localDialProcess ? { localDialProcess: this.options.localDialProcess } : {}),

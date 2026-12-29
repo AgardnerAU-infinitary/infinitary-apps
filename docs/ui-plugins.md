@@ -142,7 +142,7 @@ Inside the frame it exposes `window.inf` and nothing more:
 | `inf.store(request)` / `inf.onStore(cb)` | the mount's own store slice (a panel in the frame realm's `PanelProps.store`): get, set, delete, list by key; `onStore` hears its keys change | the slice the HOST bound to the mount (`FrameMountSpec.store`); refused on a mount bound to none |
 | `inf.data(src)` | the text of a data file a card's body names by `src` (`docs/card-authoring.md`, "Data by reference") | the names the HOST read from the card's body (`FrameMountSpec.data`); refused on a mount with none and for any other address |
 | `inf.bytes(src)` | an `ArrayBuffer` of a binary file a card's body names by `src` (`docs/card-authoring.md`, "Code and binary files by reference") | the names the HOST read from the card's body (`FrameMountSpec.binary`); refused on a mount with none and for any other address |
-| `inf.stage(name, value, apply?)` | a JSON snapshot staged under a name beside a card body's form; kept in the card's unsent draft, which every window shows (`docs/card-authoring.md`, "Unsent picks follow you"), and sent only with a footer click or author-directed reply; `apply(snapshot)` sets the preview's own controls to a setting from another window or a later birth, and a press sends only what the preview stages back; with no `apply`, or one that fails, the preview keeps what it shows and sends | the answers' 64 KiB bound at submission |
+| `inf.stage(name, value, apply?)` | a JSON snapshot staged under a name beside a card body's form; once the captain moves it, it is kept in the card's unsent draft, which every window shows, while one the page staged by itself, such as its opening setting, stays in that page (`docs/card-authoring.md`, "Unsent picks follow you"); either is sent only with a footer click or author-directed reply; `apply(snapshot)` sets the preview's own controls to a setting from another window or a later birth, and a press sends only what the preview stages back; with no `apply`, or one that fails, the preview keeps what it shows and sends | the answers' 64 KiB bound at submission |
 | `inf.expand(element, state)` / `inf.expanded(element)` | a `data-inf-expand` part of the body full screen in a live copy of the body, at its state, which comes back as an `inf-expanded` event on close; `expanded` reads the state in the copy and fixes the part to the window, a pinch reaching it as Ctrl-scroll | a mount that offers it (`keys.expand`); 4,096 bytes of state; the captain's own press |
 | `inf.picture(svg)` | one of the body's own drawings in the picture viewer, as a press on a diagram sends it, marked as asked; one-way, nothing comes back | a mount that opens pictures; the host's own gesture and focus rules, as for a press |
 
@@ -238,7 +238,11 @@ memory and disk space observations,
 with receiver-owned age and unknown reasons,
 through `inf:computers:resources` and its same-named value push (`docs/helper.md`,
 "Shared live readings").
-Its polling only renews a bounded demand lease; the core's `ComputerResourceFeed`, not a subscriber's executor, owns the single per-computer sampling cadence.
+Its polling only renews a bounded demand lease,
+and rests while the window cannot be seen (`pollWhileSeen`);
+the core's `ComputerResourceFeed`,
+not a subscriber's executor,
+owns the single per-computer sampling cadence.
 The renderer shares its upstream resource push and fans the same frozen value out to every local subscriber.
 Personal panels may declare this read; no undeclared frame or panel can subscribe.
 No resource refresh writes the task record or the panel store.
@@ -707,7 +711,7 @@ Four pieces:
 
 The compiler points every panel's host imports at `app-frame://lib/<file>`; the allowlist is the same for every source.
 `FramedPanelBody` is that frame for every panel; what the host knows about the captain's own that its code cannot say, such as background work it stopped, is the status mark beside the title (`FramedPanelStatus`; `docs/personal-panels.md`, "The status mark"), never a line above the frame.
-`capture_panel` photographs a framed panel by reading each frame's own markup and CSS inside that frame and setting it back as a script-free `srcdoc` frame in the hidden capture document (`src/main/host/panelCapture.ts`).
+`capture_panel` with an `id` photographs a framed panel by reading each frame's own markup and CSS inside that frame and setting it back as a script-free `srcdoc` frame in the hidden capture document (`src/main/host/panelCapture.ts`).
 
 The evidence: `tests/e2e/installed-panels.spec.ts` (an added panel drawn in its frame from its consented view), `tests/e2e/installed-panel-containment.spec.ts` (a hostile panel refused at every way out, and a runaway one torn down while its sibling draws), and `docs/live-prototype-security.md` ("The frame realm") for the review.
 

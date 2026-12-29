@@ -2680,6 +2680,7 @@
   "settingsSecretsUnlockToUse": "Mở khóa hoặc kiểm tra kho lưu trữ để dùng các bí mật của bạn. Các yêu cầu duyệt vẫn tiếp tục chờ.",
   "settingsSecretsWaitForChange": "Chờ thay đổi hiện tại hoàn tất.",
   "settingsSecretsWaitForSaving": "Chờ quá trình lưu hoàn tất.",
+  "settingsSharingAddCount": "Khi Chẩn đoán đang bật, việc thêm một mục từ Cộng đồng cho Infinitary Labs biết mục nào đã được thêm, để hiển thị tổng số của mục đó cho mọi người. Không có gì khác được gửi kèm, và không có gì được tính khi Chẩn đoán đang tắt.",
   "settingsSharingAskBody": "Mô hình cục bộ được huấn luyện từ các bản ghi quyết định mà người dùng chọn chia sẻ. Thuyền phó của bạn có thể gửi các bản ghi đã ẩn thông tin riêng của chính nó, hiển thị đầy đủ trước khi có gì rời khỏi máy. Mô hình hoạt động như nhau dù bạn chọn cách nào, và đây là lần duy nhất ứng dụng hỏi.",
   "settingsSharingAskContribute": "Đóng góp",
   "settingsSharingAskNotNow": "Để sau",

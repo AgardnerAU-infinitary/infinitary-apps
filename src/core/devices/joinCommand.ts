@@ -29,6 +29,7 @@ import {
   commandNeeds,
   commandNothingToSend,
   commandUsed,
+  installedStartFailed,
   lingerStays,
   macAsk,
   needsCurl,
@@ -336,13 +337,14 @@ const INSTALL_CASES = Object.entries(INSTALL_LINES)
  * and any later words are the link's other addresses.
  *
  * On Linux it first looks for an Infinitary installed there, which joins by
- * itself when it is this computer's version and stops with the line that
- * updates it when not; on Ubuntu 24.04 and 26.04 with none, after the yes it
- * gets the Ubuntu package from this computer and installs it with sudo, as
- * adding the computer by its address does; any other Linux names what the
- * AppImage and its work lack before it asks, and gets the AppImage. A Linux
- * computer that joined keeps its work running after its user logs out where
- * systemd lets that user say so, or names the one line that does.
+ * itself when it is this computer's version, stops with the line that
+ * updates it when not and with its own error when it could not start; on
+ * Ubuntu 24.04 and 26.04 with none, after the yes it gets the Ubuntu package
+ * from this computer and installs it with sudo, as adding the computer by
+ * its address does; any other Linux names what the AppImage and its work
+ * lack before it asks, and gets the AppImage. A Linux computer that joined
+ * keeps its work running after its user logs out where systemd lets that
+ * user say so, or names the one line that does.
  *
  * A Mac given a download asks the home first whether the code is still open
  * (`check`), then downloads and checks it there with `MAC_DOWNLOAD`, its
@@ -374,8 +376,13 @@ const MAC_SCRIPT = [
   // the search path - joins by itself, asking its own yes, with nothing got
   // from this computer; one of another version stops with the line that
   // updates it (captain's picks on INF-1181).
+  // Its version is on the line that starts with its name and a digit, since
+  // copies released since v0.8.20 can print a note about the keyring first.
+  // One that names no version could not start, and what it said is shown
+  // instead. The braces and `:` keep the shell's own word on a crash, such as
+  // "Trace/breakpoint trap", with what it said rather than ahead of it.
   'I=""; if [ "$W" = linux ]; then if [ -x "$O" ]; then I="$O"; else I="$(command -v infinitary 2>/dev/null)"; fi; fi',
-  `if [ -n "$I" ]; then v="$("$I" work version 2>/dev/null | head -n 1)"; v="\${v#Infinitary }"; v="\${v%% *}"; if [ "$v" != "$V" ]; then ${say(OTHER_VERSION.slice(0, 1))}; if [ -n "$Q" ] && command -v dpkg-query >/dev/null 2>&1 && dpkg-query -W infinitary >/dev/null 2>&1; then Z="$Q"; ${say(OTHER_VERSION.slice(1, -1))}; else ${say(otherVersion(NAME, VERSION, null).slice(1, -1))}; fi; ${say(OTHER_VERSION.slice(-1))}; exit 1; fi; j "$I" work join; exit "$r"; fi`,
+  `if [ -n "$I" ]; then Z="$( { "$I" work version; :; } 2>&1)"; v="$(printf "%s\\n" "$Z" | sed -n "s/^Infinitary \\([0-9][^ ]*\\).*/\\1/p" | head -n 1)"; if [ -z "$v" ]; then if [ -n "$Z" ]; then ${say(installedStartFailed(WHAT))}; else ${say(installedStartFailed(null))}; fi; exit 1; fi; if [ "$v" != "$V" ]; then ${say(OTHER_VERSION.slice(0, 1))}; if [ -n "$Q" ] && command -v dpkg-query >/dev/null 2>&1 && dpkg-query -W infinitary >/dev/null 2>&1; then Z="$Q"; ${say(OTHER_VERSION.slice(1, -1))}; else ${say(otherVersion(NAME, VERSION, null).slice(1, -1))}; fi; ${say(OTHER_VERSION.slice(-1))}; exit 1; fi; j "$I" work join; exit "$r"; fi`,
   // Ubuntu 24.04 and 26.04 with none get the Ubuntu package, which keeps the
   // sandbox on and brings git and Xvfb, and install it with sudo, as adding
   // the computer by its address does; an account that may not stops here.

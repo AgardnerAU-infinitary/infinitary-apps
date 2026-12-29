@@ -184,6 +184,8 @@ Darf kein Konto ein Projekt ausführen, wartet seine Arbeit, und eine Zeile in d
 
 Wenn du zwei oder mehr Konten des Anbieters hast, den dein erster Offizier nutzt, lässt dich Einstellungen wählen, auf welchem dein erster Offizier antwortet.
 Ein Etikett **Offizier** markiert dieses Konto.
+Crew-Arbeit nutzt dieses Konto zuletzt.
+Neue Crew-Arbeit nimmt es nur, wenn kein anderes Konto dieses Anbieters die Arbeit übernehmen kann, oder solange jedes andere, das es kann, noch 10 % oder weniger hat und dieses Konto mehr als 15 %.
 
 ## Neue Modelle {#new-models}
 

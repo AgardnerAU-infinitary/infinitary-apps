@@ -46,6 +46,7 @@ import type {
   TaskMoveFrom,
   TurnImage,
 } from "./cards";
+import type { ChangeEvent } from "./changePresses";
 import type {
   Idle,
   OpenExternalResult,
@@ -246,6 +247,11 @@ import type { WorkHours } from "./workHours";
 
 /** The one frozen API surface the preload exposes as `window.infinitary`. */
 export type FirstmateApi = SignInsApi & {
+  /**
+   * Every change request this page makes, told as it leaves and as it settles
+   * (primitives/predicted-changes.md), so the window draws a press at once.
+   */
+  changes: { follow: (listener: (event: ChangeEvent) => void) => () => void };
   secrets: {
     /**
      * Whether this build keeps protected storage; without it Settings offers no Secrets tab.

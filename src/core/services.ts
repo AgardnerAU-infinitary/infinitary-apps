@@ -348,7 +348,7 @@ async function buildServices(
   // Boot recovery and the inbox below word their turns in the captain's choice.
   await speakChoice(settings.getAppearance().language, options.computerLanguage);
   if (!options.paused) closeInterruptedSetups(tasks);
-  const sharing = startHomeSharing({ host, settings, emit, tasks, policy });
+  const sharing = startHomeSharing({ host, settings, emit, tasks, policy, standIns });
   const { launchWatch, enteredSafeMode, personalPanelsEnabled } = watchHomeLaunch({
     settings,
     standIns,
@@ -717,6 +717,7 @@ async function buildServices(
     outsideReads,
     moveKeys: moveIntegrationKeys,
     offerPanels,
+    onConnectionsChanged,
   } = startHomeIntegrations({
     host,
     paths,
@@ -910,6 +911,7 @@ async function buildServices(
     accountForge: forges.accountForge,
     githubGateway,
     held: feedbackHost.held,
+    drawPreview: host.panelPreviewer,
     now: ticker.now,
   });
   // A call's voice reads the card in front with its picks, so a change to its draft reaches the call too.
@@ -944,6 +946,7 @@ async function buildServices(
   const watchGate = new WatchGate(forges.calls);
   const supervisor: CrewSupervisor = startHomeCrew({
     theirStories,
+    boardTasks: async () => (await taskProtocol.boardRead()).tasks,
     watchGate,
     actionGate,
     webSearch,
@@ -1043,6 +1046,7 @@ async function buildServices(
     },
   });
   attachCrewFacts(taskFacts, supervisor, computerLoads);
+  onConnectionsChanged(() => supervisor.integrationAsks.withdrawReplaced());
   closingResolutionOf = (taskId) => supervisor.cards.newestResolutionForTask(taskId);
   const { secrets, secretBrings } = startHomeSecrets({
     host,
@@ -1109,7 +1113,7 @@ async function buildServices(
     preferences,
     tasks,
     ticker,
-    sharing: { listUrl: standIns.listingsUrl, made: shareHost },
+    sharing: { listUrl: standIns.listingsUrl, made: shareHost, counter: sharing },
     addedChanged: () => emit("inf:settings:added:changed", {}),
   });
   startTimings.mark("crew-plugins");
@@ -1669,7 +1673,13 @@ async function buildServices(
     startShare: (item) =>
       startShare(item, { items: shareHost.items, runbooks, tasks, intake: supervisor.intake }),
     madeItems: () =>
-      madeItems({ items: shareHost.items, login: shareHost.login, held: listings.held, tasks }),
+      madeItems({
+        items: shareHost.items,
+        login: shareHost.login,
+        held: listings.held,
+        facts: listings.facts,
+        tasks,
+      }),
     panelMounts,
     get browsers() {
       return readBrowsers();

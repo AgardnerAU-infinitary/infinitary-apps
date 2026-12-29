@@ -306,9 +306,10 @@ import Testing
         }
         /// The computer answers what it heard, or only the first pieces of it, and the phone has read the answers.
         func answer(first count: Int = .max) async throws { try computer.answerSpeech(first: count); try await answersRead() }
-        /// The phone sends and reads in order, so once this read has its answer, all speech before it has left and every
-        /// answer before it is counted.
-        private func answersRead() async throws { _ = try await session.liveVoiceState() }
+        /// The call sends each piece from a task of its own, so this read leaves from one made after it: asked for at
+        /// once, it would leave first. The phone sends and reads in order, so once it has its answer, all speech before
+        /// it has reached the computer and every answer before it is counted.
+        private func answersRead() async throws { _ = try await Task { try await session.liveVoiceState() }.value }
         func end() { session.call.hangUp(); session.stop() }
     }
 

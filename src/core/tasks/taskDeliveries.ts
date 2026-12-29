@@ -1507,9 +1507,10 @@ export class TaskDeliveries {
     this.writer.writeDeliveryRecords(id, {
       captainAction: { ...action, state: "deferred", ...to },
     });
-    // The captain's Not now: the timeline says what brings the card back, or
-    // that nothing is set to (docs/required-actions.md, "A step's way back").
-    // Every path a Not now takes reaches here, so only the first one notes it.
+    // The captain's Not now, the only caller that gives no state: the timeline
+    // says what brings the card back, or that nothing is set to
+    // (docs/required-actions.md, "A step's way back"). Every path a Not now
+    // takes reaches here, so only the first one notes it.
     if (!to && action.state !== "deferred") {
       const back = stepWayBackSaid(stepWayBack(this.tasks.graph, this.tasks.get(id)));
       this.tasks.note(

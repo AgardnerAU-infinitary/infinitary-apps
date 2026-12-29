@@ -234,6 +234,7 @@ export class TaskCapture {
             .listFrom(taskId, "discovered-from")
             .filter((link) => link.actor !== "host" || filedBy.has(link.toId))
             .filter((link) => link.actor !== "crewmate" || !crewFound(taskId))
+            .filter((link) => this.tasks.graph.namedFound(taskId, link.toId) === undefined)
             .map((link) => link.toId);
         },
         foundOn: (taskId) => this.foundOn(taskId),
@@ -497,12 +498,20 @@ export class TaskCapture {
     return walk(id);
   }
 
-  /** The tasks whose crewmate found this one outside their own work (`file_followup`), never a program it started for it. */
+  /**
+   * The tasks this one was found on: whose crewmate found it outside their own
+   * work (`file_followup`), never a program it started for it, or whose change
+   * the first mate named when filing it (`TaskGraph.namedFound`).
+   */
   private foundOn(id: string): string[] {
-    if (this.writer.store.get(id)?.shape?.program) return [];
+    const crewFound = !this.writer.store.get(id)?.shape?.program;
     return this.writer.links
       .listFrom(id, "discovered-from")
-      .filter((link) => link.actor === "crewmate")
+      .filter(
+        (link) =>
+          (link.actor === "crewmate" && crewFound) ||
+          this.tasks.graph.namedFound(id, link.toId) === true,
+      )
       .map((link) => link.toId);
   }
 

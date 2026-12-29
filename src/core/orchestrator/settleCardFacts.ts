@@ -136,7 +136,7 @@ export type SettleFactsReading = {
    * no offer to compare.
    */
   behind?: (card: Card) => MergeBehind | null | undefined;
-  /** The rows of work the crew filed under the task's name now (`SettleFacts.followupNotice`). */
+  /** The rows of work filed under the task's name now (`SettleFacts.followupNotice`). */
   followups?: () => string | undefined;
   /** The titles of the review's questions about the task still waiting on the captain. */
   reviewQuestions?: () => readonly string[];
@@ -246,11 +246,17 @@ export function settleCardFacts(card: Card, read: SettleFactsReading): Card {
     return merge !== undefined && !merge.review && !action.passes;
   };
   // The follow-up rows follow the record like the strip (INF-4031): a row
-  // whose task closed goes, and the rows go when none is open.
-  if (read.followups && FOLLOWUPS.test(card.body)) {
-    const rows = read.followups() ?? "";
-    const body = card.body.replace(FOLLOWUPS, () => rows);
-    if (body !== card.body) card = { ...card, body };
+  // whose task closed goes, and the rows go when none is open. A merge card
+  // that went up with none gains them where its emit would have put them,
+  // since what a change leaves open is filed only after its card is up. A
+  // card offering Send for review stands for the same change's merge.
+  if (read.followups) {
+    const carried = FOLLOWUPS.test(card.body);
+    if (carried || mergeActionsOf(card).length > 0 || card.actions.some((a) => a.sendDraft)) {
+      const rows = read.followups() ?? "";
+      const body = carried ? card.body.replace(FOLLOWUPS, () => rows) : `${card.body}${rows}`;
+      if (body !== card.body) card = { ...card, body };
+    }
   }
   // A card behind its change holds its Merge (INF-4031): the click would
   // only be refused, so no such button is left, and one line says why. A

@@ -71,7 +71,11 @@
   },
   "cards-drafts": {
     "iphone": {
-      "reads": 517,
+      "reads": 714,
+      "launches": 2
+    },
+    "ipad": {
+      "reads": 697,
       "launches": 2
     }
   },

@@ -14,6 +14,18 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     LISTED_WORDS_MAX: physical(
       "the search field takes no more than 200 characters; the person deletes words to type others",
     ),
+    LISTED_PICTURE_BYTES_MAX: outside(
+      "the registry refuses a larger picture, so a record naming one is not its own; the panel shows its name in place of a picture",
+    ),
+  },
+  // A shared panel's pictures, drawn from made-up answers (docs/listing-share.md, "A panel's pictures").
+  "src/shared/panelPreview.ts": {
+    PANEL_PREVIEW_MAX_CSS_HEIGHT: physical(
+      "the window draws no taller; the picture is cut at the bottom and the answer says so, and shorter samples show the whole panel",
+    ),
+    SAMPLES_MAX: physical(
+      "a samples file answers 200 reads and 200 calls; one entry with no args answers every ask of its name",
+    ),
   },
   // A person's hooks cross the connection with each prompt and their kept
   // copies travel in the personal set (docs/hooks.md); the list and each
@@ -38,7 +50,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     // The approved plan for Advise on review findings: up to two new options a question.
     NEW_OPTIONS_MAX: {
       rests: "consent",
-      way: "an advisor that sees more than two better options offers its best two; the person still writes any other answer in on the card",
+      way: "an adviser that sees more than two better options offers its best two; the person still writes any other answer in on the card",
     },
   },
   // A voice pass on a graphics card takes seconds; one on Microsoft's software

@@ -895,6 +895,7 @@ describe("ipc contract", () => {
       "inf:settings:listings:get",
       "inf:settings:listings:look",
       "inf:settings:listings:mine",
+      "inf:settings:listings:picture",
       "inf:settings:live-voice",
       "inf:settings:live-voice:set",
       "inf:settings:live-voice:style",

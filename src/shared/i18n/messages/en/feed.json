@@ -319,6 +319,8 @@
     "other": "{project}: checked {count} tasks for tags; {missed} got no answer and stay unchecked."
   },
   "feedUndelivered": "Message undelivered: {why}",
+  "feedUnrecordedTaskJobs": "The kept jobs of task {task}, which your first mate has no record of, keep running on {name} and are listed in Kept running: {jobs}.",
+  "feedUnrecordedTaskStops": "{name} ran the stops of task {task}, which your first mate has no record of: {stops}.",
   "feedUnsafeDataReaderReported": "The unsafe data reader reported; its words are on its record.",
   "feedUpdated": "Updated: {text}",
   "feedWorkHoursCleared": "{who}{computer} takes work the app sends it on its own at any time again",

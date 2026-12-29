@@ -2796,6 +2796,7 @@
   "settingsSecretsUnlockToUse": "Déverrouillez ou vérifiez le stockage pour utiliser vos secrets. Les demandes d’approbation restent en attente.",
   "settingsSecretsWaitForChange": "Attendez la fin de la modification en cours.",
   "settingsSecretsWaitForSaving": "Attendez la fin de l’enregistrement.",
+  "settingsSharingAddCount": "Tant que Diagnostics est activé, l’ajout d’un élément depuis Communauté indique à Infinitary Labs quel élément a été ajouté, afin d’en afficher le total à tout le monde. Rien d’autre n’est envoyé, et rien n’est compté quand Diagnostics est désactivé.",
   "settingsSharingAskBody": "Le modèle local a été entraîné sur des fiches de décision que des personnes ont choisi de partager. Votre second peut envoyer des fiches anonymisées des siennes, affichées en entier avant tout envoi. Le modèle fonctionne de la même façon dans les deux cas, et c’est la seule fois où l’app pose la question.",
   "settingsSharingAskContribute": "Contribuer",
   "settingsSharingAskNotNow": "Pas maintenant",

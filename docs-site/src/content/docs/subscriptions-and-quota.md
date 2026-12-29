@@ -184,6 +184,8 @@ When no account may run a project, its work waits, and a line in your feed says 
 
 When you have two or more accounts of the provider your first mate uses, Settings lets you pick which one your first mate answers on.
 A **firstmate** tag marks that account.
+Crew work uses that account last.
+New crew work takes it only when no other account of that provider can do the work, or while every other one that can has 10% or less left and it has more than 15%.
 
 ## New models
 

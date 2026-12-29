@@ -393,6 +393,7 @@ export function engine(
   kept?: { kept: true },
   claims?: (url: string) => boolean,
   ownBrowser?: (url: string | undefined) => void,
+  env: () => NodeJS.ProcessEnv = chromiumTempEnv,
 ): ChromeEngine {
   const made = createChromeEngine({
     ...kept,
@@ -404,7 +405,7 @@ export function engine(
     downloadsDir: join(dir, "downloads"),
     // What Chrome leaves in its own temporary folder goes with the run's
     // Chromium folder (tests/helpers/browserChromiumTemp.ts).
-    env: chromiumTempEnv,
+    env,
     clipboard: NO_CLIPBOARD,
     log: () => undefined,
   });

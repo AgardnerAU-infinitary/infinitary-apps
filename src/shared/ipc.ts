@@ -209,7 +209,7 @@ export const HOST_INVOKE_CHANNELS = INVOKE_CHANNELS.filter(
  * ChannelReach): one rule for every view, whatever started its first mate
  * (docs/connection.md, "Requests").
  */
-type ViewInvokeChannel = {
+export type ViewInvokeChannel = {
   [C in CoreInvokeChannel]: (typeof invokeContract)[C]["reach"] extends "views" ? C : never;
 }[CoreInvokeChannel];
 

@@ -371,6 +371,8 @@
     "other": "{project}: فُحصت {count} مهمة بحثًا عن وسوم؛ و{missed} لم تتلقَّ إجابة وبقيت دون فحص."
   },
   "feedUndelivered": "لم تُسلَّم الرسالة: {why}",
+  "feedUnrecordedTaskJobs": "تستمر العمليات المحفوظة للمهمة {task}، التي لا يملك نائب القبطان سجلًا لها، في العمل على {name}، وتظهر في «يستمر في العمل»: {jobs}.",
+  "feedUnrecordedTaskStops": "نفّذ {name} أوامر الإيقاف للمهمة {task}، التي لا يملك نائب القبطان سجلًا لها: {stops}.",
   "feedUnsafeDataReaderReported": "أرسل قارئ البيانات غير الآمنة تقريره؛ كلامه في سجله.",
   "feedUpdated": "تحديث: {text}",
   "feedWorkHoursCleared": "{who}يأخذ {computer} مجددًا في أي وقت العمل الذي يرسله التطبيق إليه من تلقاء نفسه",

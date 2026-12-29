@@ -323,6 +323,7 @@ extension PhoneJourney {
             let cardTitle = try XCTUnwrap(card["title"] as? String)
             XCTAssertTrue(cardHeading(cardTitle).waitForPresence(timeout: 10), app.debugDescription)
             let reply = app.textFields["card-reply"]
+            waitForShownBodyRevealed()
             reveal(reply); focusForPhoneTyping(reply, in: app); reply.typeText(words)
             let send = app.buttons["send-reply"]
             reveal(send)

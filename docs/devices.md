@@ -427,7 +427,26 @@ A Linux home with none to send still makes it, since a Linux computer with Infin
   The script is the same every time and names no value; every value is its own quoted word after it, so nothing a name holds can change what runs.
   On a system Infinitary does not run on (`uname -s` and `uname -m`: anything but a Mac, or Linux on x64 or ARM64) it stops before anything else: "Infinitary does not run on this computer's system.", "It runs on Macs, and on Linux computers with an x64 or ARM64 chip." and "Nothing changed on this computer."
   On Linux it then looks for Infinitary installed there, in three ways in this order (captain's picks on INF-1181).
-  Where it is installed - the Ubuntu package's program (`UBUNTU_PACKAGE_BIN`) or an `infinitary` on the search path - it downloads nothing: it asks that copy its `work version`, and where it is not this Mac's version it stops with "The Infinitary installed on this computer is not version 0.13.0, which MacBook Pro runs.", then the one line that updates the package where `dpkg-query` knows an `infinitary` package ("Update it with this line, then run this command again:" and `linuxUpdateCommand`'s line), or "Update it to version 0.13.0, then run this command again.", and "Nothing changed on this computer."
+  Where it is installed - the Ubuntu package's program (`UBUNTU_PACKAGE_BIN`) or an `infinitary` on the search path - it downloads nothing:
+  it asks that copy its `work version`,
+  reads the version from the line that starts with "Infinitary " and a digit,
+  past any note printed before it,
+  and where it is not this Mac's version it stops with "The Infinitary installed on this computer is not version 0.13.0,
+  which MacBook Pro runs.",
+  then the one line that updates the package where `dpkg-query` knows an `infinitary` package ("Update it with this line,
+  then run this command again:"
+  and `linuxUpdateCommand`'s line),
+  or "Update it to version 0.13.0,
+  then run this command again.",
+  and "Nothing changed on this computer."
+  A copy that names no version could not start,
+  as in a container that keeps it from making its sandbox,
+  so no update is offered:
+  the command says "The Infinitary installed on this computer could not start.",
+  then "It said:"
+  and what that copy printed,
+  when it printed anything,
+  and "Nothing changed on this computer."
   Otherwise it starts that copy as `work join <link>`, which asks its own yes (`docs/helper.md`, "Joining").
   On Ubuntu 24.04 or 26.04 (`/etc/os-release`, `UBUNTU_PACKAGE_RELEASES`) with none installed, it asks `sudo -n true` before its yes, and an account sudo refuses outright, which is any answer but sudo's words that it needs the password (`SUDO_ASKS_PASSWORD_CASE`, as the look reads them), stops with "Infinitary is not installed on this computer, and this account cannot install software.", "Use an account that can, or install the Infinitary package for this system, then run this command again." and "Nothing changed on this computer."
   After its yes it gets the Ubuntu package from this Mac with the link's code (`package: "deb"` on `FETCH_APP_PATH`), which answers its SHA-256 in `FETCH_APP_SHA256_HEADER`, says "Installing Infinitary, which may ask for this account's password.", and installs it with `sudo apt-get install`, which asks the password on the terminal; a wrong password or a refused install says "Could not install Infinitary on this computer." and "Nothing changed on this computer.".
@@ -1154,6 +1173,9 @@ Pairing and its key checks are left as they are: the new home shows the same key
 
 Before the move starts, the switch opens the Ready list under the row: each gap on that computer, asked of it with `inf:home:ready` (`homeMoveFactsSchema`, `src/shared/homeMove.ts`).
 A gap that keeps the move from starting shows in `--warn`: that computer is out of reach or runs a version without the change, the two run different versions, a first mate of its own already answers there, it cannot start the first mate in the background, it offers no address another device could reach, it answers at none of the addresses it offers (below), it lacks the room the move writes, this computer lacks the room to prepare it, or a started task here cannot move now, or cannot move to that computer, and its own reason says why.
+The old home words each line from the catalog in the language it speaks (`HOME_MOVE_WORDS`, `src/core/homeMove/words.ts`).
+A started task's reason is worded from the saved fact its refusal carries (`taskMoveRefusal`, `src/core/homeMove/taskRefusal.ts`).
+A window that controls the old home names it where a line says this computer (`hereAs`).
 Each address that computer offers is checked, not counted: the old home asks it `inf:home:reach` (contract change `home-move-reach`, `src/core/homeMove/reach.ts`), and it listens for 60 seconds at each of them, at that address's port, with TLS 1.3 and the key it joined with, closing each connection once its handshake ends (`ReachListener`).
 It answers each address with why it could not listen there (not its own address now, another program holds the port, or any other refusal), and its own firewall that may keep devices out, read as a home reads its own (below, "A home's firewall").
 With its built-in Tailscale on, that computer also listens on its Tailscale device at the same port for the same 60 seconds, through whichever process holds that device: the helper's dial proxy takes a listen ask (`listen`, `forwardAddr` on loopback) and holds it while the asking connection stays open, forwarding each connection it hears to the asker with the proxy's token (`listenTailscaleProxy`, `src/core/tailscale/tailscaleService.ts`; `handleListen`, `tailscale-helper/bridge.go`).
@@ -1936,6 +1958,7 @@ The work lays the copy out as a move's files, cloned where the disk can and copi
 It takes itself off `devices/standbys.json`, writes which takeover this is in `devices/take-over.json`, and arrives as a move's destination does (`IncomingHomeMove.takeOver`), with the next home number: one more than the highest the home or this computer heard.
 Each project is cloned again from its first remote, origin where it has one, or begun empty when it has none, and each remote then pushes where it did on the old home, as after a move (`placeMovedPushes`), so a project set to push to a fork still does.
 The first mate and its schedules then resume from the copy; sign-ins and Secrets are added again, as after a move ("What stays").
+Each kept job the old home ran itself is listed under its way back, and each task's stops registered there stay its own, so none runs on this computer (`docs/leftover-programs.md`, "A takeover").
 A failure leaves the copy and says why.
 
 ### Every device follows
@@ -1965,6 +1988,7 @@ At start, and while any copy is out of its reach, the home dials each such copy 
 It looks again after a second, then five, fifteen and sixty seconds, staying at a minute, and at once when a copy's reach changes; nothing promotes by itself.
 A home there with a higher number took over while this one was away: this home lists the newest task feed lines it saved after that copy's time, which never reached it, beside its record (`never-sent.json`), sets its record aside as after a move, and opens as a Mac of the new home with the way back as its grant, running work and keeping a copy from then on: its Runs your first mate is off and its Can run your first mate and Can control on.
 Controlling in Settings shows what never reached the new home, with each task and time.
+Its work takes each task's stops and keeps from the record it set aside, and the new home runs those stops there (`docs/leftover-programs.md`, "A takeover").
 A home that took over dials as the Mac it was before, whose grant it set aside on arriving, since another copy lists that Mac and not its way back.
 
 ### Two homes with one number
@@ -3121,7 +3145,28 @@ A link that expires with nothing paired stops the listener.
 - `tests/e2e/devices-links.spec.ts`: the captain asks the first mate to connect a Mac, clicks Make a link on its card, a device joins with the link from the tab, its row says it controls this first mate until it goes, Remove cuts it off, and no card, feed line, record or saved file holds the link.
 - `src/core/devices/homeLink.test.ts` and `tests/e2e/view.spec.ts`: Leave from the device, and the app joining as a view (`docs/view.md`).
 - `src/core/devices/pairing.test.ts`, "joins another Mac as a Mac", "keeps the kind of a computer that finds this Mac again" and "hands Leave from a Mac that runs work to Remove"; `src/core/connection/connection.test.ts`, "lets a Mac hold its window's view and its work at once" and "cuts a device whose hello says it does what its kind never does"; `src/core/devices/computers.test.ts`, a Mac's one row; and `tests/e2e/view.spec.ts`, "a Mac joined at its first launch also runs that Mac's work": the kinds and what each connection may do.
-- `src/core/devices/joinCommand.test.ts`: the command for another Mac run by the Mac's own `/bin/sh`, curl and tar in a UTF-8 locale, against the real pairing and connection and a stand-in bundle - asked first, the app got with the link and started to join, nothing left behind; a no, a Mac out of reach or not that Mac, and a used, expired or stopped command; a name that cannot change what runs; the same command on a stand-in Linux computer, stopped before anything where it cannot make a user namespace and asking as before where it can, naming the one line that installs what it lacks, joining with an installed copy and stopping on another version with or without its update line, installing the Ubuntu package after the yes with a password and installing nothing with a wrong one or an account that cannot, and keeping the work on after logout or printing the sudo line; the command for another user; and `/firstmate` itself, for a work link only and never spending it.
+- `src/core/devices/joinCommand.test.ts`:
+  the command for another Mac run by the Mac's own `/bin/sh`,
+  curl and tar in a UTF-8 locale,
+  against the real pairing and connection and a stand-in bundle - asked first,
+  the app got with the link and started to join,
+  nothing left behind;
+  a no,
+  a Mac out of reach or not that Mac,
+  and a used,
+  expired or stopped command;
+  a name that cannot change what runs;
+  the same command on a stand-in Linux computer,
+  stopped before anything where it cannot make a user namespace and asking as before where it can,
+  naming the one line that installs what it lacks,
+  joining with an installed copy,
+  one that prints a note before its version included,
+  stopping on another version with or without its update line and on a copy that cannot start with its own error,
+  installing the Ubuntu package after the yes with a password and installing nothing with a wrong one or an account that cannot,
+  and keeping the work on after logout or printing the sudo line;
+  the command for another user;
+  and `/firstmate` itself,
+  for a work link only and never spending it.
 - `src/core/devices/pairing.test.ts` also holds `opened`; `src/core/devices/pairingRecords.test.ts` holds last seen, waiting to remove, and listening for a computer removed out of reach; `src/core/placed/placedComputers.test.ts`, "removing a computer that runs work", Remove over the real supervisor, record, Pi and connection - in reach, when back, and now.
 - `src/renderer/src/settings/DevicesTab.test.tsx` the rows, panels and questions; `src/shared/devices.test.ts` the words; `src/core/orchestrator/firstmateAgent.handoffs.test.ts` the command and remove cards.
 - `tests/e2e/devices-command.spec.ts`, the first test: another user joins with a command made from the first mate's card, Devices lists what it runs, out of reach Remove waits and Keep it takes that back, and Remove takes it off with its project run here.

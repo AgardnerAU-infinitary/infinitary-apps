@@ -179,7 +179,7 @@
     },
     {
       "name": "share service",
-      "about": "The service that keeps sealed shared cards, shows a link's preview and relays votes and notes"
+      "about": "The service that keeps sealed shared cards, shows a link's preview, relays votes and notes, and counts adds from Community"
     },
     {
       "name": "container runtimes",
@@ -220,7 +220,7 @@
     {
       "from": "main",
       "to": "renderer",
-      "why": "loads the window's page and the frame realm"
+      "why": "loads the window's page, a shared panel's preview page and the frame realm"
     },
     {
       "from": "main",
@@ -440,7 +440,7 @@
     {
       "from": "core",
       "to": "share service",
-      "why": "sends a card the person shares as a link, sealed, with the preview they saw, reads its votes and notes as the owner, and ends its link"
+      "why": "sends a card the person shares as a link, sealed, with the preview they saw, reads its votes and notes as the owner, and ends its link; tells its add counter which shared item was added"
     },
     {
       "from": "browser page",

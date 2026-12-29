@@ -12,6 +12,7 @@ import type { QuotaSnapshotView } from "@shared/quota";
 import type { ComputerResourcesView } from "@shared/resources";
 import type { ProjectView, TaskBoard, TaskBoardDelta, TaskDetail, TaskView } from "@shared/tasks";
 import { presentBoard, presentProjects, presentTask } from "@shared/taskWaiting";
+import { windowSeen } from "../../ambient/windowSeen";
 import { useShellStore } from "../../app/store";
 import { type ReadApi, ReadExecutor } from "./executor";
 import { ReadRound } from "./oneTime";
@@ -315,6 +316,7 @@ export function firstmateReadApi(): ReadApi {
     onPush: (channel, listener) => PUSHES[channel](channel, listener),
     onResync,
     onRetryFailed,
+    seen: windowSeen,
   };
 }
 

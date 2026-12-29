@@ -74,6 +74,12 @@ import {
   controlListener,
 } from "./phoneControlBody";
 import { clearPhoneCards, phoneCrewCardCommand, raiseGoogleQuestionCard } from "./phoneCrewCards";
+import {
+  draftCardPlace,
+  draftCardReplies,
+  raiseDraftCard,
+  withdrawDraftCard,
+} from "./phoneDraftCard";
 import { raiseEndedCard, raiseTaskEndedCard } from "./phoneEndedCards";
 import { phoneGoogleControls, startPhoneGoogle } from "./phoneGoogle";
 import { phoneHeavyCards } from "./phoneHeavyCards";
@@ -308,6 +314,7 @@ export async function startPhoneHome(
   /** INF-5445 piece 2: each change the phone sent to a card's draft, as it arrived. */
   const draftChanges: unknown[] = [];
   let draftCardId = "";
+  let draftCards = 0;
   let leaks = 0;
   const cardIDs = {
     choice: "",
@@ -1903,33 +1910,26 @@ export async function startPhoneHome(
           result = raiseGoogleQuestionCard(core);
           break;
         }
-        // INF-5445 piece 2: a decision with two required questions, whose draft the phone shares with every other screen.
         case "POST draft-card": {
-          await clearPhoneCards(core);
-          const title = "Book the harbour survey";
-          const part = "The harbour survey needs two answers before the crew books the boat.";
-          // The core names the card itself (`card-fm-` before the id given), and every draft command reads it by that name.
-          draftCardId = core.services.supervisor.addFirstmateCard({
-            id: "phone-draft-card",
-            title,
-            body: `<p>${part}</p>
-              <fieldset data-inf-options-only><legend>Which day should the survey run?</legend>
-              <label><input type="radio" name="day" required value="tuesday"> Tuesday</label>
-              <label><input type="radio" name="day" required value="thursday"> Thursday</label></fieldset>
-              <fieldset data-inf-options-only><legend>Which boat goes out?</legend>
-              <label><input type="radio" name="boat" required value="pilot"> The pilot boat</label>
-              <label><input type="radio" name="boat" required value="launch"> The survey launch</label></fieldset>`,
-            actions: [
-              { id: "book", label: "Book the survey", default: true },
-              { id: "wait", label: "Not now" },
-            ],
-          });
-          core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
-          core.services.supervisor.cards.flushBroadcast();
+          const raised = await raiseDraftCard(core, draftCards++);
+          draftCardId = raised.cardId;
           draftChanges.length = 0;
-          result = { title, part, cardId: draftCardId };
+          result = raised;
           break;
         }
+        case "POST draft-withdraw":
+          result = withdrawDraftCard(core, draftCardId);
+          break;
+        case "GET draft-place":
+          result = draftCardPlace(core, draftCardId);
+          break;
+        case "POST draft-forward":
+          core.services.supervisor.cards.showOpenCard(draftCardId);
+          result = draftCardPlace(core, draftCardId);
+          break;
+        case "GET draft-replies":
+          result = draftCardReplies(core, draftCardId);
+          break;
         case "GET draft-state": {
           const draft =
             core.services.cardDrafts.read().find((one) => one.cardId === draftCardId) ?? null;

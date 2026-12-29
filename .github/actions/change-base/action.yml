@@ -115,6 +115,10 @@ runs:
         echo "CHANGE_BASE=$base" >> "$GITHUB_ENV"
         in_batch=
         if [ "$base" != "$left" ]; then
+          # A failed test step writes the version's stale generated files again
+          # (scripts/stale-version.ts), and their generators read the review
+          # records since here. The test jobs hide main's ref before they run.
+          git update-ref refs/infinitary/left-main "$left"
           # Later checks read "built on the practice version <id>" back from
           # this notice, so other-branches.py's PRACTICE_NOTICE follows it.
           if [ -n "$started_on" ]; then
@@ -187,9 +191,11 @@ runs:
         # times: one refusal failed four of pnpm check's steps, and passed a
         # fifth that takes a failed read for a missing file (INF-19372). So the
         # files that differ at each commit later steps compare with come down
-        # here, signed: the base in every job and, for the code checks, the
-        # size's base, where the branch left main (the docs site languages and
-        # review records checks) and main itself, which the Release notes and
+        # here, signed: the base in every job, where the branch left main in
+        # every job that runs its steps on a version, which a failed test
+        # step's generators read, and, for the code checks, the size's base,
+        # where the branch left main (the docs site languages and review
+        # records checks) and main itself, which the Release notes and
         # Languages on main steps merge the branch onto. `git diff` downloads
         # all the files a comparison lacks in one request, and makes none when
         # it lacks none. A pull request's checkout holds file contents.
@@ -197,6 +203,8 @@ runs:
           compared="$base $size"
           if [ "$MAIN_FILES" = true ]; then
             compared="$compared $left $(git rev-parse "$FROM")"
+          elif [ -z "$in_batch" ]; then
+            compared="$compared $left"
           fi
           for commit in $(printf '%s\n' $compared | sort -u); do
             if ! signed git diff --no-renames "$commit" HEAD > /dev/null; then

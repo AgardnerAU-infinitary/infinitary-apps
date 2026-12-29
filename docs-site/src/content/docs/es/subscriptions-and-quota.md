@@ -184,6 +184,8 @@ Cuando ninguna cuenta puede ejecutar un proyecto, su trabajo espera, y una líne
 
 Cuando tienes dos o más cuentas del proveedor que usa tu primer oficial, Configuración te deja elegir en cuál responde tu primer oficial.
 Una etiqueta **primer oficial** marca esa cuenta.
+El trabajo de la tripulación usa esa cuenta en último lugar.
+El trabajo nuevo de la tripulación solo la toma cuando ninguna otra cuenta de ese proveedor puede hacerlo, o mientras a todas las demás que pueden les queda un 10 % o menos y a ella más de un 15 %.
 
 ## Modelos nuevos {#new-models}
 

@@ -557,7 +557,7 @@ export class CrewWatch {
           this.core.restarts.recordRestartOutcome(
             record.id,
             "pending",
-            "automatic recovery has not started a request yet",
+            saidPart("restartWhyNoRequestYet"),
           );
         }
       }
@@ -637,12 +637,12 @@ export class CrewWatch {
         this.core.updates.updateWait(taskId) ??
           (this.core.facts.outOfReach(taskId) ||
           this.core.facts.laneHold(taskId)?.kind === "out-of-reach"
-            ? "its computer is out of reach or still catching up"
+            ? saidPart("restartWhyOutOfReach")
             : this.core.updates.waitsForUpdateThere(taskId)
-              ? "its computer must be updated first"
+              ? saidPart("restartWhyComputerUpdate")
               : this.core.moves.waitsForModel(taskId)
                 ? this.core.moves.modelWaitWords(taskId)
-                : "its subscription is waiting for its sign-in or allowance"),
+                : saidPart("restartWhySignIn")),
       );
     const due = this.core.facts.deliverableRows(taskId, now, admitted);
     if (due.length === 0) return;
@@ -703,7 +703,7 @@ export class CrewWatch {
       this.core.restarts.recordRestartOutcome(
         taskId,
         "stopped",
-        !record.sessionFile ? "its saved conversation is unavailable" : "its task is not resumable",
+        saidPart(!record.sessionFile ? "restartWhyNoConversation" : "restartWhyNotResumable"),
       );
       return;
     }
@@ -714,7 +714,7 @@ export class CrewWatch {
       this.core.restarts.recordRestartOutcome(
         taskId,
         "stopped",
-        "it ran on a subscription Infinitary does not offer now",
+        saidPart("restartWhySubscriptionGone"),
       );
       this.orphanTaskGuidance(taskId, record, saidPart("recordNoteCrewWhySubscriptionGone"));
       return;

@@ -390,8 +390,15 @@ jobs:
         run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --later-parts
       - run: pnpm typecheck
         if: ${{ steps.base.outputs.reused == '' && steps.base.outputs.batch == '' }}
+      # In a session of its own, as every step here that runs tests: GitHub's
+      # hosted machine keeps its runner in one process group with every step,
+      # so a test that hangs up, stops or kills its own group would take the
+      # machine and the step's log with it (docs/testing/step-own-session.md).
+      # It takes three to five and a half minutes.
       - run: pnpm check
         if: ${{ steps.base.outputs.reused == '' }}
+        shell: &own-session setsid --wait bash --noprofile --norc -eo pipefail {0}
+        timeout-minutes: 15
       # The catalog, Keyboard page, docs site languages and review records
       # checks again, on
       # the branch merged onto main's current version, as the batch will
@@ -482,7 +489,9 @@ jobs:
       # The swept batch's test checkout holds no origin/main (batch-checks.yml,
       # fetch-depth 1), so a test that reads it passes here and fails there
       # (INF-15728). The change's base is found and the tests are chosen from
-      # its commit, so nothing after this needs the ref.
+      # its commit, and a second try on a stale generated file reads where the
+      # branch left main from the base step's own ref (scripts/stale-version.ts),
+      # so nothing after this needs the ref.
       - name: Hide main's ref from the tests
         if: ${{ steps.base.outputs.reused == '' && steps.base.outputs.batch == '' }}
         run: git update-ref -d refs/remotes/origin/main
@@ -503,6 +512,7 @@ jobs:
       - name: Unit, integration and browser tests that read a changed file
         if: ${{ steps.base.outputs.reused == '' && steps.base.outputs.batch == '' }}
         run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part 1 --end-history --run
+        shell: *own-session
         timeout-minutes: 60
 
   # The browser layer stays in three independently required groups. A pull
@@ -565,6 +575,8 @@ jobs:
         if: ${{ steps.paths.outputs.browser == 'true' }}
       - name: Browser tests
         if: ${{ steps.paths.outputs.browser == 'true' }}
+        # One more try when a version's stale generated file failed it.
+        shell: setsid --wait node scripts/stale-version.ts bash -e {0}
         run: pnpm test --project browser --shard="$GROUP/$GROUPS"
         env:
           GROUP: ${{ matrix.group }}
@@ -634,7 +646,9 @@ jobs:
       # The swept batch's test checkout holds no origin/main (batch-checks.yml,
       # fetch-depth 1), so a test that reads it passes here and fails there
       # (INF-15728). The change's base is found and the tests are chosen from
-      # its commit, so nothing after this needs the ref.
+      # its commit, and a second try on a stale generated file reads where the
+      # branch left main from the base step's own ref (scripts/stale-version.ts),
+      # so nothing after this needs the ref.
       - name: Hide main's ref from the tests
         if: ${{ steps.count.outputs.run == 'true' }}
         run: git update-ref -d refs/remotes/origin/main
@@ -644,6 +658,7 @@ jobs:
         env:
           PART: ${{ matrix.part }}
         run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part "$PART" --end-history --run
+        shell: *own-session
         timeout-minutes: 60
 
   # Parts 5 and up normally start here. An absent list starts 5–8 and
@@ -697,7 +712,9 @@ jobs:
       # The swept batch's test checkout holds no origin/main (batch-checks.yml,
       # fetch-depth 1), so a test that reads it passes here and fails there
       # (INF-15728). The change's base is found and the tests are chosen from
-      # its commit, so nothing after this needs the ref.
+      # its commit, and a second try on a stale generated file reads where the
+      # branch left main from the base step's own ref (scripts/stale-version.ts),
+      # so nothing after this needs the ref.
       - name: Hide main's ref from the tests
         if: ${{ steps.base.outputs.batch == '' }}
         run: git update-ref -d refs/remotes/origin/main
@@ -707,6 +724,7 @@ jobs:
         env:
           PART: ${{ matrix.spec || format('{0}/{1}', matrix.part, matrix.parts) }}
         run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part "$PART" --end-history --run
+        shell: *own-session
         timeout-minutes: 60
 
   # Pull requests keep the code checks' wide matrix. On a branch with no
@@ -1084,6 +1102,7 @@ jobs:
         env:
           PART: ${{ matrix.part }}/${{ matrix.parts }}
         run: node "$RUNNER_TEMP/rounds/scripts/unit-repeats.ts" --owed --root "$GITHUB_WORKSPACE" --base "$CHANGE_BASE" --part "$PART" --end-history --run
+        shell: *own-session
         timeout-minutes: 60
 
   # Settles the version's status whatever happened, so a cancelled or broken
@@ -1578,6 +1597,7 @@ jobs:
       # its tests; a cached install takes seconds.
       - uses: ./.github/actions/browser-chromium
       - run: pnpm test $PROJECTS --shard="$SHARD/$SHARDS"
+        shell: *own-session
         # shellcheck disable=SC2086 # one word per project flag
         env:
           PROJECTS: ${{ matrix.projects }}
@@ -1627,6 +1647,7 @@ jobs:
       - uses: ./.github/actions/browser-chromium
       - uses: ./.github/actions/linux-test-tools
       - run: pnpm test --project integration --shard="$SHARD/$SHARDS"
+        shell: *own-session
         env:
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ strategy.job-total }}
@@ -1664,4 +1685,5 @@ jobs:
         env:
           NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
       - run: pnpm test --project probe
+        shell: *own-session
         timeout-minutes: 60

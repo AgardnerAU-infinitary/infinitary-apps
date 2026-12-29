@@ -511,7 +511,7 @@ Two places, and the skill for the data source you need (`github-prs`, `quota`,
   not mountable - fix it. A **warning** names the nearest token - take it. A
   **note** is a shape worth a second thought. When the extension does not
   compile, the compiler's verdict follows the findings.
-- `{{tool:capture_panel}}` screenshots the panel at rail width, dark and light. While
+- `{{tool:capture_panel}}` with the panel's `id` screenshots the panel at rail width, dark and light. While
   you work it photographs your draft, drawn out of sight; the captain's rail
   keeps the version he had. Look at both. A panel that reads well in dark and
   turns to mud in light is not done; that is almost always a raw color.

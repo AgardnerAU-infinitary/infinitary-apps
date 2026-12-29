@@ -2796,6 +2796,7 @@
   "settingsSecretsUnlockToUse": "Desbloquea o revisa el almacenamiento para usar tus secretos. Las solicitudes de aprobación siguen esperando.",
   "settingsSecretsWaitForChange": "Espera a que termine el cambio actual.",
   "settingsSecretsWaitForSaving": "Espera a que termine de guardarse.",
+  "settingsSharingAddCount": "Mientras Diagnósticos está activado, agregar un elemento de Comunidad le indica a Infinitary Labs qué elemento se agregó, para poder mostrar su total a todos. No se envía nada más, y no se cuenta nada mientras Diagnósticos está desactivado.",
   "settingsSharingAskBody": "El modelo local se entrenó con registros de decisiones que otras personas decidieron compartir. Tu primer oficial puede enviar registros anonimizados de las suyas, que se muestran completos antes de que salga nada. El modelo funciona igual en ambos casos, y esta es la única vez que la app lo pregunta.",
   "settingsSharingAskContribute": "Contribuir",
   "settingsSharingAskNotNow": "Ahora no",

@@ -30,6 +30,7 @@ import { restClock } from "./restClock";
 import { createServices } from "./services";
 import { SIGN_IN_RETURN, SIGN_IN_RETURN_WORDS, SignInReturns } from "./signInReturns";
 import { dropLeftCopy } from "./standby/leftCopy";
+import { forgetKeptLeftOut, keptLeftOutToTell } from "./standby/takeOverKept";
 import { type Standbys, standbyCopies } from "./standby/wiring";
 import { giveCacheBackAtRest } from "./storage/cacheAtRest";
 import { foldLogOffThread } from "./storage/logFold";
@@ -289,6 +290,20 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
     services.broadcastEvent({ type: "firstmate_note", ...saidLine(moved(computer)) });
     forgetMoved(host.app.userDataDir);
   }
+  // Said once, on the first start after a takeover from an old home that kept no way back.
+  // Read beside the start, never awaited in it, so the start's later steps keep their
+  // order against an early quit.
+  if (!paused)
+    void keptLeftOutToTell(host.app.userDataDir)
+      .then(async (leftOut) => {
+        if (!leftOut) return;
+        services.broadcastEvent({ type: "firstmate_note", ...saidLine(leftOut) });
+        await forgetKeptLeftOut(host.app.userDataDir);
+      })
+      .catch((error: unknown) =>
+        // i18n-exempt: a line of the app's own log, never shown
+        console.warn(`[core] could not tell the kept jobs left out: ${String(error)}`),
+      );
   // The connection file (docs/custom-api.md, "Connection file").
   const customApiFile = followCustomApiFile(services.settings, services.vault, () => {
     services.slots.reconcile();

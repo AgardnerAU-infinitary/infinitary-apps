@@ -73,8 +73,6 @@ const WORDS = {
   noRelay:
     "The container's image has neither perl nor BusyBox's nc, and git inside needs one of them to reach the code host",
   noGitRoute: "Infinitary's git endpoint is not open",
-  needsShared:
-    "This environment keeps the working copy inside (workspace.mode), and Claude's own tools read and write it on the computer. Start this task with another provider's model, or set its project to run in a working copy",
   noClone: "This task has no working copy of its own to put inside its container",
 };
 
@@ -111,8 +109,6 @@ export type OpenTask = {
   folders: readonly string[];
   /** Those the app reads only the files of that a command names (`FilesPlace`). */
   lent?: readonly string[];
-  /** The session's own tools read and write the clone on this computer, so it cannot be anywhere else. */
-  needsShared?: boolean;
 };
 
 /** A task's open container. `enter` stands in for `bash`: `enter -c <command>` runs the command inside. */
@@ -238,7 +234,7 @@ export class TaskEnvironments {
     this.#letGo(task.taskId);
     const host = this.#host(task.runtime);
     const file = this.#keptFile(task.taskId);
-    const mode = await this.#copyMode(host, task);
+    const mode = await this.#copyMode(host);
     let kept = await readKept(file);
     const asKept = kept?.runtime === task.runtime && kept.spec.workspace?.mode === mode;
     let environment = kept && asKept ? await found(host, kept) : undefined;
@@ -282,12 +278,9 @@ export class TaskEnvironments {
   }
 
   /** Shared where the driver can: a person then sees the files as they change. */
-  async #copyMode(host: DriverHost, task: OpenTask): Promise<"shared" | "inside"> {
+  async #copyMode(host: DriverHost): Promise<"shared" | "inside"> {
     const { workspace } = (await host.facts()).capabilities;
-    const canShare = workspace.includes("shared");
-    if (canShare && (task.needsShared || !this.#options.copyInside)) return "shared";
-    if (task.needsShared) throw new Error(WORDS.needsShared);
-    return "inside";
+    return workspace.includes("shared") && !this.#options.copyInside ? "shared" : "inside";
   }
 
   /** The working copy and the task's folders are inside after this, whatever was before. */

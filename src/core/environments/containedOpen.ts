@@ -42,8 +42,6 @@ export async function containedOpen(
       cwd: spec.cwd,
       folders,
       ...(spec.scratch ? { lent: [spec.scratch] } : {}),
-      // Its client's own tools read and write files where the client runs.
-      needsShared: spec.binding.backend === "claude",
     })
     .catch(async (caught: unknown) => {
       // A runtime that stopped since the task began, as with its computer, is named with what helps.

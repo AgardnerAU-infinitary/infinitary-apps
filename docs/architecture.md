@@ -595,6 +595,13 @@ as a quit between a clone and its index leaves it,
 is read against its commit through a scratch index,
 may lack files the clone had not reached,
 and gets its index and those files before its switch (`finishIndex`);
+so does a copy already on the task's branch with no index,
+as a quit inside `git worktree add -b` leaves it,
+since git points HEAD at the new branch before its checkout writes the files and index,
+when its commit is held by a ref besides that branch;
+`finishIndex` first clears that checkout's `index.lock` and its `locked` mark,
+which would keep `git worktree prune` from forgetting a copy discarded after a failed finish,
+and any other such copy is refused as having edits;
 the pool pins that commit on `refs/worktree/infinitary/handed-over` before moving the tree and a start drops the pin once on the task branch,
 even on reuse.
 `tests/helpers/stopPoints.ts` enumerates each operation's restart boundaries, including the hand-over journal's writes, the files in a reply or steer and the purge's session boundaries; `gitStops.ts` pauses a start or clone before a Git write without unwinding into error cleanup.
@@ -1070,7 +1077,8 @@ Phases 0-8 were implemented: Pi, then Claude Max, then Cursor; Cursor was remove
   uncertainty stays eligible (LRU rotation),
   pins win while healthy except that a nearly spent one gives way for crew work (`docs/quota.md`,
   "Which account serves"),
-  the flagship goes last;
+  the flagship goes last unless it has more than 15% left while every other account is nearly spent (crew work only,
+  the same section);
   every decision lands in `account_decisions` with reasons.
   A `burnGapMultiple` tiebreak seam waits for the sensor to expose it.
 - **Injection**: the crewmate's account; the supervisor's `bind` (a `SessionBinder`, `src/core/session/binding.ts`) resolves it to the account's `ModelRuntime` on Pi, or the account itself on Claude.

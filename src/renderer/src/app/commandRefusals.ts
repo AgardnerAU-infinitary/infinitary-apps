@@ -84,7 +84,6 @@ export type RefusalState = Pick<
       | "replyNotes"
       | "letThroughCardIds"
       | "letThroughFocus"
-      | "goingAsideCardIds"
       | "cardAnswers"
       | "newPass"
       | "conversation"
@@ -145,6 +144,8 @@ export type WindowFacts = {
    */
   taskEditTags?: boolean;
   answerDoneReady?: boolean;
+  /** The shown card ended with something unsent, so Send my answers stands beside its Close. */
+  answersToSend?: boolean;
   /** The shown card offers Share in its menu (docs/card-links.md). */
   shareReady?: boolean;
   /** The shown card was shared and counts what came in from its links. */
@@ -273,7 +274,8 @@ function choiceRefusal(s: RefusalState, facts: WindowFacts, index: number): stri
   // one button counts as its only choice (INF-2794).
   const choices = isHeldEntry(entry)
     ? (facts.recordChoices ?? 0)
-    : entry.actions.length || ("noteDone" in entry && entry.noteDone ? 1 : 0);
+    : entry.actions.length ||
+      ("noteDone" in entry && entry.noteDone ? 1 + (facts.answersToSend ? 1 : 0) : 0);
   if (choices === 0) return m.refuseThisCardHasNoButtons();
   if (index >= choices) return m.refuseThisCardHasNoSuchChoice();
   if (s.pendingCardActions[entry.id]) return m.refuseThisCardIsWorking();

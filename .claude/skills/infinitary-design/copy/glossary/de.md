@@ -21,6 +21,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | administrative template (Windows) | administrative Vorlage | Windows' own German word; the Group Policy editor's folder is „Administrative Vorlagen“. |
 | administrator password | Administratorpasswort | The account password for sudo, not a password to sign in over SSH. |
 | advice (on a review's findings) | Rat | The Advise button: "Beraten". |
+| adviser (the model an Advise press asks) | Berater | On its finding card's Advice block. |
 | agent plugins | Agenten-Plugins | Only the plugins turned on in the person's coding agent; a panel stays "Panel". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | KI-gestützter Agent | "KI-Agenten" for AI agents in general. |
 | Allow (secrets approval button) | „Erlauben“ |  |
@@ -191,6 +192,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Mine (Community's tab, and the mark on the person's own item) | Von mir | What the person made, whether or not it is shared; tab and mark read the same. |
 | model | Modell | |
 | Models board | Modelltafel | The board of models under Intelligenz in the settings. |
+| Most added (an order of Community's Find) | Am häufigsten hinzugefügt | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | Mount | Masculine, plural "Mounts"; the Linux word, kept. |
 | Move to a computer (the button on a task's record) | Auf Computer verschieben | Opens the picker beside Verschieben auf; its confirm button is Verschieben. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Ohne das verschieben | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
@@ -200,6 +202,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | Auf Abruf / Schwer / Normal / Einfach, Schwierigkeit | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
 | on pace / empty (allowance verdicts) | im Plan / leer | "leer in 2h", "jetzt leer". |
 | Only this time (secrets approval button) | Nur dieses Mal | Gives the secret to one run. |
+| Order (the menu that sorts Community's Find) | Reihenfolge | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | außer Reichweite | Replaces offline and unreachable. |
 | Override (a merge card's state where your words pass a hold) | Ausnahme | An exception your words make to a hold; "Überschreibung" reads as replacing data. |
 | Overruled (the Wrapped number) | Überstimmt | The share of decisions where the recommendation was changed. |

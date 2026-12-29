@@ -1001,18 +1001,25 @@ export class TaskEventStore {
   /**
    * What the `linked` line of the `type` link from `fromId` to `toId` saved
    * under `filed`: whether the write that linked it filed `fromId` too
-   * (`TaskGraph.linkMergeStep`), or undefined for a line that saved neither.
-   * The line sits on `toId` and names `fromId` as its ref.
+   * (`TaskGraph.linkMergeStep`, `TaskGraph.linkFound`), or undefined for a
+   * line that saved neither. The line sits on `toId` and names `fromId` as
+   * its ref. `actor` reads that writer's newest line, which still stands
+   * once another writer's link took the place of its own.
    */
-  linkFiled(toId: string, fromId: string, type: string): boolean | undefined {
+  linkFiled(
+    toId: string,
+    fromId: string,
+    type: string,
+    actor?: TaskEventActor,
+  ): boolean | undefined {
     const row = prepared(
       this.db,
       // i18n-exempt: SQL, never shown to a person
       `SELECT json_type(data_json, '$.filed') AS filed FROM task_events
-       WHERE task_id = ? AND kind = 'linked' AND ref = ?
+       WHERE task_id = ? AND kind = 'linked' AND ref = ? AND actor = coalesce(?, actor)
        AND CASE WHEN json_valid(data_json) THEN json_extract(data_json, '$.type') END = ?
        ORDER BY at DESC, id DESC LIMIT 1`,
-    ).get(toId, fromId, type) as { filed: string | null } | undefined;
+    ).get(toId, fromId, actor ?? null, type) as { filed: string | null } | undefined;
     return row?.filed === "true" ? true : row?.filed === "false" ? false : undefined;
   }
 

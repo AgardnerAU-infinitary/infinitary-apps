@@ -5,6 +5,7 @@ import type { ReadGrant } from "@shared/plugins/frameReads";
 import { type ReadEntry, type ReadName, readCatalog } from "@shared/reads";
 import type { z } from "zod";
 import type { ReadRound } from "./oneTime";
+import { renewWhileSeen, type Seen } from "./renewWhileSeen";
 
 /**
  * Executes read-catalog subscriptions for the plugin host (docs/ui-plugins.md,
@@ -50,6 +51,8 @@ export type ReadApi = {
   onResync?: (listener: (round?: ReadRound) => void) => () => void;
   /** Every read whose last run failed runs again (./resync.ts): the link came back, or the person asked. */
   onRetryFailed?: (listener: (round?: ReadRound) => void) => () => void;
+  /** Whether this window can be seen, for a poll that rests while it cannot (`pollWhileSeen`); without it such a poll never rests. */
+  seen?: Seen;
 };
 
 export type ReadListener = {
@@ -367,8 +370,12 @@ export class ReadExecutor {
       );
     }
     if (invalidate.pollMs) {
-      const poll = setInterval(refresh, invalidate.pollMs);
-      detach.push(() => clearInterval(poll));
+      if (invalidate.pollWhileSeen && this.api.seen) {
+        detach.push(renewWhileSeen(this.api.seen, refresh, invalidate.pollMs));
+      } else {
+        const poll = setInterval(refresh, invalidate.pollMs);
+        detach.push(() => clearInterval(poll));
+      }
     }
     if (this.api.onResync)
       detach.push(

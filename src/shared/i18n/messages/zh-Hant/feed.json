@@ -306,6 +306,8 @@
     "other": "{project}：已檢查 {count} 個任務的標籤；{missed} 個沒有得到回答，仍未檢查。"
   },
   "feedUndelivered": "訊息未送達：{why}",
+  "feedUnrecordedTaskJobs": "你的大副沒有紀錄的任務 {task} 留下的背景工作仍在 {name} 上執行，列在「持續執行」中：{jobs}。",
+  "feedUnrecordedTaskStops": "{name} 執行了任務 {task} 的停止指令，你的大副沒有這個任務的紀錄：{stops}。",
   "feedUnsafeDataReaderReported": "不安全資料讀取者已回報；內容在它的紀錄裡。",
   "feedUpdated": "已更新：{text}",
   "feedWorkHoursCleared": "{who}{computer} 重新隨時接應用程式自行傳給它的工作",

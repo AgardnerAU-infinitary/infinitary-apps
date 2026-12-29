@@ -26,7 +26,12 @@ One command in its shell, `infinitary-browser-axi`, on Pi and the Claude client 
 - `upload` gives a page that asked for a file one from the task's working copy ("A page that asks for a file").
 - `screenshot` photographs the visible page, the whole page, or with `--uid` one element's visible part, into the task's evidence folder, where the crewmate opens it with its read tool; once the captain has handed the browser back it needs `--reason` ("A signed-in page").
 - A file a page downloads is saved in the task's evidence folder, and the next answer says where ("A download").
-- `stop` stops the browser, and `closepage` closes only a second page; `pages`, `console` and `network` read the browser's pages and the page's lists.
+- `stop` stops the browser at once,
+  ending an open or a read still running and any command asked before it,
+  which each say so;
+  an action or a picture that began finishes first,
+  and a stop never ends a browser the captain holds (`crewmateTurns.ts`).
+- `closepage` closes only a second page; `pages`, `console` and `network` read the browser's pages and the page's lists.
 
 Beside it, that crewmate's `emit_card` takes `browser_button`, the label of a card's door to the browser ("From a card" below), with `browser_page` when that door opens a page from the task's project ("A page from the project" below), and `browser_handoff` with an action whose effect opens the browser for the captain ("Asking for help" below), which is also how it asks the captain to make a final submission ("A final submission" below); no other crewmate's schema has either.
 
@@ -44,9 +49,25 @@ The refused task is remembered on that computer until it opens a browser or clos
 A browser still starting holds its room, so two opens racing for the last one never both get it, and a start that fails gives its room back and wakes the waiting crewmates as a stop does.
 The app's quit wakes nobody, and a task that moved to another computer forgets its refusal on this one, so it is not woken for room here, even after it moves back.
 One command runs at a time per task, in the order they came, and each answers within 30 seconds, in words when the page did not finish.
+The crewmate's `stop` alone goes ahead:
+it ends an open or a read still running and every command waiting,
+lets an action or a picture already begun finish first,
+and never overtakes a step of the captain's (`CrewmateTurns`, `src/core/browser/crewmateTurns.ts`).
 
 `TaskBrowsers` (`src/core/browser/taskBrowsers.ts`) is the one owner of every task browser and every word a crewmate reads from one.
-It composes its parts over one typed core (`BrowsersCore`, `browserRecord.ts`, with each browser's record): the crewmate's commands (`crewmateCommands.ts`), the input actions (`pageActions.ts`), signed-in sites (`savedSignInGrants.ts`), each browser's notices (`pageNotices.ts`), the files it writes to the evidence folder (`evidenceFiles.ts`), a site's asks (`siteAsks.ts`), whether anything answers at a page's loopback address (`pageOutages.ts`), who holds a browser and its crewmate's request for help (`browserControl.ts`) and what each of its pages does, a second page included (`pageEvents.ts`).
+It composes its parts over one typed core (`BrowsersCore`,
+`browserRecord.ts`,
+with each browser's record):
+the crewmate's commands (`crewmateCommands.ts`),
+the input actions (`pageActions.ts`),
+signed-in sites (`savedSignInGrants.ts`),
+each browser's notices (`pageNotices.ts`),
+the files it writes to the evidence folder (`evidenceFiles.ts`),
+a site's asks (`siteAsks.ts`),
+whether anything answers at a page's loopback address (`pageOutages.ts`),
+what its crewmate asked and its stop ends (`crewmateTurns.ts`),
+who holds a browser and its crewmate's request for help (`browserControl.ts`) and what each of its pages does,
+a second page included (`pageEvents.ts`).
 Callers drive every browser through `TaskBrowsers`, and import the shapes and words they share from the part that owns them.
 
 ## Finding pages without the browser
@@ -145,7 +166,7 @@ The browser also refuses, and tells the crewmate once:
 
 - a certificate that does not verify: nothing from that site loads, and the browser never goes past it;
 - a site's own sign-in box (HTTP authentication), which it never answers, so the crewmate asks the captain on a card;
-- a request for a client certificate, which it never offers;
+- a request for a client certificate, which it never offers: an open whose page needs one answers that it did not open and why;
 - a passkey request ("A passkey request").
 
 Nothing a page asks for ever opens in the person's own browser or another app by itself:
@@ -1805,7 +1826,22 @@ It uses its installed browser identity and does not suppress its automation indi
   the pictures and the picture stream,
   the in-page dropdown rule and the protocol messages the core hears - live in one module (`src/main/host/pageProtocol.ts`),
   with what each document gets before its own script runs beside it (`src/main/host/pageDocument.ts`).
-- Chrome's protocol has no way to pick a client certificate, so Chrome asks in its own window, where nobody answers.
+- Chrome's protocol names no event for a site's request for a client certificate, and Chrome asks in its own window, where nobody answers.
+  The browser's connection guard hears it instead (`src/core/browser/certificateAsk.ts`):
+  asked for a certificate,
+  Chrome drops the connection right after the server answers its hello,
+  and connects again within milliseconds when the computer holds none the site takes,
+  or not until someone answers.
+  A connection dropped there with none to the same host and port in the next two seconds is Chrome's question,
+  so the page waiting for that site stops loading,
+  which takes the question away,
+  and the refusal is told to the core as the built-in engine's is.
+  A site that only offers to take a certificate is refused the same way when the computer holds one it takes, since Chrome cannot be told to go on without; the built-in engine opens it with none.
+  The guard reads record headers for it,
+  never what a connection carries,
+  and a site that answers nothing at all shows no such sign:
+  its open ends at the command's own bound,
+  or at the crewmate's stop.
 
 ### Google's sign-in
 
@@ -1893,6 +1929,21 @@ A download goes to its `downloads/` folder and adds one line to the timeline ("A
 `destinations.test.ts`, `outline.test.ts` and `taskBrowsers.reading.test.ts` beside the modules hold the policy, the outline and the browsers' lifecycle against a stand-in page (`tests/helpers/taskBrowserStandIn.ts`), which every `taskBrowsers.*.test.ts` file shares.
 `outline.test.ts` also holds a ref's book in every ref, kept across reads and numbered on its first, a bare control number naming nothing, and the words that refuse a ref by where it came from.
 It also holds that, once the captain has held the page, typed text reads hidden - in typed fields, a list that completes as one types and an editable part of the page - unless it is just what the crewmate typed, while a chosen option still reads, that the hidden fields are all named, and that a search never reads what is hidden.
+`taskBrowsers.stop.test.ts` holds a crewmate's stop in every order of up to three commands before it,
+over a page that never loads and a browser still starting:
+every command is answered,
+none leaves or later opens a browser,
+a click that began finishes first,
+and a browser the captain took stays.
+`certificateAsk.test.ts` holds how the guard hears a request for a client certificate,
+over each order of records Chrome showed,
+however either side's bytes arrive split,
+and through the real guard to a site that asks.
+`chromeEngine.clientCertificate.integration.test.ts` and `tests/e2e/task-browser-client-certificate.spec.ts` open such a site in the installed Chrome and the built-in engine on Linux,
+whose home holds a stand-in certificate the site takes (`tests/helpers/clientCertificateSite.ts`):
+one answer,
+no certificate sent,
+and a browser that still reads and stops.
 `taskBrowsers.typedNames.test.ts` holds that no name repeats that text either,
 in every way a crewmate or Point at reads a page,
 over a page recorded from the engine (`tests/helpers/typedNamesPage.ts`),

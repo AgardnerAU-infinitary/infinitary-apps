@@ -136,6 +136,12 @@ export type IntegrationsServiceOptions = {
    * reads it, so its card is drawn again (`IntegrationAsks.redrawQuestions`).
    */
   ruleChanged?: () => void;
+  /**
+   * The connection references kept changed, as when a connection is removed,
+   * its command edited or it answers for another account: the asks kept for
+   * one no longer kept are withdrawn (`IntegrationAsks.withdrawReplaced`).
+   */
+  connectionsChanged?: () => void;
 };
 
 /** What the one check reads of the crew's mode for a task's write (`IntegrationsServiceOptions.crew`). */

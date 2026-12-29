@@ -345,6 +345,8 @@
     "other": "{project}: sprawdzono {count} zadania pod kątem etykiet; bez odpowiedzi i nadal niesprawdzone: {missed}."
   },
   "feedUndelivered": "Wiadomość niedostarczona: {why}",
+  "feedUnrecordedTaskJobs": "Zachowane procesy zadania {task}, o którym twój pierwszy oficer nie ma zapisu, nadal działają na komputerze {name} i są widoczne w Nadal działają: {jobs}.",
+  "feedUnrecordedTaskStops": "Komputer {name} wykonał polecenia zatrzymania zadania {task}, o którym twój pierwszy oficer nie ma zapisu: {stops}.",
   "feedUnsafeDataReaderReported": "Czytnik niebezpiecznych danych złożył raport; jego słowa są w jego dzienniku.",
   "feedUpdated": "Zaktualizowano: {text}",
   "feedWorkHoursCleared": "{who}{computer} znów przyjmuje o każdej porze pracę, którą aplikacja sama mu wysyła",

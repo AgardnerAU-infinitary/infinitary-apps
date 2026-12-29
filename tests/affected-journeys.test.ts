@@ -1457,6 +1457,23 @@ describe("complete journey selection", () => {
     },
   );
 
+  // INF-20505: a batch found a refusal that a pressed card's body never heard, in a journey no
+  // branch of the change had run.
+  it.each([
+    "src/renderer/src/app/cardActions.ts",
+    "src/renderer/src/app/predictedCards.ts",
+    "src/renderer/src/app/pressLedger.ts",
+    "src/renderer/src/app/stage/CardLayer.tsx",
+    "src/renderer/src/cards/stageSlots.ts",
+  ])("requests the journey that refuses a press inside a card when %s changes", (file) => {
+    const chosen = requested(
+      select({ changed: [file], sourceDiff: "", specs: actualSpecs, read: readRepository }),
+    );
+    expect(chosen.get("tests/e2e/card-action-feedback.spec.ts")).toContain(
+      `targeted fallback a request runs for ${file}`,
+    );
+  });
+
   // INF-19647's review of one day's late faults, the captain's pick "Start now" for the links
   // that choose the tests four changes broke.
   it.each([

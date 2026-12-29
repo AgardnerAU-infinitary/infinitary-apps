@@ -208,6 +208,12 @@ export type HostLoadOutcome = { ok: true; status?: number } | { ok: false; code:
  */
 export const FORM_RESEND = "form-resend";
 
+/**
+ * Chromium's own code for a load a site ended over its client certificate,
+ * which an installed browser's page answers too once its question is refused.
+ */
+export const CLIENT_CERTIFICATE_REFUSED = "ERR_BAD_SSL_CLIENT_AUTH_CERT";
+
 /** An element's place on the page, in the page's own viewport pixels. */
 export type HostBrowserBox = { x: number; y: number; width: number; height: number };
 
@@ -599,6 +605,13 @@ export type HostBrowserPage = {
    */
   showWindow?: (shown: boolean) => Promise<void>;
   /**
+   * The guard heard this page's browser wait for someone to choose a client
+   * certificate for a host: a page waiting for that host stops loading and
+   * tells of the refusal (docs/task-browser.md, "Installed browser
+   * engines"). Absent on the built-in engine, which refuses it itself.
+   */
+  certificateAsked?: (asker: { host: string; port: number }) => void;
+  /**
    * Which engine draws it, on a browser's first page (docs/task-browser.md,
    * "Installed browser engines"). Absent on a second page, which is
    * always its opener's engine.
@@ -896,6 +909,11 @@ export type HostCapabilities = {
    * answers no library.
    */
   readonly frameLib?: { readonly dir: string; readonly pins: FrameLibPins };
+  /**
+   * Draws a shared panel from made-up answers alone, in a hidden window of its own
+   * (docs/listing-share.md, "A panel's pictures"); absent on a host that opens no window.
+   */
+  readonly panelPreviewer?: import("./listings/panelPreview").PanelPreviewer;
   /** A screenshot of a docked panel; absent on a host with no window. */
   readonly capture?: HostPanelCapture;
   /**
@@ -967,8 +985,8 @@ export type HostCapabilities = {
   readonly recordProcess?: HostChildSpawner;
   readonly diskDiscovery?: import("./placed/diskVolumes").DiskDiscovery;
   /**
-   * Starts the process that reads the graphics chip's use on a Mac
-   * (src/core/placed/graphicsProcess.ts): a fault in those reads ends the
+   * Starts the program that reads the graphics chip's use on a Mac
+   * (src/core/placed/macGraphics.ts): a fault in those reads ends the
    * process that makes them. Absent, no reading carries graphics figures.
    */
   readonly graphicsProcess?: HostChildSpawner;

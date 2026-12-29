@@ -332,6 +332,8 @@
     "other": "{project}: se revisaron {count} tareas en busca de etiquetas; {missed} no recibieron respuesta y siguen sin revisar."
   },
   "feedUndelivered": "Mensaje no entregado: {why}",
+  "feedUnrecordedTaskJobs": "Los trabajos conservados de la tarea {task}, de la que tu primer oficial no tiene registro, siguen en marcha en {name} y aparecen en Sigue en marcha: {jobs}.",
+  "feedUnrecordedTaskStops": "{name} ejecutó las detenciones de la tarea {task}, de la que tu primer oficial no tiene registro: {stops}.",
   "feedUnsafeDataReaderReported": "El lector de datos no seguros informó; sus palabras están en su registro.",
   "feedUpdated": "Actualización: {text}",
   "feedWorkHoursCleared": "{who}{computer} vuelve a aceptar en cualquier momento el trabajo que la app le envía por su cuenta",

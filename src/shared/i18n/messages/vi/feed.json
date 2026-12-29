@@ -306,6 +306,8 @@
     "other": "{project}: đã kiểm tra nhãn cho {count} tác vụ; {missed} tác vụ không có phản hồi và vẫn chưa được kiểm tra."
   },
   "feedUndelivered": "Không gửi được tin nhắn: {why}",
+  "feedUnrecordedTaskJobs": "Các công việc nền được giữ của tác vụ {task}, tác vụ mà thuyền phó không có bản ghi, vẫn chạy trên {name} và được liệt kê trong Vẫn đang chạy: {jobs}.",
+  "feedUnrecordedTaskStops": "{name} đã chạy các lệnh dừng của tác vụ {task}, tác vụ mà thuyền phó không có bản ghi: {stops}.",
   "feedUnsafeDataReaderReported": "Trình đọc dữ liệu không tin cậy đã báo cáo; nội dung nằm trong hồ sơ của nó.",
   "feedUpdated": "Đã cập nhật: {text}",
   "feedWorkHoursCleared": "{who}{computer} lại nhận công việc ứng dụng tự gửi cho nó vào bất kỳ lúc nào",

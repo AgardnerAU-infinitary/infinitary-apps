@@ -20,6 +20,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | administrative template (Windows) | 관리 템플릿 | Windows's own Korean name in the Group Policy editor. |
 | administrator password | 관리자 암호 | The account password for sudo, not a password to sign in over SSH. |
 | advice (on a review's findings) | 조언 | The Advise button: "조언". |
+| adviser (the model an Advise press asks) | 조언자 | On its finding card's Advice block. |
 | agent plugins | 에이전트 플러그인 | Only the plugins turned on in the person's coding agent; a panel stays 패널. |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI 기반 에이전트 | "AI 에이전트" for AI agents in general. |
 | Allow for this task (secrets approval button) | 이 작업에 허용 | Lets any program in one task use the secret until the task closes. |
@@ -181,6 +182,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Mine (Community's tab, and the mark on the person's own item) | 만든 항목 | What the person made, whether or not it is shared; the mark on one item in Find is "내가 만듦". |
 | model | 모델 | |
 | Models board | 모델 보드 | The board of models under Intelligence in Settings |
+| Most added (an order of Community's Find) | 많이 추가된 순 | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | 마운트 | "마운트 한도" for FUSE's limit. |
 | Move to a computer (the button on a task's record) | 컴퓨터로 옮기기 | Opens the picker beside 옮길 곳; its confirm button is 옮기기. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | 그것 없이 옮기기 | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
@@ -192,6 +194,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | offline, disconnected | (not used) | 연락 닿지 않음 instead |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | 온디맨드 / 어려움 / 보통 / 간단, 난이도 | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
 | Only this time (secrets approval button) | 이번만 | Gives the secret to one run. |
+| Order (the menu that sorts Community's Find) | 정렬 | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | 연락 닿지 않음 | Avoids 오프라인 and 연결 끊김 |
 | Override (a merge card's state where your words pass a hold) | 보류 넘기기 | Names what your words do: pass a hold (보류). |
 | Overruled (the Wrapped number) | 추천 변경 | |

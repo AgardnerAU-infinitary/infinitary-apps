@@ -382,8 +382,9 @@ jobs:
       - name: Run the journeys with the sandbox on
         id: journeys
         # Affected journeys end at 75 minutes and their command at 90
-        # (INF-1083, the captain's check limits, as journeys.yml).
-        timeout-minutes: ${{ inputs.suite == 'affected' && 90 || 360 }}
+        # (INF-1083, the captain's check limits, as journeys.yml). A group of
+        # the full suite takes 15 to 31 minutes, a fresh-start one no longer.
+        timeout-minutes: ${{ inputs.suite == 'affected' && 90 || 60 }}
         continue-on-error: ${{ inputs.confirm_in_group == true && inputs.suite == 'full' }}
         # pipefail: the step fails when the journeys do, not when the tee
         # that keeps the log for the confirm below does.

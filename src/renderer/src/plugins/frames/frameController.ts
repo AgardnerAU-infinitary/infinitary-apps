@@ -430,6 +430,8 @@ export class FrameController {
   private retiredDocuments = new Set<string>();
   /** Counts the documents the mount was pointed at, so an answer finds the one that asked. */
   private births = 0;
+  /** Whether the document has read its form: one not started yet, such as a held page's, posts no reading. */
+  private formRead = false;
   private disposed = false;
   private inFlight = 0;
   private readonly subscriptions: FrameSubscriptions;
@@ -685,6 +687,7 @@ export class FrameController {
         this.dropSubscriptions();
         this.storeSeen.forget();
         this.births += 1;
+        this.formRead = false;
         this.ready = true;
         this.reuseReads = message.reuseReads === true;
         this.documentId = message.document;
@@ -947,7 +950,7 @@ export class FrameController {
       }
       case "answers": {
         if (!this.spec.form) return;
-        const { answered, of, changed, picked, defaults, steps, answers, seq } = message;
+        const { answered, of, changed, picked, defaults, steps, answers, pageSet, seq } = message;
         if (answered > of || changed > of || picked > of) return;
         if (questionAnswers(answers).length !== of) return;
         if (steps !== undefined && steps > of) return;
@@ -960,7 +963,9 @@ export class FrameController {
           ...(defaults ? { defaults } : {}),
           ...(steps !== undefined ? { steps } : {}),
           answers,
+          ...(pageSet?.length ? { pageSet } : {}),
         };
+        this.formRead = true;
         this.spec.form.onAnswers(reading);
         if (seq !== undefined) {
           this.collecting.get(seq)?.({ ...reading, ...questionsOf(message) });
@@ -1122,13 +1127,16 @@ export class FrameController {
   /**
    * Another window's change to the card's draft (docs/card-authoring.md,
    * "Unsent picks follow you"): the bridge applies the answers by name to the
-   * body on screen. False for a mount that watches no form, a read-only
-   * body, or a document not yet born, which takes the draft at its birth.
+   * body on screen, and to a page whose form has not started, such as one
+   * prepared off screen, as it starts. True once this document has read its
+   * form, whose next reading then says what it made of them. False for a
+   * mount that watches no form, a read-only body, or a document not yet
+   * born, which takes the draft at its birth.
    */
   fill(answers: CardAnswer[]): boolean {
     if (this.disposed || !this.ready || !this.spec.form || this.spec.form.readOnly) return false;
     this.port.post({ fm: V, type: "fill", answers });
-    return true;
+    return this.formRead;
   }
 
   /**
@@ -1333,6 +1341,7 @@ export class FrameController {
     this.documentId = undefined;
     this.spec.form?.onDocumentChange?.();
     this.births += 1;
+    this.formRead = false;
     this.ready = false;
     this.spec.capture?.documentGone();
     this.dropSubscriptions();

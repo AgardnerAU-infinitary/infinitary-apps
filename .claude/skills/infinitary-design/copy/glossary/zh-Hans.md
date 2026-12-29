@@ -22,6 +22,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | administrative template (Windows) | 管理模板 | Microsoft's own Simplified Chinese name, as Group Policy's “管理模板” node shows it. |
 | administrator password | 管理员密码 | The account password for sudo, not a password to sign in over SSH. |
 | advice (on a review's findings) | 意见 | The Advise button: "征求意见". |
+| adviser (the model an Advise press asks) | 顾问 | On its finding card's Advice block. |
 | agent plugins | 智能体插件 | Only the plugins turned on in the person's coding agent; a panel stays 面板. |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI 智能体 | The same 智能体 as agent plugins. |
 | Allow for this task (secrets approval button) | 在此任务中允许 | Lets any program in one task use the secret until the task closes. |
@@ -186,6 +187,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | middle half (Usage, Cost per task) | 中间一半 | The band between the quarter and three-quarter marks of a week's tasks. |
 | Mine (Community's tab, and the mark on the person's own item) | 我的 | What the person made, whether or not it is shared; tab and mark read the same. |
 | model | 模型 | |
+| Most added (an order of Community's Find) | 添加最多 | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | 挂载 | |
 | Move to a computer (the button on a task's record) | 移到一台电脑 | Opens the picker beside 移到; its confirm button is 移动. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | 不带它移动 | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
@@ -197,6 +199,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Observe | 观测 | |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | 按需 / 困难 / 普通 / 简单, 难度 | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
 | Only this time (secrets approval button) | 仅此一次 | Gives the secret to one run. |
+| Order (the menu that sorts Community's Find) | 排序 | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | 无法联系 | Used instead of offline or disconnected. |
 | Override (a merge card's state where your words pass a hold) | 越过暂缓 | Names what your words do: pass a hold (暂缓). |
 | Overruled (the Wrapped number) | 推翻建议 | |

@@ -312,6 +312,7 @@ The captain's Not now and Decline are never refused.
 
 A wait recorded after Not now ends the deferral, a link as a tag or an event already does (`holdRequiredAction`), so the line below never names a wait that would not bring the card back; an outstanding local or SSH run keeps its deferral until its result.
 After Not now, the step's timeline gets the app's own line saying what brings its card back, or that nothing is set to and Show the card puts it up again (`TaskDeliveries.deferCaptainAction`).
+Only Not now writes that line: It failed, Do it in the crew's browser, Run in Terminal and Open Devices close the offer the same way without it (`CardActions`).
 The task's row says the same (`requiredAction.wayBack`,
 `taskStatusOf`),
 on the desktop and both phone apps:

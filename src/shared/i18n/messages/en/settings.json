@@ -2738,6 +2738,7 @@
   "settingsSecretsUnlockToUse": "Unlock or check storage to use your secrets. Approval requests keep waiting.",
   "settingsSecretsWaitForChange": "Wait for the current change to finish.",
   "settingsSecretsWaitForSaving": "Wait for saving to finish.",
+  "settingsSharingAddCount": "While Diagnostics is on, adding an item from Community tells Infinitary Labs which item was added, so its total can be shown to everyone. Nothing else goes with it, and nothing is counted while Diagnostics is off.",
   "settingsSharingAskBody": "The local model was trained on decision records people chose to share. Your first mate can send redacted records of its own, shown in full before anything leaves. The model works the same either way, and this is the only time the app asks.",
   "settingsSharingAskContribute": "Contribute",
   "settingsSharingAskNotNow": "Not now",

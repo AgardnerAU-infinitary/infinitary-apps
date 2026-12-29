@@ -319,6 +319,8 @@
     "other": "{project}: {count} Aufgaben auf Tags geprüft; {missed} bekamen keine Antwort und bleiben ungeprüft."
   },
   "feedUndelivered": "Nachricht nicht zugestellt: {why}",
+  "feedUnrecordedTaskJobs": "Die behaltenen Jobs der Aufgabe {task}, über die dein erster Offizier keinen Eintrag hat, laufen auf {name} weiter und stehen unter Läuft weiter: {jobs}.",
+  "feedUnrecordedTaskStops": "{name} hat die Stoppbefehle der Aufgabe {task} ausgeführt, über die dein erster Offizier keinen Eintrag hat: {stops}.",
   "feedUnsafeDataReaderReported": "Der Leser unsicherer Daten hat berichtet; seine Worte stehen in seinem Protokoll.",
   "feedUpdated": "Aktualisiert: {text}",
   "feedWorkHoursCleared": "{who}Arbeit, die die App {computer} von sich aus schickt, geht wieder jederzeit",

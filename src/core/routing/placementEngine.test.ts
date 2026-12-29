@@ -292,7 +292,7 @@ describe("placementWait names the check that refused a start", () => {
     };
     const { kind, words } = waitFor([stale, olderMacMini]);
     expect(kind).toBe("other");
-    expect(words).toContain(`${HERE.This}: resource reading was too old.`);
+    expect(words).toContain(`${HERE.This}: resource reading was too old`);
     expect(words).toContain("Mac mini: ");
   });
 
@@ -331,6 +331,33 @@ describe("placementWait names the check that refused a start", () => {
       `Wartet auf einen passenden Computer mit Platz zum Starten. ${stays}`,
     );
   });
+
+  // INF-13326: the wait naming each compared computer's own reasons reads in
+  // the person's language too, one item for each computer and reason, this
+  // computer in its own words and out of reach as the update reads it.
+  it("words each computer's own reasons in the person's chosen language", () => {
+    const wait = placementWait(
+      [
+        { name: "This Mac", here: true, rejections: ["resources-stale"], capacity: null },
+        {
+          name: "Mac mini",
+          rejections: ["out-of-reach", "memory-busy"],
+          updating: true,
+          restarting: true,
+          capacity: null,
+        },
+        { name: "Linux box", rejections: ["out-of-reach"], reach: "connecting", capacity: null },
+      ],
+      standard.demand,
+    );
+    expect(wait.kind).toBe("other");
+    expect(wait.words).toBe(
+      "This computer: resource reading was too old, Mac mini: restarting, Mac mini: not enough spare memory and Linux box: connecting",
+    );
+    expect(inLanguage("de", () => (wait.said ? wordSaid(wait.said) : undefined))).toBe(
+      "Dieser Computer: Ressourcenmessung war zu alt, Mac mini: wird neu gestartet, Mac mini: nicht genug freier Arbeitsspeicher und Linux box: verbindet",
+    );
+  });
 });
 
 describe("a computer refused for its connection", () => {
@@ -365,8 +392,8 @@ describe("a computer refused for its connection", () => {
         ],
         { cpu: 0.5, memoryBytes: 2 * 1024 ** 3 },
       ).words;
-    expect(wait(true)).toContain("Mac mini: connecting.");
-    expect(wait(undefined)).toContain("Mac mini: out of reach.");
+    expect(wait(true)).toBe("Mac mini: connecting");
+    expect(wait(undefined)).toBe("Mac mini: out of reach");
   });
 });
 

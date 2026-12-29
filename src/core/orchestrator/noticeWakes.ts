@@ -510,7 +510,7 @@ export type NoticeFacts =
       /**
        * The advice on a reviewer's Review finding card, told to that reviewer
        * once (docs/delivery-rigor.md "Advising on review findings"): the
-       * advisor's typed answers, the model it ran on, the words the captain
+       * adviser's typed answers, the model it ran on, the words the captain
        * sent with the press, and whether it read an earlier version than the
        * card shows.
        */

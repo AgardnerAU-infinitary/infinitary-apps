@@ -847,7 +847,7 @@ type CrewmateToolName = (typeof CREWMATE_TOOLS)[number]["name"];
 export const HOME_ONLY_TOOLS = {
   lint_panel: "the personal workspace and its live panel are the home's own",
   place_panel: "the personal workspace and its live panel are the home's own",
-  capture_panel: "the personal workspace and its live panel are the home's own",
+  capture_panel: "the live panel, and the window that draws a shared one, are the home's own",
 } as const satisfies Partial<Record<CrewmateToolName, string>>;
 
 /**

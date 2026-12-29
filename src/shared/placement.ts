@@ -9,11 +9,14 @@ import {
   servedAwayWord,
 } from "./devices";
 import { directionChangeTextSchema } from "./directionText";
+import type { MessageName } from "./i18n/messages.generated";
 import {
+  type BareMessage,
   englishOf,
   type Said,
   type SaidPart,
   said,
+  saidList,
   saidPart,
   saidPartSchema,
   saidSchema,
@@ -542,9 +545,8 @@ export const placementWaitSchema = z.object({
   words: z.string(),
   /**
    * The words as a fact, worded where they are shown; `words` is its English
-   * (docs/i18n.md, "Saved facts"). Every wait carries one but the wait that
-   * names each compared computer's own reasons, and a wait saved before its
-   * fact was.
+   * (docs/i18n.md, "Saved facts"). Every wait carries one but a wait saved
+   * before its fact was.
    */
   said: saidPartSchema.optional(),
   /** When this kind of placement wait began; unchanged by fresh resource readings. */
@@ -638,7 +640,8 @@ function spareWait(cpu: boolean, memory: boolean, held: boolean): PlacementWait 
  * refused the computers that could take it but for room: its own spare
  * processing capacity or memory, a Mac short on memory that takes one task at
  * a time, or only the room set aside for other tasks that are starting.
- * With no such computer, each computer's own reasons.
+ * With no such computer, each computer's own reasons, as a list with one item for
+ * each computer and reason (docs/i18n.md, "Saved facts").
  */
 export function placementWait(
   rows: readonly PlacementWaitRow[],
@@ -682,19 +685,107 @@ export function placementWait(
     )
     .sort((a, b) => a.at - b.at)[0];
   if (opening) return placementHoursWait(opening.name, opening.at);
-  const why = rows
-    .filter((row) => row.rejections.length > 0)
-    .map((row) => `${row.name}: ${rejectionWords(row.rejections, row)}.`);
-  return why.length > 0
-    ? {
-        kind: "other",
-        words: [
-          "Waiting for a computer that can take this task.",
-          ...why,
-          "Existing work stays where it started.",
-        ].join(" "),
-      }
-    : UNCOMPARED_WAIT;
+  const [first, ...rest] = rows.flatMap((row) =>
+    row.rejections.map((reason) => reasonPart(reason, row)),
+  );
+  return first ? waitSaid("other", saidList([first, ...rest])) : UNCOMPARED_WAIT;
+}
+
+/** What out of reach reads while the computer connects, is updated or restarts for its update. */
+type AwayReason = "connecting" | "updating" | "restarting";
+
+/**
+ * One reason a computer could not take the task, as an item of the wait's
+ * list: a message that names the computer in its blank, or this computer in
+ * its own words, which a blank of a list's item cannot take as a place
+ * (`PLACE_SAID`). Out of reach and an older Infinitary are never this
+ * computer's own reasons, so they have no message for it.
+ */
+const REASON_SAID = {
+  "requirements-invalid": {
+    named: "placeReasonRequirementsInvalid",
+    here: "placeReasonRequirementsInvalidHere",
+  },
+  "out-of-reach": { named: "placeReasonOutOfReach" },
+  connecting: { named: "placeReasonConnecting" },
+  updating: { named: "placeReasonUpdating" },
+  restarting: { named: "placeReasonRestarting" },
+  "older-firstmate": { named: "placeReasonOlderFirstmate" },
+  "work-disabled": { named: "placeReasonWorkDisabled", here: "placeReasonWorkDisabledHere" },
+  "outside-hours": { named: "placeReasonOutsideHours", here: "placeReasonOutsideHoursHere" },
+  "bound-elsewhere": { named: "placeReasonBoundElsewhere", here: "placeReasonBoundElsewhereHere" },
+  "platform-unknown": {
+    named: "placeReasonPlatformUnknown",
+    here: "placeReasonPlatformUnknownHere",
+  },
+  "system-incompatible": {
+    named: "placeReasonSystemIncompatible",
+    here: "placeReasonSystemIncompatibleHere",
+  },
+  "chip-incompatible": {
+    named: "placeReasonChipIncompatible",
+    here: "placeReasonChipIncompatibleHere",
+  },
+  "tool-unavailable": {
+    named: "placeReasonToolUnavailable",
+    here: "placeReasonToolUnavailableHere",
+  },
+  "tool-unknown": { named: "placeReasonToolUnknown", here: "placeReasonToolUnknownHere" },
+  "project-unavailable": {
+    named: "placeReasonProjectUnavailable",
+    here: "placeReasonProjectUnavailableHere",
+  },
+  "project-unknown": { named: "placeReasonProjectUnknown", here: "placeReasonProjectUnknownHere" },
+  "model-unknown": { named: "placeReasonModelUnknown", here: "placeReasonModelUnknownHere" },
+  "model-unavailable": {
+    named: "placeReasonModelUnavailable",
+    here: "placeReasonModelUnavailableHere",
+  },
+  "model-floor": { named: "placeReasonModelFloor", here: "placeReasonModelFloorHere" },
+  "physical-computer-unknown": {
+    named: "placeReasonPhysicalComputerUnknown",
+    here: "placeReasonPhysicalComputerUnknownHere",
+  },
+  "resources-stale": { named: "placeReasonResourcesStale", here: "placeReasonResourcesStaleHere" },
+  "resources-unknown": {
+    named: "placeReasonResourcesUnknown",
+    here: "placeReasonResourcesUnknownHere",
+  },
+  "resources-invalid": {
+    named: "placeReasonResourcesInvalid",
+    here: "placeReasonResourcesInvalidHere",
+  },
+  "memory-unavailable": {
+    named: "placeReasonMemoryUnavailable",
+    here: "placeReasonMemoryUnavailableHere",
+  },
+  "reservations-invalid": {
+    named: "placeReasonReservationsInvalid",
+    here: "placeReasonReservationsInvalidHere",
+  },
+  "model-preferred-elsewhere": {
+    named: "placeReasonModelPreferredElsewhere",
+    here: "placeReasonModelPreferredElsewhereHere",
+  },
+  "cpu-busy": { named: "placeReasonCpuBusy", here: "placeReasonCpuBusyHere" },
+  "memory-busy": { named: "placeReasonMemoryBusy", here: "placeReasonMemoryBusyHere" },
+} as const satisfies Record<
+  PlacementRejection | AwayReason,
+  { named: MessageName; here?: BareMessage }
+>;
+
+/** Out of reach as the row's reach and update read it, as `awayWord` words it. */
+function awayReason(row: PlacementWaitRow): "out-of-reach" | AwayReason {
+  if (row.updating) return row.restarting ? "restarting" : "updating";
+  return row.reach === "connecting" ? "connecting" : "out-of-reach";
+}
+
+function reasonPart(reason: PlacementRejection, row: PlacementWaitRow): SaidPart {
+  const messages: { named: MessageName; here?: BareMessage } =
+    REASON_SAID[reason === "out-of-reach" ? awayReason(row) : reason];
+  return row.here && messages.here
+    ? { m: messages.here }
+    : { m: messages.named, a: { computer: row.name } };
 }
 
 /**

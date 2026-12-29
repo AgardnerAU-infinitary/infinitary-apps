@@ -105,6 +105,8 @@ export function closeCardToolDescription(): string {
     `Withdraw a card of YOUR OWN that is no longer valid or necessary, by the id ${appTool("emit_card")} returned.`,
     "Never withdraw a note emitted as this turn's answer.",
     "Close a decision only when the choice no longer applies, as obsolete, never to answer for the captain.",
+    // i18n-exempt: served only to a model, never shown
+    "To ask again, revise it under its id: only a revision keeps what was entered.",
     // Someone else's card is said by close_card's own refusal, which names
     // revising it or replying on it (docs/card-threads.md, "Shared cards").
   ].join(" ");

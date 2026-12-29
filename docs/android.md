@@ -320,7 +320,9 @@ one this phone has not shown at rest,
 and else the next one in the stack,
 `PhoneSwipeFlights` cancels a throw that lands after Undo or a turn,
 and `PhoneSwipeWait` names why a card cannot take a press yet.
-A sideways throw on the shown card leans it up to 8 degrees about its foot and decides past 40% of the card's width (160 dp at most) or after a flick of 800 dp a second with 10% travel; the bookmark tab behind the card names the choice on the edge the card moves away from.
+A sideways throw on the shown card leans it up to 8 degrees about its foot and decides past 30% of the card's width (120 dp at most,
+after the 10 dp that move nothing) or after a flick of 800 dp a second with 10% travel;
+the bookmark tab behind the card names the choice on the edge the card moves away from.
 Toward the main choice presses the card's default or a note's one button; the other way puts a note aside, presses a lone other choice that is not a danger one, or opens a menu of the other choices, danger ones first in red, the card's no last, whose rows wake 300 ms after the throw.
 A throw alone never presses a danger choice, one that must happen on the computer, a Secrets approval, save or bring, or a default with a required question unanswered: on the main side the card moves 30% as far as the finger, its reason shows in a pill at the deck's top and the card returns, stepping to the unanswered question; on the other side the menu opens.
 Before the card's body draws, a throw toward its choices or a note's one button resists with still loading in the pill, as their taps wait ("Home").

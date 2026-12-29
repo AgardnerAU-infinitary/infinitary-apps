@@ -2854,6 +2854,7 @@
   "settingsSecretsUnlockToUse": "Chcete-li používat své tajné údaje, odemkněte nebo zkontrolujte úložiště. Žádosti o schválení dál čekají.",
   "settingsSecretsWaitForChange": "Počkejte, až se dokončí probíhající změna.",
   "settingsSecretsWaitForSaving": "Počkejte na dokončení ukládání.",
+  "settingsSharingAddCount": "Když je Diagnostika zapnutá, přidání položky z Komunity sdělí společnosti Infinitary Labs, která položka byla přidána, aby se její celkový počet mohl ukázat všem. Nic dalšího se neodesílá, a když je Diagnostika vypnutá, nic se nepočítá.",
   "settingsSharingAskBody": "Místní model se učil na záznamech rozhodnutí, které se lidé rozhodli sdílet. Váš první důstojník může posílat začerněné záznamy svých vlastních rozhodnutí a před odesláním čehokoli vám je ukáže celé. Model funguje stejně v obou případech a aplikace se ptá jen tentokrát.",
   "settingsSharingAskContribute": "Přispět",
   "settingsSharingAskNotNow": "Teď ne",

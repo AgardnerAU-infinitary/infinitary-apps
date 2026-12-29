@@ -306,8 +306,9 @@ class CardBody(
     var detach: (() -> Unit)? = null
 
     /**
-     * Puts another screen's answers in the body: true once the body is ready and took them. Before then the body starts
-     * with them, merged by name into the fill it mounts with, and false asks the draft to keep them for the next body too.
+     * Puts another screen's answers in the body: true once the body has read its answers and its card page hears what it
+     * makes of these. Before it is ready it starts with them, merged by name into the fill it mounts with. False asks the
+     * draft to keep them for the next body too, as for a parked body, whose readings its card page hears only on return.
      */
     fun fill(answers: JsonElement): Boolean {
         if (closed || card.isPast) return false
@@ -315,7 +316,7 @@ class CardBody(
         if (!mounted) return false
         // Before it is ready the page takes the whole fill, the mount's answers with every one that arrived since.
         evaluateJavascript("window.phoneCard?.fill(${PhoneJson.write(if (ready) answers else fill)})", null)
-        return ready
+        return ready && lastReading != null && events !== Parked
     }
 
     private fun mount() {

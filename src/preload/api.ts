@@ -21,6 +21,7 @@ import {
 import { RESOURCE_TASK_USE_DEMAND } from "@shared/resources";
 import type { FirstmateApi } from "@shared/windowApi";
 import type { z } from "zod";
+import { createChangeDoor } from "./changeDoor";
 import { createPushHub } from "./pushHub";
 import { readableRequest } from "./readableRequest";
 
@@ -81,11 +82,14 @@ function serializedBoard(board: PushPayload<"inf:tasks">): string {
  * preload freezes it and exposes it as `window.infinitary`.
  */
 export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateApi {
+  /** Every change this page asks for is told to it as it leaves and as it settles (./changeDoor.ts). */
+  const changes = createChangeDoor();
+
   async function invoke<C extends InvokeChannel>(
     channel: C,
     ...args: InvokeRequest<C>
   ): Promise<InvokeResponse<C>> {
-    const raw = await ipc.invoke(channel, ...args);
+    const raw = await changes.send(channel, args, () => ipc.invoke(channel, ...args));
     return readAnswer(invokeContract[channel].response, raw) as InvokeResponse<C>;
   }
 
@@ -130,6 +134,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
   let fences = 0;
 
   return {
+    changes: { follow: (listener) => changes.follow(listener) },
     files: {
       // The path comes from Electron's own `webUtils.getPathForFile` on the
       // File itself (the old `File.path` is gone); a generated File - pasted
@@ -504,14 +509,20 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
         readableRequest("inf:cards:act", () =>
           invoke("inf:cards:act", cardId, actionId, source, value, submission),
         ),
-      minimize: (cardId, minimized) => invoke("inf:cards:minimize", cardId, minimized),
+      minimize: (cardId, minimized) =>
+        readableRequest("inf:cards:minimize", () =>
+          invoke("inf:cards:minimize", cardId, minimized),
+        ),
       show: (cardId) => invoke("inf:cards:show", cardId),
       places: () => invoke("inf:cards:places"),
-      close: (cardId, submission) => invoke("inf:cards:close", cardId, submission),
+      close: (cardId, submission) =>
+        readableRequest("inf:cards:close", () => invoke("inf:cards:close", cardId, submission)),
       noteDone: (cardId, submission, value) =>
-        value
-          ? invoke("inf:cards:note-done", cardId, submission, value)
-          : invoke("inf:cards:note-done", cardId, submission),
+        readableRequest("inf:cards:note-done", () =>
+          value
+            ? invoke("inf:cards:note-done", cardId, submission, value)
+            : invoke("inf:cards:note-done", cardId, submission),
+        ),
       onCards: (listener) => subscribe("inf:cards", listener),
       seen: (cardId, offerId) => invoke("inf:cards:seen", cardId, offerId),
       seenUpdate: (cardId, lifecycleId, updateId) =>
@@ -874,6 +885,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       find: (ask) => invoke("inf:settings:listings:find", ask),
       mine: () => invoke("inf:settings:listings:mine"),
       look: (id) => invoke("inf:settings:listings:look", id),
+      picture: (ask) => invoke("inf:settings:listings:picture", ask),
       add: (id) => invoke("inf:settings:listings:add", id),
     },
     star: {

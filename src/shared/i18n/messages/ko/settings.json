@@ -2674,6 +2674,7 @@
   "settingsSecretsUnlockToUse": "비밀 정보를 쓰려면 저장소를 잠금 해제하거나 확인하세요. 승인 요청은 계속 기다려요.",
   "settingsSecretsWaitForChange": "진행 중인 변경이 끝날 때까지 기다리세요.",
   "settingsSecretsWaitForSaving": "저장이 끝날 때까지 기다리세요.",
+  "settingsSharingAddCount": "진단이 켜져 있는 동안 커뮤니티에서 항목을 추가하면 어떤 항목이 추가됐는지 Infinitary Labs에 알려요. 그 합계를 모두에게 보여 주기 위해서예요. 그 밖에는 아무것도 보내지 않고, 진단이 꺼져 있으면 아무것도 세지 않아요.",
   "settingsSharingAskBody": "로컬 모델은 사람들이 공유하기로 한 결정 기록으로 학습했어요. 일등항해사도 자기 결정 기록을 민감한 내용을 가려서 보낼 수 있고, 무엇이든 나가기 전에 전체를 보여 드려요. 어느 쪽이든 모델은 똑같이 작동하고, 앱이 묻는 건 이번 한 번뿐이에요.",
   "settingsSharingAskContribute": "기여하기",
   "settingsSharingAskNotNow": "나중에",

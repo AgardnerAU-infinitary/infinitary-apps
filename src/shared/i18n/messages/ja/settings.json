@@ -2680,6 +2680,7 @@
   "settingsSecretsUnlockToUse": "シークレットを使うには、ストレージのロックを解除するか確認してください。承認リクエストは待機したままです。",
   "settingsSecretsWaitForChange": "現在の変更が終わるまでお待ちください。",
   "settingsSecretsWaitForSaving": "保存が終わるまでお待ちください。",
+  "settingsSharingAddCount": "診断がオンの間は、コミュニティから項目を追加すると、どの項目が追加されたかが Infinitary Labs に伝わります。その合計を全員に表示するためです。ほかには何も送信されず、診断がオフの間は何も数えられません。",
   "settingsSharingAskBody": "ローカルモデルは、共有を選んだ人々の判断記録で学習しています。一等航海士は自身の記録を、個人情報を伏せたうえで送信でき、外に出る前にすべて表示されます。どちらを選んでもモデルの動作は変わらず、アプリがこれを尋ねるのは今回だけです。",
   "settingsSharingAskContribute": "提供する",
   "settingsSharingAskNotNow": "今はしない",

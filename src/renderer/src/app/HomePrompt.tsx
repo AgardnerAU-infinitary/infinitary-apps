@@ -19,6 +19,7 @@ import { ControlOffNotice } from "./ControlOffNotice";
 import { scrollShownCard } from "./cardStage";
 import { mainInputHeld, recordingIntoMain } from "./composer";
 import { DiagnosticsNotice } from "./DiagnosticsNotice";
+import { useGateUp } from "./FirstRunGate";
 import { focusTakenElsewhere } from "./focusRecovery";
 import { interruptFromField, useMessageBoxInterrupt } from "./interrupt";
 import { useCommandKeys } from "./keyHints";
@@ -185,6 +186,7 @@ export const HomePrompt = memo(function HomePrompt({
   const transcribing = useShellStore((s) => s.transcribing && s.voiceField === null);
   const firstRun = useShellStore((s) => s.firstRun);
   const held = useShellStore(mainInputHeld);
+  const gateUp = useGateUp();
   const typingMark = useTypingMark(!held && !focused);
   const returnToMessageKey = useReturnToMessageKey(focused, held);
   const view = useShellStore((s) => s.view);
@@ -326,6 +328,8 @@ export const HomePrompt = memo(function HomePrompt({
       <div
         ref={dockRef}
         data-prompt-dock=""
+        // The first launch hides the box while its gate shows (./firstRunGate.css).
+        data-gate-up={gateUp ? "" : undefined}
         data-voice-transcribing={transcribing ? "true" : "false"}
         // One of the window's parts F6 moves between (./regions.ts).
         data-window-region="main-message"

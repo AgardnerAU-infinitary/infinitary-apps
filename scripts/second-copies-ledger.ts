@@ -114,6 +114,7 @@ export const LEDGER: Ledger = {
     ],
     "src/core/orchestrator/crewToolHooks.ts": [
       stands("owns", TOOLS_THERE, 9),
+      stands("owns", "a shared panel's pictures are drawn by the home's own window, from a folder on the home", 1),
       stands("older", "a computer takes knowledge tools, merge-card calls and record queries only where its contract lists the change that adds them", 3),
       stands("one record", "the first mate runs only at the home, so a policy met there names the first mate, and one met on another computer names that computer", 1),
       stands("owns", FILES_THERE, 1),

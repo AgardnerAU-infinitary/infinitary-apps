@@ -24,6 +24,7 @@ import { removeUnlocking } from "../removePastRefusals";
 import type { TaskRecord } from "../storage/taskRecords";
 import { type KeptJob, type KeptJobs, keptJobsAt } from "./keptJobs";
 import { keepLeftovers, LeftBehindHere, type LeftBehindOptions } from "./leftBehind";
+import { dropStopsLeftWith, readStopsLeftWith } from "./stopsLeftWith";
 import { handOverStops, stampGitBranches, takeKeeps, takeStops } from "./taskStops";
 import { TEMP_DIR_NAME } from "./taskTemp";
 import { endWindowsTree } from "./windowsTree";
@@ -451,7 +452,11 @@ export function noteLeftovers(
   if (!reportsAnything(report)) return;
   const kept = leftoversKept(report);
   tasks.note(taskId, leftoversLineSaid(report) ?? leftoversLine(report), {
-    news: kept.stops.length > 0 || kept.programs.length > 0,
+    // A stop that ran nowhere is news too: what it stops may still run there.
+    news:
+      kept.stops.length > 0 ||
+      kept.programs.length > 0 ||
+      (report.leftWith ?? []).some((home) => home.stops.length > 0),
     data: {
       [LEFTOVERS_DATA_KEY]: report,
       leftoversComputerId: computerId,
@@ -607,15 +612,42 @@ export class LeftoverPrograms {
       ...(this.options.stopTimeMs !== undefined ? { stopTimeMs: this.options.stopTimeMs } : {}),
       ...(this.options.graceMs !== undefined ? { graceMs: this.options.graceMs } : {}),
     });
-    noteLeftovers(tasks, taskId, report);
+    // What the task registered on a home this one took over from runs only
+    // there: the line names it, and each keep is that computer's job, which
+    // this close decides as it decides one the task left on a computer it
+    // moved off (docs/leftover-programs.md, "A takeover").
+    const leftWith = await readStopsLeftWith(taskFolder);
+    noteLeftovers(
+      tasks,
+      taskId,
+      leftWith.length
+        ? {
+            ...report,
+            leftWith: leftWith.map((home) => ({
+              name: home.name,
+              stops: home.stops,
+              keeps: home.keeps.map((keep) => keep.label),
+            })),
+          }
+        : report,
+    );
     // The line already names each kept job, so a record that cannot be written loses no word of it.
     try {
       this.keptJobs.record(report.kept ?? [], { computer: null, task: taskId, key: record.key });
+      for (const home of leftWith)
+        if (home.computer)
+          this.keptJobs.record(home.keeps, {
+            computer: home.computer,
+            task: taskId,
+            key: record.key,
+            untilClose: true,
+          });
     } catch (caught) {
       this.options.log?.(
         `could not record the kept jobs of ${taskId}: ${caught instanceof Error ? caught.message : String(caught)}`,
       );
     }
+    if (leftWith.length) await dropStopsLeftWith(taskFolder);
     await this.decideKept(taskId);
   }
 

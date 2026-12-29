@@ -116,6 +116,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       path === "src/main/host/pageProtocol.ts" ||
       path === "src/shared/envSettings.ts",
     readers: [
+      "src/main/host/chrome/chromeEngine.clientCertificate.integration.test.ts",
       "src/main/host/chrome/chromeEngine.integration.test.ts",
       "src/main/host/chrome/chromeEngine.linuxDesktop.integration.test.ts",
       "src/main/host/chrome/chromeEngine.ownBrowser.integration.test.ts",
@@ -1288,6 +1289,13 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     owns: (path) => path === "scripts/publish-downloads.ts" || path === "scripts/release-storage.mjs",
     readers: ["tests/release-workflows-handoff.test.ts"],
   },
+  // The intake list test reads files saved as the forge command prints them, which
+  // tests/helpers/savedReads.ts renders through APP_TOOL_COMMANDS: what that renderer imports is
+  // three hops away, and a changed print can leave the list's reader unable to parse it.
+  {
+    owns: (path, root) => moduleImports(root, APP_TOOL_COMMANDS).has(path),
+    readers: ["tests/intake-owed-items.test.ts"],
+  },
   // These two files were one, and both run the Linux recipe renderer in the checkout
   // tests/helpers/publicationCheckout.ts lays out: the helper names the renderer and the
   // files it reads, and the reach reads such paths only in a test's own text.
@@ -1317,6 +1325,31 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
   {
     owns: (path) => path === "scripts/gh-patience.sh",
     readers: ["tests/release-workflows-handoff.test.ts"],
+  },
+  // Each of these runs the branch check's base step through tests/helpers/pushedBranch.ts,
+  // and two of them the phone request's checkout: the helper names the action and both
+  // workflows, and the reach reads such paths only in a test's own text.
+  {
+    owns: (path) =>
+      path.startsWith(".github/actions/change-base/") || path === ".github/workflows/ci.yml",
+    readers: [
+      "tests/release-workflows-change-base.test.ts",
+      "tests/release-workflows-deleted-practice.test.ts",
+      "tests/release-workflows-reused-check.test.ts",
+    ],
+  },
+  {
+    owns: (path) => path === ".github/workflows/phone.yml",
+    readers: [
+      "tests/release-workflows-change-base.test.ts",
+      "tests/release-workflows-deleted-practice.test.ts",
+    ],
+  },
+  // The deleted practice version test starts the phone chooser as a program, never importing it,
+  // so it reaches what the chooser imports only here.
+  {
+    owns: (path, root) => moduleImports(root, "scripts/affected-phone.ts").has(path),
+    readers: ["tests/release-workflows-deleted-practice.test.ts"],
   },
   // The secret task folder and ask status tests build the command process into one bundle and
   // forks it, so every file the bundle inlines is read at run time: a change that
@@ -1439,6 +1472,7 @@ const MCP_BINDING = "src/core/integrations/providers/mcp/mcpIntegration.ts";
 const MCP_SIGN_INS = "src/core/integrations/providers/mcp/mcpSignIns.ts";
 const WORKSPACE_WATCH = "src/core/personal/workspaceWatch.ts";
 const ACTION_CATALOG = "src/shared/actions.ts";
+const APP_TOOL_COMMANDS = "src/core/axi/appToolCommands.ts";
 const PLACED_SESSION = "src/core/placed/placedSession.ts";
 const PI_STUB_RUNTIME = "tests/helpers/piStubRuntime.ts";
 const CORE_INDEX = "src/core/index.ts";

@@ -2738,6 +2738,7 @@
   "settingsSecretsUnlockToUse": "Entsperre den Speicher oder prüfe ihn, um deine Geheimnisse zu nutzen. Freigabeanfragen warten weiter.",
   "settingsSecretsWaitForChange": "Warte, bis die laufende Änderung fertig ist.",
   "settingsSecretsWaitForSaving": "Warte, bis das Speichern fertig ist.",
+  "settingsSharingAddCount": "Solange die Diagnose eingeschaltet ist, teilt das Hinzufügen eines Eintrags aus Community Infinitary Labs mit, welcher Eintrag hinzugefügt wurde, damit seine Gesamtzahl allen angezeigt werden kann. Sonst wird nichts mitgesendet, und bei ausgeschalteter Diagnose wird nichts gezählt.",
   "settingsSharingAskBody": "Das lokale Modell wurde mit Entscheidungsaufzeichnungen trainiert, die Menschen teilen wollten. Dein erster Offizier kann geschwärzte Aufzeichnungen seiner eigenen senden, vollständig angezeigt, bevor etwas hinausgeht. Das Modell funktioniert so oder so gleich, und die App fragt nur dieses eine Mal.",
   "settingsSharingAskContribute": "Beitragen",
   "settingsSharingAskNotNow": "Nicht jetzt",

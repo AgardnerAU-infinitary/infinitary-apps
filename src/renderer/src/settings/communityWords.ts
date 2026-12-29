@@ -5,6 +5,7 @@ import {
   LISTED_EACH_ROWS,
   LISTED_ROWS,
   type ListedFound,
+  type ListedOrder,
   type ListedRefusal,
   type ListedRow,
   type ListingsView,
@@ -18,8 +19,13 @@ import { DISCORD_INVITE_URL, STAR_PAGE_URL, X_PAGE_URL } from "@shared/releaseTr
 
 export type SharedKind = ListedRow["kind"];
 
-/** What Find is asked: the words typed, and one kind when the person chose it. */
-export type Question = { words: string; kind?: SharedKind };
+/** What Find is asked: the words typed, and one kind and an order when the person chose them. */
+export type Question = {
+  words: string;
+  kind?: SharedKind;
+  /** Absent, the newest first, or the best match while words are typed. */
+  order?: Exclude<ListedOrder, "newest">;
+};
 
 /** The rows of both answers, in order; an item whose own place moved between the two is drawn once. */
 export function joinedFound(before: ListedFound, { rows, ...rest }: ListedFound): ListedFound {
@@ -34,24 +40,36 @@ export function offersKinds(found: ListedFound | undefined, { kind }: Question):
   return most > LISTED_EACH_ROWS || kind !== undefined;
 }
 
+/** The order the drawn rows are in; `best` is the best match for the words typed. */
+type DrawnOrder = ListedOrder | "best";
+
+const HEADINGS: Record<Exclude<DrawnOrder, "best">, Record<SharedKind, () => string>> = {
+  newest: { runbook: m.communityNewestRunbooks, panel: m.communityNewestPanels },
+  added: { runbook: m.communityMostAddedRunbooks, panel: m.communityMostAddedPanels },
+  updated: { runbook: m.communityUpdatedRunbooks, panel: m.communityUpdatedPanels },
+};
+
+const COUNTED: Record<DrawnOrder, Record<SharedKind, (input: { count: number }) => string>> = {
+  best: { runbook: m.communityRunbooksBest, panel: m.communityPanelsBest },
+  newest: { runbook: m.communityRunbooksNewest, panel: m.communityPanelsNewest },
+  added: { runbook: m.communityRunbooksAdded, panel: m.communityPanelsAdded },
+  updated: { runbook: m.communityRunbooksUpdated, panel: m.communityPanelsUpdated },
+};
+
 /** What the rows under it are and in which order, or nothing when the kind's name alone says it. */
 export function foundHeading(
   kind: SharedKind,
   total: number,
-  { alone, searched }: { alone: boolean; searched: boolean },
+  {
+    alone,
+    searched,
+    order: chosen,
+  }: { alone: boolean; searched: boolean; order?: Question["order"] },
 ): string | undefined {
-  if (total === 0 || (searched && !alone)) return undefined;
-  if (kind === "runbook")
-    return !alone
-      ? m.communityNewestRunbooks()
-      : searched
-        ? m.communityRunbooksBest({ count: total })
-        : m.communityRunbooksNewest({ count: total });
-  return !alone
-    ? m.communityNewestPanels()
-    : searched
-      ? m.communityPanelsBest({ count: total })
-      : m.communityPanelsNewest({ count: total });
+  if (total === 0) return undefined;
+  const order = chosen ?? (searched ? "best" : "newest");
+  if (alone) return COUNTED[order][kind]({ count: total });
+  return order === "best" ? undefined : HEADINGS[order][kind]();
 }
 
 /** What a search that found nothing says. */

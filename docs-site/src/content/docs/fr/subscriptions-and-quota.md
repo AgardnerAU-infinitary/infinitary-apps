@@ -184,6 +184,8 @@ Quand aucun compte ne peut faire tourner un projet, son travail attend, et une l
 
 Quand vous avez au moins deux comptes du fournisseur qu’utilise votre second, les Réglages vous laissent choisir celui sur lequel votre second répond.
 Une étiquette **second** signale ce compte.
+Le travail de l’équipage utilise ce compte en dernier.
+Le nouveau travail de l’équipage ne le prend que si aucun autre compte de ce fournisseur ne peut s’en charger, ou tant qu’il reste 10 % ou moins à tous les autres qui le peuvent et plus de 15 % à celui-ci.
 
 ## Nouveaux modèles {#new-models}
 

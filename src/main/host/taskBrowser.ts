@@ -756,8 +756,8 @@ async function drivePage(
   });
   contents.on("select-client-certificate", (event, url, _list, callback) => {
     event.preventDefault();
-    // No certificate: Electron's typing asks for one, its behavior takes none.
-    (callback as (certificate?: Electron.Certificate) => void)();
+    // Electron goes on with no certificate only when given null, which its typing leaves out.
+    (callback as (certificate: Electron.Certificate | null) => void)(null);
     open.onRefused({ kind: "client-certificate", url: url.toString() });
   });
   // A page another page opens joins the browser when the core lets it: a

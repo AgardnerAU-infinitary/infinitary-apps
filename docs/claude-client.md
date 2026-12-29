@@ -79,6 +79,60 @@ A crewmate's session names its task's temporary folder there (`SessionSpec.scrat
 The variable reaches the commands the client runs too, so a Claude client a command starts keeps its scratch there as well.
 `claudeCrewScratch.integration.test.ts` holds it on the real client.
 
+## A working copy inside its environment
+
+A task's working copy can be inside its environment with no folder shared (`docs/worker-environments.md`, "The copy inside"), while the client, its conversation and its sign-in stay on the computer.
+The client's own file and command tools would then work on the wrong side, so such a crewmate's session changes four things (`claudeSessionOptions`):
+
+- **The calls go inside.**
+  The Agent SDK's `toolAliases` has the client run each Read,
+  Edit,
+  Write and Bash call through a tool of the app's in-process server `inside` (`CLAUDE_INSIDE_ALIASES`),
+  in the session and in its helper agents.
+  Claude is still served the client's own definitions of the four.
+- **The app's tools answer as the client's** (`ClaudeInsideTools`).
+  They work over the driver's exec stream, and keep what the client would have:
+  a file is changed only after a read of it as it is, by the same agent;
+  an edit's text must be there once, or everywhere with `replace_all`;
+  a picture comes as a picture and a notebook as its cells;
+  and a command starts in the folder the one before it left the shell in.
+  The app's own command runner runs the commands, so one still going after two minutes becomes a job the app reports on, as a Pi crewmate's does.
+  A helper agent hears of no job, so its command keeps the whole time limit it asked for.
+- **Every other tool that works on the computer is refused by name** (`claudeInsideGate`), with what to use in its place: search, notebook edits, Monitor and an agent with `isolation` among them.
+  NotebookEdit is taken away whole, since the client answers it before any hook.
+  The list names what may run, so a tool a later client adds is refused until someone has read what it does.
+- **Hooks and permission questions hear the client's names.**
+  The client gives them the name of the tool that runs the call, `mcp__inside__Bash`; `asClientHook` and `asClientPrompt` turn it back before the safe stop, the action gate and the hooks read it.
+
+Read alone also opens a few files on the computer,
+which the client names to Claude or writes for it:
+the staged skills,
+the conversation's own folder and scratch,
+and this session's long command outputs.
+Nothing can write them.
+
+For a call it sends on, the client skips a managed policy's rules with content, and its hooks hear the app's tool name (measured on 2.1.234 and 2.1.358),
+so a session does not open under a policy that has any (`docs/harness-policies.md`).
+A session in a working copy, or in a container that shares its folder, keeps the client's own tools with none of this.
+
+What differs from the client's own tools:
+
+- A PDF is refused with how to turn it into text or pictures, since the client saves a tool's PDF as a file on the computer.
+- A file longer than one answer comes as a page and says where the next begins.
+- After a restart of the app, a file has to be read again before a change, and the shell starts in the working copy.
+- An edit of a file that changed since its read is refused, where the client makes it if the words are still there once and adds a note.
+- In a file whose lines do not all end alike,
+  an edit leaves every line it does not touch as it is,
+  where 2.1.234 gives the whole file one ending and 2.1.358 may change the ending of a line it touches.
+- An edit whose words match only once a `\uXXXX` escape is read as its character is refused as not found, where the client finds them.
+- A script that comes with a skill is on the computer, so it can be read there and not run.
+- After the first failed call of each tool, the client adds that tool's parameters and an offer to load it (measured on 2.1.358).
+  That client serves these tools only on request; 2.1.234 lists them beside its own, so each one's description names the client's tool to call.
+
+`claudeInsideTools.integration.test.ts` runs the same calls on the real client with its own tools and with these, and compares every answer and file;
+`claudeInsideCalls.bounded.test.ts` checks that each redirected call is judged as the client's own in every mode;
+and `tests/containers/claude-inside-container.spec.ts` is the journey in a real container.
+
 ## Notes
 
 `claudeEnvFor` unconditionally sets `CLAUDE_CODE_ENTRYPOINT=infinitary`, replacing absent, empty and inherited labels with the app's own identity without mutating the supplied environment.
@@ -169,8 +223,8 @@ A sign-in there that lapsed raises the same sign-in-again card as this Mac's, fr
 ### Moving work between Claude accounts
 
 New tasks join the existing account pick by themselves (`docs/quota.md`):
-the Prefer for crew work pin unless it has 10% or less left and another crew account has more,
-the first mate's account last,
+the Prefer for crew work pin unless it has 10% or less left and another account may take over,
+the first mate's account last unless it has more than 15% left and every other one has 10% or less,
 the allowance band,
 spend priority,
 then the least recently used.

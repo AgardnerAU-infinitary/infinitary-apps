@@ -802,7 +802,7 @@ export class FirstmateContext {
     // captain had seen it"), so a reply under it is about it as under an open one.
     const aboutCard = replied
       ? (this.options.supervisor.cards.snapshot().find((card) => card.id === replied.cardId) ??
-        this.options.supervisor.cards.ended.get(replied.cardId))
+        this.options.supervisor.cards.ended.told.get(replied.cardId))
       : undefined;
     const requiredActionTask =
       aboutCard?.taskId && this.options.tasks.get(aboutCard.taskId)?.delivery?.captainAction

@@ -332,6 +332,8 @@
     "other": "{project} : {count} tâches vérifiées pour les étiquettes ; {missed} sans réponse restent à vérifier."
   },
   "feedUndelivered": "Message non remis : {why}",
+  "feedUnrecordedTaskJobs": "Les travaux conservés de la tâche {task}, dont votre second n’a aucune trace, tournent toujours sur {name} et figurent dans Toujours en marche : {jobs}.",
+  "feedUnrecordedTaskStops": "{name} a exécuté les commandes d’arrêt de la tâche {task}, dont votre second n’a aucune trace : {stops}.",
   "feedUnsafeDataReaderReported": "Le lecteur de données non sûres a fait son rapport ; ses mots sont sur sa fiche.",
   "feedUpdated": "Mise à jour : {text}",
   "feedWorkHoursCleared": "{who}{computer} prend de nouveau à toute heure le travail que l’app lui envoie d’elle-même",

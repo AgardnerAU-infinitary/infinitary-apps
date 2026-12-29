@@ -212,6 +212,8 @@ internal fun CardBack(
     typing: Boolean,
     onReturn: () -> Unit,
     onAside: () -> Unit,
+    /** What the minus says it does, as the face's does. */
+    asideLabel: String,
     onNote: (suspend (JsonElement) -> CardBody.NoteReveal)?,
     modifier: Modifier,
     /** The card the back turns from, which Report beside the size names. */
@@ -259,7 +261,7 @@ internal fun CardBack(
                 // A tap the back's scroll or the row took still puts the card aside, as on the face (`tapThroughScroll`).
                 IconButton(onClick = onAside, enabled = asideEnabled, modifier = Modifier.size(48.dp)
                     .tapThroughScroll(enabled = asideEnabled, onTap = onAside).testTag("card-aside")
-                    .semantics { contentDescription = PhoneMessages.`phoneRecordCardAside`() }) {
+                    .semantics { contentDescription = asideLabel }) {
                     Icon(PhoneIcons.minus, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(18.dp))
                 }
             }

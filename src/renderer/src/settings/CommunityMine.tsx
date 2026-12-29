@@ -30,6 +30,15 @@ const FOCUS_ROOM: React.CSSProperties = {
 
 const itemKey = ({ kind, id }: MineItem) => `${kind}-${id}`;
 
+/** Where the item stands, and once it is shared how many times it was added. */
+function standsLine(item: MineItem): string {
+  const { open, stands, version = "", adds } = item;
+  if (open || stands !== "shared" || !adds) return mineStandsLine(item);
+  return adds.total === 0
+    ? m.communityMineSharedFew({ version })
+    : m.communityMineSharedAdds({ version, count: adds.total });
+}
+
 /** What the list still holds of the item, taken back or not. */
 const LISTED: ReadonlySet<MineItem["stands"]> = new Set([
   "shared",
@@ -109,7 +118,7 @@ export function CommunityMine({
             tabIndex={item.open ? -1 : undefined}
             style={item.open && FOCUS_ROOM}
           >
-            {mineStandsLine(item)}
+            {standsLine(item)}
           </span>
         }
         detail={said?.failed ? <ShareSaid line={said} /> : undefined}

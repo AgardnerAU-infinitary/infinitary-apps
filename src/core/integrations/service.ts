@@ -79,6 +79,8 @@ import {
   commandRevision,
   reconcileRows,
   replaceCommand,
+  replacedWhy,
+  StandingRefs,
   sameAction,
   sendingRef,
 } from "./connectionRows";
@@ -167,8 +169,11 @@ export class IntegrationsService {
   /** The names calls reached a removed row by, which its binding no longer says while its words are deleted. */
   private readonly removedCalls: LegacyCalls[] = [];
   readonly keyHandOver: KeyHandOver;
+  /** The connection references kept (`StandingRefs`): the crew withdraws an ask kept for any other. */
+  readonly standing: StandingRefs;
 
   constructor(private readonly options: IntegrationsServiceOptions) {
+    this.standing = new StandingRefs(options.store);
     this.yeses = new IntegrationYeses(options.store, options.asks, options.now ?? Date.now);
     this.keeps = new IntegrationPlaceKeeps(options.store, options.now ?? Date.now);
     this.consent = new CallConsent(this.yeses, options);
@@ -844,11 +849,7 @@ export class IntegrationsService {
         kind: "refused",
         why: `it was kept before the app could tell one ${ask.place} connection from another; ask again`,
       });
-    if (ask.connection !== row.ref)
-      return done({
-        kind: "refused",
-        why: `${ask.place} was removed or replaced since it was asked; ask again`,
-      });
+    if (ask.connection !== row.ref) return done({ kind: "refused", why: replacedWhy(ask.place) });
     const view = this.viewOf(row);
     const spec = row.connection.actions.find((entry) => entry.name === ask.action);
     if (view.paused) return done({ kind: "refused", why: `${view.name} is paused` });
@@ -1665,6 +1666,7 @@ Do not repeat this call; read ${name} to check what happened first.`
   changed(): IntegrationsView {
     const view = this.view();
     this.options.push?.(view);
+    if (this.standing.moved()) this.options.connectionsChanged?.();
     return view;
   }
 
