@@ -781,7 +781,7 @@ export function RecordPaneFooter({
     }
   }
 
-  if (!asking && !askingDone && !choosing) {
+  if (!asking && !askingDone && !askingRoom && !choosing) {
     // Move without it takes no key: it appears while the record is open, when the
     // computer goes out of reach, and a key would pass from Cancel move to it.
     const drawn = [...endAtRest, doneButton, nextButton].filter(

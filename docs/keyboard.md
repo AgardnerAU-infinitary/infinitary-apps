@@ -375,7 +375,7 @@ The main process's own commands, the size keys, are never refused by the page.
   it appears while the record is open,
   when the computer goes out of reach,
   and every other button keeps its number.
-  What the record's bar asks before it acts (Drop task, Close as done and Move to a computer) takes none, so no key confirms it.
+  What the record's bar asks before it acts (Drop task, Close as done, Start now on a task that waits for room and Move to a computer) takes none, so no key confirms it.
   On any card, the key for a button that discards the task opens the same inline question as a click, with focus on Cancel.
   Critique, Advise and Review carefully carry a chevron of their own beside their words:
   a Tab stop after the button,

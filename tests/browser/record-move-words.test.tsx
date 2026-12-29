@@ -261,6 +261,34 @@ test("a waiting move's last try and a refused cancel read in the window's langua
 });
 
 /**
+ * No number key answers what a button of the bar asks (docs/keyboard.md), and
+ * the ask keeps both its buttons. The app's own journey for Start now's ask
+ * (`start-anyway.spec.ts`) needs a Mac short of memory, so it is held here too.
+ */
+test("Start now's ask keeps its confirm button and gives no button a number key", async () => {
+  await openRecord("chart-room", {
+    kind: "work",
+    status: "open",
+    startPolicy: "when-ready",
+    queueWait: {
+      line: "Waits for a computer with room.",
+      startNow: { computer: "Mac mini", short: "memory" },
+    },
+  });
+  const bar = () => inRecord("[data-record-footer]");
+  await expect.poll(() => bar()?.getAttribute("data-record-next")).toBe("start-anyway");
+  const start = inRecord('[data-record-slot="next"] button') as HTMLElement;
+  expect(start.getAttribute("data-card-choice")).toBe("0");
+  await userEvent.click(start);
+  await expect
+    .poll(() => inRecord("[data-record-confirm]")?.getAttribute("data-record-confirm"))
+    .toBe("start-anyway");
+  expect(inRecord('[data-record-slot="end"] [data-record-start-anyway-confirm]')).not.toBeNull();
+  expect(slot("next")).toEqual(["Abbrechen"]);
+  expect(bar()?.querySelectorAll("[data-card-choice]")).toHaveLength(0);
+});
+
+/**
  * #2997 gives a record's buttons a card's number keys, which Linux and Windows
  * write out as "Ctrl+1". Those words widen every button, and the card hides
  * what runs past its edge. 568 px is the record beside one side panel at the
