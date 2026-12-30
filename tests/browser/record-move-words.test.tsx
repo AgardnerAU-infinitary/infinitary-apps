@@ -261,6 +261,39 @@ test("a waiting move's last try and a refused cancel read in the window's langua
 });
 
 /**
+ * INF-17786: "a task record's Runs on row reads in the reader's language:
+ * Automatic, why Automatic has not picked yet, and the first mate's own
+ * computer". The answers are what `TaskPlacement.runsOnFact` sends, each
+ * fact beside its English; a home from before sends the English alone.
+ */
+test("the Runs on row reads in the window's language", async () => {
+  const runsOn = () => inRecord('[data-record-cell="runs-on"]')?.textContent;
+  await openRecord("chart-automatic", {
+    runsOn: {
+      label: "Automatic",
+      labelSaid: { m: "recordRunsOnAutomatic" },
+      source: "project",
+      reason: "Your first mate chooses a computer when this task starts. It stays there.",
+      reasonSaid: { m: "recordRunsOnAutomaticReason" },
+    },
+  });
+  await expect.poll(runsOn).toContain("Automatisch");
+  expect(runsOn()).not.toContain("Automatic");
+
+  await openRecord("chart-here", {
+    runsOn: {
+      label: "This computer",
+      labelSaid: { m: "recordRunsOnThisComputer" },
+      source: "task",
+    },
+  });
+  await expect.poll(runsOn).toContain("Dieser Computer");
+
+  await openRecord("chart-older", { runsOn: { label: "Automatic", source: "project" } });
+  await expect.poll(runsOn).toContain("Automatic");
+});
+
+/**
  * No number key answers what a button of the bar asks (docs/keyboard.md), and
  * the ask keeps both its buttons. The app's own journey for Start now's ask
  * (`start-anyway.spec.ts`) needs a Mac short of memory, so it is held here too.
