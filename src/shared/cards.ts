@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { afterMergeShownListSchema } from "./afterMerge.ts";
+import { allowYesSchema } from "./allowMenu.ts";
 import { sentLineFields, sentPicturesSchema } from "./attachments.ts";
 import { mergeEffectOf } from "./cardActionEffects.ts";
 import { cardAnswersSchema, cardPressInputSchema, cardQuestionsSchema } from "./cardAnswers.ts";
@@ -133,6 +134,12 @@ export const cardActionSchema = z.object({
   declines: z.literal(true).optional(),
   /** A put-off ("Not until…", INF-3846 piece 3): the host keeps the card and raises it again (`./putOff`). */
   until: putOffUntilSchema.optional(),
+  /**
+   * One of several yeses to the same ask, which a window joins under one
+   * Allow button with a menu (`./allowMenu.ts`). Only the host sets it. A kind
+   * a later app adds reads as none here, so that yes keeps its own button.
+   */
+  yes: allowYesSchema.optional().catch(undefined),
 });
 export type CardAction = z.infer<typeof cardActionSchema>;
 

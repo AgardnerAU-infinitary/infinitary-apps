@@ -163,6 +163,7 @@
   "settleMergingChange": "Fusionando {change}",
   "settleMergingChangeAfterTurn": "Fusionando {change} cuando su tripulante termine lo que está haciendo",
   "settleOverrideLabel": "Excepción",
+  "settleProblemAddressRefused": "la app no inicia sesión en la dirección de este proyecto: usa https://{host}/OWNER/REPO, en minúsculas y sin nombre de usuario, y comprueba que ninguna regla de tu configuración de git la cambie",
   "settleProblemConflict": "choca con trabajo más reciente del proyecto: su tripulante tiene que actualizarla",
   "settleProblemDetachedHead": "tu proyecto no está en una rama con nombre: cambia a una primero",
   "settleProblemHostRefused": "el sitio que aloja el proyecto no lo permitió: pide acceso a quien es dueño del proyecto",

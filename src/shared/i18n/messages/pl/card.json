@@ -178,6 +178,14 @@
   "cardBodyRetry": "Ponów",
   "cardBodyStopped": "Ta karta przestała odpowiadać.",
   "cardBodyUnread": "Nie udało się wczytać kodu tej karty.",
+  "cardBroughtOver": {
+    "plural": "count",
+    "one": "{count} wybór przeniesiony z zakończonej karty.",
+    "few": "{count} wybory przeniesione z zakończonej karty.",
+    "many": "{count} wyborów przeniesionych z zakończonej karty.",
+    "other": "{count} wyboru przeniesionego z zakończonej karty."
+  },
+  "cardBroughtOverClear": "Wyczyść",
   "cardBrowserActualSize": "Rzeczywisty rozmiar",
   "cardBrowserAddress": "Adres",
   "cardBrowserAddressFailed": "Nie udało się otworzyć tego adresu. Spróbuj ponownie.",

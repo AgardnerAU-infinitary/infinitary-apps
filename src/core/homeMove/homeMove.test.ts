@@ -47,6 +47,7 @@ import type { CoreEventSink } from "../events";
 import { TASK_SEARCH_FILE } from "../paths";
 import { openDatabase } from "../storage/db";
 import { keptJobsAt, keptJobsFile, readKeptJobs } from "../tasks/keptJobs";
+import { KEPT_INDEX_DIR, KEPT_LEFTOVERS_FILE, keepLeftovers } from "../tasks/leftBehind";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { stopsFile, taskStopsCommand } from "../tasks/taskStops";
@@ -736,6 +737,59 @@ describe("moving the first mate to a computer that runs work", () => {
       expect(await finished(progress)).toMatchObject({ stage: "failed" });
       expect(jobs.list()).toEqual(before);
       expect(readKeptJobs(keptJobsFile(join(old.userData, "crewmates")))).toEqual(before);
+    });
+
+    // A stop or program the old home's close could not stop is named under the old home, not the
+    // new one: its list stays on the computer that holds the leftovers, and so do its reports.
+    it("keeps what its closes could not stop off the record, and names their reports under the entry it made", async () => {
+      const { old, jobs } = keeping();
+      const task = join(old.userData, "crewmates", "task-2");
+      keepLeftovers(
+        task,
+        [
+          {
+            stop: { id: "s1", label: "the scratch machine", command: "tart stop scratch", at: 1 },
+            outcome: { label: "the scratch machine", outcome: "failed", exitCode: 1 },
+          },
+        ],
+        [],
+      );
+      const to = destination();
+      const moved: [string | null, string | null][] = [];
+      const { outgoing, progress } = move(old, to, {
+        keptJobs: jobs,
+        moveLeftoverNotes: (from, into) => moved.push([from, into]),
+      });
+      expect((await outgoing.start("mini")).ok).toBe(true);
+      expect(await finished(progress)).toMatchObject({ stage: "moved" });
+      expect(moved).toEqual([[null, "old-home"]]);
+      expect(existsSync(join(task, KEPT_LEFTOVERS_FILE))).toBe(true);
+      const arrived = join(to.homeData, "crewmates");
+      expect(existsSync(join(arrived, "task-2", KEPT_LEFTOVERS_FILE))).toBe(false);
+      expect(existsSync(join(arrived, KEPT_INDEX_DIR, "task-2"))).toBe(false);
+    });
+
+    it("names the reports its own again once the destination undid an arrive that failed after the stop", async () => {
+      const { old, jobs } = keeping();
+      const to = destination(async () => {
+        throw new Error("The disk there is full.");
+      });
+      const moved: [string | null, string | null][] = [];
+      const { outgoing, progress, handOvers } = move(old, to, {
+        keptJobs: jobs,
+        moveLeftoverNotes: (from, into) => {
+          moved.push([from, into]);
+          if (from !== null) throw new Error("SQLITE_BUSY: database is locked");
+        },
+      });
+      await outgoing.start("mini");
+      expect(await finished(progress)).toMatchObject({ stage: "failed" });
+      expect(moved).toEqual([
+        [null, "old-home"],
+        ["old-home", null],
+      ]);
+      // A list that cannot be written does not stop the undo.
+      expect(handOvers).toEqual([null]);
     });
 
     it("still takes its entry back and starts the first mate here again when the list of kept jobs cannot be written", async () => {

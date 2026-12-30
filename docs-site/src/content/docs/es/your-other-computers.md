@@ -373,7 +373,7 @@ Si hay una copia más reciente al alcance, la computadora que estás usando la t
 
 1. Presiona **Tomar el relevo**.
 2. Presiona **Tomar el relevo** otra vez para confirmar, o **Quedarse** para dejar las cosas como están.
-3. En una Mac, confirma con Touch ID o tu contraseña; en una PC con Windows, con Windows Hello o tu contraseña de Windows.
+3. En una Mac, confirma con Touch ID o tu contraseña; en una PC con Windows, con Windows Hello o tu contraseña de Windows; en Linux, con tu contraseña.
 
 Tu primer oficial empieza entonces en la computadora que estás usando, que ahora ejecuta a tu primer oficial.
 Tus otras computadoras y tu teléfono la encuentran ahí por sí solos, sin un enlace nuevo.

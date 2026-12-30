@@ -119,6 +119,18 @@ export type RepoDelivery = z.infer<typeof repoDeliverySchema>;
 
 export type PullRequestDelivery = Exclude<RepoDelivery, "local-only">;
 
+/**
+ * A project change that moves where its code lives (its address) or where
+ * its changes go (the original project or the fork). The first mate asks
+ * these only on the app's exact-change card, which names the old and the
+ * new target, whatever the captain's words were (INF-5349).
+ */
+export function placeChange(
+  patch: Pick<RepoPolicyPatch, "origin" | "contributionDestination"> | undefined,
+): boolean {
+  return patch?.origin !== undefined || patch?.contributionDestination !== undefined;
+}
+
 export function opensPullRequest(
   delivery: string | null | undefined,
 ): delivery is PullRequestDelivery {

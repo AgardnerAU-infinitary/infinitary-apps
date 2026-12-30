@@ -147,6 +147,7 @@
   "settleMergingChange": "正在合併 {change}",
   "settleMergingChangeAfterTurn": "等負責的船員做完手邊的事，就合併 {change}",
   "settleOverrideLabel": "越過暫緩",
+  "settleProblemAddressRefused": "應用程式不會在這個專案的位址登入，請使用 https://{host}/OWNER/REPO，全部小寫且不帶使用者名稱，並確認 git 設定中沒有規則改寫它",
   "settleProblemConflict": "它和專案裡較新的工作有衝突，負責的船員需要把它更新到最新",
   "settleProblemDetachedHead": "你的專案不在任何有名稱的分支上，請先切換到一個分支",
   "settleProblemHostRefused": "專案的主機不允許這麼做，請向專案擁有者要求存取權限",

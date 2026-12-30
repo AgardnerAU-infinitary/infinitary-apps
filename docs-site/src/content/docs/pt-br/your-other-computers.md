@@ -373,7 +373,7 @@ Se uma cópia mais recente estiver ao alcance, o computador que você está usan
 
 1. Pressione **Assumir**.
 2. Pressione **Assumir** de novo para confirmar, ou **Ficar** para deixar tudo como está.
-3. No Mac, confirme com Touch ID ou sua senha; em um PC com Windows, com o Windows Hello ou sua senha do Windows.
+3. No Mac, confirme com Touch ID ou sua senha; em um PC com Windows, com o Windows Hello ou sua senha do Windows; no Linux, com sua senha.
 
 Seu imediato então começa no computador que você está usando, que agora executa seu imediato.
 Seus outros computadores e seu celular o encontram lá sozinhos, sem um novo link.

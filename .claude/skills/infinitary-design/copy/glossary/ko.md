@@ -185,6 +185,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Models board | 모델 보드 | The board of models under Intelligence in Settings |
 | Most added (an order of Community's Find) | 많이 추가된 순 | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | 마운트 | "마운트 한도" for FUSE's limit. |
+| mounted (a disk or folder, inside another folder) | 마운트되어 있는 | A disk or folder attached inside another folder. |
 | Move to a computer (the button on a task's record) | 컴퓨터로 옮기기 | Opens the picker beside 옮길 곳; its confirm button is 옮기기. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | 그것 없이 옮기기 | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Mute / Unmute (on a call) | 음소거 / 음소거 해제 | The call controls; 음소거됨 while muted. |

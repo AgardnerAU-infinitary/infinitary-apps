@@ -190,6 +190,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | model | 模型 | Standard. |
 | Most added (an order of Community's Find) | 新增最多 | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | 掛載 | |
+| mounted (a disk or folder, inside another folder) | 掛載著 | A disk or folder attached inside another folder. |
 | Move to a computer (the button on a task's record) | 移到另一台電腦 | Opens the picker beside 移到; its confirm button is 移動. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | 不帶它移動 | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Mute / Unmute (on a call) | 靜音 / 取消靜音 | The call controls; 已靜音 while muted. |

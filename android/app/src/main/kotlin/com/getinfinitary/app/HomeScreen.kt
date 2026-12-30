@@ -610,6 +610,7 @@ internal fun CardPage(
     val reviewModel by drafts.reviewModels.collectPart(card.id) { it[card.id] }
     val takesReviewModels by drafts.takesReviewModels.collectAsState()
     val unsentPicks by drafts.unsentPicks.collectPart(card.id) { it[card.id] }
+    val broughtOver by drafts.broughtOver.collectPart(card.id) { it[card.id].orEmpty() }
     // An ended card keeps what the person entered until they send or close it: Send my answers leads while anything waits.
     val ended = !card.isPast && !card.value["ended"].isNull
     val sendsAnswers = ended && remember(unsentPicks, reply, queuedNotes) { drafts.sendsAnswers(card.id) }
@@ -1290,6 +1291,7 @@ internal fun CardPage(
                 card, reading, enabled = enabled && draw.ready && !carry.holds,
                 onChoose = { if (replyTyping) keyboardDown() else choose(it) }, onNoteDone = { if (replyTyping) keyboardDown() else noteDone() },
                 unsentPicks = unsentPicks.takeIf { sendsAnswers }, onSendAnswers = { if (replyTyping) keyboardDown() else send(answers = true) },
+                broughtOver = broughtOver.size, clearsBroughtOver = !busy && draw.ready && !carry.holds, onClearBroughtOver = { if (replyTyping) keyboardDown() else drafts.clearBroughtOver(card.id) },
                 quiet = replyTyping,
                 waiting = if (bring != null && ticks.isEmpty()) card.actions.filter(PhoneSecretBring::isBring).mapNotNull { it["id"].text }.toSet() else emptySet(),
                 // Chat turns an ask to its back with the caret in the back's field, as Chat opens the Mac's thread.
@@ -1579,6 +1581,11 @@ internal fun CardChoices(
     /** An ended card's picks not sent, while Send my answers leads its foot; null where it does not. */
     unsentPicks: Int? = null,
     onSendAnswers: () -> Unit = {},
+    /** How many picks the open card holds that were brought over from an ended card that asked the same. */
+    broughtOver: Int = 0,
+    /** A pick needs no connection, so clearing waits only for the card itself. */
+    clearsBroughtOver: Boolean = enabled,
+    onClearBroughtOver: () -> Unit = {},
     /** The reply is typing, so every choice draws muted in its place. */
     quiet: Boolean = false,
     /** Choices that wait for something on the card first, such as Bring into Secrets for a tick. */
@@ -1605,6 +1612,7 @@ internal fun CardChoices(
             modifier = Modifier.padding(start = PhoneTheme.space4, end = PhoneTheme.space4, top = PhoneTheme.space2).testTag("card-unsent-picks"),
         )
     }
+    if (broughtOver > 0 && actions.isNotEmpty() && !card.isPast) BroughtOver(broughtOver, clearsBroughtOver, onClearBroughtOver)
     // Choices that do not fit one line wrap onto the next, each line at the trailing edge, as the iPhone's row does.
     FlowRow(
         Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space3, vertical = PhoneTheme.space2),
@@ -1640,6 +1648,23 @@ internal fun CardChoices(
                 armed = armed != null && !card.isPast && action["id"].text == armed,
             ) { onChoose(action) }
         }
+    }
+}
+
+/** The picks the card started with from an ended card that asked the same, and the one press that clears them, as on the iPhone. */
+@Composable
+private fun BroughtOver(picks: Int, enabled: Boolean, onClear: () -> Unit) {
+    val palette = LocalPalette.current
+    val words = PhoneMessages.`cardBroughtOver`(`count` = picks)
+    Row(
+        Modifier.fillMaxWidth().padding(start = PhoneTheme.space4, end = PhoneTheme.space3),
+        horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(words, style = PhoneFonts.caption, color = palette.secondary, modifier = Modifier.weight(1f).testTag("card-brought-over"))
+        PhoneButton(
+            PhoneMessages.`cardBroughtOverClear`(), enabled = enabled, tag = "card-brought-over-clear",
+            spoken = PhoneMessages.`commandCardsClearBroughtOver`(), onClick = onClear,
+        )
     }
 }
 

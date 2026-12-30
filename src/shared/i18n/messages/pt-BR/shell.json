@@ -5,6 +5,7 @@
   "shellAmbientStyleNamed": "Estilo: {name}",
   "shellCallAgain": "Ligar de novo",
   "shellCallBusy": "Já há uma ligação em andamento em outra janela.",
+  "shellCallBusyOn": "Já há uma ligação em andamento em {device}.",
   "shellCallDismiss": "Dispensar",
   "shellCallDropped": "A ligação caiu.",
   "shellCallLimited": "A conta do modelo de voz ao vivo atingiu o limite.",

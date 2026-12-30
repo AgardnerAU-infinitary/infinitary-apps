@@ -836,7 +836,7 @@ import XCTest
         let cardTitle = app.staticTexts["card-title"]
         XCTAssertTrue(cardTitle.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertEqual(cardTitle.label, title)
-        XCTAssertTrue(title.contains("the Planning calendar secret to "), title)
+        XCTAssertTrue(title.contains(" use the Planning calendar?"), title)
         XCTAssertFalse(app.staticTexts["approval-secret-calendar"].exists, app.debugDescription)
         // The choices take a press once the computer's body is revealed at its drawn height, as every card's do.
         waitUntilEnabled(allow)

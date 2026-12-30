@@ -172,6 +172,13 @@
   "cardBodyRetry": "Réessayer",
   "cardBodyStopped": "Cette carte ne répond plus.",
   "cardBodyUnread": "Impossible de charger le code de cette carte.",
+  "cardBroughtOver": {
+    "plural": "count",
+    "one": "{count} choix repris de la carte terminée.",
+    "many": "{count} choix repris de la carte terminée.",
+    "other": "{count} choix repris de la carte terminée."
+  },
+  "cardBroughtOverClear": "Effacer",
   "cardBrowserActualSize": "Taille réelle",
   "cardBrowserAddress": "Adresse",
   "cardBrowserAddressFailed": "Impossible d’ouvrir cette adresse. Veuillez réessayer.",

@@ -430,6 +430,7 @@
     "many": "mais {count}",
     "other": "mais {count}"
   },
+  "recordFolderHoldsMount": "{folder} fica onde está, porque ainda pode haver um disco ou uma pasta montados ali.",
   "recordFromCommand": "{words} Pelo {command}.",
   "recordFromCommandStop": "{words}. Pelo {command}.",
   "recordFromPanel": "{words} Pelo painel {panel}.",
@@ -514,6 +515,8 @@
     "other": "conhecimento {count}"
   },
   "recordMoreValidation": "validação ao vivo",
+  "recordMountsStill": "ainda há um disco ou uma pasta montados ali",
+  "recordMountsUnread": "o app não conseguiu saber se há um disco ou uma pasta montados ali",
   "recordMoveCancel": "Cancelar mudança",
   "recordMoveCancelling": "Cancelando a mudança: ela fica em {computer} quando {computer} confirmar. As mensagens para ela esperam até lá.",
   "recordMoveCancellingHere": "Cancelando a mudança: ela fica neste computador quando este computador confirmar. As mensagens para ela esperam até lá.",
@@ -560,6 +563,7 @@
   "recordNoteAwayCopyBackSaved": "{computer} voltou: parou de rodar esta tarefa, e a cópia de trabalho que ficou lá continua lá; o que ela tinha sem mesclar está salvo {here} em {ref}",
   "recordNoteAwayCopyRemovedNothing": "A cópia de trabalho que esta tarefa deixou em {computer} foi removida de lá; ela não tinha nada sem mesclar",
   "recordNoteAwayCopyRemovedSaved": "A cópia de trabalho que esta tarefa deixou em {computer} foi removida de lá; o que ela tinha sem mesclar continua salvo {here} em {ref}",
+  "recordNoteCopyKeptMounts": "cópia de trabalho mantida: {why}",
   "recordNoteCrewAnotherComputer": "outro computador",
   "recordNoteCrewAnsweredAskAgain": "respondeu a {tool} com “pergunte de novo” pelo tripulante: estava sem resposta havia {waited}",
   "recordNoteCrewAnsweringAgain": {
@@ -864,6 +868,7 @@
   "recordNoteTaskBacklogFirstmateWhy": "Seu imediato moveu esta tarefa iniciada de volta para o Backlog. O trabalho dela fica guardado, e ela aguarda sua palavra. {why}",
   "recordNoteTaskBacklogYou": "Você moveu esta tarefa iniciada de volta para o Backlog. O trabalho dela fica guardado, e ela aguarda sua palavra.",
   "recordNoteTaskBacklogYouWhy": "Você moveu esta tarefa iniciada de volta para o Backlog. O trabalho dela fica guardado, e ela aguarda sua palavra. {why}",
+  "recordNoteTaskCachesMounts": "caches de build mantidos: {why}",
   "recordNoteTaskCaptainStop": "Seu imediato registrou que você pediu para esta tarefa esperar. Ela continua parada até iniciar de novo.",
   "recordNoteTaskConfirmationCorrected": "O capitão corrigiu a confirmação anterior. Isso não desfaz o trabalho que já seguiu adiante.",
   "recordNoteTaskConversationFolded": "a conversa dela foi recolhida em um resumo",
@@ -919,6 +924,7 @@
   "recordNoteTaskLeftoverUnnamedProgramSurvived": "um programa ({pid}) continua rodando",
   "recordNoteTaskLeftoversAtClose": "Sobras no encerramento: {part}.",
   "recordNoteTaskLeftoversAtCloseKept": "No encerramento: {part}.",
+  "recordNoteTaskLeftoversMounts": "arquivos restantes mantidos: {why}",
   "recordNoteTaskLeftoversRemoved": {
     "plural": "count",
     "one": "arquivos restantes removidos: {count} coisa que o tripulante deixou, {size}",

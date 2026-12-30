@@ -195,6 +195,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | model | mô hình | |
 | Most added (an order of Community's Find) | Được thêm nhiều nhất | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | điểm gắn kết | |
+| mounted (a disk or folder, inside another folder) | được gắn kết | A disk or folder attached inside another folder. |
 | Move to a computer (the button on a task's record) | Chuyển sang một máy tính | Opens the picker beside Chuyển sang; its confirm button is Chuyển. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Chuyển mà không có phần đó | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Mute / Unmute / End call (a call's controls) | Tắt tiếng / Bật tiếng / Kết thúc cuộc gọi | The buttons a call shows by the message box. |

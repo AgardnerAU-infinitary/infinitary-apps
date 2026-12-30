@@ -410,12 +410,15 @@ export type NoticeFacts =
       /**
        * A closed task's working copy is still there after its close
        * answered (`tellCopyStays`): its work could not be saved, so nothing
-       * was deleted, or its work is saved and the copy could not be removed.
+       * was deleted, its work is saved and the copy could not be removed, or
+       * something is, or may be, mounted in it.
        */
       kind: "closed-copy-stays";
       task: WakeKeyedTask;
       why: StayingCopy["why"];
       reason: string;
+      /** With `mounts`, whether that computer's mounts were read. */
+      mounts?: StayingCopy["mounts"];
       /** The computer that runs work holding it, as Devices names it; absent for the home's own. */
       computer?: string;
       /** The copy's folder, on the home. */
@@ -1300,6 +1303,17 @@ function closedCopyStaysWords(facts: Extract<NoticeFacts, { kind: "closed-copy-s
   const where = computer ? ` on ${computer}` : folder ? `, at ${folder}` : "";
   // i18n-exempt: operational guidance served only to the first mate's model
   const again = computer ? `the next time ${computer} is back` : "at its next start";
+  const stays = `[fm-op] ${task.key} "${task.title}" is closed, and its working copy stays${where}`;
+  if (facts.why === "mounts") {
+    const held =
+      facts.mounts === "unknown"
+        ? // i18n-exempt: operational guidance served only to the first mate's model
+          "the app could not read what is mounted there, so a disk or another folder may be mounted in it"
+        : // i18n-exempt: operational guidance served only to the first mate's model
+          "a disk or another folder is mounted in it";
+    // i18n-exempt: operational guidance served only to the first mate's model
+    return `${stays}: ${held}, and deleting the copy could delete the files there. Nothing in the copy was deleted, and ${seatTool("settle_task")} discard on ${task.key} is refused for the same reason. The app never unmounts anything; it tries again ${again}, and the copy goes once nothing is mounted in it.`;
+  }
   const words =
     facts.why === "unsaved"
       ? // i18n-exempt: operational guidance served only to the first mate's model
@@ -1307,7 +1321,7 @@ function closedCopyStaysWords(facts: Extract<NoticeFacts, { kind: "closed-copy-s
       : // i18n-exempt: operational guidance served only to the first mate's model
         `nothing it held is lost, but the copy itself could not be removed. The app tries again ${again}; ${seatTool("settle_task")} discard on ${task.key} tries sooner`;
   // i18n-exempt: operational guidance served only to the first mate's model
-  return `[fm-op] ${task.key} "${task.title}" is closed, and its working copy stays${where}: ${words}. The reason given: ${facts.reason}`;
+  return `${stays}: ${words}. The reason given: ${facts.reason}`;
 }
 
 /**

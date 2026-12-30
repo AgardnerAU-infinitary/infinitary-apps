@@ -384,7 +384,7 @@ macOS가 Infinitary의 로컬 네트워크 사용을 허용하지 않은 Mac에�
 
 1. **이어받기**를 누르세요.
 2. 확인하려면 **이어받기**를 다시 누르고, 그대로 두려면 **머무르기**를 누르세요.
-3. Mac에서는 Touch ID나 암호로, Windows PC에서는 Windows Hello나 Windows 암호로 확인하세요.
+3. Mac에서는 Touch ID나 암호로, Windows PC에서는 Windows Hello나 Windows 암호로, Linux에서는 암호로 확인하세요.
 
 그러면 일등항해사가 지금 사용하는 컴퓨터에서 시작하고, 이제 그 컴퓨터가 일등항해사를 실행해요.
 다른 컴퓨터와 휴대폰은 새 링크 없이 저절로 그곳을 찾아요.

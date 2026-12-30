@@ -742,6 +742,12 @@ export type FrameQuestioned =
   | { end: true }
   | Record<string, never>;
 
+/** An answer a body on screen takes: `cleared` when the captain pressed Clear on the picks brought over there. */
+export const filledAnswersSchema = z
+  .array(cardAnswerSchema.extend({ cleared: z.literal(true).optional() }))
+  .max(CARD_MAX_ANSWERS);
+export type FilledAnswer = z.infer<typeof filledAnswersSchema>[number];
+
 export type HostMessage =
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "annotate-selection"; document: string }
   | {
@@ -920,9 +926,10 @@ export type HostMessage =
   /**
    * Another window changed these answers of the card's draft (docs/card-authoring.md,
    * "Unsent picks follow you"): the bridge applies them by name to the body on screen,
-   * leaving the question that holds focus in a focused document as it is.
+   * leaving the question that holds focus in a focused document as it is, but for one the
+   * captain just cleared here (`cleared`).
    */
-  | { fm: typeof FRAME_BRIDGE_VERSION; type: "fill"; answers: CardAnswer[] }
+  | { fm: typeof FRAME_BRIDGE_VERSION; type: "fill"; answers: FilledAnswer[] }
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "collect"; seq: number; focusUnpicked?: boolean }
   /**
    * A step through the body's questions (docs/keyboard.md, "Moving between a

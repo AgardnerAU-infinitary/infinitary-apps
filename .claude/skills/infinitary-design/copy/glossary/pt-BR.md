@@ -180,6 +180,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | model | modelo | |
 | Most added (an order of Community's Find) | Mais adicionados | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | montagem | "limite de montagens" for FUSE's limit. |
+| mounted (a disk or folder, inside another folder) | montado | A disk or folder attached inside another folder. |
 | Move to a computer (the button on a task's record) | Mover para um computador | Opens the picker beside Mover para; its confirm button is Mover. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Mover sem isso | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Mute / Unmute / End call (a call's controls) | Silenciar / Ativar microfone / Encerrar ligação | The buttons a call shows by the message box. |

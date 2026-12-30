@@ -32,7 +32,7 @@ Its project part, `WEB`, is brighter than its number, so you can tell which proj
 Point at the project part, or move to it with Tab, to see the project's name, how many of its tasks wait on you, work now or sit idle, and its repositories when it has more than one.
 Point at the number to see the task's summary.
 Clicking either part, or pressing Enter on it, opens the task.
-A task key in a card's words, in its thread or in the Activity panel splits the same way, and its parts work the same.
+A task key in a card's words, in its thread, in the conversation's words or in the Activity panel splits the same way, and its parts work the same.
 A card your first mate writes names no task in its top line. It names the projects of the tasks it acts on or mentions instead, such as `APP · WEB · first mate`, and a count such as `+1` for any projects past the first two.
 Point at a project, or move to it with Tab, to see its summary; clicking it opens the task from that project.
 
@@ -136,6 +136,10 @@ When a card's author withdraws it, or its work ends, before you answered, what y
 The card says how many picks are not sent and shows **Send my answers** beside **Close**.
 **Send my answers** sends them to its author as one reply; **Close** deletes the picks not sent, and sends what you typed as a reply.
 You can put such a card aside with them still on it, and one you had already put aside stays there, marked as ended.
+
+If the author asks the same question with the same choices on a new card while the ended one is still up, the new card starts with your earlier picks.
+It says how many picks were brought over, and **Clear** removes them.
+Its author is not told, and nothing is sent until you press one of the card's buttons or send a reply.
 
 ## Pointing at part of a card
 
@@ -327,6 +331,15 @@ See [Your first task](/your-first-task/) for what each button does while the che
 If the task’s pull request already exists as a draft, **Send for review only** marks it ready without approving a merge, even when checks skip drafts.
 Even after another push, this pull request waits for you to click Merge on its current version.
 A reply naming a reviewer asks that person for review; it does not mark the draft ready.
+
+## Choose which yes
+
+When a request can be allowed for different lengths of time, such as only this time or the rest of a task, its card has one **Allow** button with a small arrow.
+The arrow opens a menu of the choices, shortest first, each with what it covers and when it ends.
+Your choice changes the button's words and the line above the buttons, and runs nothing until you press the button.
+It holds on that card only, and your other windows show it too.
+Press Delete on the arrow to go back to the choice the card came with.
+In the iPhone, iPad and Android apps, each choice is its own button.
 
 ## Critique a plan
 

@@ -195,6 +195,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Models board | Modelltafel | The board of models under Intelligenz in the settings. |
 | Most added (an order of Community's Find) | Am häufigsten hinzugefügt | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | Mount | Masculine, plural "Mounts"; the Linux word, kept. |
+| mounted (a disk or folder, inside another folder) | eingebunden | A disk or folder attached inside another folder: "dort ist ein Datenträger eingebunden". |
 | Move to a computer (the button on a task's record) | Auf Computer verschieben | Opens the picker beside Verschieben auf; its confirm button is Verschieben. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Ohne das verschieben | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Not now | Nicht jetzt | |

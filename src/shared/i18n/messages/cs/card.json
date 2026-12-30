@@ -178,6 +178,14 @@
   "cardBodyRetry": "Zkusit znovu",
   "cardBodyStopped": "Tato karta přestala reagovat.",
   "cardBodyUnread": "Kód této karty se nepodařilo načíst.",
+  "cardBroughtOver": {
+    "plural": "count",
+    "one": "{count} volba převzata z ukončené karty.",
+    "few": "{count} volby převzaty z ukončené karty.",
+    "many": "{count} volby převzato z ukončené karty.",
+    "other": "{count} voleb převzato z ukončené karty."
+  },
+  "cardBroughtOverClear": "Vymazat",
   "cardBrowserActualSize": "Skutečná velikost",
   "cardBrowserAddress": "Adresa",
   "cardBrowserAddressFailed": "Tuto adresu se nepodařilo otevřít. Zkuste to prosím znovu.",

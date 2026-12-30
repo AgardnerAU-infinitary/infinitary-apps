@@ -7,6 +7,8 @@
   "uiCallMute": "음소거",
   "uiCallMuted": "음소거됨",
   "uiCallMutedKey": "음소거됨 · 오른쪽 {key} 키로 마이크 켜기",
+  "uiCallOtherDevice": "{device}에서 통화 중이에요",
+  "uiCallOtherDeviceUnnamed": "다른 기기에서 통화 중이에요",
   "uiCallSpoken": "통화 중에 한 말",
   "uiCallStart": "일등항해사에게 전화하기",
   "uiCallUnmute": "음소거 해제",

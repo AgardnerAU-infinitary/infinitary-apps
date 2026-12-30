@@ -7,6 +7,8 @@
   "uiCallMute": "Mute",
   "uiCallMuted": "Muted",
   "uiCallMutedKey": "Muted · right {key} opens the microphone",
+  "uiCallOtherDevice": "{device} is on a call",
+  "uiCallOtherDeviceUnnamed": "Another device is on a call",
   "uiCallSpoken": "Said on a call",
   "uiCallStart": "Call your first mate",
   "uiCallUnmute": "Unmute",

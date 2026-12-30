@@ -178,6 +178,14 @@
   "cardBodyRetry": "Повторить",
   "cardBodyStopped": "Эта карточка перестала отвечать.",
   "cardBodyUnread": "Не удалось загрузить код этой карточки.",
+  "cardBroughtOver": {
+    "plural": "count",
+    "one": "{count} вариант перенесён с завершённой карточки.",
+    "few": "{count} варианта перенесены с завершённой карточки.",
+    "many": "{count} вариантов перенесено с завершённой карточки.",
+    "other": "{count} варианта перенесено с завершённой карточки."
+  },
+  "cardBroughtOverClear": "Очистить",
   "cardBrowserActualSize": "Реальный размер",
   "cardBrowserAddress": "Адрес",
   "cardBrowserAddressFailed": "Не удалось открыть этот адрес. Попробуйте снова.",

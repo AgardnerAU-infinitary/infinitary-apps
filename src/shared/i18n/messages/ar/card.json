@@ -190,6 +190,16 @@
   "cardBodyRetry": "إعادة المحاولة",
   "cardBodyStopped": "توقفت هذه البطاقة عن الاستجابة.",
   "cardBodyUnread": "تعذّر تحميل شيفرة هذه البطاقة.",
+  "cardBroughtOver": {
+    "plural": "count",
+    "zero": "لم تُنقل اختيارات من البطاقة المنتهية.",
+    "one": "نُقل اختيار واحد من البطاقة المنتهية.",
+    "two": "نُقل اختياران من البطاقة المنتهية.",
+    "few": "نُقلت {count} اختيارات من البطاقة المنتهية.",
+    "many": "نُقل {count} اختيارًا من البطاقة المنتهية.",
+    "other": "نُقل {count} اختيار من البطاقة المنتهية."
+  },
+  "cardBroughtOverClear": "مسح",
   "cardBrowserActualSize": "الحجم الفعلي",
   "cardBrowserAddress": "العنوان",
   "cardBrowserAddressFailed": "تعذّر فتح هذا العنوان. حاول مرة أخرى.",

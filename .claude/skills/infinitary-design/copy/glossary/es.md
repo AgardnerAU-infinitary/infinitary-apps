@@ -190,6 +190,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | model | modelo | |
 | Most added (an order of Community's Find) | Más agregados | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | montaje | "límite de montajes" for FUSE's limit. |
+| mounted (a disk or folder, inside another folder) | montado | A disk or folder attached inside another folder. |
 | Move to a computer (the button on a task's record) | Mover a una computadora | Opens the picker beside Mover a; its confirm button is Mover. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Mover sin eso | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Not now | Ahora no | |

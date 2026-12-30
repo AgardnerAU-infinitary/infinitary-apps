@@ -899,6 +899,15 @@ export class TaskService {
   }
 
   /**
+   * Names one computer's unresolved close reports under another, as a first
+   * mate's move leaves the leftovers on the computer that holds them
+   * (docs/leftover-programs.md, "A first mate's move").
+   */
+  moveLeftoverNotes(from: string | null, to: string | null): number {
+    return this.writer.events.moveLeftovers(from, to);
+  }
+
+  /**
    * The timelines' words from outside written again through `scrub`
    * (`TaskEventStore.rewriteOutside`), answering the tasks whose lines
    * changed, whose updated time stays, or undefined while they cannot be

@@ -9,7 +9,8 @@ import type {
 } from "@shared/automation";
 import {
   automationDateWords,
-  automationEventWords,
+  automationEventFactOf,
+  automationEventWhen,
   automationLooksFailingWords,
   automationNextWords,
   automationRuleTitle,
@@ -482,7 +483,7 @@ export type PhoneAutomation = {
 };
 
 function ruleWhen(rule: AutomationRule): string {
-  return rule.stopped ? automationStoppedWhen(rule) : automationWhenWords(rule.spec, rule.when);
+  return rule.stopped ? automationStoppedWhen(rule) : automationWhenWords(rule.spec, rule);
 }
 
 function runsNext(rule: AutomationRule): boolean {
@@ -602,7 +603,7 @@ function listenedOf(
   const event = integration?.events?.find((one) => one.name === spec.event);
   if (!integration || !event) return undefined;
   return {
-    when: rule.when ?? automationEventWords(event.label, integration.name),
+    when: automationEventWhen(rule.event ?? automationEventFactOf(integration, event)),
     every: event.every,
     ...(event.filters ? { filters: event.filters } : {}),
   };

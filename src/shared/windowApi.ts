@@ -101,6 +101,7 @@ import type { ListingsApi } from "./listings";
 import type {
   CallLive,
   CallMoved,
+  CallNow,
   CallStarted,
   LiveVoicePick,
   LiveVoiceSet,
@@ -1277,7 +1278,7 @@ export type FirstmateApi = SignInsApi & {
     removeDecisionKey: (id: DecisionModelId) => Promise<DecisionsView>;
     /** One decision model use switched; `approve` only after the person agreed in the consent dialog. */
     setDecisionUse: (request: DecisionUseRequest) => Promise<DecisionsView>;
-    /** Live voice models (docs/live-voice.md): the pick and the list; the Gemini key is write-only. */
+    /** Live voice models (docs/live-voice.md): the pick and the list; its keys are write-only. */
     liveVoice: () => Promise<LiveVoiceView>;
     setLiveVoice: (sent: LiveVoiceSet) => Promise<LiveVoiceView>;
     setLiveVoiceStyle: (sent: LiveVoiceStyleSet) => Promise<LiveVoiceView>;
@@ -1285,6 +1286,8 @@ export type FirstmateApi = SignInsApi & {
     hearLiveVoice: (pick: LiveVoicePick) => Promise<LiveVoiceSample>;
     setLiveVoiceKey: (key: string) => Promise<LiveVoiceView>;
     removeLiveVoiceKey: () => Promise<LiveVoiceView>;
+    setLiveVoiceOpenAiKey: (key: string) => Promise<LiveVoiceView>;
+    removeLiveVoiceOpenAiKey: () => Promise<LiveVoiceView>;
   };
   update: {
     status: () => Promise<UpdateStatus>;
@@ -1433,8 +1436,12 @@ export type FirstmateApi = SignInsApi & {
     callCard: (callId: string, cardId: string | null) => Promise<{ ok: true }>;
     /** What this window's run of a voice move came to (`inf:call:moved`). */
     callMoved: (callId: string, moveId: string, moved: CallMoved) => Promise<{ ok: true }>;
+    /** Ends the call on now by its id, whichever device it is on. */
     callEnd: (callId: string) => Promise<{ ok: true }>;
     onCall: (listener: (live: CallLive) => void) => () => void;
+    /** The call on now and its device (docs/live-voice/a-call-on-another-device.md). */
+    callNow: () => Promise<CallNow>;
+    onCallNow: (listener: (now: CallNow) => void) => () => void;
     /**
      * One call in every page of this program (docs/live-voice/one-call-in-every-page.md): the call
      * another page holds, its changes, and what this page asks of it; the holder tells how its

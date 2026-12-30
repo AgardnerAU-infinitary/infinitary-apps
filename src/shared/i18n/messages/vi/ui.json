@@ -7,6 +7,8 @@
   "uiCallMute": "Tắt tiếng",
   "uiCallMuted": "Đã tắt tiếng",
   "uiCallMutedKey": "Đã tắt tiếng · phím {key} phải mở micro",
+  "uiCallOtherDevice": "Đang có cuộc gọi trên {device}",
+  "uiCallOtherDeviceUnnamed": "Đang có cuộc gọi trên thiết bị khác",
   "uiCallSpoken": "Nói trong cuộc gọi",
   "uiCallStart": "Gọi thuyền phó",
   "uiCallUnmute": "Bật tiếng",

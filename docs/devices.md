@@ -1493,6 +1493,7 @@ It runs inside the arrive, after the record is placed and before the first mate 
    The walk never follows a link (`src/core/files/noFollow.ts`):
    a link moves as a link,
    so a staged skill's link into a working copy or a person's own skill folder never brings that folder's files along.
+   What only reads right together, a database with its log or a git folder, goes aside together before the service's lands ([Files that only read right together](helper/files-that-read-together.md)).
    The stops and keeps the service holds for the task come after the first mate's own for it, so its close here runs or decides them.
    The events its conversation made that the old home never kept for good, such as those after the old home stopped, are kept beside the task's placed ledger in `crewmates/<task>/placed/handed-over-outbox.jsonl` (`carryOutbox`), since no home asks for them again; the conversation that made them holds them too.
 4. Each working copy is re-linked from the service's clone in `work/repos/` to the project folder at the same path the first mate's other tasks use (`src/core/homeMove/handOverCopies.ts`): its branch, every object its index and history log name and the branch's settings are brought into the project, the worktree's own folder is copied there, and the copy must then read the same commit, branch, index tree and working tree.
@@ -1869,7 +1870,11 @@ When the move asks for a signature, a missing lock, a lost reply or a signature 
 Whenever the Secrets are kept here and do not go along, the move's first step and its last step say that they stay, since the Ready list the captain read may have said they go.
 
 After the stop and before the record's last pass, the owner spends the pass (`sealForMove`): it seals the values as a recovery archive under a fresh key, as for a copy, and that key to the confirmed lock and to each copy's lock, into `devices/standby-secrets.json`, which crosses with the record (`sealSecretsForMove`, `src/core/homeMove/secrets.ts`).
-The pass is spent by the first seal that asks and only for its own move; no file and no other caller names the lock, and the move's lock is never written to `devices/standby-locks.json`.
+The pass is spent by the first seal that asks and only for its own move;
+no file and no other caller names the lock,
+and the move's lock is never kept among the copies' locks;
+the copies' locks the owner hands with the pass are sealed beside the values,
+as a copy's file carries them.
 A move whose values could not be sealed after all finishes with the Secrets on the old home, and its last step says so; one that sealed them says in its last step that they went along, sealed so only that computer opens them.
 The new home takes the values as a first mate that starts from a copy does (below), with that computer's own lock.
 When its keychain is locked or busy, a card there says what to do: unlock it on that computer, then press Try again (below).
@@ -1902,7 +1907,40 @@ A read of the old copy alone cannot do that, and the new lock cannot open that o
 It answers the lock's public half; the home reads its answer every two seconds while the person there has not confirmed, and the line says to confirm there.
 A computer the captain never confirmed on holds no lock for a copy, so no key in the record opens for it; the one exception is a move's destination, which makes its lock when the old home asks for it and the captain confirms where they pressed Move now (above, "Secrets in a move").
 
-The home keeps each confirmed lock in `devices/standby-locks.json` and the sealed values in `devices/standby-secrets.json`, both part of the record (`src/core/standby/sealedSecrets.ts`), so the stream carries them to every copy like any other change.
+The home keeps each confirmed lock in its Secrets' own protected record,
+the authority record whose check and head live in native custody (`Authority.standbyLocks`,
+`src/core/secrets/authority.ts`;
+`docs/secrets.md`,
+"Protected rules"),
+and seals only to the locks that record holds:
+the protected owner hands them to the seal itself (`sealForStandbys`),
+so no file and no other caller names a lock to seal to.
+A program running as the captain that writes the data folder can therefore neither add a lock to this home's list nor swap one for a listed computer's.
+The home writes the same list to `devices/standby-locks.json` for versions from before and puts it back there when the file says anything else;
+it reads that file only once,
+at its first seal after the update,
+when its record holds no list yet,
+and trusts the locks in it then.
+An older version that saves the record drops the list, and the next seal on this version trusts the file once again.
+A program that holds the local door's key still asks as the captain (`docs/connection.md`,
+"The local door"),
+so it can press Keep Secrets there for a listed computer with no prompt on the home;
+that computer's own confirmation still decides the lock.
+The sealed values live in `devices/standby-secrets.json`, part of the record (`src/core/standby/sealedSecrets.ts`), so the stream carries them to every copy like any other change.
+The sealed file also carries the list of locks it was sealed to,
+under a key derived from the archive's key and bound to that archive (`sealLocks`,
+`src/core/secrets/carriedLocks.ts`),
+so a first mate that takes the values over saves exactly those locks with them, in the same step as the values, and seals to them;
+a file sealed by a version from before carries none,
+and its taker seals to no other copy until the captain presses Keep Secrets there again for each.
+That list is only as trusted as the file:
+a program that writes the data folder can seal a file of its own to this computer's public lock,
+and a first mate that starts here with no values of its own takes it as a copy's,
+its values and its locks together,
+and with them any approving devices the file carries for a move's lock (`openApprovers` checks only the archive's key and this computer's lock).
+Use the copy's Secrets takes such a file the same way once the person confirms there.
+Such a file replaces every value, so none of the earlier home's Secrets reach that program; only Secrets added here afterwards are sealed to its lock.
+The taken file (`standby-secrets-taken.json`) only keeps a decided file from asking again; it never adds a lock.
 The sealed file is a recovery archive of every value (`sealRecovery`, `docs/secrets.md`, "Recovery boundary"), under a fresh key each time, and that key sealed again to each lock: a one-time X25519 key, HKDF-SHA256 and AES-256-GCM, bound to that exact archive (`StandbySecrets`, `src/core/standby/secrets.ts`).
 The home makes it again when a value, the Secrets home or the list of locks changed, and only while its Secrets are open; it asks no confirmation of its own, since the captain confirmed each lock where it lives.
 A computer that stops keeping a copy, or leaves the list, takes its lock off it, and with no lock left the sealed file goes.
@@ -1910,13 +1948,24 @@ A computer's line says it keeps the Secrets only while the sealed file holds a k
 
 A first mate that starts from a copy - a takeover, or a move to a computer that keeps the Secrets - opens the sealed file with that computer's own lock, read from the same keychain item, and takes the values as a restore would: a new home of Secrets with no saved decisions and no approving devices, and nothing else of the old home's authority (`adoptStandby`, `src/core/secrets/protected.ts`); only a move's own destination starts with the devices it carried (above, "Approving devices in a move").
 It takes them on its own only where Secrets on that computer hold no value of their own, and only once: the file it seals next names it as the source.
-Its own lock leaves the list, since it is the home now, and the values are sealed again for the other copies.
+Its new home of Secrets starts with the locks the file carried, its own lock leaves that list, since it is the home now, and the values are sealed again for the other copies.
+A restore or a start over keeps the locks the home's Secrets held while its record still opens; one from a refused record starts with none.
 When it does not take them, it leaves the sealed file as it was and seals nothing over it, so the other copies keep the values.
 A locked store, its own lock's included, a use under way or a failed step is tried again at the next change of Secrets there that the taking did not announce itself, and the values are taken in that same run once it can.
 Meanwhile one card on that first mate says the Secrets wait for this computer's keychain and to unlock it there, with Try again, which tries at once (`waitingTitle`, `src/core/standby/words.ts`); taking the values replaces the home of Secrets there, which takes the card down.
 The card goes up only for values another home sealed to this computer: the home keeps which exact sealed file it wrote itself beside the record, never in it (`standby-secrets-sealed-here.json`), and writes it again whenever it finds that file already current and its own, so a home that starts with its keychain locked and only its own file for the copies raises none.
 An archive this version cannot open holds for the whole run.
-Secrets of its own there - a computer that was the home before, whose own Secrets a move left in place - keep both sets as they are, and one card on that first mate asks which to use: Use the copy's Secrets takes them as above, replacing this computer's own once the person confirms there again, as a restore asks, and Keep this computer's Secrets seals its own for the other copies in their place (`whichTitle`, `src/core/standby/words.ts`).
+Secrets of its own there - a computer that was the home before,
+whose own Secrets a move left in place - keep both sets as they are,
+and one card on that first mate asks which to use:
+Use the copy's Secrets takes them as above,
+replacing this computer's own once the person confirms there again,
+as a restore asks,
+and Keep this computer's Secrets seals its own for the other copies in their place,
+only to the locks this computer's own Secrets hold (`whichTitle`,
+`src/core/standby/words.ts`):
+the copy's file, which anyone who knows this computer's public lock can make, adds none,
+so a computer only the earlier home confirmed keeps no Secrets until Keep Secrets there is pressed for it again.
 A lock store still locked when the captain answers finishes the answer at the next change of Secrets there, with no restart.
 Until the captain answers, this computer uses its own and nothing is sealed over the copy's.
 It keeps which exact sealed file it took beside the record, never in it (`standby-secrets-taken.json`, by the file's home, what it was made from and when), so a start after one that took the values but stopped before sealing again knows that file as taken and seals them for the other copies, while a later file from the same home is never mistaken for one it took.
@@ -1929,7 +1978,7 @@ It keeps the private key in ML-KEM's 64-byte seed form, so the item fits the 2,5
 A home asks for a half only of a computer in reach whose hello lists the change.
 A new Keep Secrets asks with `hybrid`, and that computer makes its half after the same one confirmation it asks today.
 A computer that kept its lock before the change is asked once per connection with `upgrade`, naming the lock the home holds for it; it answers its half with no confirmation, and only when that is its own lock, so the person's earlier confirmation carries.
-The home keeps the half beside the lock in `devices/standby-locks.json` and counts it in what the sealed file was made from, so it seals again at its next chance with no value changed.
+The home keeps the half beside the lock in its Secrets' record and counts it in what the sealed file was made from, so it seals again at its next chance with no value changed.
 A hybrid entry seals the archive's key under HKDF-SHA256 over the X25519 and ML-KEM shared secrets, salted with the one-time key, the lock and the ML-KEM ciphertext, bound to the archive under its own info string, and carries that ciphertext in `kem` (`sealKeyTo`, `src/core/standby/sealedSecrets.ts`).
 A first mate that starts from a copy reads both items to open a hybrid entry, and a locked store waits as it does for the lock alone.
 
@@ -1946,7 +1995,7 @@ Values sealed before then stay readable to a later break of X25519 in any earlie
 
 ## Taking over
 
-A Mac or Windows PC whose Can run your first mate is on offers Take over under Controlling in Settings -> Devices while the home is out of reach,
+A computer whose Can run your first mate is on offers Take over under Controlling in Settings -> Devices while the home is out of reach,
 and so does one whose Can control is off:
 its window,
 cut from the home,
@@ -1959,7 +2008,25 @@ and a phone can ask it too (below,
 "Taking over";
 contract change `standby-take-over`).
 It says when its copy is from, whether that computer said it went to sleep or that Infinitary quit there, and each other copy as the home last told it, marked as maybe newer when it held more changes.
-Only the captain's click, confirmed with Touch ID or the password on a Mac, or with Windows Hello or the Windows password where Hello is off on a Windows PC, starts it: nothing takes over by itself, and no timer decides.
+Only the captain's click,
+confirmed with Touch ID or the password on a Mac,
+with Windows Hello or the Windows password where Hello is off on a Windows PC,
+or with the person's password through polkit on Linux,
+starts it:
+nothing takes over by itself,
+and no timer decides.
+A Windows PC and a Linux computer confirm it with their own confirmation,
+the one Secrets ask there (`ownAuthentication`,
+`ViewBackend`),
+and a Mac with its approver's;
+each says it in its own system's words (`viewTakeOverWords`,
+`src/main/view/viewTakeOver.ts`).
+Where polkit cannot ask,
+as from an AppImage,
+which installs no policy,
+or a session polkit refuses or that has no authentication agent,
+the click refuses in words that name the package and the session that can,
+and taking over from a phone.
 The window writes the ask in its work folder (`take-over-ask.json`), and that computer's own work answers it (`TakeOverHere`, `src/core/standby/takeOver.ts`).
 Each side hears the other through a watch on that folder and also reads the file again every second, because the system's watch may miss a change.
 The window offers it as `offersTakeOver` says (`ViewTakeOver.offer`).
@@ -2984,7 +3051,7 @@ A link that expires with nothing paired stops the listener.
 | A computer that runs work reads the stage, or a view runs work | Kind is set at home, checked at the claim, and checked on every request. A `work` device is sent no push, asks only the work requests, as itself, and is answered them only about a task the home runs there; a view is refused them. |
 | A computer that runs work holds the captain's website sign-ins | Each computer keeps only the sites the captain signed in to on its own task browsers, in its own kept browser profile, and nothing of a sign-in crosses between computers (`docs/task-browser.md`, "Signed-in sites"): a computer that runs work learns no other computer's sign-ins, and the home learns none of its. Someone who reads that computer's disk as its macOS user, or runs work there as that user, can use its signed-in sites as the captain; the built-in engine's cookies are encrypted with a key that computer's system keeps for the app. Remove in Settings signs that computer's kept profile out of a site; removing the computer removes what Infinitary set up there, its sign-ins with it. |
 | A prompt-injected first mate | It can neither make a link nor remove a device: it can only offer the host's card, whose words the host writes from the list and whose button only the captain's click runs. `app_change` reads back the list, never a link. |
-| Code running as the captain on the home Mac, such as a crewmate's shell | Out of pairing's reach: the same macOS user can read the local door's key and reach the first mate at once with the captain's own reach, Secrets included (`docs/connection.md`, "The local door"), and can read the home's key and add an entry to the list, which takes effect at the next launch. Crewmate isolation is social (`docs/architecture.md` §2, §4). |
+| Code running as the captain on the home Mac, such as a crewmate's shell | Out of pairing's reach: the same macOS user can read the local door's key and reach the first mate at once with the captain's own reach, Secrets included (`docs/connection.md`, "The local door"), and can read the home's key and add an entry to the list, which takes effect at the next launch. Writing the data folder cannot add or swap a lock on the home's list, since the home seals only to the locks its Secrets' protected record holds; a sealed file of its own, sealed to a computer's public lock, is taken there by a first mate that starts from a copy with no values of its own, or by Use the copy's Secrets once the person confirms there, with its values, its locks and any approving devices it carries; it replaces every value, so only Secrets added there afterwards reach that program (above, "Secrets on a computer that keeps a copy"). Crewmate isolation is social (`docs/architecture.md` §2, §4). |
 | Flooding the home's listener | It listens beyond loopback only while something is paired, a link is open, or a removed computer has yet to hear it (thirty days at most); the local door listens on loopback alone whenever the app runs. A handshake, the request headers and `/pair` each have 10 seconds. `/pair` and `/firstmate` take 4 KiB at most. Frames are capped and slow devices cut (`docs/connection.md`). |
 | Dialing or flooding the listener of a computer that keeps a copy | A computer that runs work listens beyond loopback for the other copies only while it keeps one, at its own addresses (above, "Copies that reach each other"). It speaks TLS 1.3 only, with the key it joined with and no resumed session; a handshake, the request headers and a request each have 10 seconds, and a plain request is answered 404. An upgrade carrying an `Origin`, on another path, on `/copies` from a key its own copy of the record does not name as another computer keeping a copy, or on `/phone` from a key it does not list as a phone, is refused before any order. A link takes frames of 64 KiB at most. Another copy's orders read where a copy stands, the home number and the copy's own files, never anything beyond the copy. A phone's two orders read what Take over rests on and ask the same takeover the window's Take over asks: that computer's own work still refuses it while the home answers, without a whole copy, or when another copy heard a higher number, and an ask sent again with the same id is the same takeover. The phone asks Face ID or the passcode before it asks; the computer cannot see that check and trusts the listed phone's key for it, so whoever holds that key can ask a takeover the computer's own work would accept anyway. A copy dials another only pinned to that copy's key, so a computer answering at its address with another key is never taken for it. |
 | A move sealing every Secret to a lock nobody confirmed on the destination | Only a computer that runs work on the list, asked over its pinned link, answers `inf:home:lock`. The values cross only after fresh confirmation naming the destination on the old home or a signed confirmation on the initiating enrolled computer, sealed to the public half that computer answered for that move; the owner's pass for it lives in memory, is bound to that move and lock, and is spent once. Whoever holds that computer's keychain and the record can open them, as with a copy's lock. A refusal, a cancel or a failed move seals nothing or takes the destination's key out again, and the destination removes a lock it made for that move (above, "Secrets in a move"). |

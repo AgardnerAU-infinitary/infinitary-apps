@@ -127,6 +127,9 @@ When the computer refuses that key but takes a password, the phone asks for the 
 The password is never saved, shown or sent anywhere else; SwiftNIO SSH holds it as a string, so the phone cannot zero its bytes after use.
 Beside the password, **Copy this phone's key** copies the public key line, shown in full, for an account that takes no password; **Try again** signs in again once it is added.
 The link is never shown: the phone joins with it at once, trying the typed address first at the link's port, then the link's own addresses, and keeps the typed address among the saved alternatives.
+Every wait of the sign-in ends when its connection does,
+and a connection is closed after 60 seconds;
+SwiftNIO SSH itself never answers a session asked for after the connection closed during the sign-in (`SSHJoin.said`).
 The join never repeats an uncertain pairing request, as above.
 Each refusal is said in plain words: the computer not reached, Remote Login off (every connection refused), the key refused, a wrong password, Infinitary not open, Infinitary there too old, and the phone too old for the home's answer.
 SwiftNIO SSH has no keyboard-interactive sign-in, so a computer that takes passwords only that way takes the copied key instead.
@@ -993,6 +996,11 @@ Its hello lists the `card-drafts` change; a computer whose welcome does not list
   With nothing unsent the minus closes the card, as its Close does.
   A throw closes no such card: it springs back until the answers are sent or Close is pressed (`PhoneSwipeCardState.unsentAnswers`).
   The hello lists the `ended-card-drafts` change; from a computer that does not know it, the phone hears no count and shows Close alone, keeping its own picks.
+- A card that asks a question again starts with the picks the captain left on the ended one (`docs/card-authoring.md`, "A question asked again").
+  Its foot says how many were brought over from the card that ended, with Clear beside it (`card-brought-over`, `card-brought-over-clear`),
+  which puts each of those questions back as its author wrote it (`PhoneCardDrafts.clearBroughtOver`).
+  The line leaves with the captain's own change to the last of them.
+  The hello lists the `brought-over-picks` change; from a computer that does not know it, no line shows.
 
 ### The review button's model menu
 
@@ -1968,7 +1976,14 @@ The phone sees and starts the computer's own update through the same requests as
 The computer's page in Settings shows Infinitary on the computer under its computers, with where its update stands, Update as the main button and Update later (`PhoneHomeUpdateControls`, `PhoneHomeUpdateViews.swift`).
 Where the computer's welcome lists `home-update-check` or speaks a later major (`homeUpdateChecks`), Check for updates sits beside Update and asks the computer to read its release source now (`inf:home-update:check`); a computer too old to answer shows no Check, and the row says where the version came from and that checking from here works once that computer is updated.
 The line under the message box shows the same words while the versions differ, an update moves or the last one failed: "Version 0.7.2-alpha.590 is available.
-Checked 3h ago." with Update Mac mini, then Saving work on Mac mini with how many running tasks it waits for and Update later, Restarting, and Resuming work (`PhoneHomeUpdate`, `PhoneHomeUpdate.swift`).
+Checked 3h ago." with Update Mac mini,
+then Saving work on Mac mini with how many running tasks it waits for and Update later,
+or that the update waits until the message or reply being typed or dictated there is sent or cleared (`words`;
+`docs/alpha.md`,
+"Words not yet sent"),
+Restarting,
+and Resuming work (`PhoneHomeUpdate`,
+`PhoneHomeUpdate.swift`).
 While it saves, the row keeps the names of the tasks it waits for closed under Running tasks, in the same capped box as the confirmation's names (`PhoneHomeUpdateNames`).
 A check whose answer carries no newer `checkedAt` than the one before failed: the line says updates could not be checked on that computer and the version known before is still available, and Update still installs it.
 Update checks first where the computer answers a check, then asks in a sheet as tall as its content: the open lines say only how many running tasks finish first, how many background jobs stop, the computers that follow by themselves after, and that it cannot be undone from the phone if the new version does not start; the task and job names wait under What stops, closed, in a box at most 200 points tall, so the two buttons always sit under them.
@@ -2610,7 +2625,11 @@ three join parts (`join-read`,
 three talk parts (`talk-compose`,
 `talk-tasks`,
 `talk-drafts`),
-three cards parts (`cards-merge`,
+four cards parts (`cards-merge`,
+`cards-stack` (the asked line and which cards the stack holds as they are held,
+seen,
+paged,
+ended and closed),
 `cards-form`,
 `cards-media`),
 `cards-files` (a card's files as rows,
@@ -2634,7 +2653,8 @@ one dragged up from it scrolling the card and one held on it opening the picture
 INF-16998),
 `cards-drafts` (a card's picks and words shared with another screen through the test home's real core,
 one change per typing pause,
-and a pick made out of reach sent on return,
+a pick made out of reach sent on return,
+and a question asked again starting with the ended card's pick until Clear,
 INF-5445),
 `cards-run` (an automation rule's run card drawn with its rows,
 a pick kept on its row when an earlier row leaves and cleared when its row's own card changes,
@@ -2779,6 +2799,12 @@ The package tests have `PHONE_PACKAGE_TESTS_BUDGET_MS`, 5 minutes for their 1.3.
 Every other command, each `simctl` call, log read and diagnostic's close among them, has `PHONE_COMMAND_BUDGET_MS`.
 Each rests on recorded times (`scripts/limits.ts`).
 A command past its deadline is ended with every process under it, and the gate keeps what it waited on in `hung-<command>-<time>.txt` beside its log: its processes, a sample of each and its simulator's state.
+For `swift test` it also keeps the tests that started and did not end and the suites still open (`packageTestsRunning` in `scripts/phone-test-plan.ts`), and its failure names up to ten of each.
+It keeps each of its processes' suspended Swift tasks in `hung-swift-test-<time>-<process>.tasks.txt` (`swift-inspect dump-concurrency`):
+a Swift test that waits holds no thread,
+so its sample shows every thread idle,
+and its task names the function it waits in.
+`swift test` prints into a pipe in blocks of 64 KB, so the gate runs it with `NSUnbufferedIO=YES`; without it, a run ended at its deadline lost every line after its last full block.
 It fails naming the command and its minutes, and nothing is retried; a failed part then stops the others at the first failure as any failed part does.
 A diagnostic whose close passes its deadline is left and the rest of the clean-up goes on; the gate ends every process it still holds at its end, and the job still uploads its evidence.
 A simulator whose delete fails or passes its deadline is not tried again at the gate's end: the next gate on that Mac removes it, as below.

@@ -7,6 +7,8 @@
   "uiCallMute": "Silenciar",
   "uiCallMuted": "Silenciado",
   "uiCallMutedKey": "Silenciado · o {key} direito abre o microfone",
+  "uiCallOtherDevice": "Há uma ligação em andamento em {device}",
+  "uiCallOtherDeviceUnnamed": "Há uma ligação em andamento em outro dispositivo",
   "uiCallSpoken": "Dito em uma ligação",
   "uiCallStart": "Ligar para seu imediato",
   "uiCallUnmute": "Ativar microfone",

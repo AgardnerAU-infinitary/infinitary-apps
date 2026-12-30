@@ -1239,6 +1239,37 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
       words:
         '[fm-op] INF-2625 "Restructure the wakes file" is closed, and its working copy stays, at /data/worktrees/479823ee: nothing it held is lost, but the copy itself could not be removed. The app tries again at its next start; infinitary-task-axi settle discard on INF-2625 tries sooner. The reason given: EBUSY: resource busy or locked',
     },
+    {
+      name: "a copy a disk is mounted in (a delete would empty the disk)",
+      wake: {
+        facts: {
+          kind: "closed-copy-stays",
+          task: { ...TASK, key: "INF-2625" },
+          why: "mounts",
+          mounts: "mounted",
+          reason:
+            "/data/worktrees/479823ee stays where it is, because a disk or folder may still be mounted in it.",
+          folder: "/data/worktrees/479823ee",
+        },
+      },
+      words:
+        '[fm-op] INF-2625 "Restructure the wakes file" is closed, and its working copy stays, at /data/worktrees/479823ee: a disk or another folder is mounted in it, and deleting the copy could delete the files there. Nothing in the copy was deleted, and infinitary-task-axi settle discard on INF-2625 is refused for the same reason. The app never unmounts anything; it tries again at its next start, and the copy goes once nothing is mounted in it.',
+    },
+    {
+      name: "a copy on another computer whose mounts could not be read",
+      wake: {
+        facts: {
+          kind: "closed-copy-stays",
+          task: { ...TASK, key: "INF-2625" },
+          why: "mounts",
+          mounts: "unknown",
+          reason: "the app could not tell whether a disk or folder is mounted there",
+          computer: "Mac mini",
+        },
+      },
+      words:
+        '[fm-op] INF-2625 "Restructure the wakes file" is closed, and its working copy stays on Mac mini: the app could not read what is mounted there, so a disk or another folder may be mounted in it, and deleting the copy could delete the files there. Nothing in the copy was deleted, and infinitary-task-axi settle discard on INF-2625 is refused for the same reason. The app never unmounts anything; it tries again the next time Mac mini is back, and the copy goes once nothing is mounted in it.',
+    },
   ],
   "direction-until-unmet": [
     {

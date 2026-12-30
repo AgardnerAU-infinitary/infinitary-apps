@@ -221,6 +221,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | Models board | Tabule modelů | The board of models under Inteligence in the settings. |
 | Most added (an order of Community's Find) | Nejčastěji přidávané | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | připojení | Neuter, the Linux sense; "limit připojení" for FUSE's limit. |
+| mounted (a disk or folder, inside another folder) | připojený | A disk or folder attached inside another folder. |
 | move (a task to another computer) | přesun, přesunout | |
 | Move to a computer (the button on a task's record) | Přesunout na počítač | Opens the picker beside Přesunout na; its confirm button is Přesunout. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Přesunout bez toho | The record's button beside Cancel move; "it" is what stays behind on the other computer. |

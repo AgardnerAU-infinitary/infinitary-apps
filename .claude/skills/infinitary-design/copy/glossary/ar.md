@@ -200,6 +200,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | Models board | جدول النماذج | Not "لوحة", which names a panel. |
 | Most added (an order of Community's Find) | الأكثر إضافة | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | نقطة ربط | Plural "نقاط الربط"; FUSE's limit is "حدّه من نقاط الربط". |
+| mounted (a disk or folder, inside another folder) | مربوط | "مربوط" for a disk or folder attached inside another folder. |
 | Move to a computer (the button on a task's record) | النقل إلى حاسوب | Opens the picker beside النقل إلى; its confirm button is نقل. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | النقل بدونه | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Not now | ليس الآن | |

@@ -160,6 +160,11 @@
   "cardBodyRetry": "Thử lại",
   "cardBodyStopped": "Thẻ này đã ngừng phản hồi.",
   "cardBodyUnread": "Không thể tải mã của thẻ này.",
+  "cardBroughtOver": {
+    "plural": "count",
+    "other": "{count} lựa chọn được mang sang từ thẻ đã kết thúc."
+  },
+  "cardBroughtOverClear": "Xóa",
   "cardBrowserActualSize": "Kích thước thực",
   "cardBrowserAddress": "Địa chỉ",
   "cardBrowserAddressFailed": "Không thể mở địa chỉ này. Vui lòng thử lại.",

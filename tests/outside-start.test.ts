@@ -6,6 +6,7 @@ import {
   addPull,
   addRun,
   addVersion,
+  bringUpToDate,
   emptyWorld,
   HOUR,
   iso,
@@ -16,6 +17,7 @@ import {
   project,
   type Run,
   say,
+  updateMark,
   type World,
 } from "./helpers/outsideGitHub";
 import {
@@ -182,6 +184,71 @@ describe("starting a reviewed outside version", () => {
     ],
     ["a newer push", (world, pull) => addVersion(world, pull, "b".repeat(40)), ""],
     [
+      "an author who types the crew's update mark for their own push",
+      (world, pull) => {
+        say(world, 1897, updateMark(pull.head.sha, "b".repeat(40)), "ann");
+        addVersion(world, pull, "b".repeat(40));
+      },
+      "",
+    ],
+    [
+      "a workflow's own comment with the update mark",
+      (world, pull) => {
+        // GitHub's two answers spell the bot's login differently, and a person can own the short one.
+        world.permissions["github-actions[bot]"] = "write";
+        world.permissions["github-actions"] = "write";
+        const mark = updateMark(pull.head.sha, "b".repeat(40));
+        say(world, 1897, mark, "github-actions[bot]", "Bot");
+        addVersion(world, pull, "b".repeat(40));
+      },
+      "",
+    ],
+    [
+      "a crew reply that quotes an author's update mark",
+      (world, pull) => {
+        const mark = updateMark(pull.head.sha, "b".repeat(40));
+        say(world, 1897, `You wrote:\n${mark}\nPlease leave that line out.`);
+        addVersion(world, pull, "b".repeat(40));
+      },
+      "",
+    ],
+    [
+      "a push by the author on top of the crew's update",
+      (world, pull) => {
+        bringUpToDate(world, pull, "b".repeat(40));
+        addVersion(world, pull, "c".repeat(40));
+      },
+      "",
+    ],
+    [
+      "a crew update of a version no review passed",
+      (world, pull) => {
+        addVersion(world, pull, "b".repeat(40));
+        bringUpToDate(world, pull, "c".repeat(40));
+      },
+      "",
+    ],
+    [
+      "a request for changes after the crew's update",
+      (world, pull) => {
+        bringUpToDate(world, pull, "b".repeat(40));
+        say(
+          world,
+          1897,
+          "Please add a test.\n<!-- infinitary-triage v1 disposition=changes-requested -->",
+        );
+      },
+      "",
+    ],
+    [
+      "a crew update that leaves a workflow unlike main's",
+      (world, pull) => {
+        bringUpToDate(world, pull, "b".repeat(40));
+        world.files[1897] = [{ filename: ".github/workflows/ci.yml" }];
+      },
+      ".github/",
+    ],
+    [
       "a later request for changes",
       (world) =>
         say(
@@ -343,6 +410,38 @@ describe("starting a reviewed outside version", () => {
     expect(said).toContain("#1901: not started: 20 outside versions started in the last 24 hours");
   });
 
+  // On Dec 29, in 40 seconds soon after batch run 52487622707 ended, crewmates started eight versions
+  // by hand, each on its own reading, against the approved limit of two at once.
+  // The ask: "Let one owner hold the limits on outside checks for crew updates too".
+  it("starts two of eight crew updates that wait for the same batch, and the next once one ends", async () => {
+    const world = emptyWorld();
+    const batch = addRun(world, "batch", {
+      head_branch: "infinitary-batch/40753345",
+      status: "in_progress",
+      conclusion: null,
+    });
+    const updates = [2992, 2036, 2947, 2665, 2736, 3265, 3059, 2401].map((number, index) => {
+      const pull = addPull(world, number, `author${number}`);
+      world.now += MINUTE;
+      say(world, number, passMark(pull.head.sha));
+      bringUpToDate(world, pull, index.toString(16).padStart(40, "e"));
+      return pull.head.sha;
+    });
+    const startedOf = () => updates.filter((sha) => waiting(world, sha).length === 0);
+    let atOnce: string[] = [];
+    await run(world, {
+      meanwhile: [
+        () => Object.assign(batch, { status: "completed", conclusion: "success" }),
+        () => {
+          atOnce = startedOf();
+          end(world, updates[0] ?? "", "success");
+        },
+      ],
+    });
+    expect(atOnce).toEqual(updates.slice(0, 2));
+    expect(startedOf()).toEqual(updates.slice(0, 3));
+  });
+
   // "A lower number passed later never goes before a higher number passed earlier", from the ask for
   // this order. On Dec 28 reviews passed #2722, then #1598, then #766 while a batch ran, and run
   // 52297317295 started #766 and #1598 once it ended, because GitHub lists pull requests by number.
@@ -420,6 +519,49 @@ describe("starting a reviewed outside version", () => {
         [EARLY, EARLY, MIDDLE, MIDDLE, LATE, LATE].map((number) => `approve #${number}`),
       );
     });
+
+    // The ask leaves an update's place in line to be decided: it keeps the place of the pass it rests on.
+    it.each<[string, (world: World, pull: Pull) => void]>([
+      ["once", (world, pull) => bringUpToDate(world, pull, "e".repeat(40))],
+      [
+        "twice in a row",
+        (world, pull) => {
+          bringUpToDate(world, pull, "e".repeat(40));
+          bringUpToDate(world, pull, "f".repeat(40));
+        },
+      ],
+      [
+        "and passed again there",
+        (world, pull) => {
+          bringUpToDate(world, pull, "e".repeat(40));
+          world.now += HOUR;
+          say(world, EARLY, passMark(pull.head.sha));
+        },
+      ],
+    ])(
+      "starts and reruns the version passed first in its first turn after the crew brought it up to date %s",
+      async (_name, update) => {
+        const world = emptyWorld();
+        for (const number of [EARLY, MIDDLE, LATE]) {
+          const pull = addPull(world, number, `author${number}`);
+          world.now += HOUR;
+          say(world, number, passMark(pull.head.sha));
+        }
+        const early = world.pulls.find((pull) => pull.number === EARLY) as Pull;
+        update(world, early);
+        const { writes } = await run(world, {
+          meanwhile: [() => end(world, early.head.sha, "failure", [LINUX])],
+        });
+        expect(turnsOf(world, writes)).toEqual([
+          `approve #${EARLY}`,
+          `approve #${EARLY}`,
+          `approve #${MIDDLE}`,
+          `approve #${MIDDLE}`,
+          `rerun #${EARLY}`,
+          `rerun #${EARLY}`,
+        ]);
+      },
+    );
 
     // On Dec 28 #766's run lost three Mac jobs to a network fault. Each time room opened, new versions
     // took it, #2036 and #2500 first, and 29 more waited ahead of the rerun, whenever they were passed.

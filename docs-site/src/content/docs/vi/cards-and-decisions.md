@@ -32,7 +32,7 @@ Phần dự án của mã, `WEB`, sáng hơn phần số, nên bạn nhận ra n
 Chỉ vào phần dự án, hoặc chuyển tới nó bằng Tab, để xem tên dự án, số tác vụ của dự án đang chờ bạn, đang làm hoặc đang nghỉ, và các kho lưu trữ của dự án khi nó có nhiều hơn một kho.
 Chỉ vào phần số để xem tóm tắt của tác vụ.
 Nhấp vào một trong hai phần, hoặc nhấn Enter trên phần đó, sẽ mở tác vụ.
-Mã tác vụ trong nội dung thẻ, trong chuỗi trao đổi của thẻ hoặc trong bảng Hoạt động cũng được chia như vậy, và các phần của nó hoạt động giống hệt.
+Mã tác vụ trong nội dung thẻ, trong chuỗi trao đổi của thẻ, trong lời của cuộc trò chuyện hoặc trong bảng Hoạt động cũng được chia như vậy, và các phần của nó hoạt động giống hệt.
 Thẻ do thuyền phó của bạn viết không ghi tác vụ nào ở dòng trên cùng. Thay vào đó, thẻ ghi các dự án của những tác vụ mà nó tác động hoặc nhắc đến, chẳng hạn `APP · WEB · first mate`, và một con số như `+1` cho các dự án sau hai dự án đầu.
 Chỉ vào một dự án, hoặc chuyển tới nó bằng Tab, để xem tóm tắt của dự án; nhấp vào nó sẽ mở tác vụ thuộc dự án đó.
 
@@ -136,6 +136,10 @@ Khi người viết rút lại thẻ, hoặc công việc của thẻ kết thú
 Thẻ cho biết còn bao nhiêu lựa chọn chưa gửi và hiện **Gửi các câu trả lời của tôi** bên cạnh **Đóng**.
 **Gửi các câu trả lời của tôi** gửi chúng cho người viết trong một câu trả lời; **Đóng** xóa các lựa chọn chưa gửi và gửi những gì bạn đã gõ dưới dạng câu trả lời.
 Bạn có thể đặt thẻ như vậy sang một bên mà vẫn giữ những điều chưa gửi, và thẻ bạn đã đặt sang một bên từ trước vẫn nằm ở đó, được đánh dấu là đã kết thúc.
+
+Nếu người viết hỏi lại cùng câu hỏi với cùng các lựa chọn trên một thẻ mới khi thẻ đã kết thúc vẫn còn đó, thẻ mới bắt đầu với những gì bạn đã chọn trước đây.
+Thẻ cho biết có bao nhiêu lựa chọn được mang sang, và **Xóa** sẽ bỏ chúng đi.
+Người viết không được báo về việc này, và không có gì được gửi cho đến khi bạn nhấn một nút trên thẻ hoặc gửi câu trả lời.
 
 ## Chỉ vào một phần của thẻ {#pointing-at-part-of-a-card}
 
@@ -327,6 +331,15 @@ Xem [Tác vụ đầu tiên của bạn](/vi/your-first-task/) để biết mỗ
 Nếu pull request của tác vụ đã tồn tại dưới dạng bản nháp, **Chỉ gửi đi rà soát** đánh dấu bản nháp là sẵn sàng mà không phê duyệt việc gộp, ngay cả khi các kiểm tra bỏ qua bản nháp.
 Ngay cả khi có thay đổi mới được đẩy lên, pull request này vẫn chờ bạn nhấn nút gộp cho phiên bản hiện tại.
 Nêu tên một người trong câu trả lời sẽ yêu cầu họ rà soát chứ không đánh dấu bản nháp là sẵn sàng.
+
+## Chọn kiểu cho phép {#choose-which-yes}
+
+Khi một yêu cầu có thể được cho phép trong những khoảng thời gian khác nhau, chẳng hạn chỉ lần này hoặc đến hết tác vụ, thẻ của nó có một nút **Cho phép** duy nhất với một mũi tên nhỏ.
+Mũi tên mở menu các lựa chọn, ngắn nhất trước, mỗi lựa chọn cho biết phạm vi và khi nào kết thúc.
+Lựa chọn của bạn đổi chữ trên nút và dòng phía trên các nút, và không chạy gì cho đến khi bạn nhấn nút.
+Lựa chọn chỉ có hiệu lực trên thẻ đó, và các cửa sổ khác của bạn cũng hiện nó.
+Nhấn Delete trên mũi tên để quay lại lựa chọn mà thẻ có lúc đến.
+Trong các ứng dụng cho iPhone, iPad và Android, mỗi lựa chọn là một nút riêng.
 
 ## Phản biện một kế hoạch {#critique-a-plan}
 

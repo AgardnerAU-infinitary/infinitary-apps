@@ -268,6 +268,15 @@ export function readPrompt(crewmate: FakeCrewmate): void {
   });
 }
 
+/** The session reads the steers handed into its turn, by their words, as it does at its next model request. */
+export function readSteers(crewmate: FakeCrewmate): void {
+  for (const [text] of crewmate.steer.mock.calls)
+    crewmate.emit({
+      type: "input_read",
+      textSha256: createHash("sha256").update(text).digest("hex"),
+    });
+}
+
 export function reboot(
   over: RebootOver,
   open: (spec: SessionSpec) => Promise<ModelSession>,

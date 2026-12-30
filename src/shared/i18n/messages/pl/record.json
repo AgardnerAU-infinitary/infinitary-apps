@@ -444,6 +444,7 @@
     "many": "jeszcze {count}",
     "other": "jeszcze {count}"
   },
+  "recordFolderHoldsMount": "{folder} pozostaje na miejscu, bo może tam być jeszcze zamontowany dysk lub folder.",
   "recordFromCommand": "{words} Przez polecenie {command}.",
   "recordFromCommandStop": "{words}. Przez polecenie {command}.",
   "recordFromPanel": "{words} Z panelu {panel}.",
@@ -531,6 +532,8 @@
     "other": "wiedza {count}"
   },
   "recordMoreValidation": "sprawdzenie na żywo",
+  "recordMountsStill": "jest tam jeszcze zamontowany dysk lub folder",
+  "recordMountsUnread": "aplikacja nie mogła ustalić, czy jest tam zamontowany dysk lub folder",
   "recordMoveCancel": "Anuluj przeniesienie",
   "recordMoveCancelling": "Anulowanie przeniesienia: zadanie zostaje na komputerze {computer}, gdy tylko {computer} to potwierdzi. Do tego czasu wiadomości do niego czekają.",
   "recordMoveCancellingHere": "Anulowanie przeniesienia: zadanie zostaje na tym komputerze, gdy tylko ten komputer to potwierdzi. Do tego czasu wiadomości do niego czekają.",
@@ -579,6 +582,7 @@
   "recordNoteAwayCopyBackSaved": "{computer} wrócił: nie wykonuje już tego zadania, a pozostawiona tam kopia robocza zostaje na miejscu; to, czego w niej nigdy nie scalono, zapisano {here} w {ref}",
   "recordNoteAwayCopyRemovedNothing": "Kopia robocza, którą to zadanie zostawiło na {computer}, została tam usunięta; nie było w niej nic niescalonego",
   "recordNoteAwayCopyRemovedSaved": "Kopia robocza, którą to zadanie zostawiło na {computer}, została tam usunięta; to, czego w niej nigdy nie scalono, pozostaje zapisane {here} w {ref}",
+  "recordNoteCopyKeptMounts": "zachowano kopię roboczą: {why}",
   "recordNoteCrewAnotherComputer": "inny komputer",
   "recordNoteCrewAnsweredAskAgain": "na wywołanie {tool} odpowiedziano członkowi załogi „zapytaj ponownie”: przez {waited} nie było odpowiedzi",
   "recordNoteCrewAnsweringAgain": {
@@ -890,6 +894,7 @@
   "recordNoteTaskBacklogFirstmateWhy": "Twój pierwszy oficer przeniósł to uruchomione zadanie z powrotem do backlogu. Jego praca jest zachowana, a zadanie czeka na twoje polecenie. {why}",
   "recordNoteTaskBacklogYou": "Uruchomione zadanie przeniesione przez ciebie z powrotem do backlogu. Jego praca jest zachowana, a zadanie czeka na twoje polecenie.",
   "recordNoteTaskBacklogYouWhy": "Uruchomione zadanie przeniesione przez ciebie z powrotem do backlogu. Jego praca jest zachowana, a zadanie czeka na twoje polecenie. {why}",
+  "recordNoteTaskCachesMounts": "zachowano pamięci podręczne kompilacji: {why}",
   "recordNoteTaskCaptainStop": "Twój pierwszy oficer zapisał twoją prośbę, aby to zadanie poczekało. Pozostaje zatrzymane, dopóki nie zostanie ponownie uruchomione.",
   "recordNoteTaskConfirmationCorrected": "Twoja poprawka wcześniejszego potwierdzenia. Nie cofa ona pracy, która już poszła dalej.",
   "recordNoteTaskConversationFolded": "rozmowę zwinięto do podsumowania",
@@ -947,6 +952,7 @@
   "recordNoteTaskLeftoverUnnamedProgramSurvived": "program ({pid}) nadal działa",
   "recordNoteTaskLeftoversAtClose": "Pozostałości przy zamknięciu: {part}.",
   "recordNoteTaskLeftoversAtCloseKept": "Przy zamknięciu: {part}.",
+  "recordNoteTaskLeftoversMounts": "zachowano pozostałe pliki: {why}",
   "recordNoteTaskLeftoversRemoved": {
     "plural": "count",
     "one": "usunięto pozostałe pliki: {count} rzecz pozostawiona przez członka załogi, {size}",

@@ -1911,7 +1911,7 @@ export async function startPhoneHome(
           break;
         }
         case "POST draft-card": {
-          const raised = await raiseDraftCard(core, draftCards++);
+          const raised = await raiseDraftCard(core, draftCards++, request);
           draftCardId = raised.cardId;
           draftChanges.length = 0;
           result = raised;

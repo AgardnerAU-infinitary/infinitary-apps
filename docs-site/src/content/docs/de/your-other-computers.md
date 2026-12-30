@@ -373,7 +373,7 @@ Wenn eine neuere Kopie in Reichweite ist, holt der Computer, den du gerade nutzt
 
 1. Drück **Übernehmen**.
 2. Drück zur Bestätigung noch einmal **Übernehmen**, oder **Bleiben**, damit alles bleibt, wie es ist.
-3. Bestätige auf einem Mac mit Touch ID oder deinem Passwort, auf einem Windows-PC mit Windows Hello oder deinem Windows-Passwort.
+3. Bestätige auf einem Mac mit Touch ID oder deinem Passwort, auf einem Windows-PC mit Windows Hello oder deinem Windows-Passwort, unter Linux mit deinem Passwort.
 
 Dein erster Offizier startet dann auf dem Computer, den du gerade nutzt, der deinen ersten Offizier nun ausführt.
 Deine anderen Computer und dein Telefon finden ihn dort von selbst, ohne neuen Link.

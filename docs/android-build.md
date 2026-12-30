@@ -117,13 +117,15 @@ It is not AGP's own R8 run of the app, which also adds the rules libraries ship 
 
 ## The Android 10 call check
 
-The kit compiles against the JDK, which has calls Android gained in later versions, and Android lint's `NewApi` check reads only the app module.
+The app compiles against a newer Android than its oldest phones run, and the kit against the JDK, which has calls Android gained in later versions.
 Such a call builds and passes every JVM test,
 and on an older Android it closes the app with a `NoSuchMethodError`:
 `ByteArrayOutputStream.toString(Charset)`,
 which Android has from API 33,
 closed the app on Android 10 through 12L as it read a join link.
-So `:kit:animalsnifferMain`,
+The Android check refuses one in either module, with a check of its own for each.
+
+`:kit:animalsnifferMain`,
 part of `:kit:check` and so of the Android check's `:kit:build`,
 reads the kit's compiled classes with no Android SDK and fails on each call API 29 lacks,
 naming its file,
@@ -131,7 +133,16 @@ line and signature.
 It compares them with `gummy-bears-api-29`, the calls of Android 10 and those D8 rewrites for it, which follows the app's `minSdk` in `android/app/build.gradle.kts`.
 It reads neither the app module's own classes nor the libraries the kit brings.
 
+`:app:lintVitalRelease` reads the app module's code and resources with Android lint's `NewApi` check,
+which takes the oldest version from the app's `minSdk`,
+lists each newer call by file and line,
+and passes one behind a `Build.VERSION.SDK_INT` check.
+It is the lint every release build runs, which reads only the checks lint counts as fatal, so `android/app/build.gradle.kts` makes `NewApi` fatal: a release bundle with such a call is refused too.
+The Android check's `checks` job names the task itself, since a batch's run builds no release bundle.
+It reads neither the kit nor the libraries the app brings.
+
 Take the older form of the call: `toString(Charsets.UTF_8.name())`, not `toString(Charsets.UTF_8)`.
+In the app module, a call with no older form goes behind a version check that says what an older phone does instead.
 
 ## The release launch check
 

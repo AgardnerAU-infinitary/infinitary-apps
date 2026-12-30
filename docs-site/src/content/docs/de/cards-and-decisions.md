@@ -32,7 +32,7 @@ Sein Projektteil, `WEB`, ist heller als seine Nummer, damit du auf einen Blick s
 Zeig auf den Projektteil oder geh mit Tab zu ihm, um den Namen des Projekts zu sehen, wie viele seiner Aufgaben auf dich warten, gerade arbeiten oder untätig sind, und seine Repositorys, wenn es mehr als eins hat.
 Zeig auf die Nummer, um die Zusammenfassung der Aufgabe zu sehen.
 Ein Klick auf einen der beiden Teile oder Enter darauf öffnet die Aufgabe.
-Ein Aufgabenschlüssel in den Worten einer Karte, in ihrem Verlauf oder im Bereich Aktivität teilt sich genauso, und seine Teile funktionieren genauso.
+Ein Aufgabenschlüssel in den Worten einer Karte, in ihrem Verlauf, in den Worten der Unterhaltung oder im Bereich Aktivität teilt sich genauso, und seine Teile funktionieren genauso.
 Eine Karte, die dein erster Offizier schreibt, nennt in ihrer obersten Zeile keine Aufgabe. Stattdessen nennt sie die Projekte der Aufgaben, auf die sie wirkt oder die sie erwähnt, etwa `APP · WEB · first mate`, und eine Zahl wie `+1` für die Projekte nach den ersten beiden.
 Zeig auf ein Projekt oder geh mit Tab zu ihm, um seine Zusammenfassung zu sehen; ein Klick darauf öffnet die Aufgabe aus diesem Projekt.
 
@@ -136,6 +136,10 @@ Wenn der Verfasser eine Karte zurückzieht oder ihre Arbeit endet, bevor du gean
 Die Karte sagt, wie viele Auswahlen nicht gesendet sind, und zeigt **Meine Antworten senden** neben **Schließen**.
 **Meine Antworten senden** schickt sie dem Verfasser als eine Antwort; **Schließen** löscht die nicht gesendeten Auswahlen und sendet, was du getippt hast, als Antwort.
 Du kannst eine solche Karte mit allem darauf beiseitelegen, und eine, die du schon beiseitegelegt hattest, bleibt dort und ist als beendet markiert.
+
+Stellt der Verfasser dieselbe Frage mit denselben Antworten auf einer neuen Karte, während die beendete noch da ist, beginnt die neue Karte mit deiner früheren Auswahl.
+Sie sagt, wie viele Auswahlen übernommen wurden, und **Löschen** entfernt sie.
+Der Verfasser erfährt davon nichts, und nichts wird gesendet, bis du eine Schaltfläche der Karte drückst oder eine Antwort sendest.
 
 ## Auf einen Teil einer Karte zeigen {#pointing-at-part-of-a-card}
 
@@ -327,6 +331,15 @@ Unter [Deine erste Aufgabe](/de/your-first-task/) steht, was jede Schaltfläche 
 Besteht der Pull Request der Aufgabe bereits als Entwurf, markiert **Nur zum Review senden** ihn als bereit, ohne das Zusammenführen zu genehmigen. Das gilt auch, wenn Überprüfungen Entwürfe überspringen.
 Auch nach einem weiteren Push wartet dieser Pull Request darauf, dass du die aktuelle Version per Klick zum Zusammenführen freigibst.
 Nennst du in einer Antwort eine Person für das Review, wird sie angefragt. Der Entwurf bleibt ein Entwurf.
+
+## Die Erlaubnis wählen {#choose-which-yes}
+
+Wenn sich eine Anfrage unterschiedlich lange erlauben lässt, etwa nur dieses Mal oder für den Rest einer Aufgabe, hat ihre Karte einen einzigen Knopf zum **Erlauben** mit einem kleinen Pfeil.
+Der Pfeil öffnet ein Menü der Möglichkeiten, die kürzeste zuerst, jede mit dem, was sie abdeckt und wann sie endet.
+Deine Wahl ändert die Worte auf dem Knopf und die Zeile über den Knöpfen und startet nichts, bis du den Knopf drückst.
+Sie gilt nur auf dieser Karte, und deine anderen Fenster zeigen sie auch.
+Drück Entf auf dem Pfeil, um zu der Wahl zurückzukehren, mit der die Karte kam.
+In den Apps für iPhone, iPad und Android ist jede Möglichkeit ein eigener Knopf.
 
 ## Einen Plan kritisieren lassen {#critique-a-plan}
 

@@ -32,7 +32,7 @@ Sa partie projet, `WEB`, est plus vive que son numéro : vous voyez d’un coup 
 Pointez la partie projet, ou rejoignez-la avec Tab, pour voir le nom du projet, combien de ses tâches vous attendent, travaillent ou sont inactives, et ses dépôts s’il en a plusieurs.
 Pointez le numéro pour voir le résumé de la tâche.
 Un clic sur l’une ou l’autre partie, ou Entrée dessus, ouvre la tâche.
-Une clé de tâche dans le texte d’une carte, dans son fil ou dans le panneau Activité se partage de la même façon, et ses parties fonctionnent de la même façon.
+Une clé de tâche dans le texte d’une carte, dans son fil, dans les mots de la conversation ou dans le panneau Activité se partage de la même façon, et ses parties fonctionnent de la même façon.
 Une carte écrite par votre second ne nomme aucune tâche dans sa ligne du haut. Elle nomme à la place les projets des tâches sur lesquelles elle agit ou qu’elle mentionne, comme `APP · WEB · first mate`, et un nombre comme `+1` pour les projets au-delà des deux premiers.
 Pointez un projet, ou rejoignez-le avec Tab, pour voir son résumé ; un clic dessus ouvre la tâche de ce projet.
 
@@ -136,6 +136,10 @@ Quand l’auteur d’une carte la retire, ou que son travail se termine, avant v
 La carte dit combien de choix ne sont pas envoyés et affiche **Envoyer mes réponses** à côté de **Fermer**.
 **Envoyer mes réponses** les envoie à son auteur en une seule réponse ; **Fermer** supprime les choix non envoyés et envoie ce que vous avez tapé comme réponse.
 Vous pouvez mettre cette carte de côté sans rien en perdre, et une carte que vous aviez déjà mise de côté y reste, marquée comme terminée.
+
+Si l’auteur pose la même question avec les mêmes choix sur une nouvelle carte alors que la carte terminée est encore là, la nouvelle commence avec vos choix précédents.
+Elle dit combien de choix ont été repris, et **Effacer** les retire.
+Son auteur n’en est pas informé, et rien n’est envoyé tant que vous n’appuyez pas sur un bouton de la carte ou n’envoyez pas de réponse.
 
 ## Désigner une partie d’une carte {#pointing-at-part-of-a-card}
 
@@ -327,6 +331,15 @@ Voir [Votre première tâche](/fr/your-first-task/) pour ce que fait chaque bout
 Si la demande de tirage de la tâche existe déjà à l’état de brouillon, **Envoyer en revue uniquement** la marque comme prête sans approuver sa fusion, même si les vérifications ignorent les brouillons.
 Même après un nouveau push, cette demande attend que vous cliquiez pour fusionner sa version actuelle.
 Nommer une personne dans une réponse lui demande une revue, sans marquer le brouillon comme prêt.
+
+## Choisir quelle autorisation donner {#choose-which-yes}
+
+Quand une demande peut être autorisée pour des durées différentes, comme seulement cette fois ou le reste d’une tâche, sa carte a un seul bouton **Autoriser** avec une petite flèche.
+La flèche ouvre un menu des choix, le plus court d’abord, chacun avec ce qu’il couvre et quand il prend fin.
+Ton choix change les mots du bouton et la ligne au-dessus des boutons, et ne lance rien tant que tu n’appuies pas sur le bouton.
+Il vaut sur cette carte seulement, et tes autres fenêtres le montrent aussi.
+Appuie sur Suppr sur la flèche pour revenir au choix avec lequel la carte est arrivée.
+Dans les apps pour iPhone, iPad et Android, chaque choix a son propre bouton.
 
 ## Faire critiquer un plan {#critique-a-plan}
 

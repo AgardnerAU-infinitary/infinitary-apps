@@ -7,6 +7,8 @@
   "uiCallMute": "Ztlumit",
   "uiCallMuted": "Ztlumeno",
   "uiCallMutedKey": "Ztlumeno · pravá klávesa {key} zapne mikrofon",
+  "uiCallOtherDevice": "Na zařízení {device} probíhá hovor",
+  "uiCallOtherDeviceUnnamed": "Na jiném zařízení probíhá hovor",
   "uiCallSpoken": "Řečeno během hovoru",
   "uiCallStart": "Zavolat prvnímu důstojníkovi",
   "uiCallUnmute": "Zrušit ztlumení",

@@ -404,6 +404,7 @@ export class Batches {
         this.ahead.send(repo, tipHead(tip));
         this.stories.sendAhead(repo, membersOf(tip), this.options.forgeFor(repo));
       },
+      tried: ({ id }) => this.outsideAsks(() => void this.pass(id)),
       kept: (repo) => this.ahead.kept(repo),
     });
     this.stories = new BatchStories({
@@ -1007,7 +1008,8 @@ export class Batches {
       record = this.record(repoId);
     }
     if (forms(record, repo.batchGap, this.options.now()))
-      record = await this.recombine(repo, record, "none");
+      record = await this.recombine(repo, record, "none", { byItself: true });
+    else this.practice.notDue(repoId);
     lap("combine");
     await this.rebuilds.reconcileExcluded(repo);
     lap("excluded");
@@ -1403,11 +1405,14 @@ export class Batches {
     {
       pushed,
       holdBack = [],
+      byItself = false,
     }: {
       /** The batch branch's version as the host holds it now, where that is not the recorded one. */
       pushed?: string | undefined;
       /** Changes this combine leaves waiting in line, where the saved record names them throughout. */
       holdBack?: readonly BatchChange[];
+      /** A new batch nobody started, which waits for the tries of its line (`BatchPractice.form`). */
+      byItself?: boolean;
     } = {},
   ): Promise<BatchRecord> {
     const forge = this.options.forgeFor(repo);
@@ -1443,8 +1448,11 @@ export class Batches {
       join === "retry" ? "fixes" : join,
       (taskId) => !this.options.live(taskId),
     );
-    if (changes.length === 0)
-      return record.open ? this.merges.abandon(repo, record, forge) : record;
+    if (changes.length === 0) {
+      if (record.open) return this.merges.abandon(repo, record, forge);
+      this.practice.notDue(repo.id);
+      return record;
+    }
     const held = heldVersions(record);
     const fixTasks = new Set(
       changes
@@ -1464,7 +1472,7 @@ export class Batches {
       !fixTasks.size &&
       !holdBack.length;
     const result = fromTip
-      ? await this.practice.form(repo, input, changes, at)
+      ? await this.practice.form(repo, input, changes, at, byItself)
       : await (this.options.combine ?? combineChanges)({
           ...input,
           changes,

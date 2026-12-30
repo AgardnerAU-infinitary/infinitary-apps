@@ -5,6 +5,7 @@
   "shellAmbientStyleNamed": "النمط: {name}",
   "shellCallAgain": "الاتصال مرة أخرى",
   "shellCallBusy": "هناك مكالمة جارية بالفعل في نافذة أخرى.",
+  "shellCallBusyOn": "هناك مكالمة جارية بالفعل على {device}.",
   "shellCallDismiss": "تجاهل",
   "shellCallDropped": "انقطعت المكالمة.",
   "shellCallLimited": "وصل حساب نموذج الصوت المباشر إلى حده.",

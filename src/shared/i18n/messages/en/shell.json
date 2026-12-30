@@ -5,6 +5,7 @@
   "shellAmbientStyleNamed": "Style: {name}",
   "shellCallAgain": "Call again",
   "shellCallBusy": "A call is already on in another window.",
+  "shellCallBusyOn": "{device} is already on a call.",
   "shellCallDismiss": "Dismiss",
   "shellCallDropped": "The call dropped.",
   "shellCallLimited": "The live voice model's account hit its limit.",

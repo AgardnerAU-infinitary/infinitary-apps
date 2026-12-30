@@ -7,6 +7,8 @@
   "uiCallMute": "Stummschalten",
   "uiCallMuted": "Stumm",
   "uiCallMutedKey": "Stumm · rechte {key} öffnet das Mikrofon",
+  "uiCallOtherDevice": "Auf {device} läuft ein Anruf",
+  "uiCallOtherDeviceUnnamed": "Auf einem anderen Gerät läuft ein Anruf",
   "uiCallSpoken": "In einem Anruf gesagt",
   "uiCallStart": "Deinen ersten Offizier anrufen",
   "uiCallUnmute": "Stummschaltung aufheben",

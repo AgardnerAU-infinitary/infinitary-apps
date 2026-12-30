@@ -267,6 +267,11 @@ A round is one thing the captain did and what came back: a message and the reply
   There is one conversation: opening it again shows it at the round asked.
   Everything holds the captain's acts oldest at the top and the newest at the foot: their messages with the first mate's whole reply as written, unboxed beside its mark; a press of a card's own button as a small tile naming the card, then "Chose" and the button's words; and a line typed under a card as its tile, the line, and the card author's first answer under it.
   A day line separates days, a time shows where the minute changes, the captain's words are whole in the grey bubble, and a problem reads in `--danger`.
+  Each word that is exactly a recorded task's key links as it does on a card,
+  in every round's words, a call's live ones once they settle, and in Cards' "You replied" line,
+  with its summary placed outside the conversation's column (`KEY_SURFACE` in `TaskKey.tsx`);
+  a click opens the task's record in front of the conversation and Esc returns to it,
+  and a card tile keeps its key as text.
   A message taken back draws Reverted before its struck bubble, as on the strip; a replacement draws an Edited mark under its bubble that unfolds the words it replaced (`takenBack` and `replaces` on a message round).
   A call's turn draws as one round under one key,
   the messages it sent in one bubble with every answer the record keeps,
@@ -446,6 +451,7 @@ Another key pressed with one of them before then is that key's shortcut, and it 
 Another key pressed once a hold has started talking drops what the hold recorded, then does its own work; Escape drops it as it always does.
 A key the window takes before the page, such as ⌘L or a size key, never reaches the page, and Chromium then holds back every key's release until the next key goes down, so the window tells the page that it took a key, never which (`inf:keyboard:taken`), and the press ends there.
 The window losing focus ends a press too, so a right ⌘+Tab to another app records nothing.
+An update waits while a dictation records or becomes words, and until those words are sent or cleared (`docs/alpha.md`, "Words not yet sent").
 Off disables the picker but keeps its key, leaves key events alone, and changes the hint to "message your first mate".
 The computer keeps the key, switch and whether it has already asked for microphone access in `dictation.json` beside `models/` (`ComputerDictation`).
 Its local core keeps them while running, even beside a command or while the window shows another first mate; with no local core the shell keeps them itself.
@@ -556,6 +562,7 @@ such as adding a project,
 so every window and phone is told when that work's save is not confirmed.
 Settings has no message box, so there the line stands at the foot of the window (`SettingsSaveNotice`),
 as it does on each page of the phone layout that covers the message box (`PhoneSaveNotice`).
+So does the line that says why a change was not made once the part of Settings it was made in was left.
 It stays until it is dismissed or another line takes its place, and a phone says it in its change notice.
 
 ## Interrupting your first mate

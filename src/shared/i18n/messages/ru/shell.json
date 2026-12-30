@@ -5,6 +5,7 @@
   "shellAmbientStyleNamed": "Стиль: {name}",
   "shellCallAgain": "Позвонить снова",
   "shellCallBusy": "Звонок уже идёт в другом окне.",
+  "shellCallBusyOn": "На устройстве {device} уже идёт звонок.",
   "shellCallDismiss": "Закрыть",
   "shellCallDropped": "Звонок прервался.",
   "shellCallLimited": "Аккаунт модели живого голоса достиг своего лимита.",

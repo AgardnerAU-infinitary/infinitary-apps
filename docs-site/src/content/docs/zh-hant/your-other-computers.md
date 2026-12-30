@@ -373,7 +373,7 @@ Infinitary 不得不用密碼放入自己金鑰的電腦不在其中。
 
 1. 按 **接手**。
 2. 再按一次 **接手** 確認，或按 **留下** 維持現狀。
-3. 在 Mac 上，用 Touch ID 或你的密碼確認；在 Windows 電腦上，用 Windows Hello 或你的 Windows 密碼確認。
+3. 在 Mac 上，用 Touch ID 或你的密碼確認；在 Windows 電腦上，用 Windows Hello 或你的 Windows 密碼確認；在 Linux 上，用你的密碼確認。
 
 接著大副會在你正在使用的電腦上啟動，現在由它執行大副。
 你的其他電腦和手機會自己在那裡找到它，不需要新的連結。

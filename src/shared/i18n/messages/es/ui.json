@@ -7,6 +7,8 @@
   "uiCallMute": "Silenciar",
   "uiCallMuted": "Silenciado",
   "uiCallMutedKey": "Silenciado · {key} derecha abre el micrófono",
+  "uiCallOtherDevice": "Hay una llamada en curso en {device}",
+  "uiCallOtherDeviceUnnamed": "Hay una llamada en curso en otro dispositivo",
   "uiCallSpoken": "Dicho en una llamada",
   "uiCallStart": "Llamar a tu primer oficial",
   "uiCallUnmute": "Dejar de silenciar",

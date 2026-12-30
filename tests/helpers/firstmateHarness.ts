@@ -14,6 +14,7 @@ import { decode } from "@toon-format/toon";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { z } from "zod";
 import { heardFromActor } from "../../src/core/dispatcher/catalogDispatch";
+import { knowledgeHandlers } from "../../src/core/dispatcher/knowledgeHandlers";
 import type { IntegrationBinding, IntegrationsService } from "../../src/core/integrations";
 import { KnowledgeService } from "../../src/core/knowledge/knowledgeService";
 import { CrewSupervisor } from "../../src/core/orchestrator/crewSupervisor";
@@ -819,6 +820,11 @@ export const FIX_MERGE_RULE =
  */
 export function bindDirections(agent: FirstmateAgent, knowledge: KnowledgeService): void {
   let operations = 0;
+  // Only a change naming a task it waits on reads the tasks, and none sent through here does.
+  const { "inf:knowledge:direction:set": saveDirection } = knowledgeHandlers({
+    knowledge,
+    tasks: {} as TaskService,
+  });
   agent.bindAppDispatch(async (channel, args, actor) => {
     if (channel === "inf:knowledge:directions")
       return knowledge.directions.page(
@@ -827,12 +833,12 @@ export function bindDirections(agent: FirstmateAgent, knowledge: KnowledgeServic
     if (channel !== "inf:knowledge:direction:set") throw new Error(`Not a direction: ${channel}`);
     const refusal = actor?.kind === "firstmate" && actionRefusal(ACTIONS.direction, actor);
     if (refusal) throw new Error(refusal);
-    const [change] = heardFromActor(
+    const heard = heardFromActor(
       channel,
       args as [KnowledgeDirectionChange],
       actor?.kind === "firstmate" ? actor : { kind: "captain" },
     );
-    const changed = knowledge.directions.change(change);
+    const changed = await saveDirection(...heard);
     operations += 1;
     agent.appActionRecorded(`op-${operations}`, "direction", {
       op: changed.op,

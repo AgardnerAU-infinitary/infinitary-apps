@@ -266,6 +266,8 @@ struct PhoneCardPane: View {
         sendsAnswers ? PhoneMessages.cardEndedAsideRest() : card.value["corner"]["restWords"].text ?? PhoneCardWords.putAsideRest
     }
     var unsentPicks: Int { session.cardDrafts.unsentPicks[card.id] ?? 0 }
+    /// How many picks the open card holds that were brought over from an ended card that asked the same.
+    var broughtOver: Int { card.isPast ? 0 : session.cardDrafts.broughtOver[card.id]?.count ?? 0 }
     var takesReply: Bool { card.takesReplies && !card.isPast }
     /// INF-5608 piece 2: whether the card's buttons carry the field's photos and notes, or wait; a past card sends none.
     var carry: PhoneChoiceCarry {

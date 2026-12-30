@@ -1423,7 +1423,11 @@ The home's own working copies and each computer's that runs work go by the same 
 - **A copy's shape** is one typed reading built by one function on every computer (`copyShapeOf`, `src/core/computers/copies.ts`) and read through the port's copies side (`shape`): its folder, null for a task branch left with no folder, what it holds unmerged, whether its task closed and it is still there, kept after a failed save, and that leftover branch.
   A task branch whose folder a removal cut short left behind is a copy on every computer: the home's side reads its record's branch, and a computer that runs work finds such branches in its repositories each time it starts and lists them in its roster as working copies.
 - **Removing a copy** at a task's close or in a leftover pass has one rule (`retireCopy`, `src/core/computers/copies.ts`), over the copies side of the computer port (`ComputerCopiesSide`: list, status, shape, keep, take, retire, discard): what never merged is saved as one commit where the copy is, that commit is brought to the home's repository, and only then is the copy removed, by a side that checks first it holds nothing beyond the kept commit (`refuseUnkeptWork`).
-  A save that fails, a copy holding work the save did not, another computer's refusal to remove its copy, or a kept commit with no repository at the home keeps the copy as it was.
+  A save that fails,
+  a copy holding work the save did not,
+  something mounted in the copy (`docs/task-retention.md`),
+  another computer's refusal to remove its copy,
+  or a kept commit with no repository at the home keeps the copy as it was.
   The home's side answers by direct calls (`homeCopies`, `src/core/computers/homeCopies.ts`); another computer's by orders over the connection (`PlacedCopies.copiesOn`).
   A branch with no folder goes by the same rule, its branch deleted where the folder would have been removed.
   A person's discard of a copy the rule kept goes through the side's `discard`, which removes it with what it holds; the other removals keep their own owners: a start that failed before the task ran, a purge and a project's move.
@@ -1434,6 +1438,7 @@ The home's own working copies and each computer's that runs work go by the same 
   or kept with the same feed line on either computer,
   "working copy kept - its work could not be saved first;
   discard to remove it",
+  or what is mounted in it,
   said once and told to the first mate (`docs/task-record.md`,
   "After the close answers").
   A kept copy is listed once in the feed at the next boot here, or, for one on a computer that runs work, at the first contact with that computer since this Mac started, and the person's drop of the closed task removes it on either computer.
@@ -2011,7 +2016,18 @@ The app asks one itself only when a computer's own work hours end (`docs/helper/
   from the move's rehearsal at the pause through the work crossing ([A stay's holder](helper/stay-holder.md)),
   and after the commit until the new conversation is open there and its dependencies are installed (`moveHoldsLane`),
   and steers and job results wait on it.
-  The record's footer says what the move still waits for, an open review by what it waits for in turn: its live validation read when it passed the code with the proof still owed, or the first mate's answer when its last report asked for one (`ComputerMoveEligibility.reviewWaits`); and, from the same rule (`ComputerMoveView.messages`), that the crewmate keeps working meanwhile or that messages wait until it is open there; a move off a computer out of reach says neither (`TaskView.computerMove`, `computerMoveLine`), and Cancel move, or `move_task` with `cancel`, ends the ask until the work starts crossing.
+  The record's footer says what the move still waits for,
+  an open review by what it waits for in turn:
+  its live validation read when it passed the code with the proof still owed,
+  or the first mate's answer when its last report asked for one and its verdict is not findings (`ComputerMoveEligibility.reviewWaits`);
+  and,
+  from the same rule (`ComputerMoveView.messages`),
+  that the crewmate keeps working meanwhile or that messages wait until it is open there;
+  a move off a computer out of reach says neither (`TaskView.computerMove`,
+  `computerMoveLine`),
+  and Cancel move,
+  or `move_task` with `cancel`,
+  ends the ask until the work starts crossing.
   A cancel the computer it stays on has not confirmed yet is kept as `WorkShape.move_cancel` (`MoveCancel`), and the footer says the task stays there and its messages wait until that computer confirms the cancel (`ComputerMoveView.cancelling`).
   A move the first mate asks from the captain's choice on a card names that card (`move_task`'s `from_card`, kept as `ComputerMove.card`); its cancel by the first mate then needs `why`, which the app writes in that card's thread as the first mate's line ([Card threads](card-threads.md), "The settle hand-off, with no classifier").
 - **A move's rehearsal** (`ComputerMoveEligibility.landingRefusal`).

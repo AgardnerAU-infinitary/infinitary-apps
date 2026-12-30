@@ -373,7 +373,7 @@ If a newer copy is in reach, the computer you are using brings it in first.
 
 1. Press **Take over**.
 2. Press **Take over** again to confirm, or **Stay** to keep things as they are.
-3. On a Mac, confirm with Touch ID or your password; on a Windows PC, with Windows Hello or your Windows password.
+3. On a Mac, confirm with Touch ID or your password; on a Windows PC, with Windows Hello or your Windows password; on Linux, with your password.
 
 Your first mate then starts on the computer you are using, which now runs your first mate.
 Your other computers and your phone find it there by themselves, with no new link.

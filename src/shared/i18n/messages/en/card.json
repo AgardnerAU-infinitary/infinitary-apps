@@ -166,6 +166,12 @@
   "cardBodyRetry": "Retry",
   "cardBodyStopped": "This card stopped responding.",
   "cardBodyUnread": "This card's code could not be loaded.",
+  "cardBroughtOver": {
+    "plural": "count",
+    "one": "{count} pick brought over from the card that ended.",
+    "other": "{count} picks brought over from the card that ended."
+  },
+  "cardBroughtOverClear": "Clear",
   "cardBrowserActualSize": "Actual size",
   "cardBrowserAddress": "Address",
   "cardBrowserAddressFailed": "Could not open this address. Please try again.",

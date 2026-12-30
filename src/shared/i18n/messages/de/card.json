@@ -166,6 +166,12 @@
   "cardBodyRetry": "Erneut versuchen",
   "cardBodyStopped": "Diese Karte reagiert nicht mehr.",
   "cardBodyUnread": "Der Code dieser Karte konnte nicht geladen werden.",
+  "cardBroughtOver": {
+    "plural": "count",
+    "one": "{count} Auswahl von der beendeten Karte übernommen.",
+    "other": "{count} Auswahlen von der beendeten Karte übernommen."
+  },
+  "cardBroughtOverClear": "Löschen",
   "cardBrowserActualSize": "Originalgröße",
   "cardBrowserAddress": "Adresse",
   "cardBrowserAddressFailed": "Diese Adresse konnte nicht geöffnet werden. Bitte versuche es noch einmal.",

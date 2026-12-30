@@ -459,10 +459,11 @@ fun PhoneWorkspace(
                 // Show all projects has no key on the Mac or the iPhone, where a menu lists it; Android has no menu bar,
                 // so its shortcut list gives it the Focus chord with Alt, as the next new card's chord adds Alt to Next.
                 PhoneKeyCommand.ShowAllProjects -> (focus.focus != null).also { if (it) focus.choose(null) }
-                // Calls the first mate while the message box shows, and ends the call from anywhere, as ⌥⌘C does on the
-                // desktop and the iPad.
+                // Calls the first mate while the message box shows, and ends the call from anywhere, one on another device
+                // too, as ⌥⌘C does on the desktop and the iPad.
                 PhoneKeyCommand.Call -> event.nativeKeyEvent.repeatCount == 0 && when {
                     call.on -> { session.call.hangUp(); true }
+                    call.elsewhere != null -> session.canChange.also { if (it) session.call.endElsewhere() }
                     homeUp && offersCall -> { dial(); true }
                     else -> false
                 }
@@ -553,8 +554,8 @@ fun PhoneWorkspace(
         val compact = maxWidth < PhoneLayout.REGULAR_WIDTH.dp || onItsSide
         // The answer alone is read here: the pill's width changes as "N new" comes with a new card, and read in the
         // composition it laid all of Home out again for it (docs/android/ui-thread.md).
-        val rowFits by remember(chrome, contentWidth, call.on) {
-            derivedStateOf { chrome.pillWidth + PhoneTheme.space2.value + (if (call.on) CALL_BOX_LEAST else BOX_LEAST) <= contentWidth - 2 * PhoneTheme.space4.value }
+        val rowFits by remember(chrome, contentWidth, call.onAnywhere) {
+            derivedStateOf { chrome.pillWidth + PhoneTheme.space2.value + (if (call.onAnywhere) CALL_BOX_LEAST else BOX_LEAST) <= contentWidth - 2 * PhoneTheme.space4.value }
         }
         val beside = onHome && !wide && compact && rowFits && pages is PhonePages.Pages.Column && homeStage.isNotEmpty() && !maximized
             && !PhonePages.composerOnTop(pages, room, choices)
@@ -562,7 +563,7 @@ fun PhoneWorkspace(
         val keyboardMoving = imeUp || ime.getBottom(density) > 0
         SideEffect {
             chrome.beside = beside
-            chrome.boxLeast = if (call.on) CALL_BOX_LEAST else BOX_LEAST
+            chrome.boxLeast = if (call.onAnywhere) CALL_BOX_LEAST else BOX_LEAST
             chrome.keyboardUp = keyboardMoving
             chrome.panelsReadable = shown == PhoneTab.Panels && !wide && compact
             chrome.haze = haze
@@ -575,10 +576,11 @@ fun PhoneWorkspace(
         LaunchedEffect(chrome.composerFocused) { if (chrome.composerFocused) chrome.showAll() }
         // A new card starts at its top, with the chrome shown.
         LaunchedEffect(inView?.id) { chrome.change { cardChanged() } }
-        // A live call's row in the box and its chip under the bar say the call is on, so a call holds them (docs/live-voice.md).
-        LaunchedEffect(call.on) {
-            chrome.change { pin(PhoneChrome.Pin.Call, call.on) }
-            chrome.panels { pin(PhoneChrome.Pin.Call, call.on) }
+        // A call's row in the box and its chip under the bar say the call is on, so a call holds them, one on another
+        // device too (docs/live-voice.md).
+        LaunchedEffect(call.onAnywhere) {
+            chrome.change { pin(PhoneChrome.Pin.Call, call.onAnywhere) }
+            chrome.panels { pin(PhoneChrome.Pin.Call, call.onAnywhere) }
         }
         LaunchedEffect(assistive) {
             chrome.change { pin(PhoneChrome.Pin.Assistive, assistive) }
@@ -672,8 +674,10 @@ fun PhoneWorkspace(
             Column(Modifier.fillMaxWidth().stepAside(barAside || barStepsAside).onSizeChanged { underBar = with(density) { it.height.toDp() } }) {
                 SideEffect { if (!barStepsAside) chrome.topLift = (TOP_BAR + underBar).value }
                 // The call's own row is in the message box; wherever that is out of sight, the chip stands for it.
-                if (call.on && (!homeShown || maximized || homeWaits || cardTyping)) {
-                    PhoneCallChip(session.call, Modifier.align(Alignment.CenterHorizontally).padding(bottom = PhoneTheme.space2))
+                if (!homeShown || maximized || homeWaits || cardTyping) {
+                    val place = Modifier.align(Alignment.CenterHorizontally).padding(bottom = PhoneTheme.space2)
+                    if (call.on) PhoneCallChip(session.call, place)
+                    else call.elsewhere?.let { PhoneOtherCallChip(it, session, place.padding(horizontal = PhoneTheme.space4)) }
                 }
                 // The sample says so on the same line, with Leave the sample beside it.
                 if (session.isSample) SampleLine(home::leaveSample) else ReachLine(session, reach) { sheet = PhoneSheet.Computer }

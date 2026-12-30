@@ -172,6 +172,13 @@
   "cardBodyRetry": "Reintentar",
   "cardBodyStopped": "Esta tarjeta dejó de responder.",
   "cardBodyUnread": "No se pudo cargar el código de esta tarjeta.",
+  "cardBroughtOver": {
+    "plural": "count",
+    "one": "{count} opción traída de la tarjeta que terminó.",
+    "many": "{count} de opciones traídas de la tarjeta que terminó.",
+    "other": "{count} opciones traídas de la tarjeta que terminó."
+  },
+  "cardBroughtOverClear": "Borrar",
   "cardBrowserActualSize": "Tamaño real",
   "cardBrowserAddress": "Dirección",
   "cardBrowserAddressFailed": "No se pudo abrir esta dirección. Inténtalo de nuevo.",

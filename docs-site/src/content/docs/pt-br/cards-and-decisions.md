@@ -32,7 +32,7 @@ A parte do projeto, `WEB`, fica mais clara que o número, então você vê de re
 Aponte para a parte do projeto, ou chegue a ela com Tab, para ver o nome do projeto, quantas tarefas dele aguardam você, trabalham agora ou estão ociosas, e seus repositórios quando ele tem mais de um.
 Aponte para o número para ver o resumo da tarefa.
 Clicar em qualquer uma das partes, ou pressionar Enter nela, abre a tarefa.
-Uma chave de tarefa no texto de um cartão, na conversa dele ou no painel Atividade se divide do mesmo jeito, e suas partes funcionam do mesmo jeito.
+Uma chave de tarefa no texto de um cartão, na conversa dele, nas palavras da conversa ou no painel Atividade se divide do mesmo jeito, e suas partes funcionam do mesmo jeito.
 Um cartão que seu imediato escreve não nomeia nenhuma tarefa na linha de cima. Em vez disso, ele nomeia os projetos das tarefas em que age ou que menciona, como `APP · WEB · first mate`, e uma contagem como `+1` para os projetos além dos dois primeiros.
 Aponte para um projeto, ou chegue a ele com Tab, para ver o resumo; clicar nele abre a tarefa daquele projeto.
 
@@ -136,6 +136,10 @@ Quando o autor retira um cartão, ou o trabalho dele termina, antes de você res
 O cartão diz quantas escolhas não foram enviadas e mostra **Enviar minhas respostas** ao lado de **Fechar**.
 **Enviar minhas respostas** as envia ao autor em uma única resposta; **Fechar** exclui as escolhas não enviadas e envia o que você digitou como resposta.
 Você pode deixar esse cartão de lado sem perder nada disso, e um que você já tinha deixado de lado continua lá, marcado como encerrado.
+
+Se o autor fizer a mesma pergunta com as mesmas opções em um cartão novo enquanto o encerrado ainda estiver aí, o novo já começa com o que você tinha escolhido.
+Ele diz quantas escolhas foram trazidas, e **Limpar** as remove.
+O autor não fica sabendo, e nada é enviado até você pressionar um dos botões do cartão ou enviar uma resposta.
 
 ## Apontar para uma parte de um cartão {#pointing-at-part-of-a-card}
 
@@ -327,6 +331,15 @@ Veja [Sua primeira tarefa](/pt-br/your-first-task/) para saber o que cada botão
 Se a solicitação de pull da tarefa já existe como rascunho, **Enviar apenas para revisão** a marca como pronta sem aprovar a mesclagem, mesmo quando as verificações ignoram rascunhos.
 Mesmo após outro push, essa solicitação de pull espera que você clique para mesclar a versão atual.
 Indicar alguém em uma resposta solicita a revisão dessa pessoa, mas não marca o rascunho como pronto.
+
+## Escolher qual permissão dar {#choose-which-yes}
+
+Quando um pedido pode ser permitido por prazos diferentes, como só desta vez ou o resto de uma tarefa, o cartão tem um único botão **Permitir** com uma seta pequena.
+A seta abre um menu com as opções, a mais curta primeiro, cada uma com o que cobre e quando termina.
+Sua escolha muda as palavras do botão e a linha acima dos botões, e não executa nada até você apertar o botão.
+Ela vale só naquele cartão, e suas outras janelas também a mostram.
+Aperte Delete na seta para voltar à opção com que o cartão chegou.
+Nos apps para iPhone, iPad e Android, cada opção tem seu próprio botão.
 
 ## Pedir uma crítica de um plano {#critique-a-plan}
 

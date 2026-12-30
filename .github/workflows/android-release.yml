@@ -113,7 +113,8 @@ jobs:
   lane:
     needs: resolve
     if: needs.resolve.outputs.mode == 'upload' || needs.resolve.outputs.mode == 'hand'
-    # Every part of the Android lane, journeys included, at the resolved source; the upload waits for all of it.
+    # Every part of the Android lane at the resolved source, the journeys and the join on each older Android version
+    # included; the upload waits for all of it.
     name: Requested Play upload · Android checks
     uses: ./.github/workflows/android.yml
     # GitHub starts no job of a called workflow that asks for more than this grant, even one its condition skips:
@@ -125,6 +126,7 @@ jobs:
       trigger: Requested Play upload
       ref: ${{ needs.resolve.outputs.source_commit }}
       journeys: true
+      older_android: true
 
   bundle:
     name: Requested Play upload · Build and sign the bundle
@@ -431,8 +433,10 @@ jobs:
           path: packaging/play-store/listings
       - name: Check the listing
         run: node scripts/android-release.ts check-listing packaging/play-store --move
-      # Gradle Play Publisher reads a listing only from the app's src/main/play folder, which git ignores.
-      - name: Publish the listing
+      # Gradle Play Publisher reads a listing only from the app's src/main/play folder, which git ignores. It leaves
+      # its edit open (play.commit false), and the next step puts the build's track in that edit and commits both at
+      # once: a listing committed first would be in review, and Play would refuse the build's commit after it.
+      - name: Put the listing in an open Play edit
         working-directory: android
         run: |
           rm -rf app/src/main/play
@@ -442,9 +446,7 @@ jobs:
           find app/src/main/play/listings -type d -name foldable-screenshots -prune -exec rm -r {} +
           find app/src/main/play/listings -path '*/graphics/*' -name '*.txt' -delete
           ./gradlew --stacktrace :app:publishListing
-      - name: Commit the listing unless Google is reviewing
-        run: node scripts/android-release.ts commit listing
-      - name: Move the build
+      - name: Move the build and commit it with the listing unless Google is reviewing
         env:
           MODE: ${{ needs.resolve.outputs.mode }}
           VERSION_CODE: ${{ needs.resolve.outputs.version_code }}

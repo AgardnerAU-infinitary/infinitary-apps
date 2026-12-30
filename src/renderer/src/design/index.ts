@@ -127,6 +127,7 @@ export { TaskStatusMark } from "./core/TaskStatusMark";
 // The many-line field a panel sends from with ⌘Enter, Input's sibling (#429).
 export { TextArea, type TextAreaProps } from "./core/TextArea";
 export { useMinute } from "./core/useMinute";
+export { WorkingMark } from "./core/WorkingMark";
 export { focusWithRing } from "./focus";
 export { usePopoverPresence } from "./motion";
 export {
