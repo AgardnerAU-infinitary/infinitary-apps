@@ -1691,7 +1691,6 @@
           "pl home/card-brought-over-clear"
         ],
         "issues": [
-          "data-button-key vertical overflow",
           "data-card-envelope horizontal overflow",
           "data-card-envelope vertical overflow",
           "data-card-layer horizontal overflow",
@@ -1707,7 +1706,6 @@
           "en-XA home/card-brought-over-clear"
         ],
         "issues": [
-          "data-button-key vertical overflow",
           "data-card-envelope horizontal overflow",
           "data-card-envelope vertical overflow",
           "data-card-layer horizontal overflow",
