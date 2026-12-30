@@ -191,6 +191,8 @@ Community has four tabs, and opens on the one you used last until you close the 
   **Add** opens the same card as asking your first mate, and nothing is added until you press **Add it** there.
 - **Added** lists every runbook and panel you added from elsewhere, with **Remove**, and **Update** when a newer version is listed.
 - **Mine** lists every runbook and panel you made, and whether each is shared.
+  A shared one says which copy changed since you last shared it: yours, the one on GitHub, or both.
+  **What changed** tells it in the words of your crew's reports and of the changes on GitHub, and **Keep to myself** leaves a change of yours out of later versions.
   **Share**, **Share new version** and **Take back** each start a crewmate, and nothing is public or taken back before you press the button on its card.
 - **GitHub, Discord and X** has the places where people who use Infinitary meet.
 

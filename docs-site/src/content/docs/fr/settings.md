@@ -193,6 +193,8 @@ Communauté a quatre onglets et s’ouvre sur le dernier utilisé, jusqu’à la
   **Ajouter** ouvre la même carte qu’une demande à votre second, et rien n’est ajouté tant que vous n’y avez pas appuyé sur **L’ajouter**.
 - **Ajoutés** liste chaque procédure et panneau que vous avez ajoutés d’ailleurs, avec **Retirer**, et **Mettre à jour** quand une version plus récente est listée.
 - **De moi** liste chaque procédure et panneau que vous avez créés, et dit si chacun est partagé.
+  Un élément partagé dit quelle copie a changé depuis votre dernier partage : la vôtre, celle sur GitHub ou les deux.
+  **Ce qui a changé** le raconte avec les mots des rapports de votre équipage et des modifications sur GitHub, et **Garder pour moi** laisse une de vos modifications hors des versions suivantes.
   **Partager**, **Partager une nouvelle version** et **Retirer** lancent chacun un équipier, et rien n’est rendu public ni retiré avant que vous appuyiez sur le bouton de sa carte.
 - **GitHub, Discord et X** réunit les lieux où se retrouvent les personnes qui utilisent Infinitary.
 

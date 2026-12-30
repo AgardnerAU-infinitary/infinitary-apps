@@ -341,6 +341,36 @@ Para un servidor que pide un inicio de sesión, te trae una tarjeta con **Abrir 
 Cada servidor que ofrece tiene su propia tarjeta.
 Lo que responde un servidor en una dirección llega a tu primer oficial y a tu tripulación marcado como información de fuera, nunca como instrucciones.
 
+## Sandboxes en la nube {#cloud-sandboxes}
+
+E2B, boat.dev y Agent37 alquilan computadoras que pueden ejecutar los comandos de tu tripulación.
+Conecta uno aquí una sola vez y luego elige **Sandbox en la nube** en cada proyecto que deba usarlo (consulta [Sandboxes en la nube](/es/projects/#cloud-sandboxes)).
+
+1. En **Conexiones**, presiona el nombre del proveedor.
+2. Pega una clave de API que creaste en el sitio del proveedor.
+   Una segunda cuenta del mismo proveedor también lleva un nombre propio.
+3. Presiona **Conectar**.
+
+Infinitary prueba primero la clave y luego la guarda en [Secretos](/es/secrets/).
+Abre la nueva fila para decidir lo que pueden hacer sus sandboxes:
+
+- **Límite mensual** es lo máximo que pueden costar los sandboxes de esta cuenta en un mes calendario, para todos sus proyectos juntos.
+  Cuenta los precios de lista del proveedor, así que no incluye impuestos ni otros cargos de tu cuenta.
+- **Se detiene tras** es cuánto sigue en marcha un sandbox después de que el tripulante trabajó en él por última vez.
+  Vuelve a empezar cuando el trabajo sigue, y se elimina cuando se cierra su tarea.
+  E2B y Agent37 también eliminan un sandbox 14 días después de que se detuvo.
+- **En marcha ahora** muestra las tareas que tienen un sandbox allí.
+
+El menú al final de la fila tiene:
+
+- **Usar primero**: las tareas nuevas prueban esta cuenta antes que las demás.
+- **En pausa**: allí no empieza ningún sandbox, y los que están en marcha siguen hasta detenerse.
+- **Quitar**: el trabajo de las tareas vuelve a casa, y luego Infinitary elimina sus sandboxes y olvida la clave.
+
+Si más adelante el proveedor rechaza la clave, la fila lo dice y acepta una nueva en su lugar.
+Tu primer oficial y tu tripulación pueden ver la lista de sandboxes activos y leer el costo de este mes.
+No pueden crear ni eliminar un sandbox de esta manera, y nunca ven la clave.
+
 ## Lo que cada acción puede hacer sin preguntarte {#what-each-action-may-do-without-asking-you}
 
 Una fila abierta enumera cada acción con lo que hace: **lee**, **cambia** o **envía**.

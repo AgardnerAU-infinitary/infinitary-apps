@@ -847,6 +847,7 @@ a picture is handed over only when its bytes have the fingerprint recorded for t
 
 A shared item opens on a page of its own over the four tabs (`CommunityItem.tsx`).
 It says how many adds the item has beside its author, what it holds, then the versions with the day each was shared, the license and the repository, then the author's other items, newest first.
+On the person's own item, Your copy says how theirs stands beside this one, and what changed (`docs/listing-share.md`, "Linked copies").
 Add, Update, Mine, Added or Blocked by your organization stands at its top as it does in Find's row (`useListedStands`, `ListedStands.tsx`).
 The repository link opens the listed commit's folder,
 and Report opens the issue form with the item and version filled in (`listingReportPage`,

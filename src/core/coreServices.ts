@@ -54,6 +54,7 @@ import type { DevicePairing } from "./devices/pairing";
 import type { RemoteLogin } from "./devices/remoteLogin";
 import type { ResetFarewells } from "./devices/resetFarewells";
 import type { SshConnections } from "./devices/sshConnections";
+import type { CloudSandboxes } from "./environments/cloudSandboxes";
 import type { CardFileReads } from "./files/cardFileReads";
 import type { FirstRunService } from "./firstRun";
 import type { ForgeSignIns } from "./forge";
@@ -295,8 +296,8 @@ export type CoreServices = {
   startShare: (
     item: import("@shared/listingShare").ShareRequest,
   ) => Promise<import("@shared/listingShare").ShareStart>;
-  /** The captain's own panels and runbooks with how each stands in the public list (`inf:settings:listings:mine`). */
-  madeItems: () => Promise<import("@shared/listingShare").MineItem[]>;
+  /** The captain's own panels and runbooks, each linked to its shared copy (`inf:settings:listings:mine`, `:copies`, `:link`). */
+  sharedCopies: Pick<import("./listings/sharedCopies").SharedCopies, "made" | "view" | "change">;
   /** What the window did with each panel, as it last said (`inf:plugins:personal:mounts`). */
   panelMounts: PanelMountsHolder;
   /**
@@ -468,6 +469,8 @@ export type CoreServices = {
   deviceSignIns: DeviceSignIns;
   /** The search services the person added to the Web search list, their keys in Secrets (docs/web-search.md). */
   webSearchKeys: SearchKeys;
+  /** The person's accounts at cloud sandbox providers (docs/integrations.md, "Cloud sandboxes"). */
+  cloudSandboxes: CloudSandboxes;
   /** Live voice models in Settings, and the one call with the first mate (docs/live-voice.md). */
   liveVoice: LiveVoiceModels;
   voiceSamples: VoiceSamples;

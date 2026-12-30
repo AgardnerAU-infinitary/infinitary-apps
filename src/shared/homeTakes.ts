@@ -14,6 +14,7 @@ export const HOME_TAKES_BY_NAME = {
   homeResets: "home-reset",
   homeSettings: "home-settings",
   sharesListings: "share-listings",
+  linksCopies: "linked-copies",
   adminSteps: "admin-steps",
   pictureSets: "message-picture-sets",
   anyFiles: "message-any-files",

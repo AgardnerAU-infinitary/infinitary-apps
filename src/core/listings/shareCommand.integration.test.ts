@@ -1,6 +1,17 @@
-import { appendFileSync, readdirSync, renameSync, rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import {
+  appendFileSync,
+  cpSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
+import type { Listing } from "@shared/listings";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SENTENCE } from "../../../scripts/contributor-agreement.mjs";
 import { PREVIEWS } from "../../../scripts/registry/inside.mjs";
@@ -15,8 +26,11 @@ import { GithubGatewayService } from "../orchestrator/githubGateway";
 import { keepPictureFile } from "../pi/cardImages";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
+import { APP_GIT_IDENTITY } from "../workspace/git";
 import { RepoRegistry } from "../workspace/repoRegistry";
 import { type TaskShare, taskShare } from "./shareCommand";
+import { SharedCopies } from "./sharedCopies";
+import { keptId, SharedCopyStore } from "./sharedCopyStore";
 import { ShareGitHub } from "./shareGitHub";
 import { shareStrip } from "./shareStrip";
 
@@ -47,6 +61,9 @@ let tasks: TaskService;
 let gateway: GithubGatewayService;
 let share: TaskShare;
 let signedIn: boolean;
+let copies: SharedCopies;
+let workspace: string;
+let listed: Listing[];
 
 beforeEach(() => {
   root = scratchDir("infinitary-share-command-");
@@ -71,15 +88,43 @@ beforeEach(() => {
     now: Date.now,
     sleep: async () => {},
   });
+  workspace = join(root, "workspace");
+  mkdirSync(workspace);
+  execFileSync("git", ["init", "--quiet", "--initial-branch=main"], { cwd: workspace });
+  execFileSync(
+    "git",
+    [...APP_GIT_IDENTITY, "commit", "--quiet", "--allow-empty", "-m", "Set up the workspace"],
+    { cwd: workspace },
+  );
+  const items = async () =>
+    readdirSync(workspace)
+      .filter((id) => id !== ".git")
+      .map((id) => ({ kind: "panel" as const, id, name: id, folder: join(workspace, id) }));
+  copies = new SharedCopies({
+    store: new SharedCopyStore(db),
+    workspaceDir: workspace,
+    scratchDir: join(root, "scratch"),
+    items,
+    login: () => AUTHOR.login,
+    github: () => new ShareGitHub(hub),
+    held: async () => listed,
+    facts: async () => ({ adds: null, of: () => ({}) }),
+    tasks,
+    now: Date.now,
+  });
+  listed = [];
+  gateway.shareSent = (facts, at) => copies.sent(facts, at);
   share = taskShare(
     {
+      copies,
+      listed: async () => listed,
       registry: REGISTRY,
       builtinRunbooksDir: join(process.cwd(), "resources/runbooks"),
       held: async () => HELD,
       now: Date.now,
       github: () => (signedIn ? new ShareGitHub(hub) : undefined),
       login: () => AUTHOR.login,
-      items: async () => [],
+      items,
       root: () => join(root, "share"),
       keepPicture: (taskId, file) =>
         keepPictureFile(file, { dir: join(root, "cards"), taskId })?.src,
@@ -311,5 +356,97 @@ describe("the share card and its click", () => {
   it("keeps no copy of what it refused", async () => {
     await draft(panel({ "notes.md": `key ${PLANTED}\n` }));
     expect(readdirSync(join(root, "share"))).toEqual([]);
+  });
+});
+
+/**
+ * The approved plan for linked copies: "Share never starts a second listing",
+ * "sharing moves both", and Keep to myself "records what later versions leave out".
+ */
+describe("a new version of an item already shared", () => {
+  const OWN = { kind: "panel" as const, id: "clock" };
+  const send = (folder: string, more: { item?: string; sharesKept?: string[] } = {}) =>
+    share.draft({
+      folder,
+      name: "Tokyo clock",
+      description: "The time in Tokyo.",
+      license: "MIT",
+      meantPublic: [],
+      ...more,
+    });
+
+  async function sharedOnce(): Promise<string> {
+    cpSync(
+      join(process.cwd(), "tests/fixtures/personal-skills/tokyo-clock"),
+      join(workspace, OWN.id),
+      { recursive: true },
+    );
+    const folder = panel();
+    const { data } = await send(folder, { item: OWN.id });
+    expect((await click(data?.ask)).ok).toBe(true);
+    listed = [hub.accept(100)];
+    return folder;
+  }
+
+  it("links the item to its listing at the click, both copies level", async () => {
+    await sharedOnce();
+    expect((await copies.view(false)).items).toMatchObject([
+      { ...OWN, stands: "shared", listing: "tokyo-clock", copy: { stands: "in-step" } },
+    ]);
+  });
+
+  it("still goes out from a workspace whose first commit could not happen", async () => {
+    execFileSync("git", ["update-ref", "-d", "HEAD"], { cwd: workspace });
+    await sharedOnce();
+    expect((await copies.view(false)).items).toMatchObject([
+      { ...OWN, stands: "shared", listing: "tokyo-clock", copy: { stands: "unread" } },
+    ]);
+  });
+
+  it("goes to the listing it has, and is refused a second one by name", async () => {
+    const folder = await sharedOnce();
+    const other = join(root, "made", "octo-clock");
+    renameSync(folder, other);
+    const answer = await send(other, { item: OWN.id });
+    expect(answer.refused).toBe("refused");
+    expect(answer.text).toContain('already shared as "tokyo-clock", from octocat/tokyo-clock');
+    expect(await send(other, { item: "no-such" })).toMatchObject({ refused: "refused" });
+    expect(asks()).toHaveLength(1);
+  });
+
+  it("holds back each change the captain kept to themself until they say that one may go out", async () => {
+    const folder = await sharedOnce();
+    const secret = "// Office hours follow my own calendar.\n";
+    const other = "// The clock greets me by name.\n";
+    for (const line of [secret, other]) {
+      appendFileSync(join(workspace, OWN.id, "panel.tsx"), line);
+      const seen = (await copies.view(false)).items[0]?.copy?.yours?.seen ?? "";
+      expect(await copies.change({ act: "keep", item: OWN, seen })).toEqual({ done: true });
+    }
+    const manifest = JSON.parse(readFileSync(join(folder, "manifest.json"), "utf8"));
+    writeFileSync(join(folder, "manifest.json"), JSON.stringify({ ...manifest, version: "1.1.0" }));
+    const source = readFileSync(join(folder, "panel.tsx"), "utf8");
+    writeFileSync(join(folder, "panel.tsx"), source + secret + other);
+    const refused = await send(folder);
+    expect(refused.refused).toBe("refused");
+    expect(refused.text).toContain("keeps this change to themself");
+    expect(refused.text).toContain('panel.tsx: "// Office hours follow my own calendar."');
+    const names = [...(refused.text ?? "").matchAll(/--share-kept ([0-9a-f]+-[0-9a-f]+)/g)].map(
+      ([, name]) => name as string,
+    );
+    expect(names).toHaveLength(2);
+
+    // A yes to the first is no yes to the second, which the draft still holds.
+    const one = await send(folder, { sharesKept: names.slice(0, 1) });
+    expect(one.refused).toBe("refused");
+    expect(one.text).toContain("The clock greets me by name.");
+    expect(one.text).not.toContain("Office hours");
+
+    // Without the second's line the draft goes out, and the second stays kept past the click.
+    writeFileSync(join(folder, "panel.tsx"), source + secret);
+    const meant = await send(folder, { sharesKept: names });
+    expect(meant.refused).toBeUndefined();
+    expect((await click(meant.data?.ask)).ok).toBe(true);
+    expect(copies.linkedShare(OWN)?.kept.map(keptId)).toEqual(names.slice(1));
   });
 });

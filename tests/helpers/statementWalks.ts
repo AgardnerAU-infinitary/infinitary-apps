@@ -25,6 +25,7 @@ export const BOUNDED_TABLES: Record<string, string> = {
   task_search_queue:
     "TaskSearchIndex.prune deletes the changes the index took in once a second when more than 50 stand; only those and the ones not yet taken in stay",
   task_event_sets: "one row per timeline set TASK_EVENT_SETS defines (taskEventSets.ts)",
+  cloud_connections: "one row per account a person connected by hand, and Remove deletes it",
   card_links:
     "CardLinks.create refuses past the allowance's open links (CARD_LINK_ALLOWANCE), CardLinkStore.open deletes expired rows and End link deletes its row",
 };
@@ -152,6 +153,10 @@ export const WALKS: Record<string, { walks: string[]; reason: string }> = {
       reason:
         "the usage totals' per-task cost order sorts matching daily aggregates before the page limit, one row per day, task and model (usageDays.ts)",
     },
+  "SELECT * FROM shared_copies ORDER BY listing_id": {
+    walks: ["SCAN shared_copies"],
+    reason: "one row per panel or runbook the person shared, read when Mine is drawn",
+  },
   "SELECT DISTINCT extension_id FROM plugin_kv ORDER BY extension_id": {
     walks: ["SCAN plugin_kv USING COVERING INDEX sqlite_autoindex_plugin_kv_1"],
     reason: "one row per key a personal panel saves, read when the panels' data is listed",

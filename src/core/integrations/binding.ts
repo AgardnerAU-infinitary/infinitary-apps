@@ -1,3 +1,4 @@
+import type { IntegrationCloudView } from "@shared/cloudSandboxes";
 import type { ForgeSignInState } from "@shared/forges";
 import type {
   IntegrationAppChoice,
@@ -135,7 +136,7 @@ export type IntegrationActionSpec = {
  * finding 5). The full shape stays `show`'s. Read on the input side, so a
  * field with a default is not one a caller must give.
  */
-export function requiredInputs(spec: IntegrationActionSpec): string[] {
+function requiredInputs(spec: IntegrationActionSpec): string[] {
   const schema = spec.schema ?? spec.input.toJSONSchema({ io: "input" });
   const required = (schema as { required?: unknown }).required;
   return Array.isArray(required)
@@ -291,6 +292,8 @@ export type IntegrationConnection = {
   outOfCredits?: true;
   /** A Discord row's bot, for Settings alone (`IntegrationView.discord`). */
   discord?: IntegrationDiscordView;
+  /** An account at a cloud sandbox provider, for Settings alone (`IntegrationView.cloud`). */
+  cloud?: IntegrationCloudView;
 };
 
 /** An action's answer: words for the caller, or a refusal that says why and what to do. */
@@ -634,7 +637,11 @@ export type IntegrationBinding = {
   ) => Promise<void>;
   /** A key field of the binding's own that a kept secret can be given to. */
   keyField?: IntegrationKeyField;
-  /** Forget the connection's sign-in, and tell the place to forget it where it can. */
+  /**
+   * Forget the connection's sign-in, and tell the place to forget it where it
+   * can. An `IntegrationRefusal` keeps the row and says why; any other failure
+   * leaves it forgotten here.
+   */
   remove: (id: string) => void | Promise<void>;
   /** Refresh action facts before the service checks a grant (MCP can change tools). */
   prepare?: (id: string) => Promise<void>;

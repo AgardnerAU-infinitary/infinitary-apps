@@ -511,6 +511,7 @@ export class CrewStarts {
           runsIn,
           spec.routed?.choice?.provider,
           placed ? undefined : this.core.options.environments,
+          taskId,
         );
       if (record && !live && !inPlace && !readerFolder && !reads) {
         const work = restartWork(this.core.options.tasks, record);

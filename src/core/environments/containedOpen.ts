@@ -1,4 +1,6 @@
 import { mkdir } from "node:fs/promises";
+import { backendEnters } from "@shared/providers";
+import { CLOUD } from "@shared/runsIn";
 import { SaidError } from "../../shared/i18n/saidError";
 import { containedCrewSpec } from "../axi/crewCommandTool";
 import { APP_COMMAND_TOOL_NAME } from "../axi/names";
@@ -6,9 +8,8 @@ import type { SessionSpec } from "../session/session";
 import type { BoundTool, ToolOutput } from "../session/tools";
 import { type BranchApart, syncTaskClone } from "../workspace/taskClone";
 import { PROJECT_BRANCH_REF } from "../workspace/workspaceRefs";
-import { backendRefusal, runtimeRefusal } from "./runtimeFacts";
-import type { TaskEnvironments } from "./taskEnvironments";
-import type { TaskFiles } from "./taskFiles";
+import { notEntered } from "./runtimeFacts";
+import type { InsideTaskFiles, TaskEnvironments } from "./taskEnvironments";
 
 // i18n-exempt: said to the first mate and an agent as an open's failure
 const NOT_HERE =
@@ -21,18 +22,17 @@ const NOT_HERE =
  * ever runs on the computer in its place.
  */
 export async function containedOpen(
-  environments: Pick<TaskEnvironments, "open" | "fact"> | undefined,
+  environments: Pick<TaskEnvironments, "open" | "refusal"> | undefined,
   spec: SessionSpec,
   folders: readonly string[],
 ): Promise<SessionSpec> {
   const { runsIn: runtime } = spec;
   if (!runtime) return spec;
   if (!environments) throw new Error(NOT_HERE);
-  const kept = backendRefusal(runtime, spec.binding.backend);
-  if (kept) throw new SaidError(kept);
+  if (!backendEnters(spec.binding.backend, runtime)) throw new SaidError(notEntered(runtime));
   // A runtime makes a missing shared folder itself, as root on some computers.
   for (const folder of folders) await mkdir(folder, { recursive: true, mode: 0o700 });
-  const { enter, inside } = await environments
+  const { name, enter, inside } = await environments
     .open({
       taskId: spec.owner,
       runtime,
@@ -42,12 +42,12 @@ export async function containedOpen(
     })
     .catch(async (caught: unknown) => {
       // A runtime that stopped since the task began, as with its computer, is named with what helps.
-      const refused = runtimeRefusal(await environments.fact(runtime), null);
+      const refused = await environments.refusal(runtime, spec.owner);
       throw refused ? new SaidError(refused) : caught;
     });
   const contained = containedCrewSpec(spec, {
     enter,
-    runtime,
+    ...(runtime === CLOUD ? { runtime, name } : { runtime }),
     ...(inside ? { inside: { start: inside.start, give: () => inside.files.give() } } : {}),
   });
   const withFiles = (tool: BoundTool) => (inside ? aroundFiles(tool, inside.files) : tool);
@@ -81,7 +81,7 @@ function afterSync(tool: BoundTool, cwd: string): BoundTool {
 }
 
 /** Any of the app's tools can name a file, and the task's are inside (`TaskFiles`). */
-function aroundFiles(tool: BoundTool, files: TaskFiles): BoundTool {
+function aroundFiles(tool: BoundTool, files: InsideTaskFiles): BoundTool {
   return {
     ...tool,
     run: async (params, signal) => {

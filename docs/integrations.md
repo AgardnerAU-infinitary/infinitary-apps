@@ -543,7 +543,13 @@ The integration's actions keep their own approvals ("The rules").
 A run without Secrets, such as a computer with no system secret store, keeps no key, so a kind that needs one cannot sign in there.
 A key the binding holds in memory, such as an access key, is replaced by "[a kept key]" in every answer and refusal that leaves the service (`IntegrationBinding.redact`), so a place that echoes it back cannot pass it to a caller.
 Removing an integration forgets its key in Secrets.
-No kind takes a key typed into its row except a signed-out Discord row, which takes its bot's new token in a field under it through `inf:integrations:discord` ("Discord"); the older request that set a key, `inf:integrations:secret`, refuses every slot.
+No kind takes a key typed into its row except a signed-out Discord row,
+which takes its bot's new token in a field under it through `inf:integrations:discord` ("Discord"),
+and a cloud sandbox row whose key was refused,
+which takes another through `inf:integrations:cloud` ("Cloud sandboxes");
+the older request that set a key,
+`inf:integrations:secret`,
+refuses every slot.
 An MCP server's keys move into Secrets too, and its Runs line keeps only references to them ("MCP servers").
 
 The app starts its panels before it builds Secrets, which raises its cards through the crew, and attaches the code-host sign-ins after Secrets.
@@ -1310,6 +1316,52 @@ The app's own pull requests, checks and merges on Bitbucket use the same sign-in
 A typed `bitbucket:bitbucket.org` arrival opens its form like GitLab's.
 A Bitbucket Data Center server is a `bitbucket` row named by its host, signed in with an HTTP access token through the same form's address field (`docs/forge.md`, "Bitbucket Data Center").
 Its `read` and `write` take the server's own REST paths, starting with `/rest/`, its page size is `limit`, and Allow for this task covers adds and changes in one repository, with removals and the repository itself asking apart (`projects/{KEY}/repos/{slug}`, or a person's own `~slug`, keyed by their user slug, without case), whichever of the server's APIs a path names (`docs/forge.md`, "On Bitbucket Data Center").
+
+## Cloud sandboxes
+
+E2B,
+boat.dev and Agent37 are connected once and serve every project:
+one row of kind `cloud-sandboxes` per account,
+over `src/core/environments/cloudSandboxes.ts` (`providers/cloud/cloudIntegration.ts`).
+A project never names one: its Runs in says only Cloud sandbox ([Worker environments](worker-environments.md#cloud-sandboxes)).
+The kind is addable where the first mate's computer runs macOS or Linux, and a view that does not list the `cloud-sandboxes` change is given neither the rows nor the kind, as with Discord's.
+
+- **Connecting.**
+  The Connections box has a chip for each provider under "Cloud sandboxes", with a plus until that provider's rules allow its logo.
+  Its form takes the account's API key; a second account of a provider also takes a name, since a key does not say whose it is.
+  The app tries the key with the provider first, keeps it in Secrets and then opens the row, all through `inf:integrations:cloud`.
+  A refused key opens nothing and is kept nowhere.
+- **The row** says how many sandboxes run and opens to the account's own settings:
+  - Monthly limit, one total for all its projects, with what this month used;
+  - Stops after, how long a sandbox runs on after the crewmate last worked in it;
+  - Running now, each task that has one.
+- **A refused key.**
+  A request the provider answers with a refusal marks the key.
+  The row then says so and takes another key in place, and the account keeps its limit, its projects and its tasks.
+- **The order.**
+  New tasks try the accounts in the order the rows stand; Use first in a row's menu moves it before the others.
+- **The yes.**
+  Use on says which projects an account serves, and a project's code goes there only once the person also clicked Allow for that project and that account.
+  They are asked as a project first chooses Cloud sandbox, and once for all the projects already there as an account is connected or its Use on is saved.
+  The first mate can change Use on and Runs in on the person's words, and neither counts as that yes.
+- **Paused.**
+  Nothing new or stopped starts there, and running sandboxes go on until they stop.
+  Closing a task still deletes its own, except a stopped one whose last work did not come home: bringing it home needs that sandbox started, so it stays until the account is on again.
+- **Remove** names the tasks whose work is there and asks.
+  Each one's work comes home, the sandboxes this app made are deleted, and then the key, the yeses and the record of cost go.
+  Where the provider does not answer or a task's work cannot come home, nothing is forgotten and the row says why (`IntegrationRefusal`, which `remove` in the service lets stop it).
+  When what keeps a stopped sandbox from starting is the pause, Use on or the monthly limit, it names that and the way out.
+  A second Remove meanwhile ends as the first one does.
+  With a key the provider refuses, Remove goes through only once no task has work there.
+
+Two actions, both `reads`, answer the first mate, a crewmate and a panel by the rules every action has:
+
+- `list_sandboxes`: each sandbox of this app's by its task and project, with its state, when it stops and this month's cost, and any other in the account only by its id and state.
+- `read_month_cost`: the month's cost by project against the limit.
+
+No action makes, stops or deletes a sandbox: a task's own start, lease and close do.
+No answer holds a key.
+The same account connected twice counts against two limits, and an account removed and connected again starts its count anew.
 
 ## The inbox
 

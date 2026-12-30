@@ -26,23 +26,94 @@ A panel with a `server.ts` is one of those: added panels bring no code that runs
 
 ## Mine
 
-Settings → Community → Mine lists what `infinitary-share-axi list` does, each with how it stands (`inf:settings:listings:mine`, `src/core/listings/madeItems.ts`):
+Settings → Community → Mine lists what `infinitary-share-axi list` does, each with how it stands (`inf:settings:listings:copies`, `src/core/listings/madeItems.ts` and `sharedCopies.ts`):
 
 | It says | When | Buttons |
 | --- | --- | --- |
 | Not shared | No listing is theirs | Share |
 | Being shared, or being taken back | The item's share task is open | None |
-| Shared as version …, with how many times it was added once the totals were read | Their listing is in the list | Share new version, Take back |
+| Shared as version …, with how many times it was added once the totals were read | Their listing is in the list | Share new version, Take back ("Linked copies") |
 | You took it back | They withdrew it | Share new version |
 | Its files are gone | The registry withdrew it because its files are gone | Share new version |
 | Withdrawn as harmful | The registry withdrew it, and takes no change from its author | None |
 | Sign in to GitHub to see | Nobody is signed in to github.com, and an item of that kind and id is listed | Share |
 | Not read yet | The public list was never read | Share |
 
-A listing is the person's only when its kind, id and author match their item and their github.com sign-in, in any letter case (`ownListing`).
+A listing is the person's item's only when its author is their github.com sign-in,
+in any letter case,
+its kind is the item's,
+and the item is linked to it,
+or carries its id while neither has another link (`ownListing`).
 Another person's listing under the same id is never theirs, and a listing alone never says whose it is while nobody is signed in.
 Being shared follows the task a button here or on a row started, by its marker; a share asked of the first mate in words shows once it is listed.
 When that task closes, the window asks for the public list again.
+A window onto a computer whose first mate lacks the `linked-copies` contract change reads `inf:settings:listings:mine` instead, which holds the items alone.
+
+## Linked copies
+
+A shared item has two copies: the person's own in their personal workspace, and the files in their GitHub repository.
+One saved link per listing (`shared_copies`,
+`src/core/listings/sharedCopyStore.ts`) holds the item,
+the listing's id,
+the repository's number,
+name and folder,
+and the files of each copy when both were last level.
+A listing's file gains no field for it.
+
+**Where a link comes from**, strongest first:
+
+- a share the app sent, which names the item the draft was made from and that item's files then.
+  A start also links every share kept on a task from before links were,
+  by the task's marker,
+  with the item's files as the workspace's git held them when the share was kept,
+  taking only each item's newest share;
+- the person's choice in Mine, for a listing of theirs no item matches: which item it belongs to, or none of them, and Unlink takes the choice back;
+- the item's own id, when a listing of theirs carries it.
+
+A link a share did not make reads the shared files from the listed commit, and takes the person's own as the workspace held them at that commit's date, or as they are at the first read.
+
+**Which copy is ahead** (`src/core/listings/copyStands.ts`):
+each copy is compared with its own saved state,
+file by file by git's hash,
+never with the other copy,
+since a share may leave a change out on purpose.
+The app's own stamp on a panel's manifest (`origin.taskId`) is no change.
+
+| It says | When | Buttons |
+| --- | --- | --- |
+| Shared as version … | Neither copy changed | Share new version, Take back |
+| … Yours has changed since | Only the person's own changed | Share new version, Take back, Keep to myself |
+| … The shared copy has a change yours does not | Only the repository changed | Take back |
+| … Both copies have changed since | Both did | Take back |
+
+Share new version waits while the shared copy is ahead: a version made from the person's copy would undo what the shared one gained.
+Once a copy changed, the row's add count stands beside its line.
+The same line and what changed are on the item's page.
+
+**What changed** opens in words, never as the lines of a file, which may be too many to read:
+
+- for the person's own copy, the message of each workspace commit that touched it, which is the report of the turn that made it, with that task;
+- for the shared copy, the first line of each commit's message in its folder, with its author, its day and a link to it.
+
+The changed files are named under them, and a change nothing describes says so.
+
+**Keep to myself** moves only the person's own saved state forward, to the state its line described; one that changed again meanwhile is refused.
+The link keeps what was kept,
+and a later draft whose files carry a line that change brought is refused, naming the change and those lines,
+until the crewmate takes them out,
+or the person says to share it after all (`--share-kept` with the change's name;
+`src/core/listings/keptChanges.ts`).
+Only a named change the draft holds goes out at the click; every other one stays kept.
+A line a kept change took away, and a file that is not text, are not held back.
+
+**Reading GitHub**: each shared repository is read at most once a day in the background, and when Mine opens or a listing is matched, through the person's github.com sign-in.
+It is found by its number, so a renamed one is followed.
+A read that fails leaves the last answer standing with its age and says why: no sign-in, a repository that is gone, or no answer.
+Before a first answer nothing is called in step.
+Where the person's own copy has no saved state or cannot be read, the line says it could not be compared.
+Changes other people proposed on GitHub that touch the item's folder show as a count that links to them, and are handled there.
+
+An added copy of the person's own item says so in Added, beside Remove.
 
 ## The command
 
@@ -50,7 +121,9 @@ When that task closes, the window asks for the public list again.
 
 - `list` names the person's own panels and runbooks with their folders.
 - `check --folder <path>` says what stops a share, without GitHub.
-- `draft --folder <path> --name <name> --description <line> --license <id> [--repository <name>] [--public <word>]` checks the files and keeps the share for the click.
+- `draft --folder <path> --name <name> --description <line> --license <id> [--repository <name>] [--public <word>] [--item <id>] [--share-kept <change>]` checks the files and keeps the share for the click.
+  It refuses a second listing for an item that already has one, naming the id to use.
+  `--item` names which of the person's own items the folder was copied from, for a share no Settings press started.
 - `withdraw <id>` keeps taking a listing back for the click.
 - `status [--id <id>]` says where a share stands and quotes the registry's comment inside an outside-data fence.
 - `finish` goes on with a share that stopped partway.
@@ -187,9 +260,21 @@ Integration, with GitHub played by `tests/helpers/shareGitHub.ts`: real bare rep
   checked and drafted as a first share and as a new version,
   and a runbook and a take-back,
   which need none.
-- `src/core/listings/shareCommand.integration.test.ts`: what stops a share, the card's strip, the click, following and finishing.
-
+- `src/core/listings/shareCommand.integration.test.ts`: what stops a share, the card's strip, the click, following and finishing, and a new version of an item shared under another id.
+- `src/core/listings/sharedCopies.integration.test.ts`:
+  where links come from,
+  both copies changing,
+  the words for each,
+  Keep to myself,
+  matching a listing,
+  and what a failed,
+  late or daily read leaves.
 - `src/core/listings/panelPreview.integration.test.ts`: what a panel is drawn from, what is refused before it is drawn, and that both pictures are saved or neither.
+
+Bounded:
+`src/core/listings/copyStands.bounded.test.ts` checks that an item is in step exactly when neither copy differs from its saved state,
+over every pair of copies of up to two files with two contents each,
+unreadable ones included.
 
 Unit:
 
@@ -199,6 +284,9 @@ Unit:
 - `src/core/listings/madeItems.test.ts`: whose a listing is, over every mix of kind, id, author, sign-in and withdrawal, and what the open task was asked for.
 - `src/core/axi/shareCommands.test.ts`: a slow draft's answer, read by the next command.
 
-Journey: `tests/e2e/share-from-app.spec.ts` walks Share on a panel's and a runbook's row to the live notice, and Mine's states, Share and Take back.
+Browser: `tests/browser/shared-copies.test.tsx` draws every line, what changed, Keep to myself, a listing that asks which item it is, and the older home's answer.
+
+Journeys: `tests/e2e/shared-copies.spec.ts` walks a shared panel from in step through each line and Keep to myself, here and from another computer's window.
+`tests/e2e/share-from-app.spec.ts` walks Share on a panel's and a runbook's row to the live notice, and Mine's states, Share and Take back.
 The panel's walk draws its pictures in the real hidden window, while the panel's own data holds a private title no picture may show.
 It also covers a window controlling another computer, asking the first mate, and no sign-in, and background code, a planted key and a panel that cannot be drawn, each stopped before any share card.

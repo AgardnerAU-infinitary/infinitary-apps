@@ -79,6 +79,7 @@ import {
   sameAction,
   sendingRef,
 } from "./connectionRows";
+import { connectionFacts } from "./connectionView";
 import { answerWithMedia, saveDeliveredFile } from "./deliveredFile";
 import { eventView } from "./eventViews";
 import { IntegrationRoster } from "./integrationRoster";
@@ -149,7 +150,7 @@ export class IntegrationsService {
   private readonly yeses: IntegrationYeses;
   private readonly names: IntegrationConnectionNames;
   /** Use on (docs/integrations.md, "Use on"), read before any rule or yes. */
-  private readonly useOn: ConnectionUseOnGate;
+  readonly useOn: ConnectionUseOnGate;
   private readonly keeps: IntegrationPlaceKeeps;
   private readonly placeNames: KeptPlaceNames;
   private readonly grants: PanelGrants;
@@ -1125,7 +1126,8 @@ Do not repeat this call; read ${name} to check what happened first.`
    * Forget the connection's sign-in and its settings, and for a kind that
    * keeps words from outside, what agents read through it. The binding first
    * tells the place to forget it where it can (Google's revocation), and
-   * the row goes whatever the place answered.
+   * the row goes whatever the place answered, unless the binding refuses
+   * because work of the person's would be lost with it.
    */
   async remove(id: string): Promise<IntegrationsView> {
     const row = this.byId(id);
@@ -1140,6 +1142,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     try {
       await row.binding.remove(row.connection.id);
     } catch (error) {
+      if (error instanceof IntegrationRefusal) throw error;
       console.warn(
         `[integrations] ${id} could not be signed out where it lives; forgetting it here: ${error instanceof Error ? error.message : String(error)}`,
       );
@@ -1248,13 +1251,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       ...(row.connection.runs !== undefined ? { runs: row.connection.runs } : {}),
       ...(row.connection.runsAt ? { runsAt: row.connection.runsAt } : {}),
       ...(row.connection.canEditRuns ? { runsRevision: commandRevision(row) } : {}),
-      ...(row.connection.door ? { door: row.connection.door } : {}),
-      ...(row.connection.signIn ? { signIn: true as const } : {}),
-      ...(row.connection.firstSignIn ? { firstSignIn: true as const } : {}),
-      ...(row.connection.held ? { held: row.connection.held } : {}),
-      ...(row.connection.blocked ? { blocked: true as const } : {}),
-      ...(row.connection.outOfCredits ? { outOfCredits: true as const } : {}),
-      ...(row.connection.discord ? { discord: row.connection.discord } : {}),
+      ...connectionFacts(row.connection),
       ...(row.binding.client ? { client: row.binding.client(row.connection.id) } : {}),
       ...(row.binding.asksItself ? { asker: row.binding.asksItself.name } : {}),
       groupRules: [...(reads.groupRules()[row.ref]?.allow ?? [])],

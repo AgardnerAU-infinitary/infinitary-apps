@@ -653,6 +653,12 @@ export class TaskService {
     return this.writer.store.listByStatus("open", "active");
   }
 
+  /** The tasks, closed ones included, that ever kept a share for the captain's click. */
+  withShareAsks(): TaskRecord[] {
+    const { store } = this.writer;
+    return store.delivery.shareAskTaskIds().flatMap((id) => store.get(id) ?? []);
+  }
+
   /** Unacknowledged external eligibility removals, including tasks that already closed. */
   pendingQueueRemovals(): TaskRecord[] {
     return this.writer.store.pendingQueueRemovals();

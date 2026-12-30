@@ -27,7 +27,16 @@
 
 import { isBatchPullRun } from "../batch-pull.mjs";
 import { failed, jobsOf, leaveOutMain, mainJobs, WORKFLOWS } from "../failed-checks.mjs";
-import { ACCEPTED, crewUpdatedFrom, readPass, REQUIRED, requiredStates, WRITERS } from "../intake-labels.mjs";
+import {
+  ACCEPTED,
+  crewUpdatedFrom,
+  fileReads,
+  ownFiles,
+  readPass,
+  REQUIRED,
+  requiredStates,
+  WRITERS,
+} from "../intake-labels.mjs";
 import { readMark } from "../triage-mark.mjs";
 import { GITHUB_STARTS, readStarts, SETTING_FILE } from "./sending.mjs";
 
@@ -109,7 +118,7 @@ export function startVerdict(facts) {
   if (facts.pass === "none") return "no review passed its newest version or the one the crew brought up to date";
   if (facts.pass === "withdrawn") return "a later reply took the review's pass back";
   if (!facts.required) return "a required check has not passed on its newest version";
-  if (!facts.filesComplete) return "GitHub does not list all its files";
+  if (!facts.filesComplete) return "GitHub does not list all its files for certain";
   if (facts.changesGitHub) return "it changes .github/, which waits for a maintainer's click";
   if (facts.sharedHead) return "another open pull request has the same branch";
   if (facts.waiting === 0) return "no run waits on its newest version";
@@ -137,7 +146,7 @@ const versionOf = (pull) => `${pull.head.repo?.full_name}@${pull.head.sha}`;
 function reader({ github, owner, repo, now }) {
   const at = { owner, repo };
   const project = `${owner}/${repo}`;
-  const { actions, issues, pulls, repos } = github.rest;
+  const { actions, git, issues, pulls, repos } = github.rest;
   const writes = new Map();
   const ends = new Map();
   const allowed = new Map();
@@ -285,12 +294,26 @@ function reader({ github, owner, repo, now }) {
       last.startedToday = versions;
       return versions;
     },
+    /** Git's own ids of `.github/` in one version: the same ids are the same files, whatever a list of changes leaves out. */
+    async gitHubFolder(version) {
+      const { data } = await git.getTree({ ...at, tree_sha: version });
+      return JSON.stringify(data.tree.filter(({ path }) => inGitHub(path)).map(({ path, mode, sha }) => [path, mode, sha]));
+    },
+    /** Whether GitHub gives a version's own files for certain, and whether they or git's ids say that it changes .github/. */
     async files(pull) {
-      const files = await github.paginate(pulls.listFiles, { ...at, pull_number: pull.number, per_page: 100 });
-      return {
-        filesComplete: files.length >= pull.changed_files,
-        changesGitHub: files.some((file) => inGitHub(file.filename) || inGitHub(file.previous_filename)),
-      };
+      try {
+        const { files, complete, from } = await ownFiles(pull, fileReads({ github, owner, repo, number: pull.number }));
+        const [before, after] = [await reads.gitHubFolder(from), await reads.gitHubFolder(pull.head.sha)];
+        return {
+          filesComplete: complete,
+          changesGitHub:
+            before !== after || files.some((file) => inGitHub(file.filename) || inGitHub(file.previous_filename)),
+        };
+      } catch (error) {
+        // A version GitHub refuses to compare waits alone; failing here would hold every version behind it too.
+        if (error?.status === undefined) throw error;
+        return { filesComplete: false, changesGitHub: true };
+      }
     },
     /** What both rules ask of the pull request itself. */
     asked: (pull) => ({

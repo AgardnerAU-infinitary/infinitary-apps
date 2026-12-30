@@ -143,6 +143,8 @@ export type PlacementRecord = {
   repoId: string | null;
   parentId?: string | null;
   deviceId?: string | null;
+  startedAt?: TaskRecord["startedAt"];
+  runsIn?: TaskRecord["runsIn"];
   shape?: {
     kind?: string;
     runs_on_ask?: string;

@@ -256,7 +256,18 @@ The provider tests, `projectContributions.test.ts`, and the `fork-contribution.s
 
 ## The kinds
 
-- `github`: `providers/github/githubForge.ts` (its signed workflow downloads in `downloads.ts`, release-file uploads in `releaseUploads.ts`, failure reading in `failures.ts`), GitHub's REST API with the app's own GitHub sign-in as a bearer token (git integration PR 1.2; below), on github.com and on each GitHub Enterprise host at that host's own API (`githubApiBaseFor`).
+- `github`: `providers/github/githubForge.ts`,
+  GitHub's REST API with the app's own GitHub sign-in as a bearer token (git integration PR 1.2; below),
+  on github.com and on each GitHub Enterprise host at that host's own API (`githubApiBaseFor`).
+  It keeps its owners behind its own methods, all beside it:
+  `merges.ts` merging, within the rules and past them,
+  `mergeRules.ts` what the project's settings and rule sets say of a merge,
+  `teamQueueFiles.ts` the old team queue's files,
+  `projects.ts` the projects a sign-in lists,
+  `pulls.ts` a pull request as GitHub answers it and a refused write to one,
+  `downloads.ts` signed workflow downloads,
+  `releaseUploads.ts` release-file uploads,
+  and `failures.ts` failure reading.
   `INFINITARY_GITHUB_API_URL` (github.com) and `INFINITARY_GITHUB_ENTERPRISE_API_URL` (every enterprise host) are honoured only in an unpackaged app.
   The home's forge wiring (`src/core/forge/homeForges.ts`) binds every GitHub project to it; no other program's GitHub sign-in is ever read, and the app no longer runs any GitHub tool of the Mac's.
 - `gitlab`: `providers/gitlab/gitlabForge.ts`, GitLab's REST API (`/api/v4`) with the app’s own sign-in, on gitlab.com and on each self-hosted server ("GitLab merge requests" below).
@@ -5151,6 +5162,9 @@ The home trims what each fills, so a template may end each item of a list with a
 A record's section is drawn each time the home draws the merge card or the pull request (`recordSections`, `src/core/forge/recordSections.ts`), never saved in `cardSections`, because the card joins the record's kept files when it is drawn; a saved story keeps only the record's summary, `liveValidation`, and its own `checked` and `verification`, so a story saved before these files draws the same words.
 The home draws it first among the sections at its order, so a section with the same number follows it.
 The pull request's data carries no kept files and no approvals, so no template can publish them.
+The story's 60,000-character limit leaves those approvals out of its count,
+because no author can shorten them and the pull request never shows them;
+the merge card's size check counts them as drawn (`cardSizeRefusal`).
 A runbook that is on replaces a record's section by declaring the record's id with `from` naming the record; that id belongs to the record, so a manifest declaring it without `from`, or `from` under another id, is invalid.
 The replacement draws at its own title, place and order; when its schema refuses the record's data, or its card holds a question, field or button other than the log reader's, or fails the card shape check, the app's own section draws instead, so the record is always shown.
 Then the answer of prepare_change, or of show_merge_card when it prepares the story or saves it again with proof accepted since, names the replacement and why, for the crewmate to report to the first mate; the story is still saved.

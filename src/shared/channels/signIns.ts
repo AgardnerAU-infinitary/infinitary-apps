@@ -9,6 +9,7 @@ import {
 } from "../allowanceReader";
 import { accountBudgetSchema } from "../budget";
 import { missingClientsSchema, setupClient } from "../clientSetup";
+import { integrationCloudRequestSchema } from "../cloudSandboxes";
 import {
   customApiAddressSchema,
   customApiConnectInputSchema,
@@ -629,6 +630,18 @@ export const signInChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([integrationDiscordRequestSchema]),
+    response: z
+      .object({ id: integrationIdSchema.optional(), view: integrationsViewSchema })
+      .strict(),
+  },
+  // An account at a cloud sandbox provider, its limits and order, and the
+  // person's yes to a project's code going there (docs/integrations.md,
+  // "Cloud sandboxes"). The key goes into Secrets, and no answer carries it.
+  "inf:integrations:cloud": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([integrationCloudRequestSchema]),
     response: z
       .object({ id: integrationIdSchema.optional(), view: integrationsViewSchema })
       .strict(),

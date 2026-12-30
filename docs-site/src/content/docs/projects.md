@@ -166,13 +166,27 @@ Your crew never works in your project's folder directly.
 Each crewmate works in its own working copy of your project, on its own branch.
 Your files stay as they are until you merge a change.
 
-On the project's page in **Settings → Projects**, **Runs in** chooses where your crew runs its commands: **Working copy**, which is the default, or a local container on **Docker**, **Podman** or **Apple container**.
+On the project's page in **Settings → Projects**, **Runs in** chooses where your crew runs its commands: **Working copy**, which is the default, a local container on **Docker**, **Podman** or **Apple container**, or a **Cloud sandbox**.
 In a container, commands reach the network and the task's own copy and folders, not your computer's other files.
 Install the container app yourself and keep it running on each computer that runs the project's tasks, or those tasks do not start.
 Antigravity runs its commands on the computer itself, so it takes no tasks in such a project.
 On a Mac with Apple silicon, the list also offers a Linux or a macOS virtual machine on **Tart**, which you install yourself. The macOS one comes with Xcode.
 A computer's first virtual machine downloads its system, often tens of gigabytes, and macOS lets one Mac run at most two macOS virtual machines at a time.
 A task that has started stays where it is when you change this.
+
+### Cloud sandboxes
+
+A cloud sandbox runs your crew's commands on a provider's computers, through your own account there.
+Connect E2B, boat.dev or Agent37 once in **Settings → Integrations**, and any of your projects can use it (see [how to connect one](/integrations/#cloud-sandboxes)).
+
+When you choose **Cloud sandbox** for a project, Infinitary names the providers its code would go to, which charge your account there while a sandbox runs.
+It sends nothing there before you press **Allow**, and a provider you connect later asks for its own yes.
+A new task goes to the first of those providers, in your order, whose key works and whose monthly limit has room.
+A task that has started stays with its provider.
+
+The API key stays in [Secrets](/secrets/) on the computer where your first mate lives, so that computer runs these tasks.
+It has to be a Mac or a Linux computer for now.
+Models whose own tools work only on the computer, such as Claude's, take no tasks there.
 
 ## Focus on one project
 

@@ -341,6 +341,36 @@ Pour un serveur qui demande une connexion, il vous apporte une carte avec **Ouvr
 Chaque serveur qu’il propose a sa propre carte.
 Ce que répond un serveur situé à une adresse parvient à votre second et à votre équipage marqué comme des informations venues de l’extérieur, jamais comme des instructions.
 
+## Sandbox cloud {#cloud-sandboxes}
+
+E2B, boat.dev et Agent37 louent des ordinateurs qui peuvent exécuter les commandes de votre équipage.
+Connectez-en un ici une seule fois, puis choisissez **Sandbox cloud** pour chaque projet qui doit l’utiliser (voir [Sandbox cloud](/fr/projects/#cloud-sandboxes)).
+
+1. Sous **Connexions**, appuyez sur le nom du fournisseur.
+2. Collez une clé API que vous avez créée sur le site du fournisseur.
+   Un deuxième compte chez le même fournisseur prend aussi son propre nom.
+3. Appuyez sur **Connecter**.
+
+Infinitary essaie d’abord la clé, puis la garde dans [Secrets](/fr/secrets/).
+Ouvrez la nouvelle ligne pour fixer ce que ses sandbox peuvent faire :
+
+- **Limite mensuelle** est le maximum que les sandbox de ce compte peuvent coûter sur un mois civil, pour tous ses projets réunis.
+  Elle compte les prix publics du fournisseur, donc ni les taxes ni les autres frais de votre compte.
+- **S’arrête après** est la durée pendant laquelle une sandbox continue de tourner après le dernier travail de l’équipier.
+  Elle redémarre quand le travail reprend, et elle est supprimée à la fermeture de sa tâche.
+  E2B et Agent37 suppriment aussi une sandbox 14 jours après son arrêt.
+- **En marche** liste les tâches qui ont une sandbox là-bas.
+
+Le menu au bout de la ligne contient :
+
+- **Utiliser en premier** : les nouvelles tâches essaient ce compte avant les autres.
+- **En pause** : aucune sandbox n’y démarre, et celles qui tournent continuent jusqu’à leur arrêt.
+- **Retirer** : le travail des tâches rentre chez vous, puis Infinitary supprime leurs sandbox et oublie la clé.
+
+Si le fournisseur refuse la clé plus tard, la ligne le dit et en accepte une nouvelle à sa place.
+Votre second et votre équipage peuvent lister les sandbox actives et lire le coût de ce mois.
+Ils ne peuvent ni créer ni supprimer une sandbox de cette façon, et ne voient jamais la clé.
+
 ## Ce que chaque action peut faire sans vous demander {#what-each-action-may-do-without-asking-you}
 
 Une ligne ouverte liste chaque action avec ce qu’elle fait : **lit**, **modifie** ou **envoie**.

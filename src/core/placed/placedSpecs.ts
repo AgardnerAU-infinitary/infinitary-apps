@@ -1,9 +1,11 @@
 /** What the home asks a computer that runs work to open, how a conversation there opens again, and what it confirmed it opened against what the home asked. */
+
 import type { CrewApproval } from "@shared/approvalMode";
 import type { HookRun } from "@shared/hooks";
 import { offeringKey } from "@shared/modelSlots";
 import { backendForProvider, type SpeedOffer, speedOfferFor } from "@shared/providers";
-import { type ContainerRuntime, isGuest } from "@shared/runsIn";
+import { cloudRunsOnlyHere } from "@shared/repos";
+import { CLOUD, type ContainerRuntime, isGuest } from "@shared/runsIn";
 import { ROUTED_SEARCH } from "@shared/webSearch";
 import { type PlacedSpec, type PlacedState, placedSpecSchema, workOrders } from "@shared/work";
 import { APP_COMMAND_TOOL_NAME } from "../axi/names";
@@ -268,6 +270,7 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
       deviceId,
       FENCED_READER,
     );
+  if (spec.runsIn === CLOUD) throw new Error(cloudRunsOnlyHere());
   // Sent without it, the task's commands would run on that computer itself.
   if (spec.runsIn && !takes.listsChange(deviceId, runsInChange(spec.runsIn)))
     throw new ComputerBehindError(

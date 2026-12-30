@@ -15,6 +15,7 @@ These consumers are migrated so far ("App services"); every other consumer in th
 - the keys of the search services a person adds to Web search
 - the keys a person gives native decision models
 - the keys and secret headers given to custom APIs from Secrets
+- the keys of the accounts at cloud sandbox providers
 
 ## Threat model and the accepted boundary
 
@@ -853,6 +854,7 @@ It also says whether the press adds the service or replaces a key.
 | `google-client` | `with.client`: the client ID; `name`: an account whose client changes, or none for the next one | a code trade Google refuses for its code, never its client |
 | `mcp-app` | `name`: a saved server, or `with.address`; `with.client`: the app's client ID | the same code trade at the server's token address |
 | `code-host` | `with.address` and `kind`; `name`: the account whose key it replaces | the host's own answer to who holds the key |
+| `cloud-sandboxes` | `provider` to add an account, or `name`, a connected account to change its key | the provider's list of this account's machines |
 | `custom-api` | `name`: a saved connection, or `with.address`, `protocol`, `models`, `label`, and `context` and `output` where the server's list states no token limits; `field`: a secret header | the check of every model that Save runs |
 
 The card names the secret, what gets it, the key's name there, every address it is sent to and the reason, and says the place keeps it and uses it with no further question.
@@ -869,7 +871,7 @@ GitHub's own github.com takes no key, since it signs in with a code.
 A computer that runs work asks behind the contract change `secret-give-places`, as a give to a connection does behind `secret-gives-elsewhere`.
 The place is always one of the first mate's computer's own.
 `give.places.rule.test.ts` checks that a value arrives only where the card whose Allow was pressed says.
-Its 490 cases use two of the nine places, with two secrets and four key fields.
+Its 490 cases use two of the ten places, with two secrets and four key fields.
 One first give of each place waits beside each of the seven others, over five events and seven ways of answering.
 
 ### Saved decisions
@@ -1201,7 +1203,13 @@ With `forProgram` it marks a key the service hands a program it starts ("Program
 It forgets one only after reading every saved setting whole: a damaged file, or one a newer build wrote, names nothing the service can see, so it forgets nothing.
 `forgetHidden` forgets only a hidden entry.
 `use` runs through the service's own registered broker and waits for the use to end with the broker's private result.
-The Google integration's sign-in, MCP servers' keys, the sign-ins of MCP servers at an address ([Integrations](integrations.md#keys)), the sign-ins where projects live ([The forge seam](forge.md#where-a-sign-in-is-kept)), the reporting connection's headers ([The usage report](usage-report.md#the-persons-reporting-connection)), the keys of the search services a person adds ([Web search](web-search.md#services-you-add)) and the keys a person gives native decision models ([Decision models](decision-models.md#egress-and-opt-in)) are such services today.
+The Google integration's sign-in,
+MCP servers' keys,
+the sign-ins of MCP servers at an address ([Integrations](integrations.md#keys)),
+the sign-ins where projects live ([The forge seam](forge.md#where-a-sign-in-is-kept)),
+the reporting connection's headers ([The usage report](usage-report.md#the-persons-reporting-connection)),
+the keys of the search services a person adds ([Web search](web-search.md#services-you-add)),
+the keys a person gives native decision models ([Decision models](decision-models.md#egress-and-opt-in)) and the keys of cloud sandbox providers ([Integrations](integrations.md#cloud-sandboxes)) are such services today.
 
 ### App sign-ins
 
@@ -1230,6 +1238,12 @@ Each key's hidden entry carries the typed `consumer` `live-voice`,
 so its row says Infinitary keeps it for live voice models and offers Manage in Intelligence,
 which opens the menu on the first kept key's row in Live voice.
 The `live-voice` broker's `keeps` names both keys' entries, since Secrets asks one broker for a consumer's.
+A cloud sandbox provider's key a person connects in Settings → Integrations,
+or gives from Secrets,
+is the same consent,
+and the person's yes to a project's code going there is what lets a task use it ([Worker environments](worker-environments.md#what-a-person-allows)).
+Its `cloud-sandboxes` broker declares `signIn`, sends only to that provider's own addresses, and Remove forgets the entry.
+Its hidden entry carries the typed `consumer` `cloud-sandboxes`, and the broker's `keeps` names the entries `cloud_connections` still uses.
 A key or secret header given to a custom API from Secrets is the same consent.
 Its `custom-api` broker declares `signIn`, and the connection sends the value only to its own address.
 Removing the connection, or typing another value there, forgets the entry.
@@ -1470,7 +1484,7 @@ which every use and check go through).
 A saved Never still refuses it.
 Its card offers only Only this time, and a signed Always allow for it is refused.
 `cloudRuns.bounded.test.ts` checks that rule over every combination of saved decisions for one key and for two.
-The app has no driver for a cloud sandbox yet.
+The app's cloud providers are E2B, boat.dev and Agent37 ([Worker environments](worker-environments.md#cloud-sandboxes)).
 
 On a computer that runs work, that computer binds the run in the task's environment there and sends the environment with the facts.
 It does so only for a home that lists the contract change `secret-runs-inside`; with an older one the run answers `unavailable`.
@@ -1801,6 +1815,7 @@ Public certificates, host pins, fingerprints, token counts and non-secret metada
 | Usage, Copilot and models | `src/core/quota/{auth,fetchQuota,http}.ts`; `src/core/pi/copilotMeter.ts`; model/account readers | Use the same account adapter; remove direct-file routes without confusing unavailable with signed out or adding renewal. |
 | Custom APIs (given values migrated) | `src/core/pi/{customApiAccounts,customApiKeys,customApiTransport,customApiPi}.ts` | A key or secret header given from Secrets is a hidden entry the connection's file names by reference, read through the `custom-api` broker ("App sign-ins"); a typed one stays in that file until it moves into custody; credential-free Pi configuration and existing destination policy; Settings-approved Custom connection shell token commands retain their renewal and output isolation, outside the protected-recipient boundary. |
 | Decision model keys (migrated) | `src/core/decisions/{decisionKeys,decisionModel}.ts`; `jev/jevKeyStore.ts` | Each native decision model's key is a hidden entry the saved `decision-keys` setting names by reference, sent with each decision through the `decision-models` broker ("App sign-ins"); a key an earlier version kept in its 0600 file moves once at launch and answers from that file until Secrets takes it, a replaced or removed key forgets its entry, and a computer without Secrets keeps the key in that file. A provider's decision model answers on the person's Pi account (`providerDecisionModel.ts`), which the Pi accounts row covers. |
+| Cloud sandbox providers' keys (migrated) | `src/core/environments/cloudKeys.ts`; `src/core/storage/cloudConnectionStore.ts` | Each account's key is a hidden entry `cloud_connections` names by reference, sent with each request through the `cloud-sandboxes` broker ("App sign-ins"); Remove and a replaced key forget it, and no program or machine is given it. |
 | Claude | `src/core/claude/{claudeAuth,claudeQuota,claudeStoreLease,session}.ts`; `src/main/host/{darwinKeychain,claudeKeychainTool}.ts` | Delegated vendor custody through one access adapter; installed client and renewal remain vendor-owned, with no copied permanent token store. |
 | Forge and Git (migrated) | `src/core/forge/{signIns,signInStore,signInValues}.ts`; `providers/`; `src/core/workspace/forgeAuth.ts`; `src/core/forge/gitEndpoint/` | One per-host credential route for APIs, attachments and Git: git reaches a host only through the app's git endpoint, which adds the sign-in in the app's process, and a child holds only its own key (`docs/forge.md`, "Crew git through the app"). Each sign-in's lasting value - its refresh token, or its token where nothing renews it - is one hidden entry per sign-in, not per host, which the sign-in's file names by reference beside the sign-in's own id, used through the `forge-sign-in` broker ("App sign-ins"); the access token stays in memory, one renewer per host replaces the entry in place, sign-out forgets it, and an earlier version's file moves once at launch and loses its token fields (`docs/forge.md`, "Where a sign-in is kept"). A computer that runs work seals its own under a key in its native store's `forge-sign-ins` slot; a computer without a native store keeps the token in its file as before. GitHub CLI's way keeps no token. |
 | Remembered websites | `src/core/browser/{webSignIns,taskBrowsers,endedBrowsers,savedSignInGrants}.ts`; `src/core/placed/placedBrowsers.ts`; `src/main/host/taskBrowser.ts` | Each computer's kept browser profile, its explicit grants and per-site rules, with no sign-in copied to a file or between computers. |

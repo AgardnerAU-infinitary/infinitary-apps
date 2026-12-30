@@ -96,6 +96,7 @@ export const DESKTOP_SUITES = [
   "claude-seat-runout.spec.ts",
   "close-as-done.spec.ts",
   "closing-outcomes.spec.ts",
+  "cloud-sandboxes.spec.ts",
   "codex-browser-opener.spec.ts",
   "color-themes.spec.ts",
   "commit-identity-keys.spec.ts",

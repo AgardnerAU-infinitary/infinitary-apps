@@ -54,6 +54,13 @@ Infinitary 仍会显示 Claude 工作的费用：Claude Code 只把它报告给�
 在设置 → **智能** 中关闭 **视频生成**，就不会发送任何内容。
 请参阅[视频生成](/zh-hans/subscriptions-and-quota/#video-generation)。
 
+## 云沙盒中的代码 {#code-in-a-cloud-sandbox}
+
+让项目的命令在云沙盒中运行时，项目的代码、任务的文件和命令会发送到你允许的服务商：E2B、boat.dev 或 Agent37。
+它们只会进入你在那里的账户，而且只在你为这个项目允许之后才会发送。
+你的登录信息留在你的电脑上，机密只会在你允许的那次运行中进入沙盒。
+请参阅[云沙盒](/zh-hans/projects/#cloud-sandboxes)。
+
 ## 你的项目留在它们所在的地方 {#your-projects-go-where-they-live}
 
 船员在你电脑上的项目工作副本中工作。

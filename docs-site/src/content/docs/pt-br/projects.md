@@ -166,13 +166,27 @@ Sua tripulação nunca trabalha direto na pasta do seu projeto.
 Cada tripulante trabalha na própria cópia de trabalho do seu projeto, no próprio branch.
 Seus arquivos ficam como estão até você mesclar uma mudança.
 
-Na página do projeto em **Ajustes → Projetos**, **Roda dentro de** escolhe onde sua tripulação roda os comandos: **Cópia de trabalho**, que é o padrão, ou um contêiner local com **Docker**, **Podman** ou **Apple container**.
+Na página do projeto em **Ajustes → Projetos**, **Roda dentro de** escolhe onde sua tripulação roda os comandos: **Cópia de trabalho**, que é o padrão, um contêiner local com **Docker**, **Podman** ou **Apple container**, ou um **Sandbox na nuvem**.
 Em um contêiner, os comandos alcançam a rede e a cópia e as pastas da própria tarefa, não os outros arquivos do seu computador.
 Instale o app de contêineres por conta própria e deixe-o aberto em cada computador que roda as tarefas do projeto, ou essas tarefas não começam.
 O Antigravity roda os comandos no próprio computador, então não assume tarefas em um projeto assim.
 Em um Mac com Apple Silicon, a lista também oferece uma máquina virtual com Linux ou macOS no **Tart**, que você mesmo instala. A de macOS já vem com o Xcode.
 A primeira máquina virtual de cada computador baixa seu sistema, muitas vezes com dezenas de gigabytes, e o macOS permite no máximo duas máquinas virtuais com macOS ao mesmo tempo em um Mac.
 Uma tarefa já iniciada fica onde está quando você muda isso.
+
+### Sandboxes na nuvem {#cloud-sandboxes}
+
+Um sandbox na nuvem roda os comandos da sua tripulação nos computadores de um provedor, pela sua própria conta lá.
+Conecte E2B, boat.dev ou Agent37 uma vez em **Ajustes → Integrações**, e qualquer projeto seu pode usá-lo (veja [como conectar um](/pt-br/integrations/#cloud-sandboxes)).
+
+Quando você escolhe **Sandbox na nuvem** para um projeto, o Infinitary diz para quais provedores o código dele iria, e eles cobram da sua conta lá enquanto um sandbox roda.
+Ele não envia nada para lá antes de você apertar **Permitir**, e um provedor conectado depois pede o próprio sim.
+Uma tarefa nova vai para o primeiro desses provedores, na sua ordem, cuja chave funciona e cujo limite mensal tem folga.
+Uma tarefa já iniciada fica com o provedor dela.
+
+A chave de API fica em [Segredos](/pt-br/secrets/), no computador onde seu imediato mora, então é esse computador que roda essas tarefas.
+Por enquanto, ele precisa ser um Mac ou um computador com Linux.
+Modelos cujas ferramentas próprias funcionam só no computador, como os do Claude, não pegam tarefas lá.
 
 ## Focar em um projeto {#focus-on-one-project}
 

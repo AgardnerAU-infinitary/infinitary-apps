@@ -167,7 +167,7 @@ export const ANDROID_PARTS = [
   { name: "talk-compose", test: "com.getinfinitary.app.journeys.TalkComposeJourney", iphone: "talk-compose", owns: [TALK_JOURNEY], devices: ["tablet"], why: "the composer sits beside the wide layout's sidebar, and the tablet has its own photo picker" },
   // A call with the first mate (docs/live-voice.md, "From a phone"), whose home answers with the stand-in voice.
   { name: "call", test: "com.getinfinitary.app.journeys.CallJourney", iphone: "call", call: true, owns: [TALK_JOURNEY], devices: ["tablet"], why: "the call's row sits in the message box beside the wide layout's sidebar, where the box stays in sight on every tab" },
-  { name: "project-filter", test: "com.getinfinitary.app.journeys.ProjectFilterJourney", iphone: "project-filter", devices: ["tablet"], why: "on a tablet Tasks narrow under the focus row beside the wide layout's sidebar" },
+  { name: "project-filter", test: "com.getinfinitary.app.journeys.ProjectFilterJourney", iphone: "project-filter", owns: [TALK_JOURNEY], devices: ["tablet"], why: "on a tablet Tasks and Panels narrow under the focus row beside the wide layout's sidebar" },
   { name: "project-filter-cards", test: "com.getinfinitary.app.journeys.ProjectFilterCardsJourney", iphone: "project-filter-cards" },
   { name: "tasks-rest", test: "com.getinfinitary.app.journeys.TasksRestJourney", iphone: "tasks-rest", devices: ["tablet"], why: "a tablet's wider Tasks list lays out each sub-line and its rows at its own width" },
   { name: "big-home", test: "com.getinfinitary.app.journeys.BigHomeJourney", iphone: "big-home", owns: [TALK_JOURNEY, SETTINGS_SCRIPT], devices: ["tablet"], why: "a tablet's wide layout draws Tasks, a card and Panels at its own width, over more rows at once" },

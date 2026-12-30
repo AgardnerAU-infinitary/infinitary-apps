@@ -1,4 +1,10 @@
 import type { AutomationList, AutomationRule } from "@shared/automation";
+import {
+  CLOUD_NAMES,
+  CLOUD_PROVIDERS,
+  type CloudProvider,
+  cloudProviderSchema,
+} from "@shared/cloudSandboxes";
 import { DISCORD_APPLICATIONS_PAGE, DISCORD_NAME } from "@shared/discord";
 import { hostOfSignInKey } from "@shared/forgeAccounts";
 import { isServerIntegration } from "@shared/forgeKinds";
@@ -36,8 +42,16 @@ import { focusWithRing } from "../design/focus";
 import { useFirstMateName } from "../devices/useFirstMatePlace";
 import { googleUpdateThereWords, isView } from "../devices/viewWords";
 import { AccountRemoval, projectsUsing } from "./AccountRemoval";
+import {
+  CloudAllowStep,
+  CloudNewKey,
+  CloudRemoveConfirm,
+  CloudRowDetail,
+  CloudSetup,
+} from "./CloudIntegration";
 import { CommitsAs } from "./CommitsAs";
 import { ComputerGroup } from "./ComputerGroup";
+import { cloudRows, drawFirst, drawLimits, isCloudRow } from "./cloudConnections";
 import { landOnForge } from "./forgeLanding";
 import { IntegrationActions } from "./IntegrationActions";
 import { InboxDeleteRow, InboxSection } from "./IntegrationInbox";
@@ -191,6 +205,13 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
    * "Discord"), with the row it connected once Connect went through.
    */
   const [discordSetup, setDiscordSetup] = useState<{ connected?: string } | null>(null);
+  /** A cloud sandbox provider's form, in the form's place as Discord's is (docs/integrations.md, "Cloud sandboxes"). */
+  const [cloudSetup, setCloudSetup] = useState<CloudProvider | null>(null);
+  /** The cloud row just connected, or whose Use on was just saved: projects already in cloud sandboxes are asked about. */
+  const [cloudAllowing, setCloudAllowing] = useState<string | null>(null);
+  const cloudAllowed = useCallback(() => setCloudAllowing(null), []);
+  /** The cloud row whose Remove waits for its answer, since tasks work there. */
+  const [cloudRemoving, setCloudRemoving] = useState<string | null>(null);
   /** A Discord row was removed here: its token works until the person resets it in Discord. */
   const [discordRemoved, setDiscordRemoved] = useState(false);
   /** An X row was removed here: X keeps the app's access until the person removes it there. */
@@ -439,6 +460,7 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
       setSlackSetup(null);
       setXSetup(null);
       setDiscordSetup(null);
+      setCloudSetup(null);
       setAdding(true);
     },
     [take, setError],
@@ -462,6 +484,13 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
     openMcpForm(null);
     setDiscordSetup({});
   }, [openMcpForm]);
+  const openCloudSetup = useCallback(
+    (provider: CloudProvider) => {
+      openMcpForm(null);
+      setCloudSetup(provider);
+    },
+    [openMcpForm],
+  );
   // A signed-out MCP server signs in again in the browser; its row waits meanwhile.
   const mcpSignInAgain = (integration: IntegrationView) => {
     const { id } = integration;
@@ -545,6 +574,10 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
   }, [askUseOn, view.integrations]);
   const formCancel = () => {
     setAdding(false);
+    if (cloudSetup) {
+      document.querySelector<HTMLElement>(`[data-integration-cloud-chip="${cloudSetup}"]`)?.focus();
+      return;
+    }
     (slackSetup
       ? slackChip
       : xSetup
@@ -566,6 +599,19 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
     useShellStore.getState().clearSettingsItem();
     openDiscordSetup();
   }, [discordArrival, loaded, openDiscordSetup]);
+  // A card's cloud sandbox provider (`settingsItem` "cloud-sandboxes?provider=…") opens its form.
+  const cloudArrival = useShellStore((s) =>
+    s.settingsItem?.section === "integrations" && /^cloud-sandboxes(\?|$)/.test(s.settingsItem.item)
+      ? s.settingsItem.item
+      : null,
+  );
+  useEffect(() => {
+    if (!cloudArrival || !loaded) return;
+    useShellStore.getState().clearSettingsItem();
+    const asked = new URLSearchParams(cloudArrival.slice("cloud-sandboxes".length));
+    const provider = cloudProviderSchema.safeParse(asked.get("provider"));
+    if (provider.success) openCloudSetup(provider.data);
+  }, [cloudArrival, loaded, openCloudSetup]);
   // A card's MCP server (`settingsItem` "mcp?name=…&runs=…") opens the form
   // filled in; connecting stays the captain's press.
   const mcpArrival = useShellStore((s) =>
@@ -679,6 +725,12 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
     if (integration.kind === "discord") setDiscordRemoved(true);
     const left = mcpLeftover(integration, "removed");
     if (left) setLeftover(left);
+  };
+
+  // The tasks' work comes home before the row goes, which can take long and can be refused.
+  const removeCloud = (id: string) => {
+    setCloudRemoving(null);
+    void ask(rowAt(id, "remove"), () => window.infinitary.integrations.remove(id).then(take));
   };
 
   const github = forges.signIns.find((row) => row.host === INTEGRATIONS_SIGN_IN_HOST);
@@ -855,7 +907,28 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
             )
           }
           onPause={(paused) => pause(integration.id, paused)}
+          onFirst={
+            integration.cloud && cloudRows(view)[0]?.id !== integration.id
+              ? () =>
+                  void save(
+                    async () =>
+                      (
+                        await window.infinitary.integrations.cloud({
+                          ask: "first",
+                          id: integration.id,
+                        })
+                      ).view,
+                    drawFirst(integration.id),
+                    rowAt(integration.id, "first"),
+                  )
+              : undefined
+          }
           onRemove={() => {
+            if (integration.cloud) {
+              if (integration.cloud.tasks.length) setCloudRemoving(integration.id);
+              else removeCloud(integration.id);
+              return;
+            }
             // Removing a Google account deletes the Google content read through every one, so
             // with another Google row standing the remove waits for its confirm.
             if (integration.kind === "google" && googleRows.length > 1) {
@@ -895,7 +968,10 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
               onSave: (projects) => {
                 const at = `use-on:${integration.id}`;
                 const draw = drawUseOn(integration.id, projects);
-                return orSay(configure(integration.id, { useOn: projects }, draw, at), at);
+                const saved = orSay(configure(integration.id, { useOn: projects }, draw, at), at);
+                return integration.cloud
+                  ? saved.then(() => setCloudAllowing(integration.id))
+                  : saved;
               },
             }}
             onClose={() => setUseOnOpen(null)}
@@ -914,6 +990,59 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
               void remove(integration);
             }}
             onCancel={() => setForgeRemoving(null)}
+          />
+        )}
+        {isCloudRow(integration) && integration.health === "needs_reauth" && (
+          <CloudNewKey row={integration} onView={take} />
+        )}
+        {isCloudRow(integration) && cloudRemoving === integration.id && (
+          <CloudRemoveConfirm
+            row={integration}
+            onRemove={() => removeCloud(integration.id)}
+            onCancel={() => {
+              setCloudRemoving(null);
+              document
+                .querySelector<HTMLElement>(
+                  `[data-integration-toggle="${CSS.escape(integration.id)}"]`,
+                )
+                ?.focus();
+            }}
+          />
+        )}
+        {isCloudRow(integration) &&
+          cloudAllowing === integration.id &&
+          askUseOn !== integration.id &&
+          useOnOpen !== integration.id && (
+            <CloudAllowStep
+              row={integration}
+              busy={asking(rowAt(integration.id, "allow"))}
+              onAllow={(repoIds) =>
+                void ask(rowAt(integration.id, "allow"), async () => {
+                  const request = { ask: "allow" as const, ids: [integration.id], repoIds };
+                  take((await window.infinitary.integrations.cloud(request)).view);
+                  setCloudAllowing(null);
+                })
+              }
+              onDone={cloudAllowed}
+            />
+          )}
+        {isCloudRow(integration) && open === integration.id && (
+          <CloudRowDetail
+            row={integration}
+            onLimits={(limits) =>
+              save(
+                async () =>
+                  (
+                    await window.infinitary.integrations.cloud({
+                      ask: "limits",
+                      id: integration.id,
+                      limits,
+                    })
+                  ).view,
+                drawLimits(integration.id, limits),
+                rowAt(integration.id, Object.keys(limits).join()),
+              )
+            }
           />
         )}
         {integration.kind === "discord" && (
@@ -1128,14 +1257,17 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
       !isServerIntegration(entry.kind) &&
       entry.kind !== "inbox" &&
       entry.kind !== "github" &&
-      entry.kind !== "discord",
+      entry.kind !== "discord" &&
+      entry.kind !== "cloud-sandboxes",
   );
+  const cloudAddable = view.addable.some((entry) => entry.kind === "cloud-sandboxes");
   const discordAddable = view.addable.some((entry) => entry.kind === "discord");
   const mcpAddable = view.addable.some((entry) => entry.kind === "mcp");
   const xOffered = !isView(thisMac) || thisMac.xIntegration === true;
   const connectionsFootOpen =
     connectionKinds.length > 0 ||
     discordAddable ||
+    cloudAddable ||
     adding ||
     (setup && googleAt.place === null) ||
     (notice !== null && inFoot(notice)) ||
@@ -1303,7 +1435,11 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
                         className="fm-connect-chip"
                         aria-label={INTEGRATIONS_MCP_WORDS.title}
                         aria-expanded={
-                          adding && slackSetup === null && xSetup === null && discordSetup === null
+                          adding &&
+                          slackSetup === null &&
+                          xSetup === null &&
+                          discordSetup === null &&
+                          cloudSetup === null
                         }
                         onClick={() => openMcpForm(null)}
                       >
@@ -1393,6 +1529,48 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
                 )}
               </div>
             )}
+            {cloudAddable && (
+              <>
+                <div id={`${ids}-cloud`} className="fm-integrations-chips-label">
+                  {m.integrationsCloudHeading()}
+                </div>
+                {/* biome-ignore lint/a11y/useSemanticElements: a run of chips, named by the line over it */}
+                <div
+                  role="group"
+                  className="fm-connect-chips"
+                  data-connect-chips="cloud"
+                  aria-labelledby={`${ids}-cloud`}
+                >
+                  {CLOUD_PROVIDERS.map((provider) => (
+                    <button
+                      key={provider}
+                      type="button"
+                      className="fm-connect-chip"
+                      data-integration-cloud-chip={provider}
+                      aria-label={m.integrationsMcpAdd({ name: CLOUD_NAMES[provider] })}
+                      aria-expanded={adding && cloudSetup === provider}
+                      onClick={() => openCloudSetup(provider)}
+                    >
+                      <ChipLead name={CLOUD_NAMES[provider]} plus={plusIcon} />
+                      <span>{m.integrationsCloudChip({ provider: CLOUD_NAMES[provider] })}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            {adding && cloudSetup && (
+              <CloudSetup
+                key={mcpForm.current}
+                provider={cloudSetup}
+                named={cloudRows(view).some((row) => row.cloud.provider === cloudSetup)}
+                onAdded={(id, next) => {
+                  take(next);
+                  formAdded(id);
+                  setCloudAllowing(id);
+                }}
+                onCancel={formCancel}
+              />
+            )}
             {adding && slackSetup && (
               <SlackSetup
                 key={mcpForm.current}
@@ -1436,7 +1614,7 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
                 }}
               />
             )}
-            {adding && !slackSetup && !xSetup && !discordSetup && (
+            {adding && !slackSetup && !xSetup && !discordSetup && !cloudSetup && (
               <McpAddForm
                 key={mcpForm.current}
                 preset={mcpPreset}

@@ -590,10 +590,14 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
     MAX_PAGES: physical("listing says some were not read; a pasted link or workspace/name is looked up"),
   },
   "src/core/forge/providers/github/githubForge.ts": {
-    MAX_RULE_PAGES: physical("refused in words: more rules than the app reads; no way past it"),
     MAX_CHECK_PAGES: physical("one pending item stands for the rest; never reads green, no way past"),
-    MAX_LISTED_PROJECTS: physical("listing says newest only; an exact owner/name is looked up directly"),
     MAX_PULL_FILE_PAGES: physical("GitHub lists no more; who the click asks reads unknown, never no one"),
+  },
+  "src/core/forge/providers/github/mergeRules.ts": {
+    MAX_RULE_PAGES: physical("refused in words: more rules than the app reads; no way past it"),
+  },
+  "src/core/forge/providers/github/projects.ts": {
+    MAX_LISTED_PROJECTS: physical("listing says newest only; an exact owner/name is looked up directly"),
   },
   "src/core/forge/providers/gitlab/attachments.ts": {
     RESPONSE_LIMIT: physical("upload said uncertain; a deliberate retry after the orphan is checked"),
@@ -1124,6 +1128,11 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/workspace/worktreeSeeds.ts": {
     MAX_IDLE_AGE_MS: physical(
       "the kept checkout is retired; the next new copy of that project checks it out again",
+    ),
+  },
+  "src/core/listings/ownCopy.ts": {
+    CHANGE_WORDS_MAX: physical(
+      "a line of what changed keeps the first 240 characters of a task's headline or a commit's first line; the task or the commit the line opens holds the whole",
     ),
   },
   "src/core/listings/shareGitHub.ts": {

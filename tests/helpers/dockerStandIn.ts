@@ -1,7 +1,7 @@
 import { chmodSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
-import { containerOwner, ENVIRONMENTS_DIR } from "@core/environments/computerEnvironments";
 import { containerHost } from "@core/environments/containerDriver";
+import { containerOwner, ENVIRONMENTS_DIR } from "@core/environments/environmentFolders";
 import { scratchDir } from "./scratchDirs";
 
 /** Docker's own program as the driver calls it: each container is a file in `held`, as `docker inspect` prints it. */

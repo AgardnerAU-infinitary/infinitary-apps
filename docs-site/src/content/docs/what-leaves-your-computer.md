@@ -54,6 +54,13 @@ Nothing else from your project goes with them.
 Turn **Video generation** off in Settings → **Intelligence** and nothing goes.
 See [Video generation](/subscriptions-and-quota/#video-generation).
 
+## Code in a cloud sandbox
+
+When you let a project's commands run in a cloud sandbox, its code, the task's files and the commands go to the provider you allowed: E2B, boat.dev or Agent37.
+They go to your own account there, and only after you allow it for that project.
+Your sign-ins stay on your computer, and a secret goes into a sandbox only for a run you allow.
+See [Cloud sandboxes](/projects/#cloud-sandboxes).
+
 ## Your projects go where they live
 
 A crewmate works in a working copy of your project on your computer.

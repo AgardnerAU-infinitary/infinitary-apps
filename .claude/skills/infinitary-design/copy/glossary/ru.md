@@ -80,6 +80,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | claim (recorded claim) | утверждение | "Записанное утверждение" |
 | clipboard | буфер обмена | Where Copy value puts a secret's value. |
 | clone | клонировать | "Клонирован", never "скопирован". |
+| cloud sandbox (a provider's, where a task's commands run) | облачная песочница | Feminine, plural "облачные песочницы". |
 | code host (where a project's repositories live, such as GitHub) | хостинг кода | Masculine; matches "хостинг проекта". |
 | code owners | владельцы кода | The project's own reviewers for a path, as GitHub names them. |
 | collection | коллекция | |

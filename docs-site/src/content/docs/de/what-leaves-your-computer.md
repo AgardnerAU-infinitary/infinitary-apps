@@ -54,6 +54,13 @@ Nichts anderes aus deinem Projekt geht mit.
 Schalte **Videoerzeugung** in den Einstellungen → **Intelligenz** aus, und nichts geht raus.
 Siehe [Videoerzeugung](/de/subscriptions-and-quota/#video-generation).
 
+## Code in einer Cloud-Sandbox {#code-in-a-cloud-sandbox}
+
+Wenn du die Befehle eines Projekts in einer Cloud-Sandbox laufen lässt, gehen sein Code, die Dateien der Aufgabe und die Befehle an den Anbieter, den du erlaubt hast: E2B, boat.dev oder Agent37.
+Sie gehen in dein eigenes Konto dort, und erst, nachdem du es für dieses Projekt erlaubt hast.
+Deine Anmeldungen bleiben auf deinem Computer, und ein Geheimnis kommt nur für einen Lauf in eine Sandbox, den du erlaubst.
+Siehe [Cloud-Sandboxes](/de/projects/#cloud-sandboxes).
+
 ## Deine Projekte gehen dorthin, wo sie liegen {#your-projects-go-where-they-live}
 
 Ein Crewmitglied arbeitet in einer Arbeitskopie deines Projekts auf deinem Computer.

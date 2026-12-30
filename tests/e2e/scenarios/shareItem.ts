@@ -1,4 +1,5 @@
 import { WRITE_ANSWERED_LEAD } from "../../../src/core/orchestrator/deliveryWakes";
+import { FINISHED_REPORT_WORDS } from "../../../src/core/orchestrator/reportWakes";
 import { SHARE_COMMAND } from "../../../src/shared/listingShare";
 import type { ScriptedCall } from "../../helpers/scriptedCalls";
 import { shellAnswers } from "../browserScript";
@@ -13,6 +14,8 @@ import { calledTool, providerToolCalls, sinceLastUser } from "../providerRequest
  * drawn from the answers it makes up, drafts it, and puts what the app
  * answered on a card - the kept share, the reason it was stopped, or the
  * sign-in it lacks. After the click it follows the listing until it is live.
+ * A new version whose draft holds a line the captain keeps to themself takes
+ * the line the refusal names out and drafts once more.
  * One started by Take back in Community asks to take the listing back, and
  * finishes once it is.
  */
@@ -60,11 +63,25 @@ const bash = (command: string) => call({ name: "bash", args: { command } });
 const report = (text: string, more: Record<string, unknown> = {}) =>
   call({ name: "report", args: { text, summary: text, ...more } });
 
-export const shareItem: Scenario =
+const share =
+  (tellsLive: boolean): Scenario =>
   () =>
-  ({ body, isFirstmate, wantsStream }) => {
+  ({ body, isFirstmate, wantsStream, latestUserTail, hasToolResults }) => {
     if (!wantsStream) return undefined;
     if (isFirstmate) {
+      // The crewmate's folder holds the copied item, so the close names where that work went.
+      const live = /reported on task ([\w-]+)/.exec(latestUserTail)?.[1];
+      if (!tellsLive && live && !hasToolResults && latestUserTail.includes(FINISHED_REPORT_WORDS))
+        return call({
+          name: "settle_task",
+          args: {
+            task_id: live,
+            mode: "done",
+            why: "released",
+            evidence: "The share command answered listed for it.",
+            closing_sentence: "Tokyo is live.",
+          },
+        });
       const { user, results } = sinceLastUser(body);
       if (!user.includes(SHARE_ASKED)) return undefined;
       if (results.length === 0)
@@ -116,6 +133,8 @@ export const shareItem: Scenario =
         return report(`${name} is live.`);
       const state = /^state: "?([a-z ]+)/m.exec(last)?.[1];
       if (state === "taken back") return report(`${name} is taken back.`, { finished: true });
+      if (state === "listed" && !back && !tellsLive)
+        return report(`${name} is live.`, { finished: true });
       if (state === "listed" && !back)
         return call({
           name: "emit_card",
@@ -136,14 +155,15 @@ export const shareItem: Scenario =
       folder = new RegExp(`^\\s*${kind},[^,]+,${name},"?([^"\\n]+)`, "m").exec(list)?.[1];
       if (!folder) throw new Error(`The list names no folder for ${name}: ${list}`);
     }
+    const id = folder?.split("/").at(-1) ?? "";
+    const panel = kind === "panel" ? PANELS[id] : undefined;
+    const version = body.includes("It is already shared as") ? "1.1.0" : "1.0.0";
+    const draft = `${SHARE_COMMAND} draft --folder "$PWD/${id}" --name "${name}" --description "${panel?.line ?? "Keeps a reading list beside your work."}" --license MIT${panel?.meantPublic ? ` --public ${panel.meantPublic}` : ""}`;
     if (results.length === 0) {
       if (back || !folder) return bash(`${SHARE_COMMAND} withdraw ${listed}`);
-      const id = folder.split("/").at(-1) ?? "";
-      const panel = kind === "panel" ? PANELS[id] : undefined;
       const manifest = kind === "panel" ? "manifest.json" : "runbook.json";
       const license = kind === "panel" ? "LICENSE" : "LICENSE.txt";
-      const edit = `const f=process.argv[1],fs=require("fs"),j=JSON.parse(fs.readFileSync(f));${kind === "panel" ? 'j.name="octo";' : ""}j.version="1.0.0";fs.writeFileSync(f,JSON.stringify(j,null,2)+"\\n")`;
-      const draft = `${SHARE_COMMAND} draft --folder "$PWD/${id}" --name "${name}" --description "${panel?.line ?? "Keeps a reading list beside your work."}" --license MIT${panel?.meantPublic ? ` --public ${panel.meantPublic}` : ""}`;
+      const edit = `const f=process.argv[1],fs=require("fs"),j=JSON.parse(fs.readFileSync(f));${kind === "panel" ? 'j.name="octo";' : ""}j.version="${version}";fs.writeFileSync(f,JSON.stringify(j,null,2)+"\\n")`;
       if (copy) return bash(draft);
       return bash(
         [
@@ -158,6 +178,17 @@ export const shareItem: Scenario =
             : [draft]),
         ].join(" && "),
       );
+    }
+    const kept = /Take these lines out of your copy: ([\w.]+): \\*"([^"\\]+)/.exec(
+      results[0] ?? "",
+    );
+    if (kept) {
+      const [, file, line] = kept;
+      results.shift();
+      if (results.length === 0)
+        return bash(
+          `grep -vF '${line}' './${id}/${file}' > kept-out && mv kept-out './${id}/${file}' && ${draft}`,
+        );
     }
     if (results.length > 2) return { text: "The card waits for the captain." };
     if (results.length === 2) return report("A card waits for the captain.");
@@ -208,3 +239,7 @@ export const shareItem: Scenario =
       },
     });
   };
+
+export const shareItem = share(true);
+/** Finishes without its note, which would hold the task open until the captain read it, so the item can be shared again. */
+export const shareItemAgain = share(false);

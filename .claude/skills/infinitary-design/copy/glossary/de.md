@@ -72,6 +72,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | claim (recorded claim) | Aussage | "Festgehaltene Aussage" |
 | clipboard | Zwischenablage | Where Copy value puts a secret's value. |
 | clone | klonen | "geklont", never "kopiert". |
+| cloud sandbox (a provider's, where a task's commands run) | Cloud-Sandbox | Feminine, plural "Cloud-Sandboxes". |
 | code host (where a project's repositories live, such as GitHub) | Code-Host | Masculine ("der Code-Host"), short beside "der Host des Projekts". |
 | collection | Sammlung | |
 | collector (an organization's OpenTelemetry collector) | Collector | Masculine ("dein Collector"), as OpenTelemetry's own German docs keep it; "OpenTelemetry-Collector" in full. |

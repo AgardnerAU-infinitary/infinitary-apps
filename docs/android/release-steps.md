@@ -113,13 +113,10 @@ No API presses it or tells whether Managed publishing is on, so read both in Pla
 Publish sends every approved change at once:
 
 - Press it only after a `publishable` request says it may be pressed.
-- `closed` and `production` each send the store listing with the build, and the listing has no testers' version.
-  Before the testers' Publish, take the listing out, so the overview lists that build alone.
-  It then waits under the changes not yet sent for review: leave it there, and `production` sends it again.
-  At everyone's Publish, the listing sent with the build goes with it.
-- When the overview lists anything else, take that out first.
+- When the overview lists anything but that build, take it out first.
+  No step sends the store listing, which goes in [a request of its own](play-listing-request.md) and has no testers' version.
 - When a build waits for Send for review, press that: Google reviews nothing before it.
-  Never press it for the listing alone, since Google refuses `production` and a halt while it reviews anything.
+- Send the listing, or press Send for review for it, only when no build is on its way to everyone, since Google refuses `production` and a halt while it reviews anything.
 
 Google does not say whether a halt or a resume also waits for Publish.
 Read it in Play Console at the first real halt, and write the answer here.

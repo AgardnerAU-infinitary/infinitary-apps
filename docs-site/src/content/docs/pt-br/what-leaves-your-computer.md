@@ -54,6 +54,13 @@ Nada mais do seu projeto vai junto.
 Desligue **Geração de vídeos** em Ajustes → **Inteligência** e nada sai.
 Veja [Geração de vídeos](/pt-br/subscriptions-and-quota/#video-generation).
 
+## O código em um sandbox na nuvem {#code-in-a-cloud-sandbox}
+
+Quando você deixa os comandos de um projeto rodarem em um sandbox na nuvem, o código dele, os arquivos da tarefa e os comandos vão para o provedor que você permitiu: E2B, boat.dev ou Agent37.
+Eles vão para a sua própria conta lá, e só depois que você permite isso para aquele projeto.
+Seus logins ficam no seu computador, e um segredo só entra em um sandbox para uma execução que você permite.
+Veja [Sandboxes na nuvem](/pt-br/projects/#cloud-sandboxes).
+
 ## Seus projetos vão para onde eles ficam {#your-projects-go-where-they-live}
 
 Um tripulante trabalha em uma cópia de trabalho do seu projeto no seu computador.

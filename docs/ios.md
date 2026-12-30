@@ -2316,6 +2316,8 @@ A press the computer refuses says why on its row, and on the item's page.
 
 A shared item opens on its own page over the side it was opened from, which Back names and returns to with its words and place kept (`PhoneCommunityItemPage.swift`, `phoneCommunityItem.ts`).
 It holds what the desktop page holds (`docs/personal-panels.md`, "An item's page"), Report included: the app stores ask for a report on content other people made.
+It leaves out Your copy, which only the desktop page has.
+From Mine it opens by the listing's id, which may differ from the item's own (`minePage`, `communityWords.ts`), and both apps follow the row by that id.
 A skill, card part or file opens over the page as plain text that never runs, and another item by the same person opens in the page's place.
 Report and the repository open in the phone's browser.
 

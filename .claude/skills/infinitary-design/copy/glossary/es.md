@@ -67,6 +67,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | claim (a recorded relationship) | afirmación | "Afirmación registrada". |
 | clipboard | portapapeles | Where Copy value puts a secret's value. |
 | clone | clonar | "clonado", never "copiado". |
+| cloud sandbox (a provider's, where a task's commands run) | sandbox en la nube | Masculine, plural "sandboxes en la nube". |
 | code host (where a project's repositories live, such as GitHub) | el sitio que aloja el código | Matches "el sitio que aloja el proyecto"; never "servidor" or "host". |
 | collector (an organization's OpenTelemetry collector) | recopilador | "el recopilador de OpenTelemetry"; the product's own name "OpenTelemetry Collector" stays as written. |
 | command search | búsqueda de comandos | |

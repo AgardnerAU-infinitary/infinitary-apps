@@ -307,12 +307,20 @@ describe("the release order between the phone and the desktop app", () => {
           internal: { result: "success" },
         },
       });
-    const internalJob = names({ version: "0.1.0", move: "none" }, "upload").find((name) =>
-      name.endsWith(PLAY_INTERNAL_JOB),
-    ) as string;
-    const moveJob = names({ version: "0.1.0", move: "production", build: "3" }, "production").find(
-      (name) => name.endsWith("Publish the listing and move the build"),
-    ) as string;
+    const jobNamed = (shown: string[], purpose: string) => {
+      const name = shown.find((each) => each.endsWith(purpose));
+      if (!name)
+        throw new Error(`android-release.yml shows no job "${purpose}": ${shown.join(", ")}`);
+      return name;
+    };
+    const internalJob = jobNamed(
+      names({ version: "0.1.0", move: "none" }, "upload"),
+      PLAY_INTERNAL_JOB,
+    );
+    const moveJob = jobNamed(
+      names({ version: "0.1.0", move: "production", build: "3" }, "production"),
+      "Move the build",
+    );
     // android-release.yml's runs as GitHub lists them, newest first, titled by its run-name.
     const androidRuns = [
       run(

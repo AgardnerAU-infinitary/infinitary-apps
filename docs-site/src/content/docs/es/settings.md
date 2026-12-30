@@ -193,6 +193,8 @@ Comunidad tiene cuatro pestañas y se abre en la última que usaste, hasta que c
   **Agregar** abre la misma tarjeta que pedírselo a tu primer oficial, y no se agrega nada hasta que pulsas **Agregar** en ella.
 - **Agregados** muestra cada manual y panel que agregaste de otra parte, con **Quitar**, y con **Actualizar** cuando hay una versión más nueva en la lista.
 - **Míos** muestra cada manual y panel que creaste, y si cada uno está compartido.
+  Uno compartido dice qué copia cambió desde la última vez que lo compartiste: la tuya, la de GitHub o las dos.
+  **Qué cambió** lo cuenta con las palabras de los informes de tu tripulación y de los cambios en GitHub, y **Guardar para mí** deja un cambio tuyo fuera de las versiones siguientes.
   **Compartir**, **Compartir versión nueva** y **Retirar** ponen a trabajar a un tripulante, y nada se hace público ni se retira antes de que pulses el botón de su tarjeta.
 - **GitHub, Discord y X** reúne los lugares donde se encuentran quienes usan Infinitary.
 

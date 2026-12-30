@@ -101,6 +101,7 @@ La tarjeta dice exactamente qué lo recibiría:
 - **Ejecuta**: el comando exacto.
 - **Se ejecuta en**: el contenedor o la máquina virtual de la tarea, cuando sus comandos [se ejecutan ahí](/es/projects/#working-copies).
   El programa se inicia ahí, y el secreto no queda protegido de los demás programas que hay dentro mientras se ejecuta.
+  En un [sandbox en la nube](/es/projects/#cloud-sandboxes) el secreto sale de tus computadoras, así que Infinitary pregunta cada vez, sin importar lo que hayas permitido antes.
 - **Motivo del tripulante**: el motivo del tripulante, con sus propias palabras.
 
 **Todo lo que se comprobó** enumera lo que Infinitary comprobó sobre el programa, y lo que no pudo comprobar.

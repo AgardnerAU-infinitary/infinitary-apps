@@ -67,6 +67,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | CI's queue (where a check run waits) | CI のキュー | As the app says it: 「CI のキューで待機中」. |
 | clipboard | クリップボード | Where Copy value puts a secret's value. |
 | clone | クローン | 「クローン済み」, never コピー. |
+| cloud sandbox (a provider's, where a task's commands run) | クラウドサンドボックス | サンドボックス alone once it is clear. |
 | code host (where a project's repositories live, such as GitHub) | コードのホスト | Matches プロジェクトのホスト. |
 | collector (an organization's OpenTelemetry collector) | コレクター | Long-vowel mark; "OpenTelemetry Collector" stays as written when it names the product. |
 | command (run in Terminal) | コマンド | Run in 「ターミナル」, macOS's own Japanese name for Terminal. |

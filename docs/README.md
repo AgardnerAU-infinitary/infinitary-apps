@@ -85,9 +85,9 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 - `worker-environments.md`:
   the draft standard for the places workers run,
   the app's driver host,
-  the container and Tart drivers and their check kit,
+  the container, Tart and cloud drivers and their check kit,
   and a project's Runs in:
-  a task's container,
+  a task's container or cloud sandbox,
   its clone and what crosses.
 - `fseventsd.md`: Mac file change service readings, consent to restart, the opt-in automatic restart and session recovery.
 - `heavy-runs.md`: declared heavy runs and the load line on the computer that runs them.

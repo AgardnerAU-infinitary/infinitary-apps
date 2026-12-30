@@ -1060,6 +1060,12 @@ A watch without options, as every window's is, gets the page's stream as it come
   that still is dropped and another is taken once the page rests,
   and each picture of a page gets its still once (`src/main/host/pageStill.bounded.test.ts`).
   A page whose text cursor blinks rests in two pictures, and each gets one still.
+  Chrome mostly refuses or never answers a screenshot it was taking as the page's document was replaced,
+  so a navigation ends the still at once, whose inputs and stream go on,
+  and the new page gets its own still once it rests, even when it looks the same.
+  A still that Chrome refuses on a page that stayed is not asked for again until the page's picture changes.
+  A page too busy to answer holds each input for a second at most and its stream for five,
+  and a still with no answer after a minute is given up (`STILL_HELD_MS`, `STILL_LOST_MS`).
   Linux and Windows send none, since a hidden window there may leave a screenshot unanswered.
 - `field` on each picture says what the page's focus is in: an editable field by its kind (`TASK_BROWSER_FIELD_KINDS`) and its box on the page, or null when it is in none.
   It is absent when the page did not answer in time, as one stopped on a dialog.

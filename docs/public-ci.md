@@ -132,12 +132,28 @@ where a change could choose its own machines,
 also takes the captain's click on a run card that shows each check file it edits (`docs/outside-intake.md`,
 "The review").
 The check files are what decide which checks run, where they run and what installs: `.github/`, `scripts/`, every `package.json` and `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `patches/`, `packaging/` and the `electron-builder*.yml` files.
-`check-file-flag.yml` marks such a pull request before anyone approves a run: it labels it `edits checks` and names its check files in one comment, and removes the label once a later version edits none (`scripts/check-file-flag.mjs`).
-It also labels a pull request whose changed files GitHub lists only in part, since GitHub lists at most 3,000, and says so in that comment.
+`check-file-flag.yml` marks such a pull request before anyone approves a run:
+it labels it `edits checks` and names in one comment the check files its own change edits,
+and removes the label once a later version edits none (`scripts/check-file-flag.mjs`).
+It also labels a pull request whose files it cannot tell for certain, and says so in that comment ("The files a pull request changes").
 It marks and never fails or blocks a pull request, and leaves the project's own pull requests alone.
 Like the agreement check below, it runs from the default branch on `pull_request_target`, checks out only its script and `scripts/intake-labels.mjs`, never the pull request's code, uses no secret beyond its own token, holds only issue and pull request writes (GitHub refuses a label on a pull request without pull request writes), and runs on GitHub's hosted Ubuntu (`tests/check-file-flag.test.ts`).
 Started by hand with a pull request number, it reads any pull request of the project, its own included, so the flag can be proved before an outside copy exists.
 Keep fork workflow write tokens and secrets restricted at the host: an outside pull request gets a read-only token and no secrets.
+
+### The files a pull request changes
+
+GitHub's file list for a pull request (`/pulls/{number}/files`) counts from the base commit GitHub keeps for it, which can stay an older `main` than the one its author merged in.
+The list then names files only `main` changed, and leaves out a change of `main`'s that the author's version took back.
+GitHub's comparison of `main` with the version (`/compare/main...{version}`) counts from the newest `main` the version holds, so `ownFiles` in `scripts/intake-labels.mjs` goes by it.
+The check-file flag, the start below and GitHub's side of intake (`scripts/intake/shadow/fetch-items.mjs`) all read a pull request's files through it.
+
+- The comparison names at most 300 files and does not say when it left some out.
+  The list, which holds up to 3,000, stands in then, and only when it counts from the same commit.
+- Where the two differ, an older kept base explains it.
+  When none does, or no whole answer is left, the files are not certain: the flag labels the pull request and says so, and the start leaves the version to a maintainer's click.
+
+`tests/own-files.bounded.test.ts` checks this over every small history of `main` and a version, with each wrong, cut or refused answer it names.
 
 ### Starting a reviewed version
 
@@ -156,6 +172,8 @@ The conditions it reads again before each start, and its limits, are in `docs/ou
   A rerun that ends in the minute between two such jobs, or after a refused write ended one, gets no note until the version's next run ends.
 - It has no model.
   It checks out only its own scripts, never the pull request's code, reads what a contributor wrote as data and uses no secret beyond its own token.
+- It starts a version only when its files are certain ("The files a pull request changes"), none is in `.github/`, and git's own id of that folder is the same as in the `main` the version holds.
+  A version whose files GitHub cannot give waits alone, and the line goes on.
 - Its token's only write is Actions runs, so it cannot merge, push, approve a review, comment or label; the note it starts can comment and label.
 - It approves the newest waiting run of each workflow on that version, `contributors` first, and never a run whose branch is the project's own, since GitHub also holds some of those.
 - GitHub counts an approved run as its second attempt, so its third rerun is the fifth.

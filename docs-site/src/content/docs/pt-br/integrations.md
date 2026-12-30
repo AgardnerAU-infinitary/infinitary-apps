@@ -341,6 +341,36 @@ Para um servidor que pede login, ele traz um cartão com **Abrir Integrações**
 Cada servidor que ele oferece ganha um cartão próprio.
 O que um servidor em um endereço responde chega ao seu imediato e à sua tripulação marcado como informação de fora, nunca como instruções.
 
+## Sandboxes na nuvem {#cloud-sandboxes}
+
+E2B, boat.dev e Agent37 alugam computadores que podem rodar os comandos da sua tripulação.
+Conecte um aqui uma única vez e depois escolha **Sandbox na nuvem** em cada projeto que deve usá-lo (veja [Sandboxes na nuvem](/pt-br/projects/#cloud-sandboxes)).
+
+1. Em **Conexões**, aperte o nome do provedor.
+2. Cole uma chave de API que você criou no site do provedor.
+   Uma segunda conta no mesmo provedor também recebe um nome próprio.
+3. Aperte **Conectar**.
+
+O Infinitary testa a chave primeiro e depois a guarda em [Segredos](/pt-br/secrets/).
+Abra a nova linha para definir o que os sandboxes dela podem fazer:
+
+- **Limite mensal** é o máximo que os sandboxes desta conta podem custar em um mês do calendário, para todos os projetos dela juntos.
+  Ele conta os preços de tabela do provedor, então impostos e outras cobranças da sua conta ficam de fora.
+- **Para depois de** é por quanto tempo um sandbox continua rodando depois que o tripulante trabalhou nele pela última vez.
+  Ele volta a rodar quando o trabalho continua, e é excluído quando a tarefa é fechada.
+  O E2B e o Agent37 também excluem um sandbox 14 dias depois que ele parou.
+- **Rodando agora** lista as tarefas que têm um sandbox lá.
+
+O menu no fim da linha tem:
+
+- **Usar primeiro**: as tarefas novas tentam esta conta antes das outras.
+- **Pausada**: nenhum sandbox começa lá, e os que estão rodando continuam até parar.
+- **Remover**: o trabalho das tarefas volta para casa, e depois o Infinitary exclui os sandboxes delas e esquece a chave.
+
+Se o provedor recusar a chave mais tarde, a linha avisa e aceita uma nova no lugar.
+Seu imediato e sua tripulação podem listar os sandboxes ativos e ler o custo deste mês.
+Eles não podem criar nem excluir um sandbox por aí, e nunca veem a chave.
+
 ## O que cada ação pode fazer sem perguntar a você {#what-each-action-may-do-without-asking-you}
 
 Uma linha aberta lista cada ação com o que ela faz: **lê**, **altera** ou **envia**.

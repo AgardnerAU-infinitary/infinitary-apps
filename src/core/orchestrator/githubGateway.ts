@@ -1277,6 +1277,9 @@ export class GithubGatewayService {
     return ask.id;
   }
 
+  /** Hears a share GitHub took, to keep both copies' states (`SharedCopies.sent`). */
+  shareSent?: (share: ShareAskFacts, at: number) => void;
+
   /** Shares being published now, so one is never run twice at once. */
   private readonly publishing = new Set<string>();
 
@@ -1302,6 +1305,7 @@ export class GithubGatewayService {
         at: ask.at,
         sleep: this.options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms))),
       });
+      this.shareSent?.(share, ask.at);
       return done({ kind: "answered", status: 201, requestId: null }, JSON.stringify(pull));
     } catch (caught) {
       const why = messageOf(caught);

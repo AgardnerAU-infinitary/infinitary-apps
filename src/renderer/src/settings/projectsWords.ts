@@ -11,6 +11,7 @@ import {
   type ReviewGateRecord,
   readsPullRequestChecks,
 } from "@shared/repos";
+import { CLOUD } from "@shared/runsIn";
 import { runsInLabel } from "@shared/runsInWords";
 import { type DeviceSignIns, devicePlace, wordedPlace } from "@shared/signIns";
 import { AUTONOMY_WORDS, PROJECT_DELIVERY_WORDS, RIGOR_WORDS } from "@shared/vocabulary";
@@ -419,7 +420,9 @@ export function projectRowWords(
   if (repo.noChecks && readsPullRequestChecks(repo)) words.push(PROJECT_ROW_WORDS.noChecks);
   if (runsWhere && repo.runsOn && repo.runsOn !== AUTOMATIC_COMPUTER)
     words.push(PROJECT_ROW_WORDS.runs(runsWhere));
-  if (repo.runsIn) words.push(m.settingsProjectsRowRunsIn({ runtime: runsInLabel(repo.runsIn) }));
+  if (repo.runsIn === CLOUD) words.push(m.settingsProjectsRowRunsInCloud());
+  else if (repo.runsIn)
+    words.push(m.settingsProjectsRowRunsIn({ runtime: runsInLabel(repo.runsIn) }));
   return words;
 }
 

@@ -740,6 +740,15 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
     const mineOpen = own.sections[0]?.rows.filter((one) => one.open).map((one) => one.name);
     expect(mineOpen).toContain("Release checklist");
     expect(mineOpen).not.toContain("Weekly budget");
+    // INF-21991's goal: a panel shared under another name (computers, listed as infinitary-panel-computers)
+    // is shown as shared, so its page is the one the list holds under that name.
+    const renamed = sharing.map((one) =>
+      one.id === PHONE_MADE.shared.id ? { ...one, listing: "infinitary-panel-computers" } : one,
+    );
+    const [renamedRow] = community({ side: "mine", mine: renamed })
+      .sections.flatMap((one) => one.rows ?? [])
+      .filter((one) => one.name === PHONE_MADE.shared.name);
+    expect(renamedRow?.open?.id).toBe("infinitary-panel-computers");
 
     // INF-17593's goal: in Arabic the app's own lines read right to left even when they open with a
     // Latin word. iOS gives a line the direction of its first letter, here the M of 19.00M, so the

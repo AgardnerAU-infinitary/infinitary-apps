@@ -35,6 +35,7 @@ async function community(
   made: Parameters<typeof communityLists>[0]["made"] = {
     items: async () => [],
     login: () => undefined,
+    links: () => [],
   },
   counted?: CountedAdds,
   facts: Parameters<typeof communityLists>[0]["facts"] = NO_FACTS,
@@ -475,16 +476,23 @@ describe("Community's lists", () => {
       items: async () => [
         { ...item, id: "tokyo-clock" },
         { ...item, id: "sams-clock" },
+        { ...item, id: "notes" },
       ],
       login: () => "Ana-R",
+      // The approved plan for linked copies: one shared under another name is theirs by its saved link.
+      links: () => [
+        { listing: "ana-notes", kind: "panel", item: "notes", repositoryId: 7, author: "ana-r" },
+      ],
     });
     try {
       h.list(
         listed("panel", "tokyo-clock", [["1.0.0", "a".repeat(40)]]),
         listed("runbook", "standup-notes", [["1.0.0", "a".repeat(40)]]),
         listed("panel", "sams-clock", [["1.0.0", "a".repeat(40)]], { author: "sam-r" }),
+        listed("panel", "ana-notes", [["1.0.0", "a".repeat(40)]], { repositoryId: 7 }),
       );
       expect(stands(await lists.find({ words: "", read: "newest" }))).toEqual({
+        "ana-notes": { mine: true },
         "sams-clock": {},
         "standup-notes": {},
         "tokyo-clock": { mine: true },

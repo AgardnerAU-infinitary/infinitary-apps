@@ -101,6 +101,7 @@ O cartão diz exatamente o que o receberia:
 - **Executa**: o comando exato.
 - **Roda em**: o contêiner ou a máquina virtual da própria tarefa, quando os comandos dela [rodam ali](/pt-br/projects/#working-copies).
   O programa inicia ali, e o segredo não fica protegido dos outros programas que estão ali enquanto ele roda.
+  Em um [sandbox na nuvem](/pt-br/projects/#cloud-sandboxes) o segredo sai dos seus computadores, então o Infinitary pergunta toda vez, não importa o que você permitiu antes.
 - **Motivo do tripulante**: o motivo do tripulante, com as próprias palavras.
 
 **Tudo o que foi verificado** lista o que o Infinitary verificou sobre o programa, e o que não conseguiu verificar.

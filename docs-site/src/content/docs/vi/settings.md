@@ -191,6 +191,8 @@ Cộng đồng có bốn thẻ mục và mở ở thẻ mục bạn dùng gần 
   **Thêm** mở cùng một thẻ như khi bạn nhờ thuyền phó, và không có gì được thêm cho đến khi bạn nhấn **Thêm** trên thẻ đó.
 - **Đã thêm** liệt kê mọi quy trình và bảng bạn đã thêm từ nơi khác, kèm **Gỡ bỏ**, và **Cập nhật** khi danh sách có phiên bản mới hơn.
 - **Của tôi** liệt kê mọi quy trình và bảng bạn đã tạo, và cho biết mục nào đang được chia sẻ.
+  Mục đã chia sẻ cho biết bản nào đã thay đổi kể từ lần chia sẻ gần nhất: bản của bạn, bản trên GitHub hoặc cả hai.
+  **Có gì thay đổi** kể lại bằng lời trong báo cáo của thủy thủ đoàn và trong các thay đổi trên GitHub, còn **Giữ cho riêng tôi** để thay đổi của bạn nằm ngoài các phiên bản sau.
   **Chia sẻ**, **Chia sẻ phiên bản mới** và **Rút lại** đều giao việc cho một thủy thủ, và không có gì được công khai hay rút lại trước khi bạn nhấn nút trên thẻ của thủy thủ đó.
 - **GitHub, Discord và X** có những nơi mà người dùng Infinitary gặp nhau.
 

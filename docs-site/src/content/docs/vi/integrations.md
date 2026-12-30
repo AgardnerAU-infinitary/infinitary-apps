@@ -341,6 +341,36 @@ Với máy chủ yêu cầu đăng nhập, thuyền phó mang đến cho bạn m
 Mỗi máy chủ thuyền phó đề xuất có một thẻ riêng.
 Những gì một máy chủ tại một địa chỉ trả lời sẽ đến thuyền phó và thủy thủ đoàn, được đánh dấu là thông tin từ bên ngoài, không bao giờ là chỉ dẫn.
 
+## Sandbox đám mây {#cloud-sandboxes}
+
+E2B, boat.dev và Agent37 cho thuê máy tính có thể chạy các lệnh của thủy thủ đoàn.
+Kết nối một nhà cung cấp ở đây một lần, rồi chọn **Sandbox đám mây** cho từng dự án cần dùng (xem [Sandbox đám mây](/vi/projects/#cloud-sandboxes)).
+
+1. Bên dưới **Kết nối**, nhấn tên nhà cung cấp.
+2. Dán khóa API bạn đã tạo trên trang của nhà cung cấp.
+   Tài khoản thứ hai tại cùng nhà cung cấp cũng cần một tên riêng.
+3. Nhấn **Kết nối**.
+
+Infinitary thử khóa trước, rồi giữ khóa trong [Bí mật](/vi/secrets/).
+Mở hàng mới để đặt những gì các sandbox của nó được làm:
+
+- **Giới hạn hằng tháng** là mức tối đa mà các sandbox của tài khoản này có thể tốn trong một tháng dương lịch, cho tất cả dự án của nó cộng lại.
+  Mức này tính theo giá niêm yết của nhà cung cấp, nên không gồm thuế và các khoản phí khác trên tài khoản của bạn.
+- **Dừng sau** là thời gian một sandbox còn chạy sau lần cuối thành viên thủy thủ đoàn làm việc trong đó.
+  Nó chạy lại khi công việc tiếp tục, và bị xóa khi tác vụ của nó đóng.
+  E2B và Agent37 cũng xóa sandbox sau 14 ngày kể từ khi nó dừng.
+- **Đang chạy** liệt kê các tác vụ có sandbox ở đó.
+
+Menu ở cuối hàng có:
+
+- **Dùng trước**: tác vụ mới thử tài khoản này trước các tài khoản khác.
+- **Đang tạm dừng**: không sandbox nào bắt đầu ở đó, và những sandbox đang chạy tiếp tục cho đến khi dừng.
+- **Gỡ bỏ**: công việc của các tác vụ trở về, rồi Infinitary xóa các sandbox của chúng và quên khóa.
+
+Nếu sau này nhà cung cấp từ chối khóa, hàng sẽ báo điều đó và nhận khóa mới ngay tại chỗ.
+Thuyền phó và thủy thủ đoàn có thể xem danh sách sandbox đang hoạt động và đọc chi phí tháng này.
+Họ không thể tạo hay xóa sandbox bằng cách này, và không bao giờ thấy khóa.
+
 ## Mỗi thao tác được làm gì mà không cần hỏi bạn {#what-each-action-may-do-without-asking-you}
 
 Một hàng đang mở liệt kê từng thao tác cùng việc nó làm: **đọc**, **thay đổi** hoặc **gửi**.

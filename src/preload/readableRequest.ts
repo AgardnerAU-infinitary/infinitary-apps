@@ -319,6 +319,7 @@ export const REQUEST_COPY = {
   "inf:integrations:other-account": INTEGRATION_SIGN_IN,
   "inf:integrations:sign-in-again": INTEGRATION_SIGN_IN,
   "inf:integrations:discord": INTEGRATION_SIGN_IN,
+  "inf:integrations:cloud": INTEGRATION_SIGN_IN,
   // Settings shows why each of these was not made beside its control.
   "inf:settings:local-orchestrator:set": {
     fallback: m.settingsLocalSeatSaveFailed(),

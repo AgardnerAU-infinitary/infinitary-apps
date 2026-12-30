@@ -3,7 +3,8 @@ import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { awayWord } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import { catalogEntry } from "@shared/providers";
-import { RUNTIME_NAMES } from "@shared/runsIn";
+import { cloudRunsOnlyHere } from "@shared/repos";
+import { CLOUD, RUNTIME_NAMES } from "@shared/runsIn";
 import type { PlacedSpec, WorkOrderChannel, WorkOrderResponse } from "@shared/work";
 import { DeviceOutOfReachError } from "../connection/connection";
 import {
@@ -131,6 +132,7 @@ export class PlacedOpens {
         deviceId,
         FENCED_READER,
       );
+    if (spec.runsIn === CLOUD) throw new Error(cloudRunsOnlyHere());
     if (spec.runsIn && !this.reach.listsChange(deviceId, runsInChange(spec.runsIn)))
       throw new ComputerBehindError(
         `${this.reach.nameOf(deviceId)} must be updated before it can run this task's commands in ${RUNTIME_NAMES[spec.runsIn]}.`,

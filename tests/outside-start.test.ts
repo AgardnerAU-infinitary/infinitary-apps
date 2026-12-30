@@ -3,6 +3,16 @@ import { describe, expect, it, vi } from "vitest";
 import { GITHUB_STARTS, readStarts, SETTING_FILE } from "../scripts/intake/sending.mjs";
 import { passMark, readPass } from "../scripts/intake-labels.mjs";
 import {
+  type Commits,
+  KEPT_BASE,
+  MAINS_500,
+  MERGED_HEAD,
+  MERGED_MAIN,
+  mergedMain,
+  OWN_500,
+  pullFiles,
+} from "./helpers/gitHubChanges";
+import {
   addPull,
   addRun,
   addVersion,
@@ -951,6 +961,97 @@ describe("staying until the work is done", () => {
     };
     expect((await reads(12)) - (await reads(2))).toBe(20);
   });
+});
+
+// The ask of INF-23758: a version that changes .github/ keeps its own click whatever GitHub's lists say,
+// and one that does not is not held for files main changed. The rule over every small history is
+// tests/own-files.bounded.test.ts's; these are the two pull requests GitHub listed wrongly, at the
+// limits GitHub has, and what else its answers can hold.
+describe("the files a version itself changes", () => {
+  /** A passed version whose author merged main in, while GitHub still counts its files from an older main. */
+  const merged = (commits: Commits, base = KEPT_BASE) =>
+    passed((world, pull) => {
+      const { [MERGED_HEAD]: version, ...mains } = commits;
+      world.commits = version ? { ...mains, [pull.head.sha]: version } : mains;
+      world.main = MERGED_MAIN;
+      pull.base.sha = base;
+      const { files, changed_files } = pullFiles(world.commits, base, pull.head.sha);
+      world.files[1897] = files;
+      pull.changed_files = changed_files;
+    });
+  const many = (count: number, folder: string) =>
+    Array.from({ length: count }, (_, index) => `${folder}/${index}.ts`);
+
+  it.each<[string, Commits]>([
+    ["#500, whose list named 2,963 files of main's, .github/ among them", mergedMain()],
+    [
+      "#2099, whose list was cut short at 3,000 besides",
+      mergedMain({ own: many(159, "scripts"), mains: [...MAINS_500, ...many(3_200, "src/main")] }),
+    ],
+  ])("starts %s", async (_name, commits) => {
+    const { world, pull } = merged(commits);
+    expect(world.files[1897]?.some((file) => file.filename.startsWith(".github/"))).toBe(true);
+    const { writes } = await run(world);
+    expect(writes).toHaveLength(2);
+    expect(waiting(world, pull.head.sha)).toEqual([]);
+  });
+
+  it("starts one that changes more files than a comparison names, all of them listed", async () => {
+    const { world } = merged(mergedMain({ own: many(320, "src/own") }), MERGED_MAIN);
+    expect((await run(world)).writes).toHaveLength(2);
+  });
+
+  it.each<[string, () => ReturnType<typeof merged>, string]>([
+    [
+      "a workflow of its own among main's",
+      () => merged(mergedMain({ own: [...OWN_500, ".github/workflows/mine.yml"] })),
+      "it changes .github/",
+    ],
+    [
+      "main's newer workflow taken back, which GitHub's list leaves out",
+      () => {
+        const undone = [".github/workflows/ci.yml"];
+        return merged(mergedMain({ mains: [...undone, "src/core/tasks/board.ts"], undone }));
+      },
+      "it changes .github/",
+    ],
+    [
+      "more files than a comparison names, listed from an older main",
+      () => merged(mergedMain({ own: many(320, "src/own") })),
+      "does not list all its files for certain",
+    ],
+    [
+      "a list that differs from the comparison though both count from the same main",
+      () => {
+        const given = merged(mergedMain(), MERGED_MAIN);
+        given.world.files[1897]?.shift();
+        given.pull.changed_files -= 1;
+        return given;
+      },
+      "does not list all its files for certain",
+    ],
+  ])("leaves the click to a maintainer on %s", async (_name, make, why) => {
+    const { writes, said } = await run(make().world);
+    expect(writes).toEqual([]);
+    expect(said).toContain(why);
+  });
+
+  it.each(["comparison", "list", "folder"] as const)(
+    "starts nothing on a version whose %s GitHub cannot give, and still starts the next one",
+    async (read) => {
+      const { world, pull } = passed((given) => {
+        const next = addPull(given, 1898, "bob");
+        given.now += MINUTE;
+        say(given, 1898, passMark(next.head.sha));
+      });
+      const next = world.runs.filter((each) => each.head_sha !== pull.head.sha);
+      const { writes, said } = await run(world, {
+        unread: (kind, of) => kind === read && [pull.head.sha, "1897"].includes(of),
+      });
+      expect(writes.toSorted()).toEqual(next.map((each) => `approve ${each.id}`));
+      expect(said).toContain("#1897: not started: GitHub does not list all its files for certain");
+    },
+  );
 });
 
 describe("the pass mark and the setting", () => {

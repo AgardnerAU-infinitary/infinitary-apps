@@ -1,9 +1,9 @@
 import { chmodSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ContainerRuntime, RuntimeFact } from "@shared/runsIn";
+import type { ContainerRuntime, EnvironmentKind, RuntimeFact } from "@shared/runsIn";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { refuseUncontained, runtimeFact } from "./runtimeFacts";
+import { refuseUncontained, runtimeFact, runtimeRefusal } from "./runtimeFacts";
 
 // INF-18976's goal: every computer reports "its runtimes as typed facts", a missing runtime
 // "refuses the start, says what passes", and Antigravity's crewmates are refused "by name".
@@ -61,10 +61,12 @@ describe("what a container runtime says of itself", () => {
 
 describe("a start whose commands run in a container", () => {
   const facts = (state: RuntimeFact["state"]) => ({
-    fact: async (runtime: ContainerRuntime) => ({ runtime, state }),
+    refusal: async (runtime: EnvironmentKind) =>
+      runtimeRefusal({ runtime: runtime as ContainerRuntime, state }, null),
   });
-  const refusal = (...input: Parameters<typeof refuseUncontained>) =>
-    refuseUncontained(...input).then(
+  type Refuse = Parameters<typeof refuseUncontained>;
+  const refusal = (...input: [Refuse[0], Refuse[1], Refuse[2]]) =>
+    refuseUncontained(...input, "t-1").then(
       () => undefined,
       (error: Error) => error.message,
     );
@@ -86,5 +88,13 @@ describe("a start whose commands run in a container", () => {
     expect(await refusal("tart-linux", "openai-codex", facts("ready"))).toBeUndefined();
     expect(await refusal("tart-linux", "openai-codex", facts("missing"))).toMatch(/Tart is not/);
     expect(await refusal("tart-linux", "openai-codex", facts("unsupported"))).toMatch(/silicon/);
+  });
+
+  // INF-18980's goal: "Only Pi-run crewmates reach cloud sandboxes in this piece."
+  it("goes to a cloud provider only with a model the app itself runs the tools of", async () => {
+    const open = { refusal: async () => undefined };
+    expect(await refusal("cloud", "openai-codex", open)).toBeUndefined();
+    for (const provider of ["anthropic-claude", "google-antigravity"])
+      expect(await refusal("cloud", provider, open), provider).toMatch(/cloud sandbox/);
   });
 });

@@ -341,6 +341,36 @@ For a server that asks for a sign-in, it brings you a card with **Open Integrati
 Each server it offers gets a card of its own.
 What a server at an address answers reaches your first mate and crew marked as information from outside, never as instructions.
 
+## Cloud sandboxes
+
+E2B, boat.dev and Agent37 rent out computers that can run your crew's commands.
+Connect one here once, then choose **Cloud sandbox** for each project that should use it (see [Cloud sandboxes](/projects/#cloud-sandboxes)).
+
+1. Under **Connections**, press the provider's name.
+2. Paste an API key you made on the provider's site.
+   A second account at the same provider also takes a name of its own.
+3. Press **Connect**.
+
+Infinitary tries the key first, then keeps it in [Secrets](/secrets/).
+Open the new row to set what its sandboxes may do:
+
+- **Monthly limit** is the most this account's sandboxes may cost in one calendar month, for all its projects together.
+  It counts the provider's list prices, so taxes and other charges on your account are not in it.
+- **Stops after** is how long a sandbox runs on after the crewmate last worked in it.
+  It starts again when the work goes on, and it is deleted when its task closes.
+  E2B and Agent37 also delete a sandbox 14 days after it stopped.
+- **Running now** lists the tasks with a sandbox there.
+
+The menu at the end of the row has:
+
+- **Use first**: new tasks try this account before the others.
+- **Paused**: no sandbox starts there, and running ones go on until they stop.
+- **Remove**: the tasks' work comes home, then Infinitary deletes their sandboxes and forgets the key.
+
+If the provider refuses the key later, the row says so and takes a new one in its place.
+Your first mate and your crew can list the active sandboxes and read this month's cost.
+They cannot make or delete a sandbox this way, and they never see the key.
+
 ## What each action may do without asking you
 
 An open row lists each action with what it does: **reads**, **changes** or **sends**.

@@ -101,6 +101,7 @@ La carte indique exactement ce qui le recevrait :
 - **Exécute** : la commande exacte.
 - **S’exécute dans** : le conteneur ou la machine virtuelle propre à la tâche, quand ses commandes [s’y exécutent](/fr/projects/#working-copies).
   Le programme y démarre, et le secret n’est pas protégé des autres programmes qui s’y trouvent pendant l’exécution.
+  Dans une [sandbox cloud](/fr/projects/#cloud-sandboxes), le secret quitte vos ordinateurs, donc Infinitary demande à chaque fois, quoi que vous ayez autorisé avant.
 - **Raison de l’équipier** : la raison de l’équipier, dans ses propres mots.
 
 **Tout ce qui a été vérifié** liste ce qu’Infinitary a vérifié sur le programme, et ce qu’il n’a pas pu vérifier.

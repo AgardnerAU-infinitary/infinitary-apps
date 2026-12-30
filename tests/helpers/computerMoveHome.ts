@@ -265,9 +265,9 @@ export function computerMoveHome() {
         ? {
             leftovers: { begin: async () => {}, settled: async () => {}, leave: options.leave },
             environments: {
-              fact: async (runtime) => ({ runtime, state: "ready" as const }),
-              open: async ({ runtime }) => ({
-                runtime,
+              refusal: async () => undefined,
+              open: async () => ({
+                name: "Docker",
                 enter: "/unused",
                 size: { cpus: 2, memoryMiB: 4096 },
               }),

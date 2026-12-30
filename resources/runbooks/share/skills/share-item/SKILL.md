@@ -80,6 +80,9 @@ Then run:
 
 It uses a new public repository named after the item. Add `--repository <name>` when the captain names one of theirs; files go in a folder of their own there and nothing else in it changes.
 A new version goes to the repository its listing already names.
+When you were asked in words, not from Settings, and the item's id differs from the folder's, add `--item <id>` with the id `list` names.
+An item has one listing: when the draft says it is already shared under another id, set that id in the copy's manifest and draft again.
+When the draft says a change the captain keeps to themselves would go out, take the lines it names out of the copy; add `--share-kept <change>`, with the name the draft gives that change, only when the captain says to share that one after all.
 When the draft says that repository was renamed, rename it back yourself with `{{tool:github_write}}` as the draft says, giving the reason; it goes only on the captain's yes, and you draft again after it.
 
 Without a GitHub sign-in it says so and gives the card action that opens the sign-in. Show that card, set a check-back of a few minutes, and draft again once they signed in.

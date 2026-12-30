@@ -8,6 +8,7 @@ import type { McpPolicy } from "@shared/mcpPolicy";
 import type { IntegrationAsk } from "@shared/writeAsk";
 import type { ComputerPort } from "../computers/computers";
 import { contractChange } from "../connection/contractChanges";
+import type { CloudSandboxes } from "../environments/cloudSandboxes";
 import type { CoreEventSink } from "../events";
 import type { ForgeSignIns } from "../forge";
 import type { HostCapabilities } from "../host";
@@ -33,6 +34,7 @@ import { keptWriteHand } from "./keptWriteHand";
 import type { KeysReady } from "./keysReady";
 import { OutsideReads } from "./outsideReads";
 import { PanelAsks } from "./panelAsks";
+import { cloudIntegration } from "./providers/cloud/cloudIntegration";
 import { type DiscordBinding, discordIntegration } from "./providers/discord/discordIntegration";
 import { forgeHostIntegration } from "./providers/forgeHosts";
 import { githubIntegration } from "./providers/github";
@@ -107,6 +109,7 @@ export function startHomeIntegrations(options: {
     | "listLive"
     | "liveOrClosedSinceIds"
     | "note"
+    | "projects"
   >;
   /** The decision models, built after the integrations and read only once a call would ask (INF-7339 piece 6). */
   decisions: () => InsideJobModels;
@@ -126,6 +129,8 @@ export function startHomeIntegrations(options: {
      */
     on: (deviceId: string | null) => EffectivePolicy;
   };
+  /** The accounts at cloud sandbox providers, each a row here. */
+  cloud: CloudSandboxes;
   now: () => number;
   emit: CoreEventSink;
   /** Where heard directions can let a write go, for Settings (`directionYeses`). */
@@ -250,6 +255,15 @@ export function startHomeIntegrations(options: {
       ...(googleBinding ? [googleBinding] : []),
       mcpBinding,
       discordBinding,
+      ...(options.cloud.supported
+        ? [
+            cloudIntegration({
+              sandboxes: options.cloud,
+              projectName: (id) => tasks.projects.get(id)?.name,
+              changed: () => integrationsChanged(),
+            }),
+          ]
+        : []),
       panelOffersIntegration({
         panels: () => offering,
         // What a panel read may come back in its answers, so they go when the shortest-kept of it does.

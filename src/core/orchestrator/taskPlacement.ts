@@ -535,7 +535,13 @@ export class TaskPlacement {
     // would seed its copy from its default workspace (docs/agents-reach.md).
     if (!record.repoId) return isUnsafeDataReader(record);
     const repo = this.options.repos.get(record.repoId);
-    return !repo || runsHereOnly(repo) !== null;
+    return !repo || this.hereOnly(record, repo) !== null;
+  }
+
+  /** `runsHereOnly` for one task: once begun, its commands keep the place they have, whatever its project says by then. */
+  private hereOnly(record: PlacementRecord, repo: RepoView): string | null {
+    const runsIn = record.startedAt ? record.runsIn : repo.runsIn;
+    return runsHereOnly({ kind: repo.kind, runsIn });
   }
 
   /** The project's Runs on for a task of its, or null where it runs on this Mac. */
@@ -680,7 +686,7 @@ export class TaskPlacement {
     if (record.repoId && !repo) return `${handle} has no project, so it runs on ${HERE.this}.`;
     if (repo?.kind === "personal")
       return `${handle} builds in your personal workspace, which stays on ${HERE.this}.`;
-    const here = repo ? runsHereOnly(repo) : null;
+    const here = repo ? this.hereOnly(record, repo) : null;
     if (repo && here) return `${handle} is in ${repo.name}. ${here}`;
     if (ask === AUTOMATIC_COMPUTER && !record.repoId)
       return "Automatic needs a project that can run on another computer.";

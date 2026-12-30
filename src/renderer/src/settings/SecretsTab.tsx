@@ -1068,20 +1068,29 @@ function Kept({ forProgram, copy }: { forProgram: boolean; copy: React.ReactNode
   );
 }
 
-/** What each app service's kept entry says, and where in Settings → Intelligence it is managed. */
-const KEPT_FOR: Record<SecretConsumer, { note: () => string; open: () => void }> = {
+/** What each app service's kept entry says, and where in Settings it is managed. */
+const KEPT_FOR: Record<
+  SecretConsumer,
+  { note: () => string; open: () => void; where?: () => string }
+> = {
   "usage-report": { note: m.settingsSecretsKeptUsageReport, open: openUsageConnection },
   "web-search": { note: m.settingsSecretsKeptWebSearch, open: openWebSearchServices },
   "decision-models": { note: m.settingsSecretsKeptDecisionModels, open: openDecisionModels },
   "live-voice": { note: m.settingsSecretsKeptLiveVoice, open: openLiveVoiceKey },
   "custom-api": { note: m.settingsSecretsKeptCustomApi, open: openCustomApis },
+  "cloud-sandboxes": {
+    note: m.settingsSecretsKeptCloud,
+    open: openIntegrations,
+    where: m.settingsSecretsManageInIntegrations,
+  },
 };
 
 /**
  * A reporting connection's header, a search service's key, a decision
- * model's key or a custom API's key given from Secrets (docs/secrets.md,
- * "App sign-ins"): saving the connection, adding the service, turning the
- * model on with its key in Settings → Intelligence or pressing Allow on the
+ * model's key, a custom API's key or a cloud provider's key given from Secrets
+ * (docs/secrets.md, "App sign-ins"): saving the connection, adding the
+ * service, turning the model on with its key in Settings → Intelligence,
+ * connecting the account in Settings → Integrations or pressing Allow on the
  * give's card was the consent, and it is changed or removed there.
  */
 function KeptForConnection({ consumer }: { consumer: SecretConsumer }) {
@@ -1091,7 +1100,7 @@ function KeptForConnection({ consumer }: { consumer: SecretConsumer }) {
       <p className="fm-secrets-kept-note">{kept.note()}</p>
       <div className="fm-secrets-actions">
         <Button variant="secondary" onClick={kept.open}>
-          {m.settingsSecretsManageInIntelligence()}
+          {(kept.where ?? m.settingsSecretsManageInIntelligence)()}
         </Button>
       </div>
     </div>

@@ -193,6 +193,8 @@ Community hat vier Tabs und öffnet sich auf dem zuletzt genutzten, bis du das F
   **Hinzufügen** öffnet dieselbe Karte wie eine Bitte an deinen ersten Offizier, und nichts wird hinzugefügt, bevor du dort **Hinzufügen** drückst.
 - **Hinzugefügt** listet jeden Leitfaden und jedes Panel auf, die du von anderswo hinzugefügt hast, mit **Entfernen** und mit **Aktualisieren**, sobald eine neuere Version gelistet ist.
 - **Von mir** listet jeden Leitfaden und jedes Panel auf, die du gemacht hast, und ob sie geteilt sind.
+  Bei einem geteilten Eintrag steht, welche Kopie sich seit dem letzten Teilen geändert hat: deine, die auf GitHub oder beide.
+  **Was sich geändert hat** beschreibt es mit den Worten der Berichte deiner Crew und der Änderungen auf GitHub, und **Für mich behalten** lässt eine Änderung von dir aus späteren Versionen heraus.
   **Teilen**, **Neue Version teilen** und **Zurücknehmen** setzen jeweils ein Crewmitglied an, und nichts wird öffentlich oder zurückgenommen, bevor du die Schaltfläche auf dessen Karte drückst.
 - **GitHub, Discord und X** enthält die Orte, an denen sich Menschen treffen, die Infinitary nutzen.
 

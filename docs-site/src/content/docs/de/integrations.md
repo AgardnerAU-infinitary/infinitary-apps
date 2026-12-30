@@ -341,6 +341,36 @@ Für einen Server, der eine Anmeldung verlangt, bringt er dir eine Karte mit **I
 Jeder Server, den er anbietet, bekommt eine eigene Karte.
 Was ein Server unter einer Adresse antwortet, erreicht deinen ersten Offizier und deine Crew als Informationen von außen gekennzeichnet, nie als Anweisungen.
 
+## Cloud-Sandboxes {#cloud-sandboxes}
+
+E2B, boat.dev und Agent37 vermieten Computer, die die Befehle deiner Crew ausführen können.
+Verbinde hier einmal einen davon und wähle dann **Cloud-Sandbox** für jedes Projekt, das ihn nutzen soll (siehe [Cloud-Sandboxes](/de/projects/#cloud-sandboxes)).
+
+1. Drück unter **Verbindungen** auf den Namen des Anbieters.
+2. Füg einen API-Schlüssel ein, den du auf der Website des Anbieters erstellt hast.
+   Ein zweites Konto beim selben Anbieter bekommt auch einen eigenen Namen.
+3. Drück **Verbinden**.
+
+Infinitary probiert den Schlüssel zuerst aus und bewahrt ihn dann in [Geheimnisse](/de/secrets/) auf.
+Öffne die neue Zeile, um festzulegen, was ihre Sandboxes dürfen:
+
+- **Monatslimit** ist der Betrag, den die Sandboxes dieses Kontos in einem Kalendermonat höchstens kosten dürfen, für alle seine Projekte zusammen.
+  Es rechnet mit den Listenpreisen des Anbieters; Steuern und andere Kosten auf deinem Konto sind nicht enthalten.
+- **Hält an nach** ist die Zeit, die eine Sandbox weiterläuft, nachdem das Crewmitglied zuletzt darin gearbeitet hat.
+  Sie startet wieder, wenn die Arbeit weitergeht, und wird gelöscht, wenn ihre Aufgabe abgeschlossen ist.
+  E2B und Agent37 löschen eine Sandbox auch 14 Tage, nachdem sie angehalten hat.
+- **Läuft gerade** listet die Aufgaben auf, die dort eine Sandbox haben.
+
+Das Menü am Ende der Zeile hat:
+
+- **Zuerst verwenden**: Neue Aufgaben probieren dieses Konto vor den anderen.
+- **Pausiert**: Dort startet keine Sandbox, und laufende laufen weiter, bis sie anhalten.
+- **Entfernen**: Die Arbeit der Aufgaben kommt nach Hause, dann löscht Infinitary ihre Sandboxes und vergisst den Schlüssel.
+
+Lehnt der Anbieter den Schlüssel später ab, sagt die Zeile das und nimmt an seiner Stelle einen neuen an.
+Dein erster Offizier und deine Crew können die aktiven Sandboxes auflisten und die Kosten dieses Monats lesen.
+Sie können auf diesem Weg keine Sandbox erstellen oder löschen und sehen den Schlüssel nie.
+
 ## Was jede Aktion ohne Rückfrage tun darf {#what-each-action-may-do-without-asking-you}
 
 Eine geöffnete Zeile listet jede Aktion mit dem, was sie tut: **liest**, **ändert** oder **sendet**.

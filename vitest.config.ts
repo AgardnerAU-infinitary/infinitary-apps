@@ -85,9 +85,17 @@ const isolatedUnit = [
   // Autospies node:fs, whose spies stay on Node's own fs objects for the rest
   // of a shared worker and leave its read streams unopened (tests/helpers/pureProject.ts).
   "src/core/integrations/savedOutsideData.test.ts",
-  // Reads as Windows by mocking ../platform, which a shared worker may
+  // Holds each read's deadline by mocking node:timers, which must reach diskVolumes.ts, which a
+  // shared worker may already hold through another file's import.
+  "src/core/placed/diskVolumes.test.ts",
+  // Read as Windows by mocking ../platform, which a shared worker may
   // already hold through another file's import.
   "src/core/claude/claudeCli.windowsHome.test.ts",
+  "src/core/environments/cloudSandboxes.test.ts",
+  // Stand a provider kept in memory in for the real ones by mocking the drivers' providers.ts,
+  // which a shared worker may already hold; its key would then be sent to the provider itself.
+  "src/core/environments/cloudSandboxes.bounded.test.ts",
+  "src/core/integrations/providers/cloud/cloudIntegration.test.ts",
   // Reads as a Mac by mocking @core/platform, which a shared worker may
   // already hold through another file's import.
   "src/main/reset/atStart.test.ts",
@@ -191,7 +199,7 @@ const isolatedUnit = [
   "src/core/claude/claudeSession.record.test.ts",
   "src/core/claude/claudeSession.test.ts",
   "src/core/claude/claudeStoreLease.test.ts",
-  // Reads as Windows by mocking ../platform, which a shared worker may
+  // Read as Windows by mocking ../platform, which a shared worker may
   // already hold through another file's import.
   "src/core/claude/claudeQuota.windowsHome.test.ts",
   // Importing the Claude SDK writes a process environment variable.

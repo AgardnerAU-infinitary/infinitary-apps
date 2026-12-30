@@ -4,6 +4,7 @@ import type { MineItem } from "./listingShare";
 import { newestListed } from "./newestListed";
 import { PANEL_PREVIEW_THEMES } from "./panelPreviewFiles";
 import { PERSONAL_ID_MAX_LENGTH, PERSONAL_ID_PATTERN } from "./personal/storeRequest";
+import type { CopiesView, CopyChangeAnswer, CopyChangeRequest } from "./sharedCopies";
 
 /**
  * One panel or runbook in the public registry: the one owner of what its
@@ -411,6 +412,10 @@ export type ListingsApi = {
   find: (ask: ListedAsk) => Promise<ListedFound>;
   /** The captain's own panels and runbooks, each with how it stands in the list as last read. */
   mine: () => Promise<MineItem[]>;
+  /** The same with how each one's copies stand; `fresh` reads the shared ones on GitHub first. */
+  copies: (fresh?: boolean) => Promise<CopiesView>;
+  /** Keeps a change out of later versions, or says which item a listing belongs to. */
+  link: (request: CopyChangeRequest) => Promise<CopyChangeAnswer>;
   /** What a listed runbook's files say or a listed panel reaches, read there and added nowhere. */
   look: (id: string) => Promise<ListedLook>;
   /** A shared panel's picture; asked only for one its row names, which an older home's never does. */

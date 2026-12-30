@@ -16,6 +16,7 @@ The container keeps its place for as long as it is open,
 and the entry says it is a container (`LoadRun.container`).
 Once admitted it is no command of the task (`runsNoCommand`),
 so it never keeps the task from moving, resting or closing.
+A cloud sandbox takes none of the computer's processors, so it has no place in the line.
 
 ## Asking and running
 

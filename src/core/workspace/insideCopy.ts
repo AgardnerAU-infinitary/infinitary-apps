@@ -29,6 +29,8 @@ export type InsideCopy = {
   start: Start;
   /** Git's address for the copy, with git's own `options` for the side inside. */
   address: (options?: readonly string[]) => string;
+  /** The clone here already holds all it does, and it has stopped: reading it would start it for nothing. */
+  home?: boolean;
 };
 
 type Find = (taskId: string) => Promise<InsideCopy | undefined>;
@@ -208,6 +210,7 @@ export function leftInside(id: string): readonly string[] {
 
 /** Makes the clone at `cwd` hold what the copy inside does: commits, saved work, edits and which branch it is on. */
 export async function bringOut(cwd: string, copy: InsideCopy): Promise<void> {
+  if (copy.home) return;
   const said = await scriptInside(copy.start, SNAPSHOT, [copy.path]);
   if (brought.get(copy.id)?.said === said) return;
   const { branch, head, tree, left } = snapshotIn(said);
@@ -248,7 +251,11 @@ export async function bringOut(cwd: string, copy: InsideCopy): Promise<void> {
 /** The copy's environment is gone, and what it last said with it. */
 export function forgetInside(id: string): void {
   brought.delete(id);
+  given.delete(id);
 }
+
+/** The refs each copy was last given, as they stood. */
+const given = new Map<string, string>();
 
 /** Gives the copy inside the clone's own refs `names`, as they stand here. */
 export async function giveInside(
@@ -256,7 +263,13 @@ export async function giveInside(
   copy: InsideCopy,
   names: readonly string[],
 ): Promise<void> {
-  if (names.length) await push(cwd, copy, names.map(same));
+  if (names.length === 0) return;
+  // i18n-exempt: git's own words
+  const at = await git(cwd, ["for-each-ref", "--format=%(objectname) %(refname)", ...names]);
+  // One that has stopped is started for what is new to it, and once.
+  if (copy.home && given.get(copy.id) === at) return;
+  await push(cwd, copy, names.map(same));
+  given.set(copy.id, at);
 }
 
 /** Checks a branch inside out, moved to `at` when that is given and is a commit the copy holds. */

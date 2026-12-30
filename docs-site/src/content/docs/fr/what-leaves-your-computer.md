@@ -54,6 +54,13 @@ Rien d’autre de votre projet ne les accompagne.
 Désactivez **Génération de vidéos** dans Réglages → **Intelligence** et rien ne part.
 Voir [Génération de vidéos](/fr/subscriptions-and-quota/#video-generation).
 
+## Le code dans une sandbox cloud {#code-in-a-cloud-sandbox}
+
+Quand vous laissez les commandes d’un projet s’exécuter dans une sandbox cloud, son code, les fichiers de la tâche et les commandes vont au fournisseur que vous avez autorisé : E2B, boat.dev ou Agent37.
+Ils vont dans votre propre compte chez lui, et seulement après votre autorisation pour ce projet.
+Vos connexions restent sur votre ordinateur, et un secret n’entre dans une sandbox que pour une exécution que vous autorisez.
+Voir [Sandbox cloud](/fr/projects/#cloud-sandboxes).
+
 ## Vos projets vont là où ils sont hébergés {#your-projects-go-where-they-live}
 
 Un équipier travaille dans une copie de travail de votre projet sur votre ordinateur.

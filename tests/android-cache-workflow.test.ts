@@ -264,6 +264,7 @@ describe("the Android check's caches", () => {
       }),
       ...release("upload"),
       ...release("closed"),
+      ...release("listing"),
     ].filter((job) => steps(job).some(setsUpGradle));
     expect(jobs.map((job) => job.name)).toEqual([
       "Main push · Fill the Android Gradle cache / Main push · Android build, JVM tests and pictures (Linux)",
@@ -280,8 +281,7 @@ describe("the Android check's caches", () => {
       ),
       "Requested Play upload · Build and sign the bundle",
       "Requested Play upload · Upload the bundle to Play's internal track",
-      "Requested Play move · Play listing pictures / Requested Play move · Build the Play picture app",
-      "Requested Play move · Publish the listing and move the build",
+      "Requested Play listing · Publish the store listing",
     ]);
     for (const job of jobs) {
       const all = steps(job);

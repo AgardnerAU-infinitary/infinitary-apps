@@ -101,6 +101,7 @@ Thẻ cho biết chính xác cái gì sẽ nhận được bí mật:
 - **Chạy**: lệnh chính xác.
 - **Chạy trong**: container hoặc máy ảo riêng của tác vụ, khi các lệnh của tác vụ [chạy trong đó](/vi/projects/#working-copies).
   Chương trình khởi động ở đó, và trong lúc nó chạy, bí mật không được che khỏi các chương trình khác trong đó.
+  Trong một [sandbox đám mây](/vi/projects/#cloud-sandboxes), bí mật rời khỏi các máy tính của bạn, nên Infinitary hỏi mỗi lần, dù trước đó bạn đã cho phép điều gì.
 - **Lý do của thủy thủ**: lý do của thủy thủ, bằng lời của chính nó.
 
 **Mọi thứ đã được kiểm tra** liệt kê những gì Infinitary đã kiểm tra về chương trình, và những gì nó không thể kiểm tra.

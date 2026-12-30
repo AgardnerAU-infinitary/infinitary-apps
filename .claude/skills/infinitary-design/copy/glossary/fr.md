@@ -69,6 +69,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | claim (a recorded relationship) | affirmation | "Affirmation enregistrée". |
 | clipboard | presse-papiers | Where Copy value puts a secret's value. |
 | clone | cloner | "cloné", never "copié". |
+| cloud sandbox (a provider's, where a task's commands run) | sandbox cloud | Feminine; "sandbox" does not change in the plural. |
 | code host (where a project's repositories live, such as GitHub) | hébergeur de code | Masculine; matches "l’hébergeur du projet". |
 | collector (an organization's OpenTelemetry collector) | collecteur | Masculine; "OpenTelemetry Collector" stays as written when it names the product. |
 | command search | recherche de commandes | |

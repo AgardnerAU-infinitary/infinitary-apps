@@ -347,3 +347,56 @@ export const claudeInsideCrew =
     const next = steps[finished.length];
     return next ? { calls: [next] } : { text: "done" };
   };
+
+export const CLOUD_TITLE = "write the website's page in a cloud machine";
+export const CLOUD_REPORT = "The page is committed in the cloud machine.";
+export const CLOUD_COMMIT = "feat: the page kept in the cloud machine";
+export const CLOUD_PAGE = "<p>Written at a cloud provider</p>\n";
+/** Loopback inside is the machine's own, so no other test has this port. */
+export const CLOUD_PORT = 8124;
+
+/**
+ * A crewmate whose commands run at a cloud provider: its own file tools write
+ * a page there, its shell commits it and says what else is inside, the task's
+ * browser opens the page the app served there, and a stop leaves a proof in
+ * the evidence folder as the task closes.
+ */
+export const cloudCrew =
+  (answered: string[]): Scenario =>
+  () =>
+  ({ body, isFirstmate, wantsStream }) => {
+    if (isFirstmate || !wantsStream || !body.includes(CLOUD_TITLE)) return undefined;
+    const { readings, pending } = browserShellMessages(providerMessages(body));
+    if (pending) return { text: "" };
+    const answers = readings.filter(({ role }) => role === "tool").map(({ text }) => text);
+    const running = (text: string) => /^running: /m.test(text);
+    const finished = answers.filter((text) => !running(text));
+    answered.splice(0, Number.POSITIVE_INFINITY, ...finished);
+    if (running(answers.at(-1) ?? "")) return { calls: [appCommand("infinitary-browser-axi")] };
+    const evidence = evidenceFolder(body);
+    const steps: ScriptedCall[] = [
+      { name: "write", args: { path: "page.html", content: CLOUD_PAGE } },
+      {
+        name: "bash",
+        args: {
+          command: [
+            "exec 2>&1",
+            'echo "== page"; cat page.html',
+            'echo "== app"; command -v infinitary-task-axi || echo none',
+            'echo "== env"; env',
+            `git add page.html && git -c user.name=Crew -c user.email=crew@localhost commit -q -m '${CLOUD_COMMIT}'`,
+            'echo "== end"',
+          ].join("\n"),
+        },
+      },
+      appCommand(
+        `infinitary-browser-axi open http://127.0.0.1:${CLOUD_PORT}/page.html --start ${quoted(`exec python3 -m http.server ${CLOUD_PORT} --bind 127.0.0.1`)} --within 60`,
+      ),
+      appCommand(
+        `infinitary-stops-axi add --label 'keep the page' ${quoted(`cp page.html ${quoted(`${evidence}/stopped.html`)}`)}`,
+      ),
+      appCommand(`infinitary-task-axi report --text '${CLOUD_REPORT}' --summary '${CLOUD_REPORT}'`),
+    ];
+    const next = steps[finished.length];
+    return next ? { calls: [next] } : { text: "done" };
+  };
