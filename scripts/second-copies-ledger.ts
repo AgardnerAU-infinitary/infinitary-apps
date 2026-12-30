@@ -206,7 +206,6 @@ export const LEDGER: Ledger = {
     "src/core/routing/router.ts": [
       stands("owns", "a run-out fact names the computer whose own sign-ins ran out; a pool of no one computer raises none", 4),
     ],
-    "src/core/storage/taskRecords.ts": [stands("older", "a store made before the change rows exist has no rows to count a pull request from, so the count reads the saved delivery instead", 1)],
     "src/core/tasks/closedTaskFiles.ts": [
       stands("link", OUT_OF_REACH, 2),
       stands("owns", "the task's files live on the computer that runs it, so the home keeps them longer there by holding that computer's cleanup order", 1),

@@ -946,29 +946,26 @@ export class TaskStore {
    * that pull request, and Remove says how many (`Computers`).
    */
   countActivePullsByDevice(): Map<string, number> {
-    if (!this.execution.exists() || !this.changes.exists()) {
-      const counts = new Map<string, number>();
-      for (const record of this.listByStatus("active")) {
-        if (!record.deviceId || !closesOnStop(record.delivery)) continue;
-        counts.set(record.deviceId, (counts.get(record.deviceId) ?? 0) + 1);
-      }
-      return counts;
-    }
-    const devices = prepared(
-      this.db,
-      // i18n-exempt: a SQL statement, read by the database and never by a person
-      `SELECT x.device_id FROM tasks t CROSS JOIN task_execution x ON x.task_id = t.id
-       JOIN changes c ON c.rowid = (
-         SELECT MIN(o.rowid) FROM changes o WHERE o.task_id = t.id AND o.head_branch IS t.branch)
-       LEFT JOIN task_delivery_evidence e ON e.task_id = t.id
-       LEFT JOIN task_permissions p ON p.task_id = t.id
-       WHERE t.status = 'active' AND x.device_id IS NOT NULL
-         AND c.handle_number IS NOT NULL AND c.receipt_json IS NULL
-         AND NOT (COALESCE(json_type(p.check_target_json), 'null') = 'null'
-           AND COALESCE(json_extract(e.evidence_json, '$.ci'), '') = 'no-pr')`,
-    )
-      .pluck()
-      .all() as string[];
+    const devices =
+      this.execution.exists() && this.changes.exists()
+        ? (prepared(
+            this.db,
+            // i18n-exempt: a SQL statement, read by the database and never by a person
+            `SELECT x.device_id FROM tasks t CROSS JOIN task_execution x ON x.task_id = t.id
+           JOIN changes c ON c.rowid = (
+             SELECT MIN(o.rowid) FROM changes o WHERE o.task_id = t.id AND o.head_branch IS t.branch)
+           LEFT JOIN task_delivery_evidence e ON e.task_id = t.id
+           LEFT JOIN task_permissions p ON p.task_id = t.id
+           WHERE t.status = 'active' AND x.device_id IS NOT NULL
+             AND c.handle_number IS NOT NULL AND c.receipt_json IS NULL
+             AND NOT (COALESCE(json_type(p.check_target_json), 'null') = 'null'
+               AND COALESCE(json_extract(e.evidence_json, '$.ci'), '') = 'no-pr')`,
+          )
+            .pluck()
+            .all() as string[])
+        : this.listByStatus("active").flatMap((record) =>
+            closesOnStop(record.delivery) ? (record.deviceId ?? []) : [],
+          );
     const counts = new Map<string, number>();
     for (const device of devices) counts.set(device, (counts.get(device) ?? 0) + 1);
     return counts;
