@@ -1331,10 +1331,7 @@ export const deviceWords = {
     const runs = device.runs ?? [];
     if (tasks === 0) return "Its unmerged work comes to me first.";
     const which = `${tasks === 1 ? "Its task" : `Its ${tasks} tasks`}${runs.length > 0 ? ` on ${namesInWords(runs)}` : ""}`;
-    const closes =
-      pulls === 0
-        ? ""
-        : ` ${pulls === 1 ? "Its open pull request closes unmerged." : `Its ${pulls} open pull requests close unmerged.`}`;
+    const closes = pulls === 0 ? "" : ` ${m.settingsDevicesRemovePullsClose({ count: pulls })}`;
     return `${which} ${tasks === 1 ? "stops" : "stop"}, and its unmerged work comes to me first.${closes}`;
   },
 

@@ -461,14 +461,14 @@ test("Remove's question says the tasks a computer runs stop and its open pull re
     } as DeviceGrant);
     await expect(reachDot(row)).toHaveAttribute("data-tone", "ok");
     await (await rowAction(page, deviceId, "remove")).click();
-    await expect(question).toContainText("Its 2 tasks stop.");
-    await expect(question).toContainText("Its open pull request closes unmerged.");
+    await expect(question).toContainText(m.settingsDevicesRemoveTasksStop({ count: 2 }));
+    await expect(question).toContainText(m.settingsDevicesRemovePullsClose({ count: 1 }));
     await question.getByRole("button", { name: "Keep it", exact: true }).click();
     await connection.close();
     await expect(reachDot(row)).not.toHaveAttribute("data-tone", "ok");
     await (await rowAction(page, deviceId, "remove")).click();
-    await expect(question).toContainText("Its 2 tasks stop.");
-    await expect(question).toContainText("Its open pull request closes unmerged.");
+    await expect(question).toContainText(m.settingsDevicesRemoveTasksStop({ count: 2 }));
+    await expect(question).toContainText(m.settingsDevicesRemovePullsClose({ count: 1 }));
     await expect(
       question.getByRole("button", { name: "Remove when it is back", exact: true }),
     ).toBeVisible();
