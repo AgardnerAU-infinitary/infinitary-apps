@@ -610,6 +610,7 @@ internal fun CardPage(
     val reviewModel by drafts.reviewModels.collectPart(card.id) { it[card.id] }
     val takesReviewModels by drafts.takesReviewModels.collectAsState()
     val unsentPicks by drafts.unsentPicks.collectPart(card.id) { it[card.id] }
+    val broughtOver by drafts.broughtOver.collectPart(card.id) { it[card.id].orEmpty() }
     // An ended card keeps what the person entered until they send or close it: Send my answers leads while anything waits.
     val ended = !card.isPast && !card.value["ended"].isNull
     val sendsAnswers = ended && remember(unsentPicks, reply, queuedNotes) { drafts.sendsAnswers(card.id) }
@@ -634,6 +635,8 @@ internal fun CardPage(
     // A part of the body, such as the map, opened live in its cover where it stood; the body it hands its place back to.
     var expansion by rememberSaveable(stateSaver = CardPlaceSaver) { mutableStateOf<PhoneCardPlace?>(null) }
     val drawnBody = remember { AtomicReference<CardBody?>() }
+    // The drawn body's camera and microphone, whose row stands above it.
+    var capture by remember { mutableStateOf<CardCapture?>(null) }
     // A card shared as a link draws what came in from it beside its options; its input is read again as its count changes.
     val linkRevision by session.cardLinkCounts.collectPart(card.id) { it[card.id]?.revision }
     var linkInput by remember(card.id) { mutableStateOf<JsonElement?>(null) }
@@ -1246,7 +1249,9 @@ internal fun CardPage(
     // while the chrome is hidden its words run the end zone further, over which its bottom edge rises with the row.
     val chrome = LocalHomeChrome.current
     val tucked = shown && chrome?.beside == true
-    TellsChromeScroll(chrome, tucked && !showsBack, scroll, density)
+    // A bar that returns pushes a capture's row down with it: held, the words went up under the bar's room and took the
+    // row's words, light and time out of sight, as after Android's own permission question.
+    TellsChromeScroll(chrome, tucked && !showsBack, scroll, density) { by -> by < 0f || capture?.let { it.shows && it.rowSeen } != true }
     val endZone = tucked && chrome?.overRow == true
     val rise = if (endZone) chrome!!.edgeRise * chrome.span * density else 0f
     val surface = Modifier.cardSurface(snug, if (rise > 0f) RisenCardShape(PhoneTheme.cardRadius, rise) else RoundedCornerShape(PhoneTheme.cardRadius))
@@ -1290,6 +1295,7 @@ internal fun CardPage(
                 card, reading, enabled = enabled && draw.ready && !carry.holds,
                 onChoose = { if (replyTyping) keyboardDown() else choose(it) }, onNoteDone = { if (replyTyping) keyboardDown() else noteDone() },
                 unsentPicks = unsentPicks.takeIf { sendsAnswers }, onSendAnswers = { if (replyTyping) keyboardDown() else send(answers = true) },
+                broughtOver = broughtOver.size, clearsBroughtOver = !busy && draw.ready && !carry.holds, onClearBroughtOver = { if (replyTyping) keyboardDown() else drafts.clearBroughtOver(card.id) },
                 quiet = replyTyping,
                 waiting = if (bring != null && ticks.isEmpty()) card.actions.filter(PhoneSecretBring::isBring).mapNotNull { it["id"].text }.toSet() else emptySet(),
                 // Chat turns an ask to its back with the caret in the back's field, as Chat opens the Mac's thread.
@@ -1394,7 +1400,9 @@ internal fun CardPage(
                 else if (stopped) CardStopped(saved = reading["of"].numeric != null, enabled = !busy) { reading = null; retries += 1 }
                 // The key wraps the Box holding the body and the note editor, so a body drawn again replaces the whole Box in the
                 // card's scroll, the layout that measures again once the body is released (`MeasuresAgain`).
-                else if (CardBody.supported) key(bodyKey) { Box(placesBody.fillMaxWidth().heightIn(min = bodyPlace)) { PressPage(
+                else if (CardBody.supported) key(bodyKey) {
+                    capture?.takeIf { it.shows }?.let { CardCaptureRow(it, facing = shown && faceUp) }
+                    Box(placesBody.fillMaxWidth().heightIn(min = bodyPlace)) { PressPage(
                     modifier = Modifier.fillMaxWidth().height(bodyHeight).padding(horizontal = PhoneTheme.space4)
                         .onSizeChanged { bodyWidth = it.width / density }.testTag("card-body")
                         .onGloballyPositioned { placed -> placedIn(placed)?.let { bodyAt = it.top } },
@@ -1442,6 +1450,7 @@ internal fun CardPage(
                         parked?.rebind(events, scope)
                         keeper?.drawing(card.id, body)
                         drawnBody.set(body)
+                        capture = body.capture
                         body
                     },
                     // A card its author ended keeps its offer, so the same body stays and only stops its live reads. A body's
@@ -1454,6 +1463,7 @@ internal fun CardPage(
                     },
                     onRelease = { body ->
                         drawnBody.compareAndSet(body, null)
+                        if (capture === body.capture) capture = null
                         if (keeper?.park(card.id, bodyKey, body, wanted = keeps) != true) { body.detach?.invoke(); body.close() }
                         bodyFocused(null)
                         scrollMeasuresAgain.now()
@@ -1579,6 +1589,11 @@ internal fun CardChoices(
     /** An ended card's picks not sent, while Send my answers leads its foot; null where it does not. */
     unsentPicks: Int? = null,
     onSendAnswers: () -> Unit = {},
+    /** How many picks the open card holds that were brought over from an ended card that asked the same. */
+    broughtOver: Int = 0,
+    /** A pick needs no connection, so clearing waits only for the card itself. */
+    clearsBroughtOver: Boolean = enabled,
+    onClearBroughtOver: () -> Unit = {},
     /** The reply is typing, so every choice draws muted in its place. */
     quiet: Boolean = false,
     /** Choices that wait for something on the card first, such as Bring into Secrets for a tick. */
@@ -1605,6 +1620,7 @@ internal fun CardChoices(
             modifier = Modifier.padding(start = PhoneTheme.space4, end = PhoneTheme.space4, top = PhoneTheme.space2).testTag("card-unsent-picks"),
         )
     }
+    if (broughtOver > 0 && actions.isNotEmpty() && !card.isPast) BroughtOver(broughtOver, clearsBroughtOver, onClearBroughtOver)
     // Choices that do not fit one line wrap onto the next, each line at the trailing edge, as the iPhone's row does.
     FlowRow(
         Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space3, vertical = PhoneTheme.space2),
@@ -1640,6 +1656,23 @@ internal fun CardChoices(
                 armed = armed != null && !card.isPast && action["id"].text == armed,
             ) { onChoose(action) }
         }
+    }
+}
+
+/** The picks the card started with from an ended card that asked the same, and the one press that clears them, as on the iPhone. */
+@Composable
+private fun BroughtOver(picks: Int, enabled: Boolean, onClear: () -> Unit) {
+    val palette = LocalPalette.current
+    val words = PhoneMessages.`cardBroughtOver`(`count` = picks)
+    Row(
+        Modifier.fillMaxWidth().padding(start = PhoneTheme.space4, end = PhoneTheme.space3),
+        horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(words, style = PhoneFonts.caption, color = palette.secondary, modifier = Modifier.weight(1f).testTag("card-brought-over"))
+        PhoneButton(
+            PhoneMessages.`cardBroughtOverClear`(), enabled = enabled, tag = "card-brought-over-clear",
+            spoken = PhoneMessages.`commandCardsClearBroughtOver`(), onClick = onClear,
+        )
     }
 }
 

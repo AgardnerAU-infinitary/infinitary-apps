@@ -801,7 +801,12 @@ export type BoundTool<N extends string = string, T extends TObject = TObject> = 
   label: string;
   description: string;
   parameters: T;
-  /** Host-only field constraints must leave fields added by tool wrappers intact. */
+  /**
+   * Fields the argument check reads and the served schema leaves as it is: a
+   * host-only constraint on a served field, or a retired field that work begun
+   * before still sends, which no schema, help or template names. A constraint
+   * must leave fields added by tool wrappers intact.
+   */
   validationFields?: TObject["properties"];
   run: ToolRun;
   /**
@@ -956,6 +961,7 @@ export function crewmateTool<const N extends string, T extends TObject>(spec: {
   label: string;
   description: string;
   parameters: T;
+  validationFields?: TObject["properties"];
   bind: (
     delegate: CrewmateToolDelegate,
   ) => ((params: Static<T>, signal?: AbortSignal) => ToolOutput | Promise<ToolOutput>) | undefined;

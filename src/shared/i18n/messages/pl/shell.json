@@ -5,6 +5,7 @@
   "shellAmbientStyleNamed": "Styl: {name}",
   "shellCallAgain": "Zadzwoń ponownie",
   "shellCallBusy": "W innym oknie trwa już połączenie.",
+  "shellCallBusyOn": "Na urządzeniu {device} trwa już połączenie.",
   "shellCallDismiss": "Zamknij",
   "shellCallDropped": "Połączenie zostało przerwane.",
   "shellCallLimited": "Konto modelu głosu na żywo osiągnęło swój limit.",

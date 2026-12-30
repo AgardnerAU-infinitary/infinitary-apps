@@ -123,6 +123,43 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/main/host/chrome/chromeEngine.profiles.integration.test.ts",
     ],
   },
+  // These start a task browser through taskBrowsers.ts and reach what only its owners import
+  // through both files, one import past the two hops (docs/testing/task-browser-owners.md).
+  {
+    owns: (path) =>
+      path === "src/core/browser/engineRefusal.ts" ||
+      path === "src/core/browser/googleRefusal.ts" ||
+      path === "src/core/browser/projectServer.ts" ||
+      path === "src/core/browser/webSignIns.ts",
+    readers: [
+      "src/core/axi/crewCommandTool.integration.test.ts",
+      "src/core/browser/homeTaskBrowsers.test.ts",
+      "src/core/browser/taskBrowsers.handoff.test.ts",
+      "src/core/browser/taskBrowsers.limitWake.test.ts",
+      "src/core/browser/taskBrowsers.reading.test.ts",
+      "src/core/browser/taskBrowsers.signInSites.test.ts",
+      "src/core/browser/taskBrowsers.starts.test.ts",
+      "src/core/browser/taskBrowsers.view.test.ts",
+      "src/core/helper/browsers.starts.integration.test.ts",
+      "src/core/helper/browsers.test.ts",
+      "src/main/host/chrome/chromeEngine.clientCertificate.integration.test.ts",
+      "src/main/host/chrome/chromeEngine.integration.test.ts",
+      "src/main/host/taskBrowserPictures.windows.integration.test.ts",
+      "src/main/host/taskBrowserPolicy.test.ts",
+    ],
+  },
+  {
+    owns: (path) => path === "src/shared/deviceNames.ts",
+    readers: [
+      "src/core/browser/taskBrowsers.limitWake.test.ts",
+      "src/core/browser/taskBrowsers.reading.test.ts",
+      "src/core/browser/taskBrowsers.signInSites.test.ts",
+      "src/core/browser/taskBrowsers.starts.test.ts",
+      "src/core/browser/taskBrowsers.view.test.ts",
+      "src/main/host/chrome/chromeEngine.clientCertificate.integration.test.ts",
+      "src/main/host/taskBrowserPolicy.test.ts",
+    ],
+  },
   {
     owns: (path) => path === "src/core/workspace/managedCheckout.ts",
     readers: [
@@ -1186,6 +1223,16 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/orchestrator/starts.queued.test.ts",
     ],
   },
+  // The queued half of a start is one import further from the tests that read starts.ts
+  // (docs/testing/queued-starts-reach.md).
+  {
+    owns: (path, root) => moduleImports(root, QUEUED_STARTS).has(path),
+    readers: [
+      "src/core/orchestrator/starts.settle.test.ts",
+      "src/core/routing/router.test.ts",
+      "tests/replay-captain-session.test.ts",
+    ],
+  },
   // The automatic decision tests reach the decision owner through the crew harness.
   {
     owns: (path) => path === "src/core/orchestrator/cardDecisionActions.ts",
@@ -1374,6 +1421,27 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       path === "src/core/homeMove/outgoingRecord.ts" || path === "src/core/homeMove/outgoingRun.ts",
     readers: ["src/core/homeMove/packs.test.ts", "src/core/homeMove/resume.test.ts"],
   },
+  // The Ready list's tests drive both homes through tests/helpers/homeMoveHarness.ts, so what the
+  // move's two sides import is a third import away, as the mark a move leaves on the old home is
+  // from homeMove.test.ts (docs/testing/home-move-reach.md).
+  {
+    owns: (path, root) =>
+      ["src/core/homeMove/outgoing.ts", "src/core/homeMove/arriving.ts"].some((side) =>
+        moduleImports(root, side).has(path),
+      ),
+    readers: ["src/core/homeMove/homeMove.test.ts", "src/core/homeMove/readyList.test.ts"],
+  },
+  // A destination that starts again reads its programs for the git a stopped app left copying, and
+  // that read is a third import away from the tests of an arrive cut short.
+  {
+    owns: (path, root) => moduleImports(root, "src/core/homeMove/copyingGit.ts").has(path),
+    readers: ["src/core/homeMove/arriveOutcome.test.ts"],
+  },
+  // How that read and the git of a move start depends on the system, further away still.
+  {
+    owns: (path) => path === "src/core/platform.ts",
+    readers: ["src/core/homeMove/arriveOutcome.test.ts", "src/core/homeMove/readyList.test.ts"],
+  },
   // The integration service's own tests and the ended sign-in tests build the service
   // through the folder's index.ts, which more than TWO_HOP_IMPORTER_CAP tests import.
   {
@@ -1483,6 +1551,7 @@ const ACTION_CATALOG = "src/shared/actions.ts";
 const APP_TOOL_COMMANDS = "src/core/axi/appToolCommands.ts";
 const PLACED_SESSION = "src/core/placed/placedSession.ts";
 const PI_STUB_RUNTIME = "tests/helpers/piStubRuntime.ts";
+const QUEUED_STARTS = "src/core/orchestrator/queuedStarts.ts";
 const CORE_INDEX = "src/core/index.ts";
 
 const AXI_PROCESS_ENTRY = "src/core/axi/axiProcess.ts";

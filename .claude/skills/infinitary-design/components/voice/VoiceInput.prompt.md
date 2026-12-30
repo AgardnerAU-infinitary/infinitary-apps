@@ -189,7 +189,7 @@ The accent is the call, ember only the first mate at work, red only End, and a p
 
 **Call button**: Lucide's `phone` in an `IconButton` at the end of the one-line pill, where Submit comes once there is something to send.
 Its label is "Call your first mate" with its key.
-It is not drawn while there is a draft, while any field records, behind the first-launch gate or during a call.
+It is not drawn while there is a draft, while any field records, behind the first-launch gate or while a call is on, here or on another device.
 
 **The row**: during a call the pill keeps its text line, wears the recording shell (`--line-2`, `--glow-accent`) and grows by one 32 px row under it: End call (Lucide's `phone-off`, danger), the voice level, the time, and Mute (`mic`, or `mic-off` while muted), its two buttons 26 px.
 The field stays open, its hint "talk, or type".
@@ -211,6 +211,11 @@ The voice mark, Lucide's `audio-lines` at 11 px in `--fg-3`, stands before words
 It is never drawn beside the row.
 
 **The chip over other apps**: during a call held in the window, with cards over other apps on, the same chip shows alone at the top centre of the screen while another app is in front, display only: the dot, the time and "Connecting…", "Working…" or "Muted", on `--bg-1` with even padding, and no bars, Mute or End, since it takes no keys or clicks.
+
+**A call on another device**: the pill wears the same shell and grows by the same row with End call and "Studio is on a call" in `--text-xs --fg-2`, the device named as Settings lists it, or "Another device is on a call"; no time, voice level or Mute, which are that device's.
+In the top bar the chip holds the same words, at most 240 px wide, and End.
+The row stays until the call is over, and End is off with its reason while the first mate's computer is out of reach.
+A Call refused because of it says "Studio is already on a call." in the notice below.
 
 **In the card overlay**: the overlay's message box draws the same Call button, row and words; its notice for a missing live voice model keeps Open settings off with a note that it opens the window, and the one for a Mac whose microphone macOS has not asked about has Dismiss alone.
 

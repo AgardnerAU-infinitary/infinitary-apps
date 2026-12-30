@@ -32,7 +32,7 @@ Su parte de proyecto, `WEB`, es más brillante que su número, así que ves de u
 Señala la parte de proyecto, o llega a ella con Tab, para ver el nombre del proyecto, cuántas de sus tareas te esperan, trabajan ahora o están inactivas, y sus repositorios cuando tiene más de uno.
 Señala el número para ver el resumen de la tarea.
 Hacer clic en cualquiera de las dos partes, o pulsar Enter sobre ella, abre la tarea.
-Una clave de tarea en las palabras de una tarjeta, en su conversación o en el panel Actividad se divide igual, y sus partes funcionan igual.
+Una clave de tarea en las palabras de una tarjeta, en su conversación, en las palabras de la conversación con el primer oficial o en el panel Actividad se divide igual, y sus partes funcionan igual.
 Una tarjeta que escribe tu primer oficial no nombra ninguna tarea en su línea superior. En su lugar nombra los proyectos de las tareas sobre las que actúa o que menciona, como `APP · WEB · first mate`, y una cuenta como `+1` para los proyectos después de los dos primeros.
 Señala un proyecto, o llega a él con Tab, para ver su resumen; hacer clic en él abre la tarea de ese proyecto.
 
@@ -136,6 +136,10 @@ Cuando el autor retira una tarjeta, o su trabajo termina, antes de que respondas
 La tarjeta dice cuántas opciones están sin enviar y muestra **Enviar mis respuestas** junto a **Cerrar**.
 **Enviar mis respuestas** las envía a su autor en una sola respuesta; **Cerrar** elimina las opciones sin enviar y envía lo que escribiste como respuesta.
 Puedes apartar esa tarjeta sin perder nada de eso, y una que ya habías apartado sigue apartada, marcada como terminada.
+
+Si el autor hace la misma pregunta con las mismas opciones en una tarjeta nueva mientras la terminada sigue a la vista, la nueva empieza con lo que ya habías elegido.
+Dice cuántas opciones se trajeron, y **Borrar** las quita.
+Su autor no se entera, y no se envía nada hasta que pulsas uno de los botones de la tarjeta o envías una respuesta.
 
 ## Señalar una parte de una tarjeta {#pointing-at-part-of-a-card}
 
@@ -260,6 +264,8 @@ Mientras está en uso, la fila muestra qué está activado y desde hace cuánto,
 Cuando la fila no está a la vista, lo muestra la barra superior, con un botón que lo detiene.
 
 Se desactiva cuando eliges **Detener**, cuando cierras la tarjeta, la apartas o pasas a otra, cuando abres Configuración, cuando la ventana se oculta y cuando tu computadora se bloquea o entra en reposo.
+En tu iPhone, iPad o teléfono Android también se desactiva cuando sales de la app, bloqueas el teléfono o recibes una llamada telefónica.
+En un teléfono Android en silencio o en vibración, una llamada telefónica solo lo desactiva cuando la contestas.
 Nunca se vuelve a activar por sí solo: la próxima vez, la tarjeta vuelve a pedirlo.
 Una llamada con tu primer oficial, o el dictado, le quita el micrófono a la tarjeta, y después la fila ofrece activarlo de nuevo.
 
@@ -271,7 +277,8 @@ La misma pregunta puede aparecer cuando permites la cámara a un sitio web en el
 Ese sí vale para todos los programas que inicia Infinitary, así que Infinitary detiene el programa de un tripulante que abre la cámara o el micrófono y lo nombra en la Actividad de la tarea.
 Actúa justo después de que el programa los abre, no antes, y solo en una cuenta de administrador.
 
-Una tarjeta en tu teléfono, una tarjeta en un navegador, una tarjeta anterior y una tarjeta compartida como enlace no pueden usar ninguno de los dos.
+La primera vez, tu teléfono también pregunta si Infinitary puede usarlos.
+Una tarjeta en un navegador, una tarjeta anterior y una tarjeta compartida como enlace no pueden usar ninguno de los dos.
 
 ## Compartir una tarjeta {#sharing-a-card}
 
@@ -328,6 +335,15 @@ Si la solicitud de incorporación de cambios de la tarea ya existe como borrador
 Aunque se envíen más cambios, la solicitud espera a que hagas clic para fusionar su versión actual.
 Nombrar a alguien en una respuesta le pide una revisión; no marca el borrador como listo.
 
+## Elegir qué permiso dar {#choose-which-yes}
+
+Cuando una petición se puede permitir por distintos plazos, como solo esta vez o el resto de una tarea, su tarjeta tiene un único botón **Permitir** con una flecha pequeña.
+La flecha abre un menú con las opciones, la más corta primero, cada una con lo que abarca y cuándo termina.
+Lo que elijas cambia las palabras del botón y la línea encima de los botones, y no ejecuta nada hasta que pulses el botón.
+Vale solo en esa tarjeta, y tus otras ventanas también lo muestran.
+Pulsa Suprimir en la flecha para volver a la opción con la que llegó la tarjeta.
+En las apps para iPhone, iPad y Android, cada opción es su propio botón.
+
 ## Criticar un plan {#critique-a-plan}
 
 Una tarjeta de plan lista para aprobar tiene un botón **Criticar** a la izquierda de su botón principal.
@@ -335,7 +351,9 @@ Púlsalo para que un revisor independiente lea el plan antes de aprobarlo: lee l
 No se aprueba ni se cierra nada.
 La tarjeta sale de tu pila al instante y sube la siguiente; su hilo y el feed dicen que la crítica empezó, y la fila del planificador dice qué modelo está leyendo el plan.
 La tarjeta vuelve cuando la crítica llega y el planificador la ha respondido, o al instante si la crítica no pudo hacerse; aun así puedes abrirla antes desde la fila o el registro de su tarea, desde la búsqueda de comandos, desde un teléfono, en una llamada o pidiéndoselo al primer oficial, y aprobarla.
-Una línea de crítica al final de la tarjeta, justo encima de sus botones, dice cómo va la crítica: cuenta sus hallazgos según su gravedad, y el planificador revisa la misma tarjeta: cambia el plan donde está de acuerdo, te pregunta donde solo tu elección lo decide y pliega los hallazgos en la tarjeta.
+El planificador revisa la misma tarjeta: cambia el plan donde está de acuerdo, te pregunta donde solo tu elección lo decide y pliega en la tarjeta lo que hizo con cada hallazgo.
+La tarjeta empieza entonces con lo que encontró la crítica: cuántos problemas son graves y cuántos son para considerar, cada uno en una frase, y si el plan se revisó desde entonces.
+Lo que haría el revisor en su lugar queda plegado debajo, y todo sigue en cada versión posterior de la tarjeta hasta que vuelvas a pulsar Criticar.
 Después de que el plan cambie, el botón dice **Criticar de nuevo**.
 Decidir automáticamente y deslizar nunca lo pulsan.
 

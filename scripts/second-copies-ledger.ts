@@ -91,8 +91,8 @@ export const LEDGER: Ledger = {
       stands("older", "a computer takes hand-over files and source files only where its contract lists the change that adds them", 2),
     ],
     "src/core/orchestrator/crewSessions.ts": [
-      stands("owns", "a crewmate's session, its folders, files and tools are made on the computer that runs the task, so the home takes the placed way for another computer", 16),
-      stands("older", "a crewmate is told of the app's own search tool only where its computer's contract has the change that adds it", 1),
+      stands("owns", "a crewmate's session, its folders, files and tools are made on the computer that runs the task, so the home takes the placed way for another computer", 15),
+      stands("older", "a crewmate is told of the app's own search tool, a story's sections and the written-out story only where its computer's contract has the change that adds each", 1),
       stands("link", "a moved task's new conversation is told what the crossing map leaves on the computer it left, which reads whether it left this Mac", 1),
       stands("older", "a computer sends Persistent only where its contract lists the change that adds it, so another computer's version is weighed before its conversation opens", 1),
     ],
@@ -432,6 +432,7 @@ export const LEDGER: Ledger = {
   names: {
     "src/core/accounts/homeAccountCards.ts": [stands("owns", "a task on a computer that runs work has its account bound by that computer, which its session there reports", 2)],
     "src/core/browser/homeBrowsers.ts": [stands("link", HANDS_IN_ADAPTER, 3)],
+    "src/core/integrations/homeSavedOutsideData.ts": [stands("link", HANDS_IN_ADAPTER, 3)],
     "src/core/orchestrator/hoursEndHost.ts": [stands("one record", NULL_IS_HOME, 1)],
     "src/core/orchestrator/crewSupervisorOptions.ts": [merges("secrets-there", 1)],
     "src/core/orchestrator/homeChangeDelivery.ts": [stands("one record", BRANCH_HOME, 10), stands("link", HANDS_IN_ADAPTER, 1)],
@@ -497,7 +498,7 @@ export const LEDGER: Ledger = {
           stands("hold writer", "carry the proposed start gate into the new row and its event", 3),
         ],
         "src/core/orchestrator/reasoningHolds.ts": [stands("hold writer", "save the new allowance gate for the requested model level", 1)],
-        "src/core/orchestrator/starts.ts": [stands("hold wording", "describe the gate being cleared at dispatch", 2)],
+        "src/core/orchestrator/queuedStarts.ts": [stands("hold wording", "describe the gate being cleared at dispatch", 2)],
         "src/core/orchestrator/idleLadder.ts": [stands("hold writer", "compare the proposed captain gate before replacing the saved one", 1)],
         "src/core/orchestrator/idleTimedWaits.ts": [stands("hold wording", "name the expired timer in the wake", 2)],
         "src/core/tasks/taskService.ts": [stands("hold writer", "stamp a new row’s proposed start wait", 1)],

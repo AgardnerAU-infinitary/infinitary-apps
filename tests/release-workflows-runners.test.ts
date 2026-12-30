@@ -784,6 +784,7 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // The check images' Android SDK fill, hosted like the emulator that restores it.
     "check-images.yml:android-sdk",
     "android.yml:journeys",
+    "android.yml:older-android",
     // The release launch check, which the Android check and the Play release call: its emulator needs the hosted
     // image's KVM, and the release runs it on the signed bundle off the fleet.
     "android-release-launch.yml:build",
@@ -875,7 +876,14 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "intake-shadow.yml:draft",
     "intake-shadow.yml:check",
     "intake-shadow.yml:judge",
+    "intake-shadow.yml:close",
     "intake-shadow.yml:gate",
+    "intake-shadow.yml:keep-digests",
+    "intake-closing.yml:list",
+    "intake-closing.yml:read",
+    "intake-closing.yml:close",
+    "intake-closing.yml:gate",
+    "intake-closing.yml:keep",
     "intake-shadow.yml:keep-cursor",
     // The registry's jobs, which read strangers' submissions, some beside the
     // review's sign-in or a write token (docs/public-ci.md, "The registry").

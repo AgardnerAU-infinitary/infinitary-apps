@@ -1,5 +1,7 @@
 import { readerSheetAccount } from "@shared/allowanceReader";
+import type { AllowKind } from "@shared/allowMenu";
 import type { AttachedFile } from "@shared/attachments";
+import { broughtOverCleared } from "@shared/cardDrafts";
 import { NOTE_DONE_ACTION_ID } from "@shared/cardLeave";
 import type { CardNote } from "@shared/cardNotes";
 import type {
@@ -38,6 +40,7 @@ import {
 } from "@shared/pictureSets";
 import type { FrameAnswers, FrameBox } from "@shared/plugins/bridge";
 import { isPreparing } from "../attachments/intake";
+import { fillShownBodies } from "../cards/draftFill";
 import { forgetMarked, markedPictureCount, markedPictures } from "../cards/markedPictures";
 import { clearSecretValues, readSecretValues } from "../cards/SecretAskFields";
 import { readBringPicks } from "../cards/SecretBringPicks";
@@ -58,6 +61,7 @@ import { askThread } from "./askThread";
 import { endedUnsent, onceDraftsSettle } from "./cardDrafts";
 import { readCardsAgain } from "./cardsReadAgain";
 import { picturesRefusal, takePictures, takesAnyFiles, takesPictureSets } from "./composer";
+import { withDraftAnswers } from "./draftSync";
 import { sendPress } from "./predictedCards";
 import { pressesSoFar } from "./presses";
 import type { ThreadLine } from "./pressLedger";
@@ -75,8 +79,11 @@ import type { ShellGet, ShellSet } from "./store";
 
 /** What the captain does on a card: its actions, its answers, its close, and its thread with the replies under it. */
 export type CardSlice = {
-  /** Set before invoking IPC: footer and embedded actions share one guard. */
-  pendingCardActions: Record<string, { actionId: string }>;
+  /**
+   * Set before invoking IPC: footer and embedded actions share one guard.
+   * `carries` while the press holds what it took from the card's field.
+   */
+  pendingCardActions: Record<string, { actionId: string; carries?: true }>;
   cardActionErrors: Record<string, string>;
   /**
    * The latest reading of each card body's own form (inline decisions,
@@ -94,8 +101,23 @@ export type CardSlice = {
    * that ended, and only where that computer keeps an ended card's draft.
    */
   unsentPicks: Record<string, number>;
+  /**
+   * The questions of each open card that still hold a pick brought over from
+   * an ended card that asked the same (`CardDraft.broughtOver`,
+   * docs/card-authoring.md, "A question asked again").
+   */
+  broughtOver: Record<string, string[]>;
+  /** Clears the picks brought over to a card, as if none had been. */
+  clearBroughtOver: (cardId: string) => void;
   /** Sets a card's review model pick, or clears it back to Auto. */
   setReviewModelPick: (cardId: string, pick: StoredReviewModelPick | null) => void;
+  /**
+   * The kind of yes picked on each card's Allow button menu, one part of the
+   * card's unsent draft (./cardDrafts.ts), which brings it back after a restart.
+   */
+  allowPicks: Record<string, AllowKind>;
+  /** Sets a card's Allow button to a yes, or takes it back to its start. */
+  setAllowPick: (cardId: string, kind: AllowKind | null) => void;
   /**
    * Cards as threads (phase 1): each card's messages, oldest first, read
    * once when the card comes up and kept live by the core's own push.
@@ -407,6 +429,25 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
     cardAnswers: savedCardAnswers(),
     reviewModelPicks: savedReviewModelPicks(),
     unsentPicks: {},
+    broughtOver: {},
+    clearBroughtOver: (cardId) => {
+      const cleared = broughtOverCleared(get().broughtOver[cardId] ?? []);
+      if (cleared.length === 0) return;
+      // A body on screen takes each question back to how the card wrote it and reads that back,
+      // so one the captain may skip shows and sends its Default again.
+      fillShownBodies(
+        cardId,
+        cleared.map((answer) => ({ ...answer, skipped: true, cleared: true })),
+      );
+      set((s) => ({
+        broughtOver: withoutKey(s.broughtOver, cardId),
+        cardAnswers: {
+          ...s.cardAnswers,
+          [cardId]: withDraftAnswers(s.cardAnswers[cardId], cleared),
+        },
+      }));
+    },
+    allowPicks: {},
     threads: {},
     threadsLoaded: {},
     replyDrafts: {},
@@ -479,15 +520,16 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       // back below; one whose browser is gone answers the card, and it goes with that answer.
       let held = source === "chrome" && collect ? heldIn(cardId) : undefined;
       if (held && !heldCanGo(cardId, held)) return;
-      const request = { actionId };
+      if (held && !homeCarries()) held = undefined;
+      const request = { actionId, ...(held ? { carries: true as const } : {}) };
       const submission = submissionFor(mounted, input);
       set((s) => ({
         pendingCardActions: { ...s.pendingCardActions, [cardId]: request },
         cardActionErrors: withoutKey(s.cardActionErrors, cardId),
       }));
-      if (held && !homeCarries()) held = undefined;
       const marked = held ? markedPictures(cardId, held.notes) : undefined;
       if (held) takeHeld(cardId);
+      const putBack = held && restoreHeld.bind(null, cardId, held);
       let sentHeld = false;
       /** The press took its card off the stage, so only the card itself can say it was refused. */
       let left = false;
@@ -557,9 +599,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         }
         const sending = sendPress(
           () => window.infinitary.cards.act(cardId, actionId, source, sent, submission),
-          () => {
-            if (held) restoreHeld(cardId, held);
-          },
+          putBack,
         );
         left = !get().cards.some((card) => card.id === cardId);
         const pressed = await sending;
@@ -686,6 +726,10 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
           ? { ...s.reviewModelPicks, [cardId]: pick }
           : withoutKey(s.reviewModelPicks, cardId),
       })),
+    setAllowPick: (cardId, kind) =>
+      set((s) => ({
+        allowPicks: kind ? { ...s.allowPicks, [cardId]: kind } : withoutKey(s.allowPicks, cardId),
+      })),
     closeCard: (cardId, mounted) => {
       const thisMac = get().thisMac;
       if (isView(thisMac) && changesOff(thisMac)) {
@@ -724,12 +768,15 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       // What else waits in the field goes too, as the reply under the note, to a home that takes it.
       let held = heldIn(cardId);
       if (held && !heldCanGo(cardId, held)) return;
-      const request = { actionId: NOTE_DONE_ACTION_ID };
+      if (held && !homeCarries()) held = undefined;
+      const request = {
+        actionId: NOTE_DONE_ACTION_ID,
+        ...(held ? { carries: true as const } : {}),
+      };
       set((s) => ({
         pendingCardActions: { ...s.pendingCardActions, [cardId]: request },
         cardActionErrors: withoutKey(s.cardActionErrors, cardId),
       }));
-      if (held && !homeCarries()) held = undefined;
       const marked = held ? markedPictures(cardId, held.notes) : undefined;
       if (held) takeHeld(cardId);
       try {
@@ -743,9 +790,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         const words = answers.length > 0 || carried ? { answers, ...carried } : undefined;
         const pressed = await sendPress(
           () => window.infinitary.cards.noteDone(cardId, submissionFor(mounted, input), words),
-          () => {
-            if (held) restoreHeld(cardId, held);
-          },
+          held && restoreHeld.bind(null, cardId, held),
         );
         if ("lost" in pressed) return;
         if (held) forgetMarked(cardId, []);

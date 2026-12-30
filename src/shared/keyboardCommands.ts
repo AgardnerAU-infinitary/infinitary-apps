@@ -152,8 +152,10 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandCardsChoice4Words());
     },
   },
-  // The shown card's review button's model menu (docs/delivery-rigor.md,
-  // "Choosing the model that reviews"): opens it, which starts nothing.
+  // The menu on the shown card's button, a review's models (docs/delivery-rigor.md,
+  // "Choosing the model that reviews") or an Allow's yeses
+  // (primitives/cards-and-consent.md, "One Allow button with a menu"): opens
+  // it, which starts nothing.
   "cards.review-model": {
     get label() {
       return m.commandCardsReviewModel();
@@ -165,6 +167,21 @@ export const KEYBOARD_COMMANDS = {
     keys: [{ key: "2", meta: true, alt: true }],
     get searchWords() {
       return searchWords(m.commandCardsReviewModelWords());
+    },
+  },
+  // The shown card's Clear beside the picks brought over from an ended card
+  // (docs/card-authoring.md, "A question asked again").
+  "cards.clear-brought-over": {
+    get label() {
+      return m.commandCardsClearBroughtOver();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "edit",
+    keys: [{ key: "z", meta: true, alt: true }],
+    get searchWords() {
+      return searchWords(m.commandCardsClearBroughtOverWords());
     },
   },
   // The window's parts in turn (docs/keyboard.md, "Parts of the window"):

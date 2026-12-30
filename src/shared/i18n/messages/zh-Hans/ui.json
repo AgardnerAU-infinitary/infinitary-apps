@@ -7,6 +7,8 @@
   "uiCallMute": "静音",
   "uiCallMuted": "已静音",
   "uiCallMutedKey": "已静音 · 右侧 {key} 可打开麦克风",
+  "uiCallOtherDevice": "{device} 正在通话",
+  "uiCallOtherDeviceUnnamed": "另一台设备正在通话",
   "uiCallSpoken": "通话中所说",
   "uiCallStart": "呼叫你的大副",
   "uiCallUnmute": "取消静音",

@@ -430,6 +430,7 @@
     "many": "{count} más",
     "other": "{count} más"
   },
+  "recordFolderHoldsMount": "{folder} se queda donde está, porque puede que aún haya un disco o una carpeta montados ahí.",
   "recordFromCommand": "{words} Desde {command}.",
   "recordFromCommandStop": "{words}. Desde {command}.",
   "recordFromPanel": "{words} Desde el panel {panel}.",
@@ -514,6 +515,8 @@
     "other": "conocimiento: {count}"
   },
   "recordMoreValidation": "validación en vivo",
+  "recordMountsStill": "todavía hay un disco o una carpeta montados ahí",
+  "recordMountsUnread": "la app no pudo saber si hay un disco o una carpeta montados ahí",
   "recordMoveCancel": "Cancelar la mudanza",
   "recordMoveCancelling": "Cancelando la mudanza: se queda en {computer} cuando {computer} lo confirme. Los mensajes para ella esperan hasta entonces.",
   "recordMoveCancellingHere": "Cancelando la mudanza: se queda en esta computadora cuando esta computadora lo confirme. Los mensajes para ella esperan hasta entonces.",
@@ -560,6 +563,7 @@
   "recordNoteAwayCopyBackSaved": "{computer} ha vuelto: dejó de ejecutar esta tarea y la copia de trabajo que dejó allí sigue allí; lo que contenía sin fusionar está guardado {here} en {ref}",
   "recordNoteAwayCopyRemovedNothing": "La copia de trabajo que esta tarea dejó en {computer} se eliminó allí; no contenía nada sin fusionar",
   "recordNoteAwayCopyRemovedSaved": "La copia de trabajo que esta tarea dejó en {computer} se eliminó allí; lo que contenía sin fusionar sigue guardado {here} en {ref}",
+  "recordNoteCopyKeptMounts": "copia de trabajo conservada: {why}",
   "recordNoteCrewAnotherComputer": "otra computadora",
   "recordNoteCrewAnsweredAskAgain": "respondió «volver a preguntar» a {tool} en nombre del tripulante: llevaba {waited} sin respuesta",
   "recordNoteCrewAnsweringAgain": {
@@ -864,6 +868,7 @@
   "recordNoteTaskBacklogFirstmateWhy": "Tu primer oficial devolvió esta tarea iniciada a Pendientes. Su trabajo se conserva y espera tu respuesta. {why}",
   "recordNoteTaskBacklogYou": "Devolviste esta tarea iniciada a Pendientes. Su trabajo se conserva y espera tu respuesta.",
   "recordNoteTaskBacklogYouWhy": "Devolviste esta tarea iniciada a Pendientes. Su trabajo se conserva y espera tu respuesta. {why}",
+  "recordNoteTaskCachesMounts": "cachés de compilación conservadas: {why}",
   "recordNoteTaskCaptainStop": "Tu primer oficial registró que pediste que esta tarea espere. Sigue detenida hasta que vuelva a iniciarse.",
   "recordNoteTaskConfirmationCorrected": "El capitán corrigió la confirmación anterior. Esto no revierte el trabajo que ya continuó.",
   "recordNoteTaskConversationFolded": "su conversación se condensó en un resumen",
@@ -919,6 +924,7 @@
   "recordNoteTaskLeftoverUnnamedProgramSurvived": "un programa ({pid}) sigue en ejecución",
   "recordNoteTaskLeftoversAtClose": "Restos al cerrar: {part}.",
   "recordNoteTaskLeftoversAtCloseKept": "Al cerrar: {part}.",
+  "recordNoteTaskLeftoversMounts": "archivos sobrantes conservados: {why}",
   "recordNoteTaskLeftoversRemoved": {
     "plural": "count",
     "one": "archivos sobrantes eliminados: {count} cosa que dejó su tripulante, {size}",

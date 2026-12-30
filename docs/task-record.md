@@ -475,7 +475,7 @@ The Info tab's More row shows three read-only rows and `This task` or `Project s
 For Automatic work or once a computer that runs work is on the list, a fourth read-only row, Runs on, says where the task runs and whether that came from `This task`, its `Parent task` or the `Project setting` (`TaskDetail.runsOn`; `docs/helper.md`, "A task's own Runs on"); `update_task` `runs_on` changes it before the task starts.
 A local merge keeps Careful as asked; a closed snapshot whose shipped care differs from the care asked for explains it in More.
 Queued, interrupted and waiting work stays in place; the existing durable inbox carries policy notices to active and later resumed crews without starting a crew solely for that notice.
-A restart recovers a notice from the committed event if the app quit before enqueueing it (`CrewSupervisor.recoverPolicyNotices`).
+A restart recovers a notice from the committed event if the app quit before enqueueing it (`LiveTaskNotices.recoverPolicyNotices`).
 The edit's once-name, `task-policies:<revision>`, is saved after its notice and everything else the edit does, such as ending kept merge approvals, so a quit partway has the next start do all of it again.
 A start sends nothing for an edit whose name is saved and reads none of its task's history; for any other it reads the task's newest policy edit alone.
 Newly closed work snapshots its effective policies beside the closed outcome (`delivery.closedPolicies`), without creating or rewriting a routing shape; policy edits refuse closed tasks, reviews, answers and the personal workspace.
@@ -1013,6 +1013,8 @@ saving its work and removing the copy can take minutes on a busy computer.
   A close as done says what the copy held as kept, which is so before the save, after it, and when the save fails and the copy stays.
 - **A copy that stays is told.**
   When the save or the removal fails,
+  or something is mounted in the copy (`docs/task-retention.md`,
+  "What is mounted in a task's folder"),
   the task's record says so on the feed and the first mate gets a `closed-copy-stays` wake naming why,
   in one write (`tellCopyStays`,
   `src/core/orchestrator/copyStays.ts`).
@@ -1856,7 +1858,9 @@ An expression runs over the tag names on a thread of its own with a one-second l
 A rule looks every five minutes (`TAG_LOOK_MINUTES`), and the host looks at the open tag-moment tasks whose waits all finished on the same cadence; only those rules' and tasks' projects are read.
 Each look of the tag-moment tasks replaces the graph's last answer (`TaskGraph.holdTagged`), which lives only in memory, so after a restart such a task waits for the first look.
 Each answer is bound to the expression and the exact merges the look read (`TaskGraph.tagInputs`), so a task whose expression or waits changed meanwhile keeps waiting for the next look.
-A tag-moment task with nothing merged, with work merged in more than one project, or with a wait still open or dropped, a wait added after the match included, never qualifies, the captain's Start and the first mate's `start_now` are refused on the same condition the automatic start reads (`TaskGraph.tagStartable`), and every start, a program's included, checks it on entering dispatch and again as the record stands just before a crewmate starts (`Starts.dispatchOnce`), whichever path brought it there.
+A tag-moment task with nothing merged, with work merged in more than one project, or with a wait still open or dropped, a wait added after the match included, never qualifies.
+The captain's Start and the first mate's `start_now` are refused on the same condition the automatic start reads (`TaskGraph.tagStartable`).
+Every start, a program's included, checks it on entering dispatch and again as the record stands just before a crewmate starts (`QueuedStarts.dispatchOnce`), whichever path brought it there.
 
 ## A task waiting to start
 

@@ -5,6 +5,7 @@
   "shellAmbientStyleNamed": "Phong cách: {name}",
   "shellCallAgain": "Gọi lại",
   "shellCallBusy": "Đã có một cuộc gọi đang diễn ra ở cửa sổ khác.",
+  "shellCallBusyOn": "Đã có một cuộc gọi đang diễn ra trên {device}.",
   "shellCallDismiss": "Bỏ qua",
   "shellCallDropped": "Cuộc gọi bị ngắt.",
   "shellCallLimited": "Tài khoản của mô hình giọng nói trực tiếp đã chạm giới hạn.",

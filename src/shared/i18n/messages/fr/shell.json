@@ -5,6 +5,7 @@
   "shellAmbientStyleNamed": "Style : {name}",
   "shellCallAgain": "Rappeler",
   "shellCallBusy": "Un appel est déjà en cours dans une autre fenêtre.",
+  "shellCallBusyOn": "Un appel est déjà en cours sur {device}.",
   "shellCallDismiss": "Ignorer",
   "shellCallDropped": "L’appel a été coupé.",
   "shellCallLimited": "Le compte du modèle de voix en direct a atteint sa limite.",

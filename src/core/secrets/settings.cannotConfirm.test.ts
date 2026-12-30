@@ -11,6 +11,7 @@ import {
 } from "@shared/secrets";
 import { placedSecretUseAnswerSchema } from "@shared/workSecrets";
 import { describe, expect, it } from "vitest";
+import { copyNode } from "../../../tests/helpers/copyNode";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { INPUT, fixture as settingsHome } from "../../../tests/helpers/settingsHome";
@@ -239,7 +240,7 @@ describe("a use card on a computer that cannot confirm the person", () => {
     f.cannotConfirm();
     const use = await f.deploy();
     // A device signs Allow for this task too: here it is the one lasting allow (INF-10968's plan, part 3).
-    const offered = [SECRETS_WORDS.once, SECRETS_WORDS.deny, SECRETS_WORDS.task];
+    const offered = [SECRETS_WORDS.task, SECRETS_WORDS.once, SECRETS_WORDS.deny];
     expect(use.labels()).toEqual(offered);
 
     await f.click(SECRETS_WORDS.once, use.card());
@@ -381,7 +382,7 @@ describe("Secrets on a computer that cannot confirm the person and has no approv
     await expect.poll(first.state).toBe("completed");
     // A new file, not one rewritten in place, which macOS would kill for its cached signature.
     await rm(program);
-    await copyFile(process.execPath, program);
+    await copyNode(program);
     f.cannotConfirm();
     expect(await f.command.check(run)).toMatchObject({ decision: "allow", allowedBy: "task" });
     const raised = f.cards.length;

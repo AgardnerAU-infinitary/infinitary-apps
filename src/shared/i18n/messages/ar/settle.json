@@ -187,6 +187,7 @@
   "settleMergingChange": "جارٍ دمج {change}",
   "settleMergingChangeAfterTurn": "سيُدمج {change} بعد أن ينهي فرد الطاقم ما يفعله",
   "settleOverrideLabel": "استثناء",
+  "settleProblemAddressRefused": "لا يسجّل التطبيق الدخول عند عنوان هذا المشروع - استخدم https://{host}/OWNER/REPO بأحرف صغيرة ومن دون اسم مستخدم، وتأكد من عدم وجود قاعدة في إعدادات git تغيّره",
   "settleProblemConflict": "تتعارض مع عمل أحدث في المشروع - على فرد الطاقم الخاص بها أن يحدّثها بآخر التغييرات",
   "settleProblemDetachedHead": "مشروعك ليس على فرع له اسم - انتقل إلى فرع أولًا",
   "settleProblemHostRefused": "لم يسمح مستضيف المشروع بذلك - اطلب إذن الوصول من مالك المشروع",

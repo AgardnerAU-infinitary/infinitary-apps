@@ -5,6 +5,7 @@
   "shellAmbientStyleNamed": "Stil: {name}",
   "shellCallAgain": "Erneut anrufen",
   "shellCallBusy": "In einem anderen Fenster läuft schon ein Anruf.",
+  "shellCallBusyOn": "Auf {device} läuft schon ein Anruf.",
   "shellCallDismiss": "Ausblenden",
   "shellCallDropped": "Der Anruf wurde unterbrochen.",
   "shellCallLimited": "Das Konto des Live-Sprachmodells hat sein Limit erreicht.",

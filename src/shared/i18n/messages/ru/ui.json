@@ -7,6 +7,8 @@
   "uiCallMute": "Выключить микрофон",
   "uiCallMuted": "Микрофон выключен",
   "uiCallMutedKey": "Микрофон выключен · правый {key} включает его",
+  "uiCallOtherDevice": "На устройстве {device} идёт звонок",
+  "uiCallOtherDeviceUnnamed": "На другом устройстве идёт звонок",
   "uiCallSpoken": "Сказано во время звонка",
   "uiCallStart": "Позвонить старпому",
   "uiCallUnmute": "Включить микрофон",

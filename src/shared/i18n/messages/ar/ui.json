@@ -7,6 +7,8 @@
   "uiCallMute": "كتم الصوت",
   "uiCallMuted": "الصوت مكتوم",
   "uiCallMutedKey": "الصوت مكتوم · {key} الأيمن يفتح الميكروفون",
+  "uiCallOtherDevice": "هناك مكالمة جارية على {device}",
+  "uiCallOtherDeviceUnnamed": "هناك مكالمة جارية على جهاز آخر",
   "uiCallSpoken": "قيلت في مكالمة",
   "uiCallStart": "الاتصال بنائب القبطان",
   "uiCallUnmute": "إلغاء كتم الصوت",

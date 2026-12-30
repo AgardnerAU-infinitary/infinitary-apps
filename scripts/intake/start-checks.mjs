@@ -5,6 +5,8 @@
  * GitHub holds every run of an outside pull request until someone allows it. This allows the runs of
  * one exact version once a review passed that version: the review leaves `passMark` as the last line
  * of its comment, and only a comment from a person's account that can write to the project counts.
+ * The crew's own update of a passed version with main starts on that pass, in its place in line, so
+ * one script holds the limits for both and no two crewmates start checks on the same room.
  * `startVerdict` is the whole rule for a start and `rerunVerdict` for a rerun; both judge facts read
  * from GitHub just before the one write they allow, never the facts that made a pull request a candidate.
  *
@@ -25,7 +27,7 @@
 
 import { isBatchPullRun } from "../batch-pull.mjs";
 import { failed, jobsOf, leaveOutMain, mainJobs, WORKFLOWS } from "../failed-checks.mjs";
-import { ACCEPTED, readPass, REQUIRED, requiredStates, WRITERS } from "../intake-labels.mjs";
+import { ACCEPTED, crewUpdatedFrom, readPass, REQUIRED, requiredStates, WRITERS } from "../intake-labels.mjs";
 import { readMark } from "../triage-mark.mjs";
 import { GITHUB_STARTS, readStarts, SETTING_FILE } from "./sending.mjs";
 
@@ -96,7 +98,7 @@ function roomRefusal(facts) {
 export function startVerdict(facts) {
   const pull = pullRefusal(facts);
   if (pull) return pull;
-  if (facts.pass === "none") return "no review passed its newest version";
+  if (facts.pass === "none") return "no review passed its newest version or the one the crew brought up to date";
   if (facts.pass === "withdrawn") return "a later reply took the review's pass back";
   if (!facts.required) return "a required check has not passed on its newest version";
   if (!facts.filesComplete) return "GitHub does not list all its files";
@@ -194,14 +196,17 @@ function reader({ github, owner, repo, now }) {
     /**
      * What accounts that can write last decided on one version, in comments listed oldest first. `passed`
      * and `turned` are positions in time; passing a version again keeps its first pass, and so its place in line.
+     * A pass on a version the crew's updates lead from counts as this one's: its pull request has waited since
+     * then, and an update sent to the end of the line would be out of date again by its turn.
      */
     async decision(comments, sha) {
+      const versions = [sha, ...(await crewUpdatedFrom({ github, owner, repo, comments, head: sha, canWrite: reads.canWrite }))];
       let passed = null;
       let turned = null;
       for (const comment of comments) {
         const mark = readMark(comment.body);
         const turnsBack = mark !== null && mark !== "accepted";
-        const passes = readPass(comment.body) === sha;
+        const passes = versions.includes(readPass(comment.body));
         if (!(turnsBack || passes) || !(await reads.canWrite(comment.user))) continue;
         if (turnsBack) [passed, turned] = [null, Date.parse(comment.created_at)];
         else [passed, turned] = [passed ?? Date.parse(comment.created_at), null];
@@ -356,7 +361,7 @@ function reader({ github, owner, repo, now }) {
       }
       return [...line.values()].toSorted((a, b) => a.passed - b.passed);
     },
-    /** Accepted open pull requests with a pass for their newest version among their last 100 comments, and when it was given. */
+    /** Accepted open pull requests with a pass that names or reaches their newest version among their last 100 comments, and when it was given. */
     async passedCandidates() {
       const found = [];
       for (let after = null; ; ) {
@@ -373,13 +378,14 @@ function reader({ github, owner, repo, now }) {
         );
         const { nodes, pageInfo } = repository.pullRequests;
         for (const { number, headRefOid: sha, comments } of nodes) {
-          if (!comments.nodes.some((comment) => readPass(comment.body) === sha)) continue;
           const said = comments.nodes.map(({ body, createdAt, author }) => ({
             body,
             created_at: createdAt,
             user: { login: author?.login, type: author?.__typename },
           }));
-          found.push({ number, sha, passed: (await reads.decision(said, sha)).passed ?? Number.MAX_VALUE });
+          const { passed } = await reads.decision(said, sha);
+          if (passed !== null || said.some((comment) => readPass(comment.body) === sha))
+            found.push({ number, sha, passed: passed ?? Number.MAX_VALUE });
         }
         if (!pageInfo.hasNextPage) return found;
         after = pageInfo.endCursor;

@@ -402,6 +402,7 @@
     "plural": "count",
     "other": "還有 {count} 項"
   },
+  "recordFolderHoldsMount": "{folder} 保留在原處，因為其中可能仍掛載著磁碟或資料夾。",
   "recordFromCommand": "{words}（來自 {command}）",
   "recordFromCommandStop": "{words}（來自 {command}）",
   "recordFromPanel": "{words}（來自 {panel} 面板）",
@@ -480,6 +481,8 @@
     "other": "知識 {count}"
   },
   "recordMoreValidation": "實際驗證",
+  "recordMountsStill": "其中仍掛載著磁碟或資料夾",
+  "recordMountsUnread": "應用程式無法確定其中是否掛載著磁碟或資料夾",
   "recordMoveCancel": "取消移動",
   "recordMoveCancelling": "正在取消移動：{computer} 確認後，它留在 {computer}。在此之前，傳給它的訊息會等待。",
   "recordMoveCancellingHere": "正在取消移動：這台電腦確認後，它留在這台電腦。在此之前，傳給它的訊息會等待。",
@@ -522,6 +525,7 @@
   "recordNoteAwayCopyBackSaved": "{computer} 已恢復：它已停止執行這項任務，留在那裡的工作副本仍保留在那裡；其中從未合併的內容已{here}儲存到 {ref}",
   "recordNoteAwayCopyRemovedNothing": "這項任務留在 {computer} 上的工作副本已在那裡刪除；其中沒有從未合併的內容",
   "recordNoteAwayCopyRemovedSaved": "這項任務留在 {computer} 上的工作副本已在那裡刪除；其中從未合併的內容仍{here}儲存在 {ref}",
+  "recordNoteCopyKeptMounts": "工作副本已保留：{why}",
   "recordNoteCrewAnotherComputer": "另一台電腦",
   "recordNoteCrewAnsweredAskAgain": "已替船員以「再問一次」回應 {tool}：它已 {waited} 沒有答覆",
   "recordNoteCrewAnsweringAgain": {
@@ -812,6 +816,7 @@
   "recordNoteTaskBacklogFirstmateWhy": "你的大副把這項已開始的任務移回待辦清單。它的工作會保留，等你決定。{why}",
   "recordNoteTaskBacklogYou": "你把這項已開始的任務移回待辦清單。它的工作會保留，等你決定。",
   "recordNoteTaskBacklogYouWhy": "你把這項已開始的任務移回待辦清單。它的工作會保留，等你決定。{why}",
+  "recordNoteTaskCachesMounts": "已保留建置快取：{why}",
   "recordNoteTaskCaptainStop": "你的大副記下你要求這項任務先等一等。在它重新開始之前，會一直保持停止。",
   "recordNoteTaskConfirmationCorrected": "船長更正了先前的確認。這不會撤銷已經繼續進行的工作。",
   "recordNoteTaskConversationFolded": "它的對話已收合成一份摘要",
@@ -863,6 +868,7 @@
   "recordNoteTaskLeftoverUnnamedProgramSurvived": "一個程式（{pid}）仍在執行",
   "recordNoteTaskLeftoversAtClose": "關閉時的殘留：{part}。",
   "recordNoteTaskLeftoversAtCloseKept": "關閉時：{part}。",
+  "recordNoteTaskLeftoversMounts": "已保留剩餘檔案：{why}",
   "recordNoteTaskLeftoversRemoved": {
     "plural": "count",
     "other": "已移除剩餘檔案：船員留下的 {count} 項，{size}"

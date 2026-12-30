@@ -7,6 +7,8 @@
   "uiCallMute": "Wycisz mikrofon",
   "uiCallMuted": "Mikrofon wyciszony",
   "uiCallMutedKey": "Mikrofon wyciszony · prawy {key} go włącza",
+  "uiCallOtherDevice": "Na urządzeniu {device} trwa połączenie",
+  "uiCallOtherDeviceUnnamed": "Na innym urządzeniu trwa połączenie",
   "uiCallSpoken": "Powiedziane podczas połączenia",
   "uiCallStart": "Zadzwoń do swojego pierwszego oficera",
   "uiCallUnmute": "Włącz mikrofon",

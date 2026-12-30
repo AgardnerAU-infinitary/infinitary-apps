@@ -71,6 +71,14 @@ function windowWith(
     replyNotes: {},
     reviewModelPicks: {},
     unsentPicks: {},
+    broughtOver: {},
+    allowPicks: {},
+    annotationPick: null,
+    sendingReplies: {},
+    sendingMessages: 0,
+    pendingCardActions: {},
+    presses: [],
+    openTaskIds: new Set(["task-1"]),
     thisMac,
     ...start,
   } as unknown as ShellState;
@@ -321,7 +329,7 @@ describe("startCardDrafts", () => {
   // Intent (the captain's wait-for-draft and typed-there choices on INF-5374's
   // review): a card answered or withdrawn at another computer leaves the
   // stack, and the words it held here show in no field, so they hold nothing;
-  // a page's own queue of notes, with no card, still does.
+  // a page's own queue of notes, with no card, still does while its task is open.
   it("holds a restart for nothing a card answered elsewhere left behind", async () => {
     vi.useFakeTimers();
     stubStorage();
@@ -345,6 +353,37 @@ describe("startCardDrafts", () => {
     const note = { id: "note-1", target: { kind: "point" }, comment: "Too dark" };
     const page = { ...at.state(), replyNotes: { [pageQueue("task-1")]: [note] } };
     expect(holdsUnsentWords(page as unknown as ShellState)).toBe(true);
+  });
+
+  // Intent (#3530): a dictation into a note's comment lands in the note being
+  // written, which no reply holds until the note is queued.
+  it("holds a restart for the words of a note being written, while its card is open", async () => {
+    vi.useFakeTimers();
+    stubStorage();
+    const at = windowWith([CARD_DRAFTS], VIEW, {
+      inputText: "",
+      attachments: [],
+      pastes: [],
+      attachedFiles: [],
+      replyPastes: {},
+      replyFiles: {},
+      replyImages: {},
+    });
+    at.stack([{ id: "card-1" }]);
+    await vi.runAllTimersAsync();
+    const writing = (comment: string) =>
+      ({
+        ...at.state(),
+        annotationPick: {
+          cardId: "card-1",
+          note: { id: "note-1", target: { kind: "point" }, comment },
+          box: { x: 0, y: 0, width: 10, height: 10 },
+        },
+      }) as unknown as ShellState;
+    expect(holdsUnsentWords(writing(""))).toBe(false);
+    expect(holdsUnsentWords(writing("Too dark"))).toBe(true);
+    at.stack([]);
+    expect(holdsUnsentWords(writing("Too dark"))).toBe(false);
   });
 
   it("drops the picks, words and notes of a card's earlier opening when it opens anew under its id", async () => {

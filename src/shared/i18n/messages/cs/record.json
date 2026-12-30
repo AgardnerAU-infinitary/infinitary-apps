@@ -444,6 +444,7 @@
     "many": "{count} dalšího",
     "other": "{count} dalších"
   },
+  "recordFolderHoldsMount": "{folder} zůstává na místě, protože tam ještě může být připojený disk nebo složka.",
   "recordFromCommand": "{words} Z příkazu {command}.",
   "recordFromCommandStop": "{words}. Z příkazu {command}.",
   "recordFromPanel": "{words} Z panelu {panel}.",
@@ -531,6 +532,8 @@
     "other": "znalosti {count}"
   },
   "recordMoreValidation": "ověření naživo",
+  "recordMountsStill": "je tam ještě připojený disk nebo složka",
+  "recordMountsUnread": "aplikace nemohla zjistit, zda je tam připojený disk nebo složka",
   "recordMoveCancel": "Zrušit přesun",
   "recordMoveCancelling": "Přesun se ruší: úkol zůstane na počítači {computer}, jakmile to {computer} potvrdí. Zprávy pro něj do té doby počkají.",
   "recordMoveCancellingHere": "Přesun se ruší: úkol zůstane na tomto počítači, jakmile to tento počítač potvrdí. Zprávy pro něj do té doby počkají.",
@@ -579,6 +582,7 @@
   "recordNoteAwayCopyBackSaved": "{computer} je zpět: tento úkol už nespouští a pracovní kopie, kterou tam nechal, tam zůstává; co v ní nikdy nebylo sloučeno, je uloženo {here} v {ref}",
   "recordNoteAwayCopyRemovedNothing": "Pracovní kopie, kterou tento úkol nechal na {computer}, je tam odstraněna; nebylo v ní nic nesloučeného",
   "recordNoteAwayCopyRemovedSaved": "Pracovní kopie, kterou tento úkol nechal na {computer}, je tam odstraněna; co v ní nikdy nebylo sloučeno, zůstává uloženo {here} v {ref}",
+  "recordNoteCopyKeptMounts": "pracovní kopie zachována: {why}",
   "recordNoteCrewAnotherComputer": "jiný počítač",
   "recordNoteCrewAnsweredAskAgain": "za člena posádky odpověděl na {tool} „zeptat se znovu“: po dobu {waited} neměl žádnou odpověď",
   "recordNoteCrewAnsweringAgain": {
@@ -890,6 +894,7 @@
   "recordNoteTaskBacklogFirstmateWhy": "Váš první důstojník přesunul tento spuštěný úkol zpět do backlogu. Jeho práce zůstává zachována a úkol čeká na vaše slovo. {why}",
   "recordNoteTaskBacklogYou": "Tento spuštěný úkol byl vámi přesunut zpět do backlogu. Jeho práce zůstává zachována a úkol čeká na vaše slovo.",
   "recordNoteTaskBacklogYouWhy": "Tento spuštěný úkol byl vámi přesunut zpět do backlogu. Jeho práce zůstává zachována a úkol čeká na vaše slovo. {why}",
+  "recordNoteTaskCachesMounts": "mezipaměti sestavení zachovány: {why}",
   "recordNoteTaskCaptainStop": "Váš první důstojník zaznamenal vaši žádost, aby tento úkol počkal. Zůstane zastavený, dokud se znovu nespustí.",
   "recordNoteTaskConfirmationCorrected": "Kapitán opravil dřívější potvrzení. Práci, která už pokračovala, to nevrací.",
   "recordNoteTaskConversationFolded": "jeho konverzace byla sbalena do shrnutí",
@@ -947,6 +952,7 @@
   "recordNoteTaskLeftoverUnnamedProgramSurvived": "program ({pid}) stále běží",
   "recordNoteTaskLeftoversAtClose": "Zbytky při uzavření: {part}.",
   "recordNoteTaskLeftoversAtCloseKept": "Při uzavření: {part}.",
+  "recordNoteTaskLeftoversMounts": "zbylé soubory zachovány: {why}",
   "recordNoteTaskLeftoversRemoved": {
     "plural": "count",
     "one": "zbylé soubory odstraněny: {count} věc, kterou zanechal jeho člen posádky, {size}",
