@@ -1004,16 +1004,17 @@ ${FRAME_FORM_SCRIPT}
     var strip = document.querySelector("body > .inf-facts:only-child");
     if (!strip || !strip.querySelector(".inf-foot-line")) return undefined;
     if (strip.querySelector(".inf-foot-line ~ *")) return undefined;
-    // The window makes the frame as wide as this answer, so the answer must
-    // not change with the frame's width: clientWidth is rounded, and at a Size
-    // such as 90% each new width would round the other way, without end.
-    var edges = document.documentElement.getBoundingClientRect().width - strip.getBoundingClientRect().width;
-    var kept = strip.style.width;
-    strip.style.width = "max-content";
+    // The window makes the frame as wide as this answer, so nothing here may
+    // read the frame's own width: the browser rounds each such reading, and at
+    // some Sizes even the difference of two would move the answer between two
+    // widths without end. The body's width holds the page's edges, its padding.
+    var body = document.body;
+    var kept = body.style.width;
+    body.style.width = "max-content";
     // A frame is drawn on whole device pixels, so up to one narrower than asked.
-    var line = Math.ceil(strip.getBoundingClientRect().width + edges + 1 / devicePixelRatio);
-    strip.style.width = kept;
-    if (!strip.getAttribute("style")) strip.removeAttribute("style");
+    var line = Math.ceil(body.getBoundingClientRect().width + 1 / devicePixelRatio);
+    body.style.width = kept;
+    if (!body.getAttribute("style")) body.removeAttribute("style");
     // The reading's own two edits are no change of the page.
     sizeWatch.takeRecords();
     return line;
@@ -1174,4 +1175,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-0Tysau2lo4RCVJt0JmZBZEQzWrYaUB/pkzAdcyDqTUE=";
+export const FRAME_BRIDGE_SHA256 = "sha256-w46TxzL0g/tCOSjFd01VVLagWkVHBh8PZLyaFfp0AdY=";
