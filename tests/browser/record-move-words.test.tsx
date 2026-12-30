@@ -435,10 +435,17 @@ test("Drop task's question with every list opened keeps both buttons inside its 
     return button.getBoundingClientRect();
   });
   expect(buttons.filter((box) => box.top < card.top || box.bottom > card.bottom)).toEqual([]);
+  const question = inRecord("[data-record-confirm]") as HTMLElement;
+  // One scroll area: no list scrolls inside the question's.
+  const rows = [...question.querySelectorAll("[data-name-rows]")];
+  expect(rows.filter((list) => list.scrollHeight > list.clientHeight)).toEqual([]);
+  // The focus ring is drawn 1 px outside a button, so none sits against the clipping edge.
+  const clip = question.getBoundingClientRect();
+  const edges = lists().map((list) => list.getBoundingClientRect());
+  expect(edges.filter((box) => box.left - clip.left < 1)).toEqual([]);
   // The last row is still reached, by scrolling the question.
   const last = [...footer().querySelectorAll<HTMLElement>("[data-name-rows] li")].at(-1);
   last?.scrollIntoView({ block: "nearest" });
-  const question = inRecord("[data-record-confirm]") as HTMLElement;
   expect((last as HTMLElement).getBoundingClientRect().bottom).toBeLessThanOrEqual(
     question.getBoundingClientRect().bottom + 1,
   );

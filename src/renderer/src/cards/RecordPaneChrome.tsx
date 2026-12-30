@@ -509,7 +509,7 @@ export function RecordPaneFooter({
   let confirmLine: React.ReactNode = "";
   if (askingDone) confirmLine = closeDoneConfirm(taskKey);
   else if (asking)
-    confirmLine = <NamedLines lines={dropQuestionOf(taskKey, end, effects, questions)} scroll />;
+    confirmLine = <NamedLines lines={dropQuestionOf(taskKey, end, effects, questions)} />;
   else if (askingRoom) confirmLine = startAnywayAsk(startNow);
 
   let endButton: React.ReactNode = null;
@@ -860,7 +860,13 @@ export function RecordPaneFooter({
             // An ask's opened lists scroll here, so its buttons stay inside the card
             // (docs/named-lists.md).
             ...(mode === "confirm"
-              ? { maxBlockSize: "min(240px, 30vh)", overflowY: "auto" as const }
+              ? {
+                  maxBlockSize: "min(240px, 30vh)",
+                  overflowY: "auto" as const,
+                  // Room inside the clip for a list button's focus ring.
+                  padding: "var(--space-1) var(--space-2)",
+                  scrollPaddingBlock: "var(--space-1)",
+                }
               : {}),
           }}
         >
