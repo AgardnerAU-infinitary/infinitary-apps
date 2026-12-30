@@ -1,3 +1,4 @@
+import { FACT_GAP } from "@shared/factGap";
 import { formatDateTime, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { TaskTime } from "@shared/taskTime";
@@ -29,7 +30,7 @@ const stretchWords = (lane: TaskTime["lanes"][number], time: TaskTime) =>
         duration: timeWords(stretch.to - stretch.from),
       }),
     )
-    .join(" · ");
+    .join(FACT_GAP);
 
 /**
  * A task record's Timeline tab (the design skill's TaskRecord, "The Timeline

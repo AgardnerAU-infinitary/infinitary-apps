@@ -8,6 +8,7 @@ import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import type { CheckSnapshot } from "../../src/shared/checkSnapshot";
+import { FACT_GAP } from "../../src/shared/factGap";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
@@ -608,7 +609,7 @@ test("resting the pointer on a Timeline lane opens its list once and moves no la
         const { places, openings, listed } = await watch.evaluate(({ rested }) => rested);
         expect(places).toBe(1);
         expect(openings).toBeLessThanOrEqual(1);
-        expect(listed.split(" · ").filter(Boolean)).toHaveLength(stretches);
+        expect(listed.split(FACT_GAP).filter(Boolean)).toHaveLength(stretches);
       });
     }
   } finally {
@@ -648,7 +649,7 @@ test("a Timeline list longer than its room scrolls there to its end, by pointer 
     /** How many stretches are listed, and whether the last line is the one in view. */
     const reading = () =>
       list.evaluate((el) => ({
-        stretches: (el.textContent ?? "").split(" · ").filter(Boolean).length,
+        stretches: (el.textContent ?? "").split(FACT_GAP).filter(Boolean).length,
         atEnd: el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 1,
       }));
     const rowsStill = async () => {
