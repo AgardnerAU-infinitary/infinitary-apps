@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { changeFileStatSchema } from "./changeFileStat";
 import { saidPartSchema } from "./i18n/said";
+import { projectBlockSchema } from "./projectBlocks";
 import {
   PROJECT_FILE_CHANGES_KEPT,
   PROJECT_FILE_SETTING_KEYS,
@@ -127,6 +128,8 @@ export const workingCopyOrders = {
         message: z.string().max(2000),
         /** The runtime `runsIn` named is not ready there, which the home words with that computer's name. */
         runtime: runtimeFactSchema.optional(),
+        /** The organization that stops this computer's own sign-in from the project; an older home shows the message alone. */
+        block: projectBlockSchema.optional(),
       }),
       z.object({
         dir: z.string(),

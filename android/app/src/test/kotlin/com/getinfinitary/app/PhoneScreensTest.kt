@@ -938,6 +938,27 @@ class PhoneScreensTest : PhoneScreenFixture() {
         assertEquals(1, asked(computer, PhoneRequest.`takeBack`, before).size)
     }
 
+    /**
+     * At a small text size the one-line bubble stands shorter than the revert icon's 32 dp, so the newest row keeps that
+     * height once the icon leaves: a message box at the top, under a stylus, never moves for it.
+     */
+    @Test @Config(fontScale = 0.85f) fun theNewestRowKeepsItsHeightWhenTheRevertIconLeaves() {
+        val computer = StandInComputer(mapOf(
+            PhoneRequest.`lastTurn`.raw to freshTurn(),
+            PhoneRequest.`takeBack`.raw to PhoneJson.obj("outcome" to JsonPrimitive("withdrawn")),
+        ))
+        inReach(computer, changes = listOf(PhoneContract.takeBackMessage))
+        focusTheBox()
+        until { showing("last-turn-revert") }
+        val bubble = compose.onNodeWithTag("last-turn-you", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertTrue("The one-line bubble stands shorter than the icon at this text size", with(compose.density) { bubble.height + 12.dp.toPx() < 32.dp.toPx() })
+        val withIcon = compose.onNodeWithTag("last-turn").fetchSemanticsNode().boundsInRoot.height
+        compose.onNodeWithTag("last-turn-revert").performClick()
+        until { showing("last-turn-reverted") }
+        compose.onNodeWithTag("last-turn-revert").assertDoesNotExist()
+        assertEquals(withIcon, compose.onNodeWithTag("last-turn").fetchSemanticsNode().boundsInRoot.height, 0.5f)
+    }
+
     /** A computer that refuses the take back leaves the message standing, with the icon, and says why. */
     @Test fun aRefusedTakeBackLeavesTheMessageStanding() {
         val computer = StandInComputer(mapOf(

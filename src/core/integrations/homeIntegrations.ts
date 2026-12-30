@@ -38,6 +38,7 @@ import { googleSetup } from "./providers/google/client";
 import { googleIntegration } from "./providers/google/googleIntegration";
 import { INBOX_ID, Inbox, launcherDataDir } from "./providers/inbox";
 import { mcpIntegration } from "./providers/mcp/mcpIntegration";
+import { type OfferingPanels, panelOffersIntegration } from "./providers/panelOffers";
 import { standInIntegration } from "./providers/standIn";
 import type { IntegrationKeys } from "./secrets";
 import { IntegrationsService } from "./service";
@@ -63,6 +64,10 @@ export type HomeIntegrations = {
   panelAsks: PanelAsks;
   /** Move a key an earlier version kept outside Secrets - a sign-in's file, an MCP server's line - into Secrets, once Secrets exists. */
   moveKeys: () => Promise<void>;
+  /** The panels that offer actions, once they have loaded (docs/integrations.md, "A panel's own actions"). */
+  offerPanels: (panels: OfferingPanels) => void;
+  /** What runs once the connections kept changed (`IntegrationsServiceOptions.connectionsChanged`), handed over once the crew exists. */
+  onConnectionsChanged: (run: () => void) => void;
   /** Which conversations received fenced words, and when, so they go when due. */
   outsideReads: OutsideReads;
 };
@@ -92,7 +97,7 @@ export function startHomeIntegrations(options: {
   /** The decision models, built after the integrations and read only once a call would ask (INF-7339 piece 6). */
   decisions: () => InsideJobModels;
   /** A panel holds words from outside no longer than their kind does. */
-  panelOutside: Pick<PanelOutsideData, "noted">;
+  panelOutside: Pick<PanelOutsideData, "noted" | "labelsOf">;
   /** The crew, built after the integrations and read only once an ask comes. */
   crew: () => IntegrationsCrew;
   /** The delete of words from outside, built after the integrations (`IntegrationsServiceOptions.deleteOutside`). */
@@ -212,7 +217,10 @@ export function startHomeIntegrations(options: {
   // The inbox's switch is its connection's pause (INF-1567): off, its door refuses.
   integrationInbox.pausedThrough(() => integrationSettings.read()[INBOX_ID]?.paused === true);
   const panelAsks = new PanelAsks(paths.integrationsDir);
-  const integrations = new IntegrationsService({
+  let offering: OfferingPanels | undefined;
+  // Set once the crew exists: a sign-in's check can change connections before it does.
+  let connectionsChanged: (() => void) | undefined;
+  const integrations: IntegrationsService = new IntegrationsService({
     bindings: [
       githubIntegration({
         signIns: forgeSignIns,
@@ -228,6 +236,17 @@ export function startHomeIntegrations(options: {
       ...(googleBinding ? [googleBinding] : []),
       mcpBinding,
       discordBinding,
+      panelOffersIntegration({
+        panels: () => offering,
+        // What a panel read may come back in its answers, so they go when the shortest-kept of it does.
+        keptFor: (panel) => {
+          const labels = options.panelOutside.labelsOf(`yours:${panel}`);
+          return integrations
+            .kept()
+            .filter((kind) => labels.includes(kind.label))
+            .sort((a, b) => a.days - b.days)[0];
+        },
+      }),
       integrationInbox.binding(),
       ...(standIns.integrationDir ? [standInIntegration({ dir: standIns.integrationDir })] : []),
     ],
@@ -263,7 +282,7 @@ export function startHomeIntegrations(options: {
         panelAsks.asking(kept.ask, kept.card);
         return { card: kept.card };
       },
-      take: (taskId, askId) => tasks.delivery.takeWriteAsk(taskId, askId),
+      take: (taskId, askId) => tasks.delivery.takeWriteAsk(taskId, askId, askId),
       record: (taskId, askId, outcome) =>
         tasks.delivery.recordWriteAskOutcome(taskId, askId, outcome),
       // Allow for the rest of this task lives on the task's record (INF-2993).
@@ -314,6 +333,7 @@ export function startHomeIntegrations(options: {
     now,
     push: (view) => options.emit("inf:integrations", view),
     ruleChanged: () => options.crew().integrationAsks.redrawQuestions(),
+    connectionsChanged: () => connectionsChanged?.(),
   });
   integrationsChanged = () => integrations.changed();
   githubGateway.handKeptWritesTo(
@@ -330,6 +350,13 @@ export function startHomeIntegrations(options: {
     discord: discordBinding,
     panelAsks,
     outsideReads,
+    offerPanels: (panels) => {
+      offering = panels;
+      integrationsChanged();
+    },
+    onConnectionsChanged: (run) => {
+      connectionsChanged = run;
+    },
     moveKeys: async () => {
       await Promise.all([googleBinding?.moveKeys(), mcpBinding.moveKeys()]);
     },

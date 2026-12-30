@@ -309,6 +309,11 @@ export type EscalationBriefFacts = {
   previousPullRequest?: { number: number; branch: string; url?: string };
 };
 
+/** The line of a retry's brief naming where the earlier attempt's work is saved. */
+export function previousWorkLine(ref: string): string {
+  return `Its branch is gone, but its work is saved in the repository at ${ref} (\`git log ${ref}\`); read or start from it only if it helps, and do not assume it is right.`;
+}
+
 /**
  * The escalation brief: the ordinary intent template plus one section
  * saying what already failed. The captain's words on that result are the
@@ -335,11 +340,7 @@ export function renderEscalationBrief(
       ? `The previous attempt (${previous}) reported:\n${escalation.previousOutcome}`
       : `The previous attempt (${previous}) finished without a report.`,
   ];
-  if (escalation.previousWork) {
-    lines.push(
-      `Its branch is gone, but its work is saved in the repository at ${escalation.previousWork} (\`git log ${escalation.previousWork}\`); read or start from it only if it helps, and do not assume it is right.`,
-    );
-  }
+  if (escalation.previousWork) lines.push(previousWorkLine(escalation.previousWork));
   const pull = escalation.previousPullRequest;
   if (pull) {
     lines.push(
@@ -648,10 +649,11 @@ export function renderPicturesSection(pictures: BriefPictures): string {
 /**
  * Which of an answer task's cards closes it (INF-1226): INF-1220's consent
  * card closed its task answered before it signed anything. The crewmate
- * declares the card it goes on from; the host reads only that declaration.
+ * declares the card it goes on from, and the host reads that declaration and
+ * the permission a card's typed fields ask (`asksPermission`), never its words.
  */
 const ANSWER_CONTINUES_CARD =
-  "A card whose choice you go on from rather than your answer, such as a consent before you use something sensitive, declares continues on each revision: that choice comes back to you, and the captain's choice on any other card of yours closes this task as answered, once no other card on it still asks them.";
+  "A card whose choice you go on from rather than your answer, such as a consent before you use something sensitive, declares continues on each revision: that choice comes back to you, as does any choice on a card with allows or validation_request unless you mark that card answering or it offers a plan's parts. The captain's choice on any other card of yours closes this task as answered, once no other card on it still asks them.";
 
 /**
  * A captain-asked answer marks its note for explicit Done; the corner
@@ -670,9 +672,10 @@ export const ANSWER_MARK_WORDS = `Mark the card that is your answer answering on
  * task ships nothing, and the worktree is scratch. A plan is its own step
  * since contract 4.6 (docs/sequences.md): an answer task like any other.
  * Both shapes say which of its cards closes it (INF-1226): the captain's
- * choice on a card its crewmate declared `continues` comes back to the
- * crewmate, and a choice on any other closes the task answered once no
- * other card on it still asks (`DeclaredCloses.closeAnsweredTask`).
+ * choice on a card its crewmate declared `continues`, or one that asks a
+ * permission (#3264), comes back to the crewmate, and a choice on any other
+ * closes the task answered once no other card on it still asks
+ * (`DeclaredCloses.closeAnsweredTask`).
  */
 export function renderAnswerShapeSection(internalStep = false, kind?: WorkKind): string {
   const shape = answerShape(internalStep);
@@ -895,6 +898,23 @@ export function renderLeftQuestions(
  */
 export function renderBranchFromLine(source: { key: string; title: string; ref: string }): string {
   return `Your working copy starts at ${source.key} "${source.title}"'s last commit (${source.ref}), not at the default branch: its commits are already on your branch, so continue from them.`;
+}
+
+/**
+ * The same, for a task whose copy lacks its source's last commit, as when the
+ * source closed after the copy was made and its uncommitted edits were saved:
+ * the copy is at `startedAt`, and `ref` names the later work. The crewmate
+ * brings it in, as it does work carried from another computer. A brief read
+ * again merges nothing twice.
+ */
+export function renderBranchFromEarlierLine(source: {
+  key: string;
+  title: string;
+  ref: string;
+  startedAt: string;
+}): string {
+  // i18n-exempt: served to the task's crewmate in its brief, stays English
+  return `Your working copy starts at commit ${source.startedAt}, which does not hold all of ${source.key} "${source.title}"'s work: its last commit is at ${source.ref}, and your branch lacks it. Your first step, before you read or change anything else: run git merge ${source.ref}, then continue from there. If the merge clashes, keep what ${source.key}'s last commit says.`;
 }
 
 /**

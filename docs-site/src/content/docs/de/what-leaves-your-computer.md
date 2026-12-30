@@ -66,6 +66,7 @@ Siehe [Deine anderen Computer](/de/your-other-computers/).
 Wenn du im Teilen-Fenster einer Karte auf **Link erstellen** oder **Link aktualisieren** drückst, geht diese Karte an unseren Teilen-Dienst, auf deinem Computer mit einem Schlüssel versiegelt, der Teil des Links ist, sodass wir sie nicht lesen können.
 Sie trägt nur, was dir das Fenster gezeigt hat: Was du ausgeblendet hast, bleibt ausgeblendet, und der Verlauf, die Aufgabe und angehängte Dateien bleiben auf deinem Computer.
 Stimmen und Notizen auf der Seite werden genauso versiegelt, und dein Computer liest sie zurück, um sie auf der Karte zu zeigen.
+Die Ausnahme sind das Bild und der Titel, die das Fenster unter **Vorschau in Beiträgen und Chats** zeigt: Wer den Link sieht, sieht sie, und unser Teilen-Dienst kann sie lesen, während er eine Anfrage nach dem Link beantwortet.
 **Link beenden** löscht das alles.
 Siehe [Eine Karte als Link teilen](/de/share-a-card/).
 
@@ -151,6 +152,11 @@ Die Anfrage nennt die Fassung der Liste, die schon da ist, damit eine unverände
 Sie enthält kein Konto, keine ID und keine Zählung und nichts über dich, deine Arbeit oder das, wonach du suchst.
 GitHub sieht die Internetadresse, von der sie kommt, wie jede Website.
 Wenn du etwas in der Liste öffnest oder hinzufügen lässt, kommen die Dateien aus dem öffentlichen Repository des Autors auf GitHub.
+Zwei weitere Dateien neben der Liste, wie oft jeder Eintrag hinzugefügt wurde und was jeder Leitfaden enthält, werden auf dieselbe Weise gelesen.
+In **Community** kommt auch das Bild eines Panels aus dem Repository seines Autors, sobald du dorthin scrollst, und die zweite dieser Dateien sagt auch, welches Bild das richtige ist.
+Wenn du einen Eintrag hinzufügst, während **Diagnose** eingeschaltet ist, erfährt Infinitary Labs, welcher es war, nur über seine öffentliche ID, damit seine Gesamtzahl allen angezeigt werden kann.
+Bei ausgeschalteter **Diagnose** wird nichts gezählt, und eine Zählung, die nicht ankommt, wird verworfen.
+Die Karte, über die du ihn hinzufügst, sagt dir, wenn er gezählt wird.
 
 ## Diktat {#dictation}
 
@@ -201,6 +207,7 @@ Jedes Ereignis trägt die App-Version und eine zufällige Installations-ID.
 Die ID ist mit nichts über dich oder deinen Computer verbunden und wird ersetzt, sobald die Diagnose aus- und wieder eingeschaltet wird.
 Es werden keine Texte von dir, keine Namen und keine Pfade gesendet: nie eine Unterhaltung, Code oder eine Karte.
 Dein Telefon sendet selbst nichts; dein Computer sendet seine Ereignisse unter demselben Schalter.
+Derselbe Schalter gilt für die Zählung dessen, was aus **Community** hinzugefügt wird; siehe [Geteilte Panels und Leitfäden](#shared-panels-and-runbooks).
 
 Um genau zu sehen, was gehen würde, öffne unter **Teilen** den Eintrag **Was dieser Computer verlassen würde**.
 Er zeigt die Installations-ID, was auf das Senden wartet, was gesendet wurde und jedes Ereignis, das die Diagnose senden kann.

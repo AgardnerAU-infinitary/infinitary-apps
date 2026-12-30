@@ -6,3 +6,7 @@ A line that starts a program on the computer is refused by name:
 a program's script,
 a run in the line of heavy runs and a job kept after its task (`docs/worker-environments.md`,
 "What is inside and what stays out").
+
+Where the task's working copy is inside too, a file a line names is brought from the container before the command runs,
+and what the command wrote in the task's folders is put there after it (`TaskFiles`, `docs/worker-environments.md`,
+"The copy inside").

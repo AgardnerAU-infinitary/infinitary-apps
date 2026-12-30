@@ -19,6 +19,7 @@ import {
   FSEVENTSD_RESTART_OP,
 } from "@shared/hostOps";
 import { saidSchema, wordedLine } from "@shared/i18n/said";
+import type { IntegrationKind } from "@shared/integrations";
 import { withoutPlanStepsPanel } from "@shared/planStepsInBody";
 import { secretKeepFields } from "@shared/secrets";
 import { PHONE_TAILSCALE_CHANGE } from "@shared/tailscale";
@@ -153,6 +154,10 @@ export const X_INTEGRATION = contractChange("x-integration");
 export const DISCORD_INTEGRATION = contractChange("discord-integration");
 /** What `unreadLook` names for a view without `discord-integration`. */
 export const DISCORD_UNREAD = "discord";
+/** A panel's kind, the rows of the panels that offer actions (`panel-offers.md`). */
+export const PANEL_OFFERS = contractChange("panel-offers");
+/** What `unreadLook` names for a view without `panel-offers`. */
+export const PANEL_OFFERS_UNREAD = "panelOffers";
 
 /** A computer that runs work saves its own crew's work before its update (`work-update-saving.md`). */
 export const WORK_UPDATE_SAVING = contractChange("work-update-saving");
@@ -554,7 +559,8 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
     };
     const view = value as Partial<Listed> & { view?: Listed };
     const strip = (whole: Listed): object => {
-      const read = unread.includes(DISCORD_UNREAD) ? withoutDiscord(whole) : whole;
+      const known = unread.includes(DISCORD_UNREAD) ? withoutKind(whole, "discord") : whole;
+      const read = unread.includes(PANEL_OFFERS_UNREAD) ? withoutKind(known, "panel") : known;
       const listed = unread.includes(GOOGLE_ACCOUNTS_UNREAD) ? firstGoogleOnly(read) : read;
       const rowFields = [
         "runsRevision",
@@ -677,12 +683,15 @@ function firstGoogleOnly<
 }
 
 /**
- * The integrations view as a view without `discord-integration` reads it:
- * no Discord row and no Discord chip, since its strict view knows no such
- * kind and could not set one up.
+ * The integrations view as a view from before a kind reads it: no row and no
+ * chip of that kind, since its strict view knows no such kind and could not
+ * set one up.
  */
-function withoutDiscord<T extends { integrations: object[]; addable?: object[] }>(listed: T): T {
-  const other = (entry: object) => (entry as { kind?: unknown }).kind !== "discord";
+function withoutKind<T extends { integrations: object[]; addable?: object[] }>(
+  listed: T,
+  kind: IntegrationKind,
+): T {
+  const other = (entry: object) => (entry as { kind?: unknown }).kind !== kind;
   return {
     ...listed,
     integrations: listed.integrations.filter(other),
@@ -695,6 +704,7 @@ function integrationRowsRead(channel: string, unread: readonly string[]): boolea
     (channel === "inf:integrations" || channel.startsWith("inf:integrations:")) &&
     (unread.includes(GOOGLE_ACCOUNTS_UNREAD) ||
       unread.includes(DISCORD_UNREAD) ||
+      unread.includes(PANEL_OFFERS_UNREAD) ||
       unread.includes("runsRevision") ||
       unread.includes("runsAt") ||
       unread.includes("outOfCredits") ||

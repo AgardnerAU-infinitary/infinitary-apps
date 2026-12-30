@@ -19,6 +19,7 @@ import { panelChannels } from "./channels/panels";
 import { secretsChannels } from "./channels/secrets";
 import { settingsChannels } from "./channels/settings";
 import {
+  parkedWindowSchema,
   presenceSchema,
   shellChannels,
   windowFenceSchema,
@@ -38,6 +39,7 @@ import {
 import { dictationSettingsSchema } from "./dictation";
 import { fmEventSchema } from "./events";
 import { firstMatesViewSchema } from "./firstMates";
+import { firstmateTurnSchema } from "./firstmateTurn";
 import { forgesViewSchema } from "./forges";
 import { homeMoveProgressSchema } from "./homeMove";
 import { integrationsViewSchema } from "./integrations";
@@ -208,7 +210,7 @@ export const HOST_INVOKE_CHANNELS = INVOKE_CHANNELS.filter(
  * ChannelReach): one rule for every view, whatever started its first mate
  * (docs/connection.md, "Requests").
  */
-type ViewInvokeChannel = {
+export type ViewInvokeChannel = {
   [C in CoreInvokeChannel]: (typeof invokeContract)[C]["reach"] extends "views" ? C : never;
 }[CoreInvokeChannel];
 
@@ -360,6 +362,11 @@ export const pushContract = {
   /** What the public list says of an added panel or runbook changed: Settings reads its rows again. */
   "inf:settings:added:changed": { payload: z.object({}), surface: "core" },
   "inf:event": { payload: fmEventSchema, surface: "core" },
+  // The turn a window can interrupt, whole, whenever it reads differently.
+  "inf:firstmate:turn": {
+    payload: z.object({ turn: firstmateTurnSchema.nullable() }),
+    surface: "core",
+  },
   // Desktop transport only: the core and paired computers keep individual events.
   "inf:events": { payload: z.array(fmEventSchema), surface: "host" },
   "inf:cards": { payload: cardsSnapshotSchema, surface: "core" },
@@ -479,6 +486,8 @@ export const pushContract = {
   "inf:composer:kept": { payload: z.object({}), surface: "host" },
   // The window filled the screen or stopped filling it.
   "inf:window:state": { payload: windowStateSchema, surface: "host" },
+  // The window was parked past a display's edge or came back (src/main/parkedWindow.ts).
+  "inf:window:parked": { payload: parkedWindowSchema, surface: "host" },
   // Someone came back to this computer or left it (src/main/presence.ts).
   "inf:window:presence": { payload: presenceSchema, surface: "host" },
   // A card's capture in this window ended here: the computer locked or slept, or another window started one.

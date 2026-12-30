@@ -584,6 +584,7 @@ export class BesideWindow {
     if (this.shown.ending === "not-answering") {
       if (!this.stillStalled()) return false;
       const byWindow = this.shown.byWindow === true;
+      const step = this.shown.start?.step;
       this.recovering = true;
       this.recoveringNotice = {
         state: "waiting",
@@ -591,7 +592,7 @@ export class BesideWindow {
         ...(byWindow ? { byWindow } : {}),
       };
       this.show(this.wanted);
-      void this.stopUnanswered(byWindow);
+      void this.stopUnanswered(byWindow, step !== undefined && step !== "connected");
       return true;
     }
     // Asked for in the background again, the run would only end or fail as it just did.
@@ -1196,9 +1197,12 @@ export class BesideWindow {
    * time is never joined in its own place: the notice offers Start it here
    * again. Only the run its notice names is stopped, by its process and
    * start: another that holds the folder since, started by hand or again,
-   * keeps going, and the app starting again joins it.
+   * keeps going, and the app starting again joins it. Where that run was
+   * stuck on a startup step (`startup`) and its force stop ended it, the
+   * job's next run would stop on the same step and take the folder first, so
+   * the window lets the job go as for a background start that did not last.
    */
-  private async stopUnanswered(byWindow: boolean): Promise<void> {
+  private async stopUnanswered(byWindow: boolean, startup: boolean): Promise<void> {
     const { starter, stopCommand } = this.options.beside;
     const target = this.unansweredRun;
     // Ended by force through its own agent's starter, whose job may start the run again: the window
@@ -1220,6 +1224,10 @@ export class BesideWindow {
     // only once that run let the folder go, so it is never joined again in its own place.
     else if (target && stopCommand?.(target)) await this.released(target);
     if (this.closed) return;
+    if (forced && startup) {
+      await this.leaveBackground(true);
+      return;
+    }
     // The run named still holds the folder, or the records cannot say it let it go: the window
     // never joins it again in place of starting here, and its notice offers Start it here again.
     this.opensHere(!target || this.letGo(this.options.beside.status(), target), forced);
@@ -1243,12 +1251,13 @@ export class BesideWindow {
    * first, since its next start would take the folder this window is about to
    * open, and the app starts again as this computer's own first mate only once
    * the agent's run let the folder go. Which program holds the folder is
-   * decided by its lock either way. A job that would not go is let go again by
-   * the window starting here, once it holds the folder.
+   * decided by its lock either way. A job that would not go, or one whose run
+   * this window ended by force (`forced`), is let go again by the window
+   * starting here, once it holds the folder.
    */
-  private async leaveBackground(): Promise<void> {
+  private async leaveBackground(forced = false): Promise<void> {
     const { starter, stopCommand, status, ownedRun } = this.options.beside;
-    let kept = false;
+    let kept = forced;
     await starter?.stop({ forget: false, run: null }).catch((error: unknown) => {
       kept = true;
       console.warn(`[shell] could not let the background job go: ${(error as Error).message}`);

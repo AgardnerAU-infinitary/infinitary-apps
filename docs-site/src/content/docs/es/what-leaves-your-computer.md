@@ -66,6 +66,7 @@ Consulta [Tus otras computadoras](/es/your-other-computers/).
 Cuando presionas **Crear enlace** o **Actualizar enlace** en el panel para compartir de una tarjeta, esa tarjeta sale hacia nuestro servicio para compartir, sellada en tu computadora con una clave que forma parte del enlace, así que no podemos leerla.
 Solo lleva lo que el panel te mostró: lo que ocultaste sigue oculto, y el hilo, la tarea y los archivos adjuntos se quedan en tu computadora.
 Los votos y las notas de la página se sellan de la misma forma, y tu computadora los vuelve a leer para mostrarlos en la tarjeta.
+La excepción son la imagen y el título que el panel muestra en **Vista previa en publicaciones y chats**: quien vea el enlace los ve, y nuestro servicio para compartir puede leerlos mientras responde a una solicitud del enlace.
 **Terminar enlace** lo borra todo.
 Consulta [Compartir una tarjeta como enlace](/es/share-a-card/).
 
@@ -151,6 +152,11 @@ La solicitud indica la versión de la lista que ya tiene, así que una lista sin
 No lleva cuenta, ID ni recuento, ni nada sobre ti, tu trabajo o lo que buscas.
 GitHub ve la dirección de internet de la que proviene, como cualquier sitio web.
 Cuando abres uno en la lista o pides agregarlo, sus archivos vienen del repositorio público de su autor en GitHub.
+Otros dos archivos junto a la lista, cuántas veces se agregó cada elemento y qué contiene cada manual, se leen de la misma manera.
+En **Comunidad**, la imagen de un panel también viene del repositorio de su autor cuando te desplazas hasta él, y el segundo de esos archivos dice además cuál es la imagen correcta.
+Cuando agregas uno con **Diagnósticos** activado, se le indica a Infinitary Labs cuál fue, con su ID público y nada más, para poder mostrar su total a todos.
+No se cuenta nada mientras **Diagnósticos** está desactivado, y un recuento que no llega se descarta.
+La tarjeta desde la que lo agregas dice cuándo se contará.
 
 ## Dictado {#dictation}
 
@@ -201,6 +207,7 @@ Cada evento lleva la versión de la app y un identificador de instalación aleat
 El identificador no está ligado a nada sobre ti ni sobre tu computadora, y se reemplaza cada vez que Diagnósticos se desactiva y se vuelve a activar.
 No se envía ningún texto que hayas escrito, ningún nombre ni ninguna ruta: nunca una conversación, código ni una tarjeta.
 Tu teléfono no envía nada por sí mismo; tu computadora envía sus eventos bajo el mismo interruptor.
+El mismo interruptor abarca el recuento de lo que se agrega desde **Comunidad**; consulta [Paneles y manuales compartidos](#shared-panels-and-runbooks).
 
 Para ver exactamente lo que se enviaría, abre **Lo que saldría de esta computadora** en **Compartir**.
 Muestra el identificador de instalación, lo que espera para enviarse, lo que se envió y cada evento que Diagnósticos puede enviar.

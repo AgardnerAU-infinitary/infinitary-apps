@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { NamedCheck } from "./checkNames.ts";
 import { formatTime, servedDateTime } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { type Said, said, saidSchema } from "./i18n/said.ts";
@@ -17,6 +18,7 @@ export {
   leftOutNext,
   waitsByItself,
 } from "./batchNextStep.ts";
+export { creditable } from "./creditable.ts";
 
 /**
  * Batches of your own (docs/forge.md, "Batches of your own"): one person's
@@ -174,7 +176,10 @@ export const batchHoldSchema = z.object({
   /** The batch's version the hold is about. */
   head: z.string(),
   reason: z.enum(["checks", "merge-way", "rules"]),
-  /** The failed checks' names, as the host reads them. */
+  /**
+   * The names of every check that did not pass, as the host reads them: the failed ones first,
+   * in the order they ended, then the cancelled ones, which `notRun` names.
+   */
   checks: z.array(z.string()),
   /** The host's own words for a merge it refused. */
   detail: z.string().optional(),
@@ -193,6 +198,13 @@ export const batchHoldSchema = z.object({
    * it was recorded.
    */
   notRun: z.array(z.string()).optional(),
+  /** Of `notRun`, the checks the project skipped: nothing cut them short. Absent with none. */
+  skipped: z.array(z.string()).optional(),
+  /**
+   * The check that failed before every other, by the host's own times. Absent where `notRun` is
+   * not known, none failed, or the host does not say which was first.
+   */
+  firstFailed: z.string().optional(),
 });
 export type BatchHold = z.infer<typeof batchHoldSchema>;
 
@@ -223,6 +235,9 @@ export const batchTrialSchema = z.object({
   pushed: z.number().optional(),
   /** The checks that failed at `head` as last read; gone once they read otherwise. */
   failed: z.array(z.string()).optional(),
+  /** Beside `failed`, what a hold's own say (`BatchHold.notRun`, `firstFailed`). */
+  notRun: z.array(z.string()).optional(),
+  firstFailed: z.string().optional(),
   /** Whether checks at `head` last read green (including a declared pass); gone when red, pending or replaced. */
   passed: z.literal(true).optional(),
   /**
@@ -489,6 +504,8 @@ export const batchSendBackSchema = z.object({
    * absent where its hold kept no such list, so they are not known.
    */
   notRun: z.array(z.string()).optional(),
+  /** Of `notRun`, the checks the project skipped there (`BatchHold.skipped`). */
+  skipped: z.array(z.string()).optional(),
 });
 export type BatchSendBack = z.infer<typeof batchSendBackSchema>;
 
@@ -705,6 +722,26 @@ export const batchPushingSchema = z.object({
 });
 export type BatchPushing = z.infer<typeof batchPushingSchema>;
 
+/**
+ * A combine someone asked for that has not reached its push yet (docs/forge.md, "Batches of your
+ * own"): Try again on the batch held at `head`, the combine a send-back asks of the rest of that
+ * batch, or the batch whose pull request was closed to replace a merge the host waited on, whose
+ * `members` go up again. Saved with the answer that asked for it, so the combine can offer its
+ * turn and start over, and the next pass still carries it out after the app closed. The save
+ * that records the push's result ends it (`combined`), as does a later answer that holds the
+ * batch for a fix or a declared pass. An older app drops it.
+ */
+export const batchGoesUpSchema = z.object({
+  join: z.enum(["retry", "fixes", "line"]),
+  /** The batch branch it combines again; for `line`, the one that was closed. */
+  branch: z.string(),
+  /** The held version Try again or the send-back answered. */
+  head: z.string().optional(),
+  /** The closed batch's own changes, which alone go up while new batches are paused. */
+  members: z.array(z.string()).optional(),
+});
+export type BatchGoesUp = z.infer<typeof batchGoesUpSchema>;
+
 const batchRecordShape = z.object({
   line: z.array(batchChangeSchema),
   open: openBatchSchema.optional(),
@@ -806,6 +843,7 @@ const batchRecordShape = z.object({
   /** What the last check of the line read, written after each change's try. An older app ignores it. */
   checked: batchCheckedSchema.optional(),
   pushing: batchPushingSchema.optional(),
+  goesUp: batchGoesUpSchema.optional(),
 });
 /**
  * An interface, not an alias, with the schema typed by it, so the IPC contract that embeds a
@@ -1143,6 +1181,11 @@ export type BatchStatus = {
   /** Left out of its batch, rather than failed by its batch's checks; its words say why. */
   leftOut?: true;
   /**
+   * What a person reads in `words`' place where its batch's checks failed: `words` names every
+   * check for the crew.
+   */
+  checks?: NamedCheck;
+  /**
    * When the next batch starts, epoch ms, while the change waits in line under
    * the project's batch gap: a person's card words this time in their own form
    * (`waitingUntilSaid`).
@@ -1181,6 +1224,7 @@ export type BatchCheckFact = {
   words?: string;
   link?: string;
   leftOut?: true;
+  checks?: NamedCheck;
   startsAt?: number;
   /**
    * Every time the task's change was sent back from its batch, at any
@@ -1190,7 +1234,10 @@ export type BatchCheckFact = {
 };
 
 /** A send-back as the merge card names it: the batch's pull request as its host labels it. */
-export type BatchSendBackFact = Pick<BatchSendBack, "head" | "reason" | "at" | "notRun"> & {
+export type BatchSendBackFact = Pick<
+  BatchSendBack,
+  "head" | "reason" | "at" | "notRun" | "skipped"
+> & {
   change?: string;
   link?: string;
 };
@@ -1287,43 +1334,6 @@ export function mergeWayFor(
   return undefined;
 }
 
-/**
- * Whether an address can belong to someone who could be credited: not the
- * app's own (`infinitary@localhost`), with a dot after the `@`, not under a
- * name reserved for examples, tests or a local network (RFC 2606, RFC 6761,
- * RFC 6762), such as the stand-in names a test or an unset git writes, and
- * not a known AI model's or bot's (`MODEL_ADDRESSES`), since the captain
- * chose that a batch's commit credits people, never a model.
- */
-export function creditable(email: string): boolean {
-  const address = email.toLowerCase();
-  const at = address.lastIndexOf("@");
-  const domain = address.slice(at + 1);
-  if (at < 1 || !domain.includes(".")) return false;
-  if (RESERVED_DOMAINS.includes(domain)) return false;
-  if (MODEL_ADDRESSES.includes(address)) return false;
-  // GitHub's address for an app's bot account, such as `github-actions[bot]`, and for Copilot.
-  const local = address.slice(0, at);
-  if (
-    domain === "users.noreply.github.com" &&
-    (local.endsWith("[bot]") || /^(\d+\+)?copilot$/.test(local))
-  )
-    return false;
-  return !RESERVED_ENDINGS.some((ending) => domain.endsWith(ending));
-}
-
-/** The addresses AI coding tools write in a commit's `Co-authored-by` line or as its author. */
-const MODEL_ADDRESSES: readonly string[] = ["noreply@anthropic.com", "cursoragent@cursor.com"];
-
-const RESERVED_DOMAINS: readonly string[] = ["example.com", "example.net", "example.org"];
-const RESERVED_ENDINGS: readonly string[] = [
-  ".example",
-  ".invalid",
-  ".local",
-  ".localhost",
-  ".test",
-];
-
 /** A credited person as a `Co-authored-by` value. */
 export function creditValue(person: CreditPerson): string {
   return `${person.name} <${person.email}>`;
@@ -1383,7 +1393,8 @@ export const BATCH_GAP_WORDS = {
 /**
  * The open batch's checks as the app's last pass read them (docs/forge.md,
  * "The Batches panel"): counted by state at the batch's version, with the
- * failed ones' names. It is kept in memory alone, so after a restart it is
+ * failed ones' names. A skipped check, or one that neither passed nor failed,
+ * is counted nowhere. It is kept in memory alone, so after a restart it is
  * not read until the next pass.
  */
 export const batchChecksReadingSchema = z.object({
@@ -1392,7 +1403,13 @@ export const batchChecksReadingSchema = z.object({
   /** When the pass read it (epoch ms). */
   at: z.number(),
   passed: z.number().int().nonnegative(),
+  /** Checks that failed, each name once; every one that did not pass while `cancelled` is absent. */
   failed: z.number().int().nonnegative(),
+  /**
+   * Checks cancelled before they finished that failed in no other run. Absent where the reading
+   * was incomplete, and from an older home: failed and cancelled are not told apart.
+   */
+  cancelled: z.number().int().nonnegative().optional(),
   /** Checks that are queued or running. */
   running: z.number().int().nonnegative(),
   /**
@@ -1402,7 +1419,7 @@ export const batchChecksReadingSchema = z.object({
    */
   queued: z.number().int().nonnegative().optional(),
   queuedSince: z.number().optional(),
-  /** The failed checks' names, as the host reads them. */
+  /** The names `failed` counts, as the host reads them. */
   failedNames: z.array(z.string()),
 });
 export type BatchChecksReading = z.infer<typeof batchChecksReadingSchema>;
@@ -1502,6 +1519,13 @@ export const batchesViewSchema = z.object({
               reason: z.enum(["checks", "merge-way", "rules"]),
               at: z.number(),
               checks: z.array(z.string()),
+              /**
+               * Of `checks`, the ones cancelled before they finished; the rest failed. Absent where
+               * it is not known which is which, and from an older home.
+               */
+              cancelled: z.array(z.string()).optional(),
+              /** The check that failed first (`BatchHold.firstFailed`); absent where it is not known. */
+              firstFailed: z.string().optional(),
               detail: z.string().nullable(),
               /** The host did not confirm its merge (`BatchHold.unconfirmed`); absent otherwise, and from an older home. */
               unconfirmed: z.literal(true).optional(),

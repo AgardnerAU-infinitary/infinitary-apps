@@ -239,13 +239,13 @@ export function DeviceForgeRows() {
       addAccount(pending.deviceId, pending.host);
       return;
     }
-    const row = named ?? onHost[0];
+    // As on the first mate's computer, only a sign-in through GitHub CLI starts no code.
+    const codes = (entry: DeviceForgeRow) => entry.server || entry.signIn?.way !== "cli";
+    const row = named ?? onHost.find(codes) ?? onHost[0];
     if (row) {
       useShellStore.getState().clearPendingDeviceForgeSignIn();
-      landOnForge({ ...pending, key: named?.signIn?.key });
-      // Signed in through GitHub CLI there, its row checks again instead.
-      const again = named?.signIn?.state === "needs_reauth" && named.signIn.way !== "cli";
-      if ((!row.signIn || row.server || again) && row.inReach) signIn(row);
+      landOnForge({ ...pending, key: row.signIn?.key });
+      if (row.inReach && codes(row)) signIn(row);
       return;
     }
     const servers = deviceForgeServers(device);

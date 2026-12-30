@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { join } from "node:path";
-import type { AppFollowReason, AppFollowResult } from "@shared/appFollow";
+import type { AppFollowReason, AppFollowResult, FollowedInstallResult } from "@shared/appFollow";
 import type { DeviceChip } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
 import * as m from "@shared/i18n/messages.generated";
@@ -32,6 +32,7 @@ import {
   readLinuxInstallation,
 } from "./linuxInstall";
 import { createMacUpdateChecker, type MacUpdateDriver } from "./macUpdates";
+import { type NixProfile, readNixProfile } from "./nixProfile";
 import {
   BUILDS_URL,
   type BuildDownload,
@@ -148,7 +149,7 @@ export type UpdateChecker = {
    * before the app quits: false keeps the app running and answers `later`,
    * with nothing staged or, past staging, staged for the next start.
    */
-  installFollowed?: (version: string, stillWanted: () => boolean) => Promise<UpdateInstallResult>;
+  installFollowed?: (version: string, stillWanted: () => boolean) => Promise<FollowedInstallResult>;
   /** Stops following a version, so the channel's own newest is the offer again. */
   unfollow?: () => void;
   /**
@@ -208,6 +209,12 @@ export type CreateUpdateCheckerOptions = {
    * rather than the targets file installed Macs read.
    */
   linux?: LinuxInstallation;
+  /**
+   * For a Nix package, the profile or configuration holding this copy
+   * (./nixProfile.ts), read again with each offer, since an update at a
+   * terminal changes it while this copy runs.
+   */
+  nixProfile?: () => Promise<NixProfile | null>;
   /** The published builds file; the public tap's by default. */
   buildsUrl?: string;
   /** Installs an offered Linux build (`createLinuxInstaller`); absent, nothing installs. */
@@ -404,7 +411,12 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Instal
     lastOffer.clear();
   });
 
-  const statusFor = (channel: UpdateChannel, tap: TapNames, offer: Offer | null): UpdateStatus => {
+  const statusFor = (
+    channel: UpdateChannel,
+    tap: TapNames,
+    offer: Offer | null,
+    nixProfile: NixProfile | null = null,
+  ): UpdateStatus => {
     const updateAvailable = offer ? isNewerVersion(offer.version, options.currentVersion) : false;
     const lock = locked();
     const status: UpdateStatus = {
@@ -447,7 +459,12 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Instal
       // A locked channel can name a version older than this copy, whose
       // command would install it: a locked Stable waits for the next one.
       upgradeCommand:
-        lock && !updateAvailable ? "" : (linuxUpdateCommand(linux, offer.download) ?? ""),
+        lock && !updateAvailable
+          ? ""
+          : (linuxUpdateCommand({ ...linux, nixProfile }, offer.download) ?? ""),
+      ...(updateAvailable && nixProfile?.tool === "configuration"
+        ? { nixConfiguration: true as const }
+        : {}),
       ...(inApp && updateAvailable && options.installLinux
         ? { install: { asksPassword: inApp.asksPassword } }
         : {}),
@@ -547,7 +564,7 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Instal
     const next = (async () => {
       try {
         const offer = await readOffer(channel, tap);
-        const found = statusFor(channel, tap, offer);
+        const found = statusFor(channel, tap, offer, await options.nixProfile?.());
         const status = {
           ...found,
           ...(found.updateAvailable ? {} : { notice: nothingNewerNotice(found) }),
@@ -1229,6 +1246,7 @@ export function createInstalledUpdateChecker(
     ...(installation?.kind === "homebrew" ? { caskChannel: installation.channel } : {}),
     ...following,
     ...(linux ? { linux } : {}),
+    ...(linux?.package === "nix" ? { nixProfile: () => readNixProfile(resourcesDir, env) } : {}),
     ...(windows ? { windows } : {}),
     ...(windowsHandOver ? { windowsHandOverProblem: windowsHandOverProblem(windowsHandOver) } : {}),
     ...(overrides.buildsUrl ? { buildsUrl: overrides.buildsUrl } : {}),

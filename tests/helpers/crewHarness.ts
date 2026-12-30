@@ -49,6 +49,7 @@ import {
   WorkspaceService as RealWorkspaceService,
   type WorkspaceService,
 } from "@core/workspace/workspaceService";
+import type { CardDraft } from "@shared/cardDrafts";
 import {
   CARD_ANSWER_TEXT_MAX,
   CARD_ANSWERS_MAX_BYTES,
@@ -322,6 +323,10 @@ export type SetupExtras = {
    * "Automatic starts"); nothing asks those computers anything here.
    */
   automatic?: Pick<AutomaticPlacement, "choose"> & Partial<Pick<AutomaticPlacement, "startRan">>;
+  /** What a project's host answers this computer's sign-in, for a task held on an organization. */
+  projectReading?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["projectReading"];
+  /** This computer's key and login for an account a project records. */
+  forgeAccountOf?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["forgeAccountOf"];
   reasoningChoice?: import("@core/routing/router").Router["reasoningChoice"];
   /** The level a session opens at for an asked one; absent, the stand-in router cannot say. */
   servedReasoning?: import("@core/routing/router").Router["servedReasoning"];
@@ -482,6 +487,7 @@ export type SetupExtras = {
   savedCards?: Card[];
   /** The computers that run work for this one, as the crew reads them. */
   machines?: CrewMachines;
+  prepareReturnedFiles?: CrewSupervisorOptions["prepareReturnedFiles"];
   /** The crew's approval where a task runs (docs/managed-policy.md, "Approval modes"). */
   crewApproval?: CrewSupervisorOptions["crewApproval"];
   /** Whether a computer takes no new work until it is updated (`Computers.takesNoWorkUntilUpdated`). */
@@ -658,7 +664,9 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
   const repos = new RepoRegistry(db, paths.fleetDir);
   const tasks = new TaskService({ db, repos, strict: true, ...clock });
   const cardStore = new CardStore(db);
-  const cardDrafts = new CardDrafts(db, () => {});
+  /** Every draft pushed to the windows, in order. */
+  const draftFrames: CardDraft[] = [];
+  const cardDrafts = new CardDrafts(db, (draft) => draftFrames.push(draft));
   for (const card of extras.savedCards ?? []) cardStore.upsert(card);
   const inbox = new InboxStore(db, clock);
   /** Each task's newest routing choice, as the real router reads it off routing_decisions. */
@@ -789,10 +797,13 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
         }
       : {}),
     ...(extras.accounts ? { accounts: extras.accounts } : {}),
+    ...(extras.projectReading ? { projectReading: extras.projectReading } : {}),
+    ...(extras.forgeAccountOf ? { forgeAccountOf: extras.forgeAccountOf } : {}),
     ...(extras.integrations ? { integrations: extras.integrations } : {}),
     ...(extras.accountlessServes ? { accountlessServes: extras.accountlessServes } : {}),
     ...(extras.accountlessModels ? { accountlessModels: extras.accountlessModels } : {}),
     ...(extras.machines ? { machines: extras.machines } : {}),
+    ...(extras.prepareReturnedFiles ? { prepareReturnedFiles: extras.prepareReturnedFiles } : {}),
     ...(extras.personal
       ? {
           personalResourcesEnabled: extras.personal.enabled,
@@ -899,6 +910,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     },
     emptyCardField: (cardId) => cardDrafts.replied(cardId),
     keptCardDraft: (cardId) => cardDrafts.kept(cardId),
+    endedCardDrafts: cardDrafts,
     giveBackCardDraft: (cardId, lifecycle, draft) =>
       void cardDrafts.giveBack(cardId, lifecycle, draft),
   });
@@ -923,6 +935,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     cards: () => cards,
     cardBroadcasts,
     cardDrafts,
+    draftFrames,
     threads,
     sessions: { open },
     workspace,

@@ -162,8 +162,22 @@ Model changes still require the captain.
 ## App action catalog (4.54, pieces 1–4)
 
 `app_state` reads the shared catalog in `src/shared/actions.ts`: area, strict value schema, current value, tier, and consistent static `captainAllowed` / `firstmateAllowed` flags, plus `allowedNow` for the current code-stamped wake.
+An `area` answers a line for each of its actions (`actionLines`,
+`src/core/pi/settingsLines.ts`):
+the name,
+the tier and whether the first mate may act now,
+the first sentence of its words,
+and its current value.
+A value past `LINE_VALUE_MAX` gives its length instead,
+and a long one an earlier line of the area shows gives that action's name (`SAME_VALUE_MIN`);
+`action` answers one action whole,
+every word,
+its value schema and its current value.
 `app_state` with `area: "reads"` lists the named reads with their args, and with `read` it answers one of them on demand (`APP_READS` in `src/core/pi/appReads.ts`): what Settings shows beyond the lines' current values - usage, an automation's runs and next dates, kept jobs, the update, the computers' readings, one of the person's own ambient styles or color themes whole, the keyboard keys, copies and moves, a runbook's crew part (`docs/runbooks.md`, "Reading a runbook's crew part"), a guide the first mate reads when its moment comes (`firstmate.guide`, "Guides read when their moment comes"), and the offered models in no level, which the model list only counts (`docs/model-lists.md`, "What the first mate knows of models in no level").
-A read the window's read catalog names runs through that entry's own args and request; nothing a read answers joins the context a turn builds.
+A read the window's read catalog names runs through that entry's own request,
+and through its own args except where the first mate's read takes others,
+as `computers.resources` takes one `computer`;
+nothing a read answers joins the context a turn builds.
 `app_change` takes a top-level action enum, value, and evidence.
 The dispatcher enforces actor permissions independently.
 `asked` and `own-words` are the first mate's at any wake, with the captain's ask as evidence; the dispatcher refuses a change that gives none (INF-751).
@@ -250,7 +264,7 @@ layout,
 update,
 key reminder,
 dictation settings and speech model,
-`window: true` in `app_state`) is changed at the window `app_change`'s `computer` names,
+`window: true` on its action's page in `app_state`) is changed at the window `app_change`'s `computer` names,
 a Mac that controls this one,
 or this computer's when it is omitted (docs/view.md,
 "What the first mate asks of a window").
@@ -292,7 +306,7 @@ A project's setup, settings, where it runs and its removal write their own event
 The event seam holds the one fact the run needs from Activity: which run Activity's newest line belongs to (`activityRun` in `src/core/eventSeam.ts`).
 A step's `personalized` event carries its run's id, and a withdrawal carries `withdrawn`; the seam rewrites or deletes that row in `activity_events` only while it is still the newest line, and any other line ends the run.
 The run is the generic `feedRunSchema` (`src/shared/events.ts`), read through `feedRunOf`: a copy's count of what it sent so far to a Mac being set up rides the same seam as a `device_setup` run (`docs/devices.md`, "How far the copy has gone"), and so ends a captain's run as any other line does.
-`changesFeed` (`src/shared/feed.ts`) makes `feed.recent` read again on a rewrite and on a withdrawal, so Activity draws a run as one line with no change to the panel or to `PanelFeedLine`.
+`changesFeed` (`src/shared/feedRule.ts`) makes `feed.recent` read again on a rewrite and on a withdrawal, so Activity draws a run as one line with no change to the panel or to `PanelFeedLine`.
 A run lives in memory: a restart ends it, and the record and Activity keep what it settled.
 `src/core/core.settings.trail.test.ts` ("settles a run of the captain's steps on one setting into one line and one operation", "starts a new run once the captain's setting has rested for the wait") and `tests/e2e/activity-runs.spec.ts` hold it.
 
@@ -627,6 +641,7 @@ Each input the first mate is served opens with one context, and a context carrie
   so a line after every such fold would let a turn that never fits fold without end (`CrewSessions.hearFold`,
   issue #1509).
   Only the steered line's own read tells the fold, since a request can begin before a steer is taken, so a steered line the turn ended without is told on the next turn, never handed back as guidance.
+  A prompt that told the fold and came back unread leaves it to tell again (`docs/inbox.md`, "The honest retry").
   Until it is read the fold is kept on the task record by the conversation's resume token (`TaskTurns.holdFold`, `foldTold`), so the same conversation reopened after a quit, an update, a move or a stop still tells it on its first turn.
   A renewed conversation hears none, since it starts from its brief with the restart's own reason.
   A conversation on a computer that does not report its folds hears on every turn after its first that it may have folded, with the same reread.

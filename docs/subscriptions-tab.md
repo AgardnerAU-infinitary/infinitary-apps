@@ -123,7 +123,7 @@ An unknown runway has no verdict, while an already empty scope still reports emp
 
 Two account choices sit on this tab, and each names whose work it steers.
 An account row's menu holds "Prefer for crew work",
-the provider's account pin (`AccountVault.setPin`) that account selection for crewmates and decisions reads (crew work passes over it at 10% or less left when another crew account has more:
+the provider's account pin (`AccountVault.setPin`) that account selection for crewmates and decisions reads (crew work passes over it at 10% or less left when another account may take over:
 `docs/quota.md`,
 "Which account serves");
 its row carries a ✱ that says "Crew work prefers this account" on rest and in its accessible name,
@@ -208,6 +208,7 @@ so it is said only when Use on alone leaves the task no model,
 or none its levels hold,
 judged by the accounts that serve each model rather than by provider (`RouteResult.useOnOnly`,
 `AccountSelector.servesProject`).
+When the levels the person set hold no available model, the start says that wait instead (`docs/routing.md`, "The fallback").
 A review routes as a task of its builder's project before its own row is filed (`expectTaskProject`).
 A computer's own account is saved from home only once that computer's rows read the new Use on back (`DeviceSignIns.setUseOn`).
 The first mate's own account stays the captain's pick, whatever its Use on; its seat never moves by itself onto an account on Selected projects (`Flagship.sibling`).
@@ -227,6 +228,7 @@ Pi offers it no browser sign-in, so its chip asks no browser-or-key question and
 Under the prompt a line says the key is on the OpenCode Console (`accountsConnectKeyWhere`, naming `keySignIn.site`).
 The key comes only from the account's own store: an `OPENCODE_API_KEY` in the computer's environment signs nothing in.
 The same holds for every key sign-in, Grok's, OpenRouter's, Kimi Code's and Copilot's included: with `XAI_API_KEY`, `OPENROUTER_API_KEY`, `KIMI_API_KEY` or `COPILOT_GITHUB_TOKEN` set, an account with no stored sign-in reads signed out with its Sign in button, reads no allowance, and no account lists that provider's models (`docs/architecture.md` §5, "Provider set"; `tests/e2e/computer-keys.spec.ts`).
+Nor does any account list a provider Infinitary does not offer, such as Google with `GEMINI_API_KEY` set, unless the app's `models.json` defines it (`src/core/pi/computerKeys.bounded.test.ts`).
 
 ## A code sign-in
 

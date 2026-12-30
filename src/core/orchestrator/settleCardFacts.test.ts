@@ -8,6 +8,7 @@ import {
   type TaskFactsPart,
 } from "@shared/cards";
 import type { ChangePresentation } from "@shared/changePresentation";
+import { namedCheck, redChecks } from "@shared/checkNames";
 import { checkSnapshotState, checkSnapshotSummary } from "@shared/checkSnapshot";
 import {
   checksDuration,
@@ -24,6 +25,7 @@ import type { ProjectSettingChange } from "@shared/projectFiles";
 import { projectRunbookId } from "@shared/runbooks";
 import { BATCH_CHECK_WORDS, CHECK_WORDS, REVIEW_WORDS, RUN_WATCH_WORDS } from "@shared/vocabulary";
 import { describe, expect, it } from "vitest";
+import batch3211 from "../../../tests/fixtures/batches/batch-checks-3211.json";
 import {
   SHORT_VALIDATION_MANIFEST,
   SHORT_VALIDATION_SECTION,
@@ -714,7 +716,8 @@ describe("a merge card's review draft (INF-8759 piece 2)", () => {
 // ran there in its details.
 describe("a merge card's batch check for a change sent back before (INF-5097)", () => {
   const now = Date.parse("2026-11-19T09:00:00Z");
-  const strip = () => {
+  type QueueStatus = NonNullable<Parameters<typeof seedDelivery>[2]["queueStatus"]>;
+  const strip = (status: Partial<QueueStatus> = {}) => {
     const db = openInMemoryDatabase();
     const tasks = new TaskService({ db, strict: true, now: () => now });
     seedTask(tasks, { id: "t1", title: "Read dates with a time zone", status: "completed" });
@@ -726,7 +729,10 @@ describe("a merge card's batch check for a change sent back before (INF-5097)", 
       checks: {
         headSha: HEAD,
         absenceDeclared: false,
-        items: [{ name: "typecheck-lint-build", state: "success" as const }],
+        items: [
+          { name: "typecheck-lint-build", state: "success" as const },
+          ...(status.kind ? [{ name: BATCH_CHECK, state: "failure" as const }] : []),
+        ],
       },
       queueStatus: {
         head: HEAD,
@@ -754,6 +760,7 @@ describe("a merge card's batch check for a change sent back before (INF-5097)", 
             change: "#35",
           },
         ],
+        ...status,
       },
     });
     const facts = new SettleFacts(
@@ -777,6 +784,20 @@ describe("a merge card's batch check for a change sent back before (INF-5097)", 
     );
     expect(drawn("de", html)).toContain(
       "3-mal aus seinem Bündel zurückgeschickt #31 : Its date test fails on the batch's version. Dort nie gelaufen: journeys, browser-tests.",
+    );
+  });
+
+  it("says which check of a batch of one failed first, and its whole name on rest", () => {
+    const [first = "", second = ""] = batch3211.failed;
+    const html = strip({
+      kind: "failed",
+      words: `The batch's checks failed: ${batch3211.failed.join(", ")}`,
+      checks: namedCheck(redChecks([first, second], [], first)),
+    });
+    const [, line = ""] = /data-why="batch">(.*?)<\/p>/s.exec(html) ?? [];
+    expect(line.replace(/<[^>]+>/g, "")).toBe("Code checks and build (Linux) failed first");
+    expect(html).toContain(
+      `<span class="inf-foot-rest" data-rest="batch" aria-hidden="true">${first}</span>`,
     );
   });
 });

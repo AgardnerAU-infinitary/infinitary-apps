@@ -46,7 +46,10 @@ export const LEDGER: Ledger = {
     "src/core/dispatcher/projectFolder.ts": [
       stands("owns", "a project's folder moves on the home, so a copy on another computer, which has its own link to that computer's clone, has nothing to follow", 1),
     ],
-    "src/core/files/fileRouter.ts": [stands("owns", FILES_THERE, 4)],
+    "src/core/files/fileRouter.ts": [
+      stands("owns", FILES_THERE, 4),
+      stands("owns", "a task on the home reads the home's files as the home, so only a task on another computer has that computer asked where it runs", 1),
+    ],
     "src/core/homeMove/arriving.ts": [stands("link", HAND_OVER, 1)],
     "src/core/homeMove/wiring.ts": [stands("link", "moving the home finds the tasks that run on the home itself", 1)],
     "src/core/integrations/savedOutsideData.ts": [
@@ -114,6 +117,7 @@ export const LEDGER: Ledger = {
     ],
     "src/core/orchestrator/crewToolHooks.ts": [
       stands("owns", TOOLS_THERE, 9),
+      stands("owns", "a shared panel's pictures are drawn by the home's own window, from a folder on the home", 1),
       stands("older", "a computer takes knowledge tools, merge-card calls and record queries only where its contract lists the change that adds them", 3),
       stands("one record", "the first mate runs only at the home, so a policy met there names the first mate, and one met on another computer names that computer", 1),
       stands("owns", FILES_THERE, 1),
@@ -176,7 +180,7 @@ export const LEDGER: Ledger = {
       stands("owns", "a task on a computer that runs work has its working copy made there, none here, and its background jobs are named by that computer", 2),
     ],
     "src/core/orchestrator/startSettle.ts": [
-      stands("link", "a start on another computer waits for that computer and its sign-in over the connection", 8),
+      stands("link", "a start on another computer waits for that computer and its sign-in over the connection", 9),
     ],
     "src/core/orchestrator/taskClose.ts": [
       stands("link", "a closed task's copy on another computer is retired by the same rule once that computer is in reach, so the home never reads a path there", 1),
@@ -255,7 +259,7 @@ export const LEDGER: Ledger = {
       stands: "link",
       why: "each computer marks the turn its own stop cut, and the home reads another computer's cut from that turn's end; one counting rule puts the rows back on both paths",
       sides: [
-        { path: "src/core/storage/inboxStore.ts", name: "resetInFlight" },
+        { path: "src/core/storage/laneHolds.ts", name: "resetInFlight" },
         { path: "src/core/storage/taskRecords.ts", name: "interruptLeftRunning" },
         { path: "src/core/helper/sessionHost.ts", name: "interruptNumberedTurn" },
         { path: "src/core/placed/placedSession.ts", name: "ended" },
@@ -383,6 +387,7 @@ export const LEDGER: Ledger = {
     "src/renderer/src/settings/devicesWords.ts deviceStatus": "words for a computer's state; knowledge's status reads an entry's",
     "src/renderer/src/settings/devicesWords.ts deviceSummary": "words summing up a computer; knowledge's summary reads an entry's",
     "src/shared/deviceSetup.ts deviceSetupCardId": "the setup card of a computer; setupCardId is a project's setup card",
+    "src/shared/devices.ts DeviceFold": "the proof that two records are one computer; the panel kit's Fold is a card's row that opens",
     "src/shared/devices.ts deviceLabel": "a computer's label; the scheduler's label names a schedule",
     "src/shared/devices.ts deviceTakesWork":
       "whether a computer's Can take work switch is on; contractFeatures' takesWork reads whether a version can run work",
@@ -561,7 +566,7 @@ export const LEDGER: Ledger = {
         "src/core/orchestrator/crewSessions.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/orchestrator/crewSupervisor.ts": [stands("one record", FOLDER_RECORD, 2)],
         "src/core/orchestrator/crewTurns.ts": [stands("one record", FOLDER_RECORD, 1)],
-        "src/core/orchestrator/crewWatch.ts": [merges("copy-shape", 3)],
+        "src/core/orchestrator/crewWatch.ts": [merges("copy-shape", 2)],
         "src/core/orchestrator/crewmateCards.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/orchestrator/doneClose.ts": [merges("copy-shape", 1)],
         "src/core/orchestrator/githubGateway.ts": [stands("one record", FOLDER_RECORD, 3)],
@@ -577,7 +582,7 @@ export const LEDGER: Ledger = {
         "src/core/orchestrator/settleService.ts": [merges("copy-shape", 1)],
         "src/core/orchestrator/startSettle.ts": [merges("copy-shape", 1)],
         "src/core/orchestrator/starts.ts": [stands("one record", FOLDER_RECORD, 1)],
-        "src/core/orchestrator/taskClose.ts": [merges("copy-shape", 1)],
+        "src/core/orchestrator/taskClose.ts": [merges("copy-shape", 2)],
         "src/core/orchestrator/taskDrop.ts": [merges("copy-shape", 1)],
         "src/core/orchestrator/workflowEvidence.ts": [stands("one record", FOLDER_RECORD, 3)],
         "src/core/secrets/wiring.ts": [stands("one record", FOLDER_RECORD, 4)],
