@@ -85,10 +85,11 @@ Siete empiezan desactivados hasta que los activas: **Batched pull requests**, **
   Lleva datos sobre la app y tu sistema, nunca tus nombres, rutas ni proyectos.
 - **Compartir**: pulsa **Compartir** en un panel o manual que hiciste, o pídeselo a tu primer oficial, y un tripulante lo prepara para que cualquiera pueda agregarlo.
   Una tarjeta muestra cada archivo y la ficha tal como serán públicos, y no se envía nada antes de que pulses **Compartir públicamente**.
+  Un panel solo se comparte con dos imágenes suyas, una oscura y una clara, que Infinitary dibuja con datos inventados; si no puede dibujarlas, la tarjeta dice por qué y no se comparte nada.
 - **Advanced architecture**: traza un mapa de las partes de un proyecto y de cómo se conectan, y muestra lo que un cambio mueve en ese mapa.
   Es un experimento.
 - **Formal verification**: cuando un cambio crea o modifica una regla que debe cumplirse en todos los casos, como quién puede hacer qué o en qué orden pueden ocurrir las cosas, un tripulante comprueba esa regla contra el código real de tu proyecto, con el método más fuerte que encaje: una demostración, una comprobación de cada orden de eventos o de cada caso hasta un límite, o si no en muchos casos generados, y su tarjeta de fusión nombra la regla, cómo se comprobó y qué quedó sin comprobar.
-  La tarjeta los muestra en un bloque titulado Formal verification que lista cada regla como una fila encabezada, en inglés, por cómo se comprobó, por ejemplo Property test · 2,000 cases tried, y solo escribe Proof para una demostración real; al pulsar una fila ves lo que encontró la comprobación, cada punto sin comprobar tiene su propia fila Not checked, y el pie de la tarjeta cuenta las reglas comprobadas.
+  La tarjeta los muestra en un bloque titulado Formal verification que lista cada regla como una fila encabezada, en inglés, por cómo se comprobó, por ejemplo Property test 2,000 cases tried, y solo escribe Proof para una demostración real; al pulsar una fila ves lo que encontró la comprobación, cada punto sin comprobar tiene su propia fila Not checked, y el pie de la tarjeta cuenta las reglas comprobadas.
   Un cambio sin una regla así solo añade una línea a su informe.
   Es un experimento.
 

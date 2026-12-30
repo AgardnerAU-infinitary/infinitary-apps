@@ -40,6 +40,7 @@ import {
   runningForSaid,
 } from "@shared/checksSpan";
 import { type FactDotState, factDotSvg } from "@shared/factDot";
+import { FACT_GAP } from "@shared/factGap";
 import { sameRequestLink } from "@shared/forge";
 import { changePageUrl } from "@shared/forgeKinds";
 import { overrideCellSaid, overrideRestSaid, standingOverride } from "@shared/holds";
@@ -137,7 +138,7 @@ export type SettleFactsReading = {
    * no offer to compare.
    */
   behind?: (card: Card) => MergeBehind | null | undefined;
-  /** The rows of work the crew filed under the task's name now (`SettleFacts.followupNotice`). */
+  /** The rows of work filed under the task's name now (`SettleFacts.followupNotice`). */
   followups?: () => string | undefined;
   /** The titles of the review's questions about the task still waiting on the captain. */
   reviewQuestions?: () => readonly string[];
@@ -247,11 +248,17 @@ export function settleCardFacts(card: Card, read: SettleFactsReading): Card {
     return merge !== undefined && !merge.review && !action.passes;
   };
   // The follow-up rows follow the record like the strip (INF-4031): a row
-  // whose task closed goes, and the rows go when none is open.
-  if (read.followups && FOLLOWUPS.test(card.body)) {
-    const rows = read.followups() ?? "";
-    const body = card.body.replace(FOLLOWUPS, () => rows);
-    if (body !== card.body) card = { ...card, body };
+  // whose task closed goes, and the rows go when none is open. A merge card
+  // that went up with none gains them where its emit would have put them,
+  // since what a change leaves open is filed only after its card is up. A
+  // card offering Send for review stands for the same change's merge.
+  if (read.followups) {
+    const carried = FOLLOWUPS.test(card.body);
+    if (carried || mergeActionsOf(card).length > 0 || card.actions.some((a) => a.sendDraft)) {
+      const rows = read.followups() ?? "";
+      const body = carried ? card.body.replace(FOLLOWUPS, () => rows) : `${card.body}${rows}`;
+      if (body !== card.body) card = { ...card, body };
+    }
   }
   // A card behind its change holds its Merge (INF-4031): the click would
   // only be refused, so no such button is left, and one line says why. A
@@ -652,7 +659,7 @@ export class SettleFacts {
             : countsSaid;
       const age =
         span?.finishedAt != null
-          ? `<span class="inf-foot-age"> · ${saidMark(checksFinishedAgoSaid(span.finishedAt, now))}</span>`
+          ? `<span class="inf-foot-age">${FACT_GAP}${saidMark(checksFinishedAgoSaid(span.finishedAt, now))}</span>`
           : "";
       const alone = STANDALONE_CHECK_WORDS.has(word);
       // On rest the counts and how long the checks took lead, unless the
@@ -928,11 +935,11 @@ export class SettleFacts {
         link ? `<a href="${link}">${label}</a>` : label,
         undefined,
         draft
-          ? ` · ${saidMark(said("settleChangeDraft"))}`
+          ? `${FACT_GAP}${saidMark(said("settleChangeDraft"))}`
           : // A pull request opened before the task's delivery moved to
             // local-only: the local merge closes it (`landTaskOnce`).
             !opensPullRequest(delivery) && factsDelivery?.prNumber !== undefined
-            ? ` · ${saidMark(said("settleChangeClosesOnMerge"))}`
+            ? `${FACT_GAP}${saidMark(said("settleChangeClosesOnMerge"))}`
             : "",
       );
     }
@@ -950,16 +957,18 @@ export class SettleFacts {
       const made = "generated" in lines ? lines.generated : undefined;
       const shortWords =
         changeLinesShortWords(lines.added, lines.deleted) +
-        ("files" in lines ? ` · ${saidMark(said("cardFilesAll", { count: lines.files }))}` : "");
+        ("files" in lines
+          ? `${FACT_GAP}${saidMark(said("cardFilesAll", { count: lines.files }))}`
+          : "");
       ref(
         "lines",
         made
-          ? `${shortWords} · ${saidMark(said("settleLinesGenerated", { lines: changeLinesShortWords(made.added, made.deleted) }))}`
+          ? `${shortWords}${FACT_GAP}${saidMark(said("settleLinesGenerated", { lines: changeLinesShortWords(made.added, made.deleted) }))}`
           : shortWords,
         made
           ? [
               changeLinesSaid(lines.added, lines.deleted),
-              "·",
+              FACT_GAP,
               said("settleLinesGeneratedRest", {
                 lines: changeLinesSaid(made.added, made.deleted),
               }),
@@ -1614,7 +1623,7 @@ function neverRanThere(names: readonly string[], identity: string): string {
   if (names.length <= CHECK_ROWS && names.every((name) => short.get(name) === name))
     return ` ${saidMark(BATCH_CHECK_SAID.neverRan(names))}`;
   const kinds = checkKinds(names, short).map(({ kind, members }) => {
-    const many = members.length > 1 ? ` · ${members.length}` : "";
+    const many = members.length > 1 ? `${FACT_GAP}${members.length}` : "";
     const row = `${escapeCardText(kind)}${many}`;
     if (members.every(({ name }) => name === kind)) return `<li>${row}</li>`;
     const whole = members.map(({ name }) => `<li>${escapeCardText(name)}</li>`).join("");
@@ -1649,7 +1658,7 @@ const RISK_SAID = {
 
 /**
  * A review's verdict on rest, with the version it read and its risk where
- * they are known, `Passed 0123456 · risk low`, ending its sentence when
+ * they are known, `Passed 0123456  risk low`, ending its sentence when
  * more follows it (`more`).
  */
 function reviewRestSaid(

@@ -192,7 +192,7 @@ type Window = {
   going: number;
   callers: Map<string, Caller>;
   tally: CallTally;
-  /** The finished runs and logs each task read in this window, by `RunRead.item`. */
+  /** The finished runs and logs each task read in this window, by `RunRead.items`. */
   runsRead: Map<string, Set<string>>;
   /** The projection passed the ceiling once in this window, so `sent` counts from then. */
   sharing: boolean;
@@ -265,10 +265,10 @@ export class CallsHeld extends ForgeError {
 
 /** One task's read of a run or a job's log, for `bulkWaits`. */
 export type RunRead = {
-  /** Names the run or log, so reading it again is no second one. */
-  item: string;
-  /** The windows this read added its item to. */
-  added?: Window[];
+  /** Name the run or log, or the runs one request reads together, so reading one again is no second one. */
+  items: readonly string[];
+  /** The items this read added to a window. */
+  added?: { window: Window; item: string }[];
 };
 
 /** A workflow read under way: each of its calls asks before it is sent. */
@@ -282,26 +282,39 @@ const asking = new AsyncLocalStorage<Asking>();
  * changed (`hearing`'s `settled`). The calls count as the caller's. `item` names a run or log that counts
  * towards bulk reading once it proves finished; absent, it never does.
  */
-export async function readingRun<T>(
+export function readingRun<T>(
   read: { caller: string; place: string; item: string | undefined },
   run: () => Promise<{ value: T; finished: boolean }>,
 ): Promise<T> {
   const { caller, place, item } = read;
+  const items = item === undefined ? [] : [item];
+  return readingRuns({ caller, place, items }, async () => {
+    const { value, finished } = await run();
+    return { value, finished: finished ? items : [] };
+  });
+}
+
+/** `readingRun` for runs one request reads together: `finished` names those that proved so. */
+export async function readingRuns<T>(
+  read: { caller: string; place: string; items: readonly string[] },
+  run: () => Promise<{ value: T; finished: readonly string[] }>,
+): Promise<T> {
+  const { caller, place, items } = read;
   const store: Asking = {
     caller,
     place,
-    run: item === undefined ? undefined : { item },
+    run: items.length === 0 ? undefined : { items },
     open: true,
   };
-  let finished = false;
+  let finished: readonly string[] = [];
   try {
     const answer = await callsByTask(caller, () => asking.run(store, run));
     finished = answer.finished;
     return answer.value;
   } finally {
     store.open = false;
-    if (!finished && item !== undefined)
-      for (const window of store.run?.added ?? []) window.runsRead.get(caller)?.delete(item);
+    for (const { window, item } of store.run?.added ?? [])
+      if (!finished.includes(item)) window.runsRead.get(caller)?.delete(item);
   }
 }
 
@@ -353,9 +366,11 @@ export class HostCalls {
       const path = address.startsWith(base) ? address.slice(base.length) : pathOf(address);
       const method = init?.method ?? "GET";
       const ask = asking.getStore();
-      // A download's later addresses are the host's storage, which counts nothing.
+      // A download's later addresses are the host's storage, which counts nothing. A
+      // GitHub server answers GraphQL beside its REST base, not under it.
+      const counts = address.startsWith(base) || path === "/api/graphql";
       const answered =
-        ask?.open && address.startsWith(base) && !settled?.(input, init)
+        ask?.open && counts && !settled?.(input, init)
           ? this.admit(signIn(), { ...ask, method, path })
           : undefined;
       try {
@@ -472,7 +487,7 @@ export class HostCalls {
     const now = this.now();
     const window = this.windowFor(signIn, shape);
     if (signIn && call.run && !call.kept) {
-      const held = bulkHold(this.current(signIn, now).windows, call.caller, call.run.item);
+      const held = bulkHold(this.current(signIn, now).windows, call.caller, call.run.items);
       if (held) throw new CallsHeld(bulkRefusal(held, call.caller, call.place));
     }
     if (window) {
@@ -585,9 +600,9 @@ function runIn(window: Window, caller: string, run: RunRead | undefined): void {
   if (!run) return;
   const read = window.runsRead.get(caller) ?? new Set();
   window.runsRead.set(caller, read);
-  if (read.has(run.item)) return;
-  read.add(run.item);
-  run.added = [...(run.added ?? []), window];
+  const added = run.items.filter((item) => !read.has(item));
+  for (const item of added) read.add(item);
+  run.added = [...(run.added ?? []), ...added.map((item) => ({ window, item }))];
 }
 
 /** The caller's place in the window, marked as calling now. */
@@ -632,11 +647,13 @@ function headedPast(window: Window, now: number): boolean {
 function bulkHold(
   windows: ReadonlyMap<string, Window>,
   caller: string,
-  item: string,
+  items: readonly string[],
 ): Window | undefined {
+  const counts = [...windows.values()];
+  if (items.every((item) => counts.some((window) => window.runsRead.get(caller)?.has(item))))
+    return undefined;
   let held: Window | undefined;
-  for (const window of windows.values()) {
-    if (window.runsRead.get(caller)?.has(item)) return undefined;
+  for (const window of counts) {
     if (bulkWaits(window, caller) && (!held || window.resetAt > held.resetAt)) held = window;
   }
   return held;
@@ -747,6 +764,6 @@ export function runReadIn(path: string): { item: string; run?: number } | undefi
   return { item, run: Number(build) };
 }
 
-/** Names a run for `RunRead.item`; `within` is where its number is its own, if not the whole host. */
+/** Names a run for `RunRead.items`; `within` is where its number is its own, if not the whole host. */
 export const runItem = (run: number | string, within = "") => `run:${within}:${run}`;
 export const logItem = (job: number | string, within = "") => `log:${within}:${job}`;

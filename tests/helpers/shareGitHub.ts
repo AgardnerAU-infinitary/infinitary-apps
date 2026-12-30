@@ -154,6 +154,22 @@ export class ShareGitHubStandIn {
     );
   }
 
+  /** Git's own hash of each file of a commit, by path. */
+  blobs(fullName: string, at: string): Record<string, string> {
+    const listed = this.git(fullName, "ls-tree", "-r", "--format=%(objectname) %(path)", at);
+    return Object.fromEntries(
+      listed.split("\n").map((line) => {
+        const space = line.indexOf(" ");
+        return [line.slice(space + 1), line.slice(0, space)];
+      }),
+    );
+  }
+
+  /** One file of a commit, byte for byte. */
+  file(fullName: string, at: string, path: string): Buffer {
+    return execFileSync("git", ["cat-file", "blob", `${at}:${path}`], { cwd: this.dir(fullName) });
+  }
+
   /** The registry's workflow accepting a pull request: its listing lands on the registry branch. */
   accept(number: number): Listing {
     const pull = this.pull(number);

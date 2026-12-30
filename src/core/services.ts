@@ -94,6 +94,7 @@ import { startHomeAutomaticPlacement } from "./placed/homeAutomaticPlacement";
 import { startHomeComputerWatches } from "./placed/homeComputerWatches";
 import { servePlacedToCrew } from "./placed/homePlacedCrew";
 import { startHomePlacedSessions } from "./placed/homePlacedSessions";
+import type { LowDiskTasks } from "./placed/lowDiskTasks";
 import type { PlacedBrowsers } from "./placed/placedBrowsers";
 import { removeInterruptedReturns } from "./placed/recordCopy";
 import { startHomePlugins } from "./plugins/homePlugins";
@@ -147,6 +148,7 @@ import { HomeAdminSteps } from "./terminalStep/homeAdminSteps";
 import { startTerminalSteps } from "./terminalStep/startTerminalSteps";
 import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
 import { startHomeUpdateChecker } from "./update/homeUpdateChecker";
+import { UnsentWords } from "./update/unsentWords";
 import { adoptBundledGit } from "./workspace/bundledGit";
 import { sshHostName } from "./workspace/sshHostName";
 
@@ -334,6 +336,15 @@ async function buildServices(
     now: ticker.now,
     readFacts: (read) => readTaskFacts(read),
   });
+  // A project's batch branch name takes no name one of its tasks' branches has.
+  repos.knowTaskBranches((repoId) =>
+    tasks
+      .listLive()
+      .filter((task) => task.repoId === repoId)
+      .flatMap(
+        (task) => [task.branch, task.shape?.branch].filter((branch) => !!branch) as string[],
+      ),
+  );
   attachHomeProjectGit(gitRoute, tasks, repos);
   // Before the crew below can open any Antigravity program.
   await clearHomeSignIns(paths, tasks);
@@ -348,7 +359,7 @@ async function buildServices(
   // Boot recovery and the inbox below word their turns in the captain's choice.
   await speakChoice(settings.getAppearance().language, options.computerLanguage);
   if (!options.paused) closeInterruptedSetups(tasks);
-  const sharing = startHomeSharing({ host, settings, emit, tasks, policy });
+  const sharing = startHomeSharing({ host, settings, emit, tasks, policy, standIns });
   const { launchWatch, enteredSafeMode, personalPanelsEnabled } = watchHomeLaunch({
     settings,
     standIns,
@@ -686,6 +697,7 @@ async function buildServices(
     boardRows: () => taskProtocol.builtBoard()?.tasks ?? null,
     forgeAccounts: (at) => forges.signIns.accounts(at),
     theirStories,
+    gitCreated: gitRoute.endpoint,
     later: {
       supervisor: () => supervisor,
       firstmate: () => firstmateForSeat,
@@ -717,6 +729,7 @@ async function buildServices(
     outsideReads,
     moveKeys: moveIntegrationKeys,
     offerPanels,
+    onConnectionsChanged,
   } = startHomeIntegrations({
     host,
     paths,
@@ -910,6 +923,7 @@ async function buildServices(
     accountForge: forges.accountForge,
     githubGateway,
     held: feedbackHost.held,
+    drawPreview: host.panelPreviewer,
     now: ticker.now,
   });
   // A call's voice reads the card in front with its picks, so a change to its draft reaches the call too.
@@ -944,6 +958,7 @@ async function buildServices(
   const watchGate = new WatchGate(forges.calls);
   const supervisor: CrewSupervisor = startHomeCrew({
     theirStories,
+    boardTasks: async () => (await taskProtocol.boardRead()).tasks,
     watchGate,
     actionGate,
     webSearch,
@@ -1043,6 +1058,7 @@ async function buildServices(
     },
   });
   attachCrewFacts(taskFacts, supervisor, computerLoads);
+  onConnectionsChanged(() => supervisor.integrationAsks.withdrawReplaced());
   closingResolutionOf = (taskId) => supervisor.cards.newestResolutionForTask(taskId);
   const { secrets, secretBrings } = startHomeSecrets({
     host,
@@ -1109,7 +1125,7 @@ async function buildServices(
     preferences,
     tasks,
     ticker,
-    sharing: { listUrl: standIns.listingsUrl, made: shareHost },
+    sharing: { listUrl: standIns.listingsUrl, made: shareHost, counter: sharing },
     addedChanged: () => emit("inf:settings:added:changed", {}),
   });
   startTimings.mark("crew-plugins");
@@ -1177,6 +1193,7 @@ async function buildServices(
     holds: recordReader.available
       ? (candidates) => recordReader.retentionHolds(candidates)
       : undefined,
+    awayCopies: () => tasksWithPendingAwayCopies(db),
   });
   let firstmateForSeat: FirstmateAgent | undefined;
   const { flagship, localOrchestrator, localSeat } = await startHomeSeat({
@@ -1233,7 +1250,9 @@ async function buildServices(
     repos,
   });
   const tagging = startTaskTagger({ ...decisionUses, broadcastEvent });
-  const updateChecker = startHomeUpdateChecker({ host, supervisor, policy });
+  const unsentWords = host.unsentWords ?? new UnsentWords();
+  const updateChecker = startHomeUpdateChecker({ host, supervisor, policy, words: unsentWords });
+  let lowDiskTasks: LowDiskTasks | undefined;
   // The first mate's allowance line names every computer's accounts; the port is built after it.
   const firstmate = startHomeFirstmate({
     step,
@@ -1254,6 +1273,7 @@ async function buildServices(
     settings,
     onCaptainTurnAccepted: () => onCaptainTurnAccepted(),
     sayOnCall: (askId, words) => sayOnCall(askId, words),
+    lowDiskTasks: async (computerId) => lowDiskTasks?.now(computerId),
     forges,
     integrations,
     secrets,
@@ -1313,6 +1333,12 @@ async function buildServices(
     ...homeCallCardDoors({ supervisor, drafts: cardDrafts, tasks }),
     onEvent: eventSeam.listen,
     recordUsage,
+    deviceName: (id) =>
+      id === undefined
+        ? homeName()
+        : (deviceById(id) ?? paired.pairedBrowsers.view().browsers.find((one) => one.id === id))
+            ?.name,
+    tellViews: (now) => emit("inf:call:now", now),
     standIns,
   });
   sayOnCall = (askId, words) => calls.say(askId, words);
@@ -1344,7 +1370,7 @@ async function buildServices(
     ...terminalStepsUse,
     tell: (wake) => firstmate.notifyOp(wake, "agent"),
   });
-  const { fileEvents, freezeRecorder } = startHomeComputerWatches({
+  const watches = startHomeComputerWatches({
     host,
     paths,
     standIns,
@@ -1364,6 +1390,8 @@ async function buildServices(
     broadcastEvent,
     notifyFirstmate: (wake, origin) => notifyFirstmate(wake, origin),
   });
+  const { fileEvents, freezeRecorder } = watches;
+  lowDiskTasks = watches.lowDiskTasks;
   holdSeat = (accountId) => firstmate.holdSeatFor(accountId);
   if (!options.paused) {
     scheduler.start(ticker);
@@ -1564,12 +1592,14 @@ async function buildServices(
   startTimings.finish();
   return {
     paths,
-    containerApps: (deviceId) =>
+    containerApps: (deviceId, guests) =>
       containerAppsOf(deviceId, {
+        guests: Boolean(guests),
         fact: (runtime) => environments.fact(runtime),
         work: workDevices,
       }),
     someoneHere,
+    unsentWords,
     recordDatabase: db,
     onDisk,
     cardFiles: homeCardFileReads((cardId) => cardStore.get(cardId), paths, files),
@@ -1669,7 +1699,13 @@ async function buildServices(
     startShare: (item) =>
       startShare(item, { items: shareHost.items, runbooks, tasks, intake: supervisor.intake }),
     madeItems: () =>
-      madeItems({ items: shareHost.items, login: shareHost.login, held: listings.held, tasks }),
+      madeItems({
+        items: shareHost.items,
+        login: shareHost.login,
+        held: listings.held,
+        facts: listings.facts,
+        tasks,
+      }),
     panelMounts,
     get browsers() {
       return readBrowsers();

@@ -125,6 +125,7 @@ import type { TaskService } from "./tasks/taskService";
 import type { TaskTimeline } from "./tasks/taskTimeline";
 import type { HomeAdminSteps } from "./terminalStep/homeAdminSteps";
 import type { HomeUpdateChecker } from "./update/homeUpdateChecker";
+import type { UnsentWords } from "./update/unsentWords";
 import type { HomeVideos } from "./video/homeVideos";
 import type { ProjectChanges } from "./workspace/projectChanges";
 import type { ProjectContributions } from "./workspace/projectContributions";
@@ -173,6 +174,8 @@ export type CoreServices = {
   captainPlaces: CaptainPlaces;
   /** Whether someone is at a computer that shows this first mate, which holds a phone's pushes (docs/phone-push.md). */
   someoneHere: SomeoneHere;
+  /** The words an update of this program waits for (docs/alpha.md, "Words not yet sent"). */
+  unsentWords: UnsentWords;
   auth: PiAuthService;
   vault: AccountVault;
   flagship: Flagship;
@@ -418,7 +421,10 @@ export type CoreServices = {
   /** What a window shows and does about the questions macOS asks on each Mac (docs/macos-privacy.md). */
   macQuestions: MacQuestions;
   /** How the container apps of the home (null) or a computer that runs work are now (docs/worker-environments.md). */
-  containerApps: (deviceId: string | null) => Promise<RuntimeFact[] | null>;
+  containerApps: (
+    deviceId: string | null,
+    guests?: { guests: true },
+  ) => Promise<RuntimeFact[] | null>;
   /** The freeze recorder (docs/freeze-recorder.md); null outside an alpha build. Stopped at dispose. */
   freezeRecorder: FreezeRecorder | null;
   /**

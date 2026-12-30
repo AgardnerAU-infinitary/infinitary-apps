@@ -12,6 +12,7 @@ import type { QuotaSnapshotView } from "@shared/quota";
 import type { ComputerResourcesView } from "@shared/resources";
 import type { ProjectView, TaskBoard, TaskBoardDelta, TaskDetail, TaskView } from "@shared/tasks";
 import { presentBoard, presentProjects, presentTask } from "@shared/taskWaiting";
+import { windowSeen } from "../../ambient/windowSeen";
 import { useShellStore } from "../../app/store";
 import { type ReadApi, ReadExecutor } from "./executor";
 import { ReadRound } from "./oneTime";
@@ -82,6 +83,8 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   "inf:browser:frame": (_channel, listener) => window.infinitary.browser.onFrame(listener),
   // A call's speech goes to the window that started it (docs/live-voice.md): no read names it.
   "inf:call:live": (_channel, listener) => window.infinitary.voice.onCall(listener),
+  // Which call is on, on any device: the call's own follower subscribes directly.
+  "inf:call:now": (_channel, listener) => window.infinitary.voice.onCallNow(listener),
   // The app's own panels a phone draws (docs/view.md, "The app's own panels
   // on the phone"): a window draws them from its own build, so none hears it.
   "inf:plugins:app-panels": () => () => {},
@@ -315,6 +318,7 @@ export function firstmateReadApi(): ReadApi {
     onPush: (channel, listener) => PUSHES[channel](channel, listener),
     onResync,
     onRetryFailed,
+    seen: windowSeen,
   };
 }
 

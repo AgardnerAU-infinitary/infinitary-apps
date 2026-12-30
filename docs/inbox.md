@@ -100,6 +100,11 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
   A model with no known window is not measured.
 - A turn that failed on the model's context limit (`contextOverflow`) takes no honest retry: its conversation would only fail again, with its rows appended once more each time.
   Its crewmate continues once in a fresh conversation, and a second such failure there wakes the first mate instead, and the task's next wake opens a new conversation (`docs/firstmate-runaway-hardening.md`, "Conversation length").
+  A model whose window cannot hold the crewmate's instructions,
+  tools and output limit (`windowTooSmall`,
+  `docs/custom-api.md`) gets no fresh conversation,
+  since one fails the same way:
+  the first mate is woken at once to move the task to a model with a larger window.
 - A provider error Pi retries inside the same prompt is not a `turn_failed` until that retry fails or is cancelled (`holdingRecoverableAttempt`, `src/core/pi/failedTurns.ts`).
   A retry that succeeds is a clean turn: its report is kept, and the guidance is acknowledged.
   Each attempt's measured usage is recorded either way; only the provisional failure and its closing text are withheld.
@@ -231,6 +236,11 @@ A plan can leave out a model its account lists, so the first mate's own model, t
 While a lane holds guidance a turn would serve, due or last tried within the last 15 minutes or waiting out its backoff, the idle ladder reads the task as moving (`docs/report-sort.md`, "The idle ladder").
 A notice alone, or a row the sweep left past that bound, does not count: it would hide idle work for as long as it stayed.
 The inbox sweep keeps an unfinished task's lane when its saved conversation is absent or its recorded activity is not yet resumable; neither fact makes the task gone.
+Several deliveries can wait for one conversation to reopen,
+such as a message and the sweep after a restart:
+the first one starts the turn,
+and the rows of any other go back unspent for that turn or the next (`CrewTurns.runTurn`),
+so a session is never handed a second prompt.
 A newly due wake, including an observed prerequisite merge, cannot send that task's older escalated guidance to orphan cleanup.
 
 ## The same refusal on one account
@@ -740,7 +750,16 @@ A review's findings verdict is a fifth (`docs/delivery-rigor.md`): it takes back
 ## The wake envelope
 
 The primitives review's P3 (captain-approved 2026-09-26): a wake carries typed facts and the ways out, and is rendered to prose once, where it is served.
-The inbox row is the envelope `{v, origin, ref, facts, ways?, text?}`: `origin` and `ref` are the existing columns (the origin is the wake's kind for the reader), and the `payload` column holds `{v, facts, ways}` for a wake whose family has moved onto typed facts, or `{v, text}` for prose (`src/core/orchestrator/wakes.ts`, whose `WAKE_WORDS` gathers each family file's words, such as `idleWakes.ts`; the store's side is `InboxStore`).
+The inbox row is the envelope `{v, origin, ref, facts, ways?, text?}`:
+`origin` and `ref` are the existing columns (the origin is the wake's kind for the reader;
+on a task's lane it is empty,
+except that the first mate's own message says so,
+`InboxRow.fromFirstmate`),
+and the `payload` column holds `{v, facts, ways}` for a wake whose family has moved onto typed facts,
+or `{v, text}` for prose (`src/core/orchestrator/wakes.ts`,
+whose `WAKE_WORDS` gathers each family file's words,
+such as `idleWakes.ts`;
+the store's side is `InboxStore`).
 
 - **One renderer.**
   `renderWake` turns an envelope into its prose, and nothing else composes a wake's sentence: the one drain (`drainWakes`, which the first mate's `servedTurn` frames row by row and a crewmate's lane joins with `laneText`), the steer path's live steer, and the whose-turn ledger row, whose text the replay scorer matches against the served turn.
@@ -1015,9 +1034,9 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   a priority notice's,
   `docs/report-sort.md`,
   "The priority notice",
-  or the turn that hears only a short story command's end,
+  or the turn that hears only a change story command's end,
   `docs/forge.md`,
-  "The short story"),
+  "The change story"),
   which is its session's closing words (`turn_closed`:
   on Claude,
   the client's final assistant text,

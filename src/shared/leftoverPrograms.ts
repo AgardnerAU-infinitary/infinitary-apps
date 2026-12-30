@@ -143,6 +143,20 @@ export const leftoversReportSchema = z.object({
   removed: z.array(stopOutcomeSchema).optional(),
   /** How many keeps went to `handedTo` with the stops. */
   handedKeeps: z.number().int().nonnegative().optional(),
+  /**
+   * What the task registered on a home this one took over from, by that
+   * home's name: none of it ran here, since its commands were written for
+   * that computer, which runs its stops if it returns.
+   */
+  leftWith: z
+    .array(
+      z.object({
+        name: z.string().min(1).max(160),
+        stops: z.array(stopLabelSchema),
+        keeps: z.array(stopLabelSchema),
+      }),
+    )
+    .optional(),
 });
 export type LeftoversReport = z.infer<typeof leftoversReportSchema>;
 
@@ -157,6 +171,7 @@ export function reportsAnything(report: LeftoversReport): boolean {
     (report.handedKeeps ?? 0) > 0 ||
     (report.kept?.length ?? 0) > 0 ||
     (report.removed?.length ?? 0) > 0 ||
+    (report.leftWith ?? []).some((home) => home.stops.length + home.keeps.length > 0) ||
     report.holders === "unreadable"
   );
 }
@@ -290,6 +305,12 @@ export function leftoversPartsSaid(report: LeftoversReport): SaidPart[] {
   for (const stop of report.stops) parts.push(stopSaid(stop));
   for (const job of report.removed ?? []) parts.push(removeSaid(job));
   for (const program of report.programs) parts.push(programSaid(program));
+  for (const home of report.leftWith ?? []) {
+    for (const label of home.stops)
+      parts.push(saidPart("recordNoteTaskLeftoverStopLeftWith", { label, computer: home.name }));
+    for (const label of home.keeps)
+      parts.push(saidPart("recordNoteTaskLeftoverJobLeftWith", { label, computer: home.name }));
+  }
   if (report.holders === "unreadable") parts.push(saidPart("recordNoteTaskLeftoverFoldersUnread"));
   return parts;
 }

@@ -22,6 +22,7 @@ it("shows the first mate working when the overlay opens during its turn", async 
     infinitary: {
       app: { onPresence: quiet, presence: async () => ({ away: false, watched: false }) },
       devices: { onThisMac: quiet, thisMac: async () => ({ role: "home", left: null }) },
+      changes: { follow: quiet },
       cards: { onCards: quiet, onThread: quiet, list: async () => [] },
       events: { on: quiet },
       conversation: {

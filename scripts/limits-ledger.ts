@@ -14,6 +14,24 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     LISTED_WORDS_MAX: physical(
       "the search field takes no more than 200 characters; the person deletes words to type others",
     ),
+    LISTED_PICTURE_BYTES_MAX: outside(
+      "the registry refuses a larger picture, so a record naming one is not its own; the panel shows its name in place of a picture",
+    ),
+  },
+  // The start of every batch's branch (docs/forge.md, "A project's batch branch name").
+  "src/shared/batchBranchName.ts": {
+    BATCH_BRANCH_NAME_MAX: outside(
+      "the field takes no more, since GitHub refuses a longer ref; the person or the first mate gives a shorter name",
+    ),
+  },
+  // A shared panel's pictures, drawn from made-up answers (docs/listing-share.md, "A panel's pictures").
+  "src/shared/panelPreview.ts": {
+    PANEL_PREVIEW_MAX_CSS_HEIGHT: physical(
+      "the window draws no taller; the picture is cut at the bottom and the answer says so, and shorter samples show the whole panel",
+    ),
+    SAMPLES_MAX: physical(
+      "a samples file answers 200 reads and 200 calls; one entry with no args answers every ask of its name",
+    ),
   },
   // A person's hooks cross the connection with each prompt and their kept
   // copies travel in the personal set (docs/hooks.md); the list and each
@@ -34,11 +52,17 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a longer command is listed as Not run, shown cut; the person moves it into a script the command names",
     ),
   },
+  // A conversation's state carries the error with each message from a computer that runs work.
+  "src/shared/unstagedRunbookSkills.ts": {
+    RUNBOOK_SKILLS_UNSTAGED_MAX: physical(
+      "a longer error is cut to its first 1,000 characters; the whole error is in the session's log",
+    ),
+  },
   "src/shared/reviewAdvice.ts": {
     // The approved plan for Advise on review findings: up to two new options a question.
     NEW_OPTIONS_MAX: {
       rests: "consent",
-      way: "an advisor that sees more than two better options offers its best two; the person still writes any other answer in on the card",
+      way: "an adviser that sees more than two better options offers its best two; the person still writes any other answer in on the card",
     },
   },
   // A voice pass on a graphics card takes seconds; one on Microsoft's software
@@ -289,7 +313,20 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/main/frames/frameMounts.ts": {
     FRAME_MOUNT_CAP: physical("refused in words naming the cap: unmount one first"),
     CARD_MOUNT_CAP: physical("refused in words naming the cap: unmount one first"),
-    PANEL_MOUNT_CAP: physical("refused in words naming the cap: unmount one first"),
+    PANEL_MOUNT_CAP: record(
+      "sized from the computer's memory as its task browsers are, from 32 up to 256 panel mounts; a mount past the limit is refused in words naming the cap, and the next mounts once a panel is closed",
+    ),
+  },
+  "src/main/frames/panelMountLimit.ts": {
+    PANEL_MOUNT_MEMORY_BUDGET: record(
+      "each panel mount is a renderer process of its own carrying the panel library, budgeted 256 MiB; a mount past the limit is refused in words naming the cap, and the next mounts once a panel is closed",
+    ),
+    PANEL_MOUNTS_FLOOR: record(
+      "the least memory-sized limit on any computer, so both rails hold a full arrangement and every panel can draw",
+    ),
+    PANEL_MOUNTS_CEILING: record(
+      "the most memory-sized limit on any computer; a mount past it is refused in words naming the cap, and the next mounts once a panel is closed",
+    ),
   },
   "src/main/host/claudeKeychainTool.ts": {
     MAX_OUTPUT: physical("the read counts as incomplete or untrusted; the next refresh retries"),
@@ -300,6 +337,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   "src/main/host/linuxSecretCustody.ts": {
+    KEYRING_LIMIT_MS: physical(
+      "the operation ends as unavailable, a secret use asks again until the keyring answers, and Settings and the feed say it is not answering",
+    ),
     KEYRING_PROMPT_LIMIT_MS: physical("Unlock cancels the store's prompt and stops waiting on it, and the card offers Set up keyring again, whose next press opens a fresh prompt"),
   },
   "src/main/host/linuxPasswordStore.ts": {
@@ -314,6 +354,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/main/host/panelCapture.ts": {
     CAPTURE_STABLE_MAX_POLLS: physical("photographs the last measured box anyway"),
+    CAPTURE_RENEWED_MAX_POLLS: physical("photographs the page on screen anyway, with the waiting one left out"),
   },
   "src/main/host/chrome/chromeEngine.ts": {
     MIN_CHROME_MAJOR: outside("an older Chrome opens the task browser in the built-in engine, logged as too-old"),
@@ -343,6 +384,19 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
     OPEN_EXTERNAL_HREF_MAX: physical(
       "bounds the open-external request a window may send; a thread keeps a longer address as words to select and copy",
+    ),
+  },
+  // A sign-in's page and its browser's return cross between two computers
+  // (docs/view.md, "A sign-in that returns to the first mate's computer").
+  "src/shared/signInAddress.ts": {
+    SIGN_IN_ADDRESS_MAX: physical(
+      "bounds the request a loopback listener reads and passes on; a longer return is refused in words in the browser and on the form, and signing in on the first mate's own computer hands nothing over",
+    ),
+    SIGN_IN_ADDRESS_MAX_BEFORE: outside(
+      "what the versions already out take; a longer return is refused in words naming the computer to update",
+    ),
+    SIGN_IN_PAGE_MAX: physical(
+      "bounds the page address a window is sent; a longer one is not opened there, and the first mate's own computer can still sign in",
     ),
   },
   "src/shared/cardNotes.ts": {

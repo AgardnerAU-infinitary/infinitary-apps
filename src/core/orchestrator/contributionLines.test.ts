@@ -8,6 +8,7 @@ import {
   settleWorld,
 } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { FACT_GAP } from "../../shared/factGap";
 import { inLanguage } from "../../shared/i18n/current";
 import { wordSaidMarks } from "../../shared/i18n/said";
 import { changeLinesShortWords } from "../../shared/vocabulary";
@@ -176,7 +177,7 @@ describe("approved contribution totals through checks, storage and rendered fact
       const counts = changeLinesShortWords(CONTRIBUTION_DIFF.added, CONTRIBUTION_DIFF.deleted);
       const earlier = w.strip({ prNumber: 50, branch: task.branch ?? undefined, headSha: HEAD });
       expect(earlier).toContain(`href="${url}"`);
-      expect(earlier).toContain(`${counts} · `);
+      expect(earlier).toContain(`${counts}${FACT_GAP}`);
       expect(earlier).toContain(`${CONTRIBUTION_DIFF.files} files`);
       expect(w.forge.numberedReads()).toEqual(["pull 50"]);
     },

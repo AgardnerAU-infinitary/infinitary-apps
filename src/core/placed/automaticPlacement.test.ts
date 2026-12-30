@@ -220,7 +220,7 @@ describe("AutomaticPlacement's words for a computer out of reach", () => {
       const waited = await w.start(footer);
       expect(waited).toMatchObject({ wait: { kind: "other" } });
       expect(waited && "wait" in waited ? waited.wait.words : "").toContain(
-        `${HERE.This}: project unavailable. Mac mini: ${words}; `,
+        `${HERE.This}: project unavailable, Mac mini: ${words}, `,
       );
     } finally {
       w.dispose();
@@ -240,7 +240,7 @@ describe("AutomaticPlacement's words for a computer out of reach", () => {
       const footer = w.task("footer", "Fix the ledger footer");
       const waited = await w.start(footer);
       expect(waited && "wait" in waited ? waited.wait.words : "").toContain(
-        `${HERE.This}: project unavailable. Mac mini: restarting; `,
+        `${HERE.This}: project unavailable, Mac mini: restarting, `,
       );
     } finally {
       w.dispose();
@@ -517,8 +517,8 @@ describe("Automatic on a Windows home with a Windows PC that runs work", () => {
       expect(await w.start(task, { kind: "fix" }, notes)).toEqual({
         wait: {
           kind: "other",
-          words:
-            "Waiting for a computer that can take this task. This computer: a required program was missing. Existing work stays where it started.",
+          words: "This computer: a required program was missing",
+          said: { m: "[list]", a: { "0": "placeReasonToolUnavailableHere" } },
         },
       });
       expect(w.tasks.get(task.id)?.placement).toBeNull();

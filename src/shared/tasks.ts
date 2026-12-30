@@ -699,7 +699,7 @@ const taskViewShape = {
   requiredAction: requiredActionStatusSchema.optional(),
   /** Replacement key, including a stronger-model retry; absent when none replaced it. */
   replacedBy: z.string().optional(),
-  /** Origin key when a crewmate filed this row. Absent otherwise. */
+  /** Key of the task this row was found on: a crewmate filed it there, or the first mate for that task's change. Absent otherwise. */
   foundOn: z.string().optional(),
   /** Crew-filed, and the captain has not opened the record yet. */
   filingNew: z.boolean().optional(),

@@ -4,6 +4,7 @@ import { formatTime, servedDateTime } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { type Said, said, saidSchema } from "./i18n/said.ts";
 
+export { BATCH_BRANCH_PREFIX } from "./batchBranchName.ts";
 export {
   type BatchHoldFacts,
   type BatchHoldOpen,
@@ -18,6 +19,7 @@ export {
   leftOutNext,
   waitsByItself,
 } from "./batchNextStep.ts";
+export { creditable } from "./creditable.ts";
 
 /**
  * Batches of your own (docs/forge.md, "Batches of your own"): one person's
@@ -25,9 +27,6 @@ export {
  * These are the shapes of the local record `Batches` keeps on the project's
  * row; nothing here is written where the project lives.
  */
-
-/** Every batch branch the app pushes starts with this, so a person and a rule can name them. */
-export const BATCH_BRANCH_PREFIX = "infinitary-batch/";
 
 /** An approved change, as the line holds it: a pushed branch at the approved version. */
 export const batchChangeSchema = z.object({
@@ -204,8 +203,26 @@ export const batchHoldSchema = z.object({
    * not known, none failed, or the host does not say which was first.
    */
   firstFailed: z.string().optional(),
+  /**
+   * What the last finished batch ran and this one, the first under another batch branch name, did
+   * not (docs/forge.md, "A project's batch branch name"): each workflow that never started and
+   * each check that was skipped, by its name. `branch` is the held
+   * batch's, and `before` the name the last one's was made from. Their rows are among `checks`,
+   * so the hold is answered as any other. An older app shows only those rows.
+   */
+  notStarted: z
+    .object({ checks: z.array(z.string()), branch: z.string(), before: z.string() })
+    .optional(),
 });
 export type BatchHold = z.infer<typeof batchHoldSchema>;
+
+/** What did not run on a held batch's newly named branch, where that is all that holds it. */
+export function onlyNotStarted(
+  hold: Pick<BatchHold, "checks" | "notStarted"> | undefined,
+): BatchHold["notStarted"] {
+  const missing = hold?.notStarted;
+  return missing && new Set(hold.checks).size === missing.checks.length ? missing : undefined;
+}
 
 /**
  * A held batch's early run with its declared fix (docs/forge.md, "A held batch"):
@@ -721,6 +738,26 @@ export const batchPushingSchema = z.object({
 });
 export type BatchPushing = z.infer<typeof batchPushingSchema>;
 
+/**
+ * A combine someone asked for that has not reached its push yet (docs/forge.md, "Batches of your
+ * own"): Try again on the batch held at `head`, the combine a send-back asks of the rest of that
+ * batch, or the batch whose pull request was closed to replace a merge the host waited on, whose
+ * `members` go up again. Saved with the answer that asked for it, so the combine can offer its
+ * turn and start over, and the next pass still carries it out after the app closed. The save
+ * that records the push's result ends it (`combined`), as does a later answer that holds the
+ * batch for a fix or a declared pass. An older app drops it.
+ */
+export const batchGoesUpSchema = z.object({
+  join: z.enum(["retry", "fixes", "line"]),
+  /** The batch branch it combines again; for `line`, the one that was closed. */
+  branch: z.string(),
+  /** The held version Try again or the send-back answered. */
+  head: z.string().optional(),
+  /** The closed batch's own changes, which alone go up while new batches are paused. */
+  members: z.array(z.string()).optional(),
+});
+export type BatchGoesUp = z.infer<typeof batchGoesUpSchema>;
+
 const batchRecordShape = z.object({
   line: z.array(batchChangeSchema),
   open: openBatchSchema.optional(),
@@ -807,10 +844,34 @@ const batchRecordShape = z.object({
    * The workflows the project's last finished batch reading ran, each by the host's id for
    * it and the event that started it (docs/forge.md, "A batch's own workflows"): a later
    * batch version stays pending until each has a run there, or `WORKFLOWS_WAIT_MS`
-   * after its push. An older app ignores it.
+   * after its push. `skipped` names the checks of it that reading only skipped, absent for none
+   * and where it was saved before they were kept. An older app ignores both.
    */
   workflows: z
-    .array(z.object({ workflow: z.number(), event: z.string(), name: z.string() }))
+    .array(
+      z.object({
+        workflow: z.number(),
+        event: z.string(),
+        name: z.string(),
+        skipped: z.array(z.string()).optional(),
+      }),
+    )
+    .optional(),
+  /**
+   * The batch branch name that reading's batch was made from, absent for the app's own: a batch
+   * under another name holds on a workflow that never starts and on a check skipped there alone,
+   * since a rule on the old name may be all that kept it from running. An older app drops it, and
+   * then waits and reads on without it.
+   */
+  workflowsOn: z.string().optional(),
+  /**
+   * Each batch branch this home was about to push under a name of the project's own, saved
+   * before its push until the host was read without it: a teammate may use the same words, so
+   * only a branch named here is a batch's, and the leftover look removes no other. `origin` is
+   * the address it went to. An older app drops the list, and then removes none of them.
+   */
+  ownBranches: z
+    .array(z.object({ branch: z.string(), origin: z.string().nullable(), at: z.number() }))
     .optional(),
   /**
    * The refs, outside the project's branches, where the app published a
@@ -822,6 +883,7 @@ const batchRecordShape = z.object({
   /** What the last check of the line read, written after each change's try. An older app ignores it. */
   checked: batchCheckedSchema.optional(),
   pushing: batchPushingSchema.optional(),
+  goesUp: batchGoesUpSchema.optional(),
 });
 /**
  * An interface, not an alias, with the schema typed by it, so the IPC contract that embeds a
@@ -1311,43 +1373,6 @@ export function mergeWayFor(
   if (members === 1 && ways.squash) return "squash";
   return undefined;
 }
-
-/**
- * Whether an address can belong to someone who could be credited: not the
- * app's own (`infinitary@localhost`), with a dot after the `@`, not under a
- * name reserved for examples, tests or a local network (RFC 2606, RFC 6761,
- * RFC 6762), such as the stand-in names a test or an unset git writes, and
- * not a known AI model's or bot's (`MODEL_ADDRESSES`), since the captain
- * chose that a batch's commit credits people, never a model.
- */
-export function creditable(email: string): boolean {
-  const address = email.toLowerCase();
-  const at = address.lastIndexOf("@");
-  const domain = address.slice(at + 1);
-  if (at < 1 || !domain.includes(".")) return false;
-  if (RESERVED_DOMAINS.includes(domain)) return false;
-  if (MODEL_ADDRESSES.includes(address)) return false;
-  // GitHub's address for an app's bot account, such as `github-actions[bot]`, and for Copilot.
-  const local = address.slice(0, at);
-  if (
-    domain === "users.noreply.github.com" &&
-    (local.endsWith("[bot]") || /^(\d+\+)?copilot$/.test(local))
-  )
-    return false;
-  return !RESERVED_ENDINGS.some((ending) => domain.endsWith(ending));
-}
-
-/** The addresses AI coding tools write in a commit's `Co-authored-by` line or as its author. */
-const MODEL_ADDRESSES: readonly string[] = ["noreply@anthropic.com", "cursoragent@cursor.com"];
-
-const RESERVED_DOMAINS: readonly string[] = ["example.com", "example.net", "example.org"];
-const RESERVED_ENDINGS: readonly string[] = [
-  ".example",
-  ".invalid",
-  ".local",
-  ".localhost",
-  ".test",
-];
 
 /** A credited person as a `Co-authored-by` value. */
 export function creditValue(person: CreditPerson): string {

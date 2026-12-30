@@ -27,6 +27,7 @@ import {
   readShardTimings,
   type ShardTimings,
 } from "./shard-balance.ts";
+import { onceRewritten, type Rewritten, rewriteStale } from "./stale-version.ts";
 import { unitFiles, VITEST_FILE } from "./unit-files.ts";
 import { directUnitReach } from "./unit-reach.ts";
 import { PNPM_LOCKFILE } from "./unit-reach-links.ts";
@@ -422,16 +423,16 @@ type ReachRun = (args: string[], reportFile: string) => number | null;
 /**
  * Run the selected files once, in runs of at most REACH_RUN_FILES one after another. Every run goes, so one push
  * shows each failing file; a failed run, an interrupted one, which ends the step there, or a file no run's report
- * shows fails it.
+ * shows fails it. `failed` holds the files of each failed run when every run went.
  */
 function reachOnce(
   files: readonly string[],
   run: ReachRun,
   report: (lines: string[]) => void,
   root: string,
-): { status: number; ran: FileReport[] } {
+): { status: number; ran: FileReport[]; failed: string[][] } {
   const ran: FileReport[] = [];
-  if (files.length === 0) return { status: 0, ran };
+  if (files.length === 0) return { status: 0, ran, failed: [] };
   const runs = reachRuns(files);
   if (runs.length > 1)
     report([
@@ -439,25 +440,27 @@ function reachOnce(
     ]);
   const dir = mkdtempSync(join(tmpdir(), "unit-reach-"));
   try {
-    let failed = 0;
+    let firstFailed = 0;
+    const failed: string[][] = [];
     for (const [index, part] of runs.entries()) {
       const file = join(dir, `report-${index + 1}.json`);
       const status = run(reachArgs(part, file), file);
-      if (status === null) return { status: failed || 1, ran };
+      if (status === null) return { status: firstFailed || 1, ran, failed: [] };
       if (status !== 0) {
-        failed ||= status;
+        firstFailed ||= status;
+        failed.push(part);
         continue;
       }
       if (existsSync(file)) ran.push(...(JSON.parse(readFileSync(file, "utf8")).testResults ?? []));
     }
-    if (failed !== 0) return { status: failed, ran };
+    if (firstFailed !== 0) return { status: firstFailed, ran, failed };
     const missing = unreported(files, { testResults: ran }, root);
-    if (missing.length === 0) return { status: 0, ran };
+    if (missing.length === 0) return { status: 0, ran, failed };
     report([
       `These selected test files did not run in ${REACH_PROJECTS.join(", ")}:`,
       ...missing.map((path) => `- \`${path}\``),
     ]);
-    return { status: 1, ran };
+    return { status: 1, ran, failed };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -485,14 +488,25 @@ export function runEditedRounds(
   report: (lines: string[]) => void,
   root = ROOT,
 ): number {
-  if (files.length === 0) return 0;
+  return editedRounds(files, run, report, root).status;
+}
+
+/** `runEditedRounds`, saying too whether Vitest's first round failed, rather than a later one or a rule about a passing one. */
+function editedRounds(
+  files: readonly string[],
+  run: ReachRun,
+  report: (lines: string[]) => void,
+  root: string,
+): { status: number; firstFailed: boolean } {
+  const ended = (status: number, firstFailed = false) => ({ status, firstFailed });
+  if (files.length === 0) return ended(0);
   const uses: LimitUse[] = [];
   for (let round = 1; round <= REPEATS; round++) {
     report([`Edited test files, round ${round} of ${REPEATS}`]);
-    const { status, ran } = reachOnce(files, run, report, root);
+    const { status, ran, failed } = reachOnce(files, run, report, root);
     if (status !== 0) {
       report([`Round ${round} of ${REPEATS} failed; later rounds did not run.`]);
-      return status;
+      return ended(status, round === 1 && failed.length > 0);
     }
     uses.push(...limitUses(ran, root));
     if (round > 1) continue;
@@ -512,14 +526,44 @@ export function runEditedRounds(
       report([
         "A file that needs a Mac belongs in scripts/mac-unit-tests.ts, and any other in LINUX_SKIPS (scripts/unit-repeats.ts); either keeps its three local rounds. Later rounds did not run.",
       ]);
-      return 1;
+      return ended(1);
     }
   }
   report([`All ${REPEATS} rounds of the edited test files passed.`]);
   const near = nearLimitLines(uses);
-  if (near.length === 0) return 0;
+  if (near.length === 0) return ended(0);
   report(near);
-  return 1;
+  return ended(1);
+}
+
+/**
+ * The readers' one round and the edited files' rounds. Both go, so one push shows a failing reader and a failing
+ * round. On a branch built on a version whose generators then change a file (scripts/stale-version.ts), what failed
+ * goes once more: each failed Vitest run whole, since its report leaves out an error no test caught, and the edited
+ * files' three rounds from the first. A later round that failed gets none: the first passed on the same files.
+ */
+export function runReach(
+  { run: readers, repeat }: Pick<LinuxReach, "run" | "repeat">,
+  run: ReachRun,
+  report: (lines: string[]) => void,
+  root = ROOT,
+  rewrite: () => Rewritten | undefined = () => rewriteStale(root),
+): number {
+  const read = reachOnce(readers, run, report, root);
+  const rounds = editedRounds(repeat, run, report, root);
+  const failed = [
+    ...read.failed.map((files) => () => reachOnce(files, run, report, root).status),
+    ...(rounds.firstFailed ? [() => editedRounds(repeat, run, report, root).status] : []),
+  ];
+  const still = onceRewritten(
+    failed,
+    "test run",
+    (tries) => tries.filter((again) => again() !== 0),
+    rewrite,
+  );
+  const givenNoTry =
+    (read.status !== 0 && read.failed.length === 0) || (rounds.status !== 0 && !rounds.firstFailed);
+  return givenNoTry || still.length > 0 ? read.status || rounds.status : 0;
 }
 
 /** What each passing case of a round used of its time limit. */
@@ -900,10 +944,12 @@ async function main(): Promise<void> {
     const vitest = (command: string[]) =>
       spawnSync("pnpm", command, { cwd: root, stdio: "inherit" }).status;
     const edited = new Set(repeat);
-    // Both go, so one push shows a failing reader and a failing round.
-    const readers = runLinuxReach(mine.filter((file) => !edited.has(file)), vitest, report, root);
-    const rounds = runEditedRounds(mine.filter((file) => edited.has(file)), vitest, report, root);
-    process.exitCode = readers || rounds;
+    process.exitCode = runReach(
+      { run: mine.filter((file) => !edited.has(file)), repeat: mine.filter((file) => edited.has(file)) },
+      vitest,
+      report,
+      root,
+    );
     return;
   }
   // A run about to wait in line chooses in turn; its hold's payload chooses again inside the memory the line gave it.

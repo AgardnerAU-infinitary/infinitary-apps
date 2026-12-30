@@ -49,6 +49,7 @@ import {
   WorkspaceService as RealWorkspaceService,
   type WorkspaceService,
 } from "@core/workspace/workspaceService";
+import type { CardDraft } from "@shared/cardDrafts";
 import {
   CARD_ANSWER_TEXT_MAX,
   CARD_ANSWERS_MAX_BYTES,
@@ -66,7 +67,7 @@ import type { WorkShape } from "@shared/routingPolicy";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
 import { signInPlace } from "@shared/signIns";
 import { branchWorkGoesInto } from "@shared/workingBranch";
-import { afterEach, beforeEach, type Mock, vi } from "vitest";
+import { afterEach, beforeEach, type Mock, onTestFinished, vi } from "vitest";
 import { completionCardBody } from "./completionCard";
 import { freshDatabase as openInMemoryDatabase } from "./database";
 import { type FakeSession, type FakeSessionOptions, fakeBinding, fakeSession } from "./fakeSession";
@@ -267,6 +268,31 @@ export function readPrompt(crewmate: FakeCrewmate): void {
   });
 }
 
+/** The session reads the steers handed into its turn, by their words, as it does at its next model request. */
+export function readSteers(crewmate: FakeCrewmate): void {
+  for (const [text] of crewmate.steer.mock.calls)
+    crewmate.emit({
+      type: "input_read",
+      textSha256: createHash("sha256").update(text).digest("hex"),
+    });
+}
+
+/**
+ * Holds the end of the case until every close this supervisor began has saved and parked its
+ * working copy. The record reads closed before the copy is retired, and the park makes the warm
+ * pool's folder under the app folder: one still running when the file's scratch folders are
+ * removed makes the app folder again, and the run's temp check fails on it. Each step can start
+ * the next, a retire its park and a park its deletion, so they are waited for in that order.
+ */
+function closesEndWithTheCase(supervisor: CrewSupervisor, workspace: WorkspaceService): void {
+  if (!(workspace instanceof RealWorkspaceService)) return;
+  onTestFinished(async () => {
+    await supervisor.settling.closing.workspacesRetired();
+    await workspace.poolSettled();
+    await workspace.deletionsSettled();
+  });
+}
+
 export function reboot(
   over: RebootOver,
   open: (spec: SessionSpec) => Promise<ModelSession>,
@@ -291,6 +317,7 @@ export function reboot(
     heldPartSince: (taskId, since) => new DecisionStore(over.db).heldPartSince(taskId, since),
     ...given,
   });
+  closesEndWithTheCase(supervisor, over.workspace);
   return supervisor;
 }
 
@@ -339,6 +366,10 @@ export type SetupExtras = {
   reviewerChooser?: import("@core/orchestrator/reviewerChoice").ReviewerChooser;
   /** The models placed where a review would run, as the stand-in router lists them for that question. */
   reviewerModels?: import("@core/orchestrator/reviewerChoice").ReviewerModelsReading["models"];
+  /** Each model placed at a level, as the stand-in router lists them on this computer or on another one. */
+  placedModels?: (
+    where: "here" | "away",
+  ) => ReturnType<import("@core/routing/router").Router["switchModels"]>;
   /** Spies on every router.decide() call, to check what commission() passed it. */
   onRouteDecide?: (args: {
     taskId: string;
@@ -663,7 +694,9 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
   const repos = new RepoRegistry(db, paths.fleetDir);
   const tasks = new TaskService({ db, repos, strict: true, ...clock });
   const cardStore = new CardStore(db);
-  const cardDrafts = new CardDrafts(db, () => {});
+  /** Every draft pushed to the windows, in order. */
+  const draftFrames: CardDraft[] = [];
+  const cardDrafts = new CardDrafts(db, (draft) => draftFrames.push(draft));
   for (const card of extras.savedCards ?? []) cardStore.upsert(card);
   const inbox = new InboxStore(db, clock);
   /** Each task's newest routing choice, as the real router reads it off routing_decisions. */
@@ -763,6 +796,11 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
             },
             models: extras.reviewerModels ?? [],
           }),
+          switchModels: (
+            _prompt: string,
+            _shape: WorkShape,
+            options: Pick<import("@core/routing/router").PreparedRouteOptions, "pool">,
+          ) => extras.placedModels?.(options.pool ? "away" : "here") ?? [],
           // The settle card's crewmate fact: the real router falls back
           // to the raw id when the catalog holds no label.
           modelLabel: (ref: { provider: string; id: string }) => ref.id,
@@ -907,9 +945,11 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     },
     emptyCardField: (cardId) => cardDrafts.replied(cardId),
     keptCardDraft: (cardId) => cardDrafts.kept(cardId),
+    endedCardDrafts: cardDrafts,
     giveBackCardDraft: (cardId, lifecycle, draft) =>
       void cardDrafts.giveBack(cardId, lifecycle, draft),
   });
+  closesEndWithTheCase(supervisor, realWorkspace ?? workspace);
   const hooks: FirstmateHooks = {
     notifyOp: (wake, origin, ref) => {
       const line = served(wake);
@@ -931,6 +971,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     cards: () => cards,
     cardBroadcasts,
     cardDrafts,
+    draftFrames,
     threads,
     sessions: { open },
     workspace,

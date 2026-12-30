@@ -20,7 +20,7 @@ import type { AppUpdateWait, TaskActivity, TaskRecord } from "../storage/taskRec
 import type { TaskSession } from "../storage/taskSessionStore";
 import { promptDigest } from "./crewTranscript";
 import { RECOVERY_DETAILS } from "./hiddenSecrets";
-import { eventStartWait, gateAfterEventWait, waitingStep } from "./queueWait";
+import { eventStartWait, gateAfterStartEvent, waitingStep } from "./queueWait";
 import { declaredWorkWait, type WholeAsks } from "./reportEntry";
 import { liveGate, liveGates, matchesTimedHold } from "./taskHolds";
 import type { RelayedWords } from "./taskOrigin";
@@ -610,11 +610,14 @@ export class TaskTurns {
         // An unstarted part's wait for its outside event lifts the same way; its rule goes with it.
         const event = eventStartWait(record);
         if (event) {
-          const gate = gateAfterEventWait(record);
+          const gate = gateAfterStartEvent(record, at);
           this.writer.patch(id, { gate, updatedAt: at });
-          const line = said(gate ? "recordStatusCardWaitLifted" : "recordStatusStartWaitLifted", {
-            event,
-          });
+          const line = said(
+            gate?.kind === "captain" ? "recordStatusCardWaitLifted" : "recordStatusStartWaitLifted",
+            {
+              event,
+            },
+          );
           this.writer.addEvent({
             taskId: id,
             at,
@@ -627,7 +630,7 @@ export class TaskTurns {
           return {
             ok: true as const,
             // i18n-exempt: a tool answer served to the first mate, not shown to a person
-            text: `Lifted ${name}'s wait for ${event}; ${gate ? "its card shows" : "it starts"} once its other waits clear.`,
+            text: `Lifted ${name}'s wait for ${event}; ${gate?.kind === "captain" ? "its card shows" : "it starts"} once its other waits clear.`,
           };
         }
         if (record.status !== "active" || !liveGates(record).continuation)
@@ -756,6 +759,7 @@ export class TaskTurns {
           ...(typed?.refused ? { refused: typed.refused } : {}),
           ...(typed?.bypassWithheld ? { bypassWithheld: true } : {}),
           ...(typed?.contextOverflow ? { contextOverflow: true } : {}),
+          ...(typed?.windowTooSmall ? { windowTooSmall: true } : {}),
           ...(spentConversation ? { conversationSpent: spentConversation } : {}),
           ...(typed?.startShortage ? { startShortage: true } : {}),
           ...(typed?.replyRefused ? { replyRefused: typed.replyRefused } : {}),
@@ -977,6 +981,7 @@ export class TaskTurns {
         via: input.via,
         decision: input.decision,
         cardId: input.cardId,
+        ...(input.permission ? { permission: true } : {}),
         inboxId: input.inboxId,
         ...(input.panel ? { panel: input.panel } : {}),
         ...(input.words ? spanIn(text, input.text, input.words) : {}),

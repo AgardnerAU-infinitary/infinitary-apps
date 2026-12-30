@@ -1,4 +1,5 @@
 import { sentPicturesOf } from "@shared/attachments";
+import type { PressedBuildSettings } from "@shared/buildSettings";
 import { mergeEffectOf } from "@shared/cardActionEffects";
 import { withPictureSizes } from "@shared/cardPictureSizes";
 import {
@@ -162,6 +163,8 @@ export type CardResolution = {
   answers?: CardAnswer[];
   /** What the captain sent with this closing press. */
   carried?: ChoiceCarriedRecord;
+  /** What their press set for the builds the approval files (docs/task-graph.md, "Settings picked at approval"). */
+  buildSettings?: PressedBuildSettings;
   /** Exact offer dispatched at the closing interaction, when capture exists. */
   offer?: CardObservationPayload<"offer">;
   /** The choice came from the captain's own command, `infinitary-axi`, or a call's voice, not the window. */
@@ -435,6 +438,12 @@ export class CardStore {
     this.db
       .prepare("UPDATE cards SET ended_json = ? WHERE id = ?")
       .run(ended ? JSON.stringify(ended) : null, cardId);
+  }
+
+  /** Puts an ended card aside or brings it back: its row is resolved, so no revision writes it whole (`upsert`). */
+  moveEnded(cardId: string, aside: boolean): void {
+    // i18n-exempt: SQL, never shown
+    prepared(this.db, "UPDATE cards SET minimized = ? WHERE id = ?").run(aside ? 1 : null, cardId);
   }
 
   /**
@@ -716,6 +725,7 @@ export class CardStore {
     );
     const offerId = closing?.offerId;
     const carried = closing?.actor === "captain" ? closing.payload.carried : undefined;
+    const buildSettings = closing?.actor === "captain" ? closing.payload.buildSettings : undefined;
     const offerRow = offerId
       ? (prepared(this.db, OFFER_OBSERVATION).get(offerId, card.id) as ObservationRow | undefined)
       : undefined;
@@ -728,6 +738,7 @@ export class CardStore {
       resolvedAt: row.resolved_at,
       ...(ending.how === "chose" && ending.by === "host" ? { by: "host" as const } : {}),
       ...(carried ? { carried } : {}),
+      ...(buildSettings ? { buildSettings } : {}),
       ...(offer?.kind === "offer" ? { offer: offer.payload } : {}),
       ...(answers?.success && answers.data.length > 0 ? { answers: answers.data } : {}),
       ...(through ? { through } : {}),
@@ -844,11 +855,16 @@ export class CardStore {
    * comes, newest first; `offered`, the card the plan's own offer names, comes
    * alone when it is one of them. A single card answered in words never comes
    * this way, so a prototype the captain chose still wins over a later note.
+   *
+   * `permission` names the cards that asked a permission of their own
+   * crewmate's (`asksPermission`): none comes, even when it is all there is,
+   * so no builder reads a yes that was never given to it.
    */
   answersForTask(
     taskId: string,
     answered?: (card: Card, ending: CardRowEnding) => boolean,
     offered?: string,
+    permission?: (card: Card) => boolean,
   ): Card[] {
     const rows = this.db
       .prepare(
@@ -858,7 +874,7 @@ export class CardStore {
     const cards = rows.flatMap((row) => {
       const card = fromRow(row);
       const { chosen_action: chosen } = row;
-      if (!card) return [];
+      if (!card || permission?.(card)) return [];
       const ending =
         chosen === null ? undefined : rowEnding({ ...row, chosen_action: chosen }, card.actions);
       return [{ card, ending, choice: ending && declaredChoice(ending, card.actions) }];
@@ -1377,6 +1393,10 @@ export class CardStore {
 
   lastSeenOffer(cardId: string, lifecycleId: string, except?: string): string | undefined {
     return this.evidence.lastSeenOffer(cardId, lifecycleId, except);
+  }
+
+  writtenAt(cardId: string, lifecycleId: string, offerId: string): number | undefined {
+    return this.evidence.writtenAt(cardId, lifecycleId, offerId);
   }
 
   seenCards(taskId: string): { cardId: string; at: number }[] {

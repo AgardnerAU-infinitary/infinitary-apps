@@ -1,7 +1,7 @@
 import type { ChangeHandle, ChangeRecord } from "@shared/change";
 import { type DecisionCards, decisionCardsFor, taskDecisionCards } from "@shared/decisionCards";
 import type { OverridableHold } from "@shared/holds";
-import { type Said, said, saidLine } from "@shared/i18n/said";
+import { type Said, type SaidPart, said, saidLine } from "@shared/i18n/said";
 import type { ReasoningPick } from "@shared/modelSlots";
 import type { PlacementRequirements } from "@shared/placement";
 import type { RepoView } from "@shared/repos";
@@ -253,9 +253,10 @@ export type UpdateTaskPatch = {
    * `runs_on_ask` - a device id or `this-mac` - or cleared by null, so it
    * follows its parent's or project's again. The crew's placement checks
    * the ask first (`TaskPlacement.runsOnRefusal`) and writes `words`, the
-   * Details row as it now reads, into the timeline.
+   * Details row as it now reads, into the timeline; `said` is the same as
+   * the note's list item (`runsOnChange`).
    */
-  runsOn?: { ask: string | null; words: string };
+  runsOn?: { ask: string | null; words: string; said?: SaidPart };
   title?: string;
   /**
    * A new short title; empty clears it. A new title without one clears the
@@ -312,7 +313,10 @@ export type TaskServiceOptions = {
   repos?: {
     get(
       id: string,
-    ): (PolicyRepo & Partial<Pick<RepoView, "name" | "origin" | "kind" | "runsIn">>) | undefined;
+    ):
+      | (PolicyRepo &
+          Partial<Pick<RepoView, "name" | "origin" | "kind" | "runsIn" | "batchBranch">>)
+      | undefined;
   };
   now?: () => number;
   /**
@@ -898,6 +902,15 @@ export class TaskService {
   }
 
   /**
+   * Names one computer's unresolved close reports under another, as a first
+   * mate's move leaves the leftovers on the computer that holds them
+   * (docs/leftover-programs.md, "A first mate's move").
+   */
+  moveLeftoverNotes(from: string | null, to: string | null): number {
+    return this.writer.events.moveLeftovers(from, to);
+  }
+
+  /**
    * The timelines' words from outside written again through `scrub`
    * (`TaskEventStore.rewriteOutside`), answering the tasks whose lines
    * changed, whose updated time stays, or undefined while they cannot be
@@ -1256,7 +1269,9 @@ export class TaskService {
   }
 
   /** A repository by id, as the project settings hold it now. */
-  repoOf(repoId: string): (PolicyRepo & Partial<Pick<RepoView, "name" | "origin">>) | undefined {
+  repoOf(
+    repoId: string,
+  ): (PolicyRepo & Partial<Pick<RepoView, "name" | "origin" | "batchBranch">>) | undefined {
     return this.options.repos?.get(repoId);
   }
 

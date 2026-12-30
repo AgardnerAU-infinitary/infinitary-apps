@@ -22,7 +22,11 @@ on:
       - "src/core/axi/crewCommandTool.ts"
       - "src/core/browser/pageStarts.ts"
       - "src/core/claude/claudeCrewShell.ts"
+      - "src/core/claude/claudeInsideCalls.ts"
+      - "src/core/claude/claudeInsideTools.ts"
+      - "src/core/claude/claudeSessionOptions.ts"
       - "src/core/hostEnv.ts"
+      - "src/core/jobs/jobManager.ts"
       - "src/core/pi/insideTools.ts"
       - "src/core/secrets/insideRecipient.ts"
       - "src/core/tasks/leftoverPrograms.ts"
@@ -33,6 +37,7 @@ on:
       - "src/core/workspace/taskClone.ts"
       - "src/core/workspace/taskCloneFile.ts"
       - "resources/axi-bin/infinitary-crew-shell"
+      - "package.json"
       - "tests/containers/**"
       - "playwright.containers.config.ts"
       - ".github/workflows/worker-environments.yml"
@@ -179,6 +184,8 @@ jobs:
       - name: Work in a container, then close its task
         env:
           INFINITARY_CONTAINER_RUNTIME: ${{ matrix.runtime }}
+        # A session of its own (docs/testing/step-own-session.md).
+        shell: setsid --wait bash --noprofile --norc -eo pipefail {0}
         run: |
           Xvfb :99 -screen 0 1920x1200x24 -ac -displayfd 1 > "$RUNNER_TEMP/xvfb-display" &
           export DISPLAY=:99
