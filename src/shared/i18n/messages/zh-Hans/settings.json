@@ -908,14 +908,6 @@
   },
   "settingsDevicesRemoveStaysThere": "它未合并的工作会留在那里。另一位大副那边不会有任何变化。",
   "settingsDevicesRemoveStaysThereOn": "它在 {projects} 上未合并的工作会留在那里。另一位大副那边不会有任何变化。",
-  "settingsDevicesRemoveTasksStop": {
-    "plural": "count",
-    "other": "它的 {count} 个任务会停止。随后 Infinitary 会移除它在那里设置的内容，包括它的登录。"
-  },
-  "settingsDevicesRemoveTasksStopOn": {
-    "plural": "count",
-    "other": "它在 {projects} 上的 {count} 个任务会停止。随后 Infinitary 会移除它在那里设置的内容，包括它的登录。"
-  },
   "settingsDevicesRemoveTasksOnlyStop": {
     "plural": "count",
     "other": "它的 {count} 个任务会停止。"
@@ -923,6 +915,14 @@
   "settingsDevicesRemoveTasksOnlyStopOn": {
     "plural": "count",
     "other": "它在 {projects} 上的 {count} 个任务会停止。"
+  },
+  "settingsDevicesRemoveTasksStop": {
+    "plural": "count",
+    "other": "它的 {count} 个任务会停止。随后 Infinitary 会移除它在那里设置的内容，包括它的登录。"
+  },
+  "settingsDevicesRemoveTasksStopOn": {
+    "plural": "count",
+    "other": "它在 {projects} 上的 {count} 个任务会停止。随后 Infinitary 会移除它在那里设置的内容，包括它的登录。"
   },
   "settingsDevicesRemoveUpdateIt": "它未合并的工作仍在那里。更新它，它的工作就会在 {device} 被移除前转到这台电脑。",
   "settingsDevicesRemoveUpdateItOn": "它在 {projects} 上未合并的工作仍在那里。更新它，它的工作就会在 {device} 被移除前转到这台电脑。",

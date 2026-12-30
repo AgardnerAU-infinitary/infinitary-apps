@@ -940,18 +940,6 @@
   },
   "settingsDevicesRemoveStaysThere": "Su trabajo sin fusionar se queda allí. Allí no cambia nada para el otro primer oficial.",
   "settingsDevicesRemoveStaysThereOn": "Su trabajo sin fusionar en {projects} se queda allí. Allí no cambia nada para el otro primer oficial.",
-  "settingsDevicesRemoveTasksStop": {
-    "plural": "count",
-    "one": "Su tarea se detiene. Después, Infinitary quita lo que configuró allí, junto con sus inicios de sesión.",
-    "many": "Sus {count} de tareas se detienen. Después, Infinitary quita lo que configuró allí, junto con sus inicios de sesión.",
-    "other": "Sus {count} tareas se detienen. Después, Infinitary quita lo que configuró allí, junto con sus inicios de sesión."
-  },
-  "settingsDevicesRemoveTasksStopOn": {
-    "plural": "count",
-    "one": "Su tarea en {projects} se detiene. Después, Infinitary quita lo que configuró allí, junto con sus inicios de sesión.",
-    "many": "Sus {count} de tareas en {projects} se detienen. Después, Infinitary quita lo que configuró allí, junto con sus inicios de sesión.",
-    "other": "Sus {count} tareas en {projects} se detienen. Después, Infinitary quita lo que configuró allí, junto con sus inicios de sesión."
-  },
   "settingsDevicesRemoveTasksOnlyStop": {
     "plural": "count",
     "one": "Su tarea se detiene.",
@@ -963,6 +951,18 @@
     "one": "Su tarea en {projects} se detiene.",
     "many": "Sus {count} de tareas en {projects} se detienen.",
     "other": "Sus {count} tareas en {projects} se detienen."
+  },
+  "settingsDevicesRemoveTasksStop": {
+    "plural": "count",
+    "one": "Su tarea se detiene. Después, Infinitary quita lo que configuró allí, junto con sus inicios de sesión.",
+    "many": "Sus {count} de tareas se detienen. Después, Infinitary quita lo que configuró allí, junto con sus inicios de sesión.",
+    "other": "Sus {count} tareas se detienen. Después, Infinitary quita lo que configuró allí, junto con sus inicios de sesión."
+  },
+  "settingsDevicesRemoveTasksStopOn": {
+    "plural": "count",
+    "one": "Su tarea en {projects} se detiene. Después, Infinitary quita lo que configuró allí, junto con sus inicios de sesión.",
+    "many": "Sus {count} de tareas en {projects} se detienen. Después, Infinitary quita lo que configuró allí, junto con sus inicios de sesión.",
+    "other": "Sus {count} tareas en {projects} se detienen. Después, Infinitary quita lo que configuró allí, junto con sus inicios de sesión."
   },
   "settingsDevicesRemoveUpdateIt": "Su trabajo sin fusionar sigue allí. Actualiza Infinitary allí y su trabajo vendrá a esta computadora antes de quitar {device}.",
   "settingsDevicesRemoveUpdateItOn": "Su trabajo sin fusionar en {projects} sigue allí. Actualiza Infinitary allí y su trabajo vendrá a esta computadora antes de quitar {device}.",

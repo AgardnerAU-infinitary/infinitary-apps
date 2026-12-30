@@ -924,16 +924,6 @@
   },
   "settingsDevicesRemoveStaysThere": "Its unmerged work stays there. Nothing changes there for the other first mate.",
   "settingsDevicesRemoveStaysThereOn": "Its unmerged work on {projects} stays there. Nothing changes there for the other first mate.",
-  "settingsDevicesRemoveTasksStop": {
-    "plural": "count",
-    "one": "Its task stops. Infinitary then removes what it set up there, with its sign-ins.",
-    "other": "Its {count} tasks stop. Infinitary then removes what it set up there, with its sign-ins."
-  },
-  "settingsDevicesRemoveTasksStopOn": {
-    "plural": "count",
-    "one": "Its task on {projects} stops. Infinitary then removes what it set up there, with its sign-ins.",
-    "other": "Its {count} tasks on {projects} stop. Infinitary then removes what it set up there, with its sign-ins."
-  },
   "settingsDevicesRemoveTasksOnlyStop": {
     "plural": "count",
     "one": "Its task stops.",
@@ -943,6 +933,16 @@
     "plural": "count",
     "one": "Its task on {projects} stops.",
     "other": "Its {count} tasks on {projects} stop."
+  },
+  "settingsDevicesRemoveTasksStop": {
+    "plural": "count",
+    "one": "Its task stops. Infinitary then removes what it set up there, with its sign-ins.",
+    "other": "Its {count} tasks stop. Infinitary then removes what it set up there, with its sign-ins."
+  },
+  "settingsDevicesRemoveTasksStopOn": {
+    "plural": "count",
+    "one": "Its task on {projects} stops. Infinitary then removes what it set up there, with its sign-ins.",
+    "other": "Its {count} tasks on {projects} stop. Infinitary then removes what it set up there, with its sign-ins."
   },
   "settingsDevicesRemoveUpdateIt": "Its unmerged work is still there. Update it, and its work comes to this computer before {device} is removed.",
   "settingsDevicesRemoveUpdateItOn": "Its unmerged work on {projects} is still there. Update it, and its work comes to this computer before {device} is removed.",

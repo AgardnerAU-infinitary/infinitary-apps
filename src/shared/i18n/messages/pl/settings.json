@@ -956,20 +956,6 @@
   },
   "settingsDevicesRemoveStaysThere": "Jego niescalona praca zostaje tam. Dla drugiego pierwszego oficera nic się tam nie zmienia.",
   "settingsDevicesRemoveStaysThereOn": "Jego niescalona praca ({projects}) zostaje tam. Dla drugiego pierwszego oficera nic się tam nie zmienia.",
-  "settingsDevicesRemoveTasksStop": {
-    "plural": "count",
-    "one": "Jego zadanie zostanie zatrzymane. Infinitary usunie potem to, co tam skonfigurowano, razem z logowaniami.",
-    "few": "Jego {count} zadania zostaną zatrzymane. Infinitary usunie potem to, co tam skonfigurowano, razem z logowaniami.",
-    "many": "Jego {count} zadań zostanie zatrzymanych. Infinitary usunie potem to, co tam skonfigurowano, razem z logowaniami.",
-    "other": "Jego {count} zadania zostanie zatrzymane. Infinitary usunie potem to, co tam skonfigurowano, razem z logowaniami."
-  },
-  "settingsDevicesRemoveTasksStopOn": {
-    "plural": "count",
-    "one": "Jego zadanie ({projects}) zostanie zatrzymane. Infinitary usunie potem to, co tam skonfigurowano, razem z logowaniami.",
-    "few": "Jego {count} zadania ({projects}) zostaną zatrzymane. Infinitary usunie potem to, co tam skonfigurowano, razem z logowaniami.",
-    "many": "Jego {count} zadań ({projects}) zostanie zatrzymanych. Infinitary usunie potem to, co tam skonfigurowano, razem z logowaniami.",
-    "other": "Jego {count} zadania ({projects}) zostanie zatrzymane. Infinitary usunie potem to, co tam skonfigurowano, razem z logowaniami."
-  },
   "settingsDevicesRemoveTasksOnlyStop": {
     "plural": "count",
     "one": "Jego zadanie zostanie zatrzymane.",
@@ -983,6 +969,20 @@
     "few": "Jego {count} zadania ({projects}) zostaną zatrzymane.",
     "many": "Jego {count} zadań ({projects}) zostanie zatrzymanych.",
     "other": "Jego {count} zadania ({projects}) zostanie zatrzymane."
+  },
+  "settingsDevicesRemoveTasksStop": {
+    "plural": "count",
+    "one": "Jego zadanie zostanie zatrzymane. Infinitary usunie potem to, co tam skonfigurowano, razem z logowaniami.",
+    "few": "Jego {count} zadania zostaną zatrzymane. Infinitary usunie potem to, co tam skonfigurowano, razem z logowaniami.",
+    "many": "Jego {count} zadań zostanie zatrzymanych. Infinitary usunie potem to, co tam skonfigurowano, razem z logowaniami.",
+    "other": "Jego {count} zadania zostanie zatrzymane. Infinitary usunie potem to, co tam skonfigurowano, razem z logowaniami."
+  },
+  "settingsDevicesRemoveTasksStopOn": {
+    "plural": "count",
+    "one": "Jego zadanie ({projects}) zostanie zatrzymane. Infinitary usunie potem to, co tam skonfigurowano, razem z logowaniami.",
+    "few": "Jego {count} zadania ({projects}) zostaną zatrzymane. Infinitary usunie potem to, co tam skonfigurowano, razem z logowaniami.",
+    "many": "Jego {count} zadań ({projects}) zostanie zatrzymanych. Infinitary usunie potem to, co tam skonfigurowano, razem z logowaniami.",
+    "other": "Jego {count} zadania ({projects}) zostanie zatrzymane. Infinitary usunie potem to, co tam skonfigurowano, razem z logowaniami."
   },
   "settingsDevicesRemoveUpdateIt": "Jego niescalona praca nadal tam jest. Zaktualizuj je, a jego praca trafi na ten komputer, zanim urządzenie {device} zostanie usunięte.",
   "settingsDevicesRemoveUpdateItOn": "Jego niescalona praca ({projects}) nadal tam jest. Zaktualizuj je, a jego praca trafi na ten komputer, zanim urządzenie {device} zostanie usunięte.",

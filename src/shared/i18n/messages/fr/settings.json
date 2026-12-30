@@ -940,18 +940,6 @@
   },
   "settingsDevicesRemoveStaysThere": "Son travail non fusionné reste là-bas. Rien n’y change pour l’autre second.",
   "settingsDevicesRemoveStaysThereOn": "Son travail non fusionné sur {projects} reste là-bas. Rien n’y change pour l’autre second.",
-  "settingsDevicesRemoveTasksStop": {
-    "plural": "count",
-    "one": "Sa tâche s’arrête. Infinitary retire ensuite ce qu’il y a installé, avec ses connexions.",
-    "many": "Ses {count} tâches s’arrêtent. Infinitary retire ensuite ce qu’il y a installé, avec ses connexions.",
-    "other": "Ses {count} tâches s’arrêtent. Infinitary retire ensuite ce qu’il y a installé, avec ses connexions."
-  },
-  "settingsDevicesRemoveTasksStopOn": {
-    "plural": "count",
-    "one": "Sa tâche sur {projects} s’arrête. Infinitary retire ensuite ce qu’il y a installé, avec ses connexions.",
-    "many": "Ses {count} tâches sur {projects} s’arrêtent. Infinitary retire ensuite ce qu’il y a installé, avec ses connexions.",
-    "other": "Ses {count} tâches sur {projects} s’arrêtent. Infinitary retire ensuite ce qu’il y a installé, avec ses connexions."
-  },
   "settingsDevicesRemoveTasksOnlyStop": {
     "plural": "count",
     "one": "Sa tâche s’arrête.",
@@ -963,6 +951,18 @@
     "one": "Sa tâche sur {projects} s’arrête.",
     "many": "Ses {count} tâches sur {projects} s’arrêtent.",
     "other": "Ses {count} tâches sur {projects} s’arrêtent."
+  },
+  "settingsDevicesRemoveTasksStop": {
+    "plural": "count",
+    "one": "Sa tâche s’arrête. Infinitary retire ensuite ce qu’il y a installé, avec ses connexions.",
+    "many": "Ses {count} tâches s’arrêtent. Infinitary retire ensuite ce qu’il y a installé, avec ses connexions.",
+    "other": "Ses {count} tâches s’arrêtent. Infinitary retire ensuite ce qu’il y a installé, avec ses connexions."
+  },
+  "settingsDevicesRemoveTasksStopOn": {
+    "plural": "count",
+    "one": "Sa tâche sur {projects} s’arrête. Infinitary retire ensuite ce qu’il y a installé, avec ses connexions.",
+    "many": "Ses {count} tâches sur {projects} s’arrêtent. Infinitary retire ensuite ce qu’il y a installé, avec ses connexions.",
+    "other": "Ses {count} tâches sur {projects} s’arrêtent. Infinitary retire ensuite ce qu’il y a installé, avec ses connexions."
   },
   "settingsDevicesRemoveUpdateIt": "Son travail non fusionné est toujours là-bas. Mettez-le à jour, et son travail vient sur cet ordinateur avant que {device} soit retiré.",
   "settingsDevicesRemoveUpdateItOn": "Son travail non fusionné sur {projects} est toujours là-bas. Mettez-le à jour, et son travail vient sur cet ordinateur avant que {device} soit retiré.",

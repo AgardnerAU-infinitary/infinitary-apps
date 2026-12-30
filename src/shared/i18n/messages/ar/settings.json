@@ -988,24 +988,6 @@
   },
   "settingsDevicesRemoveStaysThere": "يبقى عمله غير المدموج هناك. لا يتغير شيء هناك بالنسبة إلى نائب القبطان الآخر.",
   "settingsDevicesRemoveStaysThereOn": "يبقى عمله غير المدموج في {projects} هناك. لا يتغير شيء هناك بالنسبة إلى نائب القبطان الآخر.",
-  "settingsDevicesRemoveTasksStop": {
-    "plural": "count",
-    "zero": "تتوقف مهامه الـ{count}. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.",
-    "one": "تتوقف مهمته. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.",
-    "two": "تتوقف مهمتاه. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.",
-    "few": "تتوقف مهامه الـ{count}. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.",
-    "many": "تتوقف مهامه الـ{count}. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.",
-    "other": "تتوقف مهامه الـ{count}. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول."
-  },
-  "settingsDevicesRemoveTasksStopOn": {
-    "plural": "count",
-    "zero": "تتوقف مهامه الـ{count} في {projects}. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.",
-    "one": "تتوقف مهمته في {projects}. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.",
-    "two": "تتوقف مهمتاه في {projects}. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.",
-    "few": "تتوقف مهامه الـ{count} في {projects}. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.",
-    "many": "تتوقف مهامه الـ{count} في {projects}. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.",
-    "other": "تتوقف مهامه الـ{count} في {projects}. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول."
-  },
   "settingsDevicesRemoveTasksOnlyStop": {
     "plural": "count",
     "zero": "تتوقف مهامه الـ{count}.",
@@ -1023,6 +1005,24 @@
     "few": "تتوقف مهامه الـ{count} في {projects}.",
     "many": "تتوقف مهامه الـ{count} في {projects}.",
     "other": "تتوقف مهامه الـ{count} في {projects}."
+  },
+  "settingsDevicesRemoveTasksStop": {
+    "plural": "count",
+    "zero": "تتوقف مهامه الـ{count}. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.",
+    "one": "تتوقف مهمته. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.",
+    "two": "تتوقف مهمتاه. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.",
+    "few": "تتوقف مهامه الـ{count}. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.",
+    "many": "تتوقف مهامه الـ{count}. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.",
+    "other": "تتوقف مهامه الـ{count}. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول."
+  },
+  "settingsDevicesRemoveTasksStopOn": {
+    "plural": "count",
+    "zero": "تتوقف مهامه الـ{count} في {projects}. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.",
+    "one": "تتوقف مهمته في {projects}. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.",
+    "two": "تتوقف مهمتاه في {projects}. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.",
+    "few": "تتوقف مهامه الـ{count} في {projects}. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.",
+    "many": "تتوقف مهامه الـ{count} في {projects}. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.",
+    "other": "تتوقف مهامه الـ{count} في {projects}. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول."
   },
   "settingsDevicesRemoveUpdateIt": "لا يزال عمله غير المدموج هناك. حدّثه، فينتقل عمله إلى هذا الحاسوب قبل إزالة {device}.",
   "settingsDevicesRemoveUpdateItOn": "لا يزال عمله غير المدموج في {projects} هناك. حدّثه، فينتقل عمله إلى هذا الحاسوب قبل إزالة {device}.",

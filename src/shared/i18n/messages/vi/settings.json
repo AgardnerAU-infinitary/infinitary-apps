@@ -908,14 +908,6 @@
   },
   "settingsDevicesRemoveStaysThere": "Công việc chưa gộp của máy sẽ ở lại đó. Không có gì thay đổi đối với thuyền phó kia.",
   "settingsDevicesRemoveStaysThereOn": "Công việc chưa gộp của máy trong {projects} sẽ ở lại đó. Không có gì thay đổi đối với thuyền phó kia.",
-  "settingsDevicesRemoveTasksStop": {
-    "plural": "count",
-    "other": "{count} tác vụ của máy sẽ dừng. Sau đó Infinitary sẽ gỡ bỏ những gì đã thiết lập ở đó, cùng các đăng nhập của máy đó."
-  },
-  "settingsDevicesRemoveTasksStopOn": {
-    "plural": "count",
-    "other": "{count} tác vụ của máy trong {projects} sẽ dừng. Sau đó Infinitary sẽ gỡ bỏ những gì đã thiết lập ở đó, cùng các đăng nhập của máy đó."
-  },
   "settingsDevicesRemoveTasksOnlyStop": {
     "plural": "count",
     "other": "{count} tác vụ của máy sẽ dừng."
@@ -923,6 +915,14 @@
   "settingsDevicesRemoveTasksOnlyStopOn": {
     "plural": "count",
     "other": "{count} tác vụ của máy trong {projects} sẽ dừng."
+  },
+  "settingsDevicesRemoveTasksStop": {
+    "plural": "count",
+    "other": "{count} tác vụ của máy sẽ dừng. Sau đó Infinitary sẽ gỡ bỏ những gì đã thiết lập ở đó, cùng các đăng nhập của máy đó."
+  },
+  "settingsDevicesRemoveTasksStopOn": {
+    "plural": "count",
+    "other": "{count} tác vụ của máy trong {projects} sẽ dừng. Sau đó Infinitary sẽ gỡ bỏ những gì đã thiết lập ở đó, cùng các đăng nhập của máy đó."
   },
   "settingsDevicesRemoveUpdateIt": "Công việc chưa gộp của máy vẫn ở đó. Hãy cập nhật máy đó để công việc được đưa về máy tính này trước khi gỡ bỏ {device}.",
   "settingsDevicesRemoveUpdateItOn": "Công việc chưa gộp của máy trong {projects} vẫn ở đó. Hãy cập nhật máy đó để công việc được đưa về máy tính này trước khi gỡ bỏ {device}.",

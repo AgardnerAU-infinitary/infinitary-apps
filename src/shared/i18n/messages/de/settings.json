@@ -924,16 +924,6 @@
   },
   "settingsDevicesRemoveStaysThere": "Seine nicht zusammengeführte Arbeit bleibt dort. Für den anderen ersten Offizier ändert sich dort nichts.",
   "settingsDevicesRemoveStaysThereOn": "Seine nicht zusammengeführte Arbeit an {projects} bleibt dort. Für den anderen ersten Offizier ändert sich dort nichts.",
-  "settingsDevicesRemoveTasksStop": {
-    "plural": "count",
-    "one": "Seine Aufgabe stoppt. Danach entfernt Infinitary, was es dort eingerichtet hat, samt seinen Anmeldungen.",
-    "other": "Seine {count} Aufgaben stoppen. Danach entfernt Infinitary, was es dort eingerichtet hat, samt seinen Anmeldungen."
-  },
-  "settingsDevicesRemoveTasksStopOn": {
-    "plural": "count",
-    "one": "Seine Aufgabe an {projects} stoppt. Danach entfernt Infinitary, was es dort eingerichtet hat, samt seinen Anmeldungen.",
-    "other": "Seine {count} Aufgaben an {projects} stoppen. Danach entfernt Infinitary, was es dort eingerichtet hat, samt seinen Anmeldungen."
-  },
   "settingsDevicesRemoveTasksOnlyStop": {
     "plural": "count",
     "one": "Seine Aufgabe stoppt.",
@@ -943,6 +933,16 @@
     "plural": "count",
     "one": "Seine Aufgabe an {projects} stoppt.",
     "other": "Seine {count} Aufgaben an {projects} stoppen."
+  },
+  "settingsDevicesRemoveTasksStop": {
+    "plural": "count",
+    "one": "Seine Aufgabe stoppt. Danach entfernt Infinitary, was es dort eingerichtet hat, samt seinen Anmeldungen.",
+    "other": "Seine {count} Aufgaben stoppen. Danach entfernt Infinitary, was es dort eingerichtet hat, samt seinen Anmeldungen."
+  },
+  "settingsDevicesRemoveTasksStopOn": {
+    "plural": "count",
+    "one": "Seine Aufgabe an {projects} stoppt. Danach entfernt Infinitary, was es dort eingerichtet hat, samt seinen Anmeldungen.",
+    "other": "Seine {count} Aufgaben an {projects} stoppen. Danach entfernt Infinitary, was es dort eingerichtet hat, samt seinen Anmeldungen."
   },
   "settingsDevicesRemoveUpdateIt": "Seine nicht zusammengeführte Arbeit ist noch dort. Aktualisiere ihn, dann kommt seine Arbeit auf diesen Computer, bevor {device} entfernt wird.",
   "settingsDevicesRemoveUpdateItOn": "Seine nicht zusammengeführte Arbeit an {projects} ist noch dort. Aktualisiere ihn, dann kommt seine Arbeit auf diesen Computer, bevor {device} entfernt wird.",

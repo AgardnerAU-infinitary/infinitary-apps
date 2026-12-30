@@ -908,14 +908,6 @@
   },
   "settingsDevicesRemoveStaysThere": "マージされていない作業はそちらに残ります。別の一等航海士の側では何も変わりません。",
   "settingsDevicesRemoveStaysThereOn": "{projects} のマージされていない作業はそちらに残ります。別の一等航海士の側では何も変わりません。",
-  "settingsDevicesRemoveTasksStop": {
-    "plural": "count",
-    "other": "{count}件のタスクが停止します。そのあと Infinitary が、そちらで準備したものをサインインとともに削除します。"
-  },
-  "settingsDevicesRemoveTasksStopOn": {
-    "plural": "count",
-    "other": "{projects} の{count}件のタスクが停止します。そのあと Infinitary が、そちらで準備したものをサインインとともに削除します。"
-  },
   "settingsDevicesRemoveTasksOnlyStop": {
     "plural": "count",
     "other": "{count}件のタスクが停止します。"
@@ -923,6 +915,14 @@
   "settingsDevicesRemoveTasksOnlyStopOn": {
     "plural": "count",
     "other": "{projects} の{count}件のタスクが停止します。"
+  },
+  "settingsDevicesRemoveTasksStop": {
+    "plural": "count",
+    "other": "{count}件のタスクが停止します。そのあと Infinitary が、そちらで準備したものをサインインとともに削除します。"
+  },
+  "settingsDevicesRemoveTasksStopOn": {
+    "plural": "count",
+    "other": "{projects} の{count}件のタスクが停止します。そのあと Infinitary が、そちらで準備したものをサインインとともに削除します。"
   },
   "settingsDevicesRemoveUpdateIt": "マージされていない作業がまだそちらにあります。更新すると、{device} が削除される前にその作業がこのコンピューターに移ります。",
   "settingsDevicesRemoveUpdateItOn": "{projects} のマージされていない作業がまだそちらにあります。更新すると、{device} が削除される前にその作業がこのコンピューターに移ります。",

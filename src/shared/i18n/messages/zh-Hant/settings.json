@@ -908,14 +908,6 @@
   },
   "settingsDevicesRemoveStaysThere": "它尚未合併的工作會留在那裡。另一位大副那邊不會有任何改變。",
   "settingsDevicesRemoveStaysThereOn": "它在 {projects} 上尚未合併的工作會留在那裡。另一位大副那邊不會有任何改變。",
-  "settingsDevicesRemoveTasksStop": {
-    "plural": "count",
-    "other": "它的 {count} 項任務會停止。接著 Infinitary 會移除它在那裡設定的內容，連同它的登入。"
-  },
-  "settingsDevicesRemoveTasksStopOn": {
-    "plural": "count",
-    "other": "它在 {projects} 上的 {count} 項任務會停止。接著 Infinitary 會移除它在那裡設定的內容，連同它的登入。"
-  },
   "settingsDevicesRemoveTasksOnlyStop": {
     "plural": "count",
     "other": "它的 {count} 項任務會停止。"
@@ -923,6 +915,14 @@
   "settingsDevicesRemoveTasksOnlyStopOn": {
     "plural": "count",
     "other": "它在 {projects} 上的 {count} 項任務會停止。"
+  },
+  "settingsDevicesRemoveTasksStop": {
+    "plural": "count",
+    "other": "它的 {count} 項任務會停止。接著 Infinitary 會移除它在那裡設定的內容，連同它的登入。"
+  },
+  "settingsDevicesRemoveTasksStopOn": {
+    "plural": "count",
+    "other": "它在 {projects} 上的 {count} 項任務會停止。接著 Infinitary 會移除它在那裡設定的內容，連同它的登入。"
   },
   "settingsDevicesRemoveUpdateIt": "它尚未合併的工作還在那裡。更新它，它的工作就會在 {device} 移除前移到這台電腦。",
   "settingsDevicesRemoveUpdateItOn": "它在 {projects} 上尚未合併的工作還在那裡。更新它，它的工作就會在 {device} 移除前移到這台電腦。",

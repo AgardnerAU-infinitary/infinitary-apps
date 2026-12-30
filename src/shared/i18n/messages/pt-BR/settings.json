@@ -940,18 +940,6 @@
   },
   "settingsDevicesRemoveStaysThere": "O trabalho não mesclado dele fica lá. Nada muda lá para o outro imediato.",
   "settingsDevicesRemoveStaysThereOn": "O trabalho não mesclado dele em {projects} fica lá. Nada muda lá para o outro imediato.",
-  "settingsDevicesRemoveTasksStop": {
-    "plural": "count",
-    "one": "A tarefa dele para. Depois, o Infinitary remove o que configurou lá, junto com os logins.",
-    "many": "As {count} tarefas dele param. Depois, o Infinitary remove o que configurou lá, junto com os logins.",
-    "other": "As {count} tarefas dele param. Depois, o Infinitary remove o que configurou lá, junto com os logins."
-  },
-  "settingsDevicesRemoveTasksStopOn": {
-    "plural": "count",
-    "one": "A tarefa dele em {projects} para. Depois, o Infinitary remove o que configurou lá, junto com os logins.",
-    "many": "As {count} tarefas dele em {projects} param. Depois, o Infinitary remove o que configurou lá, junto com os logins.",
-    "other": "As {count} tarefas dele em {projects} param. Depois, o Infinitary remove o que configurou lá, junto com os logins."
-  },
   "settingsDevicesRemoveTasksOnlyStop": {
     "plural": "count",
     "one": "A tarefa dele para.",
@@ -963,6 +951,18 @@
     "one": "A tarefa dele em {projects} para.",
     "many": "As {count} tarefas dele em {projects} param.",
     "other": "As {count} tarefas dele em {projects} param."
+  },
+  "settingsDevicesRemoveTasksStop": {
+    "plural": "count",
+    "one": "A tarefa dele para. Depois, o Infinitary remove o que configurou lá, junto com os logins.",
+    "many": "As {count} tarefas dele param. Depois, o Infinitary remove o que configurou lá, junto com os logins.",
+    "other": "As {count} tarefas dele param. Depois, o Infinitary remove o que configurou lá, junto com os logins."
+  },
+  "settingsDevicesRemoveTasksStopOn": {
+    "plural": "count",
+    "one": "A tarefa dele em {projects} para. Depois, o Infinitary remove o que configurou lá, junto com os logins.",
+    "many": "As {count} tarefas dele em {projects} param. Depois, o Infinitary remove o que configurou lá, junto com os logins.",
+    "other": "As {count} tarefas dele em {projects} param. Depois, o Infinitary remove o que configurou lá, junto com os logins."
   },
   "settingsDevicesRemoveUpdateIt": "O trabalho não mesclado dele ainda está lá. Atualize-o, e o trabalho vem para este computador antes de {device} ser removido.",
   "settingsDevicesRemoveUpdateItOn": "O trabalho não mesclado dele em {projects} ainda está lá. Atualize-o, e o trabalho vem para este computador antes de {device} ser removido.",
