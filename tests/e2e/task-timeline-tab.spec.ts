@@ -648,10 +648,13 @@ test("a Timeline list longer than its room scrolls there to its end, by pointer 
     const room = await boxOf(list);
     /** How many stretches are listed, and whether the last line is the one in view. */
     const reading = () =>
-      list.evaluate((el) => ({
-        stretches: (el.textContent ?? "").split(FACT_GAP).filter(Boolean).length,
-        atEnd: el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 1,
-      }));
+      list.evaluate(
+        (el, gap) => ({
+          stretches: (el.textContent ?? "").split(gap).filter(Boolean).length,
+          atEnd: el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 1,
+        }),
+        FACT_GAP,
+      );
     const rowsStill = async () => {
       expect(await boxOf(working)).toEqual(rest);
       expect(await boxOf(list)).toEqual(room);
