@@ -207,7 +207,7 @@ describe("the dev-only local orchestrator (roadmap 1.7)", () => {
     const booted = await boot(false);
     const feed = await booted.dispatch("inf:feed:recent", []);
     expect(feed.map((line) => line.text)).toContain(LINE);
-    expect(feed.map((line) => line.text)).not.toContain(`First mate · note: ${LINE}`);
+    expect(feed.map((line) => line.text)).not.toContain(`First mate\u2003note: ${LINE}`);
     // No account, no custom provider in the app's own models.json - only
     // the seat can answer, and that closes the first-run gate.
     expect((await booted.dispatch("inf:app:first-run", [])).gateOpen).toBe(false);
@@ -734,7 +734,7 @@ describe("the dev-only local orchestrator (roadmap 1.7)", () => {
     expect(existsSync(join(userDataDir, "dev", "local-orchestrator", "models.json"))).toBe(true);
     const feedOn = await booted.dispatch("inf:feed:recent", []);
     expect(feedOn.map((line) => line.text)).toContain(LINE);
-    expect(feedOn.map((line) => line.text)).not.toContain(`First mate · note: ${LINE}`);
+    expect(feedOn.map((line) => line.text)).not.toContain(`First mate\u2003note: ${LINE}`);
     const off = await booted.dispatch("inf:settings:local-orchestrator:set", [
       { enabled: false, baseUrl: "http://127.0.0.1:9/v1/", model: "local-test" },
     ]);

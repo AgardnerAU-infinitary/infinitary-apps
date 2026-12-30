@@ -1,4 +1,10 @@
 import {
+  BATCH_BRANCH_NAME_MAX,
+  BATCH_BRANCH_PREFIX,
+  BATCH_CODE_EXAMPLE,
+  batchBranchName,
+} from "@shared/batchBranchName";
+import {
   BATCH_GAP_CHOICES,
   BATCH_GAP_WORDS,
   keepsCommits,
@@ -12,6 +18,7 @@ import {
   DEFAULT_CONTRIBUTOR_DISCLOSURE,
 } from "@shared/contributorDisclosure";
 import { DECISION_CARDS, DECISION_CARDS_WORDS, decisionCardsOf } from "@shared/decisionCards";
+import { FACT_GAP } from "@shared/factGap";
 import { forgeOf, hasChangeRequests } from "@shared/forge";
 import type { ForgesView } from "@shared/forges";
 import * as m from "@shared/i18n/messages.generated";
@@ -188,7 +195,6 @@ export function ProjectPage({
             fontSize: "var(--text-md)",
             fontWeight: 500,
             color: "var(--fg-1)",
-            fontFamily: several ? undefined : "var(--font-mono)",
             overflowWrap: "anywhere",
           }}
         >
@@ -197,17 +203,13 @@ export function ProjectPage({
         <span
           data-project-heading-words=""
           style={{
-            fontFamily: "var(--font-mono)",
-            fontSize: "var(--text-xs)",
+            fontSize: "var(--text-sm)",
             color: "var(--fg-3)",
           }}
         >
-          {[
-            project?.key,
-            personal ? null : m.settingsProjectsRepositoryCount({ count: members.length }),
-          ]
-            .filter(Boolean)
-            .join(" · ")}
+          {project?.key && <span className="inf-mono">{project.key}</span>}
+          {project?.key && !personal && FACT_GAP}
+          {!personal && m.settingsProjectsRepositoryCount({ count: members.length })}
         </span>
         {project && !several && !adding && (
           <Button
@@ -292,17 +294,15 @@ function Box({ children, data }: { children: ReactNode; data: string }) {
   );
 }
 
-/** A group's label: small, spaced capitals, as the tab's own label. */
+/** A group's label, as the tab's own label. */
 function GroupLabel({ children }: { children: ReactNode }) {
   return (
     <div
       data-project-group-label=""
       style={{
         padding: "var(--space-3) 0 var(--space-2)",
-        fontSize: "var(--text-xs)",
+        fontSize: "var(--text-sm)",
         fontWeight: 500,
-        letterSpacing: "var(--tracking-label)",
-        textTransform: "uppercase",
         color: "var(--fg-3)",
       }}
     >
@@ -597,7 +597,7 @@ function stripTabStyle(selected: boolean): React.CSSProperties {
     border: 0,
     borderBottom: `2px solid ${selected ? "var(--accent)" : "transparent"}`,
     background: "transparent",
-    fontFamily: "var(--font-mono)",
+    fontFamily: "var(--font-ui)",
     fontSize: "var(--text-sm)",
     fontWeight: 400,
     color: selected ? "var(--fg-1)" : "var(--fg-3)",
@@ -749,6 +749,7 @@ function RepositorySettings({
           }
         />
       )}
+      {ownBatch && <BatchBranchField repo={repo} />}
       {/* Right below Where changes go and its notes, since it says how those changes merge. */}
       {readsPullRequestChecks(repo) && (
         <PolicyRow
@@ -1474,6 +1475,89 @@ function ContributorDisclosure({
         </form>
       )}
     </>
+  );
+}
+
+/**
+ * What a project's batch branches are named (docs/forge.md, "A project's batch branch name").
+ * The home reads the project's branches before it takes a name, so the field saves for itself
+ * and keeps the typed name with the reason beside it when the home refuses.
+ */
+function BatchBranchField({ repo }: { repo: RepoView }) {
+  const saved = batchBranchName(repo);
+  const [draft, setDraft] = useState(saved);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => setDraft(saved), [saved]);
+  const name = draft.trim() || BATCH_BRANCH_PREFIX;
+  const changed = name !== saved;
+  const save = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      await window.infinitary.repos.configure(repo.id, {
+        batchBranch: name === BATCH_BRANCH_PREFIX ? null : name,
+      });
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <form
+      data-batch-branch={repo.id}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (changed && !saving) void save();
+      }}
+    >
+      <PolicyRow
+        title={m.settingsProjectsBatchBranch()}
+        note={m.settingsProjectsBatchBranchNote()}
+        line={
+          // No batch gets a refused name's branch, so only the reason shows until it changes.
+          !error && (
+            <>
+              <div style={{ overflowWrap: "anywhere" }}>
+                {m.settingsProjectsBatchBranchPreview({ branch: `${name}${BATCH_CODE_EXAMPLE}` })}
+              </div>
+              {changed && (
+                <div style={{ overflowWrap: "anywhere" }}>
+                  {m.settingsProjectsBatchBranchChecks({ before: saved, name })}
+                </div>
+              )}
+            </>
+          )
+        }
+        wrapsBesideControl
+        control={
+          <span style={{ display: "flex", gap: "var(--space-2)" }}>
+            <Input
+              aria-label={m.settingsProjectsBatchBranch()}
+              value={draft}
+              placeholder={BATCH_BRANCH_PREFIX}
+              maxLength={BATCH_BRANCH_NAME_MAX}
+              onChange={(event) => {
+                setDraft(event.target.value);
+                setError(null);
+              }}
+              style={{ width: 220 }}
+            />
+            <Button
+              type="submit"
+              size="sm"
+              variant="secondary"
+              disabled={!changed || saving}
+              pending={saving}
+            >
+              {m.settingsProjectsFolderSave()}
+            </Button>
+          </span>
+        }
+      />
+      <SettingError error={error} surface="batch-branch" />
+    </form>
   );
 }
 

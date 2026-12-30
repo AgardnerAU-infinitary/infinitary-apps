@@ -282,6 +282,12 @@ export const workShapeSchema = z.object({
    */
   runs_on_ask: z.string().optional(),
   placement_requirements: placementRequirementsSchema.optional(),
+  /**
+   * The time the approval's button set for a part that also waits for an
+   * outside event (docs/task-graph.md, "Settings picked at approval"): one
+   * gate holds one wait, so the event's lift puts this one in its place.
+   */
+  start_after: z.number().optional(),
   /** Host-owned acceptance of the existing fallback while an Automatic start waits. */
   placement_fallback_accepted: z.boolean().optional(),
   /**
@@ -626,6 +632,7 @@ export const CAPTAIN_OWNED_SHAPE_FIELDS = [
   "side_effect",
   "side_effect_moment",
   "side_effect_tag",
+  "start_after",
   "branch",
   "into",
   "program",

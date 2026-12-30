@@ -33,7 +33,7 @@ Point at the project part, or move to it with Tab, to see the project's name, ho
 Point at the number to see the task's summary.
 Clicking either part, or pressing Enter on it, opens the task.
 A task key in a card's words, in its thread, in the conversation's words or in the Activity panel splits the same way, and its parts work the same.
-A card your first mate writes names no task in its top line. It names the projects of the tasks it acts on or mentions instead, such as `APP · WEB · first mate`, and a count such as `+1` for any projects past the first two.
+A card your first mate writes names no task in its top line. It names the projects of the tasks it acts on or mentions instead, such as `APP WEB first mate`, and a count such as `+1` for any projects past the first two.
 Point at a project, or move to it with Tab, to see its summary; clicking it opens the task from that project.
 
 ## The list
@@ -264,6 +264,8 @@ While it runs, the row shows what is on and for how long, with **Stop** and, whe
 When the row is out of sight, the top bar shows it, with a button that stops it.
 
 It turns off when you pick **Stop**, when you close the card, put it aside or move to another one, when you open Settings, when the window is hidden, and when your computer locks or sleeps.
+On your iPhone, iPad or Android phone it also turns off when you leave the app, lock your phone or get a phone call.
+On an Android phone set to silent or vibrate, a phone call turns it off only once you answer.
 It never turns back on by itself: the next time, the card asks again.
 A call with your first mate, or dictation, takes the microphone from the card, and afterwards the row offers to turn it on again.
 
@@ -275,7 +277,8 @@ A website you allow the camera in the [crew's browser](/the-crews-browser/) can 
 That yes covers every program Infinitary starts, so Infinitary stops a crewmate's program that opens the camera or microphone and names it in the task's Activity.
 It acts just after the program opened it, not before, and only on an administrator account.
 
-A card on your phone, a card in a web browser, a past card and a card shared as a link can use neither.
+The first time, your phone also asks whether Infinitary may use them.
+A card in a web browser, a past card and a card shared as a link can use neither.
 
 ## Sharing a card
 
@@ -341,6 +344,23 @@ It holds on that card only, and your other windows show it too.
 Press Delete on the arrow to go back to the choice the card came with.
 In the iPhone, iPad and Android apps, each choice is its own button.
 
+## Choose settings as you approve a plan
+
+When a plan lists the tasks its approval will start, its main button has a small arrow beside its words that opens a menu of settings for those tasks.
+It begins on **Usual settings**: press the button without opening the menu and the tasks start as they always have.
+
+- **Computer** chooses where they run, when you have more than one computer for the project.
+- **Start** holds them until a time you set, the next time your clock reads it. A task that also needs other work done first starts at the later of the two.
+- **Model** chooses the model they run on.
+- **Priority** puts them ahead of or behind your other tasks.
+- **Merging** is **Merges on its own**, once a task's checks pass, or **Asks first**, even where a rule of yours would let it merge.
+
+What you pick shows in one line above the buttons and starts nothing until you press the button.
+It holds on that card only, and your other windows show it too.
+What you type for one task wins for that task.
+Choose **Usual settings**, or press Delete on the arrow, to clear every pick.
+In the iPhone, iPad and Android apps, the button has no arrow and approves with the usual settings.
+
 ## Critique a plan
 
 A plan card that is ready to approve has a **Critique** button left of its main button.
@@ -348,7 +368,9 @@ Press it to have an independent reviewer read the plan before you approve it: it
 Nothing is approved or closed.
 The card leaves your stack at once and the next card comes up; its thread and the feed say the critique started, and the planner's row says which model is reading the plan.
 The card comes back once the critique is in and the planner has answered it, or at once if the critique could not run; you can still open it early from its task's row or record, from command search, on a phone, on a call or by asking the first mate, and approve it.
-A Critique line at the end of the card, just above its buttons, says how the critique stands: it counts the findings by how serious they are, and the planner revises the same card: it changes the plan where it agrees, asks you where only your choice settles it, and folds the findings into the card.
+The planner revises the same card: it changes the plan where it agrees, asks you where only your choice settles it, and folds what it did about each finding into the card.
+The card then opens with what the critique found: how many problems are serious and how many worth raising, each in one sentence, and whether the plan was revised since.
+What the reviewer would do instead is folded under them, and all of it stays on every later version of the card until you press Critique again.
 After the plan changes, the button reads **Critique again**.
 Decide automatically and swiping never press it.
 

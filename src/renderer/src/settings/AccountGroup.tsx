@@ -84,10 +84,8 @@ export type AccountActions = {
 };
 
 export const LABEL_STYLE = {
-  fontSize: "var(--text-xs)",
+  fontSize: "var(--text-sm)",
   fontWeight: 500,
-  letterSpacing: "var(--tracking-label)",
-  textTransform: "uppercase",
   color: "var(--fg-3)",
 } as const;
 

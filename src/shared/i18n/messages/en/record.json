@@ -934,7 +934,7 @@
   "recordNoteTaskUpdatedFrom": "updated: {changes}, from {direction}",
   "recordNoteTaskValidation": "Live validation: {kind}",
   "recordNoteTaskValidationAnswered": "The captain answered a live-validation request",
-  "recordNoteTaskValidationConsent": "Live validation: {kind} · {consent}",
+  "recordNoteTaskValidationConsent": "Live validation: {kind}\u2003{consent}",
   "recordNoteTaskValidationDecision": "decision",
   "recordNoteTaskValidationEffectState": "effect-state",
   "recordNoteTaskValidationPlan": "plan",
@@ -1029,8 +1029,8 @@
   "recordShowCard": "Show the card",
   "recordShowEarlier": {
     "plural": "count",
-    "one": "Show earlier · {count}",
-    "other": "Show earlier · {count}"
+    "one": "Show earlier\u2003{count}",
+    "other": "Show earlier\u2003{count}"
   },
   "recordSourceGone": "This historical source is no longer available.",
   "recordStart": "Start",
@@ -1061,7 +1061,7 @@
   "recordToldCrewmate": "You told the crewmate: {words}",
   "recordToldCrewmateSomething": "You told the crewmate something.",
   "recordTryAgain": "Try again",
-  "recordUndated": "Undated · {summary}",
+  "recordUndated": "Undated\u2003{summary}",
   "recordUnlinkedBlockedBy": "no longer blocked by \"{title}\"",
   "recordUnlinkedDiscoveredFrom": "no longer discovered-from \"{title}\"",
   "recordUnlinkedRelated": "no longer related \"{title}\"",
@@ -1069,7 +1069,7 @@
   "recordUnreadable": "This record could not be read.",
   "recordUseConcept": "Concept",
   "recordUseCurrentRevision": "used revision {revision}, the current one",
-  "recordUseEarlierRevision": "used revision {revision} · current revision {current}",
+  "recordUseEarlierRevision": "used revision {revision}, current revision {current}",
   "recordUseFinding": "Finding",
   "recordUseRetired": "retired since",
   "recordUsesMore": {

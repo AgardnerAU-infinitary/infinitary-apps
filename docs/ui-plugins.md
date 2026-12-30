@@ -149,7 +149,7 @@ Inside the frame it exposes `window.inf` and nothing more:
 A card's camera and microphone are no verb of `inf`:
 the bridge answers the web's own `navigator.mediaDevices` and `navigator.permissions` calls with its `capture` request,
 on a mount whose host offers it (`FrameMountSpec.capture`),
-which only an open card's is;
+which only an open card's is, in a desktop window or a phone app;
 a panel's own calls are refused as before (`docs/live-prototype-security.md`,
 "Camera and microphone").
 Every verb is request/response with a correlation id (`FrameRequest` / `HostMessage`), so a later verb is an addition to the same envelope.
@@ -399,7 +399,16 @@ The paragraphs that follow describe the behavior every shape it has had shares.
 
 It is the right rail's one `side-panel`, fed by `tasks.board`.
 It shows once the board holds an ask's record or a row it would list (`onRail` in `src/panels/now/rows.ts`, said with `rail.show`; FI3-1164), so a new profile's welcome, whose record is an answered question, docks it collapsed on the right, while a window with no tasks, or only the trail of app changes, keeps the rail zero-width, and `side-rails.spec.ts` stays pixel-identical with nothing open.
-Which rows it lists, and under which of its five groups (waiting on you, working, queued, backlog, done · 7d), is the one shared rule, `nowGroupsOf` in `src/shared/nowPanel.ts`, which the folder imports from `@infinitary/ui`.
+Which rows it lists,
+and under which of its five groups (waiting on you,
+working,
+queued,
+backlog,
+done,
+last 7 days),
+is the one shared rule,
+`nowGroupsOf` in `src/shared/nowPanel.ts`,
+which the folder imports from `@infinitary/ui`.
 Its collapsed header counts each task by its own state (`nowGroupOf`), not the contextual tree rows the expanded Working group shows, and splits Working by each row's mark into working now and idle (`workingCountsOf`; `summaryOf` in `rows.ts`, said with `rail.summarize`).
 A started task that only someone outside the captain and crew can move, or that waits on the captain's own put-off, still lists in Working but rests at its end (`workingRestOf` in `src/shared/nowPanel.ts`): under a "waiting on others" sub-line, then a "put off by you" one, each row's word naming who holds it, and it leaves the Working counts of the collapsed header, the top bar's pills and the status command (`countsAsWorking`); the board's Working column still counts every tile it lists.
 A tree rests only when every live row in it rests the same way (`restingLast` in `rows.ts`), and a wait on a clock keeps its place and its count.
@@ -434,7 +443,15 @@ Measured on the captain's MacBook against the mock provider: a row paints 36-56 
 
 `task-record` is a fourth row in the built-in manifest's card-kind slot (`chrome: record`, the design system's "Task" chip) and NOT something the wire can carry: since cards/tasks/agents P1 the wire card has no kind field at all (`cardSchema` is strict), so the card store cannot persist one and `emit_card` cannot produce one (`builtin/index.test.ts`).
 It is a VIEW the shell holds - `records` in the store (`src/renderer/src/app/stackActions.ts`), the stack's front entry while open, so the pager, close, and the working layout treat it like any card - rendered by `src/renderer/src/cards/RecordCard.tsx`: host chrome (chip, title, a meta line of key and state in the panel's own words via `taskStatusWord`, close) around a template body, `plugins/builtin/record/`, instantiated per opened task with the task id stamped on the template's root (`recordTemplate(taskId)`) so the frame subscribes to `tasks.detail` for exactly that task.
-Goal, the captain's words verbatim, graph, timeline tail with "earlier · N more" (each report's line opens to its whole text), delivery, crew - and no button anywhere: the card's only control is close (captain's second note; superseded 2026-09-28, see "The record's action bar").
+Goal,
+the captain's words verbatim,
+graph,
+timeline tail with "earlier N more" (each report's line opens to its whole text),
+delivery,
+crew - and no button anywhere:
+the card's only control is close (captain's second note;
+superseded 2026-09-28,
+see "The record's action bar").
 The chrome subscribes to the same read for the title and meta, so a state change re-titles the card the moment the record changes.
 
 While the record is the shown entry, a turn carries its task as `taskId` on `inf:converse` - the hint P1 reserved for it - the way a persisted card's id rides `visibleCardId`; the core's about line and the host fallback attach the ask to that task (`now-panel.spec.ts`; the about line's words are `firstmateAgent.capture.test.ts`'s).
@@ -875,7 +892,7 @@ Nothing was changed.", and nothing is written.
 Focus is the gate rather than a count of presses, because a frame's own script can send `pressed` itself, so while the captain's focus stays in the panel it may make more than one granted change.
 The core reads the grant again on every change (`inf:plugins:settings:change`, `src/core/personal/panelChange.ts`), builds the request with the first mate's own builder (`actionRequest`), and runs the line's channel as the captain, so Settings, the first mate and a panel change a setting the same way.
 Where a project's code lives and where it is pushed never change from a panel: its folder (`path`), its git address (`origin`) and whether new work goes to the original project or a fork (`contributionDestination`) stay on the app's exact-change card.
-The feed names the panel: "Captain, in the Look panel · Theme set to light" (`feedCaptainSetInPanel`), and a settled run from a panel never merges with one from Settings.
+The feed names the panel: "Captain, in the Look panel Theme set to light" (`feedCaptainSetInPanel`), and a settled run from a panel never merges with one from Settings.
 The request has `reach` `views` (the `panel-settings-from-a-view` contract change), so a panel pressed in another computer's window changes settings too, and where each setting lives decides what happens (`panelChangePlace`, `src/shared/panelChangePlace.ts`, written out so the window's page needs no contract, and held by its test to the line's own change request).
 A setting that lives with the first mate, whose request has `reach` `views`, such as the Batches panel's Start now and Pause, runs as the captain on the first mate's computer, and the feed names the panel.
 A window's own setting (`WINDOW_CHANNELS`,

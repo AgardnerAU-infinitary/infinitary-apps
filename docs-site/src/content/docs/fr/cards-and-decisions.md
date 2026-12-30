@@ -33,7 +33,7 @@ Pointez la partie projet, ou rejoignez-la avec Tab, pour voir le nom du projet, 
 Pointez le numéro pour voir le résumé de la tâche.
 Un clic sur l’une ou l’autre partie, ou Entrée dessus, ouvre la tâche.
 Une clé de tâche dans le texte d’une carte, dans son fil, dans les mots de la conversation ou dans le panneau Activité se partage de la même façon, et ses parties fonctionnent de la même façon.
-Une carte écrite par votre second ne nomme aucune tâche dans sa ligne du haut. Elle nomme à la place les projets des tâches sur lesquelles elle agit ou qu’elle mentionne, comme `APP · WEB · first mate`, et un nombre comme `+1` pour les projets au-delà des deux premiers.
+Une carte écrite par votre second ne nomme aucune tâche dans sa ligne du haut. Elle nomme à la place les projets des tâches sur lesquelles elle agit ou qu’elle mentionne, comme `APP WEB first mate`, et un nombre comme `+1` pour les projets au-delà des deux premiers.
 Pointez un projet, ou rejoignez-le avec Tab, pour voir son résumé ; un clic dessus ouvre la tâche de ce projet.
 
 ## La liste {#the-list}
@@ -264,6 +264,8 @@ Pendant l'utilisation, la ligne montre ce qui est activé et depuis combien de t
 Quand la ligne n'est pas visible, la barre du haut l'indique, avec un bouton qui arrête tout.
 
 Tout se coupe quand vous choisissez **Arrêter**, quand vous fermez la carte, la mettez de côté ou passez à une autre, quand vous ouvrez les Réglages, quand la fenêtre est masquée, et quand votre ordinateur se verrouille ou se met en veille.
+Sur votre iPhone, iPad ou téléphone Android, tout se coupe aussi quand vous quittez l'app, verrouillez le téléphone ou recevez un appel téléphonique.
+Sur un téléphone Android en mode silencieux ou vibreur, un appel téléphonique ne coupe tout qu'une fois que vous y répondez.
 Rien ne se réactive tout seul : la fois suivante, la carte demande à nouveau.
 Un appel avec votre second, ou la dictée, prend le micro à la carte, et ensuite la ligne propose de le réactiver.
 
@@ -275,7 +277,8 @@ La même question peut apparaître quand vous autorisez la caméra à un site we
 Ce oui vaut pour tous les programmes que lance Infinitary : Infinitary arrête donc le programme d’un équipier qui ouvre la caméra ou le micro et le nomme dans l’Activité de la tâche.
 Il agit juste après l’ouverture, pas avant, et seulement sur un compte administrateur.
 
-Une carte sur votre téléphone, une carte dans un navigateur, une carte passée et une carte partagée sous forme de lien ne peuvent utiliser ni l'un ni l'autre.
+La première fois, votre téléphone demande aussi si Infinitary peut les utiliser.
+Une carte dans un navigateur, une carte passée et une carte partagée sous forme de lien ne peuvent utiliser ni l'un ni l'autre.
 
 ## Partager une carte {#sharing-a-card}
 
@@ -341,6 +344,23 @@ Il vaut sur cette carte seulement, et tes autres fenêtres le montrent aussi.
 Appuie sur Suppr sur la flèche pour revenir au choix avec lequel la carte est arrivée.
 Dans les apps pour iPhone, iPad et Android, chaque choix a son propre bouton.
 
+## Choisir des réglages en approuvant un plan {#choose-settings-as-you-approve-a-plan}
+
+Quand un plan énumère les tâches que son approbation lancera, son bouton principal a une petite flèche à côté de ses mots qui ouvre un menu de réglages pour ces tâches.
+Il commence sur **Réglages habituels** : appuie sur le bouton sans ouvrir le menu et les tâches démarrent comme toujours.
+
+- **Ordinateur** choisit où elles tournent, quand tu as plus d’un ordinateur pour le projet.
+- **Démarrage** les retient jusqu’à l’heure que tu fixes, la prochaine fois que ton horloge l’affiche. Une tâche qui attend aussi un autre travail démarre au plus tard des deux moments.
+- **Modèle** choisit le modèle sur lequel elles tournent.
+- **Priorité** les place avant ou après tes autres tâches.
+- **Fusion** est **Fusionne seul**, une fois les vérifications d’une tâche passées, ou **Demande d’abord**, même là où une de tes règles permettrait la fusion.
+
+Ce que tu choisis s’affiche sur une ligne au-dessus des boutons et ne lance rien tant que tu n’appuies pas sur le bouton.
+Cela ne vaut que pour cette carte, et tes autres fenêtres l’affichent aussi.
+Ce que tu écris pour une tâche l’emporte pour cette tâche.
+Choisis **Réglages habituels**, ou appuie sur Suppr sur la flèche, pour effacer tous tes choix.
+Dans les apps iPhone, iPad et Android, le bouton n’a pas de flèche et approuve avec les réglages habituels.
+
 ## Faire critiquer un plan {#critique-a-plan}
 
 Une carte de plan prête à approuver a un bouton **Critiquer** à gauche de son bouton principal.
@@ -348,7 +368,9 @@ Appuie dessus pour qu’un relecteur indépendant lise le plan avant que tu l’
 Rien n’est approuvé ni fermé.
 La carte quitte ta pile tout de suite et la suivante apparaît ; son fil et le flux disent que la critique a commencé, et la ligne du planificateur dit quel modèle lit le plan.
 La carte revient une fois la critique arrivée et le planificateur y a répondu, ou tout de suite si la critique n’a pas pu se faire ; tu peux quand même l’ouvrir plus tôt depuis la ligne ou la fiche de sa tâche, depuis la recherche de commandes, depuis un téléphone, pendant un appel ou en le demandant au second, et l’approuver.
-Une ligne Critique en bas de la carte, juste au-dessus de ses boutons, dit où en est la critique : elle compte ses remarques selon leur gravité, et le planificateur révise la même carte : il change le plan là où il est d’accord, te demande là où seul ton choix tranche, et replie les remarques dans la carte.
+Le planificateur révise la même carte : il change le plan là où il est d’accord, te demande là où seul ton choix tranche, et replie dans la carte ce qu’il a fait de chaque remarque.
+La carte s’ouvre alors sur ce que la critique a trouvé : combien de problèmes sont graves et combien sont à considérer, chacun en une phrase, et si le plan a été révisé depuis.
+Ce que le relecteur ferait à la place est replié en dessous, et tout reste sur chaque version suivante de la carte jusqu’à ce que tu appuies de nouveau sur Critiquer.
 Une fois le plan changé, le bouton devient **Critiquer à nouveau**.
 Décider automatiquement et le balayage ne l’appuient jamais.
 

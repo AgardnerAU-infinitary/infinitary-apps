@@ -23,9 +23,10 @@ import {
 /**
  * The start rule of INF-20364's approved plan, part 2: "It rereads GitHub first: exact newest
  * version, open, accepted, not a draft, both required checks passed, a complete file list, nothing in
- * .github/, and a pass from an account that can write"; "None starts while the project's own batch or
- * alpha is queued or running"; "at most two versions at once, one an author, 20 a day"; and up to
- * three reruns a version. It decides when a stranger's code runs, so no combination may slip through.
+ * .github/, and a pass from an account that can write"; "at most two versions at once, one an author";
+ * and up to three reruns a version. INF-22214's approved card changed its limits: "new versions no
+ * longer wait for your own runs, two at once stays the limit, and the daily limit goes from 20 to 40.
+ * Reruns still wait for your runs." It decides when a stranger's code runs, so no combination may slip through.
  * Of the versions that may start or be rerun, the one its review passed first goes first: "a lower
  * number passed later never goes before a higher number passed earlier", and a rerun goes "in turn with
  * the new versions that wait for room, by when its review passed it", the later asks for that order.
@@ -51,7 +52,6 @@ describe("the start rule in every combination of its facts", () => {
       "filesComplete",
       "changesGitHub",
       "sharedHead",
-      "busy",
       "authorRunning",
     ] as const;
     const must: Record<(typeof flags)[number], boolean> = {
@@ -65,7 +65,6 @@ describe("the start rule in every combination of its facts", () => {
       filesComplete: true,
       changesGitHub: false,
       sharedHead: false,
-      busy: false,
       authorRunning: false,
     };
     const wrong: string[] = [];
@@ -79,14 +78,14 @@ describe("the start rule in every combination of its facts", () => {
       for (const pass of ["passed", "withdrawn", "none"] as const)
         for (const waiting of [0, 1, 6])
           for (const othersRunning of [0, 1, 2, 3])
-            for (const startedToday of [0, 19, 20, 21]) {
+            for (const startedToday of [0, 39, 40, 41]) {
               const facts: StartFacts = { ...set, pass, waiting, othersRunning, startedToday };
               const may =
                 flagsHold &&
                 pass === "passed" &&
                 waiting > 0 &&
                 othersRunning < 2 &&
-                startedToday < 20;
+                startedToday < 40;
               cases++;
               if (may) starts++;
               if ((startVerdict(facts) === null) !== may && wrong.length < 5)
@@ -94,7 +93,7 @@ describe("the start rule in every combination of its facts", () => {
             }
     }
     expect(wrong).toEqual([]);
-    expect(cases).toBe(4096 * 3 * 3 * 4 * 4);
+    expect(cases).toBe(2048 * 3 * 3 * 4 * 4);
     // One flag setting, one pass, two waiting counts, two room counts and two day counts.
     expect(starts).toBe(8);
   });
@@ -173,22 +172,19 @@ const turnedAfter = (world: World, pull: Pull, run: Run) =>
   byMaintainer(world, pull).some(
     (each) => each.body === TURN_BACK && each.created_at > run.created_at,
   );
-const room = (world: World, pull: Pull) => {
+/** Whether two at once and one an author leave a place for a version. */
+const place = (world: World, pull: Pull) => {
   const mine = `${pull.head.repo?.full_name}@${pull.head.sha}`;
   const others = othersRunning(world, mine);
-  return (
-    !ownBusy(world) &&
-    others.size < 2 &&
-    ![...others].some((each) => each.startsWith(`${pull.user.login}/`))
-  );
+  return others.size < 2 && ![...others].some((each) => each.startsWith(`${pull.user.login}/`));
 };
 const mayStart = (world: World, pull: Pull) =>
   pull.state === "open" &&
   !pull.draft &&
   pull.labels.length === 1 &&
   passed(world, pull) &&
-  room(world, pull) &&
-  startedToday(world, `${pull.head.repo?.full_name}@${pull.head.sha}`) < 20;
+  place(world, pull) &&
+  startedToday(world, `${pull.head.repo?.full_name}@${pull.head.sha}`) < 40;
 const waits = (world: World, pull: Pull) =>
   runsAt(world, pull).some((run) => run.conclusion === "action_required");
 /** Whether a version has a failed run that may run again now. No failed run here has a job main fails too. */
@@ -206,7 +202,8 @@ const mayRerun = (world: World, pull: Pull) => {
         run.run_attempt - 2 < 3 &&
         !turnedAfter(world, pull, run),
     ) &&
-    room(world, pull)
+    !ownBusy(world) &&
+    place(world, pull)
   );
 };
 /** A passed version that may start or be rerun now and was passed before `pull`'s. */
@@ -414,7 +411,8 @@ async function tick(world: World): Promise<{ broken: string[]; writes: string[] 
       if (kind === "approve") {
         if (!mayStart(world, pull)) broken.push(`started #${pull.number}`);
       } else if (kind === "rerun") {
-        if (!room(world, pull)) broken.push(`reran #${pull.number} with no room`);
+        if (ownBusy(world)) broken.push(`reran #${pull.number} beside the project's own run`);
+        if (!place(world, pull)) broken.push(`reran #${pull.number} with no room`);
         if (!run.allowed_at) broken.push(`reran #${pull.number}, which nobody allowed`);
         if (turnedAfter(world, pull, run)) broken.push(`reran #${pull.number}, turned back`);
         if (run.run_attempt - 2 >= 3) broken.push(`reran #${pull.number} a fourth time`);
@@ -441,8 +439,8 @@ async function tick(world: World): Promise<{ broken: string[]; writes: string[] 
 }
 
 describe("the whole script over every order of events", () => {
-  // Nineteen earlier versions leave the day one start; none leaves it all twenty.
-  it.each([0, 19])(
+  // Thirty-nine earlier versions leave the day one start; none leaves it all forty.
+  it.each([0, 39])(
     "never breaks the rule and never leaves a version it may start, %i started before",
     async (earlier) => {
       const wrong: string[] = [];

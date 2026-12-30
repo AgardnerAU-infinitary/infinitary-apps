@@ -2,7 +2,7 @@ import { openDatabase } from "../../../src/core/storage/db";
 import { seedTask } from "../../../src/core/tasks/seedTask";
 import { TaskService } from "../../../src/core/tasks/taskService";
 
-/** What the board-wait-dot test's story reads back: each task's title. */
+/** What the board-wait-gap test's story reads back: each task's title. */
 type Input = { origin: string; asked: string; filed: string };
 
 /**

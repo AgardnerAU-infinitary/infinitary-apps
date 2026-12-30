@@ -33,7 +33,7 @@ Chỉ vào phần dự án, hoặc chuyển tới nó bằng Tab, để xem tên
 Chỉ vào phần số để xem tóm tắt của tác vụ.
 Nhấp vào một trong hai phần, hoặc nhấn Enter trên phần đó, sẽ mở tác vụ.
 Mã tác vụ trong nội dung thẻ, trong chuỗi trao đổi của thẻ, trong lời của cuộc trò chuyện hoặc trong bảng Hoạt động cũng được chia như vậy, và các phần của nó hoạt động giống hệt.
-Thẻ do thuyền phó của bạn viết không ghi tác vụ nào ở dòng trên cùng. Thay vào đó, thẻ ghi các dự án của những tác vụ mà nó tác động hoặc nhắc đến, chẳng hạn `APP · WEB · first mate`, và một con số như `+1` cho các dự án sau hai dự án đầu.
+Thẻ do thuyền phó của bạn viết không ghi tác vụ nào ở dòng trên cùng. Thay vào đó, thẻ ghi các dự án của những tác vụ mà nó tác động hoặc nhắc đến, chẳng hạn `APP WEB first mate`, và một con số như `+1` cho các dự án sau hai dự án đầu.
 Chỉ vào một dự án, hoặc chuyển tới nó bằng Tab, để xem tóm tắt của dự án; nhấp vào nó sẽ mở tác vụ thuộc dự án đó.
 
 ## Danh sách {#the-list}
@@ -264,6 +264,8 @@ Khi đang dùng, hàng này cho biết thứ gì đang bật và đã bật bao 
 Khi không nhìn thấy hàng này, thanh trên cùng hiện thông tin đó, với một nút để dừng.
 
 Camera và micro tắt khi bạn chọn **Dừng**, khi bạn đóng thẻ, gác thẻ sang một bên hoặc chuyển sang thẻ khác, khi bạn mở Cài đặt, khi cửa sổ bị ẩn, và khi máy tính của bạn khóa hoặc ngủ.
+Trên iPhone, iPad hoặc điện thoại Android, chúng cũng tắt khi bạn rời ứng dụng, khóa điện thoại hoặc có cuộc gọi điện thoại đến.
+Trên điện thoại Android đang để im lặng hoặc rung, cuộc gọi điện thoại chỉ tắt chúng khi bạn trả lời.
 Chúng không bao giờ tự bật lại: lần sau, thẻ lại hỏi.
 Cuộc gọi với thuyền phó của bạn, hoặc đọc chính tả, lấy micro khỏi thẻ, và sau đó hàng này cho bạn bật lại.
 
@@ -275,7 +277,8 @@ Câu hỏi này cũng có thể hiện ra khi bạn cho phép một trang web d�
 Sự đồng ý đó áp dụng cho mọi chương trình Infinitary khởi chạy, nên Infinitary dừng chương trình của thủy thủ mở camera hoặc micro và nêu tên chương trình đó trong Hoạt động của tác vụ.
 Việc này diễn ra ngay sau khi chương trình mở thiết bị, không phải trước đó, và chỉ trên tài khoản quản trị viên.
 
-Thẻ trên điện thoại của bạn, thẻ trong trình duyệt, thẻ đã qua và thẻ được chia sẻ dưới dạng liên kết không dùng được cả hai.
+Lần đầu, điện thoại của bạn cũng hỏi xem Infinitary có được dùng chúng không.
+Thẻ trong trình duyệt, thẻ đã qua và thẻ được chia sẻ dưới dạng liên kết không dùng được cả hai.
 
 ## Chia sẻ thẻ {#sharing-a-card}
 
@@ -341,6 +344,23 @@ Lựa chọn chỉ có hiệu lực trên thẻ đó, và các cửa sổ khác 
 Nhấn Delete trên mũi tên để quay lại lựa chọn mà thẻ có lúc đến.
 Trong các ứng dụng cho iPhone, iPad và Android, mỗi lựa chọn là một nút riêng.
 
+## Chọn cài đặt khi duyệt một kế hoạch {#choose-settings-as-you-approve-a-plan}
+
+Khi kế hoạch liệt kê các tác vụ sẽ bắt đầu lúc được duyệt, nút chính của nó có một mũi tên nhỏ bên cạnh chữ, mở ra menu cài đặt cho các tác vụ đó.
+Menu bắt đầu ở **Cài đặt thường dùng**: nhấn nút mà không mở menu thì các tác vụ bắt đầu như mọi khi.
+
+- **Máy tính** chọn nơi chúng chạy, khi bạn có nhiều hơn một máy tính cho dự án.
+- **Bắt đầu** giữ chúng đến giờ bạn đặt, lần tới đồng hồ của bạn chỉ giờ đó. Tác vụ còn cần việc khác xong trước sẽ bắt đầu vào thời điểm muộn hơn trong hai.
+- **Mô hình** chọn mô hình chúng chạy.
+- **Mức ưu tiên** đặt chúng trước hoặc sau các tác vụ khác của bạn.
+- **Gộp** là **Tự động gộp**, khi các kiểm tra của tác vụ đạt, hoặc **Hỏi trước**, kể cả khi một quy tắc của bạn cho phép gộp.
+
+Những gì bạn chọn hiện trên một dòng phía trên các nút và không bắt đầu gì cho đến khi bạn nhấn nút.
+Lựa chọn chỉ áp dụng cho thẻ đó, và các cửa sổ khác của bạn cũng hiện nó.
+Những gì bạn viết cho một tác vụ được ưu tiên cho tác vụ đó.
+Chọn **Cài đặt thường dùng**, hoặc nhấn Delete trên mũi tên, để xóa mọi lựa chọn.
+Trong ứng dụng iPhone, iPad và Android, nút không có mũi tên và duyệt với cài đặt thường dùng.
+
 ## Phản biện một kế hoạch {#critique-a-plan}
 
 Thẻ kế hoạch đã sẵn sàng để duyệt có nút **Phản biện** bên trái nút chính.
@@ -348,7 +368,9 @@ Nhấn nút để một người đánh giá độc lập đọc kế hoạch tr
 Không gì được duyệt hay đóng.
 Thẻ rời khỏi chồng thẻ của bạn ngay và thẻ tiếp theo hiện lên; luồng của thẻ và bảng tin cho biết phản biện đã bắt đầu, và dòng của người lập kế hoạch cho biết mô hình nào đang đọc kế hoạch.
 Thẻ quay lại khi phản biện đã có và người lập kế hoạch đã trả lời nó, hoặc quay lại ngay nếu phản biện không chạy được; bạn vẫn có thể mở thẻ sớm từ dòng hoặc hồ sơ của tác vụ, từ tìm kiếm lệnh, từ điện thoại, trong cuộc gọi hoặc bằng cách nhờ thuyền phó, và duyệt.
-Một dòng phản biện ở cuối thẻ, ngay trên các nút, cho biết phản biện đang thế nào: nó đếm các phát hiện theo mức nghiêm trọng, và người lập kế hoạch sửa chính thẻ đó: đổi kế hoạch ở chỗ đồng ý, hỏi bạn ở chỗ chỉ lựa chọn của bạn mới quyết được, và gộp các phát hiện vào thẻ.
+Người lập kế hoạch sửa chính thẻ đó: đổi kế hoạch ở chỗ đồng ý, hỏi bạn ở chỗ chỉ lựa chọn của bạn mới quyết được, và gộp vào thẻ những gì đã làm với từng phát hiện.
+Khi đó thẻ mở đầu bằng những gì phản biện tìm thấy: bao nhiêu vấn đề nghiêm trọng và bao nhiêu vấn đề nên cân nhắc, mỗi vấn đề một câu, và kế hoạch đã được sửa từ đó hay chưa.
+Cách làm mà người phản biện đề xuất thay thế được thu gọn bên dưới, và tất cả ở lại trên mọi phiên bản sau của thẻ cho đến khi bạn nhấn Phản biện lần nữa.
 Sau khi kế hoạch thay đổi, nút đổi thành **Phản biện lại**.
 Tự động quyết định và vuốt không bao giờ nhấn nút này.
 

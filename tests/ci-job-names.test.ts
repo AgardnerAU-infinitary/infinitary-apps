@@ -342,6 +342,19 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
   },
   {
     file: "android-release.yml",
+    trigger: "Requested Play upload",
+    scenario: {
+      github: { event_name: "workflow_dispatch" },
+      inputs: {
+        version: "0.1.1",
+        move: "none",
+        source: "337aa8c4197769eafec54dc2a119a949bd1fb5bc",
+      },
+      needs: { resolve: { result: "success", outputs: { mode: "upload" } } },
+    },
+  },
+  {
+    file: "android-release.yml",
     trigger: "Requested Play move",
     scenario: {
       github: { event_name: "workflow_dispatch" },

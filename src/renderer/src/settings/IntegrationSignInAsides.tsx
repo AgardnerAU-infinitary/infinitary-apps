@@ -143,6 +143,7 @@ export function ReturnPaste({
           <Input
             mono
             value={typed}
+            wordHint
             placeholder={RETURN_PASTE_WORDS.placeholder}
             onChange={(event) => setTyped(event.target.value)}
             onKeyDown={(event: KeyboardEvent) => {

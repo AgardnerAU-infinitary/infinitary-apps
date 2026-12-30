@@ -833,6 +833,12 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
     private func tab(_ tab: PhoneTab, @ViewBuilder content: () -> some View) -> some View {
         content()
             .safeAreaInset(edge: .top, spacing: 0) {
+                // A card's camera or microphone always shows somewhere: here while its own row does not, the top bar or none.
+                if shown == tab, let capture = PhoneCaptures.shared.running, let on = capture.on, !capture.rowSeen {
+                    CardCaptureChip(capture: capture, on: on).padding(.vertical, 4)
+                }
+            }
+            .safeAreaInset(edge: .top, spacing: 0) {
                 // The focused project's row and the sample's line belong to the top bar, and step aside with it.
                 if !(lineStepsAside && shown == tab) { VStack(spacing: 0) {
                     if callCovered {
@@ -962,14 +968,14 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
     }
 
     private var sampleWords: some View {
-        Text(PhoneMessages.phoneSampleBand()).font(PhoneFont.micro).foregroundStyle(PhoneTheme.secondary)
+        Text(PhoneMessages.phoneSampleBand()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
             .multilineTextAlignment(.center)
     }
 
     private var leaveSampleButton: some View {
         // Plain words in the accent, as the reach line's own size, so the line stays one line under the bar.
         Button(PhoneMessages.phoneSampleLeave()) { leaveSample() }
-            .buttonStyle(.plain).font(PhoneFont.micro).foregroundStyle(PhoneTheme.accent)
+            .buttonStyle(.plain).font(PhoneFont.caption).foregroundStyle(PhoneTheme.accent)
             .frame(minHeight: 44).contentShape(Rectangle()).fixedSize()
             .accessibilityIdentifier("leave-sample")
     }
@@ -1152,7 +1158,7 @@ private struct PhoneNoticePill: View {
     var body: some View {
         Button(action: open) {
             HStack(spacing: PhoneTheme.space2) {
-                Text(notice.reply ? PhoneMessages.phoneNoticeReply() : PhoneMessages.phoneNoticeNewCard()).textCase(.uppercase).font(PhoneFont.micro).tracking(PhoneFont.labelTracking)
+                Text(notice.reply ? PhoneMessages.phoneNoticeReply() : PhoneMessages.phoneNoticeNewCard()).font(PhoneFont.caption)
                     .foregroundStyle(PhoneTheme.accent).fixedSize()
                 Text(notice.title).font(PhoneFont.callout).foregroundStyle(PhoneTheme.text).lineLimit(1)
             }
@@ -1359,7 +1365,7 @@ private struct PhoneActivitySummary: View {
 
     private func fact(_ label: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: PhoneTheme.space3) {
-            Text(label).textCase(.uppercase).font(PhoneFont.micro).tracking(PhoneFont.labelTracking).foregroundStyle(PhoneTheme.muted)
+            Text(label).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                 .frame(width: 64, alignment: .leading)
             Text(value).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary).fixedSize(horizontal: false, vertical: true)
         }

@@ -431,7 +431,7 @@ It reads GitHub only through `infinitary-forge-axi read` in its shell, each read
 | `pushes-N` | `/repos/{owner}/{repo}/actions/workflows/check-file-flag.yml/runs?created=%3E%3DSINCE&per_page=100&page=N`, until a page holds fewer than 100 | `workflow_runs.head_sha`, `workflow_runs.created_at` |
 | `permission-LOGIN` | `/repos/{owner}/{repo}/collaborators/{login}/permission` for each login whose author association could hold write access, and each person other than its author who closed an item, once every item and comment page is saved | `permission` |
 | `discord-N` | `/repos/{owner}/{repo}/issues?labels=from-discord&creator=LOGIN&state=all&sort=updated&direction=desc&per_page=20&page=N`, only when a saved item is by that account and carries the label, until each such item is found ("Filed from Discord"); the script keeps only the Discord mark | `number`, `body`, `user.login`, `labels.name`, `pull_request.url` |
-| `discordcomment-ID` | `/repos/{owner}/{repo}/issues/comments/{id}` for that account's newest comments on such an issue, back to its newest reply; the script keeps only whether each carries over a Discord person's words | `body` |
+| `discordcomment-ID` | `/repos/{owner}/{repo}/issues/comments/{id}` for that account's newest comments on an issue with the label `from-discord`, whoever filed it, back to its newest reply; the script keeps only whether each carries over a Discord person's words | `body` |
 | `botcomment-ID` | `/repos/{owner}/{repo}/issues/comments/{id}` for each comment of the workflow's bot that can change the list, once every permission is saved, since a task's GitHub reads are limited: one on an open issue the list does not leave out anyway ("What a round lists"), newer than the issue's newest reply from an account that can write, and not under `needs reproduce`, `needs maintainer` or `pr-welcome`, where that bot's comments count as replies unread; the script keeps only whether it opens with the crewmate line | `body` |
 | `handoff-run`, `handoff-artifact`, `handoff-index` | while GitHub's side hands over, the successful runs of `intake-handoff.yml` on `main`, the artifacts by its name, and the `index.json` of the newest one those runs made, by creation time, which holds numbers, labels, times and file names alone ("The hand-off") | `workflow_runs.id`; `artifacts.id`, `artifacts.expired`, `artifacts.created_at`, `artifacts.workflow_run.id` |
 | `turns-run`, `turns-artifact`, `turns-index` | the finished timed runs of `whose-turn.yml` on `main` (a failed one included, since a run that passed over an item GitHub refused fails with the rest of its index saved), the artifacts by its name, and the `turns.json` of the newest one those runs made, which holds numbers, turns, versions and times alone ("Whose turn it is") | the same |
@@ -1027,13 +1027,14 @@ An issue is from Discord only when all of these hold:
 - it carries the label `from-discord`;
 - its description holds exactly one Discord mark, `<!-- infinitary-discord v1 thread=ID … -->`.
 
-The label or a mark on anyone else's issue, or on any pull request, changes nothing.
+The label or a mark on anyone else's issue, or on any pull request, changes nothing about whose it is.
+On every issue and pull request, a comment by that account that holds one Discord mark carries over a person's words, never a crew reply, and a triage mark in it does nothing.
+So the note a post leaves on someone's own issue is never the first reply they are owed.
 On an issue from Discord:
 
 - **Its author** is the person in the thread the mark names.
   They have no account here, so a digest calls them `discord-thread-ID`; two issues of one thread are one person's.
-- **A comment by that account that holds one Discord mark** carries over a person's words, never a crew reply, and a triage mark in it does nothing.
-  From the issue's own thread they are the author's words: they answer a request, start the reminder's count again and are owed a reply.
+- **A comment that carries words over** from the issue's own thread holds the author's words: they answer a request, start the reminder's count again and are owed a reply.
   From another thread they are another outside person's.
 - **Any other comment by that account** is the crew's reply, and its edits, renames and reopenings are not the author's.
 - **A reply mentions no account.**
@@ -1722,13 +1723,15 @@ Just before each start it reads GitHub again and starts the version only while a
 - both required checks passed on that version;
 - GitHub lists all its files, and none is or was in `.github/`;
 - no other open pull request has the same branch;
-- no run of the project's own batch (`infinitary-batch/...`),
-  main check (`main.yml`,
-  which queues the alpha last) or release (`release.yml`) is queued or running,
-  and no batch passed in the last 10 minutes,
-  while its merge is on its way;
 - fewer than two other outside versions are running, none of them by the same author;
-- fewer than 20 other outside versions started in the last 24 hours, whoever started them.
+- fewer than 40 other outside versions started in the last 24 hours, whoever started them.
+
+Such a start waits for none of the project's own runs, since each outside version takes at most 12 of GitHub's Macs at once (`docs/public-ci.md`, "Starting a reviewed version").
+A rerun, and any start the crew makes by hand, still waits until no run of the project's own batch (`infinitary-batch/...`),
+main check (`main.yml`,
+which queues the alpha last) or release (`release.yml`) is queued or running,
+and no batch passed in the last 10 minutes,
+while its merge is on its way.
 
 A lost run counts for none of these and holds no start and no rerun:
 one GitHub still lists as `queued` whose `updated_at` is more than 24 hours old.
@@ -1754,13 +1757,18 @@ An update with no such pass, such as one whose reviewed version a click started 
 waits until the review passes the update itself, and takes that pass's place.
 
 **A failed or cancelled run** that a pass or a click once started runs its failed jobs again with no click, up to 3 times for each run of a version (the maintainer's direction `d:d-m261wr`).
-The same workflow asks for it, once every run of the version ended, under the same limits on batches, releases, versions and authors.
-Such a version waits in one line with the new ones and takes its turn by when its review passed it;
+The same workflow asks for it, once every run of the version ended and the project's own runs did too, under the same limits on versions and authors; the limit on a day's starts does not hold it.
+Such a version waits in one line with the new ones and takes its turn by when its review passed it,
+while new ones may start ahead of it beside the project's own runs;
 one no pass reaches, such as one a click started, comes after every passed version.
 It asks for none after a later triage mark other than `accepted`, on an older version, or while every check that failed also fails on `main` ("Once main passes").
 It also reruns a run someone cancelled by hand, so close the pull request or ask for changes to stop one for good.
 
-When GitHub refuses the workflow's start, its job fails and names the pull request; the review then approves the runs itself under the same conditions, with no card ("The review").
+When GitHub refuses the workflow's start,
+its job fails and names the pull request;
+the review then approves the runs itself under the same conditions,
+once the project's own runs ended,
+with no card ("The review").
 Setting `GITHUB_STARTS` in `scripts/intake/sending.mjs` to false on `main` turns all of this off:
 each version then waits for a click on its run card,
 the review reruns what the direction allows,
@@ -2914,7 +2922,16 @@ For work on iPhone, `node scripts/intake/public-release.mjs COMMIT ...` says whe
 For work on Android, neither an `android-v` tag nor a finished move to production says people have it, since Play reviews a build first:
 the round answers once Play has published a build that holds it on its production track, and leaves the waiting task for a later day until then.
 The newest stable release run's `play` job prints that track's releases, each with its builds and its state, whatever moved them there;
-only `RELEASE_LIFECYCLE_STATE_PUBLISHED` counts, and a build's number is the run number of the `android-release.yml` upload whose commit it was built from (`docs/android.md`).
+only `RELEASE_LIFECYCLE_STATE_PUBLISHED` counts, and a build's number is the run number of the `android-release.yml` upload that made it (`docs/android.md`).
+That build's source is what its `android-v` tag names:
+the upload run's own commit or,
+for a crashed build's replacement,
+the commit in the run's title after `— internal track from`,
+while the run's own commit is only `main`'s newest then.
+A replacement holds what its starting build held,
+plus copies of the few `main` commits its run page lists,
+so a named fix is out though its own commit is not in the tag's history,
+and nothing else merged since the starting build is.
 `node scripts/intake/outside-issue.mjs --issue N` says which app each line's work reaches people through, and whether the lines are whole:
 an issue with any work on Android, a merged fix with no line included, by the same rule of its files, is never answered from a desktop release alone,
 and one whose lines are whole with none on Android the round leaves to GitHub until the release holding them has been out for a day.

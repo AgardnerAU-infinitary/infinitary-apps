@@ -579,6 +579,7 @@ export const NOT_ABOUT_A_STAY = {
   placement_wait: "a start's wait, read before the task starts",
   start_wait_since: "a start's wait, read before the task starts",
   start_at_approval: "a start's moment, read before the task starts",
+  start_after: "a start's moment, read before the task starts",
   needs_merge: "what the task waits on before it starts",
   side_effect: "a side-effect task acts where its parent's work ends, not where it ran",
   side_effect_moment: "a side-effect task acts where its parent's work ends, not where it ran",

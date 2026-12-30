@@ -1755,7 +1755,10 @@ A pass longer than 14 minutes by itself runs in a job of its own, and no other j
 The job count is those passes and the other passes' recorded minutes over 20, rounded up, and one more while a job of more than one pass would be past 20.
 Passes go longest first to the job they leave lightest, a pass of a part with no recorded time counting as the median part, and a pass joins a job already holding its device, whose simulators it then reuses, when that leaves no job longer than the lightest choice would.
 A job may hold several devices, and its name gives its number and devices, such as `job 2 of 5: iPad, iPhone`.
-`tests/phone-chooser.test.ts` holds, over generated selections, that the dealt jobs together hold exactly the passes a job of each of the request's devices would run, none lost and none doubled.
+`tests/phone-chooser-dealing.test.ts` holds,
+over generated selections,
+that the dealt jobs together hold exactly the passes a job of each of the request's devices would run,
+none lost and none doubled.
 The phone release's call, which names no device, is dealt the same way as a request of every part on every device, so its jobs of at most 20 recorded minutes run side by side on the phone Macs (INF-7079's fix 5).
 A call that names a device, and a wait-clock or tool request, keep one job of the device they name, or of every device, matrix device `every`, whose gate runs every device's lanes from one build (INF-4241 piece 8).
 Each runs the disposable `scripts/test-phone.ts` gate for its devices only on the required `MAC_QUEUES.phone` queue, on its `phone_small` queue for a request the chooser dealt into one or two jobs, on the twin of either that a request's priority names ("A check's place in line"), and on its `release_phone` queue for the phone release's jobs ("Each Mac job's kind and size"), without an override or a fallback to another label.
@@ -1820,7 +1823,7 @@ When a request's other phone inputs are only generated files read as reaching no
 Any other phone input keeps its parts, or the smoke part, and that request's first job runs every package test.
 The six-minute placement of a pull request's gate, `placeParts` in the chooser with the `--times` reading of a full gate's `part-times.json`, has no workflow caller since INF-2539; `tests/phone-chooser.test.ts` still holds it.
 The job summary names each kept part with its distance and reason, and the `phone-placement` artifact keeps the same as JSON.
-`tests/phone-chooser.test.ts` replays real changes merged to `main` through the chooser.
+`tests/phone-chooser.test.ts` and the `tests/phone-chooser-*.test.ts` files beside it replay real changes merged to `main` through the chooser.
 Unlike the desktop journey workflow, a device gate that already started finishes and deletes the simulator it started for each device.
 Each native phone job uses a group unique to its run and attempt, with `queue: max` and `cancel-in-progress: false`; how a newer same-selection request on a task branch cancels the run is in "What a task branch requests".
 The phone queue and the small phone queue are served from every phone place the placement service runs, one on each compute Mac, and each of those places also takes other kinds of Mac work, the merge batch's Mac lanes included, so a phone check waits for any free place and holds one that a batch lane could take (`docs/ios.md`, "A phone check the placement service puts in a virtual Mac").
@@ -1963,7 +1966,9 @@ which it keeps beside the report as `instrument.txt`,
 with a failed class's pictures (`docs/testing/android-journey-pictures.md`).
 No class runs twice: a drop only fails the runner's own question or step, and a step the watch saw a drop under is sent again once the emulator is back, each one being safe to send twice.
 It gives each class its own test home, and the class reaches it over the emulator's network, never through adb: the bridge (`EmulatorLoopbackBridge` in the kit's test fixtures), run as the shell user with `app_process` from the test APK, listens on the emulator's 127.0.0.1 at each port the home names and carries each connection to the same port on the computer's loopback, which the emulator names 10.0.2.2.
-A connection that breaks, or whose dial the computer refuses, prints a line in the bridge's log, which the runner keeps beside the report as `bridge.log`.
+A connection that breaks,
+a dial the computer refuses and a port it cannot open each print a line in the bridge's log,
+which the runner keeps beside the report as `bridge.log` (`docs/testing/android-journey-bridge.md`).
 The emulator's network can drop under a control's ask, so an ask whose connection ends without a whole answer goes again under the same name within its minute (`HomeControl` in the kit's test fixtures), and the home runs each named ask once, however often its answer is lost, and prints `[control] asked again` (`controlListener`, `tests/helpers/phoneControlBody.ts`).
 The shell user is outside Doze's network block, as adbd's `adb reverse` was, so the `push-doze` part's idle phone still reaches its home.
 A part marked `secondHome`, such as `homes`, has that home start its second computer (`tests/helpers/phoneSecondHome.ts`) first, so its ports are carried too; a part marked `standby`, such as `take-over`, has the bridge read `standby-state` (`tests/helpers/phoneTakeOver.ts`) each half second and carry each port it lists, and a part marked `reach`, such as `move-reach`, does the same with `reach-listens`.
@@ -2043,8 +2048,20 @@ While a class runs on the emulator, the runner follows the adb server's device l
 A class whose run saw the emulator leave that list or go offline, or whose JUnit report holds the Android plugin's own `testRunFailed` test because its test run ended before every test reported, keeps an adb link record in `android/app/build/adb-link-records/<class>`, which the job keeps as `android-adb-link-job-<n>` for three days whether it passed or failed: the device lists with their times, the adb server's own log, and, once `adb wait-for-device` sees the emulator back within three minutes, the emulator's whole log since boot with its kernel lines (`adb logcat -d -b all`), whose buffers hold a whole job.
 The log then names when the link dropped, how long it was gone and where the record is kept (`linkLines`), and a failed class's failure lines start with the same words; the record changes no class's result, so a class that ran on through a drop passes, and one whose test broke still fails.
 A journeys job that fails before its emulator step has no reports to keep, so it skips that step and ends; the step itself has five minutes, since an upload takes seconds (`tests/android-journeys-job.test.ts`).
-The Settings words bundle, `assets/SettingsWords.generated.js`, which `scripts/generate-phone-settings.ts` builds mostly from desktop code, is owned by every part whose journey opens Settings on a joined computer, since the sheet builds the computer's pages with it each time it opens there in reach; the sample's Settings builds none, so `sample` and `stylus` do not own it.
-`tests/affected-android.test.ts` holds the chooser's reach, that a changed journey helper chooses every part whose class extends it, that the Settings words bundle chooses every part whose journey on a joined computer opens Settings by its button or Ctrl+Comma, the dealing and the batch's reading, and `tests/android-parity.test.ts` requires an Android journey or kit test for every iPhone part, with no pending rows (`docs/android.md`, "The parity ledger").
+The Settings words bundle,
+`assets/SettingsWords.generated.js`,
+which `scripts/generate-phone-settings.ts` builds mostly from desktop code,
+is owned by every part whose journey opens Settings,
+since the sheet builds the computer's pages with it each time it opens on a joined computer in reach,
+and Community's page on the sample too,
+which `sample` and `stylus` open.
+`tests/affected-android.test.ts` holds the chooser's reach,
+that a changed journey helper chooses every part whose class extends it,
+that the Settings words bundle chooses every part whose journey opens Settings by its button or Ctrl+Comma,
+the dealing and the batch's reading,
+and `tests/android-parity.test.ts` requires an Android journey or kit test for every iPhone part,
+with no pending rows (`docs/android.md`,
+"The parity ledger").
 
 ## The installed browser policy check on request
 
@@ -2249,7 +2266,7 @@ INF-2915 and INF-4500).
 | Swept batch | `batch-pull-request.yml` calls `batch-checks.yml` | `batch`; batch pull request title, with `Merge batch · Batch checks`. Only this repository's `infinitary-batch/*` branches targeting `main` count. |
 | Main's desktop check | `main.yml` | `main`; push commit subject. `Main push · Covered by batch run N` is a job pointing to reused evidence, not another sweep. |
 | Alpha cut and stable desktop release | `release.yml` | `release`; `Alpha from main run N` for a rolling alpha, `release` otherwise. Use the dispatch channel and resolved version to identify stable. |
-| Android release | `android-release.yml` | `Infinitary to Google Play`; `Infinitary for Android <version>` followed by `— internal track`, `— build for a hand upload`, or `— move build <build> to <track>`. |
+| Android release | `android-release.yml` | `Infinitary to Google Play`; `Infinitary for Android <version>` followed by `— internal track`, `— internal track from <commit>` for a crashed build's replacement, `— build for a hand upload`, or `— move build <build> to <step>`. |
 | App Store submission | `app-store.yml` | `App Store`; use the dispatch version and failed mode (`verify`, `create-version`, `assemble`, `submit`) to distinguish runs. |
 
 1. **The runs.**

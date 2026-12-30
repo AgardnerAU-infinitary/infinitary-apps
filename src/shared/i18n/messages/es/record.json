@@ -964,7 +964,7 @@
   "recordNoteTaskUpdatedFrom": "actualizada: {changes}, según {direction}",
   "recordNoteTaskValidation": "Validación en vivo: {kind}",
   "recordNoteTaskValidationAnswered": "El capitán respondió una solicitud de validación en vivo",
-  "recordNoteTaskValidationConsent": "Validación en vivo: {kind} · {consent}",
+  "recordNoteTaskValidationConsent": "Validación en vivo: {kind}\u2003{consent}",
   "recordNoteTaskValidationDecision": "decisión",
   "recordNoteTaskValidationEffectState": "estado de efecto",
   "recordNoteTaskValidationPlan": "plan",
@@ -1068,9 +1068,9 @@
   "recordShowCard": "Mostrar la tarjeta",
   "recordShowEarlier": {
     "plural": "count",
-    "one": "Mostrar anteriores · {count}",
-    "many": "Mostrar anteriores · {count}",
-    "other": "Mostrar anteriores · {count}"
+    "one": "Mostrar anteriores\u2003{count}",
+    "many": "Mostrar anteriores\u2003{count}",
+    "other": "Mostrar anteriores\u2003{count}"
   },
   "recordSourceGone": "Esta fuente histórica ya no está disponible.",
   "recordStart": "Iniciar",
@@ -1101,7 +1101,7 @@
   "recordToldCrewmate": "Le dijiste al tripulante: {words}",
   "recordToldCrewmateSomething": "Le dijiste algo al tripulante.",
   "recordTryAgain": "Volver a intentar",
-  "recordUndated": "Sin fecha · {summary}",
+  "recordUndated": "Sin fecha\u2003{summary}",
   "recordUnlinkedBlockedBy": "ya no está bloqueada por «{title}»",
   "recordUnlinkedDiscoveredFrom": "«{title}» ya no es una tarea de seguimiento",
   "recordUnlinkedRelated": "ya no está relacionada con «{title}»",
@@ -1109,7 +1109,7 @@
   "recordUnreadable": "No se pudo leer este registro.",
   "recordUseConcept": "Concepto",
   "recordUseCurrentRevision": "usó la versión {revision}, la actual",
-  "recordUseEarlierRevision": "usó la versión {revision} · versión actual {current}",
+  "recordUseEarlierRevision": "usó la versión {revision}, versión actual {current}",
   "recordUseFinding": "Hallazgo",
   "recordUseRetired": "retirado desde entonces",
   "recordUsesMore": {

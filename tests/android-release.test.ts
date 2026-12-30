@@ -57,6 +57,22 @@ describe("an Android release request", () => {
     expect(() => resolveRequest({ ...dispatch, BUILD: "5" })).toThrow("leave it empty");
   });
 
+  // The approved plan for how an Android build reaches everyone: a crashed build's replacement is built on its own
+  // source, and its version code still rises.
+  it("builds a fix's own source under the run's number, and only as an upload", () => {
+    const SOURCE = "337aa8c4197769eafec54dc2a119a949bd1fb5bc";
+    expect(resolveRequest({ ...dispatch, SOURCE })).toEqual({
+      version: "0.1.0",
+      version_code: "7",
+      source_commit: SOURCE,
+      mode: "upload",
+    });
+    for (const wrong of ["android-v0.3.0", SOURCE.slice(0, 12), "main"])
+      expect(() => resolveRequest({ ...dispatch, SOURCE: wrong })).toThrow("full commit id");
+    for (const other of [{ HAND_UPLOAD: "true" }, { MOVE: "closed", BUILD: "5" }])
+      expect(() => resolveRequest({ ...dispatch, SOURCE, ...other })).toThrow("Only an upload");
+  });
+
   it("moves a named build to the closed test or production, and only a named one", () => {
     expect(
       resolveRequest({ ...dispatch, MOVE: "closed", BUILD: "5", GITHUB_RUN_ATTEMPT: "2" }),
@@ -572,6 +588,7 @@ describe("android-release.yml", () => {
       ["upload", "android-release"],
       ["internal", "android-release"],
       ["move", "android-release"],
+      ["step", "android-release"],
     ]);
   });
 

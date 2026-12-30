@@ -775,7 +775,16 @@ Nothing parses a choice's prose, records a promise on every report, or makes a t
 ## An approved plan's chain
 
 A plan card declares its parts and what each needs beside its steps for the captain, and the first mate's one `update_task start_plan` call files every part, step and link in one write (`docs/task-graph.md`, "An approved plan's chain").
-The core tells the first mate to make that call in the approval's turn, to file and link none of the declared parts by hand, and to carry words or notes sent with the approval as typed `changes`; input beyond what a change can say wait for the captain's answer on a card.
+The core tells the first mate to make that call in the approval's turn,
+to file and link none of the declared parts by hand,
+and to carry words or notes sent with the approval as typed `changes`,
+one build's computer,
+start time,
+model,
+priority and asking before merging among them (the settings the captain picked on the button are already on every build;
+`docs/task-graph.md`,
+"Settings picked at approval");
+input beyond what a change can say wait for the captain's answer on a card.
 The host keeps only typed facts: the declaration, its references, the captain's answers it reads `when` and the careful question from, and what the call filed.
 Whether a choice approved the plan, and which words are changes, stay the first mate's reading; the host's one `plan-unfiled` wake follows only a default-choice approval with no words or notes beside it.
 On a plan whose card declared parts, the captain's Start on its saved build is that approval: its `captain-start` wake names the plan, and the core tells the first mate to call `start_plan` then, never `start_now` on the build.

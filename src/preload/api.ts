@@ -451,6 +451,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
         stop: (handle) => invoke("inf:browsers:stop", handle),
         remove: (browserId) => invoke("inf:browsers:remove", browserId),
         tailscaleCertificate: () => invoke("inf:browsers:tailscale-certificate"),
+        tailscalePermission: () => invoke("inf:browsers:tailscale-permission"),
         onBrowsers: (listener) => subscribe("inf:browsers", listener),
         notificationsHere: () => invoke("inf:browsers:notifications-here"),
         notifyHere: () => invoke("inf:browsers:notify-here"),
@@ -558,6 +559,8 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       thread: (cardId) => invoke("inf:cards:thread", cardId),
       drafts: () => invoke("inf:cards:drafts"),
       reviewModels: (cardId, actionId) => invoke("inf:cards:review-models", cardId, actionId),
+      buildMenu: (cardId, actionId, computer) =>
+        invoke("inf:cards:build-menu", cardId, actionId, computer),
       draft: (cardId, change) => invoke("inf:cards:draft", cardId, change),
       past: (cardId) => invoke("inf:cards:past", cardId),
       showPast: (cardId) => invoke("inf:cards:show-past", cardId),

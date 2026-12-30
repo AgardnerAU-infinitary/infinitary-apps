@@ -1,3 +1,4 @@
+import type React from "react";
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePopoverPresence } from "../motion";
@@ -13,7 +14,15 @@ import {
 /** An item of a cascading menu's first panel: one that opens a submenu carries it. */
 export type CascadeItem =
   | (Omit<MenuAction, "submenu" | "expanded"> & {
-      submenu?: { label: string; items: RowMenuItem[] };
+      submenu?: {
+        label: string;
+        items: RowMenuItem[];
+        /**
+         * A field under the submenu's items, such as a time to type; `close`
+         * ends the menu as a pick does. Its controls carry `MENU_FIELD`.
+         */
+        foot?: (close: () => void) => React.ReactNode;
+      };
     })
   | { separator: true };
 
@@ -196,6 +205,8 @@ export function MenuCascade({
       const back = rtl ? "ArrowRight" : "ArrowLeft";
       const active = document.activeElement;
       if (second.current?.contains(active)) {
+        // A field keeps its own arrows, which move and change what it holds.
+        if (active instanceof HTMLInputElement) return;
         if (event.key === back && opened) {
           event.preventDefault();
           const id = opened;
@@ -282,6 +293,12 @@ export function MenuCascade({
           ref={mountSecond}
           label={submenu.label}
           items={submenu.items}
+          foot={
+            submenu.foot && (
+              // biome-ignore lint/a11y/noStaticElementInteractions: only keeps the submenu open under the pointer
+              <div onPointerEnter={() => clearTimeout(rest.current)}>{submenu.foot(close)}</div>
+            )
+          }
           style={beside ? { top: beside.top, left: beside.left } : { top: -9999, left: -9999 }}
           onPick={(item) => {
             close();

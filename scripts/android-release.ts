@@ -8,7 +8,9 @@
  *   internal       Play's internal track holds the uploaded build
  *   commit         Play commits the upload, in the edit Gradle Play Publisher left open
  *   move           a build already on the internal track goes to the closed test or production, committed together
- *                  with the listing Gradle Play Publisher left in its open edit
+ *                  with the listing Gradle Play Publisher left in its open edit; soaking, publishable, halted and
+ *                  resumed are the other steps to everyone (scripts/android-release-steps.ts)
+ *   dry-run        the exact requests a move sends to Play, printed and not sent
  *   tag            the source of a build Play confirmed is tagged android-v<version>
  *
  * Gradle Play Publisher uploads the bundle and the listing into an edit it leaves open; this script
@@ -26,8 +28,11 @@ import { releaseVersion, tagRelease } from "./phone-release.ts";
 export const ANDROID_PACKAGE = "com.getinfinitary.app";
 type Environment = Record<string, string | undefined>;
 
+/** The steps a build Play holds takes from testers to everyone (scripts/android-release-steps.ts). */
+export const MOVES = ["closed", "soaking", "production", "publishable", "halted", "resumed"] as const;
+
 /** What a request asks: a new build to the internal track, one built for a first upload by hand, or a move. */
-export type Mode = "upload" | "hand" | "closed" | "production";
+export type Mode = "upload" | "hand" | (typeof MOVES)[number];
 
 /** Play's track for each move: the closed test is Play's default closed track, `alpha`. */
 export const MOVE_TRACKS = { closed: "alpha", production: "production" } as const;
@@ -43,6 +48,10 @@ export function resolveRequest(env: Environment) {
   if (!/^[a-f0-9]{40}$/.test(source)) throw new Error("Missing exact source commit.");
   const version = releaseVersion(env.ANDROID_VERSION ?? "");
   const move = env.MOVE ?? "none";
+  // A replacement's own source, which android-fix-source.ts checks against main before anything is built.
+  const fix = env.SOURCE ?? "";
+  if (fix && !/^[a-f0-9]{40}$/.test(fix)) throw new Error("Name the fix's source by its full commit id, as android-fix-source.ts printed it, or leave it empty to build main.");
+  if (fix && (move !== "none" || env.HAND_UPLOAD === "true")) throw new Error("Only an upload to the internal track takes a fix's source.");
   if (move === "none") {
     // A rerun would upload the same version code again after an upload whose outcome is unknown.
     // The bundle job runs this again itself, because rerunning failed jobs keeps resolve's outputs.
@@ -52,15 +61,16 @@ export function resolveRequest(env: Environment) {
     const run = env.GITHUB_RUN_NUMBER ?? "";
     if (!/^[1-9]\d*$/.test(run) || Number(run) > LARGEST_VERSION_CODE) throw new Error("Missing valid workflow run number.");
     if (env.BUILD) throw new Error("A build number names a build to move; leave it empty to upload a new build.");
-    return { version, version_code: run, source_commit: source, mode: (env.HAND_UPLOAD === "true" ? "hand" : "upload") as Mode };
+    return { version, version_code: run, source_commit: fix || source, mode: (env.HAND_UPLOAD === "true" ? "hand" : "upload") as Mode };
   }
-  if (move !== "closed" && move !== "production") throw new Error("Move to closed or production, or choose none to upload.");
+  const mode = MOVES.find((known) => known === move);
+  if (!mode) throw new Error("Move to closed or production, or to soaking, publishable, halted or resumed, or choose none to upload.");
   if (env.HAND_UPLOAD === "true") throw new Error("A move sends a build Play already holds; it uploads nothing by hand.");
   const build = env.BUILD ?? "";
   if (!/^[1-9]\d*$/.test(build) || Number(build) > LARGEST_VERSION_CODE) {
     throw new Error("Name the version code of the internal-track build to move, the run number of its upload.");
   }
-  return { version, version_code: build, source_commit: source, mode: move as Mode };
+  return { version, version_code: build, source_commit: source, mode: mode as Mode };
 }
 
 /**
@@ -274,7 +284,13 @@ export function playCaller(token: string, request: typeof fetch = fetch): PlayCa
   };
 }
 
-type Release = { name?: string; versionCodes?: string[]; status?: string };
+export type Release = {
+  name?: string;
+  versionCodes?: string[];
+  status?: string;
+  userFraction?: number;
+  releaseNotes?: { language: string; text: string }[];
+};
 type Track = { track?: string; releases?: Release[] };
 
 /** Reads one track inside a throwaway edit, which is deleted again: a read never commits. */
@@ -300,10 +316,12 @@ export async function confirmInternal(call: PlayCall, versionCode: string): Prom
 }
 
 /**
- * Every commit asks Play to refuse it while Google reviews earlier changes: without this, Play cancels that review
+ * A commit asks Play to refuse it while Google reviews earlier changes: without this, Play cancels that review
  * and sends everything for review again (edits.commit, changesInReviewBehavior). The refusal leaves the review running.
+ * Only a build that replaces a stopped one cancels it (scripts/android-release-steps.ts).
  */
 export const IN_REVIEW_BEHAVIOR = "ERROR_IF_IN_REVIEW";
+export type ReviewBehavior = typeof IN_REVIEW_BEHAVIOR | "CANCEL_IN_REVIEW_AND_SUBMIT";
 
 /**
  * Where Gradle Play Publisher keeps the id of the edit it opened, from the repository root. android/app/build.gradle.kts
@@ -313,11 +331,11 @@ export const IN_REVIEW_BEHAVIOR = "ERROR_IF_IN_REVIEW";
 export const PUBLISHER_EDIT_FILE = `android/app/build/gpp/${ANDROID_PACKAGE}.txt`;
 
 /**
- * Commits an open edit with IN_REVIEW_BEHAVIOR; a refused commit deletes the edit, so Play keeps nothing of it.
+ * Commits an open edit, with IN_REVIEW_BEHAVIOR unless told otherwise; a refused commit deletes the edit, so Play keeps nothing of it.
  * `what` names the edit's change for the refusal's message.
  */
-export async function commitEdit(call: PlayCall, editId: string, what: string): Promise<void> {
-  const commit = `/edits/${editId}:commit?changesInReviewBehavior=${IN_REVIEW_BEHAVIOR}`;
+export async function commitEdit(call: PlayCall, editId: string, what: string, behavior: ReviewBehavior = IN_REVIEW_BEHAVIOR): Promise<void> {
+  const commit = `/edits/${editId}:commit?changesInReviewBehavior=${behavior}`;
   try {
     try {
       await call("POST", commit);
@@ -326,10 +344,12 @@ export async function commitEdit(call: PlayCall, editId: string, what: string): 
       // review by itself and names this parameter, which leaves them for Send for review in Play Console.
       if (!(error instanceof PlayRefusal && error.status === 400 && error.reason.includes("changesNotSentForReview"))) throw error;
       await call("POST", `${commit}&changesNotSentForReview=true`);
+      console.log(`Play holds ${what} without a review: press Send for review in Play Console, Publishing overview.`);
     }
   } catch (error) {
     await call("DELETE", `/edits/${editId}`).catch(() => undefined);
     const reason = error instanceof Error ? error.message : String(error);
+    if (behavior !== IN_REVIEW_BEHAVIOR) throw new Error(`Play did not commit ${what}, and kept nothing of it. ${reason}`);
     throw new Error(
       `Play did not commit ${what}, and kept nothing of it. ${reason} The commit never cancels a review Google is running (${IN_REVIEW_BEHAVIOR}): if Google is reviewing earlier changes, start a new request once it decides.`,
     );
@@ -365,7 +385,7 @@ async function finishOpenEdit(finish: (editId: string) => Promise<string>): Prom
  * commit after it. The build replaces the target track's releases. Only a build testers already had moves; any other
  * drops the edit, listing included.
  */
-export async function moveBuild(call: PlayCall, editId: string, mode: "closed" | "production", versionCode: string, version: string): Promise<string> {
+export async function moveBuild(call: PlayCall, editId: string, mode: "closed" | "production", versionCode: string, version: string, { releaseNotes, behavior }: { releaseNotes?: Release["releaseNotes"]; behavior?: ReviewBehavior } = {}): Promise<string> {
   const target = MOVE_TRACKS[mode];
   try {
     const internal = (await call("GET", `/edits/${editId}/tracks/internal`)) as Track;
@@ -374,14 +394,20 @@ export async function moveBuild(call: PlayCall, editId: string, mode: "closed" |
     }
     await call("PUT", `/edits/${editId}/tracks/${target}`, {
       track: target,
-      releases: [{ name: version, versionCodes: [versionCode], status: "completed" }],
+      releases: [{ name: version, versionCodes: [versionCode], status: "completed", ...(releaseNotes ? { releaseNotes } : {}) }],
     });
   } catch (error) {
     await call("DELETE", `/edits/${editId}`).catch(() => undefined);
     throw error;
   }
-  await commitEdit(call, editId, `the listing and the move of version code ${versionCode} to the ${target} track`);
+  await commitEdit(call, editId, `the listing and the move of version code ${versionCode} to the ${target} track`, behavior);
   return `Play committed the listing and version code ${versionCode} (${version}) on its ${target} track together; Play reviews them before people get them.`;
+}
+
+function moveOf(env: Environment): (typeof MOVES)[number] {
+  const mode = MOVES.find((known) => known === env.MODE);
+  if (!mode) throw new Error(`Set MODE to one of ${MOVES.join(", ")}.`);
+  return mode;
 }
 
 async function main() {
@@ -392,9 +418,16 @@ async function main() {
     if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, `${line}\n`);
   };
   if (command === "resolve") {
-    const lines = Object.entries(resolveRequest(env)).map(([key, value]) => `${key}=${value}`).join("\n") + "\n";
+    const request = resolveRequest(env);
+    // A request with a wrong input ends here, before the listing's pictures are taken.
+    if (request.mode !== "upload" && request.mode !== "hand") (await import("./android-release-steps.ts")).stepRequest(env, request);
+    const lines = Object.entries(request).map(([key, value]) => `${key}=${value}`).join("\n") + "\n";
     if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, lines); else process.stdout.write(lines);
     return;
+  }
+  if (command === "dry-run") {
+    const { dryRun, stepRequest } = await import("./android-release-steps.ts");
+    return say(await dryRun(stepRequest(env, { mode: moveOf(env), version: releaseVersion(env.ANDROID_VERSION ?? ""), version_code: env.VERSION_CODE ?? "" })));
   }
   if (command === "check-bundle") return say(checkBundle(resolve(process.argv[3] ?? "")));
   if (command === "check-listing") {
@@ -419,15 +452,16 @@ async function main() {
   if (command === "internal") {
     say(await confirmInternal(call, versionCode));
     // Play offers no API for the pre-launch report, so the summary says where it is read.
-    return say(`Play's pre-launch report for version code ${versionCode} is in Play Console, Test and release, Pre-launch report; it appears within about an hour of the upload.`);
+    return say(`Play's pre-launch report for version code ${versionCode} is in Play Console, Test and release, Pre-launch report, when Google makes one; a missing report is not a pass.`);
   }
   if (command === "move") {
-    const mode = env.MODE;
-    if (mode !== "closed" && mode !== "production") throw new Error("Set MODE to closed or production.");
-    const version = releaseVersion(env.ANDROID_VERSION ?? "");
-    return say(await finishOpenEdit((id) => moveBuild(call, id, mode, versionCode, version)));
+    const mode = moveOf(env);
+    const { githubRecords, runStep, stepRequest } = await import("./android-release-steps.ts");
+    const request = stepRequest(env, { mode, version: releaseVersion(env.ANDROID_VERSION ?? ""), version_code: versionCode });
+    const run = (editId?: string) => runStep(call, githubRecords(env), request, editId === undefined ? {} : { editId });
+    return say(await (mode === "closed" || mode === "production" ? finishOpenEdit(run) : run()));
   }
-  throw new Error("Use resolve, check-bundle, check-listing, commit, internal, move or tag.");
+  throw new Error("Use resolve, check-bundle, check-listing, commit, internal, move, dry-run or tag.");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

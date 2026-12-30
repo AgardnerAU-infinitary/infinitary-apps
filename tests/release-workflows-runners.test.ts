@@ -697,11 +697,14 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // The Android app's Play release (docs/android.md, "Releases on Google Play"): the upload key and Play's
     // service account never reach the fleet, and its tag job's token alone may write.
     "android-release.yml:resolve",
+    // It holds an Actions write token, to start the source's own Android check.
+    "android-release.yml:fix-lane",
     "android-release.yml:bundle",
     "android-release.yml:upload",
     "android-release.yml:internal",
     "android-release.yml:tag",
     "android-release.yml:move",
+    "android-release.yml:step",
     "android-play-pictures.yml:build",
     "android-play-pictures.yml:capture",
     "android-play-pictures.yml:listing",

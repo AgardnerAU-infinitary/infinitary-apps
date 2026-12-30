@@ -159,11 +159,19 @@ The conditions it reads again before each start, and its limits, are in `docs/ou
 - Its token's only write is Actions runs, so it cannot merge, push, approve a review, comment or label; the note it starts can comment and label.
 - It approves the newest waiting run of each workflow on that version, `contributors` first, and never a run whose branch is the project's own, since GitHub also holds some of those.
 - GitHub counts an approved run as its second attempt, so its third rerun is the fifth.
-- It starts and reruns nothing beside a batch,
-  main check or release of the project's own or in the 10 minutes after a batch passed,
-  and runs at most two outside versions at once,
+- It runs at most two outside versions at once,
   one an author,
-  and starts at most 20 a day.
+  and starts at most 40 a day.
+  A new version starts beside the project's own batch,
+  main check or release;
+  a rerun waits until none is queued or running and 10 minutes have passed since a batch passed,
+  as does a start the crew makes by hand.
+- Each version uses at most 12 of GitHub's 50 Macs at once, so two fit beside a batch's 22:
+  `contributors.yml` gives `verify.yml` the number of lanes that may run together (`lanes_at_once`), one fewer when the change edits a journey, whose run takes a Mac of its own.
+  The code checks on Linux hold one of those places while they run.
+  Batches, main checks and releases pass no number and keep every lane at once.
+- It reads the limits all versions share before it reads any version, and again after each start,
+  so a full day or two running versions turns the rest of the line away unread, and a full day holds no rerun.
   A run GitHub still lists as queued with no change for 24 hours counts for nothing here: GitHub can lose a run before giving it a job, and then neither starts it nor lets anyone cancel it.
 - When GitHub refuses a write, its job fails and names the pull request.
 - A job reads a passed version with no waiting run once, so when a pull request is closed and reopened at that version, its new runs wait for the next job.

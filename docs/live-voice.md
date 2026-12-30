@@ -387,7 +387,14 @@ On a call that runs the voice's moves, `press` also answers the card in front as
 - `card.confirm` presses a button held for the click after the person's spoken yes ("Buttons held for the click" below).
 
 Picks and words go through the card's draft (`CardDrafts.change`), so every window and phone shows them, and the voice gets the note again with them.
-A press takes the path a click takes (`CardActions.act`, or `pressNote` for a note), with the draft's answers and words, as a submission of input kind `voice` bound to the card's version; the choice, the thread line and any ask it opens are marked `through: "voice"` (`asTheVoice`, `src/core/askedFromTheCommand.ts`).
+A press takes the path a click takes (`CardActions.act`,
+or `pressNote` for a note),
+with the draft's answers,
+words and picked build settings,
+as a submission of input kind `voice` bound to the card's version;
+the choice,
+the thread line and any ask it opens are marked `through: "voice"` (`asTheVoice`,
+`src/core/askedFromTheCommand.ts`).
 The window draws such a thread line as said on a call, the conversation marks the round spoken, and the first mate reads the choice as spoken on a call.
 
 A press acts only on the card in front, at the version its note named; a card revised since is refused, and the voice reads the new note.
@@ -643,7 +650,7 @@ While muted the phone sends one second of silence, so the voice answers what was
 Nothing said while muted leaves the phone.
 
 **What ends it.**
-End, a lost connection, another app or a phone call taking the sound, and leaving the app each end the call and close the microphone.
+End, a lost connection, another app or a phone call taking the sound, though never a card (`docs/live-voice/a-card-during-a-call.md`), and leaving the app each end the call and close the microphone.
 Neither app holds a call in the background or behind the lock screen; while a call is on, the screen stays awake.
 Showing another computer ends the call too.
 A call that ended without End, or could not start, leaves one line under the message box with what to do: Call again, Try again or Open Settings, and an × named Dismiss that takes the line away.

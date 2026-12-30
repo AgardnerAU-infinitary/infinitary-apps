@@ -9,6 +9,12 @@ The captain's principle of 2026-11-02 extends it to every surface: the first mat
 ## The record
 
 `IntegrationsService` (`src/core/integrations/service.ts`) is the one writer and the one door for every caller.
+It owns the rows, the rules and running a call, and keeps five owners behind its own methods, all beside it:
+`callReach.ts` finds the connection and action a caller's call reaches,
+`integrationRoster.ts` what an agent reads of the integrations,
+`connectionEvents.ts` the events a rule may listen for and each look at one,
+`connectionAdds.ts` adding a connection or signing in to one,
+and `connectionEdits.ts` a program's command and a connection's settings.
 A row is one connection a kind's binding has now (`IntegrationBinding`, `src/core/integrations/binding.ts`): its id, who it is signed in as, its health, its actions, and the events it can tell.
 Each action declares what it does to the world, `reads`, `changes` or `sends`, in its binding, never read off its name, and an input schema.
 A kind connects once for each account the person adds, unless its binding declares why it holds one ("Several accounts"); a kind added from a form (`add`) answers the new row's id.
@@ -564,7 +570,12 @@ The binding declares its permanent identity, so its id, GitHub and any saved cus
 An older connection already using a reserved name gets a distinct name automatically, as the captain chose on INF-882: for example GitHub MCP server.
 Settings explains the change directly below the renamed row, even while collapsed, and the crew's discovery and the first mate's roster carry the same explanation.
 GitHub sign-in, clones and pull requests never wait on an integration rename.
-A sign-in made through GitHub CLI (`docs/forge.md`, "GitHub CLI's sign-in") is the same row: it reads "GitHub · octo" over "clones and pushes · through GitHub CLI · 2 actions", says "Sign in to GitHub CLI again, then Check now." with a Check now button when GitHub CLI's sign-in stops working, and removing it deletes the app's file only.
+A sign-in made through GitHub CLI (`docs/forge.md`,
+"GitHub CLI's sign-in") is the same row:
+it reads "GitHub octo" over "clones and pushes through GitHub CLI 2 actions",
+says "Sign in to GitHub CLI again,
+then Check now." with a Check now button when GitHub CLI's sign-in stops working,
+and removing it deletes the app's file only.
 Its two actions are the gateway's two calls through that sign-in, whatever the caller's project is: `read` (GET or HEAD one REST path) and `write` (POST, PATCH, PUT or DELETE) follow the same per-action approval rule.
 The integration service owns approval for both calls, while the gateway still enforces its API limits and refuses merges and default-branch changes.
 The first mate's calls go through the same sign-in as its seat's own (`GithubGatewayService.readAsSeat` and `writeAsSeat`),
@@ -643,6 +654,11 @@ Settings -> Secrets lists each such key as kept for a server added here and give
 Where Secrets is not offered, a line keeps its values as written, as before, and a line naming a reference cannot start and says so.
 A program starts as a child on this computer with `hostEnv()` below the window (`atUtilityQos`), in the person's home folder, on the first call or when a rule listens to it, and stops after five minutes with no call and no look from a rule; every program stops when the app does.
 An address is reached the way a custom API is (`guardedFetch.ts`): its network class - this computer, a private network or the public internet - is read when it is added and held on every request, which resolves the name again, connects only to checked addresses with the normal certificate roots, and refuses a redirect or another origin; plain http is only for a server on this computer.
+Every request the MCP client makes,
+and every request of a server's sign-in,
+carries `User-Agent: infinitary` unless its caller wrote one (`identify` in `guardedMcpFetch`;
+Slack's and X's event requests and the usage report's HTTP connection send none),
+since a firewall in front of a server may answer 403 to a request with none before the server can ask for a sign-in.
 On a computer whose administrator policy sets `restrictLoopbackMcp` (`docs/managed-policy.md`), an address on this computer must be written as `localhost` or `127.0.0.1` with a port from 1024 to 65535: `readMcpDestination` refuses `[::1]`, another 127 address, 0.0.0.0, another name that resolves to this computer, a missing port and one below 1024 before anything connects, in words naming the rule, and `holdMcpDestination` holds a saved address to it at every start.
 A saved server that breaks it stays listed with Remove, its row saying why (`held` on its view), and the crew's discovery (`held` and `heldWhy` in the roster and `show`) and the first mate's roster line carry the same reason (`heldWords.ts`); it starts nothing on a call, a look or Check again, and starts again once the key is off; a policy change applies at once and stops such a server that was running.
 The app's own loopback listeners - the sign-in's way back, the task channel and the tool server - are not MCP addresses and stay as they are.
@@ -1367,8 +1383,17 @@ Its action rules and event rows draw in `IntegrationActions.tsx`, write-only key
 `IntegrationInbox.tsx` draws the Infinitary command and its separate delete control in Data.
 
 Where your projects live holds one group per computer (`ComputerGroup.tsx`): the first mate's computer first, then each computer that runs work in the Devices order, each headed by a hairline, the computer's name as a micro label and one line.
-The first mate's computer's group holds its code-host sign-ins - GitHub, GitHub Enterprise, GitLab and Bitbucket - each the full row below, "GitHub · octo" over "clones and pushes · 12 actions", and its line says the first mate and the crew on every computer reach those hosts through it.
-Each other computer's group holds that computer's own sign-ins ("A computer's own sign-in" in `docs/forge.md`): "GitHub · octo" over "clones and pushes", with no actions, or "GitHub" over "not signed in to GitHub" with its Sign in and its code under the row; its line says a task that runs there uses only these, and a computer that has not reported yet shows its wait line and no chips.
+The first mate's computer's group holds its code-host sign-ins - GitHub,
+GitHub Enterprise,
+GitLab and Bitbucket - each the full row below,
+"GitHub octo" over "clones and pushes 12 actions",
+and its line says the first mate and the crew on every computer reach those hosts through it.
+Each other computer's group holds that computer's own sign-ins ("A computer's own sign-in" in `docs/forge.md`):
+"GitHub octo" over "clones and pushes",
+with no actions,
+or "GitHub" over "not signed in to GitHub" with its Sign in and its code under the row;
+its line says a task that runs there uses only these,
+and a computer that has not reported yet shows its wait line and no chips.
 Under each signed-in code-host row, on its grid with no dot and no hairline, Commits as shows the name and email new task commits through that sign-in carry on that computer, or Git's settings there, else the account's private commit address where the sign-in keeps one, and its Change opens the form under it (`CommitsAs.tsx`; `docs/forge.md`, "Commit identity on a connection").
 Each group's foot holds the chips for the hosts it can still add, "+ GitHub" while GitHub is not connected and "+ GitHub Enterprise", "+ GitLab" and "+ Bitbucket", with the code or key form opening under the foot; for GitHub a chip starts the device flow and shows the code in the tab.
 Where GitHub CLI is on a computer, one line under that code, and under the GitHub Enterprise key form, offers "Use GitHub CLI" for an organization that blocks apps like Infinitary.

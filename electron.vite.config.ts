@@ -142,6 +142,7 @@ export default defineConfig({
       },
       bundledPackagesPlugin(__dirname),
       frameLibPlugin(__dirname, resolve(__dirname, "out/frame-lib")),
+      bundleCatalogFencePlugin(__dirname, "silenceGuardProcess"),
       asciiSourcePlugin(),
       minifyMainPlugin(),
     ],

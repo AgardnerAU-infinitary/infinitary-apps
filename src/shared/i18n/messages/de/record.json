@@ -934,7 +934,7 @@
   "recordNoteTaskUpdatedFrom": "aktualisiert: {changes}, laut {direction}",
   "recordNoteTaskValidation": "Live-Prüfung: {kind}",
   "recordNoteTaskValidationAnswered": "Der Kapitän hat eine Anfrage zur Live-Prüfung beantwortet",
-  "recordNoteTaskValidationConsent": "Live-Prüfung: {kind} · {consent}",
+  "recordNoteTaskValidationConsent": "Live-Prüfung: {kind}\u2003{consent}",
   "recordNoteTaskValidationDecision": "Entscheidung",
   "recordNoteTaskValidationEffectState": "Wirkungsstatus",
   "recordNoteTaskValidationPlan": "Plan",
@@ -1029,8 +1029,8 @@
   "recordShowCard": "Karte anzeigen",
   "recordShowEarlier": {
     "plural": "count",
-    "one": "Früheres anzeigen · {count}",
-    "other": "Früheres anzeigen · {count}"
+    "one": "Früheres anzeigen\u2003{count}",
+    "other": "Früheres anzeigen\u2003{count}"
   },
   "recordSourceGone": "Diese frühere Quelle ist nicht mehr verfügbar.",
   "recordStart": "Starten",
@@ -1061,7 +1061,7 @@
   "recordToldCrewmate": "Du hast dem Crewmitglied gesagt: {words}",
   "recordToldCrewmateSomething": "Du hast dem Crewmitglied etwas gesagt.",
   "recordTryAgain": "Erneut versuchen",
-  "recordUndated": "Ohne Datum · {summary}",
+  "recordUndated": "Ohne Datum\u2003{summary}",
   "recordUnlinkedBlockedBy": "nicht mehr von „{title}“ blockiert",
   "recordUnlinkedDiscoveredFrom": "„{title}“ ist keine Folgeaufgabe mehr",
   "recordUnlinkedRelated": "hängt nicht mehr mit „{title}“ zusammen",
@@ -1069,7 +1069,7 @@
   "recordUnreadable": "Dieses Protokoll konnte nicht gelesen werden.",
   "recordUseConcept": "Begriff",
   "recordUseCurrentRevision": "Revision {revision} genutzt, die aktuelle",
-  "recordUseEarlierRevision": "Revision {revision} genutzt · aktuelle Revision {current}",
+  "recordUseEarlierRevision": "Revision {revision} genutzt, aktuelle Revision {current}",
   "recordUseFinding": "Erkenntnis",
   "recordUseRetired": "inzwischen zurückgezogen",
   "recordUsesMore": {

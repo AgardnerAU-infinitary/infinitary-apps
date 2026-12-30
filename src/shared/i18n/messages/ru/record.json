@@ -994,7 +994,7 @@
   "recordNoteTaskUpdatedFrom": "обновлено: {changes}, по {direction}",
   "recordNoteTaskValidation": "Проверка вживую: {kind}",
   "recordNoteTaskValidationAnswered": "Капитан ответил на запрос проверки вживую",
-  "recordNoteTaskValidationConsent": "Проверка вживую: {kind} · {consent}",
+  "recordNoteTaskValidationConsent": "Проверка вживую: {kind}\u2003{consent}",
   "recordNoteTaskValidationDecision": "решение",
   "recordNoteTaskValidationEffectState": "состояние эффектов",
   "recordNoteTaskValidationPlan": "план",
@@ -1107,10 +1107,10 @@
   "recordShowCard": "Показать карточку",
   "recordShowEarlier": {
     "plural": "count",
-    "one": "Показать более ранние · {count}",
-    "few": "Показать более ранние · {count}",
-    "many": "Показать более ранние · {count}",
-    "other": "Показать более ранние · {count}"
+    "one": "Показать более ранние\u2003{count}",
+    "few": "Показать более ранние\u2003{count}",
+    "many": "Показать более ранние\u2003{count}",
+    "other": "Показать более ранние\u2003{count}"
   },
   "recordSourceGone": "Этот исторический источник больше недоступен.",
   "recordStart": "Запустить",
@@ -1141,7 +1141,7 @@
   "recordToldCrewmate": "Вы сказали члену экипажа: {words}",
   "recordToldCrewmateSomething": "Вы что-то сказали члену экипажа.",
   "recordTryAgain": "Попробовать снова",
-  "recordUndated": "Без даты · {summary}",
+  "recordUndated": "Без даты\u2003{summary}",
   "recordUnlinkedBlockedBy": "больше не заблокирована задачей «{title}»",
   "recordUnlinkedDiscoveredFrom": "задача «{title}» больше не считается последующей",
   "recordUnlinkedRelated": "больше не связана с задачей «{title}»",
@@ -1149,7 +1149,7 @@
   "recordUnreadable": "Не удалось прочитать этот журнал.",
   "recordUseConcept": "Понятие",
   "recordUseCurrentRevision": "использована редакция {revision}, текущая",
-  "recordUseEarlierRevision": "использована редакция {revision} · текущая редакция {current}",
+  "recordUseEarlierRevision": "использована редакция {revision}, текущая редакция {current}",
   "recordUseFinding": "Вывод",
   "recordUseRetired": "с тех пор отозвано",
   "recordUsesMore": {

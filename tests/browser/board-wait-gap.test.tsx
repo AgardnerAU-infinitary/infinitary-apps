@@ -9,9 +9,10 @@ import { seededHome } from "./freshHome";
 vi.mock("../../src/panels/now/board.css", () => ({ default: "" }));
 
 /**
- * A board tile's wait reads with a space on both sides of its dot, as in
- * "0 of 1 parts finished · INF-1" (INF-10130: a tile the captain asked for lost the
- * space before its dot beside a crew filing's tile that kept it).
+ * A board tile's wait stands apart from the words before it by the space that
+ * sets facts apart (INF-17677, candidate 3), the same on every tile (INF-10130:
+ * a tile the captain asked for lost its space beside a crew filing's tile that
+ * kept it).
  *
  * Layer: the Tasks panel's board card in one page with its own stylesheet,
  * drawing the board a real core read from a seeded home, as the window
@@ -26,34 +27,33 @@ const TITLES = {
 
 afterEach(unmountBoard);
 
-/** The room drawn before and after the first middle dot of a tile's status, px. */
-function dotRoom(host: HTMLElement, key: string): { before: number; after: number } {
+/** The space drawn before a tile's wait, in widths of its letter size. */
+function gapBefore(host: HTMLElement, key: string): number {
   const status = host.querySelector(
     `[data-board-tile][data-board-key="${key}"] [data-board-status]`,
   );
-  if (!status) throw new Error(`${key} drew no tile status`);
-  const glyphs: { ch: string; box: DOMRect }[] = [];
+  const names = status?.querySelector(".fm-board-wait-names");
+  if (!status || !names) throw new Error(`${key} drew no wait`);
+  const glyphs: { inNames: boolean; box: DOMRect }[] = [];
   const walker = document.createTreeWalker(status, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     for (let at = 0; at < (node.textContent ?? "").length; at++) {
       const range = document.createRange();
       range.setStart(node, at);
       range.setEnd(node, at + 1);
-      glyphs.push({ ch: range.toString(), box: range.getBoundingClientRect() });
+      if (range.toString().trim() === "") continue;
+      glyphs.push({ inNames: names.contains(node), box: range.getBoundingClientRect() });
     }
   }
-  const dot = glyphs.findIndex((glyph) => glyph.ch === "·");
-  const ink = (glyph: { ch: string; box: DOMRect }) =>
-    glyph.ch.trim() !== "" && glyph.box.width > 0;
-  const previous = glyphs.slice(0, Math.max(dot, 0)).findLast(ink);
-  const next = glyphs.slice(dot + 1).find(ink);
-  const box = glyphs[dot]?.box;
-  if (!box || !previous || !next)
-    throw new Error(`${key}'s status has no dot between words: ${status.textContent}`);
-  return { before: box.left - previous.box.right, after: next.box.left - box.right };
+  const first = glyphs.findIndex((glyph) => glyph.inNames);
+  const previous = glyphs[first - 1];
+  const next = glyphs[first];
+  if (!previous || !next)
+    throw new Error(`${key}'s wait has no words before it: ${status.textContent}`);
+  return (next.box.left - previous.box.right) / Number.parseFloat(getComputedStyle(names).fontSize);
 }
 
-test("a board tile's wait reads with a space on both sides of its dot", async () => {
+test("a board tile's wait stands one wide space from the words before it", async () => {
   const home = await seededHome(TITLES);
   const board = presentBoard(home["inf:tasks:board"] as TaskBoard, []);
   const keyOf = (title: string) => {
@@ -69,8 +69,8 @@ test("a board tile's wait reads with a space on both sides of its dot", async ()
         host.querySelector(`[data-board-tile][data-board-key="${key}"] [data-board-wait]`),
       )
       .not.toBeNull();
-    const { before, after } = dotRoom(host, key);
-    expect(after, `${title}: the space after the dot`).toBeGreaterThan(1);
-    expect(before, `${title}: the space before the dot`).toBeCloseTo(after, 0);
+    const gap = gapBefore(host, key);
+    expect(gap, `${title}: the space before its wait`).toBeGreaterThan(0.9);
+    expect(gap, `${title}: the space before its wait`).toBeLessThan(1.3);
   }
 });

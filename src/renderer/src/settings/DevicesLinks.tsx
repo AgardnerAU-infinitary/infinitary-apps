@@ -11,9 +11,10 @@ import {
   parsePairingLink,
   phoneRouteWords,
 } from "@shared/devices";
+import { FACT_GAP } from "@shared/factGap";
 import { formatDate, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { phoneAppStores } from "@shared/sitePages";
+import { GET_APP_PAGE } from "@shared/sitePages";
 import { TAILSCALE_CONSOLE_DNS_URL, type TailscaleStatus } from "@shared/tailscale";
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { Button, focusWithRing, Switch } from "../design";
@@ -146,7 +147,7 @@ export function WaysSection({
           ? [
               ...local.map((entry) => entry.address),
               ...(addresses.name ? [addresses.name] : []),
-            ].join(" · ")
+            ].join(FACT_GAP)
           : undefined
       }
       line={local.length > 0 ? WAYS_WORDS.localLine : WAYS_WORDS.localOff}
@@ -162,7 +163,7 @@ export function WaysSection({
     <WayRow
       on={priv.length > 0}
       title={priv.length > 0 ? m.settingsDevicesPreferredAddress() : WAYS_WORDS.privateOffTitle}
-      detail={priv.map((entry) => entry.address).join(" · ") || undefined}
+      detail={priv.map((entry) => entry.address).join(FACT_GAP) || undefined}
       line={priv.length > 0 ? WAYS_WORDS.privateLine : WAYS_WORDS.privateOff}
       state={wayState(
         devices.filter((device) => device.reachedOn === "private").length,
@@ -181,7 +182,7 @@ export function WaysSection({
             title={m.settingsDevicesAddressTitle()}
             description={here(WAYS_WORDS.noNetwork)}
             control={
-              <span className="fm-devices-address">
+              <span className="fm-devices-address" style={{ fontFamily: "var(--font-ui)" }}>
                 {firstMateName
                   ? m.settingsDevicesAddressOnly({ place: firstMateName })
                   : m.settingsDevicesAddressOnlyHere()}
@@ -322,7 +323,7 @@ export function TailscaleWayRow({
       summary = unreachableSummary ?? m.settingsDevicesTailscaleSignInUnreachable();
     else if (signIn === "waiting")
       summary = waitingSummary ?? m.settingsDevicesTailscaleSignInWaiting();
-    else if (tailscale.state === "running") summary = metaParts.join(" · ");
+    else if (tailscale.state === "running") summary = metaParts.join(FACT_GAP);
     else if (tailscale.state === "error") {
       summary = tailscale.available ? m.settingsDevicesTailscaleError() : unavailableText;
     }
@@ -351,7 +352,7 @@ export function TailscaleWayRow({
       <span className="fm-devices-text">
         <span className="fm-devices-name">{title ?? m.settingsDevicesTailscaleTitle()}</span>
         {detailParts.length > 0 && (
-          <span className="fm-devices-detail">{detailParts.join(" · ")}</span>
+          <span className="fm-devices-detail">{detailParts.join(FACT_GAP)}</span>
         )}
         {summary && !(standing && !tailscale.enabled) && (
           <span className="fm-devices-summary">{summary}</span>
@@ -687,7 +688,7 @@ function PhonePanel({
       <div role="tabpanel" id={id} aria-labelledby={`${id}-${step}`}>
         {panel.state === "app" ? (
           <>
-            <PhoneStores />
+            <PhoneGetApp />
             <div className="fm-devices-panel-foot">
               {/* The step above it asks for the same link. */}
               <Button
@@ -718,45 +719,12 @@ function PhonePanel({
   );
 }
 
-/** The name under each store's code: a product name in every language. */
-// i18n-exempt: store product names, written the same in every language
-const STORE_NAMES = { "app-store": "App Store", "google-play": "Google Play" } as const;
-
-/**
- * Get the app's codes, one per store that lists Infinitary (`phoneAppStores`):
- * the App Store's alone says it in the step's sentence, and with Google Play
- * beside it each code carries its store's name.
- */
-export function PhoneStores({
-  stores = phoneAppStores(),
-}: {
-  stores?: ReturnType<typeof phoneAppStores>;
-}) {
-  if (stores.length === 1)
-    return (
-      <>
-        <div className="fm-devices-panel-say">{m.settingsDevicesPanelPhoneAppScan()}</div>
-        <PhoneCode link={stores[0]?.page ?? ""} label={m.settingsDevicesPhoneAppCodeLabel()} />
-      </>
-    );
+/** Get the app's one code, whose page sends each phone to its own store (`GET_APP_PAGE`). */
+export function PhoneGetApp() {
   return (
     <>
-      <div className="fm-devices-panel-say">{m.settingsDevicesPanelPhoneAppScanStores()}</div>
-      <div className="fm-devices-stores">
-        {stores.map(({ store, page }) => (
-          <figure key={store} className="fm-devices-store" data-phone-store={store}>
-            <PhoneCode
-              link={page}
-              label={
-                store === "app-store"
-                  ? m.settingsDevicesPhoneAppCodeLabel()
-                  : m.settingsDevicesPhonePlayCodeLabel()
-              }
-            />
-            <figcaption>{STORE_NAMES[store]}</figcaption>
-          </figure>
-        ))}
-      </div>
+      <div className="fm-devices-panel-say">{m.settingsDevicesPanelPhoneAppScan()}</div>
+      <PhoneCode link={GET_APP_PAGE} label={m.settingsDevicesPhoneAppCodeLabel()} />
     </>
   );
 }

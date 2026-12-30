@@ -110,6 +110,7 @@ export const HELPER_EXPORTS: readonly string[] = [
   "listEdges",
   "startAnywayAsk",
   "NOW_GROUPS",
+  "FACT_GAP",
   "NOW_GROUP_LABELS",
   "NOW_GROUP_TITLES",
   "focusWithRing",

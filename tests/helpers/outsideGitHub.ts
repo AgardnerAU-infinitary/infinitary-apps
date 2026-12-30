@@ -311,6 +311,7 @@ export function outsideGitHub(
             .map((pull) => ({
               number: pull.number,
               headRefOid: pull.head.sha,
+              headRepository: pull.head.repo && { nameWithOwner: pull.head.repo.full_name },
               comments: { nodes: (world.comments[pull.number] ?? []).map(answerTo(query)) },
             })),
           pageInfo: { hasNextPage: false, endCursor: null },

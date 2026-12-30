@@ -22,12 +22,13 @@ import { AUTHOR, MAINTAINER } from "./helpers/turnWorld";
 
 type Step = { name?: string; run?: string; with?: Record<string, unknown> };
 const ROOT = resolve(import.meta.dirname, "..");
-const { jobs } = loadYamlFile(".github/workflows/outside-review.yml") as {
-  jobs: Record<
-    string,
-    { env?: Record<string, string>; strategy?: { matrix: Record<string, unknown> }; steps: Step[] }
-  >;
-};
+type Jobs = Record<
+  string,
+  { env?: Record<string, string>; strategy?: { matrix: Record<string, unknown> }; steps: Step[] }
+>;
+const jobsOf = (name: string) =>
+  (loadYamlFile(`.github/workflows/${name}.yml`) as { jobs: Jobs }).jobs;
+const jobs = jobsOf("outside-review");
 
 /** Each project script a step names, in a `node` command or in github-script's own import. */
 const scriptsOf = (step: Step): string[] =>
@@ -61,10 +62,15 @@ cp -RL "$PROJECT_MODULES/$name/." "$prefix/node_modules/$name/"
 `;
 
 // The intent is run 52568562279, the workflow's first: its list job installed nothing and ended with
-// "Cannot find package '@toon-format/toon'", while every test ran beside a filled node_modules.
-it.each(Object.entries(jobs))(
-  "loads the scripts of GitHub's review %s job with only what the job installed before them",
-  (_id, { steps }) => {
+// "Cannot find package '@toon-format/toon'", while every test ran beside a filled node_modules. So did
+// intake-closing.yml's first run, 52723486256, in a job that installs nothing.
+it.each(
+  ["outside-review", "intake-closing"].flatMap((workflow) =>
+    Object.entries(jobsOf(workflow)).map(([id, { steps }]) => ({ workflow, id, steps })),
+  ),
+)(
+  "loads the scripts of $workflow's $id job with only what the job installed before them",
+  ({ steps }) => {
     const temp = scratchDir("outside-review-job-");
     const checkout = join(temp, "checkout");
     const bin = join(temp, "bin");
