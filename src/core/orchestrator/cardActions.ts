@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { hasBuildMenu } from "@shared/buildMenu";
 import { mergeEffectOf } from "@shared/cardActionEffects";
 import { needsOwnSettings } from "@shared/cardShellClicks";
 import {
@@ -40,6 +41,7 @@ import { checklistApprovesNothing, StaleValidationDecisionError } from "../tasks
 import { TaskService } from "../tasks/taskService";
 import { answerTaskChoice } from "./answerTaskResponse";
 import { cardClickHolds } from "./automaticChoice";
+import { BuildMenus } from "./buildMenus";
 import { carriedText, type WakeChoice } from "./captainWakes";
 import { CardBrowserClicks } from "./cardBrowserClicks";
 import { CardDecisionActions } from "./cardDecisionActions";
@@ -57,6 +59,7 @@ import {
   keepCarried,
   keptPictures,
   type NotePress,
+  pressedSettings,
   withoutCarried,
 } from "./cardSubmissionValue";
 import { CardWriteAsks } from "./cardWriteAsks";
@@ -154,6 +157,8 @@ export class CardActions {
   readonly merges: MergeCardActions;
   /** The model menu on Critique, Advise and Review carefully (docs/delivery-rigor.md, "Choosing the model that reviews"). */
   readonly reviewModels: ReviewModelMenu;
+  /** The settings menu on a plan's approval (docs/task-graph.md, "Settings picked at approval"). */
+  readonly buildMenus: BuildMenus;
   private readonly decisions: CardDecisionActions;
   private readonly browsers: CardBrowserClicks;
   private readonly forgeSignIns: CardForgeSignIns;
@@ -163,6 +168,7 @@ export class CardActions {
   constructor(private readonly core: CrewCore) {
     this.merges = new MergeCardActions(core);
     this.reviewModels = new ReviewModelMenu(core);
+    this.buildMenus = new BuildMenus(core);
     this.decisions = new CardDecisionActions(core, (card, reviewId, source, choice) =>
       this.reviewChoice(card, reviewId, source, choice),
     );
@@ -426,7 +432,11 @@ export class CardActions {
     const decisionTaskId = card.taskId ?? associated?.id;
     if (
       source === "frame" &&
-      (chosen.effect || chosen.care || asksSecondRead(chosen) || chosen.sendDraft)
+      (chosen.effect ||
+        chosen.care ||
+        asksSecondRead(chosen) ||
+        hasBuildMenu(chosen) ||
+        chosen.sendDraft)
     ) {
       throw new Error("This action is available only from the card controls.");
     }
@@ -840,9 +850,12 @@ export class CardActions {
       ? keepCarried(chrome.carried, this.core.options.captainPlaces?.sourceComputer?.(), card)
       : undefined;
     if (kept) evidence.carried = kept.record;
+    // Only the captain's own press of this button carries its menu's picks (`hasBuildMenu`).
+    if (captains && hasBuildMenu(chosen) && chrome?.buildSettings)
+      evidence.buildSettings = pressedSettings(chrome.buildSettings, this.core.now());
     // Read before the resolve, whose write deletes the card's draft.
     const keptDraft = chosen.until
-      ? keptDraftOfAnswers(answers, this.core.options.keptCardDraft?.(card.id)?.reviewModel)
+      ? keptDraftOfAnswers(answers, this.core.options.keptCardDraft?.(card.id))
       : undefined;
     let answered: ReturnType<CardService["resolve"]>;
     try {

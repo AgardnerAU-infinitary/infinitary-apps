@@ -962,7 +962,7 @@ The Secrets card's Always allow runs the use and sets every secret it names to A
 In Settings → Secrets,
 a secret's opened row shows Crew use with Asks you and Always allowed side by side (`GroupedPills`),
 the chosen one lit;
-its quiet status reads "Always allowed · " before its usual status.
+its quiet status reads "Always allowed" and a space before its usual status.
 The warning "Any program your crew runs can use this key, on any of your computers, with no card.
 What receives it can keep or send it.
 Choose this only for a key with a spending cap at its provider." shows under the choice only while Always allowed is chosen, since it describes nothing under Asks you.

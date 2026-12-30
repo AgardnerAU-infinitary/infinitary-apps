@@ -161,15 +161,15 @@
   "devicesHomeKeyWay": "O login remoto dele pode ler chaves de outro arquivo. Configure-o com comandos em vez disso.",
   "devicesHomeLeftNothing": {
     "plural": "count",
-    "one": "{count} etapa a mais não iniciada · nada mudou em {computer}",
-    "many": "{count} etapas a mais não iniciadas · nada mudou em {computer}",
-    "other": "{count} etapas a mais não iniciadas · nada mudou em {computer}"
+    "one": "{count} etapa a mais não iniciada\u2003nada mudou em {computer}",
+    "many": "{count} etapas a mais não iniciadas\u2003nada mudou em {computer}",
+    "other": "{count} etapas a mais não iniciadas\u2003nada mudou em {computer}"
   },
   "devicesHomeLeftRunning": {
     "plural": "count",
-    "one": "{count} etapa a mais não iniciada · seu imediato continua rodando em {computer}",
-    "many": "{count} etapas a mais não iniciadas · seu imediato continua rodando em {computer}",
-    "other": "{count} etapas a mais não iniciadas · seu imediato continua rodando em {computer}"
+    "one": "{count} etapa a mais não iniciada\u2003seu imediato continua rodando em {computer}",
+    "many": "{count} etapas a mais não iniciadas\u2003seu imediato continua rodando em {computer}",
+    "other": "{count} etapas a mais não iniciadas\u2003seu imediato continua rodando em {computer}"
   },
   "devicesHomeLinger": "Para seu imediato continuar rodando depois de reiniciar, um administrador executa isto uma vez em {computer}:",
   "devicesHomeNoPrivate": "{computer} não tem endereço em uma rede privada, então este computador não consegue se conectar a ele.",
@@ -282,7 +282,7 @@
   "devicesMovePanelFootStopped": "Seu imediato parou para a última cópia, então a mudança não pode mais ser cancelada. A mudança pausa enquanto qualquer um dos computadores dorme.",
   "devicesMovePanelLeft": "Cerca de {duration} até seu imediato pausar",
   "devicesMovePanelLeftLater": "O tempo restante aparece após um minuto de cópia",
-  "devicesMovePanelPausedAt": "Começou às {time} · pausado desde {paused}",
+  "devicesMovePanelPausedAt": "Começou às {time}, pausado desde {paused}",
   "devicesMovePanelPausedFor": "Pausado por {duration}",
   "devicesMovePanelPausedSoFar": "Pausado há {duration}",
   "devicesMovePanelSecretsStay": "Não foi possível selar seus Segredos para {computer}, então eles ficam neste computador.",
@@ -444,10 +444,10 @@
   "devicesRemoteBack": "{name} voltou",
   "devicesRemoteChangesOff": "As alterações estão desativadas",
   "devicesRemoteControlling": "Controlando {name}",
-  "devicesRemoteLineCatchingUp": "· atualizando",
+  "devicesRemoteLineCatchingUp": "atualizando",
   "devicesRemoteLineOutOfReach": "está fora de alcance",
-  "devicesRemoteLineOutOfReachSince": "está fora de alcance · desde",
-  "devicesRemoteLineReadOnly": "· somente leitura",
+  "devicesRemoteLineOutOfReachSince": "está fora de alcance desde",
+  "devicesRemoteLineReadOnly": "somente leitura",
   "devicesRemoteOutOfReach": "{name} está fora de alcance",
   "devicesRestart": "Reiniciar o Infinitary",
   "devicesRestartBusy": "{device} está sendo atualizado, movido ou removido agora.",

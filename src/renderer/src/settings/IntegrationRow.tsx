@@ -1,3 +1,4 @@
+import { FACT_GAP } from "@shared/factGap";
 import { changeRequestHostAt } from "@shared/forgeKinds";
 import { FORGE_CLI_WORDS, FORGE_SECTION_WORDS } from "@shared/forges";
 import * as m from "@shared/i18n/messages.generated";
@@ -61,7 +62,7 @@ export function integrationRowSub(
     actions,
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(FACT_GAP);
 }
 
 /** A row's title: a code host's sign-in names who it is signed in as, "GitHub · octo". */
@@ -75,7 +76,7 @@ export function integrationRowTitle(
   const name = integration.name.endsWith(suffix)
     ? integration.name.slice(0, -suffix.length)
     : integration.name;
-  return `${name} · ${integration.account}`;
+  return `${name}${FACT_GAP}${integration.account}`;
 }
 
 /** A row's dot and its words: a sign-in's for a kind that signs in, a connection's for an MCP server. */

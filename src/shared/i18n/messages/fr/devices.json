@@ -161,15 +161,15 @@
   "devicesHomeKeyWay": "Sa connexion à distance lit peut-être les clés dans un autre fichier. Installez-le plutôt avec des commandes.",
   "devicesHomeLeftNothing": {
     "plural": "count",
-    "one": "{count} étape restante non commencée · rien n'a changé sur {computer}",
-    "many": "{count} étapes restantes non commencées · rien n'a changé sur {computer}",
-    "other": "{count} étapes restantes non commencées · rien n'a changé sur {computer}"
+    "one": "{count} étape restante non commencée\u2003rien n'a changé sur {computer}",
+    "many": "{count} étapes restantes non commencées\u2003rien n'a changé sur {computer}",
+    "other": "{count} étapes restantes non commencées\u2003rien n'a changé sur {computer}"
   },
   "devicesHomeLeftRunning": {
     "plural": "count",
-    "one": "{count} étape restante non commencée · votre second continue de tourner sur {computer}",
-    "many": "{count} étapes restantes non commencées · votre second continue de tourner sur {computer}",
-    "other": "{count} étapes restantes non commencées · votre second continue de tourner sur {computer}"
+    "one": "{count} étape restante non commencée\u2003votre second continue de tourner sur {computer}",
+    "many": "{count} étapes restantes non commencées\u2003votre second continue de tourner sur {computer}",
+    "other": "{count} étapes restantes non commencées\u2003votre second continue de tourner sur {computer}"
   },
   "devicesHomeLinger": "Pour que votre second continue de tourner après un redémarrage, un administrateur exécute ceci une fois sur {computer} :",
   "devicesHomeNoPrivate": "{computer} n'a pas d'adresse sur un réseau privé, donc cet ordinateur ne peut pas s'y connecter.",
@@ -282,7 +282,7 @@
   "devicesMovePanelFootStopped": "Votre second s’est arrêté pour la dernière copie, le déplacement ne peut donc plus être annulé. Le déplacement se met en pause tant que l’un des ordinateurs est en veille.",
   "devicesMovePanelLeft": "Environ {duration} avant la pause de votre second",
   "devicesMovePanelLeftLater": "Le temps restant s’affiche après une minute de copie",
-  "devicesMovePanelPausedAt": "Commencé à {time} · en pause depuis {paused}",
+  "devicesMovePanelPausedAt": "Commencé à {time}, en pause depuis {paused}",
   "devicesMovePanelPausedFor": "En pause {duration}",
   "devicesMovePanelPausedSoFar": "En pause depuis {duration}",
   "devicesMovePanelSecretsStay": "Vos Secrets n’ont pas pu être scellés pour {computer}, ils restent donc sur cet ordinateur.",
@@ -444,10 +444,10 @@
   "devicesRemoteBack": "{name} est de retour",
   "devicesRemoteChangesOff": "Les modifications sont désactivées",
   "devicesRemoteControlling": "Contrôle de {name}",
-  "devicesRemoteLineCatchingUp": "· rattrapage",
+  "devicesRemoteLineCatchingUp": "rattrapage",
   "devicesRemoteLineOutOfReach": "est hors de portée",
-  "devicesRemoteLineOutOfReachSince": "est hors de portée · depuis",
-  "devicesRemoteLineReadOnly": "· lecture seule",
+  "devicesRemoteLineOutOfReachSince": "est hors de portée depuis",
+  "devicesRemoteLineReadOnly": "lecture seule",
   "devicesRemoteOutOfReach": "{name} est hors de portée",
   "devicesRestart": "Redémarrer Infinitary",
   "devicesRestartBusy": "{device} est en cours de mise à jour, de déplacement ou de retrait.",

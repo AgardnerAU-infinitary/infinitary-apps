@@ -4042,7 +4042,7 @@ Open, it shows:
   for a hold a sentence saying who has it ("A held batch") with the repair's key as a button and its latest report line,
   its checks as a bar with how many passed,
   failed,
-  were cancelled and run ("72 passed · 2 failed · 61 cancelled · 9 running";
+  were cancelled and run ("72 passed 2 failed 61 cancelled 9 running";
   a skipped check counts nowhere,
   and a reading that cannot tell failed from cancelled says how many did not pass) only while a check at its version or its early run's commit runs (a new batch,
   a rerun of the failed jobs,

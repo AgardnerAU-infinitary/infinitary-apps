@@ -346,7 +346,7 @@ Se o computador onde seu imediato mora se perder, ou ficar fora de alcance por m
 2. Ative **Pode executar seu imediato** na linha dele.
 
 Ele faz uma cópia completa e depois recebe cada mudança que seu imediato salva.
-Abaixo desse interruptor, a linha dele diz em que ponto a cópia está, como **Cópia em dia** ou **Cópia se atualizando · 3 mudanças**, e, enquanto ele estiver fora de alcance, **Cópia das** e um horário.
+Abaixo desse interruptor, a linha dele diz em que ponto a cópia está, como **Cópia em dia** ou **Cópia se atualizando 3 mudanças**, e, enquanto ele estiver fora de alcance, **Cópia das** e um horário.
 Você pode manter uma cópia em mais de um computador.
 
 A cópia guarda as tarefas, os cartões, a conversa, o conhecimento e as automações do seu imediato.

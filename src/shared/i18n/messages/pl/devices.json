@@ -162,17 +162,17 @@
   "devicesHomeKeyWay": "Jego „Zdalne logowanie” może odczytywać klucze z innego pliku. Zamiast tego skonfiguruj go poleceniami.",
   "devicesHomeLeftNothing": {
     "plural": "count",
-    "one": "Nie rozpoczęto jeszcze {count} kroku · na komputerze {computer} nic się nie zmieniło",
-    "few": "Nie rozpoczęto jeszcze {count} kroków · na komputerze {computer} nic się nie zmieniło",
-    "many": "Nie rozpoczęto jeszcze {count} kroków · na komputerze {computer} nic się nie zmieniło",
-    "other": "Nie rozpoczęto jeszcze {count} kroku · na komputerze {computer} nic się nie zmieniło"
+    "one": "Nie rozpoczęto jeszcze {count} kroku\u2003na komputerze {computer} nic się nie zmieniło",
+    "few": "Nie rozpoczęto jeszcze {count} kroków\u2003na komputerze {computer} nic się nie zmieniło",
+    "many": "Nie rozpoczęto jeszcze {count} kroków\u2003na komputerze {computer} nic się nie zmieniło",
+    "other": "Nie rozpoczęto jeszcze {count} kroku\u2003na komputerze {computer} nic się nie zmieniło"
   },
   "devicesHomeLeftRunning": {
     "plural": "count",
-    "one": "Nie rozpoczęto jeszcze {count} kroku · twój pierwszy oficer nadal działa na komputerze {computer}",
-    "few": "Nie rozpoczęto jeszcze {count} kroków · twój pierwszy oficer nadal działa na komputerze {computer}",
-    "many": "Nie rozpoczęto jeszcze {count} kroków · twój pierwszy oficer nadal działa na komputerze {computer}",
-    "other": "Nie rozpoczęto jeszcze {count} kroku · twój pierwszy oficer nadal działa na komputerze {computer}"
+    "one": "Nie rozpoczęto jeszcze {count} kroku\u2003twój pierwszy oficer nadal działa na komputerze {computer}",
+    "few": "Nie rozpoczęto jeszcze {count} kroków\u2003twój pierwszy oficer nadal działa na komputerze {computer}",
+    "many": "Nie rozpoczęto jeszcze {count} kroków\u2003twój pierwszy oficer nadal działa na komputerze {computer}",
+    "other": "Nie rozpoczęto jeszcze {count} kroku\u2003twój pierwszy oficer nadal działa na komputerze {computer}"
   },
   "devicesHomeLinger": "Aby twój pierwszy oficer działał także po ponownym uruchomieniu, administrator uruchamia to raz na komputerze {computer}:",
   "devicesHomeNoPrivate": "Komputer {computer} nie ma adresu w sieci prywatnej, więc ten komputer nie może się z nim połączyć.",
@@ -285,7 +285,7 @@
   "devicesMovePanelFootStopped": "Twój pierwszy oficer zatrzymał się na czas ostatniej kopii, więc przeniesienia nie można już anulować. Przeniesienie czeka, gdy którykolwiek z komputerów śpi.",
   "devicesMovePanelLeft": "Około {duration} do pauzy twojego pierwszego oficera",
   "devicesMovePanelLeftLater": "Pozostały czas pojawi się po minucie kopiowania",
-  "devicesMovePanelPausedAt": "Początek: {time} · pauza od {paused}",
+  "devicesMovePanelPausedAt": "Początek: {time}, pauza od {paused}",
   "devicesMovePanelPausedFor": "Pauza: {duration}",
   "devicesMovePanelPausedSoFar": "Pauza do tej pory: {duration}",
   "devicesMovePanelSecretsStay": "Twoich sekretów nie udało się zapieczętować dla komputera {computer}, więc zostają na tym komputerze.",
@@ -452,10 +452,10 @@
   "devicesRemoteBack": "{name} znów w zasięgu",
   "devicesRemoteChangesOff": "Zmiany są wyłączone",
   "devicesRemoteControlling": "Sterowanie: {name}",
-  "devicesRemoteLineCatchingUp": "· nadrabia zaległości",
+  "devicesRemoteLineCatchingUp": "nadrabia zaległości",
   "devicesRemoteLineOutOfReach": "jest poza zasięgiem",
-  "devicesRemoteLineOutOfReachSince": "jest poza zasięgiem · od",
-  "devicesRemoteLineReadOnly": "· tylko do odczytu",
+  "devicesRemoteLineOutOfReachSince": "jest poza zasięgiem od",
+  "devicesRemoteLineReadOnly": "tylko do odczytu",
   "devicesRemoteOutOfReach": "{name} jest poza zasięgiem",
   "devicesRestart": "Uruchom ponownie Infinitary",
   "devicesRestartBusy": "Komputer {device} jest teraz aktualizowany, przenoszony lub usuwany.",

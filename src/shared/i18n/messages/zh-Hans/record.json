@@ -904,7 +904,7 @@
   "recordNoteTaskUpdatedFrom": "已更新：{changes}，依据 {direction}",
   "recordNoteTaskValidation": "实测验证：{kind}",
   "recordNoteTaskValidationAnswered": "船长回答了一个实测验证请求",
-  "recordNoteTaskValidationConsent": "实测验证：{kind} · {consent}",
+  "recordNoteTaskValidationConsent": "实测验证：{kind}\u2003{consent}",
   "recordNoteTaskValidationDecision": "决定",
   "recordNoteTaskValidationEffectState": "效果状态",
   "recordNoteTaskValidationPlan": "计划",
@@ -990,7 +990,7 @@
   "recordShowCard": "显示卡片",
   "recordShowEarlier": {
     "plural": "count",
-    "other": "显示更早的 · {count}"
+    "other": "显示更早的\u2003{count}"
   },
   "recordSourceGone": "这个历史来源已不可用。",
   "recordStart": "开始",
@@ -1021,7 +1021,7 @@
   "recordToldCrewmate": "你告诉船员：{words}",
   "recordToldCrewmateSomething": "你对船员说了些什么。",
   "recordTryAgain": "重试",
-  "recordUndated": "无日期 · {summary}",
+  "recordUndated": "无日期\u2003{summary}",
   "recordUnlinkedBlockedBy": "不再被“{title}”阻挡",
   "recordUnlinkedDiscoveredFrom": "“{title}”不再是后续任务",
   "recordUnlinkedRelated": "不再与“{title}”相关",
@@ -1029,7 +1029,7 @@
   "recordUnreadable": "无法读取此记录。",
   "recordUseConcept": "概念",
   "recordUseCurrentRevision": "使用了修订 {revision}，即当前修订",
-  "recordUseEarlierRevision": "使用了修订 {revision} · 当前修订 {current}",
+  "recordUseEarlierRevision": "使用了修订 {revision}，当前修订 {current}",
   "recordUseFinding": "发现",
   "recordUseRetired": "之后已停用",
   "recordUsesMore": {

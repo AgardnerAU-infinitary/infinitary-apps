@@ -159,11 +159,11 @@
   "devicesHomeKeyWay": "它的遠端登入可能從另一個檔案讀取金鑰。請改用指令設定。",
   "devicesHomeLeftNothing": {
     "plural": "count",
-    "other": "還有 {count} 個步驟未開始 · {computer} 上沒有任何變更"
+    "other": "還有 {count} 個步驟未開始\u2003{computer} 上沒有任何變更"
   },
   "devicesHomeLeftRunning": {
     "plural": "count",
-    "other": "還有 {count} 個步驟未開始 · 你的大副會在 {computer} 上繼續執行"
+    "other": "還有 {count} 個步驟未開始\u2003你的大副會在 {computer} 上繼續執行"
   },
   "devicesHomeLinger": "要讓你的大副在重新開機後繼續執行，管理員需在 {computer} 上執行一次這個指令：",
   "devicesHomeNoPrivate": "{computer} 沒有私人網路位址，所以這台電腦無法連到它。",
@@ -276,7 +276,7 @@
   "devicesMovePanelFootStopped": "你的大副已為最後一次複製停下，所以搬移不能再取消。任一台電腦睡眠時，搬移會暫停。",
   "devicesMovePanelLeft": "約 {duration} 後你的大副暫停",
   "devicesMovePanelLeftLater": "複製一分鐘後顯示剩餘時間",
-  "devicesMovePanelPausedAt": "{time} 開始 · {paused} 起暫停",
+  "devicesMovePanelPausedAt": "{time} 開始，{paused} 起暫停",
   "devicesMovePanelPausedFor": "暫停了 {duration}",
   "devicesMovePanelPausedSoFar": "已暫停 {duration}",
   "devicesMovePanelSecretsStay": "你的機密無法為 {computer} 密封，所以會留在這台電腦上。",
@@ -428,10 +428,10 @@
   "devicesRemoteBack": "{name} 已恢復連絡",
   "devicesRemoteChangesOff": "暫時無法變更",
   "devicesRemoteControlling": "正在控制 {name}",
-  "devicesRemoteLineCatchingUp": "· 正在追上",
+  "devicesRemoteLineCatchingUp": "正在追上",
   "devicesRemoteLineOutOfReach": "連絡不上",
-  "devicesRemoteLineOutOfReachSince": "連絡不上 · 自",
-  "devicesRemoteLineReadOnly": "· 唯讀",
+  "devicesRemoteLineOutOfReachSince": "連絡不上，自",
+  "devicesRemoteLineReadOnly": "唯讀",
   "devicesRemoteOutOfReach": "{name} 連絡不上",
   "devicesRestart": "重新啟動 Infinitary",
   "devicesRestartBusy": "{device} 正在更新、搬移或移除。",

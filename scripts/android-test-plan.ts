@@ -65,9 +65,9 @@ const TALK_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/j
 const SETTINGS_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/SettingsJourney.kt";
 /**
  * The computer's own Settings script (scripts/generate-phone-settings.ts), mostly desktop code the bundle pulls in. The
- * Settings sheet runs it to build the computer's pages whenever it opens on a joined computer in reach, so every part
- * whose journey opens Settings there owns it (tests/affected-android.test.ts). The sample's Settings builds no page, so
- * `sample` and `stylus` do not own it, nor does a part that opens only the Your computer sheet.
+ * Settings sheet runs it to build the computer's pages whenever it opens on a joined computer in reach, and Community's
+ * page there, out of reach and on the sample, so every part whose journey opens Settings owns it
+ * (tests/affected-android.test.ts). A part that opens only the Your computer sheet does not.
  */
 const SETTINGS_SCRIPT = "android/app/src/main/assets/SettingsWords.generated.js";
 
@@ -216,9 +216,9 @@ export const ANDROID_PARTS = [
   // A hardware keyboard's commands and a stylus, which a tablet is the shape to carry (docs/android.md, "Keyboard" and
   // "The message box and the Conversation").
   { name: "keys", test: "com.getinfinitary.app.journeys.KeysJourney", owns: [SETTINGS_SCRIPT], devices: ["tablet"], why: "the commands docs/keyboard.md adds for a hardware keyboard, which a tablet carries, act beside the wide layout's sidebar, and the system's shortcut list opens on it", onlyOn: true },
-  { name: "stylus", test: "com.getinfinitary.app.journeys.StylusJourney", devices: ["tablet"], why: "a stylus moves the message box above the card in the wide layout's column, as the iPad's Apple Pencil does", onlyOn: true },
+  { name: "stylus", test: "com.getinfinitary.app.journeys.StylusJourney", owns: [SETTINGS_SCRIPT], devices: ["tablet"], why: "a stylus moves the message box above the card in the wide layout's column, as the iPad's Apple Pencil does", onlyOn: true },
   // The first screen's sample (docs/android.md, "The sample"): its made-up cards, tasks and Activity, and both ways out.
-  { name: "sample", test: "com.getinfinitary.app.journeys.SampleJourney", iphone: "sample", devices: ["tablet"], why: "the sample's line under the bar and its Settings show in the tablet's wide layout too" },
+  { name: "sample", test: "com.getinfinitary.app.journeys.SampleJourney", iphone: "sample", owns: [SETTINGS_SCRIPT], devices: ["tablet"], why: "the sample's line under the bar and its Settings show in the tablet's wide layout too" },
 ] as const satisfies readonly AndroidPartRow[];
 
 /** The rows with every optional field in view, for code that reads a field only some rows carry. */

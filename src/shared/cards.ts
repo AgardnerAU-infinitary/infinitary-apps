@@ -2,6 +2,7 @@ import { z } from "zod";
 import { afterMergeShownListSchema } from "./afterMerge.ts";
 import { allowYesSchema } from "./allowMenu.ts";
 import { sentLineFields, sentPicturesSchema } from "./attachments.ts";
+import { pressedBuildSettingsSchema } from "./buildSettings.ts";
 import { mergeEffectOf } from "./cardActionEffects.ts";
 import { cardAnswersSchema, cardPressInputSchema, cardQuestionsSchema } from "./cardAnswers.ts";
 import {
@@ -128,6 +129,13 @@ export const cardActionSchema = z.object({
    * `critique`.
    */
   advise: z.literal(true).optional(),
+  /**
+   * The approval of a ready plan card that files builds (docs/task-graph.md,
+   * "Settings picked at approval"): its arrow opens the settings those builds
+   * start with. Only the host adds it, so no agent offers the menu and only
+   * the person's own press of this button carries its picks.
+   */
+  builds: z.literal(true).optional(),
   /** Only the host binds this send to a draft observation; it carries no merge effect. */
   sendDraft: z.string().optional(),
   /** The choice says no to every other one (INF-3108); a decision with none gets `withAppDecline`'s. */
@@ -1486,6 +1494,8 @@ export const cardActionPayloadSchema = z.strictObject({
   carried: choiceCarriedRecordSchema.optional(),
   /** The app's automatic choice: the Decision cards value, whose it was and the repository (docs/fleet.md). */
   automatic: automaticChoiceRecordSchema.optional(),
+  /** The settings picked on the button's menu for the builds it files (`build-menu.md`). */
+  buildSettings: pressedBuildSettingsSchema.optional(),
 });
 
 /**

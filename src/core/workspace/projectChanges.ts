@@ -10,6 +10,7 @@ import { DEFAULT_CONTRIBUTOR_DISCLOSURE } from "@shared/contributorDisclosure";
 import { type CostLimit, formatUsd } from "@shared/costLimit";
 import { DECISION_CARDS_WORDS, decisionCardsOf } from "@shared/decisionCards";
 import type { DeviceView } from "@shared/devices";
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import { cardWordsMark, englishOf, said, saidMark } from "@shared/i18n/said";
 import type { CoreInvokeChannel } from "@shared/ipc";
@@ -506,7 +507,7 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
           ? `Required programs: ${requirements.tools.join(", ")}`
           : "No additional programs",
         profiles[requirements?.profile ?? "standard"],
-      ].join(" · ");
+      ].join(FACT_GAP);
     }
     return String(value);
   };

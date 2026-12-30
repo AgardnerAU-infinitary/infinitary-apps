@@ -130,7 +130,18 @@ export function withPlanCritique<C extends { body: string; actions: EmittedActio
   const critique = planCritiqueOf(tasks.get(taskId));
   const ready = isReadyPlanCard(tasks.get(taskId), declared);
   if (!ready && !carriesCritique(critique, cardId)) return card;
-  return drawnWithCritique(card, critique?.run, planCardVersion(declared), ready);
+  const offered = ready ? { ...card, actions: withBuildSettings(declared, card.actions) } : card;
+  return drawnWithCritique(offered, critique?.run, planCardVersion(declared), ready);
+}
+
+/**
+ * The approval of a plan that declares parts, marked so its arrow opens the
+ * settings its builds start with (docs/task-graph.md, "Settings picked at
+ * approval"). A plan of steps alone files no build.
+ */
+function withBuildSettings(declared: PlanCardInput, actions: EmittedAction[]): EmittedAction[] {
+  if (!declared.planParts?.length) return actions;
+  return actions.map((action) => (action.default ? { ...action, builds: true as const } : action));
 }
 
 /**

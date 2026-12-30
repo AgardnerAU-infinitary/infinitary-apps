@@ -346,7 +346,7 @@ If the computer where your first mate lives is then lost, or out of reach for lo
 2. Turn on **Can run your first mate** on its row.
 
 It takes one full copy, then each change your first mate saves.
-Under that switch, its row says where the copy stands, such as **Copy in sync** or **Copy catching up · 3 changes**, and while it is out of reach, **Copy from** a time.
+Under that switch, its row says where the copy stands, such as **Copy in sync** or **Copy catching up 3 changes**, and while it is out of reach, **Copy from** a time.
 You can keep a copy on more than one computer.
 
 The copy holds your first mate's tasks, cards, conversation, knowledge and automations.

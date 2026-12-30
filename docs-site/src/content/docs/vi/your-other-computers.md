@@ -346,7 +346,7 @@ Nếu sau đó máy tính nơi thuyền phó của bạn sống bị mất, ho�
 2. Bật **Có thể chạy thuyền phó của bạn** trên hàng của nó.
 
 Máy đó tạo một bản sao đầy đủ, rồi nhận từng thay đổi mà thuyền phó lưu.
-Dưới công tắc đó, hàng của nó cho biết bản sao đang ở đâu, chẳng hạn **Bản sao đã đồng bộ** hoặc **Bản sao đang bắt kịp · 3 thay đổi**, và khi máy ở ngoài tầm với, **Bản sao từ** một thời điểm.
+Dưới công tắc đó, hàng của nó cho biết bản sao đang ở đâu, chẳng hạn **Bản sao đã đồng bộ** hoặc **Bản sao đang bắt kịp 3 thay đổi**, và khi máy ở ngoài tầm với, **Bản sao từ** một thời điểm.
 Bạn có thể giữ bản sao trên nhiều máy tính.
 
 Bản sao chứa các tác vụ, thẻ, cuộc trò chuyện, kiến thức và tự động hóa của thuyền phó.

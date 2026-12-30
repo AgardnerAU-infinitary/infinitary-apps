@@ -3,7 +3,7 @@
 The reader is a Japanese adult who uses a Mac or PC daily but has never opened a terminal, so every word follows Apple's and GitHub's own Japanese interfaces rather than developer slang.
 Sentences use です・ます, calm and polite without keigo layers such as させていただきます, and labels and buttons are plain noun phrases or dictionary-form verbs (「設定を開く」, 「破棄」).
 The person is addressed as 船長 where a name is needed and as あなた only where Japanese needs an explicit subject; most sentences drop the subject as natural Japanese does.
-Punctuation is full-width: 。、「」（）：？, with 「」 for quoted titles and button names, while "·", "→", "›" and "/" stay as in English.
+Punctuation is full-width: 。、「」（）：？, with 「」 for quoted titles and button names, while "→", "›" and "/" stay as in English.
 A half-width space separates Japanese from Latin words, product names and word placeholders such as {name}, {place} and {key}, as Apple's Japanese menus do (「Infinitary を開く」).
 A number placeholder sits directly against its counter with no space (「{count}件」, 「{minutes}分前」, 「残り{percent}%」), while a unit written in Latin letters keeps a space (「1.6 GB」).
 

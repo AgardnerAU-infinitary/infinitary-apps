@@ -250,7 +250,10 @@ The home then cuts its window at once with a `control-off` frame and `controlOff
 The window's link (`HomeLink`) reads that close as not allowed rather than out of reach: it says so on `thisMac` (`controlOff`), the window shows none of the home's board, its cards kept from before included, leaves Settings and shows only the note (`App`, `applyThisMac`), and the link dials again only at its slowest wait, so the window opens again by itself once control is back on.
 Its work keeps the home's word in `own-abilities.json` beside its grant (`docs/helper.md`), so Infinitary clicked there opens as its own app rather than a view of that home while control is off (`windowFromWork`).
 A window that turned off its own control is cut before its answer comes back, so it says nothing failed (`DeviceAbilities`).
-Settings -> Devices' first mates list says of that first mate "Cannot control it · This computer takes work for it", with no Switch, as soon as its work link says control is off there (`Shell.firstMatesView`, `WorkGrant.controlOffThere`).
+Settings -> Devices' first mates list says of that first mate "Cannot control it This computer takes work for it",
+with no Switch,
+as soon as its work link says control is off there (`Shell.firstMatesView`,
+`WorkGrant.controlOffThere`).
 That word marks only the entry holding the very grant the work keeps, matched by its device id; another entry this window keeps for the same home is a separate device, which still offers Switch.
 That own window carries the same words in a strip under the input (`thisMac.workFor`, read by `controlSaidThere` and again as the window comes to the front; `ControlOffNotice`).
 Once the switch is back on while it runs, the strip reads "This computer can control your first mate on MacBook Pro again." with Control it from here (`inf:devices:control-from-here`), which follows that grant with no new link, even when this window kept its own first mate beside it, which a launch never adopts.
@@ -930,10 +933,10 @@ The top line, at the top bar's left (`RemoteControlLine`), names the other compu
 The dot's words, on rest and focus, say what the short line leaves out: "Controlling MacBook Pro", or "MacBook Pro is out of reach".
 
 - **Live**: "MacBook Pro" alone after an `ok` dot, once every change there is shown here.
-- **Catching up**: "MacBook Pro · catching up" after a ring, while a replay's pushes arrive or a reload's reads are under way (`catchUpOf`).
+- **Catching up**: "MacBook Pro catching up" after a ring, while a replay's pushes arrive or a reload's reads are under way (`catchUpOf`).
   The window counts a reload read once `resync` has answered: the store's `rereadThrough` follows `caughtUp` only then.
   A reload is counted in the same word that says the Mac is in reach, so nothing reads live between out of reach and catching up.
-- **Out of reach**: "MacBook Pro is out of reach · since 14:32", the time in mono, and "since Nov 11 14:32" when that was not today (`sinceWhen`).
+- **Out of reach**: "MacBook Pro is out of reach since 14:32", the time in mono, and "since Nov 11 14:32" when that was not today (`sinceWhen`).
 
 The line carries `data-freshness` and, while catching up, `data-catch-up` (`replay` or `reload`).
 Catching up changes nothing about what is refused: changes are on as soon as the other Mac is in reach, and words typed while it was out of reach stay in the input, never sent.

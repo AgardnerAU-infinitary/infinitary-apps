@@ -5,6 +5,7 @@ import {
   type AskingTask,
   allowWhySaid,
 } from "@shared/allowMenu";
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import { wordSaid } from "@shared/i18n/said";
 import { SECRET_INSIDE_WORDS } from "@shared/secretInsideWords";
@@ -154,7 +155,7 @@ export function checkedFacts(
         ? words.inPlaceWindows
         : words.inPlace;
   const bound = (file: { path: string; sha256: string; copied: boolean }) =>
-    `${file.path} · ${placement(file)} · ${print(file.sha256)}`;
+    `${file.path}${FACT_GAP}${placement(file)}${FACT_GAP}${print(file.sha256)}`;
   return [
     ...(computer ? [{ name: words.computer, value: words.computerValue(computer) }] : []),
     { name: words.program, value: bound(facts.executable) },
@@ -162,13 +163,13 @@ export function checkedFacts(
       ? [
           {
             name: words.interpreter,
-            value: `${bound(facts.interpreter)}${facts.interpreter.arg ? ` · ${facts.interpreter.arg}` : ""}`,
+            value: `${bound(facts.interpreter)}${facts.interpreter.arg ? `${FACT_GAP}${facts.interpreter.arg}` : ""}`,
           },
         ]
       : []),
     ...facts.inputs.map((input) => ({
       name: words.file,
-      value: `${input.path} · ${words.input} · ${print(input.sha256)}`,
+      value: `${input.path}${FACT_GAP}${words.input}${FACT_GAP}${print(input.sha256)}`,
     })),
     { name: words.arguments, value: shellWords(facts.argv) },
     { name: words.folder, value: facts.cwd },
@@ -207,20 +208,20 @@ export function brokerCheckedFacts(
   if (program) {
     const print = (sha256: string) => `${words.fingerprint} ${sha256.slice(0, FINGERPRINT_SHOWN)}`;
     const bound = (file: { path: string; sha256: string }) =>
-      `${file.path} · ${words.startsInPlace} · ${print(file.sha256)}`;
+      `${file.path}${FACT_GAP}${words.startsInPlace}${FACT_GAP}${print(file.sha256)}`;
     return [
       { name: words.program, value: bound(program.executable) },
       ...(program.interpreter
         ? [
             {
               name: words.interpreter,
-              value: `${bound(program.interpreter)}${program.interpreter.arg ? ` · ${program.interpreter.arg}` : ""}`,
+              value: `${bound(program.interpreter)}${program.interpreter.arg ? `${FACT_GAP}${program.interpreter.arg}` : ""}`,
             },
           ]
         : []),
       ...program.inputs.map((input) => ({
         name: words.file,
-        value: `${input.path} · ${words.readInPlace}`,
+        value: `${input.path}${FACT_GAP}${words.readInPlace}`,
       })),
       { name: words.arguments, value: shellWords(program.argv) },
       { name: words.folder, value: program.cwd },
@@ -268,7 +269,7 @@ export function secretCheckedLine(
   secret: { ref: string; version: number },
 ): string {
   const text = escapeCardText;
-  return `${text(secretName(identities, secret.ref))} · <code>${text(secret.ref)}</code> · version ${secret.version}`;
+  return `${text(secretName(identities, secret.ref))}${FACT_GAP}<code>${text(secret.ref)}</code>${FACT_GAP}version ${secret.version}`;
 }
 
 /** One checked fact's value: the arguments as every command is drawn, any other as words. */
@@ -526,7 +527,7 @@ export function secretRowsBody(
       "</div>",
       `<ul class="secret-row-secrets" aria-label="${text(card.listSecrets)}">${secrets}</ul>`,
       `<p class="inf-ask-why">“${text(use.reason)}”</p>`,
-      `<p class="secret-row-task">${text(ask.asker ? words.askedBy(askerWords(ask.asker)) : ask.task ? words.askedBy(ask.task) : card.askedApp)}${run.kind === "program" && run.computer ? ` · ${text(words.on(run.computer))}` : ""}</p>`,
+      `<p class="secret-row-task">${text(ask.asker ? words.askedBy(askerWords(ask.asker)) : ask.task ? words.askedBy(ask.task) : card.askedApp)}${run.kind === "program" && run.computer ? `${FACT_GAP}${text(words.on(run.computer))}` : ""}</p>`,
       ask.why
         ? `<p class="secret-row-task">${text(m.allowLabelWhy())}: ${text(wordSaid(allowWhySaid(ask.why)) ?? "")}</p>`
         : "",

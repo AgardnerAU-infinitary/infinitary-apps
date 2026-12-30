@@ -161,15 +161,15 @@
   "devicesHomeKeyWay": "Su inicio de sesión remoto puede leer las claves de otro archivo. Configúralo con comandos en su lugar.",
   "devicesHomeLeftNothing": {
     "plural": "count",
-    "one": "{count} paso más sin empezar · no cambió nada en {computer}",
-    "many": "{count} pasos más sin empezar · no cambió nada en {computer}",
-    "other": "{count} pasos más sin empezar · no cambió nada en {computer}"
+    "one": "{count} paso más sin empezar\u2003no cambió nada en {computer}",
+    "many": "{count} pasos más sin empezar\u2003no cambió nada en {computer}",
+    "other": "{count} pasos más sin empezar\u2003no cambió nada en {computer}"
   },
   "devicesHomeLeftRunning": {
     "plural": "count",
-    "one": "{count} paso más sin empezar · tu primer oficial sigue funcionando en {computer}",
-    "many": "{count} pasos más sin empezar · tu primer oficial sigue funcionando en {computer}",
-    "other": "{count} pasos más sin empezar · tu primer oficial sigue funcionando en {computer}"
+    "one": "{count} paso más sin empezar\u2003tu primer oficial sigue funcionando en {computer}",
+    "many": "{count} pasos más sin empezar\u2003tu primer oficial sigue funcionando en {computer}",
+    "other": "{count} pasos más sin empezar\u2003tu primer oficial sigue funcionando en {computer}"
   },
   "devicesHomeLinger": "Para que tu primer oficial siga funcionando después de reiniciar, un administrador ejecuta esto una vez en {computer}:",
   "devicesHomeNoPrivate": "{computer} no tiene dirección en una red privada, así que esta computadora no puede conectarse a ella.",
@@ -282,7 +282,7 @@
   "devicesMovePanelFootStopped": "Tu primer oficial se detuvo para la última copia, así que la mudanza ya no se puede cancelar. La mudanza se pausa mientras cualquiera de los dos equipos duerme.",
   "devicesMovePanelLeft": "Unos {duration} hasta que tu primer oficial se pause",
   "devicesMovePanelLeftLater": "El tiempo restante aparece tras un minuto de copia",
-  "devicesMovePanelPausedAt": "Empezó a las {time} · en pausa desde las {paused}",
+  "devicesMovePanelPausedAt": "Empezó a las {time}, en pausa desde las {paused}",
   "devicesMovePanelPausedFor": "En pausa {duration}",
   "devicesMovePanelPausedSoFar": "En pausa {duration} hasta ahora",
   "devicesMovePanelSecretsStay": "Tus Secretos no se pudieron sellar para {computer}, así que se quedan en esta computadora.",
@@ -444,10 +444,10 @@
   "devicesRemoteBack": "{name} volvió",
   "devicesRemoteChangesOff": "Los cambios están desactivados",
   "devicesRemoteControlling": "Controlando {name}",
-  "devicesRemoteLineCatchingUp": "· poniéndose al día",
+  "devicesRemoteLineCatchingUp": "poniéndose al día",
   "devicesRemoteLineOutOfReach": "está fuera de alcance",
-  "devicesRemoteLineOutOfReachSince": "está fuera de alcance · desde",
-  "devicesRemoteLineReadOnly": "· solo lectura",
+  "devicesRemoteLineOutOfReachSince": "está fuera de alcance desde",
+  "devicesRemoteLineReadOnly": "solo lectura",
   "devicesRemoteOutOfReach": "{name} está fuera de alcance",
   "devicesRestart": "Reiniciar Infinitary",
   "devicesRestartBusy": "{device} se está actualizando, moviendo o quitando ahora.",

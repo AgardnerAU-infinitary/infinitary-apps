@@ -137,6 +137,9 @@ const isolatedUnit = [
   "src/main/view/adminSteps.test.ts",
   // Writes half a step-log line and fails, as on a full disk, by mocking node:fs.
   "src/core/homeMove/handOverJournal.test.ts",
+  // Holds a probe's time limit by mocking node:timers, which a shared worker may
+  // already hold unmocked through diskVolumes.ts's other importers.
+  "src/core/placed/diskVolumes.test.ts",
   // Holds a memory reading's append by mocking node:fs/promises, which a
   // shared worker may already hold through the freeze recorder's importers.
   "src/core/freeze/memoryRecorder.stop.test.ts",

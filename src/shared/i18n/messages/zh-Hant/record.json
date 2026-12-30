@@ -904,7 +904,7 @@
   "recordNoteTaskUpdatedFrom": "已更新：{changes}，依據 {direction}",
   "recordNoteTaskValidation": "實際驗證：{kind}",
   "recordNoteTaskValidationAnswered": "船長回答了一項實際驗證請求",
-  "recordNoteTaskValidationConsent": "實際驗證：{kind} · {consent}",
+  "recordNoteTaskValidationConsent": "實際驗證：{kind}\u2003{consent}",
   "recordNoteTaskValidationDecision": "決定",
   "recordNoteTaskValidationEffectState": "效果狀態",
   "recordNoteTaskValidationPlan": "計畫",
@@ -990,7 +990,7 @@
   "recordShowCard": "顯示卡片",
   "recordShowEarlier": {
     "plural": "count",
-    "other": "顯示較早的項目 · {count}"
+    "other": "顯示較早的項目\u2003{count}"
   },
   "recordSourceGone": "這個歷史來源已經無法取得。",
   "recordStart": "開始",
@@ -1021,7 +1021,7 @@
   "recordToldCrewmate": "你告訴船員：{words}",
   "recordToldCrewmateSomething": "你對船員說了些什麼。",
   "recordTryAgain": "再試一次",
-  "recordUndated": "無日期 · {summary}",
+  "recordUndated": "無日期\u2003{summary}",
   "recordUnlinkedBlockedBy": "不再被「{title}」擋住",
   "recordUnlinkedDiscoveredFrom": "「{title}」不再是後續任務",
   "recordUnlinkedRelated": "不再與「{title}」相關",
@@ -1029,7 +1029,7 @@
   "recordUnreadable": "無法讀取這份紀錄。",
   "recordUseConcept": "概念",
   "recordUseCurrentRevision": "使用了修訂 {revision}，也就是目前的修訂",
-  "recordUseEarlierRevision": "使用了修訂 {revision} · 目前修訂 {current}",
+  "recordUseEarlierRevision": "使用了修訂 {revision}，目前修訂 {current}",
   "recordUseFinding": "發現",
   "recordUseRetired": "之後已停用",
   "recordUsesMore": {

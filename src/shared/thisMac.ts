@@ -243,6 +243,7 @@ export const thisMacSchema = z.discriminatedUnion("role", [
     seenUpdates: z.literal(true).optional(),
     cardDrafts: z.literal(true).optional(),
     reviewModelMenu: z.literal(true).optional(),
+    buildMenu: z.literal(true).optional(),
     heardAt: z.number().int().nonnegative().nullable(),
     caughtUp: z.number().int().nonnegative(),
     /**

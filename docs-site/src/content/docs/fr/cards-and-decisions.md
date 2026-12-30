@@ -33,7 +33,7 @@ Pointez la partie projet, ou rejoignez-la avec Tab, pour voir le nom du projet, 
 Pointez le numéro pour voir le résumé de la tâche.
 Un clic sur l’une ou l’autre partie, ou Entrée dessus, ouvre la tâche.
 Une clé de tâche dans le texte d’une carte, dans son fil, dans les mots de la conversation ou dans le panneau Activité se partage de la même façon, et ses parties fonctionnent de la même façon.
-Une carte écrite par votre second ne nomme aucune tâche dans sa ligne du haut. Elle nomme à la place les projets des tâches sur lesquelles elle agit ou qu’elle mentionne, comme `APP · WEB · first mate`, et un nombre comme `+1` pour les projets au-delà des deux premiers.
+Une carte écrite par votre second ne nomme aucune tâche dans sa ligne du haut. Elle nomme à la place les projets des tâches sur lesquelles elle agit ou qu’elle mentionne, comme `APP WEB first mate`, et un nombre comme `+1` pour les projets au-delà des deux premiers.
 Pointez un projet, ou rejoignez-le avec Tab, pour voir son résumé ; un clic dessus ouvre la tâche de ce projet.
 
 ## La liste {#the-list}
@@ -343,6 +343,23 @@ Ton choix change les mots du bouton et la ligne au-dessus des boutons, et ne lan
 Il vaut sur cette carte seulement, et tes autres fenêtres le montrent aussi.
 Appuie sur Suppr sur la flèche pour revenir au choix avec lequel la carte est arrivée.
 Dans les apps pour iPhone, iPad et Android, chaque choix a son propre bouton.
+
+## Choisir des réglages en approuvant un plan {#choose-settings-as-you-approve-a-plan}
+
+Quand un plan énumère les tâches que son approbation lancera, son bouton principal a une petite flèche à côté de ses mots qui ouvre un menu de réglages pour ces tâches.
+Il commence sur **Réglages habituels** : appuie sur le bouton sans ouvrir le menu et les tâches démarrent comme toujours.
+
+- **Ordinateur** choisit où elles tournent, quand tu as plus d’un ordinateur pour le projet.
+- **Démarrage** les retient jusqu’à l’heure que tu fixes, la prochaine fois que ton horloge l’affiche. Une tâche qui attend aussi un autre travail démarre au plus tard des deux moments.
+- **Modèle** choisit le modèle sur lequel elles tournent.
+- **Priorité** les place avant ou après tes autres tâches.
+- **Fusion** est **Fusionne seul**, une fois les vérifications d’une tâche passées, ou **Demande d’abord**, même là où une de tes règles permettrait la fusion.
+
+Ce que tu choisis s’affiche sur une ligne au-dessus des boutons et ne lance rien tant que tu n’appuies pas sur le bouton.
+Cela ne vaut que pour cette carte, et tes autres fenêtres l’affichent aussi.
+Ce que tu écris pour une tâche l’emporte pour cette tâche.
+Choisis **Réglages habituels**, ou appuie sur Suppr sur la flèche, pour effacer tous tes choix.
+Dans les apps iPhone, iPad et Android, le bouton n’a pas de flèche et approuve avec les réglages habituels.
 
 ## Faire critiquer un plan {#critique-a-plan}
 

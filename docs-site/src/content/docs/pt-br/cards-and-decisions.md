@@ -33,7 +33,7 @@ Aponte para a parte do projeto, ou chegue a ela com Tab, para ver o nome do proj
 Aponte para o número para ver o resumo da tarefa.
 Clicar em qualquer uma das partes, ou pressionar Enter nela, abre a tarefa.
 Uma chave de tarefa no texto de um cartão, na conversa dele, nas palavras da conversa ou no painel Atividade se divide do mesmo jeito, e suas partes funcionam do mesmo jeito.
-Um cartão que seu imediato escreve não nomeia nenhuma tarefa na linha de cima. Em vez disso, ele nomeia os projetos das tarefas em que age ou que menciona, como `APP · WEB · first mate`, e uma contagem como `+1` para os projetos além dos dois primeiros.
+Um cartão que seu imediato escreve não nomeia nenhuma tarefa na linha de cima. Em vez disso, ele nomeia os projetos das tarefas em que age ou que menciona, como `APP WEB first mate`, e uma contagem como `+1` para os projetos além dos dois primeiros.
 Aponte para um projeto, ou chegue a ele com Tab, para ver o resumo; clicar nele abre a tarefa daquele projeto.
 
 ## A lista {#the-list}
@@ -343,6 +343,23 @@ Sua escolha muda as palavras do botão e a linha acima dos botões, e não execu
 Ela vale só naquele cartão, e suas outras janelas também a mostram.
 Aperte Delete na seta para voltar à opção com que o cartão chegou.
 Nos apps para iPhone, iPad e Android, cada opção tem seu próprio botão.
+
+## Escolher ajustes ao aprovar um plano {#choose-settings-as-you-approve-a-plan}
+
+Quando um plano lista as tarefas que a aprovação vai iniciar, o botão principal tem uma pequena seta ao lado das palavras que abre um menu de ajustes para essas tarefas.
+Ele começa em **Ajustes habituais**: aperte o botão sem abrir o menu e as tarefas começam como sempre.
+
+- **Computador** escolhe onde elas rodam, quando você tem mais de um computador para o projeto.
+- **Início** segura as tarefas até o horário que você definir, a próxima vez que seu relógio marcar essa hora. Uma tarefa que também precisa de outro trabalho antes começa no mais tarde dos dois momentos.
+- **Modelo** escolhe o modelo em que elas rodam.
+- **Prioridade** coloca as tarefas à frente ou atrás das suas outras tarefas.
+- **Mesclagem** é **Mescla por conta própria**, quando as verificações de uma tarefa passam, ou **Pergunta antes**, mesmo onde uma regra sua deixaria mesclar.
+
+O que você escolhe aparece em uma linha acima dos botões e não inicia nada até você apertar o botão.
+Vale só para esse cartão, e suas outras janelas também mostram.
+O que você escrever para uma tarefa vale mais para essa tarefa.
+Escolha **Ajustes habituais**, ou aperte Delete na seta, para limpar tudo o que escolheu.
+Nos apps de iPhone, iPad e Android, o botão não tem seta e aprova com os ajustes habituais.
 
 ## Pedir uma crítica de um plano {#critique-a-plan}
 

@@ -33,7 +33,7 @@ Señala la parte de proyecto, o llega a ella con Tab, para ver el nombre del pro
 Señala el número para ver el resumen de la tarea.
 Hacer clic en cualquiera de las dos partes, o pulsar Enter sobre ella, abre la tarea.
 Una clave de tarea en las palabras de una tarjeta, en su conversación, en las palabras de la conversación con el primer oficial o en el panel Actividad se divide igual, y sus partes funcionan igual.
-Una tarjeta que escribe tu primer oficial no nombra ninguna tarea en su línea superior. En su lugar nombra los proyectos de las tareas sobre las que actúa o que menciona, como `APP · WEB · first mate`, y una cuenta como `+1` para los proyectos después de los dos primeros.
+Una tarjeta que escribe tu primer oficial no nombra ninguna tarea en su línea superior. En su lugar nombra los proyectos de las tareas sobre las que actúa o que menciona, como `APP WEB first mate`, y una cuenta como `+1` para los proyectos después de los dos primeros.
 Señala un proyecto, o llega a él con Tab, para ver su resumen; hacer clic en él abre la tarea de ese proyecto.
 
 ## La lista {#the-list}
@@ -343,6 +343,23 @@ Lo que elijas cambia las palabras del botón y la línea encima de los botones, 
 Vale solo en esa tarjeta, y tus otras ventanas también lo muestran.
 Pulsa Suprimir en la flecha para volver a la opción con la que llegó la tarjeta.
 En las apps para iPhone, iPad y Android, cada opción es su propio botón.
+
+## Elegir ajustes al aprobar un plan {#choose-settings-as-you-approve-a-plan}
+
+Cuando un plan enumera las tareas que iniciará su aprobación, su botón principal tiene una pequeña flecha junto a sus palabras que abre un menú de ajustes para esas tareas.
+Empieza en **Ajustes habituales**: pulsa el botón sin abrir el menú y las tareas se inician como siempre.
+
+- **Computadora** elige dónde se ejecutan, cuando tienes más de una computadora para el proyecto.
+- **Inicio** las retiene hasta la hora que fijes, la próxima vez que tu reloj la marque. Una tarea que también necesita otro trabajo antes empieza en el más tardío de los dos momentos.
+- **Modelo** elige el modelo con el que se ejecutan.
+- **Prioridad** las pone por delante o por detrás de tus otras tareas.
+- **Fusión** es **Fusiona por su cuenta**, cuando pasan las comprobaciones de una tarea, o **Pregunta antes**, incluso donde una regla tuya permitiría fusionar.
+
+Lo que eliges aparece en una línea sobre los botones y no inicia nada hasta que pulses el botón.
+Vale solo para esa tarjeta, y tus otras ventanas también lo muestran.
+Lo que escribas para una tarea manda en esa tarea.
+Elige **Ajustes habituales**, o pulsa Suprimir sobre la flecha, para borrar todo lo elegido.
+En las apps de iPhone, iPad y Android, el botón no tiene flecha y aprueba con los ajustes habituales.
 
 ## Criticar un plan {#critique-a-plan}
 

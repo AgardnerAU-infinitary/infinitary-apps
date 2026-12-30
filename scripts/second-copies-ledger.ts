@@ -108,6 +108,9 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/crewWebSearch.ts": [
       stands("older", "the routed web search and the provider search switch reach a computer only where its contract has the change that adds them, and a function asked before each search cannot cross the link", 1),
     ],
+    "src/core/orchestrator/buildMenus.ts": [
+      stands("one record", "a plan's settings menu names the home by the window's word for it, and routes a project whose Runs on names no computer at the home", 2),
+    ],
     "src/core/orchestrator/crewSteer.ts": [stands("older", "a computer takes a response expectation only where its contract lists the change that adds it", 1), stands("owns", "a file kept for a message is copied to the computer that runs the task", 1)],
     "src/core/orchestrator/crewSupervisor.ts": [
       stands("owns", "a turn the home's own quit stopped is resumed at the home; a computer that runs a task resumes its own", 1),
@@ -159,6 +162,9 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/moveTellings.ts": [stands("link", MOVES, 1)],
     "src/core/orchestrator/personalRead.ts": [stands("owns", "the personal workspace's version is read on the computer that holds it", 1)],
     "src/core/orchestrator/pictureHandover.ts": [stands("owns", FILES_THERE, 1)],
+    "src/core/orchestrator/planStarts.ts": [
+      stands("one record", "an approval that picked the home is told to the first mate as the computer it lives on, since the home's id has no name of its own", 1),
+    ],
     "src/core/orchestrator/promptContext.ts": [
       stands("older", "a computer takes the files command only where its contract lists the change that adds it, so a message to a task not yet opened is weighed with it only there", 1),
       stands("owns", "a computer that runs work reads its own account's model list as it sends a Persistent request, so the home weighs a time budget against its own list only for a task that runs here", 1),
@@ -423,6 +429,7 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/taskPlacement.ts": [
       stands("link", "placement chooses the computer a task runs on, and each step then reads whether it runs there", 16),
       stands("link", "a review button's model menu lists the models and level picks of the computer the review would run on", 3),
+      stands("link", "a plan's settings menu lists the models of the computer its builds would run on", 2),
     ],
     "src/core/tasks/closedTaskFiles.ts": [stands("owns", FILES_THERE, 2)],
     "src/core/workspace/projectSetups.ts": [stands("one record", RUNS_ON_NULL, 5)],

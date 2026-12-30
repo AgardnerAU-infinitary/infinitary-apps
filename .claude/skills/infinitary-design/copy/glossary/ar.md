@@ -99,7 +99,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | decision records | سجلات القرارات | What Contribution sends; "redacted" is "منقّحة". |
 | decisions / decision model | القرارات / نموذج القرارات | |
 | Default | افتراضي | |
-| default (a card question's option a skip sends) | افتراضي | The pill on the option a skipped card question sends, and the footer count "· 2 افتراضيان". |
+| default (a card question's option a skip sends) | افتراضي | The pill on the option a skipped card question sends, and the footer count "2 افتراضيان". |
 | demo / its recording | عرض توضيحي / التسجيل | Never "فيديو". |
 | developer console (X's, where a person makes an X app) | وحدة تحكم المطورين | «وحدة تحكم المطورين في X»; X's own labels on it stay English, since its console is English-only. |
 | device | جهاز | Only for the Devices list ("الأجهزة"). |

@@ -100,7 +100,7 @@ Chromium's own switches may stand before `work` (`workCommand`): an AppImage's r
 | `status` | Says what this user joined, where, since when, and whether it is running, without dialing, and, while its Can run your first mate is on, "It can run the first mate: it keeps a copy of its record, as of 9:05.", and while it runs, which other computers' copies it reaches (`docs/devices.md`, "Copies that reach each other"), and, where this computer's own policy asks for a yes, each device that asks for one and each yes standing with when it ends. |
 | `allow [name]` | Where this computer's own policy asks for a yes before another device drives it, lets the device that asks, or the one so named, drive it for 8 hours (`docs/managed-policy.md`, "A yes on this computer"). With several devices asking, it names them and asks for one. An update is never allowed this way: it is listed with both versions, and `allow --update [name]` lets that one update run. It answers through the running work's door, which refuses a program the crew started. Exits 0 allowed, 1 refused or nothing asked. |
 | `end [name]` | Ends the yes given to the device so named, or every yes, through the same door. Exits 0 ended, 1 refused or none stood. |
-| `version` | `Infinitary <app version> · contract <PROTOCOL_VERSION>`. |
+| `version` | `Infinitary <app version> contract <PROTOCOL_VERSION>`. |
 | `update --fetched <app> --from-home` | The home's own, over Remote Login: keeps the copy it sent in place of the one kept here and starts the background from it again. |
 | `update --from-home --ask <version>` | The home's own, over Remote Login, before it installs that version's Ubuntu package: asks the person here for a yes to it where this computer's own policy asks for one, and changes nothing. |
 | `remove --from-home` | The home's own, over Remote Login: lets the home go and removes what Infinitary set up here, or finishes a removal an earlier run could not. |
@@ -1648,7 +1648,7 @@ An explicit computer stays the captain's choice; Automatic chooses separately fo
   A quit lifts no more of these gates (`TaskPlacement.resumeDeviceForgeSignInTasks`), so a task it reaches before its gate lifts keeps waiting until that computer next reports the sign-in.
   A project whose computer was removed from the list keeps waiting, as "The other computer", until it is set to run elsewhere.
 - **A card from there.**
-  A crewmate card's head names where its task runs right after its meta line, the task's title, as "Fix the footer · on Mac mini" (`Card.place`, migration 67).
+  A crewmate card's head names where its task runs right after its meta line, the task's title, as "Fix the footer on Mac mini" (`Card.place`, migration 67).
   The place rides as its own field, never inside the meta text, so a long title gives way and the place reads whole.
   A merge card's fact strip names no computer: the card's top line already says where its author's session runs (INF-3709's plan).
 - **The Tasks row, the summary and the status.**
@@ -1666,7 +1666,7 @@ An explicit computer stays the captain's choice; Automatic chooses separately fo
   Those words take only their own width and a long title never cuts them; the row's accessible label still names the project and the place.
   Since when it has been catching up is the status's reason below, which the row's summary shows: the rail has no room for a time beside a title.
   The shared status (`taskStatusOf`) draws the mark of open, working and idle work in `--warn` with the reason "Mac mini is out of reach" ("Mac mini takes no new work" for a computer on an older Infinitary; "Mac mini is connecting", with the mark as it was, while its connection is being made; "Mac mini is updating", with the mark as it was, while Infinitary there is updated; "Catching up with Mac mini since 12:57 PM", with the mark as it was, while it catches up), unless a blocker, a hold or its parts give the reason, so the crew summary, the record's pill and a task board tile say it too; an interruption, a start and a ready decision keep their own.
-  The crew summary's Project row reads "website · on Mac mini", and the record names the computer in Details (below, "A task's own Runs on").
+  The crew summary's Project row reads "website on Mac mini", and the record names the computer in Details (below, "A task's own Runs on").
   A computer going out of reach, coming back or catching up writes no record, so the placed sessions say so (`reachMoved`) and the next presentation pass, a quarter second later, publishes the board again (`TaskProtocol.refreshPresentation`); so does a change of its connection, out of reach to connecting and back (`devicesChanged` calls `scheduleWorkPresentation`).
   The connecting limit is read when reach is read, and the host clock publishes the board again once that read has moved.
 
@@ -1983,7 +1983,7 @@ The first mate sets it only from the captain's words, never by judging, and only
 - **Where the captain sees it.**
   The task record's Details has a read-only Runs on row once a computer that runs work is on the list (for a task with no project, only once it or its parent has its own) (`TaskDetail.runsOn`, `TaskPlacement.runsOnFact`): where it started, or where it would start now, then its source, "This task", "Parent task" or "Project setting" (design skill `components/cards/TaskRecord`).
   A window on another computer names the first mate's computer there, and in the Computer choice row, by its name (`docs/view.md`, "The first mate's own words").
-  A card from the task names where it runs as before ("Fix the footer · on Mac mini").
+  A card from the task names where it runs as before ("Fix the footer on Mac mini").
 
 ## Moving a started task
 

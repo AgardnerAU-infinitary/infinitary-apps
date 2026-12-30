@@ -984,7 +984,8 @@ A phone build keeps changing things on a release when the release's view floor r
   An alpha reads that from `android-release.yml`'s runs alone.
   A stable waits until every build Play has published on its production track is such a build, whatever moved it there: `android-release.yml`'s move or Play Console.
   A build in a staged or halted rollout counts, as Play still offers it; one in review or approved but not yet published does not; while Play publishes none, a stable waits for no Android build.
-  Each build's contract is the commit of the upload run its version code names, so a published build with no such run makes a stable wait.
+  Each build's contract is its own source's: the commit of the upload run its version code names or, for a replacement built off `main`, the commit that run's title names.
+  So a published build with no such run makes a stable wait.
   Play's service account lives only in the main-only `android-release` environment, so the release's Play job, which runs only for a stable from main, lists the production track there without opening an edit and hands the phone job what Play listed; the phone job holds no Play credential.
   It hands that list on as base64: GitHub masks each line of the key's JSON file as a secret of its own, a lone brace among them, and drops a job output that holds one.
   An output GitHub dropped reaches the phone job empty, which it refuses as unread.

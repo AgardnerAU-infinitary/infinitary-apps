@@ -159,11 +159,11 @@
   "devicesHomeKeyWay": "そちらのリモートログインは別のファイルから鍵を読んでいるかもしれません。代わりにコマンドで準備してください。",
   "devicesHomeLeftNothing": {
     "plural": "count",
-    "other": "残り {count} ステップは未開始 · {computer} では何も変わっていません"
+    "other": "残り {count} ステップは未開始\u2003{computer} では何も変わっていません"
   },
   "devicesHomeLeftRunning": {
     "plural": "count",
-    "other": "残り {count} ステップは未開始 · 一等航海士は {computer} で動き続けます"
+    "other": "残り {count} ステップは未開始\u2003一等航海士は {computer} で動き続けます"
   },
   "devicesHomeLinger": "再起動後も一等航海士を動かし続けるには、管理者が {computer} でこれを一度実行します:",
   "devicesHomeNoPrivate": "{computer} にはプライベートネットワーク上のアドレスがないため、このコンピューターから接続できません。",
@@ -276,7 +276,7 @@
   "devicesMovePanelFootStopped": "一等航海士は最後のコピーのために止まったので、移動はもうキャンセルできません。どちらかのコンピュータがスリープしている間、移動は一時停止します。",
   "devicesMovePanelLeft": "一等航海士が一時停止するまで約 {duration}",
   "devicesMovePanelLeftLater": "残り時間はコピー開始の 1 分後に表示されます",
-  "devicesMovePanelPausedAt": "{time} に開始 · {paused} から一時停止中",
+  "devicesMovePanelPausedAt": "{time} に開始、{paused} から一時停止中",
   "devicesMovePanelPausedFor": "一時停止 {duration}",
   "devicesMovePanelPausedSoFar": "一時停止して {duration}",
   "devicesMovePanelSecretsStay": "シークレットを {computer} 用に封をできなかったため、このコンピューターに残ります。",
@@ -428,10 +428,10 @@
   "devicesRemoteBack": "{name} と連絡がつきました",
   "devicesRemoteChangesOff": "変更できません",
   "devicesRemoteControlling": "{name} を操作中",
-  "devicesRemoteLineCatchingUp": "· 追いつき中",
+  "devicesRemoteLineCatchingUp": "追いつき中",
   "devicesRemoteLineOutOfReach": "と連絡がつきません",
-  "devicesRemoteLineOutOfReachSince": "と連絡がつきません · 最終",
-  "devicesRemoteLineReadOnly": "· 閲覧のみ",
+  "devicesRemoteLineOutOfReachSince": "と連絡がつきません、最終",
+  "devicesRemoteLineReadOnly": "閲覧のみ",
   "devicesRemoteOutOfReach": "{name} と連絡がつきません",
   "devicesRestart": "Infinitary を再起動",
   "devicesRestartBusy": "{device} は今、アップデート、移動、または削除の途中です。",

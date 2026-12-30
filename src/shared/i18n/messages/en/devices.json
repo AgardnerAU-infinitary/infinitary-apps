@@ -160,13 +160,13 @@
   "devicesHomeKeyWay": "Its Remote Login may read keys from another file. Set it up with commands instead.",
   "devicesHomeLeftNothing": {
     "plural": "count",
-    "one": "{count} more step not started · nothing changed on {computer}",
-    "other": "{count} more steps not started · nothing changed on {computer}"
+    "one": "{count} more step not started\u2003nothing changed on {computer}",
+    "other": "{count} more steps not started\u2003nothing changed on {computer}"
   },
   "devicesHomeLeftRunning": {
     "plural": "count",
-    "one": "{count} more step not started · your first mate keeps running on {computer}",
-    "other": "{count} more steps not started · your first mate keeps running on {computer}"
+    "one": "{count} more step not started\u2003your first mate keeps running on {computer}",
+    "other": "{count} more steps not started\u2003your first mate keeps running on {computer}"
   },
   "devicesHomeLinger": "To keep your first mate running after a restart, an administrator runs this on {computer} once:",
   "devicesHomeNoPrivate": "{computer} has no address on a private network, so this computer cannot connect to it.",
@@ -279,7 +279,7 @@
   "devicesMovePanelFootStopped": "Your first mate stopped for the last copy, so the move can no longer be cancelled. The move pauses while either computer sleeps.",
   "devicesMovePanelLeft": "About {duration} until your first mate pauses",
   "devicesMovePanelLeftLater": "Time left shows after a minute of copying",
-  "devicesMovePanelPausedAt": "Started {time} · paused at {paused}",
+  "devicesMovePanelPausedAt": "Started {time}, paused at {paused}",
   "devicesMovePanelPausedFor": "Paused {duration}",
   "devicesMovePanelPausedSoFar": "Paused {duration} so far",
   "devicesMovePanelSecretsStay": "Your Secrets could not be sealed for {computer}, so they stay on this computer.",
@@ -436,10 +436,10 @@
   "devicesRemoteBack": "{name} is back",
   "devicesRemoteChangesOff": "Changes are off",
   "devicesRemoteControlling": "Controlling {name}",
-  "devicesRemoteLineCatchingUp": "· catching up",
+  "devicesRemoteLineCatchingUp": "catching up",
   "devicesRemoteLineOutOfReach": "is out of reach",
-  "devicesRemoteLineOutOfReachSince": "is out of reach · since",
-  "devicesRemoteLineReadOnly": "· read only",
+  "devicesRemoteLineOutOfReachSince": "is out of reach since",
+  "devicesRemoteLineReadOnly": "read only",
   "devicesRemoteOutOfReach": "{name} is out of reach",
   "devicesRestart": "Restart Infinitary",
   "devicesRestartBusy": "{device} is being updated, moved or removed now.",

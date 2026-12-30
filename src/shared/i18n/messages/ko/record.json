@@ -904,7 +904,7 @@
   "recordNoteTaskUpdatedFrom": "변경했어요: {changes}, 근거: {direction}",
   "recordNoteTaskValidation": "실제 검증: {kind}",
   "recordNoteTaskValidationAnswered": "선장님이 실제 검증 요청에 답했어요",
-  "recordNoteTaskValidationConsent": "실제 검증: {kind} · {consent}",
+  "recordNoteTaskValidationConsent": "실제 검증: {kind}\u2003{consent}",
   "recordNoteTaskValidationDecision": "결정",
   "recordNoteTaskValidationEffectState": "효과 상태",
   "recordNoteTaskValidationPlan": "계획",
@@ -990,7 +990,7 @@
   "recordShowCard": "카드 보기",
   "recordShowEarlier": {
     "plural": "count",
-    "other": "이전 항목 보기 · {count}"
+    "other": "이전 항목 보기\u2003{count}"
   },
   "recordSourceGone": "이 이전 출처는 더 이상 볼 수 없어요.",
   "recordStart": "시작",
@@ -1021,7 +1021,7 @@
   "recordToldCrewmate": "선원에게 말했어요: {words}",
   "recordToldCrewmateSomething": "선원에게 무언가를 말했어요.",
   "recordTryAgain": "다시 시도",
-  "recordUndated": "날짜 없음 · {summary}",
+  "recordUndated": "날짜 없음\u2003{summary}",
   "recordUnlinkedBlockedBy": "더 이상 기다리지 않음: \"{title}\"",
   "recordUnlinkedDiscoveredFrom": "\"{title}\"은(는) 이제 후속 작업이 아님",
   "recordUnlinkedRelated": "더 이상 관련 없음: \"{title}\"",
@@ -1029,7 +1029,7 @@
   "recordUnreadable": "이 기록을 읽을 수 없었어요.",
   "recordUseConcept": "개념",
   "recordUseCurrentRevision": "수정본 {revision} 사용, 현재 수정본",
-  "recordUseEarlierRevision": "수정본 {revision} 사용 · 현재 수정본 {current}",
+  "recordUseEarlierRevision": "수정본 {revision} 사용, 현재 수정본 {current}",
   "recordUseFinding": "발견",
   "recordUseRetired": "이후 폐기됨",
   "recordUsesMore": {

@@ -33,7 +33,7 @@ Zeig auf den Projektteil oder geh mit Tab zu ihm, um den Namen des Projekts zu s
 Zeig auf die Nummer, um die Zusammenfassung der Aufgabe zu sehen.
 Ein Klick auf einen der beiden Teile oder Enter darauf öffnet die Aufgabe.
 Ein Aufgabenschlüssel in den Worten einer Karte, in ihrem Verlauf, in den Worten der Unterhaltung oder im Bereich Aktivität teilt sich genauso, und seine Teile funktionieren genauso.
-Eine Karte, die dein erster Offizier schreibt, nennt in ihrer obersten Zeile keine Aufgabe. Stattdessen nennt sie die Projekte der Aufgaben, auf die sie wirkt oder die sie erwähnt, etwa `APP · WEB · first mate`, und eine Zahl wie `+1` für die Projekte nach den ersten beiden.
+Eine Karte, die dein erster Offizier schreibt, nennt in ihrer obersten Zeile keine Aufgabe. Stattdessen nennt sie die Projekte der Aufgaben, auf die sie wirkt oder die sie erwähnt, etwa `APP WEB first mate`, und eine Zahl wie `+1` für die Projekte nach den ersten beiden.
 Zeig auf ein Projekt oder geh mit Tab zu ihm, um seine Zusammenfassung zu sehen; ein Klick darauf öffnet die Aufgabe aus diesem Projekt.
 
 ## Die Liste {#the-list}
@@ -343,6 +343,23 @@ Deine Wahl ändert die Worte auf dem Knopf und die Zeile über den Knöpfen und 
 Sie gilt nur auf dieser Karte, und deine anderen Fenster zeigen sie auch.
 Drück Entf auf dem Pfeil, um zu der Wahl zurückzukehren, mit der die Karte kam.
 In den Apps für iPhone, iPad und Android ist jede Möglichkeit ein eigener Knopf.
+
+## Einstellungen beim Freigeben eines Plans wählen {#choose-settings-as-you-approve-a-plan}
+
+Wenn ein Plan die Aufgaben nennt, die seine Freigabe startet, hat sein Hauptknopf neben den Worten einen kleinen Pfeil, der ein Menü mit Einstellungen für diese Aufgaben öffnet.
+Es beginnt bei **Übliche Einstellungen**: Drück den Knopf, ohne das Menü zu öffnen, und die Aufgaben starten wie immer.
+
+- **Computer** wählt, wo sie laufen, wenn du mehr als einen Computer für das Projekt hast.
+- **Start** hält sie bis zu einer Uhrzeit zurück, die du festlegst, dem nächsten Mal, wenn deine Uhr sie zeigt. Eine Aufgabe, die auch auf andere Arbeit wartet, startet zum späteren der beiden Zeitpunkte.
+- **Modell** wählt das Modell, auf dem sie laufen.
+- **Priorität** stellt sie vor oder hinter deine anderen Aufgaben.
+- **Zusammenführen** ist **Führt selbst zusammen**, sobald die Prüfungen einer Aufgabe bestanden sind, oder **Fragt vorher**, auch wo eine deiner Regeln das Zusammenführen erlauben würde.
+
+Was du wählst, steht in einer Zeile über den Knöpfen und startet nichts, bis du den Knopf drückst.
+Es gilt nur für diese Karte, und deine anderen Fenster zeigen es auch.
+Was du für eine Aufgabe schreibst, hat für diese Aufgabe Vorrang.
+Wähl **Übliche Einstellungen** oder drück Entf auf dem Pfeil, um alles zu löschen, was du gewählt hast.
+In den Apps für iPhone, iPad und Android hat der Knopf keinen Pfeil und gibt mit den üblichen Einstellungen frei.
 
 ## Einen Plan kritisieren lassen {#critique-a-plan}
 

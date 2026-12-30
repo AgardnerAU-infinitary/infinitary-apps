@@ -175,7 +175,10 @@ for the reviews and critiques the app starts,
 
 ## One Allow button with a menu
 
-Two or more yeses to the same ask that differ only in how far they reach draw as one Allow button with a menu, the shape a review button's model menu has (`MenuSplit`).
+Two or more yeses to the same ask that differ only in how far they reach draw as one Allow button with a menu,
+the shape a review button's model menu and a plan approval's settings menu have (`MenuSplit`;
+`docs/task-graph.md`,
+"Settings picked at approval").
 Each yes stays its own card action,
 with its own id,
 effect and checks;

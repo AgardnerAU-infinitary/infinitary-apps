@@ -346,7 +346,7 @@ Si luego se pierde la computadora donde vive tu primer oficial, o queda fuera de
 2. Activa **Puede ejecutar a tu primer oficial** en su fila.
 
 Hace una copia completa, y luego cada cambio que guarda tu primer oficial.
-Bajo ese interruptor, su fila dice en qué punto está la copia, como **Copia al día** o **Copia poniéndose al día · 3 cambios**, y mientras está fuera de alcance, **Copia de** una hora.
+Bajo ese interruptor, su fila dice en qué punto está la copia, como **Copia al día** o **Copia poniéndose al día 3 cambios**, y mientras está fuera de alcance, **Copia de** una hora.
 Puedes guardar una copia en más de una computadora.
 
 La copia contiene las tareas, tarjetas, conversación, conocimiento y automatizaciones de tu primer oficial.

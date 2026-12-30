@@ -138,6 +138,8 @@ export type WindowFacts = {
   cardsReviewModel?: boolean;
   /** The shown card holds picks brought over from an ended card, with their Clear. */
   cardsBroughtOver?: boolean;
+  /** The shown card's approval has the settings menu. */
+  cardsBuildSettings?: boolean;
   /** The shown record offers Close as done (INF-3169's plan, piece 3). */
   taskCloseDone?: boolean;
   /**
@@ -526,6 +528,8 @@ const REFUSALS: Readonly<
     facts.cardsReviewModel ? null : m.refuseShowACardWithAModelMenu(),
   "cards.clear-brought-over": (_s, facts) =>
     facts.cardsBroughtOver ? null : m.refuseThisCardHasNoBroughtPicks(),
+  "cards.build-settings": (_s, facts) =>
+    facts.cardsBuildSettings ? null : m.refuseShowAPlanWithASettingsMenu(),
   "task.close-done": (_s, facts) =>
     facts.taskCloseDone ? null : m.refuseShowAStartedTasksRecordFirst(),
   "task.edit-tags": (_s, facts) =>

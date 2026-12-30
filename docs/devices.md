@@ -122,7 +122,7 @@ Joining says the same in every place the person reads it:
   It can control your first mate and takes no work.", from the `can` on `device_joined` (`deviceJoinedOnlySaid`), naming this computer as a place (`PLACE_SAID`) so a computer that controls it names the first mate's computer; the link panel's joined line says the same, and asks for no project or sign-in from a computer that only controls.
 - A computer that only controls gets no setup card (below, "Finishing its setup").
 - The first mate's card for a computer the captain asked to only take work or only control opens + A computer with only that switch on (`addFormCan`, `abilityFormOffer`, below, "Asking the first mate").
-- Settings -> Devices' first mates list says of one this computer takes work for but cannot control "Cannot control it · This computer takes work for it",
+- Settings -> Devices' first mates list says of one this computer takes work for but cannot control "Cannot control it This computer takes work for it",
   with no Switch (`docs/view.md`,
   "A computer that cannot control");
   the row of the first mate its window shows says it takes work only once that work is set up.
@@ -184,7 +184,7 @@ The app checks them itself, so they hold whichever decision model answers and wh
   Both go through `inf:devices:set-hours` with a device's id,
   or `"this"` for the first mate's own computer,
   and the hours or null,
-  and each change leaves one Activity line naming who changed it and the computer ("Captain · set the hours Mac mini takes work the app sends it on its own").
+  and each change leaves one Activity line naming who changed it and the computer ("Captain set the hours Mac mini takes work the app sends it on its own").
   A device that runs no work, an id not on the list and a zone the computer does not know are refused.
 - **Where they show.**
   Each computer's row reads "Takes work the app sends it on its own at any time", or "only" followed by its hours in the window's language, naming the zone when it is not the window's own.
@@ -822,7 +822,7 @@ How this Mac reaches each computer it set up over Remote Login is kept in `devic
 `connection` is how it reaches this Mac: `ssh` when it reaches this Mac only through this Mac's own SSH connection to `address` (below, "Through the home's SSH"), as every Mac added by its address does, and `network` when it dials this Mac's address itself.
 `cleanups` holds what this Mac has yet to remove on a computer it took off the list (below, "Removing it there"): `{ "<id>": { "address", "name", "at" } }`, bound to that computer's id.
 A computer found again over Remote Login keeps the address that found it, whichever way it was added first, so Match and Remove reach it there; on a home run from source, Match builds its commit over the connection instead ("Matching the home's build").
-Settings -> Devices names it by it ("a computer · sam@mini.local").
+Settings -> Devices names it by it ("a computer sam@mini.local").
 A file that cannot be read leaves every computer on the list and none reached over SSH, and is never written over, so nothing in it is lost; moving it away starts it over.
 
 ### Updating by itself
@@ -2863,16 +2863,35 @@ The tab after Usage, built to the agreed design in the design skill's `component
   Under home's ways, "Addresses your devices gave" lists each address a window gave this Mac in mono, "added by MacBook Air today 14:06", with Remove (above, "An address a window gave").
   On home, a named standby's inspector reads its saved endpoints by device ID and labels them Last reported for takeover, not as proof of current reach.
   It does not ask a device for addresses or substitute a saved SSH destination for them.
-  A Mac that only controls this first mate (a `view`) reads "a computer · joined today 14:06 · seen just now" with its dot `ok` and "Controlling your first mate now" under it while Infinitary is open there and connected (`controlling` on its row), and "a computer · joined today 14:06 · out of reach since 14:02" with its dot `warn` once its last connection goes.
+  A Mac that only controls this first mate (a `view`) reads "a computer joined today 14:06 seen just now" with its dot `ok` and "Controlling your first mate now" under it while Infinitary is open there and connected (`controlling` on its row),
+  and "a computer joined today 14:06 out of reach since 14:02" with its dot `warn` once its last connection goes.
   The home hears a view come and go through the connection's `onViewDevice`, held by `WorkDevices`, and keeps when it was last seen in `seen.json`, so a restart still says since when.
-  A device that may run work - a Mac, or a computer that only runs work - is drawn in `components/machines/MachineRow`'s shape, and a Mac's summary leads with "Controlling your first mate now" while Infinitary is open there (`controlling`, read as for a view), its dot and state following its work: "Running as Builder" with "another user on this computer · runs work only, while Builder is logged in · seen just now", or another Mac's name with "a computer · joined today 14:06 · seen just now"; then "Runs website and api · Signed in to Codex and GitHub" (or "Runs no project yet", "No sign-ins yet"); its dot `ok` in reach, `idle` while its connection is being made and `warn` out of reach; and on the right "1 task" in the accent, "idle", "connecting" while its SSH connection is being made, or "out of reach" in `--warn`.
+  A device that may run work - a Mac,
+  or a computer that only runs work - is drawn in `components/machines/MachineRow`'s shape,
+  and a Mac's summary leads with "Controlling your first mate now" while Infinitary is open there (`controlling`,
+  read as for a view),
+  its dot and state following its work:
+  "Running as Builder" with "another user on this computer runs work only,
+  while Builder is logged in seen just now",
+  or another Mac's name with "a computer joined today 14:06 seen just now";
+  then "Runs website and api Signed in to Codex and GitHub" (or "Runs no project yet",
+  "No sign-ins yet");
+  its dot `ok` in reach,
+  `idle` while its connection is being made and `warn` out of reach;
+  and on the right "1 task" in the accent,
+  "idle",
+  "connecting" while its SSH connection is being made,
+  or "out of reach" in `--warn`.
   Out of reach it reads "out of reach since 14:02", or "not logged in since this computer restarted" for another user on this Mac nobody has logged in as since.
   Connected on another version of Infinitary, a line under its summary says which, "Has Infinitary 0.1.20, older than this computer's.", with "It takes no new work until it is updated." in `--warn` while it takes none, its dot `warn` and "no new work" on the right; Match stands before Remove (above, "Another version, and updating").
   Under it, each copy's version: "Its app has Infinitary 0.8.3, older than this computer's." in `--warn` while the app open there is behind, "Its work runs Infinitary 0.8.4, as this computer does.", or one line, "Its app and its work run Infinitary 0.8.4, as this computer does.", when both run this computer's; a Mac that only controls and a phone say their app's the same way, a phone's as "Its app has version 0.1.0 (212)."
   (above, "Each copy's version").
   Match on one too old to update from here makes the command for it, for another Mac or for another user on this Mac.
 - **Bringing a computer back**: added by a command and out of reach with `addressChanged`, a computer's row adds "It still looks for this computer at its old address." under its summary, for another Mac with "A new command run there brings it back.", and for another user on this Mac with "A new command run as Builder brings it back."; Make a command opens the command panel for that kind.
-- **Held on the local network**: a computer a command added that macOS holds on the local network (above, "Held on the local network") reads "a computer · joined today 14:06 · out of reach", and adds under its summary "It has not reached this computer since it joined. macOS lets Infinitary on Mac mini use your local network only once someone there allows it.
+- **Held on the local network**:
+  a computer a command added that macOS holds on the local network (above,
+  "Held on the local network") reads "a computer joined today 14:06 out of reach",
+  and adds under its summary "It has not reached this computer since it joined. macOS lets Infinitary on Mac mini use your local network only once someone there allows it.
   Added by its address, this computer reaches it with your SSH key instead.", with a secondary Add it by its address before Remove.
   It opens one question in place: "Where to reach Mac mini" over "The address you use with SSH for it, as sam.
   Remote Login must be on there.", an address field with "sam@mini.local" as its placeholder, Add it and Cancel.
@@ -2880,7 +2899,17 @@ The tab after Usage, built to the agreed design in the design skill's `component
 - **A Mac that has not finished setting up**: a Mac whose window is connected and whose work cannot be set up (above, "A Mac that has not finished setting up") adds its reason under its summary, such as "Its work cannot start: Infinitary on iMac is not allowed to run in the background.
   On a Mac, turn it on there in System Settings › General › Login Items.", with a secondary Fix it, which asks its window to check again, before Add it by its address and Remove.
   Held on the local network it keeps that line instead; while its work is starting it reads "Its work on iMac is starting." with "setting up" on the right and no Fix it.
-- **Reached over your SSH**: a computer added by its address reads "a computer · sam@mini.local · connected using SSH" once its work said hello through the connection (`ssh` on its entry, `SshConnections.state`), "connecting using SSH…" before, and after an operation held it (an update, a change of address, finding it again) or a move of its work's folder, which make the connection again by design (`fresh` on the line, until an attempt fails), "reconnecting using SSH…" while this Mac tries again by itself after a drop, and Devices distinguishes these active attempts from an out-of-reach warning.
+- **Reached over your SSH**:
+  a computer added by its address reads "a computer sam@mini.local connected using SSH" once its work said hello through the connection (`ssh` on its entry,
+  `SshConnections.state`),
+  "connecting using SSH…" before,
+  and after an operation held it (an update,
+  a change of address,
+  finding it again) or a move of its work's folder,
+  which make the connection again by design (`fresh` on the line,
+  until an attempt fails),
+  "reconnecting using SSH…" while this Mac tries again by itself after a drop,
+  and Devices distinguishes these active attempts from an out-of-reach warning.
   Every reader takes one reach value, `reachFrom` (`reachOf` in the core): in reach, connecting, reconnecting, or out of reach.
   `deviceConnecting` is that value being connecting, and published task places, sign-ins and placement explanations carry the reach value instead of compatibility flags.
   Subscriptions' device sign-ins, Projects' Runs on, the device forge rows, Remove's question and the remove-when-back line say "connecting" from it.
@@ -2937,7 +2966,7 @@ The tab after Usage, built to the agreed design in the design skill's `component
   It is out of reach."
   ("It is connecting." while its connection is being made) over "Its unmerged work on website is still there.
   Wait, and it comes here before Mac mini is removed.", with Remove when it is back and a danger Remove now, out of reach.
-  Waiting reads "out of reach · removed when it is back" ("connecting · removed when it is back" while its connection is being made), with Keep it in place of Remove.
+  Waiting reads "out of reach removed when it is back" ("connecting removed when it is back" while its connection is being made), with Keep it in place of Remove.
   A computer connected that takes no new work is asked the same, with "Remove Mac mini?
   It takes no new work." over "… Update it, and its work comes here before Mac mini is removed." and Remove once it is updated, since its work can come here only once it takes work again.
 - **+ A computer** opens the address form at once, with the caret in its field (captain's pick on INF-4926): "The other computer's address" over "The one you use with SSH.
@@ -2958,7 +2987,14 @@ The tab after Usage, built to the agreed design in the design skill's `component
   **+ Running as another user** makes the command for another user on this Mac at once.
   **+ A phone**, offered on every build, opens the scan-code panel (`docs/ios.md`).
   An Add press, or one of the two ways under + A computer, brings the panel it opens into view, since a tab scrolled to its foot holds the top out of sight, and moves focus to its first control: the phone's step row, or Copy link or Copy command, ringed when a key made the press.
-  The link or command stands in a panel at the top of the tab with Copy link or Copy command, "works once · 9:41 left" and Stop it, then reads what joined (`deviceJoinedLine`), and for a computer that runs work "Give it a project in Projects when you want it to run work.", with Done; once that computer has a sign-in the panel goes, and Done dismisses it before then; or "The link expired before any computer used it."
+  The link or command stands in a panel at the top of the tab with Copy link or Copy command,
+  "works once 9:41 left" and Stop it,
+  then reads what joined (`deviceJoinedLine`),
+  and for a computer that runs work "Give it a project in Projects when you want it to run work.",
+  with Done;
+  once that computer has a sign-in the panel goes,
+  and Done dismisses it before then;
+  or "The link expired before any computer used it."
   (or "The command expired…") with Make a new one.
   Making a new one stops the one it replaces.
   The panel lives in the window's memory alone: it outlives a tab switch, and a restart forgets it.

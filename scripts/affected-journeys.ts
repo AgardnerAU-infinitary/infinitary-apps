@@ -626,6 +626,28 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     request: true,
   },
   {
+    // These journeys reach the integration service through what imports it, and the owners it
+    // keeps behind its methods only one import further than rule 14 reads
+    // (docs/testing/integrations-service-owners.md).
+    paths: [
+      "src/core/integrations/callReach.ts",
+      "src/core/integrations/connectionAdds.ts",
+      "src/core/integrations/connectionEdits.ts",
+      "src/core/integrations/connectionEvents.ts",
+      "src/core/integrations/integrationRoster.ts",
+    ],
+    specs: [
+      "automation-events.spec.ts",
+      "card-places.spec.ts",
+      "event-screen-offer.spec.ts",
+      "integrations-google.spec.ts",
+      "integrations-inbox.spec.ts",
+      "knowledge-gate.spec.ts",
+      "reader-integrations.spec.ts",
+    ],
+    request: true,
+  },
+  {
     // Tool declarations occupy the first mate's context even when the
     // compaction journey does not call those tools (INF-10419).
     paths: ["src/core/orchestrator/firstmateTools.ts", "src/core/orchestrator/firstmateTaskTools.ts"],

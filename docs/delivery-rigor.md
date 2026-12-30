@@ -707,7 +707,7 @@ Critique on a ready plan card, Advise on a Review finding card and Review carefu
 one pill whose border wraps the words and a chevron segment,
 parted by a hairline (design skill Button,
 "A split button";
-`MenuSplit`, which an approval card's Allow button shares, filled by `ReviewModelSplit` in `src/renderer/src/cards/ReviewModelSplit.tsx`).
+`MenuSplit`, which an approval card's Allow button and a plan's approval share, filled by `ReviewModelSplit` in `src/renderer/src/cards/ReviewModelSplit.tsx`).
 The host marks no action for it: the three host-only buttons, `critique`, `advise` and `care: reviewed`, carry the menu (`hasModelMenu` in `src/shared/reviewModels.ts`), so no agent can add one.
 The words half presses as it always has; the chevron is its own Tab stop that opens the menu, as ↓ on it and `cards.review-model` (⌥⌘2) do.
 The menu reuses the record's model menu (docs/task-record.md,

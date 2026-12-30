@@ -95,7 +95,7 @@ Leave and Forget act on the computer their question named; forgetting the shown 
 A computer that removes the phone is forgotten alone: while another is kept, that one shows with a line saying the removed one removed this device; otherwise the removed screen shows as before.
 A first mate moved to another computer (`docs/devices.md`, "Moving the first mate") is followed as the iPhone follows it (`PhoneHomeMove`): each welcome names its home's number, a phone keeps the highest it heard and refuses a welcome with a lower one, and the live frame `inf:home:moved` with a higher number puts the new home's addresses first, keeps the old ones behind them and the same pinned key, and ends the connection so the next dial reaches the new home.
 `PhoneHomeMoveTest` checks that rule on `PhoneHomeMove` across every sequence of up to four welcomes and moves, and two of its examples check that the session refuses a lower welcome and follows a move.
-The Settings button tells TalkBack the computer shown and its reach, as Your computer's row in Settings reads, such as Test Mac mini · Live.
+The Settings button tells TalkBack the computer shown and its reach, as Your computer's row in Settings reads, such as Test Mac mini Live.
 The `homes` part (`HomesJourney`) joins the test home and a second real home (`tests/helpers/phoneSecondHome.ts`) by its pasted link, checks each shows only its own cards, follows the other computer's mark as its home goes offline and back with no switch, switches with Enter, keeps both through a relaunch and leaves each in turn to the first screen; `PhoneKeptMacsTest` checks the list's order across every sequence of up to five joins, shows and forgets of three computers, and `JoinedStoreTest` the saved list and the move from `joined.json`.
 
 ### Joining by its address
@@ -145,7 +145,15 @@ The first screen says the app works with Infinitary on a computer, links the dow
 `PhoneSampleHome` in the kit answers the same connection a joined computer answers, in this process, through a `PhoneSocket` that stands in for the pinned WebSocket; the app's own views draw its cards, tasks and Activity.
 Its words are the catalog's `phoneSample*` messages in the phone's language, its data is the iPhone's three cards and four tasks, and it dials nothing and keeps nothing: no key in Android Keystore, no saved computer, no notification ask and nothing in the home screen widget, which keeps saying no computer is joined.
 Answering a card takes it off the stack and moves its task to Done; a reply under a card joins its thread; a message to the first mate gets one fixed reply saying it stayed on the phone; a started task's Crewmate tab reads an empty session; any other ask is refused with a line saying the sample cannot do it.
-A line under the bar says it is a sample with **Leave the sample**, Settings' Your computer row reads Sample computer · Sample, and Your computer shows only the sample with the same control, which has focus as the page opens from a keyboard, while Enter or Space on the sheet itself leaves after a tap has put the phone in touch mode; leaving, or joining a computer, returns to the first screen, and opening it again starts over.
+A line under the bar says it is a sample with **Leave the sample**,
+Settings' Your computer row reads Sample computer Sample,
+and Your computer shows only the sample with the same control,
+which has focus as the page opens from a keyboard,
+while Enter or Space on the sheet itself leaves after a tap has put the phone in touch mode;
+leaving,
+or joining a computer,
+returns to the first screen,
+and opening it again starts over.
 The first screen itself holds focus as it opens, so a hardware keyboard's first Tab rings the downloads link, then the three ways in (scan, paste and join by its address) and the sample row.
 Each way in and the sample row, here and under Add another computer, ends in a Settings row's arrow (`RowChevron`), which points the way a line reads: right, and left in a right-to-left language such as Arabic, as the iPhone's row chevron does; `PhoneScreensTest` reads each arrow's way from the drawn pixels in English and Arabic.
 Play's reviewers open the sample from the first screen, since the app needs no sign-in.
@@ -1064,7 +1072,11 @@ How a task requests it and how its journeys are chosen is `docs/testing.md`'s, "
 ## Releases on Google Play
 
 `.github/workflows/android-release.yml` is dispatched from merged `main` with a numeric Android `version`, such as `0.1.0`; a dispatch from a branch is refused before anything is built.
-Every job runs on GitHub's free `ubuntu-24.04` runners and checks out the commit the dispatch recorded; none takes a Mac.
+Every job runs on GitHub's free `ubuntu-24.04` runners and none takes a Mac.
+They build the commit the dispatch recorded or, for a crashed build's replacement, the commit in `source`:
+that build's own source plus fixes already on `main`,
+which the first job recomputes from `main` and refuses when it holds any other change (`docs/android/release-steps.md`,
+"Build the fix on the build people have").
 The version code is the workflow's run number, so every upload has a new one, and Play refuses a version code it already holds.
 A rerun of an upload is refused, as `ios-release.yml` refuses one, by the bundle job itself before it lays out the upload key and by the upload job before it reads Play's credentials, since rerunning failed jobs keeps the first attempt's request checks.
 An upload whose outcome is unknown is never sent again: Play Console's internal track shows what it holds, and a new request uploads under a new version code.
@@ -1073,7 +1085,7 @@ An upload whose outcome is unknown is never sent again: Play Console's internal 
 An upload runs six jobs in order, each only after the one before passed:
 
 1. **Android checks.**
-   The whole Android lane, `android.yml`, at the recorded commit, with every emulator journey part, the join on Android 10 through 15 and the release launch check on an unsigned bundle.
+   The whole Android lane, `android.yml`, at the build's source, with every emulator journey part, the join on Android 10 through 15 and the release launch check on an unsigned bundle.
 2. **The bundle.**
    `:app:bundleRelease` builds the release app bundle with R8 in full mode and resource shrinking, and with the Baseline Profiles the libraries ship, such as Compose's, and the app's own once it writes one.
    The build signs it with the upload key, and a check refuses a bundle that `jarsigner` does not verify, or one without a Baseline Profile or the R8 mapping Play needs to read its crash reports.
@@ -1087,13 +1099,23 @@ An upload runs six jobs in order, each only after the one before passed:
    The job reads Play's internal track back and passes only when it holds the build's version code in a completed release.
    Play offers no API for the pre-launch report, so the run's summary says where to read it: Play Console, Test and release, Pre-launch report, when Google makes one.
 6. **The tag.**
-   The build's source commit is tagged `android-v<version>`, apart from the desktop's `v<version>` and the iPhone's `phone-v<version>`, as "The phone's tag" in `docs/ios.md` says; it is the only job whose token may write.
+   The build's source commit is tagged `android-v<version>`,
+   apart from the desktop's `v<version>` and the iPhone's `phone-v<version>`,
+   as "The phone's tag" in `docs/ios.md` says;
+   it is the only job whose token may write to the repository.
 
 Play App Signing holds the key the installed app is signed with, so the upload key only proves that an upload came from this project, and Google can replace a lost one.
-The upload key and the service account's key are kept in Infinitary's Secrets and copied to the `android-release` environment, which only `main` may use; only the bundle, upload, internal track and move jobs and the desktop release's Play job, which lists the production track's releases for a stable, name it, and the bundle and upload jobs read `main`'s Gradle cache without writing one.
+The upload key and the service account's key are kept in Infinitary's Secrets and copied to the `android-release` environment,
+which only `main` may use;
+only the bundle,
+upload,
+internal track,
+move and step jobs and the desktop release's Play job,
+which lists the production track's releases for a stable,
+name it,
+and the bundle and upload jobs read `main`'s Gradle cache without writing one.
 
-A move sends a build the internal track already holds to the closed test (Play's `alpha` track) or to production: dispatch with `move` and `build`, the upload run's number.
-Each move asks the captain first, as TestFlight's external groups and the App Store do.
+The steps that take an uploaded build to the closed test (Play's `alpha` track) and then to everyone, and the drill when one must stop, are in `docs/android/release-steps.md`.
 The move job captures and validates the localized listing,
 then sends its supported assets and the build to Play in one commit,
 so Google's review of the listing never refuses the build (`docs/android/play-commits-in-review.md`).

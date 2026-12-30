@@ -162,17 +162,17 @@
   "devicesHomeKeyWay": "Jeho „Vzdálené přihlášení“ možná čte klíče z jiného souboru. Nastavte ho raději pomocí příkazů.",
   "devicesHomeLeftNothing": {
     "plural": "count",
-    "one": "{count} další krok nezahájen · na počítači {computer} se nic nezměnilo",
-    "few": "{count} další kroky nezahájeny · na počítači {computer} se nic nezměnilo",
-    "many": "{count} dalšího kroku nezahájeno · na počítači {computer} se nic nezměnilo",
-    "other": "{count} dalších kroků nezahájeno · na počítači {computer} se nic nezměnilo"
+    "one": "{count} další krok nezahájen\u2003na počítači {computer} se nic nezměnilo",
+    "few": "{count} další kroky nezahájeny\u2003na počítači {computer} se nic nezměnilo",
+    "many": "{count} dalšího kroku nezahájeno\u2003na počítači {computer} se nic nezměnilo",
+    "other": "{count} dalších kroků nezahájeno\u2003na počítači {computer} se nic nezměnilo"
   },
   "devicesHomeLeftRunning": {
     "plural": "count",
-    "one": "{count} další krok nezahájen · váš první důstojník dál běží na počítači {computer}",
-    "few": "{count} další kroky nezahájeny · váš první důstojník dál běží na počítači {computer}",
-    "many": "{count} dalšího kroku nezahájeno · váš první důstojník dál běží na počítači {computer}",
-    "other": "{count} dalších kroků nezahájeno · váš první důstojník dál běží na počítači {computer}"
+    "one": "{count} další krok nezahájen\u2003váš první důstojník dál běží na počítači {computer}",
+    "few": "{count} další kroky nezahájeny\u2003váš první důstojník dál běží na počítači {computer}",
+    "many": "{count} dalšího kroku nezahájeno\u2003váš první důstojník dál běží na počítači {computer}",
+    "other": "{count} dalších kroků nezahájeno\u2003váš první důstojník dál běží na počítači {computer}"
   },
   "devicesHomeLinger": "Aby váš první důstojník běžel i po restartu, musí administrátor na počítači {computer} jednou spustit tento příkaz:",
   "devicesHomeNoPrivate": "Počítač {computer} nemá adresu v privátní síti, takže se k němu tento počítač nemůže připojit.",
@@ -285,7 +285,7 @@
   "devicesMovePanelFootStopped": "Váš první důstojník se kvůli poslednímu kopírování zastavil, takže přesun už nelze zrušit. Když některý z počítačů spí, přesun se pozastaví.",
   "devicesMovePanelLeft": "Asi {duration}, než se váš první důstojník pozastaví",
   "devicesMovePanelLeftLater": "Zbývající čas se zobrazí po minutě kopírování",
-  "devicesMovePanelPausedAt": "Zahájeno v {time} · pozastaveno v {paused}",
+  "devicesMovePanelPausedAt": "Zahájeno v {time}, pozastaveno v {paused}",
   "devicesMovePanelPausedFor": "Pozastaveno {duration}",
   "devicesMovePanelPausedSoFar": "Zatím pozastaveno {duration}",
   "devicesMovePanelSecretsStay": "Vaše tajné údaje se nepodařilo zapečetit pro počítač {computer}, takže zůstanou na tomto počítači.",
@@ -452,10 +452,10 @@
   "devicesRemoteBack": "Počítač {name} je zpět",
   "devicesRemoteChangesOff": "Změny jsou vypnuté",
   "devicesRemoteControlling": "Ovládání počítače {name}",
-  "devicesRemoteLineCatchingUp": "· doplňuje se",
+  "devicesRemoteLineCatchingUp": "doplňuje se",
   "devicesRemoteLineOutOfReach": "je mimo dosah",
-  "devicesRemoteLineOutOfReachSince": "je mimo dosah · od",
-  "devicesRemoteLineReadOnly": "· jen pro čtení",
+  "devicesRemoteLineOutOfReachSince": "je mimo dosah od",
+  "devicesRemoteLineReadOnly": "jen pro čtení",
   "devicesRemoteOutOfReach": "Počítač {name} je mimo dosah",
   "devicesRestart": "Restartovat Infinitary",
   "devicesRestartBusy": "Počítač {device} se právě aktualizuje, přesouvá nebo odebírá.",

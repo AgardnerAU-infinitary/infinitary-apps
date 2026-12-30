@@ -162,17 +162,17 @@
   "devicesHomeKeyWay": "Возможно, его «Удаленный вход» читает ключи из другого файла. Вместо этого настройте его с помощью команд.",
   "devicesHomeLeftNothing": {
     "plural": "count",
-    "one": "Ещё {count} шаг не начат · на компьютере {computer} ничего не изменилось",
-    "few": "Ещё {count} шага не начаты · на компьютере {computer} ничего не изменилось",
-    "many": "Ещё {count} шагов не начато · на компьютере {computer} ничего не изменилось",
-    "other": "Ещё {count} шага не начаты · на компьютере {computer} ничего не изменилось"
+    "one": "Ещё {count} шаг не начат\u2003на компьютере {computer} ничего не изменилось",
+    "few": "Ещё {count} шага не начаты\u2003на компьютере {computer} ничего не изменилось",
+    "many": "Ещё {count} шагов не начато\u2003на компьютере {computer} ничего не изменилось",
+    "other": "Ещё {count} шага не начаты\u2003на компьютере {computer} ничего не изменилось"
   },
   "devicesHomeLeftRunning": {
     "plural": "count",
-    "one": "Ещё {count} шаг не начат · ваш старпом продолжает работать на компьютере {computer}",
-    "few": "Ещё {count} шага не начаты · ваш старпом продолжает работать на компьютере {computer}",
-    "many": "Ещё {count} шагов не начато · ваш старпом продолжает работать на компьютере {computer}",
-    "other": "Ещё {count} шага не начаты · ваш старпом продолжает работать на компьютере {computer}"
+    "one": "Ещё {count} шаг не начат\u2003ваш старпом продолжает работать на компьютере {computer}",
+    "few": "Ещё {count} шага не начаты\u2003ваш старпом продолжает работать на компьютере {computer}",
+    "many": "Ещё {count} шагов не начато\u2003ваш старпом продолжает работать на компьютере {computer}",
+    "other": "Ещё {count} шага не начаты\u2003ваш старпом продолжает работать на компьютере {computer}"
   },
   "devicesHomeLinger": "Чтобы старпом продолжал работать после перезагрузки, администратор должен один раз выполнить это на компьютере {computer}:",
   "devicesHomeNoPrivate": "У компьютера {computer} нет адреса в частной сети, поэтому этот компьютер не может к нему подключиться.",
@@ -285,7 +285,7 @@
   "devicesMovePanelFootStopped": "Старпом остановился для последней копии, поэтому переезд уже нельзя отменить. Переезд приостанавливается, пока любой из компьютеров спит.",
   "devicesMovePanelLeft": "Примерно {duration} до паузы старпома",
   "devicesMovePanelLeftLater": "Оставшееся время появится через минуту копирования",
-  "devicesMovePanelPausedAt": "Начат в {time} · пауза с {paused}",
+  "devicesMovePanelPausedAt": "Начат в {time}, пауза с {paused}",
   "devicesMovePanelPausedFor": "На паузе {duration}",
   "devicesMovePanelPausedSoFar": "На паузе уже {duration}",
   "devicesMovePanelSecretsStay": "Ваши Секреты не удалось запечатать для компьютера {computer}, поэтому они остаются на этом компьютере.",
@@ -452,10 +452,10 @@
   "devicesRemoteBack": "Компьютер {name} снова на связи",
   "devicesRemoteChangesOff": "Изменения отключены",
   "devicesRemoteControlling": "Управление компьютером {name}",
-  "devicesRemoteLineCatchingUp": "· загружает изменения",
+  "devicesRemoteLineCatchingUp": "загружает изменения",
   "devicesRemoteLineOutOfReach": "вне досягаемости",
-  "devicesRemoteLineOutOfReachSince": "вне досягаемости · с",
-  "devicesRemoteLineReadOnly": "· только чтение",
+  "devicesRemoteLineOutOfReachSince": "вне досягаемости с",
+  "devicesRemoteLineReadOnly": "только чтение",
   "devicesRemoteOutOfReach": "Компьютер {name} вне досягаемости",
   "devicesRestart": "Перезапустить Infinitary",
   "devicesRestartBusy": "Компьютер {device} сейчас обновляется, переносится или удаляется.",

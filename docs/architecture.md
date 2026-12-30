@@ -978,6 +978,7 @@ The app's own release workflows and Homebrew cask distribution carry the release
   and either build fails,
   naming what brought it in,
   when its bundle keeps the catalog's table of every message (`docs/i18n/bundles-without-the-table.md`).
+  The main build fails the same way when a file the silence guard loads keeps it.
 - **Signing (decision from review pass 2)**:
   Developer ID Application identity of the team `packaging/release-identity.json` names (**Infinitary Labs,
   Inc.,

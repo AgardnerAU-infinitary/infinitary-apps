@@ -282,7 +282,7 @@ internal fun ReachLine(session: PhoneSession, reach: PhoneReach, onPress: () -> 
     ) {
         Box(Modifier.size(7.dp).background(if (reach == PhoneReach.Lost) palette.warning else palette.idle, CircleShape))
         Spacer(Modifier.size(PhoneTheme.space2))
-        Text(words, style = PhoneFonts.micro, color = palette.secondary)
+        Text(words, style = PhoneFonts.caption, color = palette.secondary)
     }
 }
 
@@ -300,9 +300,9 @@ internal fun SampleLine(onLeave: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(PhoneMessages.`phoneSampleBand`(), style = PhoneFonts.micro, color = palette.secondary, textAlign = TextAlign.Center)
+        Text(PhoneMessages.`phoneSampleBand`(), style = PhoneFonts.caption, color = palette.secondary, textAlign = TextAlign.Center)
         Text(
-            PhoneMessages.`phoneSampleLeave`(), style = PhoneFonts.micro, color = palette.accent,
+            PhoneMessages.`phoneSampleLeave`(), style = PhoneFonts.caption, color = palette.accent,
             modifier = Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(PhoneTheme.controlRadius))
                 .clickable(role = Role.Button, onClick = onLeave).padding(horizontal = PhoneTheme.space2, vertical = PhoneTheme.space3)
                 .wrapContentHeight(Alignment.CenterVertically).testTag("leave-sample"),
@@ -566,7 +566,8 @@ internal fun NewCards(count: Int, onPress: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            words.uppercase(), style = PhoneFonts.micro, fontWeight = FontWeight.Medium, color = palette.accent, maxLines = 1, softWrap = false,
+            // Digits of one width: Space Grotesk's own differ, so the pill beside the message box would move as the count changes.
+            words, style = PhoneFonts.caption.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Medium, color = palette.accent, maxLines = 1, softWrap = false,
             modifier = Modifier.background(palette.accentDim, RoundedCornerShape(6.dp)).padding(horizontal = PhoneTheme.space2, vertical = 3.dp),
         )
     }

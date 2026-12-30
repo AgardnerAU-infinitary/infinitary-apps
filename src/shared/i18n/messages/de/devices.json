@@ -160,13 +160,13 @@
   "devicesHomeKeyWay": "Seine Remote-Anmeldung liest Schlüssel womöglich aus einer anderen Datei. Richte es stattdessen mit Befehlen ein.",
   "devicesHomeLeftNothing": {
     "plural": "count",
-    "one": "{count} weiterer Schritt nicht begonnen · auf {computer} hat sich nichts geändert",
-    "other": "{count} weitere Schritte nicht begonnen · auf {computer} hat sich nichts geändert"
+    "one": "{count} weiterer Schritt nicht begonnen\u2003auf {computer} hat sich nichts geändert",
+    "other": "{count} weitere Schritte nicht begonnen\u2003auf {computer} hat sich nichts geändert"
   },
   "devicesHomeLeftRunning": {
     "plural": "count",
-    "one": "{count} weiterer Schritt nicht begonnen · dein erster Offizier läuft auf {computer} weiter",
-    "other": "{count} weitere Schritte nicht begonnen · dein erster Offizier läuft auf {computer} weiter"
+    "one": "{count} weiterer Schritt nicht begonnen\u2003dein erster Offizier läuft auf {computer} weiter",
+    "other": "{count} weitere Schritte nicht begonnen\u2003dein erster Offizier läuft auf {computer} weiter"
   },
   "devicesHomeLinger": "Damit dein erster Offizier nach einem Neustart weiterläuft, führt ein Administrator dies einmal auf {computer} aus:",
   "devicesHomeNoPrivate": "{computer} hat keine Adresse in einem privaten Netzwerk, daher kann sich dieser Computer nicht mit ihm verbinden.",
@@ -279,7 +279,7 @@
   "devicesMovePanelFootStopped": "Dein erster Offizier hat für die letzte Kopie angehalten, daher lässt sich der Umzug nicht mehr abbrechen. Der Umzug pausiert, solange einer der Computer schläft.",
   "devicesMovePanelLeft": "Noch etwa {duration}, bis dein erster Offizier pausiert",
   "devicesMovePanelLeftLater": "Die Restzeit erscheint nach einer Minute Kopieren",
-  "devicesMovePanelPausedAt": "Gestartet {time} · pausiert seit {paused}",
+  "devicesMovePanelPausedAt": "Gestartet {time}, pausiert seit {paused}",
   "devicesMovePanelPausedFor": "{duration} pausiert",
   "devicesMovePanelPausedSoFar": "Bisher {duration} pausiert",
   "devicesMovePanelSecretsStay": "Deine Geheimnisse ließen sich nicht für {computer} versiegeln und bleiben auf diesem Computer.",
@@ -436,10 +436,10 @@
   "devicesRemoteBack": "{name} ist wieder da",
   "devicesRemoteChangesOff": "Änderungen sind aus",
   "devicesRemoteControlling": "{name} wird gesteuert",
-  "devicesRemoteLineCatchingUp": "· holt auf",
+  "devicesRemoteLineCatchingUp": "holt auf",
   "devicesRemoteLineOutOfReach": "ist außer Reichweite",
-  "devicesRemoteLineOutOfReachSince": "ist außer Reichweite · seit",
-  "devicesRemoteLineReadOnly": "· nur lesen",
+  "devicesRemoteLineOutOfReachSince": "ist außer Reichweite seit",
+  "devicesRemoteLineReadOnly": "nur lesen",
   "devicesRemoteOutOfReach": "{name} ist außer Reichweite",
   "devicesRestart": "Infinitary neu starten",
   "devicesRestartBusy": "{device} wird gerade aktualisiert, verschoben oder entfernt.",

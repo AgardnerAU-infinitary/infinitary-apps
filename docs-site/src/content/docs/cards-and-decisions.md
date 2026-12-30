@@ -33,7 +33,7 @@ Point at the project part, or move to it with Tab, to see the project's name, ho
 Point at the number to see the task's summary.
 Clicking either part, or pressing Enter on it, opens the task.
 A task key in a card's words, in its thread, in the conversation's words or in the Activity panel splits the same way, and its parts work the same.
-A card your first mate writes names no task in its top line. It names the projects of the tasks it acts on or mentions instead, such as `APP · WEB · first mate`, and a count such as `+1` for any projects past the first two.
+A card your first mate writes names no task in its top line. It names the projects of the tasks it acts on or mentions instead, such as `APP WEB first mate`, and a count such as `+1` for any projects past the first two.
 Point at a project, or move to it with Tab, to see its summary; clicking it opens the task from that project.
 
 ## The list
@@ -343,6 +343,23 @@ Your choice changes the button's words and the line above the buttons, and runs 
 It holds on that card only, and your other windows show it too.
 Press Delete on the arrow to go back to the choice the card came with.
 In the iPhone, iPad and Android apps, each choice is its own button.
+
+## Choose settings as you approve a plan
+
+When a plan lists the tasks its approval will start, its main button has a small arrow beside its words that opens a menu of settings for those tasks.
+It begins on **Usual settings**: press the button without opening the menu and the tasks start as they always have.
+
+- **Computer** chooses where they run, when you have more than one computer for the project.
+- **Start** holds them until a time you set, the next time your clock reads it. A task that also needs other work done first starts at the later of the two.
+- **Model** chooses the model they run on.
+- **Priority** puts them ahead of or behind your other tasks.
+- **Merging** is **Merges on its own**, once a task's checks pass, or **Asks first**, even where a rule of yours would let it merge.
+
+What you pick shows in one line above the buttons and starts nothing until you press the button.
+It holds on that card only, and your other windows show it too.
+What you type for one task wins for that task.
+Choose **Usual settings**, or press Delete on the arrow, to clear every pick.
+In the iPhone, iPad and Android apps, the button has no arrow and approves with the usual settings.
 
 ## Critique a plan
 

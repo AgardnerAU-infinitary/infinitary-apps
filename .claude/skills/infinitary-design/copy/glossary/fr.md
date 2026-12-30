@@ -302,7 +302,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Take back (a listing the person shared) | Retirer | Ends the listing only; copies people added stay, so it never reads as deleting. |
 | Take control / Return control (a task's browser) | Prendre le contrôle / Rendre le contrôle | The browser's two buttons, and the words around them, on a computer and on a phone. |
 | task | tâche | Feminine, so feed lines about a task agree ("Terminée", "Écartée"). |
-| task board / its lanes | tableau des tâches / En attente de vous, Réserve, En attente, En cours, Terminées · 7 j | |
+| task board / its lanes | tableau des tâches / En attente de vous, Réserve, En attente, En cours, Terminées, 7 derniers jours | |
 | task status (Backlog / Queued / Starting / Working / Idle / Interrupted / Waiting on you / Done / Dropped) | Réserve / En attente / Démarrage / Au travail / Au repos / Interrompue / En attente de vous / Terminée / Écartée | The word beside a task's status mark, on the desktop and the phone alike. |
 | tenant (a Microsoft Entra tenant) | locataire | Microsoft's own French word ("restrictions de locataire"); in the administrator guide's section on the crew's browser. |
 | test call (a live voice model's check) | appel de test | "un court appel de test". |

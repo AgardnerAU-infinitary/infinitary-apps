@@ -366,6 +366,10 @@ export type SetupExtras = {
   reviewerChooser?: import("@core/orchestrator/reviewerChoice").ReviewerChooser;
   /** The models placed where a review would run, as the stand-in router lists them for that question. */
   reviewerModels?: import("@core/orchestrator/reviewerChoice").ReviewerModelsReading["models"];
+  /** Each model placed at a level, as the stand-in router lists them on this computer or on another one. */
+  placedModels?: (
+    where: "here" | "away",
+  ) => ReturnType<import("@core/routing/router").Router["switchModels"]>;
   /** Spies on every router.decide() call, to check what commission() passed it. */
   onRouteDecide?: (args: {
     taskId: string;
@@ -792,6 +796,11 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
             },
             models: extras.reviewerModels ?? [],
           }),
+          switchModels: (
+            _prompt: string,
+            _shape: WorkShape,
+            options: Pick<import("@core/routing/router").PreparedRouteOptions, "pool">,
+          ) => extras.placedModels?.(options.pool ? "away" : "here") ?? [],
           // The settle card's crewmate fact: the real router falls back
           // to the raw id when the catalog holds no label.
           modelLabel: (ref: { provider: string; id: string }) => ref.id,

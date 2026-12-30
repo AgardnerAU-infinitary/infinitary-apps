@@ -733,7 +733,12 @@ Drop task and Discard ("One drop"), stronger-model retries, provider retries and
 The one exception to "Recorded waits" ("a wait with no recorded event shows no time") is a "Background work" wait (`id: "job"`): it has no scheduled end, so it never carries a `next` event and nothing estimates when it finishes, but the host knows when it began.
 `WorkPostures.workWaitFacts` reads `jobSince`, the earlier of the host job's start (`oldestRunningJob`) and the client's first reported work (`clientJobsSince`), only while a job runs, so a start left over after the work ended is dropped; `taskWaitsOf` puts it in the wait's `since`.
 A crewmate's check-back that owns the wait keeps its own `since` and its `check-back` event instead.
-Only the task record and the phone's record say it, as `Background work · running since <time>` where the start is known and no check-back owns the wait (in the header's status line, or in the attention section where that owns the wait; without a known start the wait reads as the bare label), one catalog message (`taskWaitBackgroundRunningSince`) so every language words the whole line; tiles and rows still show no time for it.
+Only the task record and the phone's record say it,
+as `Background work running since <time>` where the start is known and no check-back owns the wait (in the header's status line,
+or in the attention section where that owns the wait;
+without a known start the wait reads as the bare label),
+one catalog message (`taskWaitBackgroundRunningSince`) so every language words the whole line;
+tiles and rows still show no time for it.
 
 ## Ready waiting is a presentation projection
 
@@ -811,7 +816,13 @@ A level's gate that is the level the work asked for is that ask's own wait: a pr
 Its words say it starts by itself once a model at that level has allowance, and that the first mate can start it sooner on another model.
 When no allowance reset can end that wait, the gate carries why (`TaskGate.cause`, set by the hold that routed it): `empty` when no model is placed at the level, and `pictures` when the task carries pictures and every model placed there reads text only (`docs/routing.md`, "Pictures").
 The words then say that, and that it starts once a model is placed there, or one there reads pictures; the record's wait and queue line read the same cause, so none of them names allowance.
-Any other gate on queued work is one first mate set with `start_after`: a level's allowance, a plan's allowance by its provider's name, or a time in this computer's zone.
+Any other gate on queued work is one first mate set with `start_after`:
+a level's allowance,
+a plan's allowance by its provider's name,
+or a time in this computer's zone,
+which the captain may also have picked as they approved its plan (`docs/task-graph.md`,
+"Settings picked at approval"),
+so a time's words name nobody.
 The captain's own gate and live gates on underway work keep the paused box above.
 An allowance gate left over from before the work started does not.
 
@@ -1146,7 +1157,7 @@ The window draws its overview from the shared task facts (`TaskFactRows`, `TaskF
    A backlog parent with open parts, one that waits for your Start and runs no program of its own, neither blocked nor waiting on a dropped task, says what its parts wait on: its last part by name (`Its last part waits for your Start`, `Its last part is waiting on you`, `Waiting for its last part`), or how many are open with each status counted, most pressing first, and that the parent closes by itself once its parts close; the status pill shows no reason beside it.
    The open work under its finished parts, the record's `partsUnderFinished` (down each line from a finished part, the nearest open task), is counted the same way after the open parts (`Under its finished parts: 1 working`), and alone under `Waiting for the work under its finished parts` when no part of its own is open, so the sentence names the work its pill reads (INF-13436).
    Its pill's word follows those parts: the most pressing among them, so it reads Working while a part works and Waiting on you while a part's card waits, from the row's `partsStatus` (`settlePartsStatus`, INF-6805), which reads a part's own open parts too, so a parent of a parent follows its deepest work, and reads a finished part as the open work under it (INF-13436); a blocked parent keeps Backlog, and its bar stays its own, so it never offers a part's Show the card or Continue.
-   A queued parent, which starts by itself when nothing holds it, and a program say their queue line, `Waiting for its parts · since <date>` (`queueWaitOf`, `src/core/tasks/queueWait.ts`).
+   A queued parent, which starts by itself when nothing holds it, and a program say their queue line, `Waiting for its parts since <date>` (`queueWaitOf`, `src/core/tasks/queueWait.ts`).
 2. On a task closed as done, the Delivered row: each delivery fact the close read, with how it is known (`RecordDelivered`).
 3. The task's place among other tasks as rows of keys: Part of, Waits on, Holds up and Parts, and the outside issue it answers as a link under Issue (`RecordRelations`; `docs/agents-reach.md`, "A reader's offer rows").
    Parts is a fold, open at first, its summary the count of closed parts and a bar of them by status; open, it lists every part in filing order, each with its status mark, title, key and status word, and pressing a part opens its record (`RecordParts`, `TaskDetail.parts`, INF-6805).
@@ -1156,7 +1167,11 @@ The window draws its overview from the shared task facts (`TaskFactRows`, `TaskF
 4. The goal, whole, with the captain's words folded under it, closed, the fold's name counting them ("Your 2 messages"); the fold also holds why a crew filing was filed and why the first mate built without a plan (`RecordGoal`, `recordWordsFoldName`).
    The title stays the task's one line in the chrome.
 5. Project, Now, Progress and the Browser line, as the summary draws them.
-   Project names the task's project, and in a project of several repositories the repository it works in beside it ("Harbor Ledger · ledger-api"; `projectFact`, `src/renderer/src/character/crew/projectFact.ts`, and `PhoneRecord.projectFact` on the phone).
+   Project names the task's project,
+   and in a project of several repositories the repository it works in beside it ("Harbor Ledger ledger-api";
+   `projectFact`,
+   `src/renderer/src/character/crew/projectFact.ts`,
+   and `PhoneRecord.projectFact` on the phone).
    Tags follows Project once the project has tags or the task carries one: the tags it carries, then Edit tags (`RecordTags`, `docs/task-tags.md`).
 6. One row of facts under a hairline, as the summary's footer row: the model, the task's Difficulty badge (the level its routing asked for), the reasoning, the change with its checks as one cell, the review, Delivery, Priority when the task is not normal (Urgent, High or Low; `taskPriorityWords`), Runs on, a dim mono Use cell and a Run cell beside it ("Live resource use"), then Why this model.
    A backlog parent that runs no program never runs itself, so its record leaves out Now, Delivery, Runs on and Use, and keeps Spend (`partsDoTheWork`); a queued parent and a program keep every fact.
@@ -1598,7 +1613,7 @@ Live rows, and work done this week, are the board's: a view narrows them by key 
 
 Each row carries `match` (`foundTaskViewSchema`): the place, its id where it has one, and a snippet.
 A view draws one muted line from it,
-such as `In a report · …Columnar parquet came out`,
+such as `In a report  …Columnar parquet came out`,
 in the words of `taskMatchLine` (`src/shared/taskMatch.ts`),
 which the panels,
 the board and both phones say alike.

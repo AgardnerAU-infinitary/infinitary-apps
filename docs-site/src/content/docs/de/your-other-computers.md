@@ -346,7 +346,7 @@ Wenn der Computer, auf dem dein erster Offizier lebt, dann verloren geht oder la
 2. Schalte in seiner Zeile **Kann deinen ersten Offizier ausführen** ein.
 
 Er legt eine vollständige Kopie an, dann jede Änderung, die dein erster Offizier speichert.
-Unter diesem Schalter sagt seine Zeile, wo die Kopie steht, etwa **Kopie aktuell** oder **Kopie holt auf · 3 Änderungen**, und solange er außer Reichweite ist, **Kopie von** einer Uhrzeit.
+Unter diesem Schalter sagt seine Zeile, wo die Kopie steht, etwa **Kopie aktuell** oder **Kopie holt auf 3 Änderungen**, und solange er außer Reichweite ist, **Kopie von** einer Uhrzeit.
 Du kannst auf mehr als einem Computer eine Kopie behalten.
 
 Die Kopie enthält die Aufgaben, Karten, Unterhaltung, das Wissen und die Automatisierungen deines ersten Offiziers.

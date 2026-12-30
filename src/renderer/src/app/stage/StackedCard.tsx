@@ -1,4 +1,5 @@
 import { allowMenu, allowReachWords } from "@shared/allowMenu";
+import { hasBuildMenu } from "@shared/buildMenu";
 import { mergeEffectOf } from "@shared/cardActionEffects";
 import { NOTE_DONE_ACTION_ID, wordedNoteDone } from "@shared/cardLeave";
 import { queuedNotesWords } from "@shared/cardNotes";
@@ -19,6 +20,7 @@ import {
 } from "@shared/cards";
 import { carriedWithChoiceWords } from "@shared/choiceCarried";
 import { FSEVENTSD_RESTART_OP } from "@shared/hostOps";
+import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { wordedCardText } from "@shared/i18n/said";
 import { CARD_CHOICE_COMMANDS } from "@shared/keyboard";
@@ -47,6 +49,7 @@ import { afterMergeParts } from "../../cards/afterMergeStrip";
 import { pressQueuedNote } from "../../cards/annotationBridge";
 import { answersLine } from "../../cards/answersLine";
 import { BroughtOver } from "../../cards/BroughtOver";
+import { BuildSplit, buildPickWords } from "../../cards/BuildSplit";
 import { bridgeActionIds } from "../../cards/bridgeActions";
 import { CardAttachment } from "../../cards/CardAttachment";
 import { CardCapture, useCardCaptureShown } from "../../cards/CardCapture";
@@ -96,6 +99,7 @@ import { usePhoneLayout } from "../../phone/phoneLayout";
 import type { CardKindContribution } from "../../plugins/contributions";
 import { startFirstmateMove } from "../../settings/firstmateMove";
 import { settingsPlaceWords } from "../../settings/placeWords";
+import { homeTakesBuildMenu } from "../buildSettings";
 import type { CardMount } from "../cardActions";
 import { endedUnsent } from "../cardDrafts";
 import { mainMessageRefusal } from "../composer";
@@ -271,6 +275,7 @@ export function StackedCard({
   // menu"). A yes a call's voice got ready is the one the button names until
   // it is answered.
   const pickedYes = useShellStore((s) => s.allowPicks[card.id]);
+  const picked = useShellStore((s) => s.buildSettings[card.id]);
   const armedYes = card.actions.find((action) => action.id === armed)?.yes?.kind;
   const allow = useMemo(
     () => allowMenu(card.actions, armedYes ?? pickedYes),
@@ -516,12 +521,17 @@ export function StackedCard({
   // The line at the left, before the choices: the hold's or what goes with them.
   const footLine = filesFirst || carriedLine !== null || broughtLine;
   /** Which menu an action's button carries, if any. */
-  const menuOf = (action: CardAction): "review-model" | "allow" | undefined =>
+  const menuOf = (action: CardAction): "review-model" | "build" | "allow" | undefined =>
     hasModelMenu(action) && homeTakesReviewModels(thisMac)
       ? "review-model"
-      : action.id === allow?.drawn.id
-        ? "allow"
-        : undefined;
+      : hasBuildMenu(action) && homeTakesBuildMenu(thisMac)
+        ? "build"
+        : action.id === allow?.drawn.id
+          ? "allow"
+          : undefined;
+  // What the approval's menu holds now, named above the buttons while anything is picked.
+  const builds = card.actions.find((action) => menuOf(action) === "build");
+  const buildPicks = builds && picked?.actionId === builds.id ? buildPickWords(picked) : undefined;
   // Chat ends the choices wherever the card's field is drawn: under the card's
   // own field, or in the thread's slot under its field (INF-924, INF-9039).
   const chat =
@@ -573,8 +583,8 @@ export function StackedCard({
           alignSelf: "center",
           // The note that a file goes first follows it, at the left.
           marginInlineEnd: footLine ? undefined : "auto",
-          fontFamily: "var(--font-mono)",
-          fontSize: "var(--text-xs)",
+          fontFamily: "var(--font-ui)",
+          fontSize: "var(--text-sm)",
           color: "var(--fg-3)",
           whiteSpace: "nowrap",
         }}
@@ -665,7 +675,9 @@ export function StackedCard({
                 actionOff ??
                 (allow && action.id === allow.drawn.id
                   ? allowReachWords(allow.drawn.yes)
-                  : undefined)
+                  : buildPicks && action.id === builds?.id
+                    ? formatList(buildPicks)
+                    : undefined)
               }
               aria-disabled={unanswered && action.default ? true : undefined}
               // The offer this footer belongs to rides the click, read now.
@@ -708,6 +720,20 @@ export function StackedCard({
               >
                 {button}
               </ReviewModelSplit>
+            );
+          // A ready plan's approval carries the settings of the builds it files.
+          if (menuOf(action) === "build")
+            return (
+              <BuildSplit
+                key={action.id}
+                cardId={card.id}
+                action={action}
+                label={words}
+                variant={footerVariant(action)}
+                busy={Boolean(pending)}
+              >
+                {button}
+              </BuildSplit>
             );
           if (allow && menuOf(action) === "allow")
             return (
@@ -924,6 +950,26 @@ export function StackedCard({
             }}
           >
             {allowReachWords(allow.drawn.yes)}
+          </span>
+        )}
+        {buildPicks && !confirming && (
+          <span
+            data-build-picks=""
+            role="status"
+            style={{
+              // Its own row over the buttons, as an Allow's reach has.
+              flexBasis: "100%",
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "flex-end",
+              columnGap: "var(--space-3)",
+              fontSize: "var(--text-sm)",
+              color: "var(--accent)",
+            }}
+          >
+            {buildPicks.map((words) => (
+              <span key={words}>{words}</span>
+            ))}
           </span>
         )}
         {!confirming && foot?.words && !foot.closes && (

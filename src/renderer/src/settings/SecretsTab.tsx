@@ -1,4 +1,5 @@
 import { hereAs } from "@shared/deviceNames";
+import { FACT_GAP } from "@shared/factGap";
 import { formatDate, formatList, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { needsReference, secretName } from "@shared/secretNames";
@@ -596,7 +597,7 @@ function SecretsPage() {
           <div hidden={managing} className="fm-secrets-collection">
             <SectionLabel>
               {SECRETS_WORDS.protected}
-              {!problem && <> · {all.length}</>}
+              {!problem && <>{`${FACT_GAP}${all.length}`}</>}
             </SectionLabel>
             {!problem && (
               <p className="fm-secrets-muted">

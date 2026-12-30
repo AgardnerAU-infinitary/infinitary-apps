@@ -46,6 +46,7 @@
   "refuseShowABrowserWithControlAvailableFirst": "Show a browser with control available first",
   "refuseShowACardBesideABrowserPageFirst": "Show a card beside a browser page first",
   "refuseShowACardWithAModelMenu": "Show a card whose button has a menu first, such as Critique, Review carefully or Allow",
+  "refuseShowAPlanWithASettingsMenu": "Show a plan card whose button has a settings menu first",
   "refuseShowAStartedTaskThatCanMove": "Show a started task that can move to another computer first",
   "refuseShowAStartedTaskThatCanSwitchModel": "Show the Info of a started task that can switch its model first",
   "refuseShowAStartedTasksRecordFirst": "Show a started task's record first",

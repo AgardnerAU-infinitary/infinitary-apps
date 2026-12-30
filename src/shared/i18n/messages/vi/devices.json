@@ -159,11 +159,11 @@
   "devicesHomeKeyWay": "Đăng nhập từ xa của máy đó có thể đang đọc khóa từ một tệp khác. Thay vào đó, hãy thiết lập bằng câu lệnh.",
   "devicesHomeLeftNothing": {
     "plural": "count",
-    "other": "Còn {count} bước chưa bắt đầu · chưa có gì thay đổi trên {computer}"
+    "other": "Còn {count} bước chưa bắt đầu\u2003chưa có gì thay đổi trên {computer}"
   },
   "devicesHomeLeftRunning": {
     "plural": "count",
-    "other": "Còn {count} bước chưa bắt đầu · thuyền phó của bạn vẫn tiếp tục chạy trên {computer}"
+    "other": "Còn {count} bước chưa bắt đầu\u2003thuyền phó của bạn vẫn tiếp tục chạy trên {computer}"
   },
   "devicesHomeLinger": "Để giữ cho thuyền phó của bạn tiếp tục chạy sau khi khởi động lại, người quản trị chạy lệnh này trên {computer} một lần:",
   "devicesHomeNoPrivate": "{computer} chưa có địa chỉ trên mạng riêng, nên máy tính này không thể kết nối tới đó.",
@@ -276,7 +276,7 @@
   "devicesMovePanelFootStopped": "Thuyền phó đã dừng để làm bản sao cuối, nên không thể hủy việc chuyển nữa. Việc chuyển tạm dừng khi một trong hai máy tính ngủ.",
   "devicesMovePanelLeft": "Khoảng {duration} nữa thì thuyền phó tạm dừng",
   "devicesMovePanelLeftLater": "Thời gian còn lại hiện sau một phút sao chép",
-  "devicesMovePanelPausedAt": "Bắt đầu lúc {time} · tạm dừng từ {paused}",
+  "devicesMovePanelPausedAt": "Bắt đầu lúc {time}, tạm dừng từ {paused}",
   "devicesMovePanelPausedFor": "Tạm dừng {duration}",
   "devicesMovePanelPausedSoFar": "Đã tạm dừng {duration}",
   "devicesMovePanelSecretsStay": "Bí mật của bạn không thể niêm phong cho {computer}, nên sẽ ở lại máy tính này.",
@@ -428,10 +428,10 @@
   "devicesRemoteBack": "{name} đã trở lại",
   "devicesRemoteChangesOff": "Đã tắt thay đổi",
   "devicesRemoteControlling": "Đang điều khiển {name}",
-  "devicesRemoteLineCatchingUp": "· đang cập nhật",
+  "devicesRemoteLineCatchingUp": "đang cập nhật",
   "devicesRemoteLineOutOfReach": "đang ngoài tầm với",
-  "devicesRemoteLineOutOfReachSince": "đang ngoài tầm với · từ",
-  "devicesRemoteLineReadOnly": "· chỉ đọc",
+  "devicesRemoteLineOutOfReachSince": "đang ngoài tầm với từ",
+  "devicesRemoteLineReadOnly": "chỉ đọc",
   "devicesRemoteOutOfReach": "{name} đang ngoài tầm với",
   "devicesRestart": "Khởi động lại Infinitary",
   "devicesRestartBusy": "{device} hiện đang được cập nhật, di chuyển hoặc gỡ bỏ.",

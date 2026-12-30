@@ -904,7 +904,7 @@
   "recordNoteTaskUpdatedFrom": "đã cập nhật: {changes}, theo {direction}",
   "recordNoteTaskValidation": "Kiểm chứng trực tiếp: {kind}",
   "recordNoteTaskValidationAnswered": "Thuyền trưởng đã trả lời một yêu cầu kiểm chứng trực tiếp",
-  "recordNoteTaskValidationConsent": "Kiểm chứng trực tiếp: {kind} · {consent}",
+  "recordNoteTaskValidationConsent": "Kiểm chứng trực tiếp: {kind}\u2003{consent}",
   "recordNoteTaskValidationDecision": "quyết định",
   "recordNoteTaskValidationEffectState": "trạng thái tác động",
   "recordNoteTaskValidationPlan": "kế hoạch",
@@ -990,7 +990,7 @@
   "recordShowCard": "Hiện thẻ",
   "recordShowEarlier": {
     "plural": "count",
-    "other": "Hiện các mục trước · {count}"
+    "other": "Hiện các mục trước\u2003{count}"
   },
   "recordSourceGone": "Nguồn lịch sử này không còn khả dụng.",
   "recordStart": "Bắt đầu",
@@ -1021,7 +1021,7 @@
   "recordToldCrewmate": "Bạn đã nói với thủy thủ: {words}",
   "recordToldCrewmateSomething": "Bạn đã nói gì đó với thủy thủ.",
   "recordTryAgain": "Thử lại",
-  "recordUndated": "Không ghi ngày · {summary}",
+  "recordUndated": "Không ghi ngày\u2003{summary}",
   "recordUnlinkedBlockedBy": "không còn chờ “{title}”",
   "recordUnlinkedDiscoveredFrom": "“{title}” không còn là tác vụ tiếp nối",
   "recordUnlinkedRelated": "không còn liên quan đến “{title}”",
@@ -1029,7 +1029,7 @@
   "recordUnreadable": "Không thể đọc hồ sơ này.",
   "recordUseConcept": "Khái niệm",
   "recordUseCurrentRevision": "đã dùng phiên bản {revision}, phiên bản hiện tại",
-  "recordUseEarlierRevision": "đã dùng phiên bản {revision} · phiên bản hiện tại {current}",
+  "recordUseEarlierRevision": "đã dùng phiên bản {revision}, phiên bản hiện tại {current}",
   "recordUseFinding": "Phát hiện",
   "recordUseRetired": "đã ngừng dùng từ sau đó",
   "recordUsesMore": {

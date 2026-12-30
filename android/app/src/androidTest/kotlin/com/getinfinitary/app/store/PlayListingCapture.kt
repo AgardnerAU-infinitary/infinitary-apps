@@ -71,6 +71,9 @@ class PlayListingCapture {
                 photo("07-computer", "home-name", Words.`phoneAppYourComputer`())
                 key(KeyEvent.KEYCODE_ESCAPE, 0)
                 shown("settings-button").tapWhenStill(compose)
+                // Community's row arrives once its page is built and moves the switch above it; a press under way as it
+                // lands is dropped (INF-21809).
+                shown("settings-community")
                 // Settings opens on its First mate side; Appearance is on the This phone side.
                 shown("settings-side-phone").tapWhenStill(compose)
                 shown("settings-appearance").tapWhenStill(compose)

@@ -972,7 +972,7 @@ export class IdleLadder {
       if (!gate) continue;
       const { continuation, allowance } = gateFacts(gate);
       if (continuation?.until !== undefined && continuation.until <= now) {
-        await this.host.dispatchQueuedTask(record.id);
+        if (this.timedWaits.startIsDue(record)) await this.host.dispatchQueuedTask(record.id);
       } else if (
         allowance?.ref &&
         ((await this.host.quotaGateCleared?.(allowance.ref, record.deviceId ?? null, record.id)) ||

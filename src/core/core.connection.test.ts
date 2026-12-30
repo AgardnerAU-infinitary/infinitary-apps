@@ -718,7 +718,7 @@ describe("the connection serves the core to paired devices", () => {
     const { link, grant } = await pairDevice("work", "Mini");
     const recent = await core.dispatch("inf:feed:recent", []);
     expect(
-      recent.some((line) => line.text === "Captain · made a ten-minute link to add a device"),
+      recent.some((line) => line.text === "Captain\u2003made a ten-minute link to add a device"),
     ).toBe(true);
     expect(
       recent.some(
@@ -792,7 +792,7 @@ describe("the connection serves the core to paired devices", () => {
     expect(await work.closed).toBe(CONNECTION_CLOSE.unpaired);
     expect(
       (await core.dispatch("inf:feed:recent", [])).some(
-        (line) => line.text === "Captain · Removed Running as Builder.",
+        (line) => line.text === "Captain\u2003Removed Running as Builder.",
       ),
     ).toBe(true);
 

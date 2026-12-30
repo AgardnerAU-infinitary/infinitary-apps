@@ -994,7 +994,7 @@
   "recordNoteTaskUpdatedFrom": "aktualizováno: {changes}, podle {direction}",
   "recordNoteTaskValidation": "Ověření naživo: {kind}",
   "recordNoteTaskValidationAnswered": "Kapitán odpověděl na žádost o ověření naživo",
-  "recordNoteTaskValidationConsent": "Ověření naživo: {kind} · {consent}",
+  "recordNoteTaskValidationConsent": "Ověření naživo: {kind}\u2003{consent}",
   "recordNoteTaskValidationDecision": "rozhodnutí",
   "recordNoteTaskValidationEffectState": "stav efektu",
   "recordNoteTaskValidationPlan": "plán",
@@ -1107,10 +1107,10 @@
   "recordShowCard": "Zobrazit kartu",
   "recordShowEarlier": {
     "plural": "count",
-    "one": "Zobrazit starší · {count}",
-    "few": "Zobrazit starší · {count}",
-    "many": "Zobrazit starší · {count}",
-    "other": "Zobrazit starší · {count}"
+    "one": "Zobrazit starší\u2003{count}",
+    "few": "Zobrazit starší\u2003{count}",
+    "many": "Zobrazit starší\u2003{count}",
+    "other": "Zobrazit starší\u2003{count}"
   },
   "recordSourceGone": "Tento dřívější zdroj už není k dispozici.",
   "recordStart": "Spustit",
@@ -1141,7 +1141,7 @@
   "recordToldCrewmate": "Vaše zpráva členovi posádky: {words}",
   "recordToldCrewmateSomething": "Vaše zpráva členovi posádky.",
   "recordTryAgain": "Zkusit znovu",
-  "recordUndated": "Bez data · {summary}",
+  "recordUndated": "Bez data\u2003{summary}",
   "recordUnlinkedBlockedBy": "už ho neblokuje úkol „{title}“",
   "recordUnlinkedDiscoveredFrom": "úkol „{title}“ už není veden jako navazující",
   "recordUnlinkedRelated": "už nesouvisí s úkolem „{title}“",
@@ -1149,7 +1149,7 @@
   "recordUnreadable": "Tento záznam se nepodařilo přečíst.",
   "recordUseConcept": "Pojem",
   "recordUseCurrentRevision": "použita revize {revision}, aktuální",
-  "recordUseEarlierRevision": "použita revize {revision} · aktuální revize {current}",
+  "recordUseEarlierRevision": "použita revize {revision}, aktuální revize {current}",
   "recordUseFinding": "Zjištění",
   "recordUseRetired": "mezitím vyřazeno",
   "recordUsesMore": {
