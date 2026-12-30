@@ -393,3 +393,53 @@ test("a narrow record with Ctrl keys keeps every footer button inside its card",
     if (sentence) expect(sentence.getBoundingClientRect().width).toBeGreaterThan(160);
   }
 });
+
+/**
+ * docs/named-lists.md: "A question whose list opens keeps its buttons in view".
+ * 568 px is the narrow record above.
+ */
+test("Drop task's question with every list opened keeps both buttons inside its card", async () => {
+  await page.viewport(600, 600);
+  const tasks = (from: number) =>
+    Array.from({ length: 8 }, (_, at) => ({
+      key: `H-${from + at}`,
+      title: "Chart the harbour's soundings",
+    }));
+  await openRecord("chart-drop", {
+    kind: "work",
+    status: "open",
+    dropEffects: {
+      parts: [
+        ...tasks(10).map((task) => ({ ...task, started: false })),
+        ...tasks(20).map((task) => ({ ...task, started: true })),
+      ],
+      waiting: tasks(30),
+      underway: tasks(40),
+    },
+    openQuestions: tasks(50).map(({ key, title }) => ({ id: key, title: `${title} ${key}` })),
+  });
+  const footer = () => inRecord("[data-record-footer]") as HTMLElement;
+  const drop = () => inRecord('[data-record-slot="end"] button') as HTMLElement;
+  await expect.poll(() => drop()?.textContent).toBeTruthy();
+  await userEvent.click(drop());
+  await expect.poll(() => footer().getAttribute("data-record-footer")).toBe("confirm");
+  const lists = () => [...footer().querySelectorAll<HTMLElement>("[data-names-more]")];
+  expect(lists()).toHaveLength(5);
+  for (const list of lists()) await userEvent.click(list);
+  await expect.poll(() => footer().querySelectorAll("[data-name-rows] li").length).toBe(40);
+  const card = document
+    .querySelector<HTMLElement>('[data-task-record="chart-drop"]')
+    ?.getBoundingClientRect() as DOMRect;
+  const buttons = ["next", "end"].map((at) => {
+    const button = inRecord(`[data-record-slot="${at}"] button`) as HTMLElement;
+    return button.getBoundingClientRect();
+  });
+  expect(buttons.filter((box) => box.top < card.top || box.bottom > card.bottom)).toEqual([]);
+  // The last row is still reached, by scrolling the question.
+  const last = [...footer().querySelectorAll<HTMLElement>("[data-name-rows] li")].at(-1);
+  last?.scrollIntoView({ block: "nearest" });
+  const question = inRecord("[data-record-confirm]") as HTMLElement;
+  expect((last as HTMLElement).getBoundingClientRect().bottom).toBeLessThanOrEqual(
+    question.getBoundingClientRect().bottom + 1,
+  );
+});

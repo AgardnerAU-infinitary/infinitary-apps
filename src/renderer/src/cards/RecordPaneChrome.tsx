@@ -857,6 +857,11 @@ export function RecordPaneFooter({
             fontSize: "var(--text-sm)",
             color: "var(--fg-2)",
             whiteSpace: "normal",
+            // An ask's opened lists scroll here, so its buttons stay inside the card
+            // (docs/named-lists.md).
+            ...(mode === "confirm"
+              ? { maxBlockSize: "min(240px, 30vh)", overflowY: "auto" as const }
+              : {}),
           }}
         >
           {between}

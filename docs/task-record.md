@@ -996,7 +996,9 @@ Never-started work has no crewmate, copy or pull request, so its record closes w
 the first mate's own stop of a turn,
 and `update_task drop` on open work keep their own closes;
 the first mate's `update_task drop` meets the same hold on a card that still asks.
-Drop task's confirm line names each card still asking before anything else the drop does ("A question a close takes down").
+Drop task's confirm line names the cards still asking before anything else the drop does,
+the first three of a longer list with every one a row on demand ("A question a close takes down",
+`docs/named-lists.md`).
 
 ## After the close answers
 
@@ -1063,7 +1065,12 @@ A task's cards leave with it, so a close can take down a question nobody answere
 - **What a stronger-model retry gets.**
   Its brief names each question the earlier attempt left, with the card saved as a file, and asks for it again only if it still applies (`CrewBrief.leftQuestions`).
 - **What the captain sees first.**
-  `TaskDetail.openQuestions` lists them, open and put off, while the task is open, and Drop task's confirm line names each on the record, the task board and both phone apps.
+  `TaskDetail.openQuestions` lists them,
+  open and put off,
+  while the task is open,
+  and Drop task's confirm line names them on the record,
+  the task board and both phone apps,
+  a long list as `docs/named-lists.md` draws it.
 
 ## Work carried on by another task
 
