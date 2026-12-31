@@ -342,7 +342,7 @@ at the turn's end and in a mid-turn relay alike),
 not returned because the next decision is the captain's,
 which asks the first mate not to steer the reviewer,
 or not returned;
-only the spent and plain not-returned outcomes ask the first mate to steer the reviewer when the report carries something it must read.
+only the spent, `standing` and plain not-returned outcomes ask the first mate to steer the reviewer when the report carries something it must read.
 A delivered handoff with no other declared work needs no first mate wake; otherwise the report is sorted like any other, at every care (INF-1876).
 Row 0c reads the open review's findings or blocked verdict only when the report was not returned, so the first mate reads the report for a blocker or decision without steering a duplicate review.
 A report that declares a wait on the captain while a card about the task is up, such as its reviewer's question card, skips row 0c and sorts row 1 (INF-5004); a plain report is still re-read, so a builder's dispute the host did not return reaches the first mate.

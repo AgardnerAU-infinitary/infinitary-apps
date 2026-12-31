@@ -20,7 +20,8 @@ A reviewer reads in `REVIEW_HANDOFF_NEXT.reread` that a report answering none of
 Served sentences changed:
 
 - `REVIEW_HANDOFF_NEXT.fix`, added: "A report that answers none of these findings, such as a follow-up you filed or a status you were asked for, passes leaves_findings: with no new commit, evidence or validation state and no new answer of the captain's it returns to no reviewer, and these findings stay yours to fix or answer."
-  The sentence before it now opens "An answer to these findings with no new commit" where it said "A report with no new commit", and "a fix or answer without a check-back still returns" replaces "a report without a check-back still returns".
+  It follows the sentence on the captain's merge click, whose "it" stays the builder's answer.
+  The sentence on that answer now opens "An answer to these findings with no new commit" where it said "A report with no new commit", and "a fix or answer without a check-back still returns" replaces "a report without a check-back still returns".
 - `REVIEW_HANDOFF_NEXT.reread`: a new commit, evidence, validation state or answer of the captain's always takes a typed review; at an unchanged version only a report that answers the findings takes one, and "A report that answers none of them, such as a follow-up filed or a status, takes none: your verdict and the fixes already sent stand, so record no review and say that in one line."
   It said every unchanged report is the builder's answer.
 - The reviewer's brief: "When the host returns a builder's report to you, the handoff beside it says whether it takes a verdict, at the same version too. A message that brings you the builder's answer to or dispute of a finding, which the first mate passes on when the host returned none, takes one too. Any other message with no changed head, evidence revision or validation state needs none: never restate one."
