@@ -620,18 +620,23 @@ export class ReportIntake {
     // A later report in one turn joins the earlier ones, in the order sent: a
     // correction sent after a full report must not leave the outcome and the
     // reports field with the correction alone (INF-20745). Only the words
-    // join; the summary, declarations and result are the newest call's.
+    // join; the summary, declarations and result are the newest call's, except
+    // `leavesFindings`: it speaks for every word that goes, so an earlier
+    // call that may hold an answer keeps the joined report going to review.
     const earlier = task.explicitReport;
     const joined = earlier !== undefined && earlier !== report;
     task.explicitReport = joined ? `${earlier}\n\n${report}` : report;
     task.explicitSummary = heldSummary || (joined ? reportSummary(report) : undefined);
-    task.explicitDeclared = declaration;
+    const answered =
+      joined && declaration?.leavesFindings && !task.explicitDeclared?.leavesFindings;
+    task.explicitDeclared = answered ? { ...declaration, leavesFindings: undefined } : declaration;
     task.explicitHeard = this.host.verdictHeard(task.id);
     task.explicitCall = this.options.tasks.turns.reportCallsMade(task.id);
     this.host.noteTaskActivity(task);
     if (responseReceipts.length) this.host.pokeInbox();
     const receipt = ["Reported."];
     if (joined) receipt.push(JOINED_REPORT_RECEIPT);
+    if (answered) receipt.push(ANSWER_KEPT_RECEIPT);
     const cut = wholeAsksReceipt(
       declaration?.whole,
       this.options.tasks.get(task.id)?.key || task.id,
@@ -1278,6 +1283,11 @@ function sandboxLacksOf(
 // i18n-exempt: a receipt served to the crewmate's model, never shown to a person
 export const JOINED_REPORT_RECEIPT =
   "Your earlier report in this turn stays before this one in your task's outcome and its reports field; the summary, declarations and result are this report's, and a further report in this turn adds to both.";
+
+/** What a report passing `leaves_findings` is told when an earlier one in its turn did not. */
+// i18n-exempt: a receipt served to the crewmate's model, never shown to a person
+export const ANSWER_KEPT_RECEIPT =
+  "leaves_findings was not kept: your earlier report in this turn did not pass it, so both go to an open review as an answer does.";
 
 /** A report's words, trimmed, or a refusal with the fix. */
 function reportWords(text: string): string {

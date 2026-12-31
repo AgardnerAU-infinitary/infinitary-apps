@@ -597,7 +597,9 @@ the turn's report holds every call's words in the order sent,
 each after a blank line,
 so a correction never drops the full report before it,
 while its summary,
-declarations and result are the newest call's (`ReportIntake.recordExplicitReport`);
+declarations and result are the newest call's (`ReportIntake.recordExplicitReport`),
+except that `leaves_findings` holds only when every call passed it,
+so a status sent after an answer never keeps that answer from the reviewer;
 the receipt of each later call says so.
 `reportEntryOf` (`src/core/tasks/reportEntry.ts`) reads a report event as a typed, versioned entry - its words, summary, result and what it declared - and leaves out, never guesses, a field an older writer stored in another shape.
 A report's `needs_firstmate`, `waiting_on_captain` reason and `check_back` `waiting_for` reach the first mate and the task's wait up to 4,000 characters (`DELIVERED_ASK_LIMIT`).

@@ -1006,6 +1006,7 @@ The host never infers a stop from a wait on the captain and keeps no round count
    and the report does not count as the verdict's one returned answer.
    New evidence at the same commit still goes to the reviewer with that field set, as a new commit does.
    The builder makes that judgment, never the host, and a report without the field returns as an answer does.
+   Calls in one turn are one report, which holds the field only when each call passed it (`ReportIntake.recordExplicitReport`).
    A reviewer that is handed such a report without the field records no review, and its verdict stands.
    A report answers only findings that had reached the builder when it wrote the report:
    one made earlier,

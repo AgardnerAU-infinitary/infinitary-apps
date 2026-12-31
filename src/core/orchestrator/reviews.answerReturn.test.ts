@@ -79,6 +79,7 @@ type Event =
   | "leaves"
   | "leavesAsk"
   | "leavesRun"
+  | "answerThenLeaves"
   | "closing"
   | "checkBack"
   | "checkBackAsk"
@@ -161,6 +162,10 @@ async function reviewedBuilder(options: { card?: boolean; ask?: boolean } = {}) 
         leavesFindings: true,
         ...(kind === "leavesAsk" ? { needsFirstmate: text } : {}),
       });
+    if (kind === "answerThenLeaves") {
+      await specs[0]?.onReport?.(HAND_OVER);
+      await specs[0]?.onReport?.(text, undefined, { leavesFindings: true });
+    }
     if (kind === "leavesRun") {
       const reason = "The repair set has no running surface.";
       await specs[0]?.onReport?.("Planned the proof.", undefined, {
@@ -336,6 +341,19 @@ describe("a builder's no-commit answer to its review's findings (INF-9867)", () 
     }
   });
 
+  // The ask holds back only a report with no "answers or disputes": two calls
+  // in one turn are one report, so the second call's mark must not hold back
+  // the answer the first one gave.
+  it("returns an answer when a later call in the same turn says it answers no finding", async () => {
+    const env = await reviewedBuilder();
+    try {
+      await env.builderReports("answerThenLeaves", "Filed the partial summary as a follow-up.");
+      expect(env.rereads()).toEqual([expect.stringContaining(`at ${env.head}: ${HAND_OVER}`)]);
+    } finally {
+      env.repo.dispose();
+    }
+  });
+
   // The mark speaks for the words alone: a new version is still the reviewer's to read.
   it("returns a new commit whose report says it answers no finding", async () => {
     const env = await reviewedBuilder();
@@ -354,9 +372,7 @@ describe("a builder's no-commit answer to its review's findings (INF-9867)", () 
     const env = await reviewedBuilder();
     try {
       await env.builderReports("leavesRun", "Recorded the proof and filed a follow-up.");
-      expect(env.rereads()).toEqual([
-        expect.stringContaining(`at ${env.head}: Recorded the proof`),
-      ]);
+      expect(env.rereads()).toEqual([expect.stringContaining("Recorded the proof")]);
       expect(env.rereads()[0]).toContain(`head ${env.head} and revision 1`);
     } finally {
       env.repo.dispose();

@@ -9,6 +9,7 @@ What the host now does (`Reviews.returnToReview`, `Reviews.answerReturn`):
 - A builder's report that passes `leaves_findings` returns to its reviewer only when it brings a new commit, evidence or validation state, or follows an answer of the captain's.
 - Otherwise the verdict and its routed fixes stand, and the report does not count as the verdict's one returned answer.
 - A report without the field returns as before, so an answer or dispute is never held back by default.
+- Several `report` calls in one turn are one report, which holds the field only when each call passed it; a builder whose earlier call did not is told so in the later call's receipt.
 
 The Firstmate's prompt and tools are unchanged; its fixed context does not grow.
 Its `report` wake gains one line, `standing`: the report answers none of that verdict's findings, so the first mate neither steers the reviewer with it nor asks for another verdict.
