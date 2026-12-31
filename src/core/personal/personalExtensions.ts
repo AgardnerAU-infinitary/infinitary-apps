@@ -13,7 +13,6 @@ import {
   DEFAULT_PERSONAL_ORDER,
   DEFAULT_PERSONAL_PLACEMENT,
   manifestCapabilities,
-  PANEL_READ_NAMES,
   type PanelIntegrationsRequest,
   type PanelIntegrationsResponse,
   PERSONAL_REFUSED_MAX,
@@ -23,19 +22,19 @@ import {
   type PersonalInvokeOptions,
   type PersonalInvokeResult,
   type PersonalSnapshot,
-  type PersonalStoreRequest,
   type PersonalStoreResponse,
   PLUGIN_HOST_SUPPORT,
   type PluginSource,
-  personalIdSchema,
   personalManifestSchema,
   presenceSatisfied,
 } from "@shared/personal/manifest";
+import { PANEL_READ_NAMES } from "@shared/personal/panelReadNames";
 import {
   type OffPanel,
   type RemovablePanelSource,
   sameOffPanel,
 } from "@shared/personal/panelRemoval";
+import { type PersonalStoreRequest, personalIdSchema } from "@shared/personal/storeRequest";
 import { type PluginCapabilities, unservableGrants } from "@shared/plugins/manifest";
 import { panelCardsProblem, withoutPanelCards } from "@shared/plugins/panelCards";
 import { offerProblem } from "@shared/plugins/panelOffers";
@@ -54,6 +53,7 @@ import { APP_GIT_IDENTITY, git, isGitRepo } from "../workspace/git";
 import {
   type CompiledModule,
   compilePersonalModule,
+  type ParsedFiles,
   PERSONAL_ENTRY_FILES,
   PersonalCompileError,
 } from "./compiler";
@@ -205,6 +205,7 @@ type Loaded = {
   views: string[];
   manifest: PersonalManifest;
   panel: CompiledModule | null;
+  parsed: ParsedFiles;
   server: PanelRuntime | null;
   serverHash: string | null;
   /** The host stopped its background work, and the stop still holds (INF-2205 piece B). */
@@ -1250,6 +1251,7 @@ export class PersonalExtensions {
       views: [],
       manifest: {},
       panel: null,
+      parsed: previous?.parsed ?? new Map(this.loaded.get(id)?.parsed),
       server: previous?.server ?? null,
       serverHash: previous?.serverHash ?? null,
       stopped: null,
@@ -1277,6 +1279,7 @@ export class PersonalExtensions {
           extensionDir: dir,
           kind: "panel",
           cacheRoot: this.options.cacheRoot,
+          parsed: next.parsed,
         });
       } catch (error) {
         next.error ??= compileError("panel", id, "panel.tsx", error);
@@ -1312,6 +1315,7 @@ export class PersonalExtensions {
           extensionDir: dir,
           kind: "server",
           cacheRoot: this.options.cacheRoot,
+          parsed: next.parsed,
         });
         const wanted = generation === this.generation;
         if (wanted && (compiled.hash !== next.serverHash || !next.server)) {
@@ -1412,6 +1416,7 @@ export class PersonalExtensions {
       views: [],
       manifest: {},
       panel: null,
+      parsed: this.loaded.get(panel.id)?.parsed ?? new Map(),
       server: null,
       serverHash: null,
       stopped: null,
@@ -1420,7 +1425,7 @@ export class PersonalExtensions {
       slice: panel.slice ?? panel.id,
       builder: null,
     };
-    Object.assign(next, await checkFramed(panel, grants, installed.cacheRoot));
+    Object.assign(next, await checkFramed(panel, grants, installed.cacheRoot, next.parsed));
     if (!this.enabled || this.disposed || generation !== this.generation) return;
     this.loaded.set(panel.id, next);
   }

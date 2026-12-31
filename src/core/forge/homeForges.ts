@@ -47,6 +47,7 @@ import { bitbucketDataCenterBaseFor } from "./providers/bitbucket/dataCenterClie
 import { DataCenterForge } from "./providers/bitbucket/dataCenterForge";
 import { readOpenChanges } from "./providers/github/changes";
 import { GitHubForge, githubApiBaseFor } from "./providers/github/githubForge";
+import { GitHubWaitingAnswers } from "./providers/github/waitingPulls";
 import { GitHubWatchFacts } from "./providers/github/watchReads";
 import { readGitLabOpenChanges } from "./providers/gitlab/changes";
 import { gitlabApiBaseFor } from "./providers/gitlab/client";
@@ -172,7 +173,7 @@ export function startHomeForges(options: {
   const { host, paths, repos } = options;
   const forgeEndpoints = { packaged: host.app.packaged };
   // Every GitHub read the app makes, through one store of answers GitHub
-  // tagged: an unchanged answer is a 304 that spends no allowance (INF-2149).
+  // tagged: an unchanged answer is a 304 that does not count against the rate limit (INF-2149).
   const githubReads = conditionalGets();
   // How many calls each sign-in has left, from every answer the forges below hear.
   // Each hour's highest count goes to a file: a packaged app's console reaches none.
@@ -187,6 +188,7 @@ export function startHomeForges(options: {
     },
   });
   const watchFacts = new GitHubWatchFacts();
+  const waitingAnswers = new GitHubWaitingAnswers();
   const firstReads = new FirstReads(join(paths.forgesDir, FIRST_READS_FILE));
   let onForgeHealth: (change: ForgeHealthChange) => void = () => {};
   let onForgeRenewed: (key: string) => void = () => {};
@@ -270,8 +272,9 @@ export function startHomeForges(options: {
     const signIn = () => signInOf(location, forgeHost);
     return keyed(
       new GitHubForge(location, {
-        fetch: hostCalls.hearing("github", signIn, apiBaseUrl, githubReads),
+        fetch: hostCalls.hearing("github", signIn, apiBaseUrl, githubReads, githubReads.settled),
         watchFacts,
+        waitingAnswers,
         firstReads,
         ...through(location, forgeHost),
         apiBaseUrl,
@@ -544,7 +547,7 @@ export function startHomeForges(options: {
           const project = await forgeOnHost(account.key)
             ?.findProject?.(fullName)
             .catch((caught: unknown) => {
-              // A signed-out account, or one the host refuses it to (such as an organization's single sign-on), cannot open it; a spent allowance or any other failure says nothing either way.
+              // A signed-out account, or one the host refuses it to (such as an organization's single sign-on), cannot open it; a rate limit refusal or any other failure says nothing either way.
               if (!cannotOpen(caught)) unknown = true;
               return null;
             });

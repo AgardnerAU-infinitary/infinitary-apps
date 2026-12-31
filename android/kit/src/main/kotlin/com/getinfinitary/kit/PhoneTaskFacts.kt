@@ -24,7 +24,7 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
         val since: Double?,
         val waitsOn: List<String>?,
     ) {
-        val label: String get() = if (reason.isEmpty()) word else "$word · $reason"
+        val label: String get() = if (reason.isEmpty()) word else "$word${FACT_GAP}$reason"
     }
 
     data class Now(val text: String, val at: Double)
@@ -146,7 +146,7 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
         internal val atProviderWords: Map<String, String>
             get() = mapOf("retrying" to PhoneMessages.phoneTaskFactsProviderRetrying(), "stuck" to PhoneMessages.phoneTaskFactsProviderStuck())
 
-        /** The Mac's `formatDurationShort` (src/shared/quotaSignals.ts): whole minutes as 2d 3h, 1h 35m or 4m. */
+        /** The Mac's `formatDurationShort` (src/shared/durationWords.ts): whole minutes as 2d 3h, 1h 35m or 4m. */
         internal fun durationShort(ms: Double): String = PhoneFormats.durationShort(ms)
 
         /**
@@ -203,7 +203,8 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
             }
             // Started work back in the backlog (INF-2062): Backlog, marked started, since it went.
             if (task.status == "active" && task.backlogSince != null) {
-                return reading("backlog", PhoneMessages.phoneTaskFactsStartedInBacklog(), since = task.backlogSince)
+                return reading("backlog", if (task.savedPlan == true) PhoneMessages.taskStatusSavedPlan() else PhoneMessages.phoneTaskFactsStartedInBacklog(),
+                    since = task.backlogSince)
             }
             if (task.startNotice != null && (task.status == "open" || task.status == "active")) {
                 return reading(if (onRequest) "backlog" else "queued", PhoneMessages.phoneTaskFactsCouldNotStart())
@@ -421,7 +422,7 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
             val words = ((if (waiting) listOf(PhoneMessages.taskChecksWaitingForBatch()) else emptyList()) +
                 counts.values.map { (said, count) ->
                     if (reading.items.size == 1) said.one() else said.counted(count)
-                }).joinToString(" · ") + if (incomplete) " · $unknownWords" else ""
+                }).joinToString(FACT_GAP) + if (incomplete) "${FACT_GAP}$unknownWords" else ""
             if (reading.items.any { it.state in redStates }) return CheckSummary("red", words, "failed", reading.problem)
             if (incomplete || reading.items.any { it.state == "pending" }) {
                 val dot = if (reading.problem != null) "warn" else if (!incomplete && waitsOnlyForBatch(reading)) "idle" else "running"
@@ -581,7 +582,7 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
     }
 }
 
-/** Whether an open step asks the captain now, as the Mac's `stepAsksCaptain` reads it (src/shared/requiredActions.ts). */
+/** Whether an open step asks the captain now, as the Mac's `stepAsksCaptain` reads it (src/shared/stepWaits.ts). */
 fun stepAsksCaptain(required: PhoneTask.RequiredAction): Boolean =
     required.state != "blocked"
 
@@ -595,7 +596,7 @@ internal fun stepStatusWords(required: PhoneTask.RequiredAction): String {
     }
 }
 
-/** What brings a step's card up, as the Mac's `stepWayBackWords` reads it (src/shared/requiredActions.ts). */
+/** What brings a step's card up, as the Mac's `stepWayBackWords` reads it (src/shared/stepWaits.ts). */
 internal fun stepWayBackWords(wayBack: PhoneTask.WayBack): String? = when (wayBack.kind) {
     "event" -> PhoneMessages.taskStatusStepBackOnEvent(wayBack.event ?: "")
     "work" -> PhoneMessages.taskStatusStepBackOnWork((wayBack.work ?: emptyList()).joinToString(", "))

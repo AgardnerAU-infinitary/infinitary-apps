@@ -9,8 +9,10 @@
 
 import { createHash } from "node:crypto";
 import { BATCH_STATUS_WORDS } from "@shared/batches";
+import { mergeEffectOf } from "@shared/cardActionEffects";
 import { DECLINE_ACTION_ID } from "@shared/cardLeave";
-import { type Card, MERGE_HELD_MARK, mergeEffectOf, splitSettleFacts } from "@shared/cards";
+import { MERGE_HELD_MARK } from "@shared/cardStanding";
+import { type Card, splitSettleFacts } from "@shared/cards";
 import type { ChangePresentation } from "@shared/changePresentation";
 import type { DecisionAnswer } from "@shared/decisions";
 import { DomUtils, parseDocument } from "htmlparser2";
@@ -34,7 +36,6 @@ import {
   PUSHED,
   ready,
   SWEEP_DIRECTION,
-  TEST_DIRECTION,
 } from "../../../tests/helpers/mergeCardHarness";
 import { mergeAsks, readingsNone } from "../../../tests/helpers/mergeReadings";
 import { standingApproval } from "../../../tests/helpers/settleHarness";
@@ -1113,8 +1114,8 @@ describe("a merge the app took under a direction when the directions change", ()
     await tick();
     expect(mergeAsks(decide)).toBe(2);
     expect(activity()).toEqual([
-      `Version 5ca2d466ee21: Under your direction d:d-meter-tests: “${TEST_DIRECTION.text}”`,
-      `Version 5ca2d466ee21: Under your direction d:d-meter-tests: “${TEST_DIRECTION.text}”`,
+      "Version 5ca2d466ee21: Under your direction d:d-meter-tests.",
+      "Version 5ca2d466ee21: Under your direction d:d-meter-tests.",
     ]);
     expect(approval()?.status).not.toBe("invalidated");
     expect(approval()?.id).toBe(first?.id);
