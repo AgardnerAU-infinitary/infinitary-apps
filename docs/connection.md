@@ -480,7 +480,10 @@ A device that pings nothing of its own is heard only in its pongs and requests, 
 A device that stops reading and sends nothing is still cut within two heartbeats; one whose own pings still arrive cuts the link itself once nothing reaches it (`homeLink.ts`; the phone's silence watch, `docs/ios.md`).
 A beat that fell due while the home's process was held, such as by work that kept its event loop busy past a heartbeat, runs as the process wakes, before the event loop has read what the devices sent meanwhile, so the beat judges one turn later (`setImmediate`), after that read: a device whose pong waited in its socket through the hold stays, and one that sent nothing since the beat before the hold is cut.
 
-Frames wait in the order they were sent, with two exceptions: a short answer or the home's order does not wait behind long reads queued before it, and a call's voice and a click's answer wait behind no list (below).
+Frames wait in the order they were sent,
+with two exceptions:
+a short answer or the home's order does not wait behind long reads queued before it,
+and a call's voice and a click's answer wait behind no list (below).
 The sender says what each frame is (`FrameAbout`): a numbered push, a `live` frame, a `result`, a `click`'s short answer, or a frame of a `call`.
 A push,
 a live frame,
