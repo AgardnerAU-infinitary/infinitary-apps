@@ -74,6 +74,8 @@ export type StubReview = {
   decision: "REVIEW_REQUIRED" | "CHANGES_REQUESTED" | "APPROVED" | null;
   /** Who was asked and has not answered: a person's login or a team's slug. */
   requested?: { login?: string; team?: string; codeOwner?: boolean }[];
+  /** Whose newest review approves it. */
+  approvedBy?: string[];
   /** Whose newest review asks for changes. */
   changesBy?: string[];
   /** The signed-in account may merge past the rules, as an administrator. */
@@ -131,6 +133,8 @@ export type GitHubStub = {
   env: Record<string, string>;
   /** Every request, `METHOD /path` (query dropped). */
   requests: () => string[];
+  /** The branch of every pull request list asked by branch (`head`), in order: `requests` drops it. */
+  branchesAsked: () => string[];
   /** The requests that may change something at GitHub: all but a GET and a GraphQL query, which is a POST that only reads. */
   writes: () => string[];
   /** Every issue GitHub opened, with the repository's path and the JSON body as it came. */
@@ -272,8 +276,12 @@ export type GitHubStub = {
   reruns: () => string[];
   /** Every check run's workflow run (`setChecks` `run`) the app cancelled, in order. */
   cancelledCheckRuns: () => number[];
-  /** A completed measurement workflow on this exact disposable project version. */
-  serveWorkflowEvidence: (headSha: string) => void;
+  /**
+   * A completed measurement workflow on this exact disposable project version, or with
+   * `running` one still running on the default branch, with run 11 running beside it on
+   * the branch `running.ownBranch` names when GitHub is asked for it.
+   */
+  serveWorkflowEvidence: (headSha: string, running?: { ownBranch: () => string }) => void;
   /** GitHub no longer accepts the sign-in: every API request answers 401. */
   rejectSignIn: () => void;
   acceptSignIn: () => void;
@@ -375,3 +383,15 @@ export type GitHubStub = {
   conflicts: (conflicted: (head: string) => boolean) => void;
   close: () => Promise<void>;
 };
+
+/** Each person's newest review, as GitHub's GraphQL lists them. */
+export function newestReviewsOf(review: StubReview | undefined) {
+  const from = (state: string, logins: string[] = []) =>
+    logins.map((login) => ({ state, author: { login } }));
+  return {
+    nodes: [
+      ...from("APPROVED", review?.approvedBy),
+      ...from("CHANGES_REQUESTED", review?.changesBy),
+    ],
+  };
+}

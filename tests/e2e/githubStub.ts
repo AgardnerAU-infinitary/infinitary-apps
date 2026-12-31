@@ -11,8 +11,10 @@ import { join } from "node:path";
 import { presentationBodyLimit, presentationCommentLimit } from "../../src/core/forge/presentation";
 import { fileAnswer } from "./githubStubFiles";
 import { appLimits } from "./githubStubLimits";
+import { runningRuns } from "./githubStubRuns";
 import {
   type GitHubStub,
+  newestReviewsOf,
   STUB_REVIEW_REFUSAL,
   type StubAccount,
   type StubAsyncMerge,
@@ -93,6 +95,7 @@ export async function startGitHubStub(
 ): Promise<GitHubStub> {
   const webHost = options.host ?? "github.com";
   const log: string[] = [];
+  const branchesAsked: string[] = [];
   const writes: string[] = [];
   const openedIssues: Array<{ path: string; body: string }> = [];
   /** The open issue's state, which a PATCH closes or opens again. */
@@ -155,6 +158,7 @@ export async function startGitHubStub(
     { name: "linux-checks", status: "completed", conclusion: "success" },
   ];
   let evidenceHead: string | undefined;
+  const evidenceRuns = runningRuns();
   let workflowReadFailure: { status: number; message: string } | undefined;
   const pullReadFailures = new Map<number, { status: number; message: string }>();
   const pullReadHolds = new Map<number, { asked: number; released: Promise<void> }>();
@@ -485,6 +489,7 @@ export async function startGitHubStub(
           // GitHub's review state of one pull request, which its REST reading does not carry.
           if (asked.query?.includes("reviewDecision")) {
             const review = reviewsHeld.get(asked.variables?.number ?? -1);
+            const newestReviews = newestReviewsOf(review);
             send(200, {
               data: {
                 repository: {
@@ -499,12 +504,8 @@ export async function startGitHubStub(
                           : { __typename: "User", login: who.login },
                       })),
                     },
-                    latestOpinionatedReviews: {
-                      nodes: (review?.changesBy ?? []).map((login) => ({
-                        state: "CHANGES_REQUESTED",
-                        author: { login },
-                      })),
-                    },
+                    latestOpinionatedReviews: newestReviews,
+                    counted: newestReviews,
                   },
                 },
               },
@@ -719,6 +720,7 @@ export async function startGitHubStub(
             conclusion: "failure",
             html_url: `https://${webHost}/${owner}/${name}/actions/runs/10`,
           };
+          if (evidenceRuns.answer(rest, run, send)) return;
           const job = {
             id: 20,
             run_id: 10,
@@ -941,6 +943,7 @@ export async function startGitHubStub(
           }
           const head = url.searchParams.get("head") ?? "";
           const branch = head.slice(head.indexOf(":") + 1);
+          branchesAsked.push(branch);
           const found = opened.get(branch);
           if (
             found &&
@@ -1434,6 +1437,7 @@ export async function startGitHubStub(
       INFINITARY_GITHUB_ENTERPRISE_API_URL: `${base}/api/v3`,
     },
     requests: () => [...log],
+    branchesAsked: () => [...branchesAsked],
     writes: () => [...writes],
     openedIssues: () => [...openedIssues],
     commentsOn: (number) => (issueComments.get(number) ?? []).map((row) => row.body),
@@ -1553,8 +1557,9 @@ export async function startGitHubStub(
     },
     reruns: () => [...reruns],
     cancelledCheckRuns: () => [...cancelledCheckRuns],
-    serveWorkflowEvidence: (headSha) => {
+    serveWorkflowEvidence: (headSha, running) => {
       evidenceHead = headSha;
+      evidenceRuns.set(running);
     },
     rejectSignIn: () => {
       rejected = true;
