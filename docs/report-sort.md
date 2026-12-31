@@ -335,7 +335,7 @@ not returned because the builder wrote it before that verdict's findings reached
 `Reviews.verdictHeard`,
 which says its next report returns and asks the first mate not to steer the reviewer),
 not returned because its builder says it answers none of that verdict's findings and nothing is new (`standing`,
-which says the verdict and its fixes stand and asks the first mate not to steer the reviewer),
+which says the verdict and its fixes stand and asks the first mate to steer the reviewer only with a report that carries an answer or dispute after all),
 not returned because the report names a check-back or closes a turn while the builder's work moves (`held`,
 which says the builder's next report without a check-back hands its newest version over and asks the first mate not to steer the reviewer,
 at the turn's end and in a mid-turn relay alike),

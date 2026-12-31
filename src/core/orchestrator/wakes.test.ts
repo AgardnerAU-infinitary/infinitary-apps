@@ -588,6 +588,10 @@ describe("renderWake", () => {
     expect(REVIEW_NEW_HEAD_NEXT.returned).toContain("not to repeat the handoff.");
     expect(REVIEW_NEW_HEAD_NEXT.spent).toContain("did not return this report");
     expect(REVIEW_NEW_HEAD_NEXT.none).toContain("steer the reviewer");
+    // The maintainers' ask on #3428: a dispute marked by mistake must still reach the reviewer.
+    expect(REVIEW_NEW_HEAD_NEXT.standing).toContain(
+      "If this report carries an answer to or dispute of a finding after all, steer the reviewer with it",
+    );
     // A report held for the captain's decision is not one to steer the reviewer with.
     expect(REVIEW_NEW_HEAD_NEXT.captain).toContain("Do not steer the reviewer");
     // #357: a change waiting in the backlog returns nothing, and its stop is not the reviewer's to read.
