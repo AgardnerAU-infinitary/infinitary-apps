@@ -116,9 +116,9 @@ async function keyed(kind: Parameters<typeof keyedService>[0]) {
   return {
     ...stand,
     /** Whether this use's own request arrived and was taken: the give's try is a request too. */
-    took: async (use: () => Promise<unknown>) => {
+    took: async (attempt: () => Promise<unknown>) => {
       const before = stand.asked.length;
-      await use();
+      await attempt();
       return stand.asked.length > before && stand.asked.at(-1)?.status === 200;
     },
   };

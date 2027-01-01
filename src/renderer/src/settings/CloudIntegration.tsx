@@ -368,13 +368,13 @@ export function CloudAllowStep({
     void Promise.all([window.infinitary.projects.list(), window.infinitary.repos.list()]).then(
       ([projects, repos]) => {
         if (!live) return;
-        const runsIn = new Map(repos.map((repo) => [repo.id, repo.runsIn]));
+        const runsOn = new Map(repos.map((repo) => [repo.id, repo.runsOn]));
         const waiting = projectsToAllow(
           row,
           projects.map((project) => ({
             ...project,
             repos: (project.repos ?? (project.repo ? [project.repo] : [])).flatMap(({ id }) =>
-              id === undefined ? [] : [{ id, runsIn: runsIn.get(id) }],
+              id === undefined ? [] : [{ id, runsOn: runsOn.get(id) }],
             ),
           })),
         );

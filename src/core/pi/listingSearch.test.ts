@@ -35,6 +35,7 @@ async function search(
       recorded: async () => () => [],
       read: async () => null,
     },
+    notes: { changes: async () => undefined },
     installer: {
       holdsListed: () => false,
       lookListed: () => Promise.reject(new Error("no look")),

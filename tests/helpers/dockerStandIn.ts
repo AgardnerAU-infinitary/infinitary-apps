@@ -49,9 +49,9 @@ export type DockerStandIn = {
   open: (dataDir: string, id: string) => Promise<string>;
 };
 
-/** Runs `use` with a `docker` first on the search path, which holds containers and can stop answering. */
+/** Runs `run` with a `docker` first on the search path, which holds containers and can stop answering. */
 export async function withDockerStandIn(
-  use: (docker: DockerStandIn) => Promise<void>,
+  run: (docker: DockerStandIn) => Promise<void>,
 ): Promise<void> {
   const root = scratchDir("infinitary-docker-");
   const [bin, held, down] = [join(root, "bin"), join(root, "held"), join(root, "down")];
@@ -84,7 +84,7 @@ export async function withDockerStandIn(
   const path = process.env.PATH;
   process.env.PATH = `${bin}${delimiter}${path}`;
   try {
-    await use(docker);
+    await run(docker);
   } finally {
     process.env.PATH = path;
   }

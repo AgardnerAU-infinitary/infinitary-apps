@@ -134,7 +134,8 @@ function integrationRowView(
       problem: signedOut,
     };
   }
-  const problem = integration.health === "unavailable" ? m.settingsIntegrationsUnreachable() : null;
+  const problem =
+    integration.health === "unavailable" ? m.settingsIntegrationsCouldNotConnect() : null;
   return {
     tone:
       integration.health === "ok" ? "ok" : integration.health === "unavailable" ? "danger" : "ring",

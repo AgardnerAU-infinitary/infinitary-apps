@@ -93,6 +93,12 @@ export type CloudSandboxes = {
     limits: { [Name in keyof CloudLimits]?: CloudLimits[Name] | undefined },
   ): void;
   first(id: string): void;
+  /** Whether a task could name a cloud sandbox: this computer can reach one, and an account is connected. */
+  offered(): boolean;
+  /** The account a task waits to be allowed at, when the person's yes is all it lacks there. */
+  asks(taskId: string): { id: string; name: string; limitUsd: number } | undefined;
+  /** What a task's machines have cost until now, and at whose; undefined when it had none. */
+  spent(taskId: string): { provider: string; usd: number } | undefined;
   /** The person's own click, and nothing else, calls it. */
   allow(ids: readonly string[], repoIds: readonly string[]): void;
   /** Whether the provider answers now. */
@@ -193,20 +199,34 @@ export function cloudSandboxes(options: {
     });
   };
 
-  /** The account a task with no sandbox starts in: the first in the person's order that can take it. */
-  const choice = (taskId: string): { id: string } | { refused: SaidPart } => {
+  /**
+   * The account a task with no sandbox starts in: the first in the person's order that can take it.
+   * `asks` is the account that refused it when a yes to the project is all it lacks.
+   */
+  const choice = (
+    taskId: string,
+  ): { id: string } | { refused: SaidPart; asks?: CloudConnection } => {
     if (!supported) return { refused: saidPart("crewmateCloudWindowsHere") };
     const connected = store.all().filter(({ id }) => !leaving.has(id));
-    let refused: { said: SaidPart; near: number } | undefined;
+    let refused: { said: SaidPart; near: number; asks?: CloudConnection } | undefined;
     for (const one of connected) {
       const no = barred(one, taskId);
-      const why = no ?? idle(one) ?? full(one);
+      const later = idle(one) ?? full(one);
+      const why = no ?? later;
       if (!why) return { id: one.id };
+      const unasked = no?.m === "crewmateCloudNotAllowed";
       // The words that help are those of the account nearest to taking it, the first of them in the order.
-      const near = no ? Number(no.m !== "crewmateCloudNotServed") : 2;
-      if (!refused || near > refused.near) refused = { said: why, near };
+      const near = !no ? 3 : !unasked ? 0 : later ? 1 : 2;
+      if (!refused || near > refused.near)
+        refused = {
+          // Where a yes would not start it either, what stops it is said first, and no yes is asked for.
+          said: unasked && later ? later : why,
+          near,
+          ...(near === 2 ? { asks: one } : {}),
+        };
     }
-    return { refused: refused?.said ?? saidPart("crewmateCloudNone") };
+    if (!refused) return { refused: saidPart("crewmateCloudNone") };
+    return { refused: refused.said, ...(refused.asks ? { asks: refused.asks } : {}) };
   };
 
   const timeRefusal = (connection: string, id: string, time: MachineTime): string | undefined => {
@@ -401,6 +421,17 @@ export function cloudSandboxes(options: {
     first(id) {
       store.first(id);
       changed();
+    },
+    offered: () => supported && store.all().some(({ id }) => !leaving.has(id)),
+    asks(taskId) {
+      const chosen = choice(taskId);
+      const one = "refused" in chosen ? chosen.asks : undefined;
+      return one && { id: one.id, name: nameOf(one), limitUsd: one.limitUsd };
+    },
+    spent(taskId) {
+      const cost = spending.taskUsd(taskId);
+      const one = cost && store.get(cost.connection);
+      return one && { provider: nameOf(one), usd: cost.usd };
     },
     allow(ids, repoIds) {
       store.allow(ids, repoIds);

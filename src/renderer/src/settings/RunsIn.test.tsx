@@ -11,8 +11,8 @@ import { markedComputer, RunsInControl } from "./RunsIn";
  * reach (the captain's answer to INF-19653's review question, INF-18976).
  * INF-18978's goal gives Linux and macOS guests only "on a Mac with Apple silicon".
  */
-const project = (runsOn: string | null) =>
-  ({ id: "r", name: "website", kind: "project", runsIn: null, runsOn }) as unknown as RepoView;
+const project = (runsOn: string | null, runsIn: string | null = null) =>
+  ({ id: "r", name: "website", kind: "project", runsIn, runsOn }) as unknown as RepoView;
 const mini: DeviceSignIns = {
   deviceId: "mini",
   name: "Mac mini",
@@ -22,12 +22,12 @@ const mini: DeviceSignIns = {
 };
 
 describe("Runs in's options", () => {
-  const labels = (apps: Parameters<typeof RunsInControl>[0]["apps"], cloud = false) =>
-    [
-      ...renderToStaticMarkup(
-        <RunsInControl repo={project(null)} apps={apps} cloud={cloud} onChoose={() => {}} />,
-      ).matchAll(/<option[^>]*>([^<]*)</g),
-    ].map((match) => match[1]);
+  const drawn = (apps: Parameters<typeof RunsInControl>[0]["apps"], runsIn: string | null = null) =>
+    renderToStaticMarkup(
+      <RunsInControl repo={project(null, runsIn)} apps={apps} onChoose={() => {}} />,
+    );
+  const labels = (apps: Parameters<typeof RunsInControl>[0]["apps"]) =>
+    [...drawn(apps).matchAll(/<option[^>]*>([^<]*)</g)].map((match) => match[1]);
 
   it("mark an app that cannot hold a task there, and leave a ready one alone", () => {
     expect(
@@ -48,6 +48,7 @@ describe("Runs in's options", () => {
     ]);
   });
 
+  // INF-24121's approved plan: Runs in "keeps only places on a computer", so this whole list is what it offers.
   it("carry no mark while the computer has not said", () => {
     expect(labels(null)).toEqual([
       "Working copy",
@@ -59,18 +60,10 @@ describe("Runs in's options", () => {
     ]);
   });
 
-  // INF-23026's approved design: "Runs in offers Working copy, the local containers and one Cloud
-  // sandbox. No provider name can be chosen on a project."
-  it("offer one cloud sandbox where the first mate's computer offers them", () => {
-    expect(labels(null, true)).toEqual([
-      "Working copy",
-      "Docker",
-      "Podman",
-      "Apple container",
-      "Tart (Linux)",
-      "Tart (macOS)",
-      "Cloud sandbox",
-    ]);
+  // The same plan: "older windows, phones and computers go on reading it safely", here a first mate
+  // that still sends the place in Runs in.
+  it("show a cloud sandbox an older first mate sends, and let nobody choose it there", () => {
+    expect(drawn(null, "cloud")).toMatch(/<option[^>]*disabled=""[^>]*>Cloud sandbox</);
   });
 });
 

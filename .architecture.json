@@ -409,7 +409,7 @@
     {
       "from": "tailscale helper",
       "to": "Tailscale",
-      "why": "joins the person's Tailscale network and routes peer connections while enabled"
+      "why": "joins the person's Tailscale network and routes peer connections while enabled, and takes any device's through Funnel while the person's switch is on"
     },
     {
       "from": "core",
@@ -479,7 +479,7 @@
     {
       "from": "core",
       "to": "Tailscale",
-      "why": "serves the browser door with the Tailscale app's certificate"
+      "why": "serves the browser door with the Tailscale app's certificate, and through its Funnel while any device may open it"
     },
     {
       "from": "core",

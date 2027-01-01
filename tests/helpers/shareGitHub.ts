@@ -109,23 +109,26 @@ export class ShareGitHubStandIn {
     this.repos.delete(from.toLowerCase());
   }
 
-  /** One commit on a branch holding exactly these files beside the branch's own. */
+  /** One commit on a branch: these files beside the branch's own, without those given as null. */
   commit(
     fullName: string,
     branch: string,
-    files: Record<string, string>,
+    files: Record<string, string | Buffer | null>,
     message = "stand-in",
   ): string {
     const work = mkdtempSync(join(this.root, "work-"));
     try {
-      for (const [path, text] of Object.entries(files)) {
-        mkdirSync(join(work, path, ".."), { recursive: true });
-        writeFileSync(join(work, path), text);
-      }
-      const at = ["--work-tree", work];
       const held = this.branches(fullName).has(branch);
       this.git(fullName, "read-tree", ...(held ? [branch] : ["--empty"]));
-      this.git(fullName, ...at, "add", "--", ...Object.keys(files));
+      for (const [path, text] of Object.entries(files)) {
+        if (text === null) {
+          this.git(fullName, "--work-tree", work, "update-index", "--force-remove", "--", path);
+          continue;
+        }
+        mkdirSync(join(work, path, ".."), { recursive: true });
+        writeFileSync(join(work, path), text);
+        this.git(fullName, "--work-tree", work, "add", "--", path);
+      }
       const tree = this.git(fullName, "write-tree");
       const parent = held ? ["-p", this.git(fullName, "rev-parse", branch)] : [];
       const commit = this.git(fullName, "commit-tree", tree, ...parent, "-m", message);

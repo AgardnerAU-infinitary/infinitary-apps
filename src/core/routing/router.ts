@@ -483,7 +483,7 @@ export class Router {
     const contained = options.taskId ? this.options.contained?.(options.taskId) : null;
     const enters = <T extends { provider: string }>(models: T[]): T[] =>
       contained
-        ? models.filter((model) => providerEnters(servedProviderOf(model.provider), contained))
+        ? models.filter((model) => providerEnters(servedProviderOf(model.provider)))
         : models;
     const kept = <T extends { provider: string; id: string }>(models: T[]): T[] =>
       models.filter(

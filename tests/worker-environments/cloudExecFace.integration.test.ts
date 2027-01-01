@@ -652,7 +652,9 @@ it.skipIf(process.platform === "win32")(
     const ssh = new Ssh(join(folder, "state"), () => ({ PATH: `${folder}:${process.env.PATH}` }));
     const address = { host: "127.0.0.1", port: 9, user: "user", hostKey: "ssh-ed25519 AAAA" };
     const part = Buffer.alloc(written / 4).toString("base64");
-    const parts = [{ stdout: part }, { stderr: part }].flatMap((data) => Array(4).fill({ data }));
+    const parts = [{ stdout: part }, { stderr: part }].flatMap((data) =>
+      new Array(4).fill({ data }),
+    );
     const e2b = await e2bAnswering(
       200,
       {},

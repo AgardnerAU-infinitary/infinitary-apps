@@ -2,7 +2,12 @@ import { execFile } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
-import { CONTAINER_RUNTIMES, type ContainerRuntime, type RunsIn } from "@shared/runsIn";
+import {
+  CONTAINER_RUNTIMES,
+  type ContainerRuntime,
+  type EnvironmentKind,
+  type RunsIn,
+} from "@shared/runsIn";
 import { describe, expect, it, vi } from "vitest";
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -17,11 +22,11 @@ import { runtimeRefusal } from "./runtimeFacts";
 // Formal verification (bounded check), intent: INF-18976's goal - "Every crew command enters the
 // container ... Pi's bash tool, the Claude client's shell wrapper", "A missing runtime refuses the
 // start ... and never falls back to a working copy", "Antigravity runs its own commands on the
-// computer, so such a project refuses its crewmates by name", and INF-18980's: "Only Pi-run
-// crewmates reach cloud sandboxes in this piece."
-// Rule: the shell command of a crewmate's Pi or Claude session runs in its task's container or
-// virtual machine exactly when its task has one, and one that cannot be had opens no session. A
-// cloud provider's environment is had by Pi's sessions alone.
+// computer, so such a project refuses its crewmates by name", and INF-24120's: "a Claude crewmate
+// can take a task whose project runs in a cloud sandbox" and "Antigravity stays refused by name."
+// Rule: the shell command of a crewmate's Pi or Claude session runs in its task's container,
+// virtual machine or cloud sandbox exactly when its task has one, and one that cannot be had
+// opens no session. Antigravity's session opens in none of them.
 // Bound: a working copy, each runtime and a cloud sandbox; each kind of session; a computer that opens containers,
 // one that cannot, a runtime that stopped and a start that failed; a person with and without a
 // shell prefix of their own. The container here is a script that marks each command it is given.
@@ -126,9 +131,7 @@ describe("a crewmate's session on a task that may have a container", () => {
             const opened = await containedOpen(computer(kind, at.enter), spec, []).catch(
               (error: unknown) => error as Error,
             );
-            const enters =
-              runsIn === "cloud" ? binding.backend === "pi" : binding.backend !== "antigravity";
-            const opens = !runsIn || (kind === "opens" && enters);
+            const opens = !runsIn || (kind === "opens" && binding.backend !== "antigravity");
             expect(opened instanceof Error, label).toBe(!opens);
             const outcome = !opens ? "refused" : runsIn ? "in the container" : "on the computer";
             outcomes[outcome] = (outcomes[outcome] ?? 0) + 1;
@@ -139,8 +142,8 @@ describe("a crewmate's session on a task that may have a container", () => {
           }
     expect(outcomes).toEqual({
       "on the computer": 24,
-      "in the container": 22,
-      refused: 122,
+      "in the container": 24,
+      refused: 120,
     });
   });
 
@@ -149,7 +152,7 @@ describe("a crewmate's session on a task that may have a container", () => {
     const said = async (
       kind: (typeof COMPUTERS)[number],
       binding: SessionBinding,
-      runsIn: ContainerRuntime = "podman",
+      runsIn: EnvironmentKind = "podman",
     ) => {
       const spec = { ...codingSpec({ binding, cwd: at.cwd }), runsIn };
       return containedOpen(computer(kind, at.enter), spec, []).then(
@@ -162,6 +165,7 @@ describe("a crewmate's session on a task that may have a container", () => {
     expect(await said("start failed", pi)).toBe("the start said no");
     expect(await said("opens", antigravity)).toMatch(/Antigravity/);
     expect(await said("opens", antigravity, "tart-linux")).toMatch(/Antigravity.*virtual machine/);
+    expect(await said("opens", antigravity, "cloud")).toMatch(/Antigravity.*cloud sandbox/);
   });
 
   it("makes each shared folder before the container starts, which a runtime would make as root", async () => {

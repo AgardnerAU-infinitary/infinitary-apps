@@ -256,8 +256,10 @@ export const REVERSE_MIGRATION_66 = `${REVERSE_USAGE_REQUEST_FACTS}
 `;
 /** Migration 65's live attachment, undone: the `cards` column. */
 export const REVERSE_MIGRATION_65 = "ALTER TABLE cards DROP COLUMN attachment_json;\n";
-/** A project's batch branch name (docs/saved-data/project-batch-branch.md), the newest project column, undone first. */
-export const REVERSE_PROJECT_BATCH_BRANCH = "ALTER TABLE repos DROP COLUMN batch_branch;\n";
+/** A project's batch branch names on their way in and out (docs/saved-data/project-batch-names.md), the newest project column, undone first. */
+export const REVERSE_PROJECT_BATCH_NAMES = "ALTER TABLE repos DROP COLUMN batch_names_json;\n";
+/** A project's batch branch name (docs/saved-data/project-batch-branch.md), undone after the names that wait and leave. */
+export const REVERSE_PROJECT_BATCH_BRANCH = `${REVERSE_PROJECT_BATCH_NAMES}ALTER TABLE repos DROP COLUMN batch_branch;\n`;
 /** What a project's crew commands run in (docs/saved-data/project-runs-in.md), undone after the later batch branch name. */
 export const REVERSE_PROJECT_RUNS_IN = `${REVERSE_PROJECT_BATCH_BRANCH}ALTER TABLE repos DROP COLUMN runs_in;\n`;
 /** Whether a repository leaves merge notes (docs/card-authoring.md, "Merge notes turned off"), undone after the later Runs in. */

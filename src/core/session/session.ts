@@ -274,6 +274,8 @@ export type { PersistentSelection };
 
 export type SessionSpec = {
   homeSource?: SourceIdentity;
+  /** The computer it runs on adds no Infinitary source facts: the task's project is not the app. */
+  withoutSource?: true;
   /**
    * The machine the session runs on (D-11): "local" for this Mac, or a
    * computer that runs work by its device id, which only that computer's
@@ -746,7 +748,8 @@ export type ModelSession = {
    * detaches (`CrewSessions.letGoIdleClients`).
    */
   letGoIdle?(): Promise<boolean>;
-  dispose(): void;
+  /** `move`: its task goes on at once on another account or model, which a computer holding it is told. */
+  dispose(why?: "move"): void;
   /** Resolves once the backend's client is gone and its store is free. */
   closed(): Promise<void>;
 };

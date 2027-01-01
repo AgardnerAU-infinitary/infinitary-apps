@@ -26,7 +26,9 @@ Removing an account takes its rows from all three.
 An account at a provider only a newer build knows is kept: it takes no task, and its key's entry is not forgotten.
 An account's name, Use on, pause and rules are the integrations' own, by its id (`docs/integrations.md`, "The record").
 
-`environment.json` of a task at a provider has `connection`, the account its machine is in, and `home` while all that only the machine held is on the computer.
+`environment.json` of a task at a provider has `connection`,
+the account its machine is in,
+and `home` from when the files and commits a reading carries are on the computer until a command runs in it again (`left-cloud-sandboxes.md`).
 The driver keeps its record of each id, and an SSH key of its own for boat.dev and Agent37, in the app's `environments` folder.
 The machines themselves are at the provider, and end by their lease whatever becomes of this data.
 

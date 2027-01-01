@@ -142,6 +142,9 @@ export const ANDROID_PARTS = [
   { name: "cards-share", test: "com.getinfinitary.app.journeys.CardsShareJourney", iphone: "cards-share", devices: ["tablet"], why: "the Share sheet and From the link open beside the sidebar in the wide layout, and Android's share sheet comes up over it", owns: [CARD_BODY] },
   // A tap on Copy puts a card's whole block of text to take out on the device's clipboard, read in the app's process.
   { name: "cards-copy", test: "com.getinfinitary.app.journeys.CardsCopyJourney", iphone: "cards-copy" },
+  // The note of a finished change offers a new version of the shared runbook it changed: it reads what the computer then
+  // holds through `SettingsJourney`, on the home that lists the runbook as shared.
+  { name: "cards-new-version", test: "com.getinfinitary.app.journeys.CardsNewVersionJourney", iphone: "cards-new-version", settings: true, owns: [TALK_JOURNEY, SETTINGS_JOURNEY] },
   { name: "cards-place", test: "com.getinfinitary.app.journeys.CardsPlaceJourney", iphone: "cards-place" },
   // A card's place through a turn and a new look, each of which makes Android's window again while the iPhone keeps its
   // own: an Android-only device check.

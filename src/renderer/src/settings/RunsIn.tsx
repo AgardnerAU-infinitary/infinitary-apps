@@ -13,7 +13,7 @@ import {
 } from "@shared/runsIn";
 import { containerAppMark, runsInLabel } from "@shared/runsInWords";
 import type { DeviceSignIns } from "@shared/signIns";
-import { type KeyboardEventHandler, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * The one computer whose container apps a project's Runs in marks: null is
@@ -53,51 +53,35 @@ export function useContainerApps(computer: string | null | undefined): RuntimeFa
 export function ProjectRunsIn({
   repo,
   computers,
-  cloud,
-  onKeyDown,
   onChoose,
 }: {
   repo: RepoView;
   computers: readonly DeviceSignIns[] | null;
-  /** Whether the first mate's computer offers cloud sandboxes. */
-  cloud: boolean;
-  onKeyDown?: KeyboardEventHandler | undefined;
   onChoose: (runsIn: RunsIn) => void;
 }) {
   const apps = useContainerApps(markedComputer(repo, computers));
-  return (
-    <RunsInControl
-      repo={repo}
-      apps={apps}
-      cloud={cloud}
-      onKeyDown={onKeyDown}
-      onChoose={onChoose}
-    />
-  );
+  return <RunsInControl repo={repo} apps={apps} onChoose={onChoose} />;
 }
 
 /**
  * A project's Runs in (design skill `components/devices/RunsIn`;
  * docs/worker-environments.md, "In the app"): whether its next task's
- * commands run in a working copy on the computer, in a local container, in a
- * virtual machine or in a cloud sandbox, at whichever provider the person
- * connected. A value this build does not know stays shown, as an option of its own.
+ * commands run in a working copy on the computer, in a local container, or
+ * in a virtual machine. A cloud sandbox is a place Runs on names instead. A
+ * value this build does not know stays shown, as an option of its own.
  */
 export function RunsInControl({
   repo,
   apps,
-  cloud,
-  onKeyDown,
   onChoose,
 }: {
   repo: Pick<RepoView, "runsIn">;
   apps: readonly RuntimeFact[] | null;
-  cloud: boolean;
-  onKeyDown?: KeyboardEventHandler | undefined;
   onChoose: (runsIn: RunsIn) => void;
 }) {
   const chosen = repo.runsIn ?? null;
-  const unknown = chosen !== null && !runsInSchema.safeParse(chosen).success;
+  // A first mate from before Runs on named a cloud sandbox still sends one here, shown and not offered.
+  const unknown = chosen !== null && (chosen === CLOUD || !runsInSchema.safeParse(chosen).success);
   const option = (runtime: ContainerRuntime) => {
     const fact = apps?.find((each) => each.runtime === runtime);
     const mark = fact ? containerAppMark(fact) : "";
@@ -109,7 +93,6 @@ export function RunsInControl({
       className="fm-runs-on"
       data-runs-in=""
       value={chosen ?? ""}
-      onKeyDown={onKeyDown}
       onChange={(event) => onChoose(runsInSchema.parse(event.target.value || null))}
     >
       <option value="">{runsInLabel(null)}</option>
@@ -125,7 +108,6 @@ export function RunsInControl({
           ))}
         </optgroup>
       ))}
-      {(cloud || chosen === CLOUD) && <option value={CLOUD}>{runsInLabel(CLOUD)}</option>}
       {unknown && (
         <option value={chosen} disabled>
           {runsInLabel(chosen)}

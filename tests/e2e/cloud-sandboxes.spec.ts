@@ -15,7 +15,7 @@ import { focusOn, pressKey, runFromSearch, typeInto } from "./windowKeys";
 /**
  * Accounts at cloud sandbox providers, by keyboard (docs/integrations.md,
  * "Cloud sandboxes"; design skill `components/integrations/CloudSandboxes`
- * and `components/devices/RunsIn`). INF-23026's approved design: "A key is
+ * and `components/devices/RunsOn`). INF-23026's approved design: "A key is
  * tried first, kept in Secrets, and opens a row", "No provider name can be
  * chosen on a project", "A yes the captain clicked must also name that
  * provider", "Each account has its own key, order, limit, Stops after and
@@ -53,10 +53,10 @@ test("a person connects accounts once, and a project says only Cloud sandbox and
   const { repo } = await page.evaluate(() =>
     window.infinitary.repos.setup({ kind: "init", name: "website" }),
   );
-  const runsInOf = (id: string) =>
+  const runsOnOf = (id: string) =>
     page.evaluate(async (id) => {
       const repos = await window.infinitary.repos.list();
-      return repos.find((one) => one.id === id)?.runsIn ?? null;
+      return repos.find((one) => one.id === id)?.runsOn ?? null;
     }, id);
   const accounts = () =>
     page.evaluate(async () => {
@@ -72,11 +72,10 @@ test("a person connects accounts once, and a project says only Cloud sandbox and
     if (await back.isVisible()) await pressKey(back, "Enter");
     return openProject(page, id);
   };
-  const runsIn = (page: Locator) =>
-    page.getByRole("combobox", { name: m.settingsProjectsRunsIn() });
+  const runsOn = (page: Locator) => page.getByRole("combobox", { name: m.settingsRunsOnLabel() });
   /** Chooses by typing, once the home has said that it offers cloud sandboxes. */
   const pickCloud = async (settings: Locator) => {
-    const menu = runsIn(settings);
+    const menu = runsOn(settings);
     await expect(menu.locator('option[value="cloud"]')).toHaveCount(1);
     // A menu takes letters that follow the last ones within a second as more of the same name, until it loses focus.
     await menu.blur();
@@ -105,7 +104,7 @@ test("a person connects accounts once, and a project says only Cloud sandbox and
     await expect(yes).toContainText("website");
     await expect(yes).toContainText("shop");
   };
-  const where = async () => (await project(repo.id)).locator("[data-runs-in-cloud]");
+  const where = async () => (await project(repo.id)).locator("[data-runs-on-cloud]");
   const fromMenu = async (account: string, item: string) => {
     await runFromSearch(app, page, "settings.integrations");
     await fromCloudMenu(page, account, item);
@@ -115,20 +114,17 @@ test("a person connects accounts once, and a project says only Cloud sandbox and
 
   await test.step("with no provider connected, a project takes the choice and leads to Integrations", async () => {
     const settings = await project(repo.id);
-    await expect(runsIn(settings).locator("option")).toContainText([
-      "Working copy",
-      "Docker",
-      "Podman",
-      "Apple container",
-      "Cloud sandbox",
-    ]);
+    await expect(runsOn(settings).locator("option")).toHaveText(["This computer", "Cloud sandbox"]);
+    await expect(
+      settings.getByRole("combobox", { name: m.settingsProjectsRunsIn() }).locator("option"),
+    ).not.toContainText(["Cloud sandbox"]);
     await expect(settings).not.toContainText("E2B");
     await pickCloud(settings);
-    await expect(settings.locator("[data-runs-in-cloud]")).toContainText(
+    await expect(settings.locator("[data-runs-on-cloud]")).toContainText(
       m.settingsRunsInCloudNone(),
     );
-    await expect.poll(() => runsInOf(repo.id)).toBe("cloud");
-    await pressKey(settings.locator("[data-runs-in-integrations]"), "Enter");
+    await expect.poll(() => runsOnOf(repo.id)).toBe("cloud");
+    await pressKey(settings.locator("[data-runs-on-integrations]"), "Enter");
     await expect(tab).toBeVisible();
   });
 
@@ -172,7 +168,7 @@ test("a person connects accounts once, and a project says only Cloud sandbox and
     await expect(yes.getByRole("button")).toHaveCount(1);
     await pressKey(allow, "Enter");
     await expect(yes).toHaveCount(0);
-    await expect(settings.locator("[data-runs-in-cloud]")).toContainText("E2B");
+    await expect(settings.locator("[data-runs-on-cloud]")).toContainText("E2B");
     expect(await accounts()).toMatchObject([{ allowed: [repo.id] }]);
   });
 
@@ -185,15 +181,15 @@ test("a person connects accounts once, and a project says only Cloud sandbox and
     await pickCloud(settings);
     await expect(yes).toContainText(words("shop", "E2B"));
     // Found in the first pictures of this row: a menu that chooses with each key gave the rest of the name to what opened.
-    await expect(runsIn(settings)).toBeFocused();
+    await expect(runsOn(settings)).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(yes).toHaveCount(0);
-    await expect(runsIn(settings)).toBeFocused();
-    await expect(runsIn(settings)).toHaveValue("");
-    expect(await runsInOf(other)).toBeNull();
+    await expect(runsOn(settings)).toBeFocused();
+    await expect(runsOn(settings)).toHaveValue("");
+    expect(await runsOnOf(other)).toBeNull();
     await pickCloud(settings);
     await pressKey(allow, "Enter");
-    await expect.poll(() => runsInOf(other)).toBe("cloud");
+    await expect.poll(() => runsOnOf(other)).toBe("cloud");
     expect((await accounts())[0]?.allowed.sort()).toEqual([other, repo.id].sort());
   });
 

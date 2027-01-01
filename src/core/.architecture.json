@@ -219,7 +219,7 @@
     {
       "name": "browsers",
       "path": "src/core/browsers",
-      "about": "The browsers paired at the browser door, the cards sealed and posted to them, and the Tailscale names and certificates it serves",
+      "about": "The browsers paired at the browser door, the cards sealed and posted to them, the Tailscale names and certificates it serves, and the switch that lets any device open its address",
       "group": "Other computers"
     },
     {
@@ -315,7 +315,7 @@
     {
       "name": "listings",
       "path": "src/core/listings",
-      "about": "Shares a person's own panel or runbook with everyone: draws a panel's pictures from made-up answers, checks the item, keeps it for the click, publishes it, and says which of the two copies changed since",
+      "about": "Shares a person's own panel or runbook with everyone: draws a panel's pictures from made-up answers, checks the item, keeps it for the click, publishes it, says which of the two copies changed since, offers a new version on the card of the work that changed it, starts one from the shared copy as it is now, and brings the shared one's changes into the person's own on their yes",
       "group": "Panels and plugins"
     },
     {
@@ -339,7 +339,7 @@
     {
       "name": "silence",
       "path": "src/core/silence",
-      "about": "The guard outside a server that wakes one the system paused, and restarts it only when nothing in it runs",
+      "about": "The guard outside a server that wakes one the system paused, restarts it only when nothing in it runs, and stops the largest crew program it may when a Mac is about to run out of memory",
       "group": "The app's upkeep"
     },
     {
@@ -555,6 +555,11 @@
       "from": "workspace",
       "to": "axi",
       "why": "names the first mate's tools in a project refusal"
+    },
+    {
+      "from": "workspace",
+      "to": "helper",
+      "why": "tells whether a cleanup's lock was left by a process that is gone"
     },
     {
       "from": "computers",
@@ -1384,7 +1389,7 @@
     {
       "from": "plugins",
       "to": "GitHub, GitLab and Bitbucket",
-      "why": "reads the public list of shared panels and runbooks, its add totals, what each runbook holds and the panels' pictures"
+      "why": "reads the public list of shared panels and runbooks, its add totals, what each runbook holds, the panels' pictures and what each version brings"
     },
     {
       "from": "program",
@@ -1815,6 +1820,11 @@
       "from": "placed",
       "to": "shared",
       "why": "reads what each computer speaks"
+    },
+    {
+      "from": "placed",
+      "to": "silence",
+      "why": "reads when each crew program on a Mac started"
     },
     {
       "from": "plugins",
@@ -3034,7 +3044,7 @@
     {
       "from": "dispatcher",
       "to": "batches",
-      "why": "answers the Batches panel's read"
+      "why": "answers the Batches panel's read, and reads which files name a batch branch before another name is saved"
     },
     {
       "from": "dispatcher",
@@ -3314,17 +3324,17 @@
     {
       "from": "silence",
       "to": "placed",
-      "why": "reads, resumes and ends a program on Windows"
+      "why": "reads, resumes and ends a program on Windows, and follows the crew programs the memory limit may stop"
     },
     {
       "from": "silence",
       "to": "the system",
-      "why": "reads processor time and wakes or ends the server"
+      "why": "reads processor time and wakes or ends the server, and on a Mac reads memory and ends a runaway crew program"
     },
     {
       "from": "silence",
       "to": "connection",
-      "why": "tells a home that knows the request"
+      "why": "tells a home that knows the request, of a restart or a stopped program"
     },
     {
       "from": "helper",
@@ -3339,7 +3349,7 @@
     {
       "from": "main",
       "to": "silence",
-      "why": "starts the guard beside the first mate's run"
+      "why": "starts the guard beside the first mate's run, and on a Mac beside its window"
     },
     {
       "from": "connection",
@@ -3364,7 +3374,7 @@
     {
       "from": "browsers",
       "to": "the system",
-      "why": "asks the Tailscale app for its name and the door's certificate"
+      "why": "asks the Tailscale app for its name and the door's certificate, and to let any device open that name"
     },
     {
       "from": "browsers",
@@ -3393,13 +3403,18 @@
     },
     {
       "from": "listings",
+      "to": "runbooks",
+      "why": "lists the person's own runbooks, and reads one as it becomes before anything is brought in"
+    },
+    {
+      "from": "listings",
       "to": "personal",
-      "why": "lists the person's own panels and reads a copied panel's compiled files"
+      "why": "lists the person's own panels, reads a copied panel's compiled files, and writes and commits what the person brings into their own"
     },
     {
       "from": "listings",
       "to": "workspace",
-      "why": "keeps the shared files in a commit, pushes it with git and reads what changed in the person's own copy"
+      "why": "keeps the shared files in a commit, pushes it with git, reads what changed in each copy and merges it into the other"
     },
     {
       "from": "listings",
@@ -3409,12 +3424,12 @@
     {
       "from": "listings",
       "to": "orchestrator",
-      "why": "words the share's strip on a card"
+      "why": "words the share's strip on a card, starts a share and has cards drawn again when an offer changes"
     },
     {
       "from": "listings",
       "to": "tasks",
-      "why": "finds an item's open share task by its marker, and the report behind each change to the person's own copy"
+      "why": "finds an item's open share task by its marker, the report behind each change to the person's own copy, and whose turn saved it"
     },
     {
       "from": "listings",
@@ -3434,7 +3449,7 @@
     {
       "from": "orchestrator",
       "to": "listings",
-      "why": "serves the share command, draws the share on its card and publishes it on the click"
+      "why": "serves the share command, draws the share on its card, publishes it on the click and asks which card offers a new version"
     },
     {
       "from": "environments",
@@ -3444,7 +3459,7 @@
     {
       "from": "browsers",
       "to": "tailscale",
-      "why": "takes the built-in device's name, certificate and port 443 for the browser door"
+      "why": "takes the built-in device's name, certificate and port 443 for the browser door, open to any device while the switch is on"
     },
     {
       "from": "connection",
@@ -3594,7 +3609,7 @@
     {
       "from": "orchestrator",
       "to": "environments",
-      "why": "opens a task's container, and refuses a start without one"
+      "why": "opens a task's container or cloud machine, refuses a start without one, and takes a started task off its cloud machine"
     },
     {
       "from": "placed",
@@ -3642,7 +3657,7 @@
         {
           "from": "running",
           "to": "destroyed",
-          "why": "its task closes, once what only it holds is home",
+          "why": "its task closes or leaves it for a computer, once what only it holds is home",
           "by": "environments"
         },
         {
@@ -3938,7 +3953,7 @@
         {
           "from": "held",
           "to": "shown",
-          "why": "its author's turn closes out or is already over, its new version's checks end, or its critique or advice is in",
+          "why": "its author's turn closes out or is already over, its new version can be decided, or its critique or advice is in",
           "by": "orchestrator"
         },
         {
@@ -3962,7 +3977,7 @@
         {
           "from": "awaiting answer",
           "to": "held",
-          "why": "a merge card is answered while its crewmate works on it or its new version is checked",
+          "why": "a merge card is answered while its crewmate works on it or its new version cannot be decided yet",
           "by": "orchestrator"
         },
         {
@@ -3998,13 +4013,13 @@
         {
           "from": "shown",
           "to": "put off",
-          "why": "the captain picks a Not until choice",
+          "why": "the captain picks a Not until choice, or saves a plan, whose task goes back to the backlog",
           "by": "orchestrator"
         },
         {
           "from": "put off",
           "to": "shown",
-          "why": "its Automation rule runs, or the captain asks",
+          "why": "its Automation rule runs, the captain asks, or a saved plan's task is started",
           "by": "orchestrator"
         },
         {
@@ -4318,6 +4333,88 @@
           "to": "unknown",
           "why": "its outcome is unknown",
           "by": "secrets"
+        }
+      ]
+    },
+    {
+      "name": "a batch branch name",
+      "in": "batches",
+      "about": "What a project's next batch branch starts with, while the project's check files learn it",
+      "states": [
+        "asked for",
+        "waiting for the checks",
+        "closed without its change",
+        "in use",
+        "leaving",
+        "out of the rules",
+        "given up"
+      ],
+      "moves": [
+        {
+          "from": "asked for",
+          "to": "in use",
+          "why": "no file names the one in use, or the person said to use it now",
+          "by": "batches"
+        },
+        {
+          "from": "asked for",
+          "to": "waiting for the checks",
+          "why": "check files name only the one in use, so a task adds the new name beside it",
+          "by": "batches"
+        },
+        {
+          "from": "waiting for the checks",
+          "to": "in use",
+          "why": "a new batch forms on a base whose check files all hold both names, or the person says to use it now",
+          "by": "batches"
+        },
+        {
+          "from": "waiting for the checks",
+          "to": "closed without its change",
+          "why": "its task closed unmerged, so batches keep the old name until the person chooses",
+          "by": "batches"
+        },
+        {
+          "from": "closed without its change",
+          "to": "waiting for the checks",
+          "why": "the person asks again",
+          "by": "batches"
+        },
+        {
+          "from": "closed without its change",
+          "to": "in use",
+          "why": "the person says to use it now, or the check files hold both names",
+          "by": "batches"
+        },
+        {
+          "from": "waiting for the checks",
+          "to": "given up",
+          "why": "the person keeps the name in use or saves another one",
+          "by": "batches"
+        },
+        {
+          "from": "closed without its change",
+          "to": "given up",
+          "why": "the person keeps the name in use or saves another one",
+          "by": "batches"
+        },
+        {
+          "from": "in use",
+          "to": "leaving",
+          "why": "a batch or the person takes another name, and files still hold this one",
+          "by": "batches"
+        },
+        {
+          "from": "leaving",
+          "to": "in use",
+          "why": "the person chooses it again",
+          "by": "batches"
+        },
+        {
+          "from": "leaving",
+          "to": "out of the rules",
+          "why": "a batch of the new name merged with its checks and no batch or branch has this one, so a task takes it out",
+          "by": "batches"
         }
       ]
     },
@@ -4801,6 +4898,24 @@
           "to": "both changed",
           "why": "the person changes their own",
           "by": "personal"
+        },
+        {
+          "from": "both changed",
+          "to": "in step",
+          "why": "a new version that keeps both goes live",
+          "by": "listings"
+        },
+        {
+          "from": "shared copy changed",
+          "to": "in step",
+          "why": "the person brings the shared copy's changes into their own",
+          "by": "listings"
+        },
+        {
+          "from": "both changed",
+          "to": "yours changed",
+          "why": "the person brings the shared copy's changes into their own and shares nothing",
+          "by": "listings"
         }
       ]
     },

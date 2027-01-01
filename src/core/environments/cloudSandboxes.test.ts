@@ -21,6 +21,8 @@ import { TaskEnvironments } from "./taskEnvironments";
  */
 
 const KEY = "e2b_invented-key-for-tests";
+/** Mid-month in every time zone: hours reserved near a month's end count partly in the next one. */
+const NOW = new Date("2026-06-10T09:00:00Z");
 
 const on = vi.hoisted(() => ({ platform: "darwin" as NodeJS.Platform }));
 vi.mock("../platform", async (importOriginal) => ({
@@ -78,6 +80,7 @@ const none = {
 };
 
 beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: NOW });
   stand = await keyedService("e2b", KEY);
   secrets = integrationKeys();
   db = openInMemoryDatabase();
@@ -184,7 +187,6 @@ describe("an account at a cloud provider", () => {
   // The approved row's Running now, and Remove, which "names the tasks and asks": a task whose
   // machine stopped still has its work there, and a closed one has none.
   it("names the open tasks that work there, the running ones first", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
     await cloud.add(e2b);
     spend("e2b", 0.5, "stopped-00000000");
     spend("e2b", 0.5, "closed-00000000");
@@ -263,7 +265,7 @@ describe("a task that no cloud provider can take", () => {
     );
     served.add("e2b");
     expect(refused()).toBe(
-      "This project’s code may not go to E2B yet. Allow it in the project’s settings, under Runs in, then start the task again.",
+      "This project’s code may not go to E2B yet. Allow it in the project’s settings, under Runs on, then start the task again.",
     );
     cloud.allow(["e2b"], ["another"]);
     expect(refused()).toContain("may not go to E2B yet");
@@ -279,6 +281,36 @@ describe("a task that no cloud provider can take", () => {
     expect(refused()).toBe(
       "E2B’s monthly limit of $1 has no room for another cloud sandbox. Raise it in Settings → Integrations, or wait for next month.",
     );
+  });
+
+  // INF-24121's approved plan: the ask names the account, and comes only where a yes starts the task.
+  it("asks for the person's yes only at an account that a yes alone would open", async () => {
+    expect(cloud.offered()).toBe(false);
+    await cloud.add(e2b);
+    expect(cloud.offered()).toBe(true);
+    expect(cloud.asks("task")).toEqual({ id: "e2b", name: "E2B", limitUsd: 10 });
+    paused.add("e2b");
+    expect(cloud.asks("task")).toBeUndefined();
+    expect(refused()).toContain("E2B is paused");
+    paused.clear();
+    served.clear();
+    expect(cloud.asks("task")).toBeUndefined();
+    served.add("e2b");
+    cloud.allow(["e2b"], ["website"]);
+    expect(cloud.asks("task")).toBeUndefined();
+  });
+
+  // The same plan's Details row: "boat.dev, $0.04 so far", which is time run and never time set aside.
+  it("says what a task's machines have cost and at whose account, and nothing for a task that had none", async () => {
+    await cloud.add(e2b);
+    expect(cloud.spent("task")).toBeUndefined();
+    spend("e2b", 5, "task-00000000");
+    spend("e2b", 5, "stopped-00000000");
+    vi.setSystemTime(Date.now() + 3_600_000);
+    const spent = cloud.spent("task");
+    expect(spent?.provider).toBe("E2B");
+    // E2B's 2 processors at $0.000014 and 4 GiB at $0.0000045 a second, for one hour.
+    expect(spent?.usd).toBeCloseTo(0.1656, 4);
   });
 
   it("says the provider refused its key once a request of the app's own came back so, and not after another key", async () => {
@@ -304,7 +336,7 @@ describe("a task that no cloud provider can take", () => {
     secrets.restart();
     cloud = open();
     expect(refused()).toBe(
-      "This computer runs Windows, where Infinitary cannot run a task in a cloud sandbox yet. In the project’s settings, set Runs in to Working copy, then start the task again.",
+      "This computer runs Windows, where Infinitary cannot run a task in a cloud sandbox yet. In the project’s settings, set Runs on to This computer, then start the task again.",
     );
   });
 });

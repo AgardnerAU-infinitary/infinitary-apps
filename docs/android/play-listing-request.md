@@ -8,7 +8,12 @@ Once Google approves it, the listing waits for Publish in Play Console, which th
 It sends exactly the files that run kept, never the checkout's own words or graphics, and touches no track.
 It takes only a passing capture requested from `main`, and refuses a run that keeps two listings, as one does when all of it ran again after it passed, since nothing tells which was reviewed.
 GitHub keeps a capture for 14 days; the request refuses an expired one and says to capture again.
-It also refuses missing or over-limit text, incomplete picture sets and foldable sets without a 1:1 inner, 4:3 inner landscape and 10:16 outer portrait image in every language.
+It also refuses missing or over-limit text,
+a missing headline or one that names a price,
+incomplete picture sets,
+phone pictures that are not 1080 by 1920,
+tablet pictures that are not 2560 by 1440,
+and foldable sets without a 1:1 inner, 4:3 inner landscape and 10:16 outer portrait image in every language.
 Google reviews a listing as it reviews a build,
 and while it reviews one,
 Play refuses the other ([Play commits while Google reviews](play-commits-in-review.md)),

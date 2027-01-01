@@ -19,6 +19,10 @@ export type ContainerRuntime = z.infer<typeof containerRuntimeSchema>;
 /** A machine that costs money. Only the first mate's computer, which keeps the providers' keys, reaches one. */
 export const CLOUD = "cloud";
 
+/** A task's cloud sandbox where a move names the place it leaves, in the English agents and the wire read. */
+// i18n-exempt: the English a saved line keeps; a window draws its own word (`movePlace`)
+export const ITS_SANDBOX = "its cloud sandbox";
+
 export const environmentKindSchema = z.enum([...containerRuntimeSchema.options, CLOUD]);
 export type EnvironmentKind = z.infer<typeof environmentKindSchema>;
 

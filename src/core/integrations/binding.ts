@@ -16,6 +16,7 @@ import type { PanelIntegrationUse } from "@shared/personal/contracts";
 import type { IntegrationAsk, IntegrationScope } from "@shared/writeAsk";
 import type { z } from "zod";
 import type { GivenKey, KeyPlace, KeyPlaceRefused, KeyPlaceTarget } from "../secrets/keyPlaces";
+import type { AnswersField } from "../yeses/outsideYeses";
 import type { HostReading } from "./answerWatch";
 
 /**
@@ -569,10 +570,15 @@ export type IntegrationBinding = {
   ) => Promise<string>;
   /**
    * Sign one connection in again in the person's browser (an MCP server's
-   * whose sign-in ended); throws words when it cannot. Its actions and
-   * rules stay as they were.
+   * whose sign-in ended), and try the new sign-in before it hands `commit`
+   * the save that puts it in the earlier one's place, as `editRuns` does.
+   * When it cannot, it throws words and the earlier one stays as it was.
    */
-  signInAgain?: (id: string, signIn: IntegrationSignInHandle) => Promise<void>;
+  signInAgain?: (
+    id: string,
+    signIn: IntegrationSignInHandle,
+    commit: (save: () => void) => void,
+  ) => Promise<void>;
   /**
    * Sign in where the person signs in in their own browser (Google's
    * loopback sign-in) and answer the connection's id once it comes back;
@@ -613,6 +619,8 @@ export type IntegrationBinding = {
    * it is not such a file.
    */
   keepClientFile?: (text: string, target?: IntegrationSignInTarget) => Promise<void>;
+  /** Forget the client kept for the next account, which has not signed in yet. */
+  forgetClient?: () => Promise<void>;
   /** Ask the place who the person is now, and keep its answer as the health. */
   check: (id: string) => Promise<void>;
   /** Discover the replacement before handing its synchronous publish to the service. */
@@ -666,14 +674,16 @@ export type IntegrationBinding = {
    * reviewer's reading (`CallConsent.insteadOfAsking`): the call to make
    * when another of its own tools sends the same one at once, or why it
    * could never run. It runs nothing. Answering nothing, or absent, the call
-   * goes on to the crew's mode and the captain's yeses.
+   * goes on to the crew's mode and the captain's yeses, and so does one that
+   * tool would send at once but for the task being told to change nothing
+   * (`AnswersField`).
    */
   insteadOfAsking?: (
     id: string,
     action: string,
     input: unknown,
     taskId: string,
-  ) => Promise<string | undefined>;
+  ) => Promise<string | AnswersField | undefined>;
   /**
    * What a call's card says its yes covers, where the place must be asked for
    * the name, in place of its scope's own words: the same scope, read before

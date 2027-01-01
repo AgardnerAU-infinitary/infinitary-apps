@@ -227,7 +227,7 @@ describe("the release order between the phone and the desktop app", () => {
       () => Response.json(jobs),
     );
     await expect(blip.read()).resolves.toEqual(jobs);
-    expect(blip.asked).toEqual(Array(3).fill(`https://api.github.com${path}`));
+    expect(blip.asked).toEqual(new Array(3).fill(`https://api.github.com${path}`));
     expect(blip.waits).toEqual([
       `GitHub gave HTTP 502 for ${path} after 0s; it is not answering, so the read is tried again in ${GITHUB_PATIENCE.pauseMs / 1000}s.`,
       `GitHub gave no answer (fetch failed) for ${path} after ${GITHUB_PATIENCE.pauseMs / 1000}s; it is not answering, so the read is tried again in ${GITHUB_PATIENCE.pauseMs / 1000}s.`,

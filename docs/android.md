@@ -210,7 +210,13 @@ A decision whose body asks questions starts its choices' first line with the cou
 The count keeps its whole line beside the choices, which go on to the next line when it leaves them no room, as the iPhone's choice row places them.
 From one question a person can reach, the count is a stepper as on the iPhone (`docs/keyboard.md`, "Moving between a card's questions"): a tap on it goes to the next question with no answer, from two questions an arrow before it goes to the previous question and one after it to the next, each going round past either end, and the card's scroller brings the question to the middle of its view, or to its top when the question is taller, as it does for the body's own Enter or Shift+Enter.
 A preview's staged settings, which a person cannot step to, show only the words.
-A choice, a note's button, a reply and Put aside are shown at the tap, as on the iPhone: the card leaves the row before the computer answers, and a refusal brings it back with the computer's words in the change notice.
+A choice,
+a note's button,
+a reply and Put aside are shown at the tap,
+as on the iPhone:
+the card leaves the row before the computer answers,
+and a refusal brings it back with the computer's words in the change notice,
+or puts what the press carried in the message box when its question is gone (`docs/android/refusals-inside-an-answer.md`).
 One tapped while the computer is out of reach comes back with the session's changes-off words,
 which say nothing will be sent later,
 as on the iPhone (`PhoneSessionTapChanges.shown`),
@@ -398,7 +404,16 @@ and a press on a lane lists its stretches;
 a home that sends neither shows no Timeline tab.
 Info folds the captain's words, why the task was filed and why it has no plan under the goal, shows its tags, and closes the crewmate, branch and policies in a More row.
 Above More, under a rule, Info sets the iPhone's row of facts (`FactStrip`): the model with its level, the reasoning level, the change and its checks with their counts and time, a review's verdict, how the work lands and where it runs, then why that reasoning level was picked; the change opens its page, and the crew summary leaves the reasoning and the counts to this row.
-Its bar offers Drop, Dismiss and the next step (Start, Try again, Continue, Start again, Show the card or Done), and the Crewmate tab shows the transcript, Stop and the Steer box with photos; a steer's sent pictures and files show under its words.
+Its bar offers Drop,
+Dismiss and the next step (Start,
+Reopen the plan,
+Try again,
+Continue,
+Start again,
+Show the card or Done),
+and the Crewmate tab shows the transcript,
+Stop and the Steer box with photos;
+a steer's sent pictures and files show under its words.
 The record's own read names the computer as the board's rows do (`PhoneTask.read`'s `home`), so why a start could not begin, a failed or interrupted task's newest problem under what needs attention, and the Activity lines in the computer's own words name it where they say this computer, as the iPhone's do (`docs/i18n.md`, "On the phone").
 Info's Now row carries its age, and Progress counts the done items against those not skipped, marks a skipped item as skipped, gives each done item its age and folds past eight items the finished ones before the last finished one under Show earlier, as `PhoneTaskFacts.foldPlan` reads it.
 Activity shows the task's last eight rows, oldest first, with Show earlier for the rest; each row has its age and words, a row that came from another task links that task's key, and a row with events or actions folded under it counts them and opens them in time order on a press or Enter.
@@ -704,7 +719,17 @@ Every row, button, switch and choice is a keyboard stop: the arrows and Tab move
 
 #### Google in Settings
 
-Settings → Integrations has the computer's Google row, the iPhone's (`docs/ios.md`, "Google in Settings"): who is signed in there, the person's own client set up from its file, Google's notice before anything is asked, Sign in, the client's states with Google Cloud's steps, and Sign out (`PhoneGoogle`, `GoogleSection.kt`).
+Settings → Integrations has the computer's Google row,
+the iPhone's (`docs/ios.md`,
+"Google in Settings"):
+who is signed in there,
+the person's own client set up from its file,
+Google's notice before anything is asked,
+with Replace client file while a kept file's account is not connected and Remove client file for one not added yet,
+Sign in,
+the client's states with Google Cloud's steps,
+and Sign out (`PhoneGoogle`,
+`GoogleSection.kt`).
 The sign-in runs on the computer and its keys stay there.
 On `inf:app:sign-in-page` the phone listens on the same port of its own loopback address (`PhoneSignInReturnListener`) and opens the page in a Custom Tab, the phone's own browser over the app, since Google refuses its sign-in in an app's own web view; a phone with no browser that offers Custom Tabs opens it in the browser it has.
 The listener passes only GET, as its path, to `inf:integrations:sign-in-return` and answers the browser with the page the computer said; when it cannot listen, or the return could not reach the computer, the row asks for the address the browser ended on.
@@ -1153,12 +1178,16 @@ The crew does the setup after merge; the captain gives only the sign-ins and the
 
 ### The listing
 
-`packaging/play-store/` keeps the store listing in the layout Gradle Play Publisher reads: each catalog language's title, short description and full description, and the icon and feature graphic.
+`packaging/play-store/` keeps the store listing in the layout Gradle Play Publisher reads:
+each catalog language's title,
+short description and full description,
+and the icon and feature graphic,
+with the phone pictures' headlines beside them.
 `packaging/play-store/README.md` says where each part comes from.
-`android-play-pictures.yml` builds the app once and takes 15 pictures of its built-in sample in each of the 14 catalog languages: eight phone, three foldable and four 10-inch tablet.
+`android-play-pictures.yml` builds the app once and takes 15 pictures in each of the 14 languages: eight phone, three foldable and four 10-inch tablet (`docs/android/store-capture.md`, "The screens").
 The picture jobs use free hosted Ubuntu and Google's Play emulator profiles; they need no joined computer, Play sign-in or release signing key.
 Each job runs `scripts/android-play-capture.ts`, which reads through the hosted emulator's adb drops as the journeys do (`scripts/android-adb-link.ts`): it finishes the boot wait the Android CLI gives up at a closed link, runs each language's capture on the emulator detached from the link, and reads that language's pictures as one tar stream whose SHA-256 must match the one the emulator takes, reading it again only after a drop the watch saw.
-The release does not commit the pictures: the workflow keeps the complete listing as `play-store-listing`, with review captions from the catalog beside the PNGs.
+The release does not commit the pictures: the workflow keeps the complete listing as `play-store-listing`.
 An Android workflow request (`android.yml`) with `parts: play-listing` captures them without touching Play, and the crew checks each PNG.
 
 A listing request then sends that reviewed listing and nothing else, on the captain's yes ([Sending the Play listing](android/play-listing-request.md)).

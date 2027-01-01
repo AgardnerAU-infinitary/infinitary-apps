@@ -592,10 +592,13 @@ const SHARED_FILES =
 const FILES_INSIDE =
   "your working copy and task folders are in it too, at the paths your instructions name: your file tools work there, and an app command finds a file you name there and puts there what it writes. No other file of the computer, no program installed on it and none of its loopback ports are there. The skills your instructions list are on the computer: read them with your file tools, not your shell. A git repository you make inside your working copy is kept only as the commit it is at, so commit work in your own repository or copy it to a task folder.";
 
+// i18n-exempt: served to a crewmate's model in English
+const SANDBOX_CANNOT = `This is a cloud sandbox: when it cannot do your task's work, such as work that needs macOS, a device or a program that cannot be installed, name what is missing in ${appTool("report")}'s sandbox_lacks, and the app moves your task to a computer or asks the captain.`;
+
 /** How a crewmate's shell reads when its commands run in a container or a virtual machine (`TaskEnvironments`). */
 // i18n-exempt: served to a crewmate's model in English
 const containerWords = (placed: Placed, files: string) =>
-  `${contained(placeOf(placed.runtime))} (${placed.runtime === CLOUD ? placed.name : RUNTIME_APPS[placed.runtime]}, ${placed.runtime === "tart-macos" ? "macOS" : "Linux"}), and ${files} Install what you need inside; it goes when the task closes, and may go when the computer restarts. The shell cannot reach Infinitary: run each line of the app's commands your instructions list through your ${APP_COMMAND_TOOL_NAME} tool, never your shell; it takes the same lines. A page you serve on the ${placeOf(placed.runtime)}'s 127.0.0.1 opens in this task's browser at that address. Git reaches the project's code host with no sign-in inside. Nothing here waits in the line of heavy runs. A protected run with a secret starts inside too: name its program, folder and files by their paths there.`;
+  `${contained(placeOf(placed.runtime))} (${placed.runtime === CLOUD ? placed.name : RUNTIME_APPS[placed.runtime]}, ${placed.runtime === "tart-macos" ? "macOS" : "Linux"}), and ${files} Install what you need inside; it goes when the task closes, and may go when the computer restarts. The shell cannot reach Infinitary: run each line of the app's commands your instructions list through your ${APP_COMMAND_TOOL_NAME} tool, never your shell; it takes the same lines. A page you serve on the ${placeOf(placed.runtime)}'s 127.0.0.1 opens in this task's browser at that address. Git reaches the project's code host with no sign-in inside. Nothing here waits in the line of heavy runs. A protected run with a secret starts inside too: name its program, folder and files by their paths there.${placed.runtime === CLOUD ? ` ${SANDBOX_CANNOT}` : ""}`;
 
 /**
  * A crewmate's spec with its commands in a container: every command enters

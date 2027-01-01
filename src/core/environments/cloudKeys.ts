@@ -57,7 +57,7 @@ export function cloudKeys(deps: CloudKeysDeps): CloudKeys {
     tried: (provider, key) => tried(provider, key, address),
     withKey:
       (connection) =>
-      async <T>(use: (key: string) => Promise<T>, refused?: (answer: T) => boolean) => {
+      async <T>(keyed: (key: string) => Promise<T>, refused?: (answer: T) => boolean) => {
         const one = store.get(connection);
         // i18n-exempt: a command's own failure, which its crewmate reads in English
         if (!one) throw providerFailed("the person has disconnected this provider", false);
@@ -68,7 +68,7 @@ export function cloudKeys(deps: CloudKeysDeps): CloudKeys {
           provider,
           ref,
           apply: async (key) => {
-            came = await use(key).then(
+            came = await keyed(key).then(
               (answer) => ({ answer }),
               (error: unknown) => ({ error }),
             );
@@ -102,8 +102,8 @@ async function tried(
 ): Promise<"taken" | "refused" | "unanswered"> {
   let refusal = false;
   const asked = PROVIDERS[provider]({
-    withKey: async (use, refused) => {
-      const answer = await use(key);
+    withKey: async (keyed, refused) => {
+      const answer = await keyed(key);
       refusal = refused?.(answer) ?? false;
       return answer;
     },

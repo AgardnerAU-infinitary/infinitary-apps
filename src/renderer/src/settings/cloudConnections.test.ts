@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
-import { type CloudRow, projectClouds } from "./cloudConnections";
+import { type CloudRow, projectClouds, projectsToAllow } from "./cloudConnections";
 
 /**
- * What a project's Runs in says of its accounts. INF-23026's approved design:
+ * What a project's Runs on says of its accounts. INF-23026's approved design:
  * code "goes only to a connected provider that is not paused and serves it by
  * Use on. A yes the captain clicked must also name that provider", and "a new
  * task takes the first provider in the captain's order with a working key".
@@ -80,3 +80,22 @@ it.each([
     expect(read(...rows)).toEqual({ open, asks });
   },
 );
+
+it("asks at an account only for the projects Runs on sends to a cloud sandbox", () => {
+  const project = (id: string, runsOn: string | null, archived = false) => ({
+    id,
+    name: id,
+    archived,
+    repos: [{ id: `${id}-repo`, runsOn }],
+  });
+  const projects = [
+    project("shop", "cloud"),
+    project("blog", null),
+    project("docs", "device-mini"),
+    project("old", "cloud", true),
+  ];
+  expect(projectsToAllow(row("boat"), projects)).toEqual([
+    { name: "shop", repoIds: ["shop-repo"] },
+  ]);
+  expect(projectsToAllow(row("boat", { useOn: ["blog"] }), projects)).toEqual([]);
+});

@@ -133,6 +133,7 @@ Ninguna acción elimina, mueve ni comparte un archivo.
 
 Google te pregunta por su cuenta antes de que tu primer oficial o tu tripulación lean o cambien lo que otros poseen o ven, como un correo de un remitente externo, un documento compartido o un evento con invitados.
 Por eso las lecturas y los cambios de Google empiezan en **Pregunta Google**: Infinitary no pregunta, y la pregunta de Google es la única.
+Una tarea a la que solo pediste una respuesta es la excepción: Infinitary pregunta antes de cada cambio que hace, y Google puede preguntar después también.
 Las etiquetas, los borradores y los cambios en tus propios eventos, documentos y hojas se hacen entonces sin preguntar.
 Enviar un mensaje sigue empezando en **Te pregunta**, así que Infinitary pregunta antes de cada envío.
 Después de tu sí, Infinitary guarda el mensaje como borrador, lee lo que Gmail conservó y envía ese borrador solo si quien lo recibe verá las palabras que aprobaste.
@@ -142,7 +143,7 @@ Pon cualquier acción en **Te pregunta** para que Infinitary también pregunte a
 
 Cuando Google pregunta, Infinitary muestra la pregunta en una tarjeta que nombra a Gmail, Calendar, Drive, Documentos u Hojas de cálculo como quien pregunta, con el motivo que dio tu primer oficial o tu tripulante, y con cada opción de Google como un botón propio, en las palabras de Google.
 No se ejecuta nada hasta que presionas uno, y lo que elijas responde solo a esa llamada.
-Una opción de permitir siempre la guarda Google, no Infinitary: después de ella, nada pregunta antes de una acción en **Pregunta Google**.
+Una opción de permitir siempre la guarda Google, no Infinitary: después de ella, nada pregunta antes de una acción en **Pregunta Google**, salvo antes de un cambio de una tarea a la que solo pediste una respuesta.
 
 Lo que leen tu primer oficial y tu tripulación se queda en sus conversaciones guardadas durante 30 días.
 Luego una nota ocupa su lugar.
@@ -344,7 +345,7 @@ Lo que responde un servidor en una dirección llega a tu primer oficial y a tu t
 ## Sandboxes en la nube {#cloud-sandboxes}
 
 E2B, boat.dev y Agent37 alquilan computadoras que pueden ejecutar los comandos de tu tripulación.
-Conecta uno aquí una sola vez y luego elige **Sandbox en la nube** en cada proyecto que deba usarlo (consulta [Sandboxes en la nube](/es/projects/#cloud-sandboxes)).
+Conecta uno aquí una sola vez y luego elige **Sandbox en la nube** en **Se ejecuta en** para cada proyecto que deba usarlo, o pide a tu primer oficial que ejecute una tarea allí (consulta [Sandboxes en la nube](/es/projects/#cloud-sandboxes)).
 
 1. En **Conexiones**, presiona el nombre del proveedor.
 2. Pega una clave de API que creaste en el sitio del proveedor.
@@ -404,6 +405,9 @@ Las opciones que permiten comparten un único botón **Permitir**, cuya flecha l
 
 Tu ajuste **Acciones de la tripulación** va primero. Con **Preguntar antes**, cada añadido, cambio o envío que pide un tripulante te espera, aunque antes hayas elegido **Permitir siempre**, y su tarjeta solo ofrece **Solo esta vez** y **Ahora no**; sus lecturas se ejecutan como antes. Con **Revisión automática**, el revisor comprueba primero cada añadido, cambio o envío, y el que detiene te espera en la tarjeta.
 Una lectura o un cambio de un tripulante en GitHub, GitLab o Bitbucket solo pregunta cuando también lo haría su propio comando allí: lo que ese comando hace sin preguntar, como iniciar las comprobaciones de su propio proyecto, no muestra ninguna tarjeta en ningún modo.
+Una tarea a la que solo pediste una respuesta no tenía permiso para cambiar nada, así que cada cambio o envío que hace te pregunta, incluso donde antes elegiste **Permitir siempre**.
+Cuando un permiso que guardaste lo habría dejado ejecutarse, su tarjeta dice que ese es el único motivo por el que pregunta. La tarjeta ofrece **Solo esta vez** y **Permitir para esta tarea**.
+Cuando un permiso que guardaste deja que un cambio o un envío de un tripulante se ejecute sin tarjeta, el registro de la tarea nombra ese permiso.
 
 Cuando tu primer oficial, un tripulante o un panel pregunta varias veces en una misma conexión, sus peticiones comparten una tarjeta, con una fila para cada una y una casilla **Permitir** marcada.
 Una sola pulsación ejecuta todas las filas marcadas, primero la más antigua.

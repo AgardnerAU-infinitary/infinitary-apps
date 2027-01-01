@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync } from "node:fs";
 import type { ListedAdds, ListedFound } from "@shared/listings";
 import { type ManagedPolicy, UNMANAGED } from "@shared/managedPolicy";
+import { newestListed } from "@shared/newestListed";
+import { versionNote } from "@shared/versionNotes";
 import { describe, expect, it, vi } from "vitest";
 import {
   authorDesk,
@@ -15,6 +17,7 @@ import { pngOf } from "../../../tests/helpers/pngs";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { communityLists } from "./communityLists";
 import { addsCounted, type CountedAdds } from "./listedCount";
+import { ListingNotes } from "./listingNotes";
 import { ListingPictures, PUBLIC_FILES_URL } from "./listingPictures";
 import { consentCardId } from "./pluginInstaller";
 
@@ -41,8 +44,19 @@ async function community(
   facts: Parameters<typeof communityLists>[0]["facts"] = NO_FACTS,
 ) {
   const desk = authorDesk();
+  const said: { files: Record<string, string>; asked: string[] } = { files: {}, asked: [] };
+  const notes = new ListingNotes({
+    filesUrl: PUBLIC_FILES_URL,
+    fetchImpl: async (address) => {
+      said.asked.push(String(address));
+      const file = said.files[String(address)];
+      return new Response(file ?? "", { status: file === undefined ? 404 : 200 });
+    },
+  });
   const h = await listedHarness(desk.dir, {
     policy: () => policy.now,
+    noteOf: async (listing) =>
+      versionNote((await notes.changes(listing)) ?? "", newestListed(listing).version),
     ...(counted ? { counted } : {}),
   });
   const DETAILS = "https://registry.test/details.json";
@@ -68,12 +82,13 @@ async function community(
     listings: h.listings,
     facts,
     pictures,
+    notes,
     installer: h.installer,
     records: h.records,
     made,
     policy: () => policy.now,
   });
-  return { desk, h, lists, shots };
+  return { desk, h, lists, shots, said };
 }
 
 /** How each found row stands, as Find draws it. */
@@ -396,6 +411,61 @@ describe("Community's lists", () => {
       expect((await lists.view(false)).blocked).toEqual([]);
       expect(await lists.look("tokyo-clock")).toMatchObject({ state: "panel" });
       expect(h.state.fetched[0]?.spec).toBe(`${DESK}#${clock}`);
+    } finally {
+      h.personal.dispose();
+    }
+  });
+
+  // INF-21958's approved plan, "What a new version asks you": the note is "shown on the item's page
+  // and on the Update row of people who added it".
+  it("says what each version brings on the item's page and on the row of who added it", async () => {
+    const policy = { now: UNMANAGED };
+    const { desk, h, lists, said } = await community(policy);
+    try {
+      const commit = (version: string) =>
+        desk.commit("tokyo-clock", itemFiles("panel", "tokyo-clock", version, "x"));
+      const changes = (at: string) => `${PUBLIC_FILES_URL}ana-r/desk/${at}/tokyo-clock/CHANGES.md`;
+      const first = commit("1.0.0");
+      h.list(listed("panel", "tokyo-clock", [["1.0.0", first]]));
+      await lists.add("tokyo-clock");
+      h.supervisor.cardActions.act(consentCardId("tokyo-clock"), "add");
+      await h.settled();
+      const row = () => {
+        const { update, updateNote } = h.records.view("tokyo-clock") ?? {};
+        return { update, updateNote };
+      };
+
+      const second = commit("1.1.0");
+      said.files[changes(second)] =
+        "# Changes\n\n## 1.1.0\n\nAdds Tokyo's sunrise.\n\n## 1.0.0\n\nThe first.\n";
+      const two: [string, string][] = [
+        ["1.0.0", first],
+        ["1.1.0", second],
+      ];
+      h.list(listed("panel", "tokyo-clock", two));
+      await lists.view(true);
+      await vi.waitFor(() =>
+        expect(row()).toEqual({ update: "1.1.0", updateNote: "Adds Tokyo's sunrise." }),
+      );
+      expect((await lists.look("tokyo-clock")).about?.versions).toMatchObject([
+        { version: "1.1.0", note: "Adds Tokyo's sunrise." },
+        { version: "1.0.0", note: "The first." },
+      ]);
+      expect(said.asked).toEqual([changes(second)]);
+
+      // The next version's author wrote nothing, so the last note is not left standing for it.
+      const third = commit("1.2.0");
+      h.list(listed("panel", "tokyo-clock", [...two, ["1.2.0", third]]));
+      await lists.view(true);
+      expect(row()).toEqual({ update: "1.2.0", updateNote: undefined });
+      await vi.waitFor(() => expect(said.asked).toEqual([changes(second), changes(third)]));
+
+      // A place the organization does not allow is never reached for a note.
+      policy.now = installSources(["git:github.com/sam-r"]);
+      h.list(listed("panel", "tokyo-clock", [...two, ["1.3.0", commit("1.3.0")]]));
+      await lists.view(true);
+      await lists.look("tokyo-clock");
+      expect(said.asked).toHaveLength(2);
     } finally {
       h.personal.dispose();
     }

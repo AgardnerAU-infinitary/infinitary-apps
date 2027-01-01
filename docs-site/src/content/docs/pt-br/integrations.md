@@ -133,6 +133,7 @@ Nenhuma ação exclui, move ou compartilha um arquivo.
 
 O próprio Google pergunta a você antes que seu imediato ou sua tripulação leiam ou alterem o que outras pessoas possuem ou veem, como um e-mail de um remetente externo, um documento compartilhado ou um evento com convidados.
 Por isso as leituras e alterações do Google começam em **Google pergunta**: o Infinitary não pergunta, e a pergunta do Google é a única.
+Uma tarefa à qual você pediu só uma resposta é a exceção: o Infinitary pergunta antes de cada alteração dela, e o Google pode perguntar depois também.
 Marcadores, rascunhos e alterações nos seus próprios eventos, documentos e planilhas então seguem sem pergunta.
 Enviar uma mensagem continua começando em **Pergunta a você**, então o Infinitary pergunta antes de cada envio.
 Depois do seu sim, o Infinitary salva a mensagem como rascunho, relê o que o Gmail guardou e envia esse rascunho só se quem recebe vir as palavras que você aprovou.
@@ -142,7 +143,7 @@ Coloque qualquer ação em **Pergunta a você** para o Infinitary perguntar ante
 
 Quando o Google pergunta, o Infinitary mostra a pergunta em um cartão que diz que é o Gmail, a Agenda, o Drive, o Documentos ou o Planilhas que pergunta, com o motivo que seu imediato ou tripulante deu, e com cada opção do Google como um botão próprio, nas palavras do Google.
 Nada é executado até você apertar um deles, e sua escolha responde só a essa chamada.
-Uma escolha de sempre permitir fica guardada pelo Google, não pelo Infinitary: depois dela, nada pergunta antes de uma ação em **Google pergunta**.
+Uma escolha de sempre permitir fica guardada pelo Google, não pelo Infinitary: depois dela, nada pergunta antes de uma ação em **Google pergunta**, exceto antes de uma alteração feita por uma tarefa à qual você pediu só uma resposta.
 
 O que seu imediato e sua tripulação leem fica nas conversas salvas deles por 30 dias.
 Depois, uma nota toma o lugar disso.
@@ -344,7 +345,7 @@ O que um servidor em um endereço responde chega ao seu imediato e à sua tripul
 ## Sandboxes na nuvem {#cloud-sandboxes}
 
 E2B, boat.dev e Agent37 alugam computadores que podem rodar os comandos da sua tripulação.
-Conecte um aqui uma única vez e depois escolha **Sandbox na nuvem** em cada projeto que deve usá-lo (veja [Sandboxes na nuvem](/pt-br/projects/#cloud-sandboxes)).
+Conecte um aqui uma única vez e depois escolha **Sandbox na nuvem** em **Roda em** para cada projeto que deve usá-lo, ou peça ao seu imediato para rodar uma tarefa lá (veja [Sandboxes na nuvem](/pt-br/projects/#cloud-sandboxes)).
 
 1. Em **Conexões**, aperte o nome do provedor.
 2. Cole uma chave de API que você criou no site do provedor.
@@ -404,6 +405,9 @@ As opções que permitem ficam em um único botão **Permitir**, cuja seta as ab
 
 Seu ajuste **Ações da tripulação** vem primeiro. Em **Perguntar antes**, cada adição, alteração ou envio que um tripulante pede espera por você, mesmo onde você escolheu **Sempre permitir** antes, e o cartão oferece só **Só desta vez** e **Agora não**; as leituras rodam como antes. Em **Revisão automática**, o revisor confere primeiro cada adição, alteração ou envio, e o que ele barrar espera por você no cartão.
 Uma leitura ou alteração de um tripulante no GitHub, GitLab ou Bitbucket só pergunta quando o próprio comando dele ali também perguntaria: o que esse comando faz sem perguntar, como iniciar as verificações do próprio projeto, não mostra cartão em nenhum modo.
+Uma tarefa à qual você pediu só uma resposta não tinha permissão para alterar nada, então cada alteração ou envio dela pergunta a você, mesmo onde você já escolheu **Sempre permitir**.
+Quando uma permissão salva a teria deixado rodar, o cartão diz que esse é o único motivo da pergunta. O cartão oferece **Só desta vez** e **Permitir nesta tarefa**.
+Quando uma permissão salva deixa uma alteração ou um envio de um tripulante rodar sem cartão, o registro da tarefa diz qual foi essa permissão.
 
 Quando seu imediato, um tripulante ou um painel pergunta várias vezes sobre uma mesma conexão, os pedidos dividem um único cartão, com uma linha para cada um e uma caixa **Permitir** marcada.
 Um único clique executa todas as linhas marcadas, da mais antiga para a mais nova.

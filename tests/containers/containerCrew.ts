@@ -300,9 +300,9 @@ export const CLAUDE_INSIDE_COMMIT = "feat: the page Claude changed inside the co
 export const CLAUDE_INSIDE_PAGE = "<h1>Website</h1>\n<p>Changed inside</p>\n";
 
 /**
- * A Claude crewmate whose working copy is in its container: its command makes
- * a page there, its own Read and Edit change it, and its next command commits
- * it. Before each step it tells `at` the working copy's folder.
+ * A Claude crewmate whose working copy is inside its environment: its own
+ * Write, Read and Edit make and change a page there, and its next command
+ * commits it. Before each step it tells `at` the working copy's folder.
  */
 export const claudeInsideCrew =
   (answered: string[], at: (folder: string) => void): Scenario =>
@@ -320,11 +320,12 @@ export const claudeInsideCrew =
       {
         name: "bash",
         args: {
-          command: [
-            'echo "== os"; uname -s; echo "== folder"; pwd; echo "== end"',
-            "printf '<h1>Website</h1>\\n<p>Draft</p>\\n' > page.html",
-          ].join("\n"),
+          command: 'echo "== os"; uname -s; echo "== folder"; pwd; echo "== end"',
         },
+      },
+      {
+        name: "Write",
+        args: { file_path: page, content: "<h1>Website</h1>\n<p>Draft</p>\n" },
       },
       { name: "Read", args: { file_path: page } },
       {
@@ -398,5 +399,74 @@ export const cloudCrew =
       appCommand(`infinitary-task-axi report --text '${CLOUD_REPORT}' --summary '${CLOUD_REPORT}'`),
     ];
     const next = steps[finished.length];
+    return next ? { calls: [next] } : { text: "done" };
+  };
+
+/** Two tasks, since each leaves its machine once: by its record, and by the card. */
+export const LEAVING_TITLE = "draw website page";
+export const LEAVING_BY_CARD_TITLE = "check website page";
+export const LEAVING_MISSING = "Xcode 27, which needs macOS";
+export const LEAVING_REPORT =
+  "The page is drawn; its test needs a program this machine cannot have.";
+export const LEFT_REPORT = "The work goes on outside the cloud machine.";
+export const LEAVING_COMMIT = "feat: the page drawn in the cloud machine";
+export const LEAVING_PAGE = "<p>Drawn at a cloud provider</p>\n";
+export const LEAVING_NOTES = "the page's colors\n";
+
+/**
+ * A crewmate that commits a page, leaves notes in no commit and a proof in its
+ * evidence folder, then reports; the one that leaves by the card says what its
+ * cloud machine lacks. Told that its task left the machine, it says where its
+ * shell is and what is there.
+ */
+export const leavingCrew =
+  (
+    /** What its shell printed after the move, by the task's title. */ after: Map<string, string>,
+  ): Scenario =>
+  () =>
+  ({ body, isFirstmate, wantsStream }) => {
+    if (isFirstmate || !wantsStream) return undefined;
+    const title = [LEAVING_TITLE, LEAVING_BY_CARD_TITLE].find((words) => body.includes(words));
+    if (!title) return undefined;
+    const { user, results } = sinceLastUser(body);
+    const report = (text: string, more = "") =>
+      appCommand(`infinitary-task-axi report --text '${text}' --summary '${text}'${more}`);
+    const steps: ScriptedCall[] = user.includes("Your task left its cloud sandbox")
+      ? [
+          {
+            name: "bash",
+            args: {
+              command: `exec 2>&1; echo "== inside"; [ -e ${MARK} ] && echo yes || echo no; echo "== log"; git log --format=%s; echo "== status"; git status --short; echo "== notes"; cat notes.md; echo "== end"`,
+            },
+          },
+          // Outside the sandbox the app's commands run in its own shell.
+          {
+            name: "bash",
+            args: {
+              command: `infinitary-task-axi report --text '${LEFT_REPORT}' --summary '${LEFT_REPORT}'`,
+            },
+          },
+        ]
+      : user.includes(title)
+        ? [
+            { name: "write", args: { path: "page.html", content: LEAVING_PAGE } },
+            {
+              name: "bash",
+              args: {
+                command: [
+                  `git add page.html && git -c user.name=Crew -c user.email=crew@localhost commit -q -m '${LEAVING_COMMIT}'`,
+                  `printf '${LEAVING_NOTES.trim().replaceAll("'", "'\\''")}\\n' > notes.md; date > ${MARK}`,
+                  `cat page.html > ${quoted(`${evidenceFolder(body)}/drawn.html`)}`,
+                ].join("\n"),
+              },
+            },
+            report(
+              LEAVING_REPORT,
+              title === LEAVING_BY_CARD_TITLE ? ` --sandbox-lacks '${LEAVING_MISSING}'` : "",
+            ),
+          ]
+        : [];
+    if (results.length === steps.length && steps.length === 2) after.set(title, results[0] ?? "");
+    const next = steps[results.length];
     return next ? { calls: [next] } : { text: "done" };
   };

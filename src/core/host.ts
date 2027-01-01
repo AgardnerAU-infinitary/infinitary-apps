@@ -2,6 +2,7 @@ import type { KeymapSnapshot } from "@shared/keymap";
 import type { FrameLibPins } from "@shared/plugins/frameLib";
 import type { ResourceMemory, ResourceMemoryGate } from "@shared/resources";
 import type { SecretsDesktop } from "@shared/secrets";
+import type { SecretsUnlock } from "@shared/secretsUnlock";
 import type { TaskBrowserField, TaskBrowserInput } from "@shared/taskBrowser";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import type { VoiceDownloadProgress } from "@shared/voice";
@@ -149,7 +150,8 @@ export type HostKeychainOutcome =
 
 export type HostKeychainUnlockOutcome =
   | { kind: "unlocked" }
-  | { kind: "failed"; code?: number; message: string };
+  /** `timedOut`: the dialog's allowance ran out, so macOS gave no code. */
+  | { kind: "failed"; code?: number; message: string; timedOut?: true };
 
 export type HostKeychain = {
   /** Attribute probe: never reads the secret, so it never raises the grant dialog. */
@@ -895,8 +897,8 @@ export type HostCapabilities = {
   readonly secrets?: {
     custody: SecretCustody;
     authentication?: FreshAuthentication;
-    /** The person's explicit Unlock gesture; ordinary reads must never prompt. */
-    unlock?: () => Promise<boolean>;
+    /** The person's explicit Unlock gesture and what it came to; ordinary reads must never prompt. */
+    unlock?: () => Promise<SecretsUnlock>;
     /**
      * GNOME Keyring's own password methods (docs/secrets.md, "From a window
      * on another computer"), which Unlock and Set up keyring use with a

@@ -54,8 +54,10 @@ import {
 } from "./KeyringPasswordForm";
 import { PolicyLockedLine, useManagedPolicy } from "./policyLock";
 import { alwaysAddRefusal, CrewUseChoice } from "./SecretCrewUse";
+import { ProjectYeses, projectYesesOf } from "./SecretProjectYeses";
 import { SecretQuestion, useKeptQuestion } from "./SecretQuestion";
 import { History, historySummary } from "./SecretsHistory";
+import { dayOf } from "./secretDays";
 import { startSecretsMove } from "./secretsMove";
 import {
   type Act,
@@ -66,7 +68,6 @@ import {
   answeringOf,
   CONFIRM,
   cannotConfirmNote,
-  dayOf,
   KEEP,
   notInViews,
   useThere,
@@ -831,10 +832,14 @@ function SecretRow({
         : entry.lastCopied
           ? lastCopyStatus(entry.lastRequest, latestCopy)
           : SECRETS_WORDS.used(dayOf(entry.lastRequest), entry.lastTask);
-  const status =
-    !view.alwaysOff && (view.alwaysAllowed ?? []).includes(entry.ref)
+  const projects = projectYesesOf(view, entry.ref).length;
+  const status = view.alwaysOff
+    ? usage
+    : (view.alwaysAllowed ?? []).includes(entry.ref)
       ? m.settingsSecretsAlwaysStatus({ status: usage })
-      : usage;
+      : projects > 0
+        ? m.settingsSecretsProjectsStatus({ count: projects, status: usage })
+        : usage;
   return (
     <li className="fm-secrets-key" data-secret-row={entry.ref}>
       <details
@@ -863,14 +868,17 @@ function SecretRow({
           ) : entry.kept && entry.consumer ? (
             <KeptForConnection consumer={entry.consumer} />
           ) : entry.kept ? (
-            <Kept
-              forProgram={entry.forProgram === true}
-              copy={
-                entry.forProgram ? (
-                  <CopyValue entry={entry} view={view} act={act} busy={asking.busy} />
-                ) : null
-              }
-            />
+            <>
+              <ProjectYeses entry={entry} asking={asking} act={act} />
+              <Kept
+                forProgram={entry.forProgram === true}
+                copy={
+                  entry.forProgram ? (
+                    <CopyValue entry={entry} view={view} act={act} busy={asking.busy} />
+                  ) : null
+                }
+              />
+            </>
           ) : (
             <OwnSecret
               entry={entry}
@@ -879,6 +887,7 @@ function SecretRow({
               entryNote={entryNote}
               onReplace={onReplace}
               rules={rules}
+              projects={<ProjectYeses entry={entry} asking={asking} act={act} />}
               copy={<CopyValue entry={entry} view={view} act={act} busy={asking.busy} />}
             />
           )}
@@ -932,6 +941,7 @@ function OwnSecret({
   entryNote,
   onReplace,
   rules,
+  projects,
   copy,
 }: {
   entry: Entry;
@@ -940,6 +950,7 @@ function OwnSecret({
   entryNote: string | undefined;
   onReplace: (trigger: HTMLButtonElement) => void;
   rules: SecretsView["rules"];
+  projects: React.ReactNode;
   copy: React.ReactNode;
 }) {
   const { view, busy } = asking;
@@ -961,6 +972,7 @@ function OwnSecret({
       ) : (
         !question && view.alwaysAllowed !== undefined && <CrewUse entry={entry} asking={asking} />
       )}
+      {projects}
       {question ? (
         <SecretQuestion question={question} {...answeringOf(asking)} onAnswer={asking.answer} />
       ) : (

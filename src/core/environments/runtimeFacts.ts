@@ -74,15 +74,15 @@ export async function refuseUncontained(
   environments: Pick<TaskEnvironments, "refusal"> | undefined,
   taskId: string,
 ): Promise<void> {
-  if (provider && !providerEnters(servedProviderOf(provider), runtime))
+  if (provider && !providerEnters(servedProviderOf(provider)))
     throw new SaidError(notEntered(runtime));
   const refused = await environments?.refusal(runtime, taskId);
   if (refused) throw new SaidError(refused);
 }
 
-/** What a person reads when a model's provider does not work in the task's environment (`backendEnters`). */
+/** What a person reads when Antigravity's model is asked to work in the task's environment (`backendEnters`). */
 export function notEntered(runtime: EnvironmentKind): SaidPart {
-  if (runtime === CLOUD) return saidPart("crewmateCloudOtherModel");
+  if (runtime === CLOUD) return saidPart("crewmateCloudNoAntigravity");
   return saidPart(
     isGuest(runtime) ? "crewmateGuestNoAntigravity" : "crewmateContainerNoAntigravity",
   );

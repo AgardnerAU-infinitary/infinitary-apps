@@ -190,6 +190,8 @@ export type SessionHostOptions = {
    * the task's ended stays (`LoadLine.beganStay`).
    */
   stayBegan?: (task: string, stay: number) => void;
+  /** A task moves to another account or model here: its waiting heavy runs keep their places (`LoadLine.accountMoved`). */
+  accountMoved?: (task: string) => void;
   /**
    * The close's sweep of what the task left running here (docs/leftover-programs.md):
    * its stops run, or go to the task that carries its work on here, and the

@@ -16,6 +16,8 @@ const copyStateSchema = z.object({
   commit: z.string(),
   tree: z.string(),
   files: filesSchema,
+  behind: filesSchema.optional(),
+  brought: z.array(z.string()).optional(),
 }) satisfies z.ZodType<CopyState>;
 
 const keptChangeSchema = z.object({
@@ -61,6 +63,8 @@ const factsSchema = z.object({
   /** The shared commit then; its files are null until GitHub was asked for them. */
   shared: z.object({ commit: z.string(), files: filesSchema.nullable() }),
   kept: z.array(keptChangeSchema),
+  /** The made-up answers the shared pictures were drawn from, as JSON (`panelSamplesSchema`). */
+  samples: z.string().optional(),
   reading: readingSchema.optional(),
   /** When GitHub was last asked, and how that failed. */
   asked: z.object({ at: z.number(), failed: z.enum(COPY_READ_FAILURES).optional() }).optional(),
@@ -77,7 +81,11 @@ export type SharedCopyLink = LinkFacts & {
 type Row = { listing_id: string; item_kind: string; item_id: string | null; facts: string };
 
 export class SharedCopyStore {
-  constructor(private readonly db: AppDatabase) {}
+  constructor(
+    private readonly db: AppDatabase,
+    /** Hears each link written, inside its transaction. */
+    private readonly written: () => void = () => {},
+  ) {}
 
   list(): SharedCopyLink[] {
     // i18n-exempt: SQL, never shown
@@ -111,6 +119,7 @@ export class SharedCopyStore {
            item_kind = excluded.item_kind, item_id = excluded.item_id, facts = excluded.facts`,
       ).run(listing, kind, item, JSON.stringify(factsSchema.parse(facts)));
     })();
+    this.written();
   }
 
   /**

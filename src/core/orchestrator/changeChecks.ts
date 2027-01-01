@@ -146,11 +146,15 @@ class OvertakenByWatch extends SupersededCheckError {}
 // i18n-exempt: a diagnostic returned to the model that requested the check
 const CONTRIBUTION_SUPERSEDED = "A newer contribution observation superseded this check reading.";
 
-function numberedPullFor(forge: Forge, { number }: ForgeChange) {
-  const read = forge.pull?.bind(forge);
-  if (number === undefined || !read) return undefined;
+function numberedPullFor(
+  context: ChangeContext,
+  taskId: string,
+  forge: Forge,
+  { number }: ForgeChange,
+) {
+  if (number === undefined || !forge.pull) return undefined;
   let pending: Promise<ForgePull> | undefined;
-  return () => (pending ??= read(number));
+  return () => (pending ??= context.readPull(taskId, forge, number));
 }
 
 export class ChangeChecks {
@@ -302,7 +306,7 @@ export class ChangeChecks {
       }
       change = await this.readiness.readyPrerequisite(taskId, forge, change);
       const batched = this.batchOf(record, branch);
-      const readPull = numberedPullFor(forge, change);
+      const readPull = numberedPullFor(this.context, taskId, forge, change);
       const contribution = contributesUpstream(record.delivery?.contribution);
       const sharedPull = contribution ? readPull : undefined;
       const read = hostChecks(
@@ -864,7 +868,7 @@ export class ChangeChecks {
       const batched = this.batchOf(record, branch);
       // i18n-exempt: a step name served to the crewmate and the first mate
       noteStep("reading the change's checks");
-      const readPull = numberedPullFor(forge, change);
+      const readPull = numberedPullFor(this.context, taskId, forge, change);
       const read = hostChecks(await forge.checks(change, undefined, readPull));
       const checks = batched ? this.withBatchCheck(taskId, batched, change.headSha, read) : read;
       // i18n-exempt: a step name served to the crewmate and the first mate
@@ -955,6 +959,7 @@ export class ChangeChecks {
           ...(held ? [held] : []),
           ...(conflictLine ? [conflictLine] : []),
           ...(checks.items.length > 0 ? lines : ["- no checks reported on the head SHA"]),
+          ...(checks.outsideOnly ? [outsideOnlyWords(checks.outsideOnly)] : []),
           ...(noCheckRan(checks.items) && this.projectRunsNoChecks(checked)
             ? [PROJECT_NO_CHECKS_WORDS]
             : []),
@@ -1008,6 +1013,7 @@ export class ChangeChecks {
     if (
       record?.repoId &&
       reviewHolds(pull.review) &&
+      !pull.review?.projectRule &&
       !record.delivery?.checkTarget &&
       record.delivery?.prNumber === pull.number &&
       !contributesUpstream(record.delivery?.contribution)
@@ -1342,6 +1348,7 @@ export class ChangeChecks {
           }
         : undefined,
     );
+    if (checked) this.options.checksRecorded?.(taskId);
   }
 
   /**
@@ -1522,6 +1529,12 @@ function emptyWords(audience: Audience, branch: boolean): string[] {
   ];
 }
 
+/** Why a pass the host's page shows counts for nothing (`ForgeChecks.outsideOnly`). */
+function outsideOnlyWords(names: string[]): string {
+  // i18n-exempt: check_change's answer, which only a model reads
+  return `Not counted: ${names.join(", ")} passed, but only an outside service reported there. This project runs its own pipeline, and none has run at this version, so none of the project's own checks passed. If one should run, start a pipeline on this branch.`;
+}
+
 /** Some check is still queued or running: the only reading a watch waits on. */
 function running(items: { state: ForgeCheckState }[]): boolean {
   return checksStillRunning({ items });
@@ -1600,7 +1613,7 @@ function explainsBlock(checks: ForgeChecks, pull: ForgePull): boolean {
   return (
     checks.complete === false ||
     checks.problem !== undefined ||
-    reviewHolds(pull.review) ||
+    (reviewHolds(pull.review) && !pull.review?.projectRule) ||
     checks.items.some(
       (check) => check.state === "pending" || waitsToStart(check) || isRedCheckState(check.state),
     )

@@ -42,6 +42,7 @@ import { focusWithRing } from "../design/focus";
 import { useFirstMateName } from "../devices/useFirstMatePlace";
 import { googleUpdateThereWords, isView } from "../devices/viewWords";
 import { AccountRemoval, projectsUsing } from "./AccountRemoval";
+import { messageOf } from "./automationParts";
 import {
   CloudAllowStep,
   CloudNewKey,
@@ -387,12 +388,12 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
     setNotice(null);
     signInInBrowser(kind, NOTICE_ACCEPTED);
   };
-  const cancelNotice = () => {
-    setNotice(null);
-    // Keeping a client replaces the control that opened its setup: the Set up
-    // Google chip by the sign-in chip, a row's Set up again by its next step.
+  const focusOpener = (kind: IntegrationKind) => {
+    // Keeping or removing a client replaces the control that opened its setup:
+    // the Set up Google chip and the sign-in chip by each other, a row's Set up
+    // again by its next step.
     const row = view.integrations.find((integration) =>
-      notice === "google" ? integration.id === aimedGoogle().place : integration.kind === notice,
+      kind === "google" ? integration.id === aimedGoogle().place : integration.kind === kind,
     );
     const back = noticeFrom.current?.isConnected
       ? noticeFrom.current
@@ -401,16 +402,25 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
             `[data-integration-row="${CSS.escape(row.id)}"] .fm-forges-action button`,
           ) ??
           document.querySelector<HTMLElement>(`[data-integration-toggle="${CSS.escape(row.id)}"]`))
-        : document.querySelector<HTMLElement>(`[data-forge-chip="${notice}"]`);
+        : document.querySelector<HTMLElement>(`[data-forge-chip="${kind}"]`);
     back?.focus();
   };
-  const openSetup = useCallback(() => {
-    setError(null);
+  const cancelNotice = (kind: IntegrationKind) => {
     setNotice(null);
-    noticeFrom.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    setSetup(true);
-  }, [setError]);
+    focusOpener(kind);
+  };
+  // `fromNotice` keeps the control that opened the notice as the one Cancel returns to.
+  const openSetup = useCallback(
+    (fromNotice = false) => {
+      setError(null);
+      setNotice(null);
+      if (!fromNotice)
+        noticeFrom.current =
+          document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setSetup(true);
+    },
+    [setError],
+  );
   const beginSignIn = useCallback(
     (kind: IntegrationKind, at?: GoogleAt) => {
       if (kind === "google" && at) aimGoogle(at);
@@ -426,7 +436,17 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
   );
   const cancelSetup = () => {
     setSetup(false);
-    noticeFrom.current?.focus();
+    focusOpener("google");
+  };
+  const removeClient = () => {
+    setError(null);
+    return window.infinitary.integrations
+      .forgetClient("google")
+      .then((next) => {
+        take(next);
+        openSetup(true);
+      })
+      .catch((caught: unknown) => setError(messageOf(caught)));
   };
   const setupKept = (next: IntegrationsView) => {
     take(next);
@@ -771,6 +791,9 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
       </div>
     </div>
   );
+  const noticeRow = view.integrations.find((row) => row.id === googleAt.place);
+  const clientChangeable =
+    googleClient?.kept === true && (!noticeRow || noticeRow.health === "needs_reauth");
   const noticeWords = notice && INTEGRATION_NOTICES[notice];
   const noticeAside = notice && noticeWords && (
     <IntegrationNoticeAside
@@ -780,7 +803,15 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
         ? { there: googleUpdateThereWords(thisMac) }
         : {})}
       onAccept={() => acceptNotice(notice)}
-      onCancel={cancelNotice}
+      onCancel={() => cancelNotice(notice)}
+      {...(notice === "google" && clientChangeable
+        ? {
+            onReplaceClient: () => openSetup(true),
+            ...(googleAt.place === null && (!isView(thisMac) || thisMac.forgetClient === true)
+              ? { onRemoveClient: removeClient }
+              : {}),
+          }
+        : {})}
     />
   );
 

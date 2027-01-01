@@ -90,11 +90,11 @@ export type PlayView = { closed: TrackView; production: TrackView };
 type Stage = "none" | "pending" | "live" | "halted";
 
 const DRAFT = "RELEASE_LIFECYCLE_STATE_DRAFT";
-const APPROVED = "RELEASE_LIFECYCLE_STATE_APPROVED_NOT_PUBLISHED";
+export const APPROVED = "RELEASE_LIFECYCLE_STATE_APPROVED_NOT_PUBLISHED";
 const UNSENT = "RELEASE_LIFECYCLE_STATE_NOT_SENT_FOR_REVIEW";
-const REJECTED = "RELEASE_LIFECYCLE_STATE_NOT_APPROVED";
+export const REJECTED = "RELEASE_LIFECYCLE_STATE_NOT_APPROVED";
 
-const listedStates = (view: TrackView, build: string) =>
+export const listedStates = (view: TrackView, build: string) =>
   view.listed.filter((release) => release.activeArtifacts?.some(({ versionCode }) => String(versionCode) === build)).map((release) => release.releaseLifecycleState);
 const inEdit = (view: TrackView, build: string) => view.releases.find((release) => release.versionCodes?.includes(build));
 
@@ -114,7 +114,7 @@ const buildsOn = (view: TrackView) =>
     ...view.listed.flatMap((release) => (release.activeArtifacts ?? []).map(({ versionCode }) => String(versionCode))),
   ])].sort((a, b) => Number(b) - Number(a));
 
-const publishedOn = (view: TrackView) => buildsOn(view).filter((build) => listedStates(view, build).includes(PLAY_PUBLISHED));
+export const publishedOn = (view: TrackView) => buildsOn(view).filter((build) => listedStates(view, build).includes(PLAY_PUBLISHED));
 
 /** The builds between testers and everyone: newer than any the public was given, and on a track. */
 export function onTheWay(play: PlayView): string[] {
@@ -399,7 +399,7 @@ async function resumed(play: PlayView, records: Records, { build }: StepRequest)
   return { changes, said: `Build ${build} is no longer stopped. If it had not reached everyone, request production for it again.` };
 }
 
-async function readPlay(call: PlayCall, editId: string): Promise<PlayView> {
+export async function readPlay(call: PlayCall, editId: string): Promise<PlayView> {
   const view = async (track: string): Promise<TrackView> => ({
     releases: ((await call("GET", `/edits/${editId}/tracks/${track}`)) as { releases?: Release[] }).releases ?? [],
     // Play answers a track with no release without a body.

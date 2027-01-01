@@ -90,11 +90,14 @@ describe("a start whose commands run in a container", () => {
     expect(await refusal("tart-linux", "openai-codex", facts("unsupported"))).toMatch(/silicon/);
   });
 
-  // INF-18980's goal: "Only Pi-run crewmates reach cloud sandboxes in this piece."
-  it("goes to a cloud provider only with a model the app itself runs the tools of", async () => {
+  // INF-24120's goal: "a Claude crewmate can take a task whose project runs in a cloud sandbox",
+  // and "Antigravity stays refused by name".
+  it("goes to a cloud provider with every model but Antigravity's", async () => {
     const open = { refusal: async () => undefined };
-    expect(await refusal("cloud", "openai-codex", open)).toBeUndefined();
-    for (const provider of ["anthropic-claude", "google-antigravity"])
-      expect(await refusal("cloud", provider, open), provider).toMatch(/cloud sandbox/);
+    for (const provider of ["openai-codex", "anthropic-claude"])
+      expect(await refusal("cloud", provider, open), provider).toBeUndefined();
+    expect(await refusal("cloud", "google-antigravity", open)).toMatch(
+      /^Antigravity .* cloud sandbox/,
+    );
   });
 });

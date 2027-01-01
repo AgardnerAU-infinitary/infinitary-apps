@@ -1,6 +1,6 @@
 An account at E2B, boat.dev or Agent37, whose cloud sandboxes run the tasks of any project that asks for them: one row of Settings → Integrations, connected once (`docs/integrations.md`, "Cloud sandboxes").
 
-A project never names a provider: its page says Cloud sandbox and what that comes to (`components/devices/RunsIn.prompt.md`).
+A project never names a provider: its page says Cloud sandbox and what that comes to (`components/devices/RunsOn.prompt.md`, "Cloud sandbox").
 Everything about the account itself stands on its row, in the Connections box beside every other connection (`IntegrationRow.prompt.md`).
 
 ## Connecting one

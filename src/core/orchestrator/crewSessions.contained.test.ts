@@ -7,6 +7,7 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { NO_CLOUD_SANDBOX } from "../../../tests/helpers/noCloudSandbox";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type SaidPart, saidPart } from "../../shared/i18n/said";
 import type { CrewMachines } from "../placed/crewMachines";
@@ -37,6 +38,7 @@ async function started(
     },
     load: { available: () => true, forTask: () => ({}) as never },
     environments: {
+      ...NO_CLOUD_SANDBOX,
       refusal: async () => refusal,
       open: async ({ cwd, runtime }) => {
         opened.push({ cwd, runtime });
@@ -95,7 +97,7 @@ it.each([
   expect(h.workspace.createTaskWorktree).not.toHaveBeenCalled();
 });
 
-// INF-18980's goal: "Only Pi-run crewmates reach cloud sandboxes in this piece", and each
+// INF-24120's goal: "Antigravity stays refused by name" for a cloud sandbox, and INF-18980's: each
 // provider's key stays on the first mate's computer, so a begun task there keeps to both.
 it("refuses a begun cloud task a model that cannot work there and another computer, and leaves it as it was", async () => {
   const moveIn = vi.fn();
@@ -119,14 +121,20 @@ it("refuses a begun cloud task a model that cannot work there and another comput
   await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
   crewmate.finishPrompt();
   await tick();
-  for (const model of ["anthropic-claude/claude-opus-5-5", "google-antigravity/gemini-3-pro"])
-    expect(await h.supervisor.moves.requestMove(taskId, { by: "captain", model }), model).toEqual({
-      ok: false,
-      text: "This model’s own tools work only on the computer, and this task’s commands run in a cloud sandbox. Choose another model for it.",
-    });
+  const model = "google-antigravity/gemini-3-pro";
+  expect(await h.supervisor.moves.requestMove(taskId, { by: "captain", model })).toEqual({
+    ok: false,
+    text: "Antigravity runs its commands on the computer itself, and this task’s commands run in a cloud sandbox. Choose another model for it.",
+  });
   const away = await h.supervisor.moves.requestComputerMove(taskId, "mini", "captain");
   expect(away.ok).toBe(false);
-  expect(!away.ok && away.text).toContain("Its tasks run in a cloud sandbox, which only");
+  // INF-24134's goal: the move lands "on the first mate's computer", and "the existing moves can take it on".
+  expect(!away.ok && away.text).toContain(
+    "A task in a cloud sandbox moves to the computer where your first mate lives first",
+  );
+  // INF-24121's approved plan leaves a move into a sandbox out: only a task that has not started goes there.
+  const into = await h.supervisor.moves.requestComputerMove(taskId, "cloud", "captain");
+  expect(!into.ok && into.text).toContain("only a task that has not started can go to a cloud");
   await tick();
   expect(task()?.model).toBe("openai-codex/gpt-6.1-sol");
   expect(h.sessionSpecs).toHaveLength(1);

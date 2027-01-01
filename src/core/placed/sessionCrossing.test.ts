@@ -33,6 +33,7 @@ const SET: { [K in keyof SessionSpec]?: Partial<HeldSpec> } = {
       mutable: false,
     },
   },
+  withoutSource: { withoutSource: true },
   binding: { binding: { backend: "pi", accountId: "acct_codex" } as HeldSpec["binding"] },
   model: { model: STARTER },
   speed: { speed: { requested: () => "fast", record: () => undefined } },
@@ -134,6 +135,15 @@ it("sends every SessionSpec field the coverage map names carried in the open a c
     );
     expect(moved, `${field} reaches ${specKeys.join(" or ")}`).not.toEqual([]);
   }
+});
+
+// The captain: "these changes should be consistent across all crewmates not just claude", so a
+// builder on another computer opens the guides its short instructions name there.
+it("tells the computer a builder runs on that its instructions are the short ones", () => {
+  const guides = (guides: true | "builder") =>
+    askedSpec("claude", { ...BASE, callbacks: { guides } } as HeldSpec, THERE).builderText;
+  expect(guides("builder")).toBe(true);
+  expect(guides(true)).toBeUndefined();
 });
 
 it("sends a reader's fence to a computer that lists fenced-reader, and refuses any other", () => {

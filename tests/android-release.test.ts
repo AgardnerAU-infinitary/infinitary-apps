@@ -1,14 +1,23 @@
 import { generateKeyPairSync, verify } from "node:crypto";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, matchesGlob } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { standInPlay } from "../scripts/android-play-handover.ts";
 import {
   bundleFindings,
   commitEdit,
   confirmInternal,
   findListing,
+  LISTING_LANGUAGES,
   LISTING_LOCALES,
   listingFindings,
   moveBuild,
@@ -21,6 +30,8 @@ import {
 import { isPseudoLanguage } from "../src/shared/i18n/languages";
 import { CATALOG_LANGUAGES } from "../src/shared/i18n/messages.generated";
 import { runJobNames } from "./helpers/ciJobNames";
+import { launchMap } from "./helpers/launchMap";
+import { LAUNCH_WORDS } from "./helpers/launchWords";
 import { jobStarts, loadYamlFile, workflowString } from "./helpers/releaseWorkflows";
 
 // Part android-release of the approved Android plan (docs/android.md, "Releases on Google Play"): only a dispatch on
@@ -315,7 +326,7 @@ describe("the Play listing under packaging/play-store", () => {
   it("counts characters as people see them and refuses words past Play's limit", () => {
     const root = mkdtempSync(join(tmpdir(), "play-listing-"));
     try {
-      cpSync("packaging/play-store/listings", join(root, "listings"), { recursive: true });
+      cpSync("packaging/play-store", root, { recursive: true });
       // The Play limit is in characters, not bytes. Check each field in each locale at and just over its limit.
       for (const locale of LISTING_LOCALES) {
         for (const [file, limit] of [
@@ -341,10 +352,93 @@ describe("the Play listing under packaging/play-store", () => {
   });
 });
 
+// The approved plan of the new listing: Google features listings whose phone pictures are 9:16 and whose tablet
+// pictures are 16:9, its words above them name no price, and each language shows the app working in that language.
+describe("the Play listing's pictures", () => {
+  const roots: string[] = [];
+  afterEach(() => {
+    for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  });
+  const copy = () => {
+    const root = mkdtempSync(join(tmpdir(), "play-pictures-"));
+    roots.push(root);
+    cpSync("packaging/play-store", root, { recursive: true });
+    return root;
+  };
+  /** The feature graphic, a real opaque PNG, saying another size in its header. */
+  const sized = (root: string, folder: string, width: number, height: number) => {
+    const graphics = join(root, "listings", "en-US", "graphics");
+    const [feature] = readdirSync(join(graphics, "feature-graphic"));
+    const png = readFileSync(join(graphics, "feature-graphic", feature ?? ""));
+    png.writeUInt32BE(width, 16);
+    png.writeUInt32BE(height, 20);
+    mkdirSync(join(graphics, folder), { recursive: true });
+    const path = join(graphics, folder, "01-hero.png");
+    writeFileSync(path, png);
+    return path;
+  };
+
+  it("take only the shapes Google features on a phone and on a tablet", () => {
+    const root = copy();
+    sized(root, "phone-screenshots", 1080, 1920);
+    sized(root, "ten-inch-screenshots", 2560, 1440);
+    expect(listingFindings(root, { forMove: false })).toEqual([]);
+    // The sizes the first listing's pictures had.
+    const phone = sized(root, "phone-screenshots", 1080, 2400);
+    const tablet = sized(root, "ten-inch-screenshots", 2560, 1600);
+    expect(listingFindings(root, { forMove: false })).toEqual([
+      `${phone}: 1080 by 2400; use 1080 by 1920 without alpha.`,
+      `${tablet}: 2560 by 1600; use 2560 by 1440 without alpha.`,
+    ]);
+  });
+
+  it("name no price above a screen, and have every line in every language", () => {
+    const root = copy();
+    const path = join(root, "headlines.json");
+    const words = JSON.parse(readFileSync(path, "utf8"));
+    words["en-US"].close.headline = "Free and open source.";
+    words["ja-JP"].deck.no = "";
+    writeFileSync(path, JSON.stringify(words));
+    expect(listingFindings(root, { forMove: false })).toEqual([
+      "ja-JP's deck picture is missing its No line.",
+      'The close picture says "Free"; Play takes no price or promotion in a picture.',
+    ]);
+  });
+
+  it("show the made-up work and its map in every language of the listing", () => {
+    const map = readFileSync("tests/fixtures/app-store/launch/map-data.json", "utf8");
+    const states = LISTING_LANGUAGES.map(([, , language]) => {
+      const words = LAUNCH_WORDS[language];
+      if (!words) return `${language} has no words`;
+      return JSON.parse(launchMap(map, words.map)).maps[""].machines[0].states[4];
+    });
+    // The map's fifth state, one word a language, so a language left in English or missing shows as itself.
+    expect(states).toEqual([
+      "return asked",
+      "طُلب الإرجاع",
+      "žádost o vrácení",
+      "Rückgabe angefragt",
+      "devolución pedida",
+      "retour demandé",
+      "返品希望",
+      "반품 요청됨",
+      "prośba o zwrot",
+      "devolução pedida",
+      "запрошен возврат",
+      "yêu cầu trả",
+      "已申请退货",
+      "已申請退貨",
+    ]);
+  });
+});
+
 describe("the Play pictures the listing check reads", () => {
   type Step = { if?: string; uses?: string; with?: Record<string, string> };
   const { jobs } = loadYamlFile(".github/workflows/android-play-pictures.yml") as {
-    jobs: Record<string, { strategy?: { matrix?: { profile?: string[] } }; steps?: Step[] }>;
+    jobs: Record<
+      string,
+      { strategy?: { matrix?: { profile?: string[]; share?: number[] } }; steps?: Step[] }
+    >;
   };
 
   // Run 51188043611: medium_tablet's first capture failed and its rerun passed, and the listing check read the failed
@@ -354,8 +448,9 @@ describe("the Play pictures the listing check reads", () => {
     const uploads = (jobs.capture?.steps ?? []).filter((step) =>
       step.uses?.startsWith("actions/upload-artifact@"),
     );
-    const kept = (profile: string, attempt: number, failed: boolean) => {
-      const contexts = { matrix: { profile }, github: { run_attempt: String(attempt) } };
+    type Leg = { profile: string; share: number };
+    const kept = (matrix: Leg, attempt: number, failed: boolean) => {
+      const contexts = { matrix, github: { run_attempt: String(attempt) } };
       const status = { success: !failed, failure: failed, always: true, cancelled: false };
       return uploads
         .filter((step) => jobStarts(step.if ?? "true", contexts, status))
@@ -364,14 +459,16 @@ describe("the Play pictures the listing check reads", () => {
     const pattern =
       jobs.listing?.steps?.find((step) => step.uses?.startsWith("actions/download-artifact@"))?.with
         ?.pattern ?? "";
-    const profiles = jobs.capture?.strategy?.matrix?.profile ?? [];
-    expect(profiles).toContain("medium_tablet");
+    const { profile: profiles = [], share: shares = [] } = jobs.capture?.strategy?.matrix ?? {};
+    const legs = profiles.flatMap((profile) => shares.map((share) => ({ profile, share })));
+    const rerun = legs.find((leg) => leg.profile === "medium_tablet");
+    if (!rerun) throw new Error("No job captures the tablet");
 
-    const passed = profiles.map((profile) =>
-      kept(profile, profile === "medium_tablet" ? 2 : 1, false),
-    );
-    expect(passed).toEqual(profiles.map((profile) => [expect.stringContaining(profile)]));
-    const run = [...kept("medium_tablet", 1, true), ...passed.flat()];
+    const passed = legs.map((leg) => kept(leg, leg === rerun ? 2 : 1, false));
+    expect(passed).toEqual(legs.map(({ profile }) => [expect.stringContaining(profile)]));
+    // Two jobs that kept one name would leave the listing with one job's languages alone.
+    expect(new Set(passed.flat()).size).toBe(legs.length);
+    const run = [...kept(rerun, 1, true), ...passed.flat()];
     expect(run.filter((name) => matchesGlob(name, pattern))).toEqual(passed.flat());
   });
 });

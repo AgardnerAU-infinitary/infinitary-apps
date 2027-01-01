@@ -17,6 +17,7 @@ import type { ShareHost } from "../listings/shareCommand";
 import { gitSourceOf, judgeSource, limitsSources } from "./installSources";
 import type { ListedFacts, ListingFacts } from "./listingFacts";
 import type { ListingIndex } from "./listingIndex";
+import type { ListingNotes } from "./listingNotes";
 import type { ListingPictures } from "./listingPictures";
 import { listedHistory, listedRow, moreBy, searchListed } from "./listingSearch";
 import type { PluginInstaller } from "./pluginInstaller";
@@ -47,6 +48,7 @@ export function communityLists({
   listings,
   facts,
   pictures,
+  notes,
   installer,
   records,
   made,
@@ -55,6 +57,7 @@ export function communityLists({
   listings: Pick<ListingIndex, "view" | "keptView" | "held">;
   facts: Pick<ListingFacts, "refresh" | "held">;
   pictures: Pick<ListingPictures, "refresh" | "recorded" | "read">;
+  notes: Pick<ListingNotes, "changes">;
   installer: Pick<PluginInstaller, "addListed" | "lookListed" | "holdsListed">;
   records: Pick<PluginRecords, "view">;
   /** The captain's own items and github.com sign-in, which say whose a listing is. */
@@ -138,8 +141,12 @@ export function communityLists({
       const all = (await listings.held()) ?? [];
       const listing = all.find((one) => one.id === id);
       if (!listing) return look;
-      const [row, ...more] = await rowsOf([listing, ...moreBy(all, listing)], await facts.held());
-      return row ? { ...look, about: { row, more, ...listedHistory(listing) } } : look;
+      const [[row, ...more], changes] = await Promise.all([
+        facts.held().then((known) => rowsOf([listing, ...moreBy(all, listing)], known)),
+        // A place the organization does not allow is never reached, to look or to add.
+        blocks()(listing) ? undefined : notes.changes(listing),
+      ]);
+      return row ? { ...look, about: { row, more, ...listedHistory(listing, changes) } } : look;
     },
     async picture({ id, sha256 }) {
       const listing = (await listings.held())?.find((one) => one.id === id);

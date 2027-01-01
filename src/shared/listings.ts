@@ -369,7 +369,12 @@ export type ListedOutline = z.infer<typeof listedOutlineSchema>;
 export const listedAboutSchema = z.object({
   row: listedRowSchema,
   /** Every version with the day it was shared, newest first. */
-  versions: z.array(listingVersionSchema.pick({ version: true, listedOn: true })),
+  versions: z.array(
+    listingVersionSchema
+      .pick({ version: true, listedOn: true })
+      // Absent from an older home, and for a version whose author said nothing.
+      .extend({ note: z.string().optional() }),
+  ),
   withdrawn: listingSchema.shape.withdrawn,
   /** The same author's other items, newest first. */
   more: z.array(listedRowSchema),

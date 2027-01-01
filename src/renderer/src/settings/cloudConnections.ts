@@ -21,7 +21,7 @@ export const servesProject = (row: IntegrationView, projectId: string | null): b
 /** Whether the account can start a machine, as far as its own row says. */
 const starts = (row: CloudRow) => !row.paused && row.health !== "needs_reauth";
 
-/** What a project's Runs in says of the accounts that serve it. */
+/** What a project's Runs on says of the accounts that serve it. */
 export type ProjectClouds = {
   serving: CloudRow[];
   /** Those its tasks can go to now, in the order they are tried. */
@@ -54,13 +54,13 @@ export function projectsToAllow(
     id: string;
     name: string;
     archived: boolean;
-    repos: readonly { id: string; runsIn?: string | null | undefined }[];
+    repos: readonly { id: string; runsOn?: string | null | undefined }[];
   }[],
 ): CloudProjectAsk[] {
   return projects.flatMap(({ id, name, archived, repos }) => {
     if (archived || !servesProject(row, id)) return [];
     const repoIds = repos
-      .filter((repo) => repo.runsIn === CLOUD && !row.cloud.allowed.includes(repo.id))
+      .filter((repo) => repo.runsOn === CLOUD && !row.cloud.allowed.includes(repo.id))
       .map((repo) => repo.id);
     return repoIds.length ? [{ name, repoIds }] : [];
   });

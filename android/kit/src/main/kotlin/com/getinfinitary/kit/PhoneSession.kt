@@ -357,6 +357,8 @@ class PhoneSession(
     var onSignInEnded: ((String) -> Unit)? = null
     /** The computer takes a sign-in's return from this phone (`sign-in-return`), said in its welcome or folded into major 16. */
     var homeTakesSignInReturn = false; private set
+    /** The computer removes a client file kept before its account signs in. */
+    var homeForgetsClient = false; private set
 
     /**
      * A sign-in waits on the browser, which opens over the app and so sends it away: the connection stays while it
@@ -723,6 +725,8 @@ class PhoneSession(
             }
         }
         val parts = PhoneParts()
+        // The list this connection's card pushes add up to, in arrival order: a new connection's first is whole.
+        var cardBase: PhoneCardBase? = null
         var welcomed = false
         try {
             helloSent = now()
@@ -737,8 +741,8 @@ class PhoneSession(
                     if (welcomed) { hear(); framed = now() }
                     continue
                 }
-                val newest = moving.waiting.lastOrNull { it.frame["channel"].text == "inf:cards" }?.let { runCatching(it::cards).getOrNull() }
-                val arrived = PhoneFrame.decode(whole, pending.toMap(), decoding, _mac.value.name, newest ?: syncedCards)
+                val arrived = PhoneFrame.decode(whole, pending.toMap(), decoding, _mac.value.name, newestCards(), cardBase)
+                if (arrived.kind == "push" && arrived.frame["channel"].text == "inf:cards") cardBase = arrived.cardBase
                 if (current != generation) break
                 val waited = moving.due
                 val ready = moving.takes(arrived, holdKind(arrived), now())
@@ -994,6 +998,7 @@ class PhoneSession(
         homeDrawsPictures = PhoneContract.listedPictures in changes
         panels.welcomed(changes, folded, reload = catchUp == "reload", full = _access.value == "full")
         homeTakesSignInReturn = folded || PhoneGoogleWords.signInReturn in changes
+        homeForgetsClient = PhoneGoogleWords.forgetClient in changes
         update.welcomed(frame["protocolVersion"].text, changes)
         _homeTakesPushes.value = PhoneContract.phonePushFcm in changes
         homeTakesWithdrawals = PhoneContract.phonePushWithdraw in changes
@@ -1481,10 +1486,10 @@ class PhoneSession(
     suspend fun replace(ask: String, send: PhoneIntent.Kind, args: List<JsonElement>, restore: (() -> Unit)? = null): JsonElement =
         tapChanges.replace(ask, send, args, restore)
 
-    /** Turns Home to a card, as a row of Tasks or a line of Activity asks. */
-    fun show(card: String) {
+    /** Turns Home to a card, as a row of Tasks or a line of Activity asks; `back` is the record hiding a past card returns to. */
+    fun show(card: String, back: String? = null) {
         shows += 1
-        _shownCard.value = PhoneShown(card, shows)
+        _shownCard.value = PhoneShown(card, shows, back)
     }
 
     /** True the first time a window answers `ask`; no later window of this app turns to it again. */
@@ -1666,17 +1671,31 @@ class PhoneSession(
 
     /** Settles the ledger against a snapshot the home sent, and says why each change it contradicts was taken back. */
     private fun saw(snapshot: PhoneSnapshot, show: Boolean = true) {
-        val before = ledger.intents.map { it.id }
+        val before = ledger.intents
         val contradicted = ledger.saw(snapshot, welcomes)
         contradicted.forEach { restorers.remove(it.id)?.invoke() }
         val after = ledger.intents.mapTo(HashSet()) { it.id }
-        before.filterNot(after::contains).forEach { restorers.remove(it) }
+        // A press the list retired before its answer came keeps its restorer: that answer can still refuse it.
+        before.filterNot { it.id in after || (it.state == PhoneIntent.State.Sent && it.kind.press != null) }.forEach { restorers.remove(it.id) }
         _intents.value = ledger.intents
         contradicted.lastOrNull()?.let { _changeNotice.value = PhoneChangeNotice(PhoneError.Unconfirmed.message.orEmpty(), it.place) }
         if (!show) return
         refold()
         // A card's press, a line under a card or a message each change the rounds; cards and threads push for the first two.
         if (snapshot is PhoneSnapshot.Cards || snapshot is PhoneSnapshot.Thread || snapshot is PhoneSnapshot.Turn) strip.readStrip()
+    }
+
+    /** The newest card list this phone heard, one that waits for a moving card included. */
+    private fun newestCards(): List<PhoneCard> =
+        moving.waiting.lastOrNull { it.frame["channel"].text == "inf:cards" }?.let { runCatching(it::cards).getOrNull() } ?: syncedCards
+
+    /**
+     * Whether the question a press answered is still up, revised or not: its card's field left with it otherwise, or is
+     * now another question's. An answer never waits for a moving card, so the lists that do are read too.
+     */
+    fun stands(kind: PhoneIntent.Kind): Boolean {
+        val (card, lifecycle) = kind.press ?: return true
+        return newestCards().any { it.id == card && (lifecycle == null || it.lifecycleId == lifecycle) }
     }
 
     /**
@@ -1740,4 +1759,4 @@ class PhoneSession(
 }
 
 /** A card a screen or the computer showed; `id` tells two shows of the same card apart. */
-data class PhoneShown(val card: String, val id: Long)
+data class PhoneShown(val card: String, val id: Long, val back: String? = null)

@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { ANTIGRAVITY_PROVIDER_ID, ANTIGRAVITY_SIGN_IN_WARNING } from "./antigravity.ts";
 import { type CrewSpeed, SPEED_NAMES } from "./crewSpeed.ts";
-import { CLOUD, type EnvironmentKind } from "./runsIn.ts";
 
 /**
  * The offered provider catalog: Codex, xAI, Claude, Kimi Code, GitHub
@@ -628,19 +627,17 @@ export function providerFencesReaders(id: string): boolean {
 }
 
 /**
- * Whether a backend sends a crewmate's commands into its task's environment
- * (docs/worker-environments.md, "In the app"). Antigravity's program runs its
- * own on the computer. A cloud sandbox takes Pi alone: the tools that stand
- * in for the Claude client's own inside a container (`claudeInsideTools.ts`)
- * have not been tried on a provider's machine.
+ * Whether a backend sends a crewmate's commands into its task's environment,
+ * whichever kind it is (docs/worker-environments.md, "In the app").
+ * Antigravity's program runs its own on the computer.
  */
-export function backendEnters(backend: BackendId, kind: EnvironmentKind): boolean {
-  return kind === CLOUD ? backend === "pi" : backend !== "antigravity";
+export function backendEnters(backend: BackendId): boolean {
+  return backend !== "antigravity";
 }
 
 /** The same by a provider's id, so that a task is never routed to a model that could not work there. */
-export function providerEnters(id: string, kind: EnvironmentKind): boolean {
-  return backendEnters(backendForProvider(id), kind);
+export function providerEnters(id: string): boolean {
+  return backendEnters(backendForProvider(id));
 }
 
 /** Providers whose accounts ride Pi's in-process runtime. */

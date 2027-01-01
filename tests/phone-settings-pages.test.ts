@@ -688,6 +688,13 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
     const about = factsOf(book, "about");
     expect(about.adds?.lines).toEqual(["20, 10 of them in the last 30 days"]);
     expect(about.versions?.lines?.[0]).toContain("1.0.0");
+    // INF-21958's approved plan: a version's note is "shown on the item's page", the phone's too.
+    const noted = structuredClone(looks.recap);
+    const [newest] = noted.about?.versions ?? [];
+    if (newest) newest.note = "Asks about tomorrow first.";
+    expect(factsOf(itemOf(row(PHONE_SHARED.recap), noted), "about").versions?.lines?.[0]).toMatch(
+      /1\.0\.0.*\nAsks about tomorrow first\.$/,
+    );
     expect(new URL(about.repository?.link?.url ?? "").host).toBe("github.com");
     // "More by the same person", each opening its own page in this one's place.
     expect(book.more?.label).toBe("More by ana-r");

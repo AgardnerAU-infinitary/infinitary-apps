@@ -87,6 +87,7 @@ export function integrationHandlers(
       services.integrations.setSecret(id, slot, value),
     "inf:integrations:client": (kind, file, target) =>
       services.integrations.keepClient(kind, file, target),
+    "inf:integrations:forget-client": (kind) => services.integrations.forgetClient(kind),
     "inf:integrations:other-account": (kind, { add }) =>
       services.integrations.answerOtherAccount(kind, add),
   };

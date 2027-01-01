@@ -98,7 +98,6 @@ export function settleWorld(
   options: {
     reviews?: boolean;
     mergeDecision?: SettleServiceHost["mergeDecision"];
-    readPull?: SettleServiceHost["readPull"];
     /** A missing local folder must not prevent a hosted merge reading. */
     repoDir?: string | null;
     removeQueuedApproval?: SettleServiceHost["removeQueuedApproval"];
@@ -106,12 +105,20 @@ export function settleWorld(
     copiesOf?: SettleServiceHost["copiesOf"];
     /** The project's folder; absent, one that does not exist, which a check reading refuses. */
     projectPath?: string;
+    /** The task's working copy; absent, one that does not exist. */
+    worktreeDir?: string;
+    /** The task's branch; absent, one named the old way, which a rebuild cannot move off. */
+    branch?: string;
     /** The turn a close's sweep waits for, as the app wires it; absent, it runs on the close's own. */
     ownTurn?: SettleServiceHost["ownTurn"];
     /** Told the task's state at each sweep of the rows that waited on it. */
     swept?: (state: string) => void;
     /** What ends the programs a closed task left; absent, none is left. */
     leftovers?: SettleServiceHost["leftovers"];
+    /** The pull requests the project's host holds open from the task's branches, as the app wires them; absent, none is read. */
+    openPulls?: SettleServiceHost["openPulls"];
+    /** A pull request read by its number, as the app wires it; absent, `live` answers for any number. */
+    readPull?: SettleServiceHost["readPull"];
   } = {},
 ): SettleWorld {
   const now = 1_000;
@@ -135,8 +142,8 @@ export function settleWorld(
     status: "idle",
     repoId: "project",
     repoDir: options.repoDir === null ? undefined : (options.repoDir ?? "/not-mounted/project"),
-    worktreeDir: "/not-mounted/worktree",
-    branch: "fm/task-meter",
+    worktreeDir: options.worktreeDir ?? "/not-mounted/worktree",
+    branch: options.branch ?? "fm/task-meter",
     outcome: "The meter reads on time.",
   });
   seedDelivery(tasks, TASK, { prNumber: PR, headSha: HEAD, ci: "green", ciAt: 0 });
@@ -232,6 +239,7 @@ export function settleWorld(
       options.readPull ??
       (async (_taskId, number) =>
         [world.live.pull, ...world.live.pulls].find((pull) => pull?.number === number)),
+    ...(options.openPulls ? { openPulls: options.openPulls } : {}),
     closePullRequest: async () => {
       log.push(`close pull request: ${state()}`);
       return { ok: true, text: `Closed #${PR}.` };

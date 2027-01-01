@@ -1,24 +1,20 @@
-import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { panelConsentTitle } from "../../src/core/plugins/consentWords";
-import { APP_GIT_IDENTITY } from "../../src/core/workspace/git";
 import * as m from "../../src/shared/i18n/messages.generated";
-import { SHARE_AGREEMENT_FIELD } from "../../src/shared/listingShare";
 import { scratchDir } from "../helpers/scratchDirs";
-import { cardBody } from "./frames";
 import { STUB_LOGIN, STUB_USER_ID, seedGitHubSignIn } from "./githubStub";
 import { contributionGitHome } from "./homeFixtures";
 import { type LaunchedApp, launchApp, SHORT_TICK } from "./launch";
 import { resizeWindow } from "./layout";
 import { listing, standInIndex } from "./listedItems";
+import { commitTurn, line, openMine, press, row, tab } from "./mineRows";
 import { seedPersonalWorkspace } from "./personalFixtures";
 import { heroShot, regionShot } from "./pictures";
 import { joinByLink } from "./replacedPage";
-import { cardTitles, shareItemAgain } from "./scenarios/shareItem";
 import { startShareForge } from "./shareForge";
-import { clickInBody, showCard } from "./stack";
+import { showCard } from "./stack";
 import { pressKey, runFromSearch, typeToOption } from "./windowKeys";
 
 /**
@@ -44,21 +40,6 @@ test.afterEach(async () => {
   for (const close of closers) await close();
   closers = [];
 });
-
-const row = (page: Page) => page.locator('[data-setting="community-mine-panel-tokyo-clock"]');
-const line = (page: Page) => row(page).locator("[data-mine-stands]");
-const press = (page: Page, name: string) => row(page).getByRole("button", { name, exact: true });
-const tab = (page: Page, id: string) => page.locator(`[data-community-tab="${id}"]`);
-/** Commits the workspace as the app does at a turn's end, with the turn's report as the message. */
-const commitTurn = (workspace: string, message: string) => {
-  execFileSync("git", ["-C", workspace, "add", "--all"]);
-  execFileSync("git", ["-C", workspace, ...APP_GIT_IDENTITY, "commit", "--quiet", "-m", message]);
-};
-/** Opening Mine is what asks GitHub again. */
-async function openMine(page: Page) {
-  await tab(page, "added").click();
-  await tab(page, "mine").click();
-}
 
 test("Mine says which copy of a shared panel is ahead, and what changed in words", async () => {
   test.setTimeout(240_000);
@@ -371,117 +352,4 @@ test("a shared panel no item matches is asked about, and its added copy says who
   });
 
   expect(hub.asked).toBe(0);
-});
-
-test("sharing from the app leaves both copies level, and a new version leaves out what was kept", async () => {
-  test.setTimeout(420_000);
-  const userDataDir = scratchDir("infinitary-shared-copies-");
-  const workspace = seedPersonalWorkspace(
-    userDataDir,
-    "tests/fixtures/personal-skills/tokyo-clock",
-    "tokyo-clock",
-  );
-  seedGitHubSignIn(userDataDir);
-  const forge = await startShareForge(scratchDir("infinitary-shared-copies-github-"));
-  closers.push(forge.close);
-  const { hub } = forge;
-  const index = await standInIndex([]);
-  closers.push(index.close);
-  const homeDir = scratchDir("infinitary-shared-copies-home-");
-  contributionGitHome(homeDir, forge.owners);
-  launched = await launchApp({
-    withMockProvider: true,
-    scenarios: [shareItemAgain],
-    userDataDir,
-    homeDir,
-    env: { ...forge.env, ...SHORT_TICK, INFINITARY_LISTINGS_URL: index.url },
-  });
-  const { app, page } = launched;
-  await resizeWindow(app, page, { width: 1280, height: 900 });
-  const source = join(workspace, "tokyo-clock", "panel.tsx");
-  const panel = readFileSync(source, "utf8");
-  const KEPT = "// Greets the captain by name.";
-  const SENT = "// Shows seconds.";
-
-  const openCommunityMine = async () => {
-    await runFromSearch(app, page, "settings.community");
-    await openMine(page);
-  };
-  /** From the press in Mine to the listing the registry takes, whose version Mine then shows as level. */
-  const shareNow = async (button: string, version: string) => {
-    const sent = hub.pulls.length;
-    const agreed = hub.comments.length;
-    await pressKey(press(page, button), "Enter");
-    await expect(line(page)).toHaveText(m.communityMineSharing());
-    await page.keyboard.press("Escape");
-    const title = cardTitles.ask("Tokyo");
-    // The crewmate starts and runs its commands before its card is on the stage.
-    await expect
-      .poll(
-        () =>
-          page.evaluate(
-            async (asked) =>
-              (await window.infinitary.cards.list()).some(
-                (card) => card.title === asked && !card.awaiting,
-              ),
-            title,
-          ),
-        { timeout: 90_000 },
-      )
-      .toBe(true);
-    await showCard(page, title);
-    await clickInBody(
-      cardBody(page, title)
-        .locator("[data-inf-call-share]")
-        .locator(`input[name="${SHARE_AGREEMENT_FIELD}"]`),
-    );
-    await pressKey(
-      page.getByRole("button", { name: m.listingPublishButton(), exact: true }),
-      "Enter",
-    );
-    await expect.poll(() => hub.pulls.length, { timeout: 60_000 }).toBe(sent + 1);
-    // The registry takes a listing only once its author agreed.
-    await expect.poll(() => hub.comments.length, { timeout: 60_000 }).toBe(agreed + 1);
-    const taken = hub.accept(hub.pulls[sent]?.number ?? 0);
-    index.serve([taken]);
-    await openCommunityMine();
-    await expect(line(page)).toHaveText(m.communityMineShared({ version }), { timeout: 150_000 });
-    await expect(row(page).locator('[data-copy="in-step"]')).toBeAttached({ timeout: 30_000 });
-    return taken;
-  };
-
-  await test.step("a first share leaves the item level with its listing", async () => {
-    await openCommunityMine();
-    const first = await shareNow(m.listingShareNamed({ name: "Tokyo" }), "1.0.0");
-    expect(first).toMatchObject({ id: "tokyo-clock", author: STUB_LOGIN });
-  });
-
-  await test.step("one change is kept, and the next one marks the item again", async () => {
-    // e2e-fixture: input -- The person's own panel after a turn changed it, committed as the app commits a turn.
-    writeFileSync(source, `${panel}\n${KEPT}\n`);
-    commitTurn(workspace, "The clock greets the captain by name.");
-    await openMine(page);
-    await expect(line(page)).toHaveText(m.communityCopyYours({ version: "1.0.0" }), {
-      timeout: 30_000,
-    });
-    await pressKey(press(page, m.communityCopyKeepNamed({ name: "Tokyo" })), "Enter");
-    await expect(line(page)).toHaveText(m.communityMineShared({ version: "1.0.0" }));
-    // e2e-fixture: input -- A second change of the person's own, committed as the app commits a turn.
-    writeFileSync(source, `${panel}\n${KEPT}\n${SENT}\n`);
-    commitTurn(workspace, REPORT);
-    await openMine(page);
-    await expect(line(page)).toHaveText(m.communityCopyYours({ version: "1.0.0" }), {
-      timeout: 30_000,
-    });
-  });
-
-  await test.step("a new version of the same listing goes out without the kept change", async () => {
-    const next = await shareNow(m.communityShareNewVersionNamed({ name: "Tokyo" }), "1.1.0");
-    expect(next.id).toBe("tokyo-clock");
-    expect(next.versions.map(({ version }) => version)).toEqual(["1.0.0", "1.1.0"]);
-    const shared = hub.files(HOME, next.versions.at(-1)?.commit ?? "")["panel.tsx"];
-    expect(shared).toContain(SENT);
-    expect(shared).not.toContain(KEPT);
-    expect(readFileSync(source, "utf8")).toContain(KEPT);
-  });
 });

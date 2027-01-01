@@ -692,7 +692,7 @@ describe("the Android check's caches", () => {
     // Each runs the build job, with its setup and framework save, the release bundle's build, with its setup and
     // Tailscale library, and one emulator job; the release also joins on seven older Android versions, each with its
     // setup and Tailscale library.
-    expect(release.flatMap((job) => writes(job))).toEqual(Array(7 + 7 * 2).fill(false));
+    expect(release.flatMap((job) => writes(job))).toEqual(new Array(7 + 7 * 2).fill(false));
     expect(request.flatMap((job) => writes(job))).toEqual([
       false,
       false,

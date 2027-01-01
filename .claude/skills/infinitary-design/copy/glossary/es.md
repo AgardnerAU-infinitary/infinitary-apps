@@ -20,7 +20,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | account | cuenta | |
 | add | agregar | Chosen over "añadir" for consistency with "computadora". |
 | administrative template (Windows) | plantilla administrativa | Windows' own Spanish word; the Group Policy editor's folder is «Plantillas administrativas». |
-| administrator password | Contraseña de administrador | The account password for sudo, not a password to sign in over SSH. |
+| administrator password | Contraseña de administrador | The account password for that computer’s SSH sign-in and sudo. |
 | advice (on a review's findings) | consejo | The Advise button: "Aconsejar". |
 | adviser (the model an Advise press asks) | asesor | On its finding card's Advice block. |
 | agent plugins | plugins de agente | Only the plugins turned on in the person's coding agent; a panel stays "panel". |
@@ -30,6 +30,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | allowance reading (one measurement of an allowance) | lectura | «Sin lectura», «ninguna lectura indica…». |
 | Always allow (secrets approval button) | Permitir siempre | Sets the secrets its run names to Always allowed. |
 | Always allowed (a secret's or an integration action's setting) | «Siempre permitida» | Quoted mid-sentence; the status line writes it bare. |
+| any device (who the web address's switch lets in to the page) | cualquier dispositivo | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | Apariencia | |
 | approval mode (`allowedApprovalModes`) | modo de aprobación | One of the Crew actions modes an organization's policy allows. |
 | approval screen (a provider's, before its model is turned on) | pantalla de aprobación | |
@@ -201,6 +202,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | offline, disconnected (never said) | fuera de alcance | |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | Bajo demanda / Difícil / Normal / Simple, Dificultad | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
 | on pace / empty (an allowance) | al ritmo / se agota, agotada | "se agota en 2h", "agotada"; never "vacía". |
+| one-use code (what connects a browser) | código de un solo uso | |
 | Only this time (secrets approval button) | Solo esta vez | Gives the secret to one run. |
 | Order (the menu that sorts Community's Find) | Orden | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | fuera de alcance | Never "desconectado" or "sin conexión". |
@@ -280,6 +282,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | sign-in / sign in | inicio de sesión / iniciar sesión | "tu inicio de sesión", "vuelve a iniciar sesión". |
 | skill (a runbook's, for crewmates) | habilidad | Feminine, as the Runbooks examples already say. |
 | spending budget (a pay-per-use account's own amount per day, week or month) | presupuesto de gasto | "Presupuesto" alone on the button, the row and the task's facts; the crew "reparte su trabajo" (paces) according to it. |
+| spending limit (one the person set at the provider itself, such as OpenRouter) | límite de gasto | Never the word for a spending budget, which Infinitary keeps. |
 | squash (the host's merge method) | squash | Kept as GitHub's method name, as its Spanish docs say "fusión con squash". |
 | Stable, Alpha (the update channels) | Estable, Alfa | Quoted in a sentence, as in: en el canal «Estable». |
 | standing reply (your words kept on a task, which pass its holds) | respuesta vigente | Feminine. |

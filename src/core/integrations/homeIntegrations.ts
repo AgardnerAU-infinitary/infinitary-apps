@@ -66,12 +66,14 @@ export type HomeIntegrations = {
   discord: DiscordBinding;
   /** One ask per panel and action at a time (docs/integrations.md, "Panels"). */
   panelAsks: PanelAsks;
-  /** Move a key an earlier version kept outside Secrets - a sign-in's file, an MCP server's line - into Secrets, once Secrets exists. */
+  /** Once Secrets exists: move in the Google and MCP keys an earlier version kept outside it, and revoke and forget what an earlier run was still ending, Discord's tokens too. */
   moveKeys: () => Promise<void>;
   /** The panels that offer actions, once they have loaded (docs/integrations.md, "A panel's own actions"). */
   offerPanels: (panels: OfferingPanels) => void;
   /** What runs once the connections kept changed (`IntegrationsServiceOptions.connectionsChanged`), handed over once the crew exists. */
   onConnectionsChanged: (run: () => void) => void;
+  /** What runs once anything a row shows changed, such as a pause, its Use on or its key's health. */
+  onRowsChanged: (run: () => void) => void;
   /** Which conversations received fenced words, and when, so they go when due. */
   outsideReads: OutsideReads;
 };
@@ -239,6 +241,7 @@ export function startHomeIntegrations(options: {
   let offering: OfferingPanels | undefined;
   // Set once the crew exists: a sign-in's check can change connections before it does.
   let connectionsChanged: (() => void) | undefined;
+  let rowsChanged: (() => void) | undefined;
   const integrations: IntegrationsService = new IntegrationsService({
     bindings: [
       githubIntegration({
@@ -339,6 +342,7 @@ export function startHomeIntegrations(options: {
     },
     // Use on reads a task's project (docs/integrations.md, "Use on").
     projectOf: (taskId) => tasks.get(taskId)?.projectId ?? null,
+    shapeOf: (taskId) => tasks.get(taskId)?.shape,
     // An unsafe data reader's calls follow its own rule (docs/agents-reach.md).
     readers: {
       is: (taskId) => tasks.get(taskId)?.shape?.unsafe_data_reader === true,
@@ -348,7 +352,8 @@ export function startHomeIntegrations(options: {
     // A decision model may place a call inside a job the captain allowed (INF-7339 piece 6).
     jobs: {
       models: () => options.decisions(),
-      note: (taskId, text) => tasks.note(taskId, text, { news: false, feed: true, actor: "host" }),
+      note: (taskId, text, as) =>
+        tasks.note(taskId, text, { news: as?.news ?? false, feed: true, actor: "host" }),
     },
     // Settings lists each open task's yeses by task (INF-7339 piece 2).
     openAllowances: () =>
@@ -368,7 +373,10 @@ export function startHomeIntegrations(options: {
     ...(options.directionYeses ? { directionYeses: options.directionYeses } : {}),
     ...(options.crewMode ? { crew: options.crewMode } : {}),
     now,
-    push: (view) => options.emit("inf:integrations", view),
+    push: (view) => {
+      options.emit("inf:integrations", view);
+      rowsChanged?.();
+    },
     ruleChanged: () => options.crew().integrationAsks.redrawQuestions(),
     connectionsChanged: () => connectionsChanged?.(),
   });
@@ -394,8 +402,15 @@ export function startHomeIntegrations(options: {
     onConnectionsChanged: (run) => {
       connectionsChanged = run;
     },
+    onRowsChanged: (run) => {
+      rowsChanged = run;
+    },
     moveKeys: async () => {
-      await Promise.all([googleBinding?.moveKeys(), mcpBinding.moveKeys()]);
+      await Promise.all([
+        googleBinding?.moveKeys(),
+        mcpBinding.moveKeys(),
+        discordBinding.moveKeys(),
+      ]);
     },
   };
 }

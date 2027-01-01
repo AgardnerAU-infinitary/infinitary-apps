@@ -140,6 +140,9 @@ beforeEach(async () => {
     held: async () => listings,
     facts: async () => ({ adds: null, of: () => ({}) }),
     tasks,
+    changeOwn: async () => {
+      throw new Error("nothing here is brought in");
+    },
     now: () => now,
   });
 });
@@ -241,11 +244,11 @@ describe("what moves the link", () => {
 
     // A later draft that holds the kept lines is found out, and one without them passes.
     const drafted = async (text: string) => {
-      const dir = join(root, "draft");
-      mkdirSync(dir, { recursive: true });
-      writeFileSync(join(dir, "panel.tsx"), text);
       const place = { workspaceDir: workspace, path: "tokyo-clock", kind: "panel" as const };
-      const held = await keptInDraft(place, link?.kept ?? [], dir, async () => "shared\n");
+      const held = await keptInDraft(place, link?.kept ?? [], join(root, "draft"), async () => ({
+        shared: Buffer.from("shared\n"),
+        draft: Buffer.from(text),
+      }));
       return held.map(({ files }) => files.map(({ path }) => path));
     };
     expect(await drafted("shared\nown, with seconds\n")).toEqual([["panel.tsx"]]);
