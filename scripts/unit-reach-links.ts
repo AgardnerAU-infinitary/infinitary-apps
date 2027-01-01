@@ -45,6 +45,11 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     owns: (path) => path === "src/core/orchestrator/settleService.ts",
     readers: ["src/core/orchestrator/settleOwners.discard.test.ts"],
   },
+  // The filed work's rows, split out of settleCardFacts.ts: their own test asks the crew for them.
+  {
+    owns: (path) => path === "src/core/orchestrator/settleFollowups.ts",
+    readers: ["src/core/orchestrator/settleFollowups.test.ts"],
+  },
   {
     owns: (path) => path === "tests/helpers/vitestGlobalSetup.ts",
     readers: ["tests/electron-builder-tools.test.ts", "tests/ensure-electron-installed.test.ts"],
@@ -148,6 +153,16 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/main/host/taskBrowserPolicy.test.ts",
     ],
   },
+  // What decides a row's ref and where its click lands sits past the two hops from the tests that
+  // click real rows, which start the whole task browser.
+  {
+    owns: (path) =>
+      path === "src/core/browser/clickable.ts" || path === "src/main/host/pageElements.ts",
+    readers: [
+      "src/main/host/chrome/chromeRows.integration.test.ts",
+      "src/main/host/taskBrowserRows.windows.integration.test.ts",
+    ],
+  },
   {
     owns: (path) => path === "src/shared/deviceNames.ts",
     readers: [
@@ -184,7 +199,8 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
   {
     owns: (path) =>
       path === "src/core/orchestrator/crewSupervisorOptions.ts" ||
-      path === "src/core/orchestrator/reportSort.ts",
+      path === "src/core/orchestrator/reportSort.ts" ||
+      path === "src/core/workspace/taskClone.ts",
     readers: [
       "src/core/orchestrator/crewSteer.test.ts",
       "src/core/orchestrator/crewTurns.failures.test.ts",
@@ -194,6 +210,23 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
   },
   {
     owns: (path) => path === "src/core/workspace/git.ts",
+    readers: [
+      "src/core/orchestrator/crewSteer.test.ts",
+      "src/core/orchestrator/crewToolHooks.test.ts",
+      "src/core/orchestrator/crewTurns.failures.test.ts",
+      "src/core/orchestrator/crewWatch.quiet.test.ts",
+      "src/core/orchestrator/idleLadder.served.test.ts",
+      "src/core/placed/placedReach.test.ts",
+    ],
+  },
+  // The report owner's imports were two hops from these CrewTurns readers before the split.
+  {
+    owns: (path) =>
+      path === "src/shared/attachments.ts" ||
+      path === "src/shared/work.ts" ||
+      path === "src/core/axi/appToolWords.ts" ||
+      path === "src/core/paths.ts" ||
+      path === "src/core/tasks/handoverFiles.ts",
     readers: [
       "src/core/orchestrator/crewSteer.test.ts",
       "src/core/orchestrator/crewToolHooks.test.ts",
@@ -435,9 +468,36 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/orchestrator/mergeReviews.forkUpdate.bounded.test.ts",
       "src/core/orchestrator/mergeReviews.forkUpdate.test.ts",
       "src/core/orchestrator/mergeReviews.outside.test.ts",
+      "src/core/orchestrator/mergeReviews.projectBranch.bounded.test.ts",
       "src/core/orchestrator/mergeReviews.skipRules.test.ts",
       "src/core/orchestrator/mergeReviews.test.ts",
     ],
+  },
+  // The cases of a reviewed publication open, check and merge a change through
+  // tests/helpers/prCiHarness.ts, a hub over TWO_HOP_IMPORTER_CAP (docs/testing/reviewed-publication-reach.md).
+  {
+    owns: (path, root) =>
+      ["src/core/orchestrator/changePublication.ts", "src/core/orchestrator/changeContext.ts"].some(
+        (owner) => path === owner || moduleImports(root, owner).has(path),
+      ),
+    readers: ["src/core/orchestrator/changePublication.reviewed.test.ts"],
+  },
+  // What those cases run another import away: how a reading's checks are counted, a batch's branch
+  // name, the language of an answer and the scratch folder of a project.
+  {
+    owns: (path) =>
+      [
+        "src/shared/batchBranchName.ts",
+        "src/shared/checkSnapshot.ts",
+        "src/shared/i18n/current.ts",
+        "tests/helpers/scratchDirs.ts",
+      ].includes(path),
+    readers: ["src/core/orchestrator/changePublication.reviewed.test.ts"],
+  },
+  // A change opened on another branch than the task's own is read at the ref the task keeps for it.
+  {
+    owns: (path) => path === "src/core/workspace/workspaceRefs.ts",
+    readers: ["src/core/orchestrator/changePublication.test.ts"],
   },
   // changeChecks.ts drops the batch check's name from every reading these cases make.
   // Of the merge review tests split out of one file, only the contributor cases import it.
@@ -618,6 +678,8 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     readers: [
       "src/core/integrations/providers/mcp/mcpIntegration.keys.test.ts",
       "src/core/integrations/providers/mcp/mcpIntegration.signIn.test.ts",
+      "src/core/integrations/providers/mcp/mcpIntegration.signInAgain.bounded.test.ts",
+      "src/core/integrations/providers/mcp/mcpIntegration.signInEnding.bounded.test.ts",
     ],
   },
   // The binding keeps its sign-ins in an owner only it imports, so the tests
@@ -630,6 +692,8 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/integrations/providers/mcp/loopbackPolicy.test.ts",
       "src/core/integrations/providers/mcp/mcpIntegration.keys.test.ts",
       "src/core/integrations/providers/mcp/mcpIntegration.signIn.test.ts",
+      "src/core/integrations/providers/mcp/mcpIntegration.signInAgain.bounded.test.ts",
+      "src/core/integrations/providers/mcp/mcpIntegration.signInEnding.bounded.test.ts",
       "src/core/integrations/providers/mcp/mcpIntegration.test.ts",
       "src/core/integrations/providers/mcp/mcpMedia.test.ts",
       "src/core/integrations/providers/mcp/readResource.test.ts",
@@ -1413,13 +1477,16 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     owns: (path, root) => processBundle(root, AXI_PROCESS_ENTRY).has(path),
     readers: ["src/core/axi/secretTaskFolder.test.ts", "src/core/axi/secretAskStatus.test.ts"],
   },
-  // The silence guard's test builds the guard into one bundle by its path and forks it, so
-  // no import leads the test to what starts an ended Windows server again.
+  // The silence guard's tests build the guard into one bundle by its path and fork it, so
+  // no import leads them to what starts an ended Windows server again.
   {
     owns: (path, root) =>
       (path.startsWith("src/core/silence/") && !path.endsWith(".test.ts")) ||
       processBundle(root, SILENCE_GUARD_ENTRY).has(path),
-    readers: ["src/core/silence/guardProcess.integration.test.ts"],
+    readers: [
+      "src/core/silence/guardProcess.integration.test.ts",
+      "src/core/silence/memoryGuard.integration.test.ts",
+    ],
   },
   // The resume and pack tests reach the transfer through move wiring and OutgoingHomeMove,
   // beyond two hops. They exercise shared cancellation, reuse, interrupted copies and the
@@ -1536,7 +1603,11 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
   // has 26 test importers, one over TWO_HOP_IMPORTER_CAP, so the command table's own tests are
   // linked by name (INF-14512, INF-15064).
   {
-    owns: (path) => path === "src/shared/keyboardCommands.ts" || path === "src/shared/keyboardMessageCommands.ts",
+    owns: (path) => [
+        "src/shared/keyboardCommands.ts",
+        "src/shared/keyboardMessageCommands.ts",
+        "src/shared/keyboardTakeBackCommands.ts",
+      ].includes(path),
     readers: [
       "src/renderer/src/app/commandRows.test.ts",
       "src/renderer/src/settings/keyboardLayers.test.ts",

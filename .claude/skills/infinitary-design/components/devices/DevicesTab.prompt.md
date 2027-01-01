@@ -26,8 +26,10 @@ The shown row's dot is the only one that glows, and its name stays `--fg-1`.
 Every other row's name is `--fg-3` and its dot `idle`, except a first mate not answering from here, whose dot stays `warn`; its line under the name still says how it answers.
 The shown row keeps its look while its Leave question is open.
 Every row the window does not show has a small secondary "Switch" (named "Switch to MacBook Pro"); the shown row, when it is another computer's, has a small secondary "Leave", which asks in place as the Controlling row's Leave does.
-Under the box, "Add another first mate" as a micro label beside "+ Paste its link" and "+ Join by its address" (`JoinAnotherMac.prompt.md`), with no "+ Set up from your first mate's computer", which stays at a first launch with no work and no first mate.
-The label and chips sit in one row aligned to the box's left edge, with no hairline above them: the box's edge already separates them, and the first launch's centered group under a hairline belongs to the stage.
+Under the box, `--space-5` below it, the micro label `Add another first mate`, then one row: "Connect to an existing first mate" beside "+ Join by its address" and "+ Paste its link" (`JoinAnotherMac.prompt.md`), with no "+ Set up from your first mate's computer", which stays at a first launch with no work and no first mate.
+The row and the form it opens align to the box's left edge, with no hairline above them: the heading already separates them, and the first launch's centered group under a hairline belongs to the stage.
+A landing marks this section with the accent bar alone, `--space-2` out from its words, with no tint (`SettingsTabs.prompt.md`, "A landed row").
+Where this computer's organization lets no other first mate be shown, the label stays over `--text-sm --fg-2` lines in place of the row: what the organization allows, as Devices says it, then "This computer cannot show another first mate."
 Its question ends "Your other first mates stay.
 Switch between them at the top of the window." and never says it runs work.
 On a computer that keeps only one other computer's first mate, the `Controlling` section stays as it is (`RemoteControl.prompt.md`) and this section holds only Add another first mate, under it.
@@ -231,6 +233,12 @@ A run that has not reached that computer reads "This window reaches MacBook Pro,
 Not now folds it into a quiet ghost line at the top bar's left, after the line that names the other computer: a 6px `--warn` dot and the state it leaves this computer in, "No new work here", in `--text-sm`, whose press opens the notice again.
 A window that cannot control has no input, so the strip stands at its foot instead (`RemoteControl.prompt.md`, "A computer that cannot control").
 It stays folded while the window runs and the reason stays the same; a new reason, or a stop after the work ran, shows it whole again.
+
+**A record left behind** (outside issue #2774).
+A computer its first mate moved off, whose old record could not be set aside, says so in the same quiet strip, under the input or at the foot of a window that cannot control: "Your first mate now runs on another computer, but Infinitary could not set aside the files it left here: it cannot move C:\Users\sam\AppData\Roaming\Infinitary\firstmate.db, which another program may have open.
+Close that program or restart this computer, then try again.", with one small secondary "Try again", which reads "Trying again" while it runs.
+It has no Not now: the window tries by itself as it opens and as it comes back to the front, and the strip goes once the files are set aside.
+The path wraps anywhere and is never cut short, since it names what to close.
 
 **Reached over your SSH.**
 A computer added by its address is reached over this computer's own SSH connection while Infinitary runs here, and while it is out of reach its status says where that connection stands: "connecting using SSH…" before its work said hello through it, "reconnecting using SSH…" while this computer tries again by itself after a connection it had before, "connecting using SSH…" for every try of a computer never seen, whether a first attempt failed or it dropped before its first hello, "starts the next time sam logs in there" while nobody is logged in there as that user, and "could not start" when that user's session holds no background work, which no login mends.
@@ -577,9 +585,10 @@ Map and List show when a connected device cannot take work, when SSH is connecti
 Use the warning color and the explicit Out of reach label when neither contact nor an attempt is present; a computer being updated counts as an attempt and reads "Updating".
 A way this computer has reads a green dot, its address in mono, and ready, or "1 computer" in accent when a device reached it there.
 A way it lacks reads idle, with what gives it, and off.
-Over the internet always reads idle: "Never.
-Infinitary does not open this computer to the internet.
-A private network covers that."
+Over the internet reads idle and off: "Not open.
+Infinitary opens this computer to the internet only while you let any device open your web address."
+While any device can open it, it takes a green dot, the address in mono and ready: "Strangers can reach your first mate's page at this address.
+Only a browser you connect with a one-use code gets in."
 With no network at all, one line says a link works only on this computer, and the copy buttons stay off.
 A foot line says a link or command carries every way at once, so there is nothing to choose, and Copy a link and Copy a command stand under it.
 One click makes one, copies it and opens the panel at the top reading Copied.
@@ -630,6 +639,21 @@ Its micro label is "Your web address" at every step.
 - Being made: "Making your address.
   This can take a minute or two.", with no button but Cancel.
 - The address: "Scan the code with your phone, or open this address in a browser on any of your devices." over the code (`PhoneCode`), the address in mono with "Copy link", the line for a device that cannot open it, and "works once · 9:41 left" with a ghost "Stop it".
+
+**Let any device open your web address** (the captain's pick: "Private at first, with a switch for any device") stands under the address, after a hairline: that name at `--text-sm --fg-1`, its Switch at the right, and one line that is there before the press and true after it, "While this is on, strangers can reach your first mate's page too.
+On or off, only a browser you connect with a one-use code gets in."
+A second line says where it stands, and is empty while it is off:
+- "Opening it to any device…"
+- "Any device can open it now.
+  The first time, it can take up to ten minutes to work.", and the line that asks for the Tailscale app goes.
+- "One thing left: allow this in Tailscale.
+  Your address then opens to any device by itself.", over a secondary "Open Tailscale".
+- "Tailscale has not opened it to any device yet.
+  Infinitary keeps trying.", in `--warn`, with no button.
+- "No browser is connected, so nothing is open now.
+  It opens again with your next link."
+  While it is on and no address shows, the same row stands last in the Browsers list, so what is open can always be closed; it is never in both places.
+  It never says Funnel.
 
 Time left and "Stop it" stand only beside an address: before one, nothing has started.
 The panel's words name what the person gets or does, and never a certificate, HTTPS, DNS or a port.

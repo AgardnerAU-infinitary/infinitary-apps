@@ -51,7 +51,7 @@ struct PhoneTasks: View {
     /// INF-1208's direction C: whether this list answers a card's task key or a panel's pointing. While records go in
     /// the panel's place, the Tasks tab kept away leaves them to the sidebar's list, which shows them.
     @Environment(\.phoneTasksTakesPoints) private var takesPoints
-    @Environment(\.phonePushAsking) private var pushAsking
+    @Environment(\.phoneTasksCovered) private var covered
     private var placed: PhoneTask? { inPlace ? selected : nil }
     @State private var kept = PhoneTasksKept()
 
@@ -227,23 +227,36 @@ struct PhoneTasks: View {
                 return
             }
             messageContext.openTask = nil
-            messageContext.taskID = task.id; selected = task
+            openRecord(task)
         }
         .onChange(of: messageContext.homeCleared) { _, cleared in if !inPlace || cleared.forCard { selected = nil } }
         // INF-3830 piece 3: a panel's tap on a task opens it as a row's tap does (`openTask`), or straight to its record
         // (`openRecord`); closed work the board left out is read first, as for a card's task key. A point that comes
         // before the board is read, as a widget's tap on a cold launch or on another computer does, waits for it. It also
-        // waits while the one-time notification ask is up: a record presented beside that alert dismisses both, which
-        // loses the record and takes the ask as Not now.
-        .onChange(of: "\(messageContext.pointTask?.id ?? "")|\(messageContext.pointTask?.record == true)|\(session.board == nil)|\(session.board?.closedLeftOut == nil)|\(pushAsking)",
+        // waits while Settings, Filter or the one-time notification ask is up: a record presented beside that alert
+        // dismisses both, which loses the record and takes the ask as Not now, and one asked for under a sheet can be lost.
+        .onChange(of: "\(messageContext.pointTask?.id ?? "")|\(messageContext.pointTask?.record == true)|\(session.board == nil)|\(session.board?.closedLeftOut == nil)|\(covered)",
                   initial: true) { _, _ in
-            guard takesPoints, !pushAsking, let point = messageContext.pointTask, let board = session.board else { return }
+            guard takesPoints, !covered, let point = messageContext.pointTask, let board = session.board else { return }
             guard let task = board.tasks.first(where: { $0.id == point.id }) else {
-                if board.closedLeftOut != nil { session.readClosedRows() } else { messageContext.pointTask = nil }
+                if board.closedLeftOut != nil { session.readClosedRows() } else if !point.record { messageContext.pointTask = nil }
                 return
             }
             messageContext.pointTask = nil
             if point.record { openRecord(task) } else { open(task) }
+        }
+        // The point stays until its read answers, so whatever drops or replaces it ends the read with it.
+        .task(id: unlistedRecord) {
+            guard let id = unlistedRecord else { return }
+            problem = nil
+            let read: Result<PhoneTask, any Error>
+            do { read = .success(try await session.readDetail(id)) } catch { read = .failure(error) }
+            guard !Task.isCancelled, unlistedRecord == id else { return }
+            messageContext.pointTask = nil
+            switch read {
+            case .success(let task): openRecord(task)
+            case .failure(let error): problem = error.localizedDescription
+            }
         }
         // The Mac's ask on the tile: its sentence, Cancel, which writes nothing, and the move's own button.
         .alert(asking?.sentence ?? "", isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),
@@ -281,7 +294,7 @@ struct PhoneTasks: View {
         VStack(alignment: .leading, spacing: 0) {
             PhoneRecordBackButton { selected = nil }.padding(.horizontal, PhoneTheme.space4)
             PhoneTaskRecord(session: session, initial: task, leave: { selected = nil },
-                            open: { other in messageContext.taskID = other.id; selected = other })
+                            open: openRecord)
         }.id(task.id).background(PhoneTheme.background)
     }
 
@@ -488,7 +501,16 @@ struct PhoneTasks: View {
         }
     }
 
-    private func openRecord(_ task: PhoneTask) { messageContext.taskID = task.id; selected = task }
+    /// The task whose record was asked for and no board lists, such as one that closed more than a week ago. Nil while the
+    /// list is off screen or covered, so no record opens then.
+    private var unlistedRecord: String? {
+        guard shown, takesPoints, !covered, let point = messageContext.pointTask, point.record,
+              let board = session.board, board.closedLeftOut == nil,
+              !board.tasks.contains(where: { $0.id == point.id }) else { return nil }
+        return point.id
+    }
+
+    private func openRecord(_ task: PhoneTask) { messageContext.openedRecord(of: task.id); selected = task }
 
     /// INF-2928 piece 3: the long press's moves, the Mac's task board menu for this row (`boardMenuOf`) with every control
     /// its Tasks panel row shows at rest (`PhoneRowMoves.longPress`): each entry names what it does, or the Mac's reason it
@@ -596,7 +618,8 @@ struct PhoneTasks: View {
     /// the Mac.
     @ViewBuilder private func swipeable(_ line: some View, task: PhoneTask, start: PhoneRowMoves.Start?) -> some View {
         if let start {
-            let held: CGFloat = swiped == task.id ? -Self.startWidth : 0
+            let width = Self.startWidth(start.label)
+            let held: CGFloat = swiped == task.id ? -width : 0
             let x = swiping.flatMap { $0.id == task.id ? $0.x : nil } ?? held
             line.offset(x: x)
                 .background(alignment: .trailing) {
@@ -617,10 +640,10 @@ struct PhoneTasks: View {
                 .clipped()
                 .gesture(PhoneRowSwipe { dx in
                     if swiped != nil && swiped != task.id { swiped = nil }
-                    swiping = (task.id, min(0, max(held + dx, -Self.startWidth - PhoneTheme.space5)))
+                    swiping = (task.id, min(0, max(held + dx, -width - PhoneTheme.space5)))
                 } ended: { dx, speed in
                     let x = held + dx
-                    let open = speed < -300 || (x < -Self.startWidth / 2 && speed <= 300)
+                    let open = speed < -300 || (x < -width / 2 && speed <= 300)
                     withAnimation(.snappy) {
                         swiping = nil
                         swiped = open ? task.id : nil
@@ -684,8 +707,13 @@ struct PhoneTasks: View {
     }
 
     private static let markWidth: CGFloat = 12
-    /// How wide a Backlog row's Start shows once a swipe holds it open: room for Try again.
-    private static let startWidth: CGFloat = 104
+    /// How wide a Backlog row's Start shows once a swipe holds it open: room for Try again, and for the longer Reopen the
+    /// plan at the person's text size, since a cut label would hide what the press does.
+    private static func startWidth(_ label: String) -> CGFloat {
+        let base = UIFont(name: "SpaceGrotesk-Light", size: 17) ?? .systemFont(ofSize: 17) // i18n-exempt: a font's name, never shown
+        let font = UIFontMetrics(forTextStyle: .body).scaledFont(for: base)
+        return max(104, ceil((label as NSString).size(withAttributes: [.font: font]).width) + PhoneTheme.space4 * 2)
+    }
     private static let label = PhoneFont.caption.weight(.medium)
 
     /// A move from a row's long press that asks once: the Mac's sentence, its button, and Drop task's review.
@@ -774,6 +802,6 @@ extension EnvironmentValues {
     @Entry var phoneTasksShown = true
     /// INF-1208's direction C: whether this Tasks list opens what a card's key or a panel points at (`PhoneTasks`).
     @Entry var phoneTasksTakesPoints = true
-    /// Whether the one-time notification ask (`PhonePushAsk`) is up.
-    @Entry var phonePushAsking = false
+    /// Whether Settings, Filter or the one-time notification ask (`PhonePushAsk`) is over Tasks.
+    @Entry var phoneTasksCovered = false
 }

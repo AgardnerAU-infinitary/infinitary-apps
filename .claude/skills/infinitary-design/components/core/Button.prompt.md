@@ -28,10 +28,12 @@ An approval card's Allow is the same pill as the card's primary button, on `--ac
 Its words are the picked yes's whole label, such as Allow for this task, so nothing is set in a second color.
 A ready plan's approval is the same pill as the card's primary button, with the arrow for overriding what its builds usually do (`BuildSplit`): its first row is Usual settings, checked while nothing is picked, then a separator and one row per setting, each showing its value at the trailing side, `--fg-3` as usual and `--accent` once picked, and opening its choices, whose first is the usual one.
 Its words never change, since several settings can be picked at once: the picks read in one line above the buttons (`ResponseCard.prompt.md`), until Usual settings or Delete clears them all.
+On iPhone, iPad and Android the same pill opens the system's own menu, and a start time is picked with the system's own time picker.
 A menu of overrides keeps one row per setting, and leaves out a row with nothing to choose.
 
 A button that cannot be pressed for a reason is marked `off` rather than `disabled`: dimmed the same way, it stays a Tab stop (`aria-disabled`), and a press does nothing.
 Its `note` says why on rest, the pointer's or the keyboard's focus, in the icon button's label, and is its accessible description; a `note` on a button that can be pressed says a fact the button only hints at, such as where its press is done (readme, "Facts shown on rest").
+Its `alsoDescribed` is a fact the page already shows beside the button, such as the settings picked for its press: a screen reader hears it after the `note`, and the label on rest leaves it out.
 `disabled` stays for a button nothing explains, and for a pending one.
 
 Action feedback: acknowledge a click before the next paint.

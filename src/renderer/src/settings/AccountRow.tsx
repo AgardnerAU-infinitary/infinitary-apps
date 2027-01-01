@@ -21,6 +21,7 @@ import type { RowMenuItem } from "../design";
 import { Button, Input, NamesFold, QuotaMicroMeter, RowMenu, StatusDot } from "../design";
 import { useOverflowTitle } from "../design/core/overflowTitle";
 import { useRestLabel } from "../design/core/restLabel";
+import { useMinute } from "../design/core/useMinute";
 import { useHereAs } from "../devices/useFirstMatePlace";
 import {
   AllowanceReaderSheet,
@@ -268,6 +269,7 @@ export function AccountRow({
   onSetEnabled,
   onDisconnect,
   onSignIn,
+  onTryAgain,
   onSignInAnother,
   onRetry,
   onShowModels,
@@ -307,6 +309,8 @@ export function AccountRow({
   onSetEnabled: (enabled: boolean) => void;
   onDisconnect: () => void;
   onSignIn: () => void;
+  /** Tries an address that refused the request again; absent where the row names none. */
+  onTryAgain?: () => void;
   /**
    * Signs in with another account of the provider's, skipping the sign-in
    * its program already holds (Antigravity's "Sign in with another Google
@@ -387,6 +391,8 @@ export function AccountRow({
   const budgetOpen = useBudgetSheet((state) => state.open === account.id);
   // On a computer that runs work, its terminal is not the person's: a row
   // there names that computer's sign-in instead (below).
+  // A limit's reset can pass while the page stays open and nothing new is read.
+  useMinute();
   const view = groupRowView(account, quotaRow, Date.now(), place !== undefined);
   // Its words say "this computer" of the computer the account is on.
   if (view.stateText)
@@ -610,7 +616,7 @@ export function AccountRow({
               pace={meter.pace}
               {...(meter.resetText ? { resetText: meter.resetText } : {})}
               {...(meter.clock !== undefined ? { clockPercent: meter.clock } : {})}
-              stale={view.kind === "stale"}
+              stale={meter.stale}
             />
           ))}
           {view.verdict && (
@@ -646,6 +652,17 @@ export function AccountRow({
           )}
           {rowSaysMonth(account) && (
             <SpendLine className="fm-subs-credits" accountId={account.id} />
+          )}
+          {view.tryAgain && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={onTryAgain}
+              off={Boolean(off.signIn)}
+              note={off.signIn}
+            >
+              {m.accountsGatewayTryAgain()}
+            </Button>
           )}
           {view.signIn && (
             <Button

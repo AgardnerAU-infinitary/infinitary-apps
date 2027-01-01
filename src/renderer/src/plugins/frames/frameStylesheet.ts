@@ -66,7 +66,7 @@ export const FRAME_BASE_STYLE = `
   p, ul, ol, pre, blockquote, figure, dl, table, details { margin: 0 0 var(--space-2); }
   figcaption { font-size: var(--text-sm); color: var(--fg-3); margin-top: var(--space-1); }
   /* A quote reads as the captain's words do in the task record: a hairline at its start. */
-  blockquote { padding-inline-start: var(--space-3); border-inline-start: 1px solid var(--line-1); }
+  blockquote { padding-inline-start: var(--space-3); border-inline-start: 1px solid var(--line-1); overflow-wrap: anywhere; }
   blockquote > :last-child { margin-bottom: 0; }
   /* The lit quote: the one passage a card asks the reader to notice, such as the captain's own
      message on the app's unanswered-message notice, with an optional micro label above it. */
@@ -88,7 +88,7 @@ export const FRAME_BASE_STYLE = `
      as the author's own quotes. */
   [data-inf-wording]:has(> [data-inf-wording-side]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-2) var(--space-4); }
   [data-inf-wording-side] { min-width: 0; }
-  [data-inf-wording-side] > blockquote { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  [data-inf-wording-side] > blockquote { margin: 0; white-space: pre-wrap; }
   [data-inf-wording-side] :is(del, ins) { color: var(--fg-1); border-radius: var(--radius-xs); }
   [data-inf-wording-side] del { background: var(--danger-dim); text-decoration: line-through; }
   [data-inf-wording-side] ins { background: var(--ok-dim); text-decoration: none; }
@@ -363,7 +363,8 @@ export const FRAME_BASE_STYLE = `
      ok for checked with evidence, warn for one to recheck or with differing evidence. */
   a[data-inf-entry] { cursor: pointer; border-radius: var(--radius-s); font-family: var(--font-mono); white-space: nowrap; }
   a[data-inf-entry]:hover { background: var(--bg-3); }
-  a[data-inf-entry]::before {
+  /* A standing direction has no standing to mark, so its id is a link and nothing more. */
+  a[data-inf-entry]:not([data-inf-direction])::before {
     content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 1px; margin-inline: 1px 4px;
     border-radius: 50%; background: var(--fg-3); vertical-align: middle;
   }
@@ -428,6 +429,17 @@ export const FRAME_BASE_STYLE = `
   .inf-foot-ref { min-width: 0; max-width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-4); font-size: var(--text-xs); color: var(--fg-3); white-space: nowrap; }
   .inf-foot-ref a, .inf-foot-ref [data-fact="lines"] { font-family: var(--font-mono); }
   .inf-foot-ref > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  /* On a card its window cuts off, the facts take one line (docs/card-authoring.md,
+     "The fact strip"): the change's name gives way, and with less than 120px left
+     for it the reference takes a line of its own. The name reads left to right in
+     every language, so its end is what a right-to-left card shortens. */
+  html[data-inf-facts-cut] .inf-foot-states { display: contents; }
+  html[data-inf-facts-cut] .inf-foot-ref { flex: 1 1 min-content; flex-wrap: nowrap; justify-content: flex-end; }
+  html[data-inf-facts-cut] .inf-foot-ref > [data-fact] { flex: none; }
+  html[data-inf-facts-cut] .inf-foot-ref > [data-fact="project"] { display: none; }
+  html[data-inf-facts-cut] .inf-foot-ref > [data-fact="into"] { flex: 0 1 auto; min-width: 0; }
+  html[data-inf-facts-cut] .inf-foot-ref > [data-fact="change"] { flex: 1 1 auto; width: var(--inf-foot-change, 120px); max-width: max-content; min-width: 0; border-radius: var(--radius-s); direction: ltr; }
+  .inf-foot-ref:has([data-fact="change"]:focus-visible, [data-fact="change"] :focus-visible) ~ .inf-foot-whole { display: block; }
   .inf-facts > .inf-foot-needs { flex-basis: 100%; min-width: 0; display: grid; gap: 6px; padding-inline-start: var(--space-4); }
   /* Why a state needs the captain, such as the batch's own words, wrapped whole (INF-3208). */
   .inf-foot-why { margin: 0; font-size: var(--text-sm); color: var(--fg-2); max-width: 76ch; overflow-wrap: anywhere; }
@@ -506,6 +518,8 @@ export const FRAME_BASE_STYLE = `
   .inf-plan-steps li > span { color: var(--fg-1); }
   /* A part's careful review tick, under its start and condition lines, and the planner's reason for recommending it. */
   .inf-plan-parts .inf-plan-careful { margin-top: var(--space-1); font-size: var(--text-sm); color: var(--fg-2); }
+  .inf-plan-parts .inf-plan-careful-rest { padding-inline-start: calc(13px + var(--space-2)); font-size: var(--text-xs); color: var(--fg-3); }
+  .inf-plan-parts .inf-plan-careful:has(:focus-visible) + .inf-plan-careful-rest { display: block; }
   .inf-plan-parts .inf-plan-careful-why { padding-inline-start: calc(13px + var(--space-2)); color: var(--fg-3); }
   .inf-fact-dot { vertical-align: -1px; margin-inline-end: var(--space-1); }
   /* The Critique line of a plan card saved before the Critique block: the body's last line. */
@@ -656,9 +670,11 @@ export const FRAME_BASE_STYLE = `
   /* An option row is one paragraph with a hanging indent: the box sits in
      the indent, so its words, a linked task key and its tags flow as text and
      a wrapped line starts under the first word. A flex row made each of those
-     pieces a column of its own. */
+     pieces a column of its own. A quote and an option hold words a click may accept, and
+     the card never scrolls sideways, so a run with no break in it, such as a long name, wraps. An
+     option's wrap leaves its smallest width alone, so a crowded table never splits a plain word. */
   label:has(> input:is([type="radio"], [type="checkbox"])) {
-    display: flow-root; padding-inline-start: calc(13px + var(--space-2)); cursor: pointer;
+    display: flow-root; padding-inline-start: calc(13px + var(--space-2)); cursor: pointer; overflow-wrap: break-word;
   }
   label:has(> input:is([type="radio"], [type="checkbox"])) > input:is([type="radio"], [type="checkbox"]) {
     float: inline-start; margin-block-start: calc((1lh - 13px) / 2);
@@ -793,11 +809,13 @@ export const FRAME_BASE_STYLE = `
   [data-inf-tradeoff-axis="across"]::after { content: "\\00a0\\2192"; }
   [data-inf-tradeoff-plane] {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: var(--space-1) 0;
+    /* The rows hold the least height: with a min-height on the cells, WebKit keeps a row's old height as the page widens. */
+    grid-auto-rows: minmax(calc(2lh + var(--space-3)), auto);
     border-inline-start: 1.5px solid var(--fg-3); border-block-end: 1.5px solid var(--fg-3);
   }
   [data-inf-tradeoff-cell] {
     display: flex; flex-direction: column; justify-content: center; gap: var(--space-1);
-    min-height: calc(2lh + var(--space-3)); padding: var(--space-1);
+    padding: var(--space-1);
     border-inline-end: 1px dashed var(--line-1); border-block-start: 1px dashed var(--line-1);
   }
   [data-inf-tradeoff-cell] > [data-inf-tradeoff-pick] {
@@ -807,15 +825,16 @@ export const FRAME_BASE_STYLE = `
     white-space: normal; max-width: 100%;
   }
   /* A narrow plane's cells are too slim for a pill or a ring: a tag becomes
-     small words beside the option's, broken only between words, and a pick
-     shows by its accent border alone. */
+     small words on a line of its own, the option's words take the smallest
+     size so that fewer outgrow a cell, and a pick shows by its accent border
+     alone. */
   [data-inf-tradeoff-plane] { container-type: inline-size; }
   @container (max-width: 480px) {
-    [data-inf-tradeoff-cell] > [data-inf-tradeoff-pick] { padding: var(--space-1); }
+    [data-inf-tradeoff-cell] > [data-inf-tradeoff-pick] { padding: var(--space-1); font-size: var(--text-xs); }
     [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::before, [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::after, [data-inf-tradeoff-cell] [data-inf-advice-tag]::before {
       padding: 0; border: 0; background: none; font-size: 10px;
     }
-    [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::before { display: inline; white-space: nowrap; }
+    [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::before { display: block; margin: 0; }
     [data-inf-tradeoff-cell] [data-inf-tradeoff-ring] { display: none; }
     [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::after, [data-inf-tradeoff-cell] [data-inf-advice-tag]:not([data-inf-advice-tag="recommended"])::before,
     [data-inf-tradeoff-cell] :is([data-inf-tradeoff-recommended], [data-inf-tradeoff-default]) [data-inf-advice-tag="recommended"]::before { display: block; margin: 0; background: none; }

@@ -57,6 +57,7 @@ import {
 } from "../settings/liveVoiceLanding";
 import { checkModels, computerModelCheck, offersModelCheck } from "../settings/modelChecks";
 import { startSecretsMove } from "../settings/secretsMove";
+import { sayInWindow } from "../settings/useSettingSave";
 import { askWrapped } from "../settings/wrappedAsk";
 import { cardReadyForCommands, cardStage } from "./cardStage";
 import { commandRefusal, FIND_A_TASK, type WindowFacts } from "./commandRefusals";
@@ -65,6 +66,7 @@ import { landLostFocus, typingWhereFocusRested } from "./focusLanding";
 import { available, modalOpen } from "./focusRecovery";
 import { checkHomeUpdate, homeLeads, useHomeUpdateState } from "./homeUpdateState";
 import { pressInterrupt } from "./interrupt";
+import { sendForAnswer } from "./predictedCards";
 import { noteNativeFocusPress, pressesSoFar } from "./presses";
 import { type CommandVia, pressForCommand } from "./pressInput";
 import { projectFocus } from "./projectFocus";
@@ -274,6 +276,10 @@ function litListRowPart(entryId: string, selector: string): HTMLElement | null {
   );
   return part && available(part) ? part : null;
 }
+
+/** The shown note's first Share new version still to press (docs/listing-share.md, "Offered when a change is finished"). */
+const shareVersionButton = (entryId: string) =>
+  shownPart(entryId, "button[data-card-share-version]:not(:disabled)");
 
 /** The shown decision's way to say no (INF-3108): the app's Decline or the author's own. */
 const declineButton = (entryId: string) =>
@@ -538,6 +544,10 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   },
   "cards.done": (via) =>
     toShownPart(answerDoneButton, (button) => pressForCommand(button, "cards.done", via)),
+  "cards.share-version": (via) =>
+    toShownPart(shareVersionButton, (button) =>
+      pressForCommand(button, "cards.share-version", via),
+    ),
   "cards.decline": (via) =>
     toShownPart(declineButton, (button) => pressForCommand(button, "cards.decline", via)),
   "cards.maximize": () => onShownCard((stage) => stage.toggleSize()),
@@ -656,6 +666,7 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     s.showView("conversation");
   },
   "firstmate.interrupt": pressInterrupt,
+  "cards.undo": () => useShellStore.getState().undoPress(),
   "message.take-back": () => void useShellStore.getState().takeBackLast(),
   "settings.runbooks": () => openSettingsAt("runbooks", "[data-runbooks] button"),
   "settings.community": () => {
@@ -679,9 +690,9 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   },
   "automation.pause-all": () => {
     openAutomation();
-    window.infinitary.automation.pauseAll().catch((error: unknown) => {
-      console.warn("[infinitary] Pause all automations did not run:", error);
-    });
+    sendForAnswer(() => window.infinitary.automation.pauseAll()).catch((error: unknown) =>
+      sayInWindow(error instanceof Error ? error.message : String(error)),
+    );
   },
   // The first mate's recheck: a card paused on a spent allowance says it checks.
   "allowance.recheck": () => {
@@ -922,6 +933,10 @@ function windowFacts(s: ShellState): WindowFacts {
     answerDoneReady: (() => {
       const id = shownEntry(useShellStore.getState())?.id;
       return !!id && answerDoneButton(id) !== null;
+    })(),
+    shareVersionReady: (() => {
+      const id = shownEntry(useShellStore.getState())?.id;
+      return !!id && shareVersionButton(id) !== null;
     })(),
     shareReady: document.querySelector(SHOWN_CARD_SHARE) !== null,
     linkInputReady: document.querySelector(SHOWN_CARD_LINK_INPUT) !== null,

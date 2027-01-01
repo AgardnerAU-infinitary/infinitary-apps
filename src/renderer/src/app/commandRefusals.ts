@@ -1,5 +1,5 @@
 import { cardTakesReplies } from "@shared/cards";
-import { switches } from "@shared/firstMates";
+import { opensFirstMates } from "@shared/firstMates";
 import * as m from "@shared/i18n/messages.generated";
 import {
   CARD_CHOICE_COMMANDS,
@@ -77,6 +77,7 @@ export type RefusalState = Pick<
   | "callsShown"
   | "pendingCardActions"
   | "lastTurn"
+  | "waitingPress"
 > & { browserDisabled?: boolean } & Partial<
     Pick<
       ShellState,
@@ -150,6 +151,8 @@ export type WindowFacts = {
   answerDoneReady?: boolean;
   /** The shown card ended with something unsent, so Send my answers stands beside its Close. */
   answersToSend?: boolean;
+  /** The shown card offers Share new version of what its work changed. */
+  shareVersionReady?: boolean;
   /** The shown card offers Share in its menu (docs/card-links.md). */
   shareReady?: boolean;
   /** The shown card was shared and counts what came in from its links. */
@@ -303,6 +306,7 @@ const WAITS_FOR_CARD = new Set<ShellCommandId>([
   ...CARD_CHOICE_COMMANDS,
   "cards.clear-brought-over",
   "cards.done",
+  "cards.share-version",
   "cards.decline",
   "cards.minimize",
   "cards.maximize",
@@ -400,7 +404,7 @@ const REFUSALS: Readonly<
   "first-mates.open": (s) =>
     s.view !== "home"
       ? m.refuseSettingsIsOpen()
-      : !switches(s.firstMates ?? null)
+      : !opensFirstMates(s.firstMates ?? null)
         ? m.refuseOnlyOneFirstMate()
         : null,
   "project-focus.open": (s, facts) =>
@@ -450,6 +454,8 @@ const REFUSALS: Readonly<
   },
   "cards.done": (s, facts) =>
     cardRefusal(s) ?? (facts.answerDoneReady ? null : m.refuseThisCardHasNoDoneOrGot()),
+  "cards.share-version": (s, facts) =>
+    cardRefusal(s) ?? (facts.shareVersionReady ? null : m.refuseThisCardHasNoNewVersion()),
   "cards.decline": (s, facts) =>
     cardRefusal(s) ?? (facts.declineReady ? null : m.refuseThisCardHasNoWayToSay()),
   "cards.maximize": cardRefusal,
@@ -622,6 +628,7 @@ const REFUSALS: Readonly<
       ? m.shellCardSearchUpdateThere({ mac: s.thisMac.name })
       : m.refuseFirstMateNotWorking();
   },
+  "cards.undo": (s) => (s.waitingPress ? null : m.refuseNoChoiceToUndo()),
   // Only the newest message, for a minute after it was sent, from a window that may change things.
   "message.take-back": (s) =>
     changesOff(s.thisMac) && isView(s.thisMac)

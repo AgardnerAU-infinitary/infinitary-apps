@@ -47,6 +47,7 @@ Until the sign-in's first step comes back, the band says "Connecting Claude" wit
 An add whose first step has not come within a minute (`FIRST_STEP_MS`, `src/renderer/src/accounts/signInFlight.ts`) ends there, in Settings → Intelligence too: the band says the provider did not answer, so its sign-in never started, with Try again, and the home is asked to stop whatever may still run.
 `tests/browser/first-launch-connecting.test.tsx` drives both Cancels against a home that never answers, and `signInFlight.test.ts` the limit.
 While the gate is up the input is hidden, since nobody can type yet, and the band takes its room, so every line of a step shows (INF-17677).
+The band is wider than the input, so in a short window its foot comes down less than the input's (`--gate-floor`, `app/firstRunGate.css`), which keeps it off the side panels at the window's foot.
 It wears a mark, `data-gate-up`, that the styles read (`docs/renderer.md`, "Styles that follow a state").
 The input comes back when the gate closes, with any words already in it.
 A card takes the stage from the gate, so the input then shows, disabled, and its own line ("connect a subscription first") says why nobody can type.
@@ -141,7 +142,10 @@ Every control is a button or field in tab order; the key line's question puts fo
 A release build (one with a diagnostics destination) also shows, under the input, the disclosure the captain asked for on 2026-09-22: anonymous usage events with a random install ID, reset when Diagnostics is turned off and on, never what the person types - with "Turn off" beside "OK".
 It is independent of the gate - it shows whether or not a model is connected - and it stays until its answer is saved; every event waits for it.
 A refused Turn off or OK keeps the reason and last saved Diagnostics state beside the choices (`docs/sharing.md`).
-The input reserves the notice's full height, and the gate stays above it in a scrolling band, including when refusal feedback needs more room.
+The input reserves the notice's full height,
+and the gate stays above it in a scrolling band,
+including when refusal feedback needs more room;
+the stage greeting lifts with the first mate instead of scrolling ("The stage greeting" below).
 The first-run steps themselves (the gate shown, the first sign-in, the first turn, the first crewmate's start, report and close) are Diagnostics' `ftue_*` events, each sent once per install.
 `docs/sharing.md` is its home.
 
@@ -167,6 +171,12 @@ The saved welcome card draws the folder and migration starters with `data-welcom
 Every starter press drafts through `beginDraft`, sends nothing, and is refused while the message box is held (`mainMessageRefusal`).
 Focus stays in the message box; Tab reaches each starter and Enter or Space activates it.
 The greeting fits the smallest window without clipping or overlapping the message box, and leaves immediately at the first accepted message (`markFirstTurn` / `noteCaptainTurn`).
+While its band is too short for every row,
+as while the Diagnostics notice raises the message box,
+the first mate and the greeting rise together by what the band lacks (`--stage-greeting-lift`,
+written by `StageGreeting`),
+so every row shows without scrolling;
+once the notice is answered they come back down.
 The first mate's context carries the stage greeting's English words (`STAGE_GREETING_TITLE`, `STAGE_GREETING_ANSWER` in `src/shared/stageGreeting.ts`) in `introduction` (`surface: "stage"`), without a composition wake.
 
 An existing profile whose How we work welcome card (`welcomeCardId`) already exists keeps that card, rendered via `appBodyOf` and `wordedTitle` (`src/shared/welcome.ts`), and never shows the stage greeting.

@@ -71,6 +71,7 @@ async function planUp(
   parts: object[],
   extras: SetupExtras = { machines },
   prepare?: (h: ReturnType<typeof setup>) => void,
+  fields: Record<string, unknown> = {},
 ) {
   paired = false;
   const h = await plannerWithPlanCard(
@@ -85,10 +86,9 @@ async function planUp(
         runsOn: null,
       });
       prepare?.(h);
-      return { parts, required_actions: parts.length ? [] : [GOOGLE_REQUEST] };
+      return { parts, required_actions: parts.length ? [] : [GOOGLE_REQUEST], ...fields };
     },
     {
-      ...extras,
       routedModel: GPT,
       // Grok is spent at home and serves on the other computer.
       placedModels: (where) => [
@@ -96,11 +96,22 @@ async function planUp(
         { ref: GPT, slots: ["medium", "high"] },
         { ref: GROK, slots: ["premium", "high"], ...(where === "here" ? { miss: "spent" } : {}) },
       ],
+      ...extras,
     },
   );
   paired = true;
   return h;
 }
+
+/** INF-24052's question 1, without its two drawings. */
+const LOOK = {
+  body:
+    "<p>The page shows a loading screen until the first card can be read.</p>" +
+    "<fieldset><legend>1. What should the loading screen show?</legend>" +
+    '<label><input type="radio" name="opening_look" value="first-mate" data-inf-recommended> The first mate and one line. The words are the first thing you read.</label>' +
+    '<label><input type="radio" name="opening_look" value="outline"> An outline of the screen. The bar and card keep their places when they fill in.</label>' +
+    '<label><input type="radio" name="opening_look" value="other" data-inf-write-in> Something else</label></fieldset>',
+};
 
 const PICKS: BuildSettings = { computer: "this-mac", priority: "urgent", merging: "own" };
 
@@ -127,6 +138,70 @@ describe("the settings menu on a plan's approval", () => {
     // The picked computer's own sign-ins say which models can take the builds.
     const there = await read(MINI);
     expect(there.ok && there.models).toEqual(models);
+  });
+
+  // INF-24121's approved plan: "The approval menu's Computer row offers it", and which models may
+  // enter a sandbox is as before.
+  it("offers a cloud sandbox last where an account is connected, with the models that work there", async () => {
+    const cloud = { offered: () => true } as unknown as ReturnType<
+      NonNullable<SetupExtras["cloud"]>
+    >;
+    const h = await planUp([BUILD], {
+      cloud: () => cloud,
+      placedModels: () => [
+        { ref: HAIKU, slots: ["low"] },
+        { ref: GPT, slots: ["medium"] },
+        { ref: { provider: "google-antigravity", id: "gemini-3.1-pro" }, slots: ["high"] },
+      ],
+    });
+    const menu = await h.supervisor.cardActions.buildMenus.read(h.plan.id, "build", "cloud", HOME);
+    expect(menu.ok && menu.computers).toEqual([
+      { id: "this-mac", name: HOME },
+      { id: "cloud", name: "Cloud sandbox" },
+    ]);
+    expect(menu.ok && menu.models.map(({ key }) => key)).toEqual([
+      "openai-codex/gpt-6",
+      "anthropic-claude/claude-haiku-5-5",
+    ]);
+  });
+
+  // The ask on INF-24564's card: "in Approve and build's menu, the Computer row lists each computer, and the cloud
+  // sandbox choice where offered, with how many heavy runs wait there now. When a plan's builds would run on another
+  // computer than the plan did, the line above the buttons says so, with both waits", and "An unknown wait is shown
+  // as unknown, never as none".
+  it("answers each place's wait at once from what the home holds, an unread one left out, and asks each line again", async () => {
+    const cloud = { offered: () => true } as unknown as ReturnType<
+      NonNullable<SetupExtras["cloud"]>
+    >;
+    const waits: Record<string, number | undefined> = { "this-mac": 67 };
+    const asked: string[] = [];
+    const h = await planUp([BUILD], {
+      machines,
+      cloud: () => cloud,
+      lineWait: (id) => waits[id],
+      askLine: (id) => void asked.push(id),
+    });
+    const { buildMenus } = h.supervisor.cardActions;
+    const read = () => buildMenus.waits(h.plan.id, "build", HOME);
+    const answer = (mini: object) => ({
+      ok: true,
+      computers: [
+        { id: "this-mac", name: HOME, waiting: 67 },
+        // As a sentence names it, where the menu's own row says Running as Builder.
+        { id: MINI, name: "Builder", ...mini },
+        { id: "cloud", name: "Cloud sandbox", waiting: 0 },
+      ],
+      plan: "this-mac",
+      builds: ["this-mac"],
+    });
+    expect(read()).toEqual(answer({}));
+    expect(asked).toEqual(["this-mac", MINI]);
+    waits[MINI] = 0;
+    expect(read()).toEqual(answer({ waiting: 0 }));
+    // The project's own computer is where its builds run with nothing picked; Automatic names none beforehand.
+    h.repos.setRunsOn("meter", MINI);
+    expect(read()).toMatchObject({ plan: "this-mac", builds: [MINI] });
+    expect(buildMenus.waits(h.plan.id, "defer", HOME)).toEqual({ ok: false, reason: "no-menu" });
   });
 
   it("names no computers with only one to choose, and no merging where every part is an answer", async () => {
@@ -185,6 +260,31 @@ describe("the settings menu on a plan's approval", () => {
       });
     const steps = await planUp([]);
     expect(steps.plan.actions.filter(hasBuildMenu)).toEqual([]);
+  });
+
+  // INF-24052's plan card declared two parts and one question its approval answers, and its planner marked it asking.
+  // The captain's words: "why this card's approve and build button doesn't have the dropdown options? bug?"
+  it("opens from an approval that also answers the card's question, and the press carries the picks with the answer", async () => {
+    const h = await planUp([BUILD, ANSWER], { machines }, undefined, { ...LOOK, asking: true });
+    expect(h.plan.actions.filter(hasBuildMenu).map((action) => action.id)).toEqual(["build"]);
+    expect(
+      await h.supervisor.cardActions.buildMenus.read(h.plan.id, "build", null, HOME),
+    ).toMatchObject({ ok: true, merging: true });
+    const look = { name: "opening_look", values: ["outline"], changed: true };
+    h.supervisor.cardActions.act(h.plan.id, "build", "chrome", {
+      answers: [look],
+      buildSettings: PICKS,
+    });
+    await tick();
+    const kept = h.supervisor.cards.newestResolutionForTask(h.taskId);
+    expect(kept?.buildSettings).toEqual(PICKS);
+    expect(kept?.answers).toMatchObject([look]);
+    const filed = h.supervisor.startPlan(h.taskId, { changes: [] });
+    if ("refused" in filed) throw new Error(filed.refused);
+    expect(filed.filed.map(({ task }) => [task.shape?.runs_on_ask, task.priority])).toEqual([
+      ["this-mac", 0],
+      ["this-mac", 0],
+    ]);
   });
 });
 
