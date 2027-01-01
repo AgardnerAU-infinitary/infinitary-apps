@@ -1113,6 +1113,7 @@ export class CrewmateCards {
           }
         : card;
       const cardId = input.id ? crewmateCardId(task.id, input.id) : undefined;
+      const dropped = this.host.cards.droppedWords(cardId, withReason.body);
       const id = this.host.cards.emitCrewmateCard(
         task.id,
         withReviewAdvice(
@@ -1254,7 +1255,9 @@ export class CrewmateCards {
       const leftOut = input.validationDecision
         ? leftOutNotice(this.leftOut(task.id, input.validationDecision))
         : "";
-      return `${id}${revisionNotice(this.host.cards.revisionChanges(id))}${since}${leftOut}${stepsWords}`;
+      const shownNow = input.allows ? this.host.cards.get(id) : undefined;
+      const consent = shownNow && this.host.cards.threads.consents.of(shownNow);
+      return `${id}${revisionNotice(this.host.cards.revisionChanges(id))}${dropped}${since}${leftOut}${stepsWords}${consent ? ` ${consent.words}` : ""}`;
     };
     const gate = pendingCiGate(this.checksDeps, task.id, card.id, mergeOf(card.actions));
     const advisory =

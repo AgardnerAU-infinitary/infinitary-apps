@@ -19,9 +19,12 @@ import { basename, join } from "node:path";
 import { setImmediate, setTimeout } from "node:timers/promises";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { git } from "./git";
+import { appPathsFor } from "../paths";
+import { commitWorkspace } from "../personal/liveWorkspace";
+import { cleanupsSettled, git } from "./git";
 import { cleanUp } from "./gitCleanup";
 import { mergePacks, type RunGit } from "./gitPacking";
+import { WorkspaceService } from "./workspaceService";
 
 // This file chains real git and is not about the utility-QoS clamp (tests/helpers/unclampedQos.ts).
 vi.mock("../utilityQos", async (importOriginal) =>
@@ -132,6 +135,9 @@ beforeAll(() => {
     ["gc.autoPackLimit", "1"],
     ["gc.autoDetach", "false"],
     ["maintenance.strategy", "gc"],
+    // A local merge's commit takes the project's own name, and a hosted runner has none.
+    ["user.name", "Test"],
+    ["user.email", "test@localhost"],
   ] as const)
     byHand(dir, ["config", name, value]);
 
@@ -574,6 +580,90 @@ describe("the app's git cleanup beside another", () => {
     expect(readFileSync(lock, "utf8")).toBe(others);
     expect(looseFiles(gitFolder)).toEqual(before);
   });
+});
+
+/** Lands a task's branch as the app does, and answers how it went in. */
+const land = async (dir: string, branch: string): Promise<string> => {
+  const data = appPathsFor(scratchDir("infinitary-cleanup-beside-data-"));
+  const task = { taskId: "", cwd: dir, branch, repoDir: dir };
+  return (await new WorkspaceService(data).landTaskWork(task)).mode;
+};
+
+/** The app's own commits and merges, each with what it answers once it did what it is here for. */
+const WRITES = [
+  {
+    what: "a local merge that moves the branch forward",
+    write: (dir: string) => land(dir, "unpushed"),
+    does: "fast-forward",
+  },
+  {
+    what: "a local merge that adds a merge commit",
+    write: (dir: string) => land(dir, "pushed"),
+    does: "merge",
+  },
+  {
+    what: "the commit of a turn in the personal workspace",
+    write: async (dir: string) => {
+      writeFileSync(join(dir, "panel"), "a panel\n");
+      return (await commitWorkspace(dir, "A panel")).committed ? "commit" : "nothing";
+    },
+    does: "commit",
+  },
+];
+/** A copy of the project where main has moved on since `pushed` began, for the write that needs it. */
+function copyToWrite(does: string): { dir: string; gitFolder: string } {
+  const copy = copyOfProject();
+  if (does === "merge") byHand(copy.dir, ["merge", "--quiet", "--ff-only", "unpushed"]);
+  return copy;
+}
+
+/*
+ * The rule, from the captain's words for INF-24358: a commit or merge the app makes never starts a
+ * git cleanup that can delete the last copy of a commit, folder or file, whatever repack runs there
+ * and however that one ends. Git started its own after each of them, which takes the unfinished
+ * pack of another repack for a lasting copy and deletes the loose files that pack holds.
+ */
+describe("a commit or merge the app makes beside a git cleanup", () => {
+  it.each(WRITES.flatMap((write) => ENDS.map((end) => ({ ...write, end }))))(
+    "loses nothing where $what comes while any other is half done, and that one $end",
+    async ({ write, does, end }) => {
+      const wrong: string[] = [];
+      // Which cleanup git starts by itself goes by the project's strategy.
+      const cases = Object.keys(OTHERS).flatMap((other) =>
+        ["gc", "geometric"].map((strategy) => ({ other: other as Other, strategy })),
+      );
+      await each(cases, async ({ other, strategy }) => {
+        const { dir } = copyToWrite(does);
+        byHand(dir, ["config", "maintenance.strategy", strategy]);
+        const beside = new Beside(dir, other);
+        await beside.halfDone();
+        expect(await write(dir)).toBe(does);
+        await cleanupsSettled();
+        const held: Held = new Map(made.named);
+        for (const line of byHand(dir, ["rev-list", "--objects", "HEAD"]).split("\n"))
+          held.set(line.split(" ")[0] ?? "", `HEAD ${line}`);
+        await (end === "finishes" ? beside.finish() : beside.stop());
+        const gone = await lost(dir, held);
+        if (gone.length > 0) wrong.push(`${other}, ${strategy}: ${gone.length} of ${held.size}`);
+      });
+      expect(cases).toHaveLength(20);
+      expect(wrong).toEqual([]);
+    },
+  );
+
+  // Nothing but these asks for a cleanup in a project with no remote, which the app never fetches.
+  it.each(WRITES.filter(({ does }) => does !== "commit"))(
+    "packs the project once $what is in",
+    async ({ write, does }) => {
+      const { dir, gitFolder } = copyToWrite(does);
+      byHand(dir, ["remote", "remove", "origin"]);
+      expect(looseFiles(gitFolder).length).toBeGreaterThan(0);
+      expect(await write(dir)).toBe(does);
+      await cleanupsSettled();
+      expect(looseFiles(gitFolder)).toEqual([]);
+      expect(byHand(dir, ["fsck", "--connectivity-only"])).not.toMatch(/missing|error/);
+    },
+  );
 });
 
 /** The one index over all packs, which a person or git's own cleanup can write to make reads faster. */

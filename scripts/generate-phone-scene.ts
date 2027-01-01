@@ -71,7 +71,8 @@ try {
   const web = await runner.import<typeof import("../src/renderer/src/character/crew/crewWeb.ts")>(join(character, "crew/crewWeb.ts"));
   const { CLUSTER_LAYOUT, ComputerOrbits } = await runner.import<typeof import("../src/renderer/src/character/crew/computers.ts")>(join(character, "crew/computers.ts"));
   const { OUT_OF_FOCUS_LIGHT, lightFrame, restedLight } = await runner.import<typeof import("../src/renderer/src/character/crew/focusLight.ts")>(join(character, "crew/focusLight.ts"));
-  const { groupOf, groupPlanOf } = await runner.import<typeof import("../src/renderer/src/character/crew/crewGroups.ts")>(join(character, "crew/crewGroups.ts"));
+  const { CLOUD_PROVIDERS } = await runner.import<typeof import("../src/shared/cloudSandboxes.ts")>(join(REPO_ROOT, "src/shared/cloudSandboxes.ts"));
+  const { groupOf, groupPlanOf, providerGroup } = await runner.import<typeof import("../src/renderer/src/character/crew/crewGroups.ts")>(join(character, "crew/crewGroups.ts"));
   const { ORION, BIG_DIPPER } = await runner.import<typeof import("../src/renderer/src/character/constellations.ts")>(join(character, "constellations.ts"));
   const { SATURN } = await runner.import<typeof import("../src/renderer/src/character/saturn.ts")>(join(character, "saturn.ts"));
   const { GALAXY } = await runner.import<typeof import("../src/renderer/src/character/galaxy.ts")>(join(character, "galaxy.ts"));
@@ -348,7 +349,9 @@ try {
    * Grouping the crew animation (docs/crew-orbits.md, "Grouping the crew"): the desktop's own groups for rosters across
    * the captain's answers - one project of the person's own with crew sits with the first mate, the built-in projects
    * always do, no grouping seats every crewmate in reach with the first mate, an away computer's crew stay in its frozen
-   * group - for the phone's port to replay.
+   * group - for the phone's port to replay. `boards` are whole boards the desktop's stage grouped, in each grouping and
+   * with every set of cloud sandbox providers in use, for the phone's roster to read from its own rows. `stages` is one
+   * program's boards in order, with the groups the desktop's stage draws its ring in after each.
    */
   function crewGroupReadings() {
     const projects = [
@@ -360,9 +363,14 @@ try {
     const ofTask: Record<string, string> = {
       "web-home": "website", "web-studio": "website", "shop-home": "shop", "shop-studio": "shop",
       "scratch-studio": "scratch", "workspace-home": "workspace", "web-away": "website", "shop-away": "shop",
+      "web-cloud:e2b": "website", "shop-cloud:e2b": "shop", "shop-cloud:boat": "shop", "scratch-cloud:agent37": "scratch",
     };
     type Crew = { id: string; computer: string; away: boolean };
-    const at = (id: string): Crew => ({ id, computer: id.endsWith("-home") ? "home" : id.endsWith("-studio") ? "studio" : "away-mac", away: id.endsWith("-away") });
+    const providerOf = (id: string) => CLOUD_PROVIDERS.find((provider) => id.endsWith(`-${providerGroup(provider)}`));
+    const at = (id: string): Crew => {
+      const provider = providerOf(id);
+      return { id, computer: provider ? providerGroup(provider) : id.endsWith("-home") ? "home" : id.endsWith("-studio") ? "studio" : "away-mac", away: id.endsWith("-away") };
+    };
     const rosters: Array<{ name: string; grouping: "computer" | "project" | "none"; focus: string | null; crew: string[]; unknown?: string }> = [
       { name: "by computer", grouping: "computer", focus: null, crew: ["web-home", "shop-studio"] },
       { name: "one project of the person's own", grouping: "project", focus: null, crew: ["web-home", "web-studio", "scratch-studio", "workspace-home"] },
@@ -373,8 +381,67 @@ try {
       { name: "a project the board does not name yet", grouping: "project", focus: null, crew: ["web-home", "shop-home", "shop-studio"], unknown: "shop-studio" },
       { name: "no grouping", grouping: "none", focus: "shop", crew: ["web-home", "web-studio", "shop-studio", "scratch-studio", "workspace-home"], unknown: "web-studio" },
       { name: "no grouping with an away computer's crew", grouping: "none", focus: null, crew: ["web-home", "shop-studio", "web-away", "shop-away"] },
+      { name: "by project, crew at three cloud sandbox providers", grouping: "project", focus: null, crew: ["web-home", "web-cloud:e2b", "shop-cloud:e2b", "shop-cloud:boat", "scratch-cloud:agent37"] },
+      { name: "a project the board does not name yet, in a cloud sandbox", grouping: "project", focus: null, crew: ["web-home", "shop-home", "shop-cloud:boat"], unknown: "shop-cloud:boat" },
+      { name: "no grouping with crew in cloud sandboxes", grouping: "none", focus: null, crew: ["web-home", "web-cloud:e2b", "shop-cloud:boat", "web-away"] },
     ];
-    return { projects, rosters: rosters.map((roster) => {
+    const boards = (["computer", "project", "none"] as const).flatMap((grouping) => Array.from({ length: 2 ** CLOUD_PROVIDERS.length }, (_, set) => {
+      const providers = CLOUD_PROVIDERS.filter((_, i) => set & (1 << i));
+      const crew: Array<{ id: string; project: string; device: string | null; provider: string | null }> = [
+        { id: "web-home", project: "website", device: null, provider: null },
+        { id: "shop-studio", project: "shop", device: "studio", provider: null },
+        { id: "web-later", project: "website", device: null, provider: "a-later-provider" },
+        ...providers.flatMap((provider) => [
+          { id: `web-${provider}`, project: "website", device: null, provider },
+          { id: `shop-${provider}`, project: "shop", device: null, provider },
+          { id: `unnamed-${provider}`, project: "gone", device: null, provider },
+        ]),
+      ];
+      const model = new ComputerOrbits(0);
+      model.configure([{ id: "studio", kind: "work", name: "Studio", pairedAt: 1, inReach: true }], "Mac");
+      for (const { id, device, provider } of crew) {
+        model.setPlacement(id, device, provider);
+        model.spawn(id, "working", 0, true, "high");
+      }
+      model.settleBootRoster(0);
+      model.setGrouping({ grouping, projects, projectOf: (id) => crew.find((cm) => cm.id === id)?.project, focus: null });
+      model.update(0, true);
+      return {
+        name: `${grouping}, ${providers.join(" and ") || "no provider"}`, grouping, crew,
+        groups: Object.fromEntries(crew.map(({ id }) => [id, model.groupOf(id)])),
+        others: model.clusters().filter(({ id }) => id !== "home").map(({ id, name, reachable }) => ({ id, name, reachable })),
+      };
+    }));
+    // A program's parts by the provider each runs at, beside the first mate's own crew and another crewmate at E2B.
+    const steps: Array<{ name: string; crew: Array<{ id: string; provider: string | null }> }> = [
+      { name: "a part at E2B beside another crewmate", crew: [{ id: "part-1", provider: "e2b" }, { id: "other", provider: "e2b" }] },
+      { name: "between stages, the other crewmate still there", crew: [{ id: "other", provider: "e2b" }] },
+      { name: "between stages, E2B's group gone", crew: [] },
+      { name: "between stages, another crewmate at E2B again", crew: [{ id: "other", provider: "e2b" }] },
+      { name: "parts at E2B and boat.dev", crew: [{ id: "part-1", provider: "e2b" }, { id: "part-2", provider: "boat" }, { id: "other", provider: "boat" }] },
+      { name: "between stages, one of its two groups gone", crew: [{ id: "other", provider: "boat" }] },
+      { name: "between stages, no provider's group left", crew: [] },
+      { name: "a part at E2B again", crew: [{ id: "part-1", provider: "e2b" }] },
+    ];
+    const staged = new ComputerOrbits(0);
+    staged.configure([], "Mac");
+    staged.setPlacement("crew", null, null);
+    staged.spawn("crew", "working", 0, true, "high");
+    const stages = steps.map(({ name, crew }, i) => {
+      const now = i * 5000;
+      for (const id of staged.present()) if (id !== "crew" && !crew.some((cm) => cm.id === id)) staged.leave(id, "home", now);
+      for (const { id, provider } of crew) {
+        staged.setPlacement(id, null, provider);
+        if (!staged.present().includes(id)) staged.spawn(id, "working", now, true, "high");
+      }
+      staged.setPrograms([{ id: "program", state: "live", parts: ["part-1", "part-2"].map((id) => ({ id, state: crew.some((cm) => cm.id === id) ? "live" as const : "done" as const })) }], now);
+      const { programs } = staged.update(now, true);
+      const groups = staged.clusters();
+      const rings = programs.filter((program) => program.alpha > 0).map((program) =>
+        groups.find((group) => group.id !== "home" && Math.hypot(program.x - group.x, program.y - group.y) < group.radius + 1)?.id ?? "home");
+      return { name, crew, rings: rings.sort() };
+    });
+    return { projects, boards, stages, rosters: rosters.map((roster) => {
       const projectOf = (id: string) => (id === roster.unknown ? "gone" : ofTask[id]);
       const input = { grouping: roster.grouping, projects, projectOf, focus: roster.focus };
       const crew = roster.crew.map(at);
@@ -604,6 +671,10 @@ try {
       // INF-3915: PR #1600's first reading, one skipped check before the checks that run registered.
       ["only a skipped check", { delivery: { ...pr, ci: "pending", ciStartedAt: now - 2 * min, checks: checks(["skipped"], { complete: true }) } }],
       ["only skipped checks, declared", { delivery: { ...pr, ci: "green", checks: checks(["skipped", "skipped"], { complete: true, absenceDeclared: true }) } }],
+      // #3747: what marking the draft ready starts is still to come, whatever passed on the draft.
+      ["a draft whose checks start once it is ready", { delivery: { ...pr, ci: "green", ciStartedAt: now - 9 * min, ciFinishedAt: now - 5 * min,
+        checks: { ...checks([], { complete: true }), items: [{ name: "check-1", state: "success", onReady: true }, { name: "lint", state: "skipped", onReady: true }, { name: "test", state: "skipped", onReady: true }] } } }],
+      ["a draft with only a check to come", { delivery: { ...pr, ci: "pending", checks: { ...checks([], { complete: true }), items: [{ name: "lint", state: "skipped", onReady: true }] } } }],
       ["a branch with no reading", { delivery: { mode: "local-only", changeLabel: "fm/task-1887", ci: "no-pr" } }],
       ["green with no reading", { delivery: { ...pr, ci: "green", ciStartedAt: now - 3 * 60 * min - 5 * min, ciFinishedAt: now - 30 * 1000 } }],
       ["a run started by hand", { delivery: { mode: "local-only", ci: "no-pr", runChecks: { runId: 7, name: "verify", state: "running", startedAt: now - 70 * min, at: now - min } } }],

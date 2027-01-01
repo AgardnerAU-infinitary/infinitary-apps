@@ -226,6 +226,8 @@ class PhoneSession(
     var homeTakesWithdrawals = false; private set
     /** Called each time the computer comes in reach, once its first reads answered. */
     var onReached: (() -> Unit)? = null
+    /** Home's: sends the choice Undo still holds now, its job done once the computer answered; null with none held. */
+    var sendsHeld: (() -> Job?)? = null
     var cardNotes = false; private set
     private var homeKeepsDrafts = false
     /** The computer stamps each push that changes Activity (`feed-push-stamp`), so its own rule decides when Activity reads again. */
@@ -348,6 +350,13 @@ class PhoneSession(
     /** Whether the computer answers a shared item's own page, and a shared panel's picture; Community asks an older one for neither. */
     var homeShowsItems = false; private set
     var homeDrawsPictures = false; private set
+    /**
+     * Whether the computer says how the person's items stand beside their shared copies (`linked-copies`), brings what
+     * changed on GitHub into theirs (`bring-shared-changes`), and keeps it in a new version (`new-version-keeps-github`).
+     */
+    var homeLinksCopies = false; private set
+    var homeBringsShared = false; private set
+    var homeVersionKeepsGitHub = false; private set
 
     /**
      * A sign-in page the computer would open for its view, heard live, and a sign-in there that stopped waiting, heard
@@ -969,6 +978,7 @@ class PhoneSession(
         homeReadsSkips = PhoneContract.cardAnswerSkipped in changes
         homeKeepsDrafts = PhoneContract.cardDrafts in changes
         drafts.readsReviewModels(PhoneContract.reviewModelMenu in changes)
+        drafts.readsBuildSettings(PhoneContract.buildMenu in changes)
         homeStampsFeed = PhoneContract.feedPushStamp in changes
         homeHearsShown = PhoneContract.catchUpShown in changes
         usage.welcomed(changes)
@@ -996,6 +1006,9 @@ class PhoneSession(
         homeKeepsOwn = PhoneContract.communityTabs in changes
         homeShowsItems = PhoneContract.communityItemPages in changes
         homeDrawsPictures = PhoneContract.listedPictures in changes
+        homeLinksCopies = PhoneContract.linkedCopies in changes
+        homeBringsShared = PhoneContract.bringShared in changes
+        homeVersionKeepsGitHub = PhoneContract.versionKeepsGitHub in changes
         panels.welcomed(changes, folded, reload = catchUp == "reload", full = _access.value == "full")
         homeTakesSignInReturn = folded || PhoneGoogleWords.signInReturn in changes
         homeForgetsClient = PhoneGoogleWords.forgetClient in changes
@@ -1371,7 +1384,8 @@ class PhoneSession(
     /**
      * A read or change of the computer's by its contract name. `waits` false is for an answer that comes only once
      * something outside the computer happened, such as a sign-in's once the browser is back, so its wait never counts
-     * toward the computer having stopped answering.
+     * toward the computer having stopped answering; nor does the list of approvals', which a busy computer may take
+     * minutes over (`secretsHome`).
      */
     suspend fun ask(channel: PhoneRequest, args: List<JsonElement> = emptyList(), waits: Boolean = true): JsonElement =
         invoke(channel.raw, changes = channel.changes, args, waits)

@@ -80,6 +80,7 @@ function windowWith(
     sendingMessages: 0,
     awaitedPresses: [],
     presses: [],
+    waitingPress: null,
     openTaskIds: new Set(["task-1"]),
     thisMac,
     ...start,

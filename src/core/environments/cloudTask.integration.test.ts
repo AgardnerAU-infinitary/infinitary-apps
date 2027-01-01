@@ -303,6 +303,30 @@ describe.skipIf(process.platform === "win32")("a task at a cloud provider", () =
     expect(standIn.machines.size).toBe(0);
   });
 
+  it("has its work made good here before it stops or goes, though its clone's folder is gone", async () => {
+    const { task, cwd, commits } = await project();
+    const app = environments();
+    const { enter } = await app.open(task);
+    await run(enter, "git commit -q --allow-empty -m inside; echo edited >page.html", cwd);
+    const edit = () => readFileSync(join(cwd, "page.html"), "utf8");
+    await syncTaskClone(cwd);
+    rmSync(cwd, { recursive: true });
+    await leaseEnds();
+    expect(edit()).toBe("edited\n");
+    expect(record()).toHaveProperty("home");
+
+    // The edit is on no commit, so with the folder gone again only the sandbox has it.
+    rmSync(cwd, { recursive: true });
+    mkdirSync(cwd);
+    await expect(app.close(TASK)).rejects.toThrow("it is not marked as a task's own working copy");
+    expect(standIn.machines.size).toBe(1);
+    rmSync(cwd, { recursive: true });
+    await app.close(TASK);
+    expect(edit()).toBe("edited\n");
+    expect(await commits()).toBe("inside");
+    expect(standIn.machines.size).toBe(0);
+  });
+
   // INF-23026's approved design: "A project's code goes only to a connected provider that is not
   // paused and serves it by Use on. A yes the captain clicked must also name that provider."
   it("asks the provider for nothing while no account may take the task", async () => {

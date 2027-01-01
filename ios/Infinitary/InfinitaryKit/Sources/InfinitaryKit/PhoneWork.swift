@@ -109,6 +109,21 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public internal(set) var activity: String?
     public let tier: String?
     public let executionDeviceId: String?
+    /// The cloud sandbox an active task works in (the Mac's `taskSandboxSchema`); absent for every other task and from
+    /// an older Mac.
+    public let sandbox: Sandbox?
+    public struct Sandbox: Decodable, Sendable {
+        public let provider: String
+        public let stopped: Bool?
+        /// The provider's own name, or nil for one only a newer computer knows, whose crew sit with the first mate's.
+        public var name: String? { PhoneContract.cloudProviders.first { $0.id == provider }?.name }
+        /// Said after the task's project, as the desktop's `sandboxWords`.
+        public var words: String? {
+            name.map { stopped == true ? PhoneMessages.placeSandboxStopped(provider: $0) : PhoneMessages.placeSandbox(provider: $0) }
+        }
+    }
+    /// Where it runs when not on the first mate's computer itself, as said after its project in a crew summary.
+    public var whereWords: String? { place?.wordedWhere ?? sandbox?.words }
     public let reviewOf: String?
     public let program: Bool?
     public let workPosture: WorkPosture?
@@ -404,7 +419,8 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
             public let absenceDeclared: Bool?
             /// `manual`: a check a person must start, such as a GitLab manual job; it holds (`checkItemSchema`).
             /// `failureAllowed`: a neutral check that failed where its project allows it; it holds nothing.
-            public struct Item: Decodable, Sendable { public let name: String; public let state: String; public let manual: Bool?; public let failureAllowed: Bool? }
+            /// `onReady`: a check of a draft that marking it ready starts; a skipped one is still to come.
+            public struct Item: Decodable, Sendable { public let name: String; public let state: String; public let manual: Bool?; public let failureAllowed: Bool?; public let onReady: Bool? }
         }
         public struct RunChecks: Decodable, Sendable {
             public let state: String

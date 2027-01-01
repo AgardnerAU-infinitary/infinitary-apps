@@ -67,6 +67,8 @@ extension PhoneCardPane {
     /// While the chrome is hidden the scroller keeps one frame and its words run this much further, so the end zone's
     /// ride-in, which moves the foot and the card's edge up by as much, leaves the last line meeting the foot's top.
     var endZone: CGFloat { (hasFoot && pinsFrame ? footHeight : 0) + messageContext.chromeSpan }
+    /// The blank the scroller keeps past its words until the chrome is back.
+    var endMargin: CGFloat { tucked && messageContext.chromeEndRoom ? endZone + messageContext.returnRoom : 0 }
     /// How far the card's bottom edge stands above the stage's foot: none at rest; while hidden, what the end zone's
     /// ride has brought in.
     var edgeRise: CGFloat { tucked && messageContext.chromeHidden ? messageContext.chromeRide * messageContext.chromeSpan : 0 }
@@ -102,7 +104,7 @@ extension PhoneCardPane {
     /// The card's one minus, at the trailing end of its face's head and of its thread's head; Shift-Command-M presses
     /// the one on the side that shows.
     func putAsideButton(_ side: CardSide) -> some View {
-        Button(action: putAside) {
+        Button { putAside() } label: {
             Label(card.isPast ? PhoneCardWords.panelLeave : minusLabel, systemImage: "minus")
                 .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }

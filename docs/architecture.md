@@ -320,6 +320,7 @@ The session factory is the seam a session placed on another computer opens throu
 | Agent runtime | `@earendil-works/pi-coding-agent` + `@earendil-works/pi-ai`, pinned minor, in-process in main |
 | IPC | contextBridge + typed channel map, zod 4 validated both directions |
 | DB | better-sqlite3 (WAL) |
+| Terminal | node-pty runs the shell, @xterm/headless keeps its screen, xterm.js draws it (`docs/terminals.md`) |
 | Voice | `@huggingface/transformers` 4.x, whisper-large-v3-turbo (pinned HF revision) on WebGPU: `onnxruntime-node` in the voice helper process, onnxruntime-web in a window worker on an Intel Mac; a call's speech detector, Silero VAD, on `onnxruntime-node` in the main process (`docs/live-voice.md`, "A quiet call") |
 | Quota | in-process first-party usage fetches with Infinitary-managed keys + routing engine |
 | Packaging | electron-builder ≥ 26.8.2, macOS universal, and Linux x64 packages (`docs/linux-packages.md`) |
@@ -671,6 +672,11 @@ The `branch` the first mate writes when filing or starting the task is final: th
 The first mate reads the destination's instructions through the plan or a crewmate, applies the relevant standing directions and uses its runbook's words for gaps (`docs/runbooks.md`, "Built-ins").
 A task with no written name starts with `inf/` and a slug of its title: Latin letters, accents dropped, and digits, lowercased and joined by hyphens, at most 48 characters cut at a hyphen, and the task's key when the title has none.
 Only for an unnamed task the app adds a hyphen and a code from the task's id, its first four characters, and one more for as long as that name is taken: by a branch or a remote-tracking branch of the repository, or as the saved branch of another task of the same project, closed ones included.
+The task's own pushed branch,
+which only the remote-tracking copy holds after a takeover or a fresh clone,
+is not taken:
+its working copy starts from that commit when the record says the branch was pushed (`PushedTaskBranch`,
+`src/core/workspace/taskBranches.ts`).
 A branch the repository already marks as the task's, left by a start that did not finish or whose answer was lost, is the name chosen then, whatever name a later attempt sends.
 Under the restart rule, a start marks a branch Git made but the previous start did not mark only when it is checked out in the task's own working copy of the same project, no other task's mark or saved name claims it, and it is the name that start would choose; any other branch is left as it was (`branchForWorktree`).
 The filing tool refuses invalid Git names and the names reserved for batches (`infinitary-batch`,
@@ -977,7 +983,23 @@ Still planned, and separate from the sessions above, is the rest of device setup
 
 The app's own release workflows and Homebrew cask distribution carry the releases, with **proper signing and notarization** in place of ad-hoc signing (captain-directed).
 
-- **Build**: electron-builder ≥ 26.8.2 (older versions carry the pnpm-dedupe asar bug; never downgrade), `--mac dir --universal`; both-arch native prebuilds via pnpm `supportedArchitectures`; every native package listed in `mac.x64ArchFiles` (koffi's `@koromix/koffi-darwin-{arm64,x64}` addons for the host Keychain FFI, clipboard helpers, better-sqlite3 prebuilds, and the app's own git trees `Contents/Resources/git/darwin-{arm64,x64}` - identical per-arch copies, not lipo fodder); no Claude client in the package at all (F14: the machine's own Claude Code serves a Claude account, `src/shared/claudeClient.ts`; the SDK's platform binaries are excluded from `files`); `electron-builder.dev.yml` overlay (distinct appId/productName) for local builds; anything spawned as a standalone node process in `asarUnpack`.
+- **Build**:
+  electron-builder ≥ 26.8.2 (older versions carry the pnpm-dedupe asar bug;
+  never downgrade),
+  `--mac dir --universal`;
+  both-arch native prebuilds via pnpm `supportedArchitectures`;
+  every native package listed in `mac.x64ArchFiles` (koffi's `@koromix/koffi-darwin-{arm64,x64}` addons for the host Keychain FFI,
+  clipboard helpers,
+  better-sqlite3 prebuilds,
+  node-pty's addon and its `spawn-helper`,
+  and the app's own git trees `Contents/Resources/git/darwin-{arm64,x64}` - identical per-arch copies,
+  not lipo fodder);
+  no Claude client in the package at all (F14:
+  the machine's own Claude Code serves a Claude account,
+  `src/shared/claudeClient.ts`;
+  the SDK's platform binaries are excluded from `files`);
+  `electron-builder.dev.yml` overlay (distinct appId/productName) for local builds;
+  anything spawned as a standalone node process in `asarUnpack`.
   `patches/@electron__universal@2.0.3.patch` makes the merge's file listing (`getAllAppFiles`) read each file's first four bytes and ask `file` only when they are a thin or fat Mach-O magic number in either byte order or cannot be read, so the bundled source tree no longer spawns one process per file; every file keeps the type the unpatched listing gives it.
   `tests/universal-file-types.test.ts` holds the patched listing equal to the unpatched one on the dependency's own package files and the package's own native binaries.
 - **Bundling**: electron-vite 5 writes the main process as ES modules and puts a CommonJS shim (`__filename`, `__dirname`, `require`) into every main chunk that names one of them.
@@ -1167,6 +1189,7 @@ Phases 0-8 were implemented: Pi, then Claude Max, then Cursor; Cursor was remove
 - **Per-account quota + usage ledger**: the sensor fetches once per enabled account through that account's own runtime; snapshot rows carry `accountId`; `usage_events` records cost per account from session `turn_end` events, including a turn a close, escalation, purge or quit cut mid-work (`docs/claude-client.md`, the crewmate on Claude).
   A tool whose call runs a model request of its own puts that request's usage on its result, and the call's `tool_end` books it on the task's account and model as a turn is booked: a Codex crewmate's `web_search`, whose search-only one-shot session runs on the crewmate's own Codex runtime (`src/core/pi/codexSearch.ts`; `docs/task-browser.md`, "Finding pages without the browser").
   **No proxy anywhere** - direct injection is the only delivery mechanism.
+  The relay a crewmate's large download runs through ([paced-downloads.md](paced-downloads.md)) is no exception: it serves that one program, holds no account and never carries a model's traffic.
 - **Selection** (`src/core/routing/accountPolicy.ts` + `accountRouter.ts`):
   after routing picks the model,
   a pure policy picks the account - headroom first,
@@ -1520,6 +1543,18 @@ An app that controls the first mate on another Mac starts no core: its main proc
 
 **`src/core/` is the application** - the first mate agent, the crew supervisor, the model sessions, the durable inbox, jobs, the scheduler, quota, the account vault, routing, workspaces, memory, the stores, telemetry.
 The composition root (`src/core/services.ts`) keeps boot order.
+It runs five stretches of the start from files beside it, in this order, and each hands back what it made with its share of the services:
+
+- `homeStart.ts`: the saved-data check, the policy, the accounts and the database.
+- `homeRecord.ts`: the settings, runbooks, projects, forges and tasks.
+- `homeWork.ts`: this run's note, the event seam, the task protocol and the jobs.
+- `homeCrewReach.ts`: the containers, integrations, panels, decision models and browsers.
+- `homeStartEnd.ts`: the computer watches, boot recovery, the account cards, the first launch and the first quota reading.
+
+What an early stretch calls and a later one makes goes through one record, `homeLate.ts`, filled in as soon as each part is made.
+A stretch that awaits ends beside an await the start already had, since handing back lets waiting work run.
+No stretch imports another, so each keeps the tests that `services.ts` has (`scripts/unit-reach.ts`).
+
 `src/core/homeAccountStartup.ts` wires the home’s Pi and Claude account backends; `src/core/homeProjectGit.ts` wires project working copies and task Git routing.
 `src/core/homeRunNote.ts` opens this run's note and what reads how the run before it ended.
 In the subsystem folders, placed sessions, automatic placement, file-event recovery and the crew's answers to placed work are wired in `src/core/placed/`, outside-data retention in `src/core/integrations/`, the model session factories in `src/core/session/`, the minute clock, inbox, background jobs and first mate's seat in `src/core/orchestrator/`, the administrator policy in `src/core/policy/`, the task protocol, work presentation, crewmate records and leftover programs in `src/core/tasks/`, the Claude account cards, sign-in-again card and account upkeep in `src/core/accounts/`, the computer port in `src/core/computers/`, runbooks and projects in `src/core/runbooks/`, built-in Tailscale in `src/core/tailscale/`, web search in `src/core/search/`, dev observation in `src/core/observe/`, the update checker in `src/core/update/`, the sharing service in `src/core/sharing/`, the launch watch in `src/core/personal/`, the decision models and a program's questions in `src/core/decisions/`, the task browsers in `src/core/browser/`, and Secrets in `src/core/secrets/`.
@@ -1586,6 +1621,11 @@ answer an interrupt or,
 while idle,
 read a message it was asked about within a tick is stopped).
 The application yields an event-loop turn before each due registration, preserving that order and the tick's one clock reading while servicing input and I/O between passes.
+A pass that may rest between its parts registers with `registerParts` and runs over turns of about 8 ms (`src/core/turnParts.ts`),
+each a step under its name;
+the next pass waits for its last part,
+and a stop or its unregistration ends it at a rest.
+The idle ladder's reconcile is one (INF-24911).
 A tick still running never overlaps or accumulates a backlog, stopping cancels its remaining turns, and unregistering a pass while it yields prevents it from running.
 A registration whose synchronous duration reaches the freeze recorder's line (`FREEZE_THRESHOLD_MS`, 50 ms) prints it as `[ticker] <name>: <duration> ms synchronous`; this measures the registered call, not asynchronous work it starts, and a faster one prints nothing (`printSlowPass`).
 On a Mac the background's output is `run.log`, a file Node writes synchronously on the main thread, and a line for every step each minute held that thread on a busy disk (INF-14708); an alpha build keeps every step's time in the freeze recorder's pass record (`docs/freeze-recorder.md`, "The minute pass's steps").
@@ -1643,6 +1683,7 @@ Whatever answers a change as saved therefore waits, off the main thread, until t
   before the app says it is made;
 - each tool of the first mate and of a crewmate on this computer (`src/core/session/onceOnDisk.ts`), and each task command (`AxiChannel`);
 - a callback from a computer that runs work, before its answer is kept, and the home's place in that computer's events, before it says they are kept (`docs/helper/place-the-home-lost.md`).
+- a merge, a push or a secret use, before it begins, where a disk that refuses is logged and the act goes on (`SettledBeforeAct`, `docs/devices.md`, "Before an act that cannot be undone").
 
 One sync of a log runs at a time, and every answer waiting when it begins shares it, so an answer waits for two at most.
 A read, a refusal and a running turn's events wait for none,
@@ -1762,7 +1803,13 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   so the core's heavy children (git,
   pnpm,
   crewmate bash jobs,
-  tree deletes) go through `atUtilityQos` (`src/core/utilityQos.ts`) - a separate Mac that only runs work draws no character and runs its crewmates' bash jobs and the app's own git at its own priority (`atWorkPriority`,
+  tree deletes) go through `atUtilityQos` (`src/core/utilityQos.ts`),
+  all but a batch pass's fetches and pushes,
+  which have a time limit,
+  and the git of an approved change's first try on the waiting batch,
+  whose answer the person waits for (`gitAtUsualPriority`;
+  `docs/forge.md`,
+  "A push that is cut") - a separate Mac that only runs work draws no character and runs its crewmates' bash jobs and the app's own git at its own priority (`atWorkPriority`,
   `src/core/workPriority.ts`),
   while another user's work on the home's own Mac keeps them below (`docs/helper.md`,
   "Holding a conversation") - and a retired worktree leaves its path by rename - into the warm pool when it can (`src/core/workspace/worktreePool.ts`:
@@ -1821,7 +1868,16 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `tests/e2e/login-search-path.spec.ts` is the binding test.
   The same `hostEnv()` carries git's environment once the composition root opens the git endpoint (`openGitRoute`): no terminal prompts, each signed-in host mapped onto the endpoint, and its credential helpers emptied so only the app's sign-in, added by the endpoint, ever answers for it - `hostEnv.gitSignIn.test.ts` proves it with real git.
   The app brings its OWN git (git integration phase 2, `docs/forge.md` "The app's own git"): `pnpm install` vendors dugite-native's git for both Mac architectures into gitignored `vendor/git/` (`scripts/ensure-bundled-git.ts`, pinned by the `dugite` version; dugite's own postinstall is off), host git runs it by path (`workspace/bundledGit.ts`, `git.ts`) and `hostEnv` puts `git-bin/` (one compiled `git` launcher that runs it, built for both chips into `vendor/git-bin/` by `scripts/build-git-launcher.ts`) first on every child's path; `INFINITARY_SYSTEM_GIT=1` falls back to the system git in dev/e2e, and `tests/e2e/app-git.spec.ts` is the binding test.
-- The scoped capability build (captain-approved 2026-08-19, design record `firstmate/data/fm3000-firstmate-capability-gap-s1/report.md` §7): discard checks unlanded work first (`workspaceService.taskWorkStatus`); card-worthy moments notify natively via one snapshot diff (`src/core/notifications.ts` - seed it with the boot snapshot or restored cards ping); routing downgrades are never silent (`RouteResult.servedBucket`); the feed persists through one shared mapping (`src/shared/feed.ts` - add feed lines only via the `broadcastEvent` seam in `src/core/services.ts`); the supervisor's 60s tick drives the quiet watchdog, the R1 gate sweep, and the durable-inbox ladder, while the R3 `Scheduler` ticks separately and both wake the agent only through the durable inbox's firstmate lane.
+- The scoped capability build (captain-approved 2026-08-19,
+  design record `firstmate/data/fm3000-firstmate-capability-gap-s1/report.md` §7):
+  discard checks unlanded work first (`workspaceService.taskWorkStatus`);
+  card-worthy moments notify natively via one snapshot diff (`src/core/notifications.ts` - seed it with the boot snapshot or restored cards ping);
+  routing downgrades are never silent (`RouteResult.servedBucket`);
+  the feed persists through one shared mapping (`src/shared/feed.ts` - add feed lines only via the `broadcastEvent` seam in `src/core/eventSeam.ts`);
+  the supervisor's 60s tick drives the quiet watchdog,
+  the R1 gate sweep,
+  and the durable-inbox ladder,
+  while the R3 `Scheduler` ticks separately and both wake the agent only through the durable inbox's firstmate lane.
 - Event-driven bash (R2) is crewmate-only now: contract v1 (`docs/orchestrator-contract.md`) removed the first mate persona's bash entirely (captain decision A, 2026-08-31, supersedes R2 for the orchestrator).
   Crewmate bash stays native and unjailed BY DESIGN; a custom tool sharing a Pi builtin's name replaces it (`src/core/pi/session.ts`, contract-tested), which is how the crewmate bash shadows Pi's blocking builtin; Claude crewmates are deliberately untouched.
   Job ends are the only wake - nothing polls - and each reaches its owner once, by the rules both computers share (`JobEnds`, `src/core/session/conversationRules.ts`): a job's row stays in `jobs` from its start until its owner's lane kept its end, an exit included, and each row found at boot is told once (`recoverAtBoot`), a crewmate's as its `job-exit` wake and the first mate's as a feed line that says only what the app knows.

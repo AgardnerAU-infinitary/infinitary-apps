@@ -13,6 +13,7 @@ import {
   type MoveCancel,
   type PlacementSnapshot,
   type PlacementWait,
+  placementDevice,
   placementReasonNote,
   placementSnapshotSchema,
   UNCOMPARED_WAIT,
@@ -920,11 +921,15 @@ export class TaskPlacement {
       const snapshot = placementSnapshotSchema.parse(chosen);
       if (record.placement && snapshot.computerId !== record.placement.snapshot.computerId)
         throw new Error("A committed task cannot move to another computer.");
-      const placement: CommittedPlacement = { snapshot, reservation: "pending" };
+      // A sandbox takes no room on a computer, so nothing has to observe it before the next start.
+      const placement: CommittedPlacement = {
+        snapshot,
+        reservation: snapshot.computerId === CLOUD ? "observed" : "pending",
+      };
       this.writer.patch(id, {
         placement,
         // A cloud sandbox is no computer that runs work: the placement alone names it (`placeOf`).
-        deviceId: snapshot.computerId === CLOUD ? null : snapshot.computerId,
+        deviceId: placementDevice(snapshot),
         ...(snapshot.acceptedFallback
           ? {
               shape: {

@@ -326,7 +326,7 @@ The app counts its windows' starts and stops (`PhoneOnScreen`), since Android ca
 With **Swipe to decide** on under Settings, Appearance (off by default, saved on this device alone in `PhoneSwipeToDecide`, never sent to the computer), Home draws the cards as a deck, as the iPhone does (`docs/ios.md`, "Cards on the phone"): up to two card edges peek 8 dp apart under the shown card's foot at 97% scale, and the chevrons, the count's menu and Ctrl+Shift+] and [ change cards (`CardDeck.kt`).
 The kit holds the iPhone's typed parts in Kotlin (`PhoneSwipeToDecide.kt`):
 `PhoneSwipeDecision` resolves each side from the buttons the card offers,
-`PhoneSwipeHold` keeps a thrown choice for 4 seconds,
+`PhoneSwipeHold` keeps a choice for 4 seconds,
 `PhoneCardDeckOrder` picks the card that comes up after a throw,
 the card drawn under it,
 a new card first,
@@ -341,14 +341,14 @@ Toward the main choice presses the card's default or a note's one button; the ot
 A throw alone never presses a danger choice, one that must happen on the computer, a Secrets approval, save or bring, or a default with a required question unanswered: on the main side the card moves 30% as far as the finger, its reason shows in a pill at the deck's top and the card returns, stepping to the unanswered question; on the other side the menu opens.
 Before the card's body draws, a throw toward its choices or a note's one button resists with still loading in the pill, as their taps wait ("Home").
 The card that comes up is the one drawn underneath when the throw began, and a card arriving while the menu is open waits behind it.
-A thrown choice or a menu row waits 4 seconds with an Undo capsule in the count's place (the undo mark,
+A thrown, picked or tapped choice (`docs/android/press-undo.md`) waits 4 seconds with an Undo capsule in the count's place (the undo mark,
 the choice and a draining ring;
 beside the message box the pill leaves the choice's name to TalkBack,
 `docs/android/reading-nearly-full-screen.md`),
 which Undo or Ctrl+Z takes back;
 leaving the app,
-the next throw,
-a button's tap or turning the switch off sends it at once,
+the next choice,
+a press that goes at once or turning the switch off sends it at once,
 and a changed or closed card or losing reach drops it unsent,
 the card coming back with a line saying why.
 A button that discards the task is an exception: picking its menu row opens the same inline question as tapping its button instead of holding a choice for Undo.
@@ -726,6 +726,7 @@ who is signed in there,
 the person's own client set up from its file,
 Google's notice before anything is asked,
 with Replace client file while a kept file's account is not connected and Remove client file for one not added yet,
+over the line that says what the client file is,
 Sign in,
 the client's states with Google Cloud's steps,
 and Sign out (`PhoneGoogle`,
@@ -741,7 +742,13 @@ Each of the computer's Google accounts is its own row, with the iPhone's Add ano
 #### Updating the computer
 
 The computer's page in Settings shows Infinitary on the computer, with where its update stands, Update as the main button, Check for updates beside it where the computer answers one, and Update later; the line under the message box shows the same words while the versions differ, an update moves or the last one failed, as on the iPhone (`docs/ios.md`, "Updating the computer"; `PhoneHomeUpdate`, `HomeUpdateControls.kt`).
-Update checks first where the computer answers a check, then asks in a dialog whose open lines carry only counts, the computers that follow and that it cannot be undone, with the names closed under What stops in a box at most 200dp tall; a phone that only reads still sends Update, Update later and Check for updates.
+Update checks first where the computer answers a check,
+then asks in a dialog whose open lines carry only counts,
+the computers that follow,
+the open terminals it ends and that it cannot be undone,
+with the names closed under What stops in a box at most 200dp tall;
+a phone that only reads still sends Update,
+Update later and Check for updates.
 While the update waits for words typed or dictated at the computer,
 the line says so;
 while the computer saves work,
@@ -906,7 +913,7 @@ The `move-reach` part (`MoveReachJourney`) has the test home's computers a move 
 | Ctrl+Alt+C | Call the first mate while the message box shows; during a call, end it from anywhere |
 | Ctrl+Alt+U | Mute or unmute yourself during a call |
 | Ctrl+backslash | Turn the shown card over to its thread, or back to its face |
-| Ctrl+Z on Home | Undo a choice Swipe to decide holds |
+| Ctrl+Z on Home | Undo the choice that waits |
 | Ctrl+C | Stop in the Crewmate tab, and Interrupt in the message box with nothing selected (`docs/android/interrupt.md`) |
 | Context-menu key on a row | Open record, Pin and the row's moves |
 | Arrow keys on the theme tiles | Pick a theme |
@@ -989,7 +996,7 @@ The levels a phone is meant to hold are in "The emulator tiers"; the thresholds 
 Settings → Appearance holds Group crew animation, this phone's own choice of By computer, By project or No grouping (`docs/crew-orbits.md`, "Grouping the crew"; INF-14053's plan), kept in the app's preferences beside its Theme (`PhoneCrewGrouping`, owned by `PhoneAppearance`) and never sent to the computer, as on the iPhone (`docs/ios.md`, "Grouping the crew").
 Three pills sit under its name with the line "Set on this {device} only.
 Your computer and your other devices keep their own choice.", one Tab stop whose left and right arrows move the choice.
-The row shows while the computer lists `crew-grouping` and has two projects of the person's own, a second computer runs work, or the choice is other than By computer.
+The row shows while the computer lists `crew-grouping` and has two projects of the person's own, a second computer runs work, crew work in a cloud sandbox, or the choice is other than By computer.
 A phone with no saved choice takes the computer's current choice once: it reads it at each reach and from the preferences push, and saves the first it hears as its own (`PhoneCrewGrouping.seed`), so later readings change nothing it draws; it lists `crew-grouping-none`, so it hears No grouping as it is.
 The crew stage seats each crewmate as the desktop's rule does (`PhoneCrewGroups`, replayed in `PhoneCrewGroupsTest`): with No grouping, every crewmate in reach on the first mate's unnamed ring and an away computer's crew in that computer's group.
 

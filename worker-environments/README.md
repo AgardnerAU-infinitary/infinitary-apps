@@ -84,7 +84,7 @@ An agent inside adds an optional profile: a task file in, a result file out, and
 | `workspace.source` | The host folder a shared workspace shows; required with `shared`, refused with `inside` | |
 | `folders` | More folders of the host, each a `source` that appears inside at its `path` | none |
 | `setup` | Shell commands the driver runs once in the workspace, after create and before any worker | none run |
-| `lease` | Seconds after which the environment stops itself unless renewed | no lease |
+| `lease` | Seconds after which the environment stops itself unless renewed, counted from when it is ready; one whose create or start nobody finished ends some time after | no lease |
 | `labels` | `owner` is required, and the others are the orchestrator's own | refused without `owner` |
 
 What a command writes in a shared workspace or folder must belong to the person outside, so a driver whose provider would give it to another user runs commands as the person's own.
@@ -409,9 +409,9 @@ The numbered checks:
 10. Reach one of the orchestrator's services from inside.
 11. Find the environment by owner, then destroy it.
 
-The named checks hold the six rules, the exec face's promises, files over exec, the start of a stopped environment, and pause then resume.
+The named checks hold the six rules, the exec face's promises, files over exec, an image with a user of its own, the start of a stopped environment, and pause then resume.
 An optional capability is checked whenever a driver claims it, and reported as not claimed otherwise.
-The kit normally gives a check 180 seconds. For a VM that stops without a lease, first boot, shutdown and restart each have that budget. The pause check gives first boot and pause-through-resume separate budgets. This lets an offline guest boot twice without changing the isolation it is asked to enforce.
+The kit normally gives a check ten minutes. For a VM that stops without a lease, first boot, shutdown and restart each have that budget. The pause check gives first boot and pause-through-resume separate budgets. This lets an offline guest boot twice without changing the isolation it is asked to enforce.
 
 ### Reference runs
 
@@ -427,27 +427,39 @@ With the original whole-check deadline, Tart's start and pause checks timed out.
 
 ## The drivers in this folder
 
-### Containers
+### Containers, WSL and Hyper-V
 
 [`drivers/container`](drivers/container/main.ts) drives the `docker`, `podman` and Apple `container` command lines.
-The driver needs Node.js 24 and no npm packages.
 
-| | Docker and Podman | Apple container |
-| --- | --- | --- |
-| Isolation | `container` | `vm` |
-| Processors | As asked | Rounded up to a whole one |
-| Network | `none`, `open` | `none`, `open` |
-| Refused | `diskMiB`, a list of hosts, every base but `image`, another architecture | the same |
+[`drivers/windows`](drivers/windows/main.ts) gives each environment a Linux of its own on a Windows PC, with `wsl.exe` or Hyper-V.
+They and the cloud driver need Node.js 24 and no npm packages.
+
+| | Docker and Podman | Apple container | WSL | Hyper-V |
+| --- | --- | --- | --- | --- |
+| Isolation | `container` | `vm` | `container` | `vm` |
+| Processors | As asked | Rounded up to a whole one | As asked | Rounded up to a whole one |
+| Network | `none`, `open` | `none`, `open` | `none`, `open` | `none`, and `open` where Hyper-V has a switch |
+| Workspace | `shared`, `inside` | `shared`, `inside` | `inside` | `inside` |
+| Refused | `diskMiB`, a list of hosts, every base but `image`, another architecture | the same | the same, a `shared` workspace and `folders` | the same as WSL |
+
+A path of Windows is not a path of Linux, so the two that run there share no folder of the host.
 
 An environment that names no size gets 2 processors and 4096 MiB, or all the runtime has when that is less.
 A runtime that cannot limit processors or memory, such as a rootless Podman without those controllers, is refused.
-Setup commands run as root inside.
+Setup commands run as the image's own user, which is root in most images.
 Other commands do too, unless the runtime gives root's files in a shared folder to the host's root, as Docker does on Linux.
 They then run as the person's own user and group.
 The driver never starts, stops or configures the runtime, and removes no image, network or volume it did not make.
 
-It keeps one small folder for each id it has seen, under `WORKENV_DRIVER_STATE` or `~/.local/state/worker-environments`.
+It keeps one small folder for each id it has seen, in a folder of the runtime's name under `WORKENV_DRIVER_STATE`, or else under `~/.local/state/worker-environments`, and on Windows `%LOCALAPPDATA%\worker-environments`.
 That record is how a retired id stays retired, so every process that drives one runtime must share it.
+
+The Windows driver keeps more beside those, and nothing clears it:
+
+- `images` holds each part of an image it has downloaded.
+  It can be deleted while nothing is being created, and the next environment downloads what it needs again.
+- `disks`, for Hyper-V, holds one disk for each version of the system and of an image, which the machines made from it read.
+  It must not be deleted while a machine exists.
 
 It refuses to pass a variable whose name the runtime's own program reads, such as `PATH`, `HOME` or `DOCKER_HOST`.
 

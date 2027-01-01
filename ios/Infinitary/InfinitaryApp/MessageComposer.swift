@@ -62,9 +62,10 @@ struct MessageComposer: View {
         besideRest && !loading && photos.isEmpty && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    /// The turn the box offers to interrupt; a phone that may change nothing offers none.
+    /// The turn the box offers to interrupt; a phone that may change nothing offers none, and neither does the small box
+    /// beside the pill, where a finger meant for the words would press it.
     private var interruptible: PhoneFirstmateTurn? {
-        session.canChange ? session.firstmateTurn.flatMap { $0.offered ? $0 : nil } : nil
+        session.canChange && !besideRest ? session.firstmateTurn.flatMap { $0.offered ? $0 : nil } : nil
     }
 
     /// The empty box's hint; beside Interrupt, which takes the field's end, shorter words where those would not fit whole.

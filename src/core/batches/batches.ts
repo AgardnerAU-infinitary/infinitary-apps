@@ -124,6 +124,7 @@ import {
   declaredRun,
   followTrial,
   mergedAtTrial,
+  owesRun,
   startDeclaredTrial,
   startTrial,
   type TrialNotStarted,
@@ -272,7 +273,8 @@ export type BatchesOptions = TaskReads & {
   /**
    * The story `taskId` last confirmed on its own branch, at the version confirmed, for its
    * batch's early run: the app keeps it, so a pass reads it whenever the declaration comes.
-   * Undefined while none is confirmed. Absent, only a confirmation itself starts a run.
+   * Undefined while none is confirmed or a newer story describes another version. Absent, only
+   * a confirmation itself starts a run.
    */
   confirmedFix?: (repo: RepoView, taskId: string) => ConfirmedFix | undefined;
   /**
@@ -564,6 +566,11 @@ export class Batches {
     return changeStanding({ options: this.options, record }, repoId, taskId, head);
   }
 
+  /** The change that holds a task's one place, at whatever version: in the open batch, in line or left out. */
+  placeOf(repoId: string, taskId: string): LinePlace | undefined {
+    return placeOf(this.record(repoId), taskId);
+  }
+
   /** Every send-back of a task's change, at any version, oldest first. */
   sentBack(repoId: string, taskId: string): BatchSendBack[] {
     return sentBackOf(this.record(repoId), taskId);
@@ -723,6 +730,11 @@ export class Batches {
   /** What the held batch does with `taskId`'s declared fix as it stands (`declaredRun`). */
   earlyRun(repoId: string, taskId: string): DeclaredRun | undefined {
     return declaredRun(this.trials, repoId, taskId);
+  }
+
+  /** Whether the held batch still owes `fix`, as confirmed, its early run (`owesRun`). */
+  owesRun(repoId: string, fix: ConfirmedFix): boolean {
+    return owesRun(this.trials, repoId, fix);
   }
 
   /** What an early run with a held batch's fix reaches of this owner (`TrialOwner`). */
@@ -1004,6 +1016,8 @@ export class Batches {
     repo: RepoView,
     lap: (phase: string) => void,
   ): Promise<void> {
+    // Before the record is read: the pass combines with the versions that reading names.
+    if (this.options.practice) await this.practice.nameShown(repo, async (work) => work());
     let record = this.record(repoId);
     const former = record.open;
     if (former && !this.atBatchAddress(repo, former)) {

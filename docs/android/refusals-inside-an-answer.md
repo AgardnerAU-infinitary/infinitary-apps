@@ -21,7 +21,7 @@ with the picks as text (`PhoneRefusedPress`,
 `MessageDraft.takeBack`),
 and never to the field of the question asked since (`docs/card-authoring.md`,
 "The card's one field").
-Swipe to decide's held choice whose card leaves before it is sent goes back the same way.
+A choice waiting for Undo, tapped or thrown, whose question leaves before it is sent goes back the same way.
 
 A press that waits for its answer instead, such as Drop task, reads it as `PhoneAnswer` and says the words itself.
 A task's row that asks the computer to show its card opens the task's record when the computer refuses.

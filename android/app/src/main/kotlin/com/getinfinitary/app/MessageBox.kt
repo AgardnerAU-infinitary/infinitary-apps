@@ -243,8 +243,9 @@ fun MessageBox(
 
 
     val canChange = changesOff == null
-    // The turn the box offers to interrupt; a phone that may change nothing offers none.
-    val interruptible = mateTurn?.takeIf { it.offered && canChange }
+    // The turn the box offers to interrupt; a phone that may change nothing offers none, and neither does the small box
+    // beside the pill, where a finger meant for the words would press it.
+    val interruptible = mateTurn?.takeIf { it.offered && canChange && !besideRest }
     // The revert icon and Edit stand beside the newest message the computer named, not one still sending, for the minute
     // it may be taken back. The clock is read on every draw, as on the iPhone, since the strip can be hidden while the
     // minute ends; the tick only draws again when it does.

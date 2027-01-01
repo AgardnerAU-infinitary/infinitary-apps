@@ -13,6 +13,7 @@ import { gitAddress } from "../lib/git.ts";
 import { attachJournal, startWithJournal } from "../lib/journal.ts";
 import {
   type DriverFacts,
+  EnvironmentError,
   type EnvironmentSpec,
   requireShape,
   specDigest,
@@ -34,7 +35,9 @@ export type Check = {
 
 /** Leases long enough to be renewed over the way to the provider, and how long its end may take to show. */
 const lease = ({ facts }: Bench) =>
-  facts.capabilities.paid ? { seconds: 40, late: 90 } : { seconds: 6, late: 10 };
+  facts.capabilities.paid
+    ? { seconds: 40, late: 90, renewMs: 10_000 }
+    : { seconds: LEASE_SECONDS, late: 10, renewMs: 1500 };
 
 // With whatever a base has: BusyBox's programs, or a fuller system's.
 const LISTENS = (port: number) =>
@@ -84,8 +87,13 @@ async function endsWithItsExec(bench: Bench, id: string): Promise<void> {
   expect(before === after, "what the command started is still running");
 }
 
+/** Small, with a user of its own that is not root (memcached). Pinned, as the kit's own image is. */
+const OWN_USER_IMAGE =
+  "docker.io/library/memcached@sha256:6cddaa7796e9322de7ca2778b48ed7878c51b6514acaa68773f3282a75c76f32";
 const WORKER_HOME = "/tmp/workenv-home";
 const JOURNAL = "/tmp/workenv-journal";
+/** On a busy computer the answer to a create and a first command inside take seconds of a lease. */
+const LEASE_SECONDS = 15;
 
 async function putWorker(bench: Bench): Promise<void> {
   const put = async (path: string, content: string) => {
@@ -713,6 +721,20 @@ const rules: Check[] = [
     },
   },
   {
+    id: "side-by-side",
+    level: "core",
+    title: "Commands that start and end beside each other all run",
+    async run(bench) {
+      const { id } = bench.shared;
+      const each = async (_: unknown, at: number) => {
+        const { code, stdout } = await bench.run(id, ["sh", "-c", `echo ${at}`]);
+        expect(code === 0 && stdout.trim() === `${at}`, `command ${at} ended with ${code}`);
+      };
+      for (let turn = 0; turn < 4; turn++) await Promise.all(Array.from({ length: 8 }, each));
+      return undefined;
+    },
+  },
+  {
     id: "network-none",
     level: "core",
     title: "An environment asked to have no network has none",
@@ -754,6 +776,25 @@ const rules: Check[] = [
         }
       } finally {
         server.close();
+      }
+      return undefined;
+    },
+  },
+  {
+    id: "image-user",
+    level: "core",
+    title: "An image whose own user is not root works in its workspace and beside it",
+    claimed: (facts) => facts.capabilities.base.includes("image"),
+    async run(bench) {
+      const base = { image: OWN_USER_IMAGE };
+      const workspace = { mode: "inside", path: "/made/for/copy" } as const;
+      const { id } = await bench.create(bench.spec({ base, workspace }));
+      try {
+        expect((await bench.sh(id, "id -u")) !== "0", "a command does not run as the image's user");
+        const said = await bench.sh(id, "echo here >file && mkdir ../beside && cat file");
+        expect(said === "here", "the file's content differs");
+      } finally {
+        await bench.destroy(id);
       }
       return undefined;
     },
@@ -846,24 +887,42 @@ const rules: Check[] = [
     title: "A lease ends the environment unless renewed, with no driver running",
     claimed: (facts) => ["environment", "provider"].includes(facts.capabilities.lease),
     async run(bench) {
-      const { seconds, late } = lease(bench);
+      const { seconds, late, renewMs } = lease(bench);
       const renews = bench.facts.capabilities.methods.includes("lease/renew");
       const spec = bench.spec({ lease: { seconds } });
-      const [left, renewed] = await Promise.all([bench.create(spec), bench.create(spec)]);
-      expect(left.leaseEndsAt && renewed.leaseEndsAt, "it does not say when the lease ends");
-      const ready = async (id: string) =>
-        (await bench.list()).some((one) => one.id === id && one.state === "ready");
       let renewing: Promise<unknown> | undefined;
-      const renew = () => {
-        renewing = bench.connection.request("lease/renew", { id: renewed.id, owner: bench.owner });
-        renewing.catch(() => {});
-      };
-      const timer = renews ? setInterval(renew, seconds * 250) : undefined;
+      let timer: NodeJS.Timeout | undefined;
+      const renewed = bench.create(spec).then((made) => {
+        // From the moment it is ready, since the other one may take longer than a whole lease.
+        const renew = () => {
+          renewing = bench.connection.request("lease/renew", { id: made.id, owner: bench.owner });
+          renewing.catch(() => {});
+        };
+        if (renews) timer = setInterval(renew, renewMs);
+        return made;
+      });
       try {
-        await until(async () => !(await ready(left.id)), seconds + late, "the end of the lease");
+        const [left, kept] = await Promise.all([bench.create(spec), renewed]);
+        expect(left.leaseEndsAt && kept.leaseEndsAt, "it does not say when the lease ends");
+        // Of this one alone, since a list also waits for the environments of the checks beside this one.
+        const ended = async () => {
+          try {
+            const { state } = await bench.connection.request("environment/get", { id: left.id });
+            return state !== "ready";
+          } catch (error) {
+            // A provider may remove what ended.
+            if (error instanceof EnvironmentError && error.failure.field === "id") return true;
+            throw error;
+          }
+        };
+        await until(ended, seconds + late, "the end of the lease");
         await renewing;
-        if (renews) expect(await ready(renewed.id), "a renewed lease ended too");
+        const listed = await bench.list();
+        const ready = (id: string) => listed.some((one) => one.id === id && one.state === "ready");
+        expect(!ready(left.id), "the list still says that the ended one is ready");
+        if (renews) expect(ready(kept.id), "a renewed lease ended too");
       } finally {
+        await renewed.catch(() => {});
         clearInterval(timer);
       }
       return renews ? "one left to end, one renewed" : "one left to end";
@@ -1022,7 +1081,7 @@ const rules: Check[] = [
 ];
 
 /** Check 1 makes the environment that the shared checks use, and check 11 destroys it. */
-const USES_SHARED = new Set(["exec-variable", "exec-end", "live-input"]);
+const USES_SHARED = new Set(["exec-variable", "exec-end", "live-input", "side-by-side"]);
 export const FIRST = numbered[0] as Check;
 export const SHARED = [...numbered.slice(1), ...rules.filter(({ id }) => USES_SHARED.has(id))];
 export const LAST = last;

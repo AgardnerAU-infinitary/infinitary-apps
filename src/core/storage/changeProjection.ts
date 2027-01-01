@@ -19,6 +19,7 @@ import {
 } from "@shared/forge";
 import { changeHostOf, changePageUrl } from "@shared/forgeKinds";
 import { isForkReview, type MergeReview } from "@shared/mergeReview";
+import { hostedPresentation, presentationFormat } from "@shared/presentationDestination";
 import type { RepoKind } from "@shared/repos";
 import type { TaskPullRequest } from "@shared/tasks";
 import { contributionLinesAt } from "@shared/upstreamChangeLines";
@@ -244,6 +245,14 @@ function referencedNumbers(delivery: TaskDelivery, branch: string): Set<number> 
   const numbers = new Set<number>();
   for (const review of reviewsOf(delivery))
     if (review.branch !== branch || isForkReview(review)) numbers.add(review.number);
+  for (const ledger of storyLedgers(delivery)) {
+    const number = storyNumberOf(ledger);
+    if (
+      number !== undefined &&
+      ((ledger.branch ?? branch) !== branch || ledger.forkNumber !== undefined)
+    )
+      numbers.add(number);
+  }
   return numbers;
 }
 
@@ -330,7 +339,7 @@ function ownFacts(
   // Each change keeps its own story (INF-2490): this change's is the ledger
   // kept for its branch, while it was not published on another's pull request.
   const story = storyLedgerOf(delivery, branch, branch, undefined, { number: own.prNumber });
-  const storyNumber = story?.published?.number ?? story?.publication?.number;
+  const storyNumber = story ? storyNumberOf(story) : undefined;
   delete own.presentations;
   if (story && (storyNumber === undefined || !referenced.has(storyNumber)))
     own.presentation = story;
@@ -849,7 +858,7 @@ function factsFor(
   const approval = delivery.mergeAuthorization;
   const override = delivery.override as SlotOverride | undefined;
   const reviews = reviewsOf(delivery).filter((review) => review.number === number);
-  const storyNumber = story?.published?.number ?? story?.publication?.number;
+  const storyNumber = story ? storyNumberOf(story) : undefined;
   return {
     mode,
     prNumber: number,
@@ -930,17 +939,29 @@ export function projectOtherChange(
       ? record.delivery.checkTarget
       : [...(delivery.mergeReviews ?? [])].sort((a, b) => b.at - a.at)[0];
   // A typed review supplies the request's repository even when the host does not send a page.
-  const page =
-    review &&
-    changePageUrl(
-      review.kind,
-      review.host,
-      [review.owner, review.name]
-        .flatMap((part) => part.split("/"))
-        .map(encodeURIComponent)
-        .join("/"),
-      number,
-    );
+  // Before a review is recorded (for instance during an uncertain or reconciled story write on
+  // another branch), the story's hosted destination supplies the same page URL.
+  const storyDestination = delivery.presentation?.revisions.findLast((item) =>
+    hostedPresentation(item.destination),
+  )?.destination;
+  const page = review
+    ? changePageUrl(
+        review.kind,
+        review.host,
+        [review.owner, review.name]
+          .flatMap((part) => part.split("/"))
+          .map(encodeURIComponent)
+          .join("/"),
+        number,
+      )
+    : storyDestination && hostedPresentation(storyDestination)
+      ? changePageUrl(
+          presentationFormat(storyDestination),
+          storyDestination.host,
+          storyDestination.fullName.split("/").map(encodeURIComponent).join("/"),
+          number,
+        )
+      : undefined;
   const previousPage = delivery.prUrl;
   // Selection is recorded before the new reading: a URL still in the slot can belong to the previous request.
   const sameSlot = sameRequestLink(page, previousPage);
@@ -1056,7 +1077,9 @@ function otherBranchOf(delivery: TaskDelivery, number: number): string {
     review?.branch ??
     (delivery.mergeAuthorization?.target.prNumber === number
       ? delivery.mergeAuthorization.target.branch
-      : "")
+      : undefined) ??
+    storyLedgers(delivery).find((ledger) => storyNumberOf(ledger) === number)?.branch ??
+    ""
   );
 }
 

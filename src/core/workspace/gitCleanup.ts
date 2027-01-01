@@ -30,14 +30,19 @@ const LONGEST_WAIT_MS = 24 * HOUR_MS;
  * in turn. Stopping that fetch at its time limit stops the pass with it
  * (`gitProcess.ts`), at times between making a lock and noting it for removal,
  * and the empty lock left behind fails every later cleanup (INF-14069). Git
- * also starts a failed cleanup over at each fetch. So a fetch the app makes
- * starts none (`git.ts`), and each one that ends well asks here instead.
+ * also starts a failed cleanup over at each fetch. After a commit or a merge
+ * it starts the same one, which can delete the only copy of an object beside
+ * another repack (`gitPacking.ts`). So no git the app runs starts it in the
+ * folder it runs in (`startGit` in `git.ts`); a push still does at its other
+ * end, when that is a folder or a container's copy, whose own settings git
+ * reads there. Each fetch that ends well asks here instead, and so do each
+ * local merge and each personal workspace turn's commit, since the app may
+ * never fetch in those projects.
  *
  * A project is named by its git folder, which all its working copies share.
  * A cleanup asked for while that project's last still runs, or too soon after
- * one that failed, is let go: the project's next fetch asks again. So is one
- * asked for while the cleanups are held (`hold`), when no other command the
- * app runs starts git's own either (`runGit` in `git.ts`).
+ * one that failed, is let go: the project's next fetch or merge asks again.
+ * So is one asked for while the cleanups are held (`hold`).
  */
 export class GitCleanups {
   private readonly running = new Set<string>();
@@ -62,12 +67,8 @@ export class GitCleanups {
     };
   }
 
-  get held(): boolean {
-    return this.holds.size > 0;
-  }
-
   async ask(gitFolder: string): Promise<void> {
-    if (this.held) return;
+    if (this.holds.size > 0) return;
     const now = this.options.now ?? Date.now;
     const failed = this.failed.get(gitFolder);
     if (this.running.has(gitFolder) || (failed && now() < failed.nextAt)) return;
@@ -115,6 +116,7 @@ type Setting = (
   type: "bool" | "int" | "expiry-date" | undefined,
   name: string,
   otherwise: string,
+  options?: Parameters<RunGit>[1],
 ) => Promise<string>;
 
 /**
@@ -148,18 +150,17 @@ export async function cleanUp(
     queued: (prune: () => Promise<void>) => Promise<void>;
   },
 ): Promise<void> {
-  const setting: Setting = async (type, name, otherwise) =>
+  const setting: Setting = async (type, name, otherwise, options) =>
     (
-      await run([
-        "config",
-        ...(type ? [`--type=${type}`] : []),
-        `--default=${otherwise}`,
-        "--get",
-        name,
-      ])
+      await run(
+        ["config", ...(type ? [`--type=${type}`] : []), `--default=${otherwise}`, "--get", name],
+        options,
+      )
     ).trim();
-  // Git reads this setting only where a command of its own starts the cleanup.
-  if ((await setting("bool", "maintenance.auto", "true")) === "false") return;
+  // Read as the project has it: the app turns it off for every git of its own (`startGit` in
+  // `git.ts`), and the `git maintenance run --auto` below never reads it.
+  const wanted = await setting("bool", "maintenance.auto", "true", { ownMaintenance: true });
+  if (wanted === "false") return;
   const minor = minorOf(await run(["version"]));
   const strategy =
     minor >= JOBS_BY_NAME_SINCE

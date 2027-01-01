@@ -310,6 +310,13 @@ export type TaskRuntime = {
    */
   keptReportTold?: number;
   /**
+   * What the working copy's install left undone (`recordInstall`), for the
+   * next turn to tell once. It goes with this runtime: a quit, a switch of
+   * account, model or effort, or another move before that turn leaves it on
+   * the timeline alone.
+   */
+  installLeft?: string;
+  /**
    * The version a Careful builder's branch held commits of its own at when
    * it last reported, and when (`ReportIntake.noteCommittedVersion`,
    * INF-7116 fix 3): read by the report call once the report counts, so the
