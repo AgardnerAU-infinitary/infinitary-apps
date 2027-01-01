@@ -477,6 +477,34 @@ describe("the pull request's direct-reader round", () => {
     expect(run).toContain("tests/release-workflows-pr-checks.test.ts");
   });
 
+  // docs/testing.md, "The split tasks": the size warning's split of release-workflows-change-base.test.ts
+  // loses no test a change to what the one file ran selected. The read ledger is left out, since a
+  // day's new read could stand in for a lost link.
+  it("runs each file of the change base's tests for the files it runs", () => {
+    const [base, deleted, reused] = ["change-base", "deleted-practice", "reused-check"].map(
+      (part) => `tests/release-workflows-${part}.test.ts`,
+    ) as [string, string, string];
+    const readers = [base, deleted, reused];
+    const selections: [folder: string, name: string, selected: string[]][] = [
+      [".github/actions/change-base", "action.yml", readers],
+      [".github/actions/change-base", "earlier-versions.py", readers],
+      [".github/actions/change-base", "other-branches.py", readers],
+      [".github/actions/change-base", "passed-request.py", readers],
+      [".github/workflows", "ci.yml", readers],
+      [".github/workflows", "phone.yml", [base, deleted]],
+      ["scripts", "affected-phone.ts", [base, deleted]],
+      ["scripts", "phone-test-plan.ts", [base, deleted]],
+      ["tests/helpers", "pushedBranch.ts", readers],
+      ["tests/helpers", "releaseWorkflows.ts", readers],
+      ["src/shared", "voice.ts", []],
+    ];
+    const noReads = { testFiles: [], tests: {}, loads: {}, listed: {} };
+    for (const [folder, name, selected] of selections)
+      expect(directUnitReach([`${folder}/${name}`], readers, root, "", noReads), name).toEqual(
+        selected,
+      );
+  });
+
   // INF-17739: every change adds a release note, which this probe reads, so a
   // probe left to a local round kept every change in the Mac's line. The paths
   // are joined so this file does not read them itself.

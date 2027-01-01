@@ -223,8 +223,8 @@ A sign-in there that lapsed raises the same sign-in-again card as this Mac's, fr
 ### Moving work between Claude accounts
 
 New tasks join the existing account pick by themselves (`docs/quota.md`):
-the Prefer for crew work pin unless it has 10% or less left and another crew account has more,
-the first mate's account last,
+the Prefer for crew work pin unless it has 10% or less left and another account may take over,
+the first mate's account last unless it has more than 15% left and every other one has 10% or less,
 the allowance band,
 spend priority,
 then the least recently used.
@@ -589,6 +589,14 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   An attach under a session id whose client already took a prompt, such as a waiting client's reattach ("A waiting client lets go" below), serves the instructions that id opened with; one whose start failed first reads them anew.
   Every session of a task records into one folder and two can be open at once, so each session stages its project, personal and runbook skills in a folder of its own under it, `staged/<id>`, held until the session retires (`src/core/session/stagingFolders.ts`, INF-2054).
   The next claim removes every folder no open session holds, and a stage that fails costs its skills and a line in the log, never the attach.
+  When the runbook skills fail to stage,
+  such as in a folder another account owns or on a full disk,
+  the crewmate's instructions say why and what clears it,
+  since its runbook text still names those skills,
+  and the task's timeline says it once for each reason (`runbookSkillsUnstagedText`,
+  `src/core/orchestrator/unstagedRunbookSkills.ts`);
+  a computer that runs work says it in the conversation's state (`runbook-skills-unstaged.md`).
+  Pi and Antigravity fail the open in that case instead.
   A crewmate session opened again from its record (`renewPersonalIfChanged` at open, never at an idle reattach) whose personal resource digests or opt-in changed renews its conversation through the existing renewal seam, keeping the old record, so it never resumes with stale personal instructions.
   So does a crewmate reopened by a build whose crewmate prompt, or the description of a tool it had, changed, and one recorded before crewmates were stamped, so it never runs this build's tools under an earlier build's words.
   So does one whose task gained or lost a tool, since the client would serve the tool list it recorded, offering the lost tool and never the new one (`claudeCrewContract.integration.test.ts`).

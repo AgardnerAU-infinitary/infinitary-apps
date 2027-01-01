@@ -2004,7 +2004,14 @@ which changes the computer for every Chrome on it,
 so it acts only where `RUNNER_ENVIRONMENT` is `github-hosted` and the workflow sets `INFINITARY_INSTALLED_BROWSER_POLICY=1`,
 and the workflow never runs on `LINUX_RUNNER`.
 No pull request starts it: a task whose change edits `src/main/host/chrome/` or the workflow requests it once at its final version with `POST /repos/{owner}/{repo}/actions/workflows/installed-browser-policy.yml/dispatches` and `{"ref":"<branch>","return_run_details":true}` ("What a task branch requests").
-The policy test checks the forced extension's start before the first page, `URLBlocklist`, `DownloadRestrictions`, `RemoteDebuggingAllowed` set to `false`, and a forced extension that cannot install.
+The policy test checks the forced extension's start before the first page,
+`URLBlocklist`,
+`DownloadRestrictions`,
+`RemoteDebuggingAllowed` set to `false`,
+a forced extension that cannot install,
+the policies on sign-ins (`BasicAuthOverHttpEnabled`,
+`AuthSchemes`),
+and `ProxySettings`.
 
 ## The Claude managed tier check on request
 
@@ -2304,7 +2311,7 @@ The proved list is the proved version's own chooser's, read in a worktree of tha
 A success a covering request posts before the last job stays: the step and the last job each read the status again before holding the change.
 A branch the base step leaves to the batch's run, a held batch's fix or a told rebuild, skips the step and posts nothing, as a held batch's fix requests none; a new change built on another change's version above a batch's or practice version runs it ("A pushed branch").
 Only the three jobs that post it may write statuses (`statuses: write`),
-and `tests/release-workflows-pr-checks.test.ts` holds the step,
+and `tests/release-workflows-journey-hold.test.ts` holds the step,
 the last job,
 their conditions and those permissions,
 and `tests/journey-hold-proof.test.ts` holds when the last job skips.

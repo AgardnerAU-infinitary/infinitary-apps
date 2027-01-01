@@ -193,6 +193,27 @@ That ordering was a real bug for a day: posting `ready` at `load` dropped the su
 The host side is `FrameController` (`src/renderer/src/plugins/frames/frameController.ts`), framework-free and one per frame whichever vehicle carries it: source-identity is checked by the caller, the closed envelope is zod-parsed, every request of the current document gets exactly one correlated response, refusals carry a code from `FRAME_ERROR_CODES`, and `FRAME_MAX_IN_FLIGHT` caps unanswered async requests.
 An answer finished after the document that asked was replaced (`expectDocument`, or a new `ready`) is dropped, but its request counts against `FRAME_MAX_IN_FLIGHT` until it settles, so a document that replaces itself cannot escape the cap.
 `FrameMount` (React) owns a template mount's lifetime; `HtmlCardBody` uses the same controller over srcdoc.
+A mount given `keepsPage`,
+as every panel's and a panel card's is,
+replaces its document with nothing blank between:
+the page on screen stays until the newer one,
+laid out transparent,
+`inert` and last in the DOM (`data-frame-waits`),
+has settled (`PageSettling`,
+`src/renderer/src/plugins/frames/pageSettling.ts`:
+everything it first asked for is answered and it has drawn since) or ten seconds have passed (`PAGE_SETTLE_MOST_MS`).
+Focus moves to the new page only when it really is in the old one (`focusIsIn`),
+and view state sent once the new page is born, such as a header press, waits for the swap and goes to the new page alone.
+A page's gestures count by its own frame's focus (`framePanelActions`),
+so a page out of sight acts on nothing.
+A picture of a docked panel (`capture_panel`) waits for the swap (`data-frame-renewing`) and leaves the waiting page out.
+Two pages are never kept on:
+one the watchdog stopped,
+whose script may still be running away,
+and a crewmate's draft,
+whose capture must be of the newest page;
+a newer version that cannot be mounted shows its failure line at once.
+`tests/browser/panel-page-swap.test.tsx` holds the swap, `panel-page-swap-press.test.tsx` whose press and focus count during it, and `panel-page-swap-picture.test.tsx` what a picture shows.
 
 ### The read catalog, v0
 
@@ -238,7 +259,11 @@ memory and disk space observations,
 with receiver-owned age and unknown reasons,
 through `inf:computers:resources` and its same-named value push (`docs/helper.md`,
 "Shared live readings").
-Its polling only renews a bounded demand lease; the core's `ComputerResourceFeed`, not a subscriber's executor, owns the single per-computer sampling cadence.
+Its polling only renews a bounded demand lease,
+and rests while the window cannot be seen (`pollWhileSeen`);
+the core's `ComputerResourceFeed`,
+not a subscriber's executor,
+owns the single per-computer sampling cadence.
 The renderer shares its upstream resource push and fans the same frozen value out to every local subscriber.
 Personal panels may declare this read; no undeclared frame or panel can subscribe.
 No resource refresh writes the task record or the panel store.
@@ -707,7 +732,7 @@ Four pieces:
 
 The compiler points every panel's host imports at `app-frame://lib/<file>`; the allowlist is the same for every source.
 `FramedPanelBody` is that frame for every panel; what the host knows about the captain's own that its code cannot say, such as background work it stopped, is the status mark beside the title (`FramedPanelStatus`; `docs/personal-panels.md`, "The status mark"), never a line above the frame.
-`capture_panel` photographs a framed panel by reading each frame's own markup and CSS inside that frame and setting it back as a script-free `srcdoc` frame in the hidden capture document (`src/main/host/panelCapture.ts`).
+`capture_panel` with an `id` photographs a framed panel by reading each frame's own markup and CSS inside that frame and setting it back as a script-free `srcdoc` frame in the hidden capture document (`src/main/host/panelCapture.ts`).
 
 The evidence: `tests/e2e/installed-panels.spec.ts` (an added panel drawn in its frame from its consented view), `tests/e2e/installed-panel-containment.spec.ts` (a hostile panel refused at every way out, and a runaway one torn down while its sibling draws), and `docs/live-prototype-security.md` ("The frame realm") for the review.
 
@@ -888,6 +913,13 @@ Every panel of the one shape keeps its body mounted while its dock is collapsed 
   A line with new words rises in over `--dur-med` by `--move-stack` while the one it replaces lifts out over `--dur-fast`; each holds the header at least 0.7 seconds and a burst keeps its newest two, the removed whisper's timing (`git show 2044d5ca^:src/renderer/src/app/wisp.ts`).
   The line on mounting rests, and reduced motion makes both moves a cut.
   A line that holds focus as a newer one replaces it hands focus to the newer line, read as the old line leaves in the commit that draws the swap, so a Shift+Tab that lands on it while the swap waits to draw keeps its place (`tests/browser/collapsed-line-focus-swap.test.tsx`).
+  What a panel's earlier page said stays until its newer page has settled,
+  and then the newer page's last words are taken whole,
+  an honest null included;
+  so a page that says null before its first read answers,
+  as one born again after it was let go does,
+  never empties the header.
+  `rail.show` and `rail.refuse` wait the same way (`hear`, `src/renderer/src/plugins/panelRail.ts`).
 - `rail.show(shown, why?)`: only a panel whose `presence` is `{ "code": true }` decides; it starts off its rail until it says `show(true)`, and off it, its section stays in the rail, `hidden`, its page running.
   Off its rail, `why` (at most 60 characters) is what command search says beside a command that would press into it, as the Tasks panel's "There are no tasks yet"; without one the app says the panel has nothing to show.
 - `rail.refuse(command, why | null)`: while `why` (at most 60 characters) is set, command search lists the panel's own command but says why it cannot run, as the Tasks panel's Filter tasks by tag says "Choose a project to see its tags"; null lets it run again.

@@ -11,6 +11,7 @@ import {
   choiceWords,
   type HoldOverride,
   overridePasses,
+  overrideRestSaid,
   overrideWords,
 } from "@shared/holds";
 import { said, saidLine } from "@shared/i18n/said";
@@ -629,7 +630,7 @@ export class MergeCardActions {
         actor: "captain",
         feed: true,
         text: overrideWords(override),
-        data: { news: true },
+        data: { news: true, said: overrideRestSaid(override) },
       },
     );
     this.core.overrides.overrideNoticed(taskId, override);

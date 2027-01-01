@@ -532,6 +532,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
                       runsOn: {
                         ask: runsOn,
                         words: supervisor.placement.runsOnWords(record.id, runsOn),
+                        said: supervisor.placement.runsOnChangeSaid(record.id, runsOn),
                       },
                     }
                   : {};

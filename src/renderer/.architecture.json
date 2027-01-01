@@ -58,6 +58,11 @@
       "about": "What runs inside a panel's frame, its bridge to the host and its React, and the file viewer's own scripts"
     },
     {
+      "name": "panelPreview",
+      "path": "src/renderer/src/panelPreview",
+      "about": "The hidden page a shared panel's pictures are drawn in, answered from made-up data alone"
+    },
+    {
       "name": "devices",
       "path": "src/renderer/src/devices",
       "about": "Remote control, joining another Mac and nearby Macs"
@@ -310,6 +315,21 @@
       "from": "personal",
       "to": "plugins",
       "why": "mounts framed panels and their actions"
+    },
+    {
+      "from": "panelPreview",
+      "to": "plugins",
+      "why": "draws the panel in the frame and header every rail uses"
+    },
+    {
+      "from": "panelPreview",
+      "to": "design",
+      "why": "draws the header's buttons and loads the styles"
+    },
+    {
+      "from": "panelPreview",
+      "to": "shared",
+      "why": "reads the made-up answers and the reads a panel may ask"
     },
     {
       "from": "plugins",

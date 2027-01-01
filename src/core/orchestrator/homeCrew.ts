@@ -29,7 +29,7 @@ import type { HomeIntegrations } from "../integrations/homeIntegrations";
 import type { IntegrationsService } from "../integrations/service";
 import { type JobManager, withJobStop } from "../jobs/jobManager";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
-import { type ShareHost, taskShare } from "../listings/shareCommand";
+import { type ShareHost, taskPanelPreview, taskShare } from "../listings/shareCommand";
 import { takeOwnTurn } from "../ownTurns";
 import type { AppPaths } from "../paths";
 import type { HomePersonal } from "../personal/homePersonal";
@@ -78,7 +78,7 @@ import { resolveCommitName, sessionCommitName } from "../workspace/commitName";
 import type { ProjectContributions } from "../workspace/projectContributions";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
-import type { CardDrafts } from "./cardDrafts";
+import type { CardDrafts, EndedDrafts } from "./cardDrafts";
 import type { ChangeDelivery } from "./changeDelivery";
 import { CrewSupervisor } from "./crewSupervisor";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
@@ -290,7 +290,7 @@ export function startHomeCrew({
   /** Late-bound like it: a crew change, whose counts the presentation's pass announces. */
   crewCountsPass: () => void;
   notifier: Pick<ReturnType<typeof cardNotifiers>, "observe">;
-  cardDrafts: Pick<CardDrafts, "prefill" | "replied" | "kept" | "giveBack">;
+  cardDrafts: Pick<CardDrafts, "prefill" | "replied" | "kept" | "giveBack"> & EndedDrafts;
   emit: CoreEventSink;
   /** Late-bound: the first launch is built after the crew. */
   onCardsChanged: () => void;
@@ -595,7 +595,11 @@ export function startHomeCrew({
       const kind = tasks.get(taskId)?.delivery?.writeAsks?.find((ask) => ask.id === askId)?.kind;
       if (kind === "integration") return integrations.sendAsk(taskId, askId, choice);
       if (kind === "web")
-        return readerWeb.sendTaken(taskId, tasks.delivery.takeWriteAsk(taskId, askId), choice);
+        return readerWeb.sendTaken(
+          taskId,
+          tasks.delivery.takeWriteAsk(taskId, askId, askId),
+          choice,
+        );
       return githubGateway.sendAsk(taskId, askId);
     },
     // An unsafe data reader's write and web page join the same approval cards:
@@ -675,7 +679,14 @@ export function startHomeCrew({
           ...(feedback
             ? { feedback: { forTask: (taskId: string) => taskFeedback(feedback, taskId) } }
             : {}),
-          ...(share ? { share: { forTask: (taskId: string) => taskShare(share, taskId) } } : {}),
+          ...(share
+            ? {
+                share: {
+                  forTask: (taskId: string) => taskShare(share, taskId),
+                  previewPanel: (taskId: string) => taskPanelPreview(share, taskId),
+                },
+              }
+            : {}),
           load: {
             // A crewmate here stops its own background job with its run cancel.
             forTask: (taskId: string) => withJobStop(loadLine.forTask(taskId), jobs, taskId),
@@ -747,6 +758,7 @@ export function startHomeCrew({
     prefillCard: (cardId, lifecycle, answers) => cardDrafts.prefill(cardId, lifecycle, answers),
     emptyCardField: (cardId) => cardDrafts.replied(cardId),
     keptCardDraft: (cardId) => cardDrafts.kept(cardId),
+    endedCardDrafts: cardDrafts,
     giveBackCardDraft: (cardId, lifecycle, draft) =>
       void cardDrafts.giveBack(cardId, lifecycle, draft),
     // One card's thread, whole, after any message lands on it (cards-as-

@@ -213,8 +213,13 @@ export class CardActions {
     // captain's command sends words typed elsewhere, a call's voice words it
     // heard, and a view that keeps no drafts sent a field of its own, so the
     // field the draft keeps stays.
-    if (!throughNow() && (!askedFromAView() || askingViewLists(CARD_DRAFTS_CHANGE)))
-      this.core.options.emptyCardField?.(thread.cardId);
+    const field = !throughNow() && (!askedFromAView() || askingViewLists(CARD_DRAFTS_CHANGE));
+    // Before the draft is told: its count reads what the put-off holds.
+    this.core.cards.putOffs.sent(thread.cardId, reply.answers ?? [], field);
+    if (field) this.core.options.emptyCardField?.(thread.cardId);
+    // The answers it sent are sent all the same, so an ended card counts them no more.
+    else if (this.core.cards.ended.has(thread.cardId))
+      this.core.options.endedCardDrafts?.ended(thread.cardId);
     return thread;
   }
 
@@ -890,7 +895,16 @@ export class CardActions {
               reason: "cancelled",
               actor: "captain",
             });
-          else this.core.options.tasks.delivery.deferCaptainAction(card.taskId);
+          // Every other choice closes the offer as a deferral too, but only
+          // Not now puts the step off, so only it writes the timeline's
+          // put-off line; a given state is silent (`deferCaptainAction`).
+          else
+            this.core.options.tasks.delivery.deferCaptainAction(
+              card.taskId,
+              effect?.kind === "host" && effect.op === "defer-required-action"
+                ? undefined
+                : { state: "deferred" },
+            );
         }
       });
     } catch (error) {
@@ -1212,7 +1226,7 @@ export class CardActions {
       const hooks = this.core.hooks();
       if (captains && hooks.notifyCaptainChoice) hooks.notifyCaptainChoice(wake, decisionTaskId);
       else hooks.notifyOp(wake, "agent", decisionTaskId);
-    } else if (card.taskId && !closedAnswer && card.author === "crewmate" && card.reviewTaskId) {
+    } else if (card.taskId && !closedAnswer && this.asksBuilder(card)) {
       // A reviewer's Review finding card (INF-4338's direction D): the
       // choice is the builder's to act on, with no first mate turn between.
       this.reviewChoice(card, card.taskId, hand, choice, kept);
@@ -1221,6 +1235,7 @@ export class CardActions {
       // reaches its still-running session as a steering message. A host
       // card's choice with no effect only closes that card. The minus
       // instead keeps it pending.
+      this.stopAdvice(card);
       this.steerChoice(card.taskId, card, hand, choice, undefined, kept, undefined, stillAsks);
     } else tellFirstmate();
     return {};
@@ -1411,9 +1426,21 @@ export class CardActions {
     if (replying) return card.taskId;
     if (card.id.startsWith(FIRSTMATE_CARD_PREFIX) || !card.taskId) return undefined;
     // A reviewer's finding card's choice goes to its builder, open or closed reviewer alike.
-    if (card.author === "crewmate" && card.reviewTaskId)
-      return tasks.get(card.taskId)?.parentId ?? undefined;
+    if (this.asksBuilder(card)) return tasks.get(card.taskId)?.parentId ?? undefined;
     return card.author !== "host" ? card.taskId : asker;
+  }
+
+  /**
+   * Whether the card is a reviewer's question about the reviewed work, whose
+   * choice goes to its builder. A permission the reviewer asked for itself is
+   * not: the yes stands on the review's own task, and the builder never asked.
+   */
+  private asksBuilder(card: Card): boolean {
+    return (
+      card.author === "crewmate" &&
+      card.reviewTaskId !== undefined &&
+      !this.core.cards.asksOwnPermission(card)
+    );
   }
 
   /**
@@ -1428,6 +1455,13 @@ export class CardActions {
     if (refused) throw refused;
   }
 
+  /** Stops the advice still running on a reviewer's card once it is answered, whoever the choice goes to. */
+  private stopAdvice(card: Card): void {
+    void new ReviewAdvices(this.core).answered(card).catch((caught: unknown) => {
+      console.warn("[crew] the advice on an answered review card did not stop:", caught);
+    });
+  }
+
   /**
    * The captain's choice on a reviewer's own Review finding card goes to the
    * builder the review reads, with the review history that now holds it;
@@ -1440,9 +1474,7 @@ export class CardActions {
     choice: WakeChoice,
     kept?: KeptCarried,
   ): void {
-    void new ReviewAdvices(this.core).answered(card).catch((caught: unknown) => {
-      console.warn("[crew] the advice on an answered finding card did not stop:", caught);
-    });
+    this.stopAdvice(card);
     const review = this.core.options.tasks.get(reviewId);
     const builder = review?.parentId ? this.core.options.tasks.get(review.parentId) : undefined;
     if (!builder || TaskService.isClosed(builder)) return;

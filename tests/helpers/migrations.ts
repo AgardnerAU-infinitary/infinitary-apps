@@ -174,10 +174,10 @@ const REVERSE_RELEASE_WAITS_TO_TAGS = `${REVERSE_PLAN_CHAIN_TICKS}DROP TABLE IF 
 const REVERSE_TASK_TAGS = `${REVERSE_RELEASE_WAITS_TO_TAGS}DROP TABLE IF EXISTS task_tags;\nDROP TABLE IF EXISTS project_tags;\n`;
 /** INF-6115's one-time thread carries, undone with the newer tables: its one table. */
 const REVERSE_ASK_THREAD_CARRIES = `${REVERSE_TASK_TAGS}DROP TABLE IF EXISTS ask_thread_carries;\n`;
-/** The card drafts migration, undone with the newer table: its two triggers on `cards`, then its table. */
+/** The card drafts migrations, undone with the newer table: their three triggers on `cards`, then the table. */
 export const REVERSE_CARD_DRAFTS =
   REVERSE_ASK_THREAD_CARRIES +
-  "DROP TRIGGER IF EXISTS card_drafts_resolved;\nDROP TRIGGER IF EXISTS card_drafts_removed;\nDROP TABLE IF EXISTS card_drafts;\n";
+  "DROP TRIGGER IF EXISTS card_drafts_ended_closed;\nDROP TRIGGER IF EXISTS card_drafts_resolved;\nDROP TRIGGER IF EXISTS card_drafts_removed;\nDROP TABLE IF EXISTS card_drafts;\n";
 
 export const REVERSE_SCHEDULE_NOTES = `${REVERSE_CARD_DRAFTS}DROP TABLE IF EXISTS schedule_notes;\n`;
 /** INF-3108's record of the close controls it gave back, undone: its one table. */
@@ -198,8 +198,8 @@ export const REVERSE_RESOLVED_THROUGH = `${REVERSE_CARD_LIVE_READS}ALTER TABLE c
 export const REVERSE_PUT_OFF = `${REVERSE_RESOLVED_THROUGH}ALTER TABLE schedules DROP COLUMN card_id;\nDROP INDEX cards_put_off;\nALTER TABLE cards DROP COLUMN put_off_json;\n`;
 /** The files for the captain a card holds by reference, with the later card column undone. */
 export const REVERSE_CARD_FILES = `${REVERSE_PUT_OFF}ALTER TABLE cards DROP COLUMN files_json;\n`;
-/** INF-3071's ended card kept on the stack, with the later card columns undone. */
-export const REVERSE_ENDED = `${REVERSE_CARD_FILES}DROP INDEX cards_ended;\nALTER TABLE cards DROP COLUMN ended_json;\n`;
+/** INF-3071's ended card kept on the stack, with the later card columns and the trigger that reads its column undone. */
+export const REVERSE_ENDED = `${REVERSE_CARD_FILES}DROP TRIGGER IF EXISTS card_drafts_ended_closed;\nDROP INDEX cards_ended;\nALTER TABLE cards DROP COLUMN ended_json;\n`;
 /** INF-2796's after-merge steps on a merge card, with the later card column undone. */
 export const REVERSE_AFTER_MERGE = `${REVERSE_ENDED}ALTER TABLE cards DROP COLUMN after_merge_json;\n`;
 /** INF-1670's answerer of a card whose author cannot answer, with the later card column undone. */

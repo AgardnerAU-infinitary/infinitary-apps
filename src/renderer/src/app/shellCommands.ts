@@ -903,6 +903,10 @@ function windowFacts(s: ShellState): WindowFacts {
     })(),
     cardFinding: useCardFind.getState().open,
     cardBodyShown: shownBodyFrame() !== null,
+    answersToSend: (() => {
+      const entry = shownEntry(useShellStore.getState());
+      return entry !== undefined && shownPart(entry.id, "[data-card-send-answers]") !== null;
+    })(),
     answerDoneReady: (() => {
       const id = shownEntry(useShellStore.getState())?.id;
       return !!id && answerDoneButton(id) !== null;

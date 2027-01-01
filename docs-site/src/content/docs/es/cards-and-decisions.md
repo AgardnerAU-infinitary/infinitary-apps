@@ -132,6 +132,11 @@ La tarjeta sale de Esperándote, y la misma tarjeta vuelve sola en ese momento c
 Lo que elegiste y lo que escribiste vuelven con ella.
 Si ya la habías visto, sigue delante de ti marcada «Pospuesta por tu respuesta hasta las 16:30», o lo que la haga volver, con un solo **Cerrar**.
 
+Cuando el autor retira una tarjeta, o su trabajo termina, antes de que respondas, lo que elegiste o escribiste en ella se conserva, incluso tras reiniciar.
+La tarjeta dice cuántas opciones están sin enviar y muestra **Enviar mis respuestas** junto a **Cerrar**.
+**Enviar mis respuestas** las envía a su autor en una sola respuesta; **Cerrar** elimina las opciones sin enviar y envía lo que escribiste como respuesta.
+Puedes apartar esa tarjeta sin perder nada de eso, y una que ya habías apartado sigue apartada, marcada como terminada.
+
 ## Señalar una parte de una tarjeta {#pointing-at-part-of-a-card}
 
 Para decir de qué parte de una tarjeta hablan tus palabras, señálala.
@@ -344,7 +349,9 @@ Cuando una revisión independiente necesita tu elección, su tarjeta **Hallazgo 
 Púlsalo para que otro modelo sopese los hallazgos antes de que respondas: lee el cambio, la tarjeta, tus palabras y los informes, nunca la conversación del revisor ni la de quien construyó el cambio, y dice para cada pregunta si el hallazgo es correcto, qué opción elegiría y si falta una mejor.
 No se responde ni se cierra nada.
 La tarjeta sale de tu pila y vuelve cuando el revisor ha respondido al consejo, o al instante si el consejo no pudo hacerse; puedes abrirla antes de las mismas formas que un plan que está fuera por su crítica.
-El revisor revisa la misma tarjeta: mueve su recomendación, añade una opción o retira un hallazgo donde está de acuerdo, dice por qué donde no lo está y pliega el consejo en la tarjeta.
+El revisor revisa la misma tarjeta: mueve su recomendación, añade una opción o retira un hallazgo donde está de acuerdo y dice por qué donde no lo está.
+La tarjeta empieza entonces con lo que dijo el asesor: si está de acuerdo, qué opción elige y por qué, y qué cambió el revisor.
+La elección del asesor también aparece marcada en esa opción, y lo que comprobó queda plegado.
 Si la revisión ya se cerró, la tarjeta muestra el consejo tal como se dio.
 Después de que la tarjeta cambie, el botón dice **Aconsejar de nuevo**.
 Decidir automáticamente y deslizar nunca lo pulsan.

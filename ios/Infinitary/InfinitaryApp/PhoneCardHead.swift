@@ -106,11 +106,11 @@ extension PhoneCardPane {
     /// the one on the side that shows.
     func putAsideButton(_ side: CardSide) -> some View {
         Button(action: putAside) {
-            Label(card.isPast ? PhoneCardWords.panelLeave : (card.value["corner"]["label"].text ?? PhoneCardWords.putAside), systemImage: "minus")
+            Label(card.isPast ? PhoneCardWords.panelLeave : minusLabel, systemImage: "minus")
                 .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }
             .keyboardShortcut(shown && showsBack == (side == .back) ? KeyboardShortcut("m", modifiers: [.command, .shift]) : nil)
-            .accessibilityHint(rest(card.isPast ? PhoneCardWords.panelLeaveRest : (card.value["corner"]["restWords"].text ?? PhoneCardWords.putAsideRest)))
+            .accessibilityHint(rest(card.isPast ? PhoneCardWords.panelLeaveRest : minusRest))
             .accessibilityIdentifier(side == .face ? "put-aside-card" : "thread-put-aside")
             .disabled(host.changing || (!card.isPast && !session.canChange))
     }

@@ -1016,7 +1016,7 @@ describe("card action receipts", () => {
 });
 
 // INF-4439's review, from the captain's report that typed words must go
-// through: an ended card's corner minus is Close, as its button is, so the
+// through: where an ended card's corner minus is Close, as its button is, the
 // words in its field go with it through the note's press rather than be lost.
 describe("an ended card's corner", () => {
   const ended = card({
@@ -1032,7 +1032,37 @@ describe("an ended card's corner", () => {
     resetShell();
   });
 
-  it("presses Close with the field's words, and closes plainly with an empty field", async () => {
+  // docs/card-authoring.md, "What you left on a card that ended", from the captain's pick for its minus:
+  // "Put the card aside with its picks; Close stays below".
+  it.each([
+    { held: "a pick", unsentPicks: 1, words: "" },
+    { held: "words", unsentPicks: 0, words: "Start it after the release" },
+  ])("puts the card aside while $held is unsent, and closes it once nothing is", async (left) => {
+    const noteDone = vi.fn(async () => undefined);
+    const close = vi.fn(async () => undefined);
+    const minimize = vi.fn(async () => ({ ok: true as const }));
+    vi.stubGlobal("window", { infinitary: { cards: { noteDone, close, minimize } } });
+    useShellStore.setState({
+      cards: [ended],
+      cardIndex: 0,
+      records: [],
+      unsentPicks: { ended: left.unsentPicks },
+      replyDrafts: { ended: left.words },
+    });
+    useShellStore.getState().closeCard("ended");
+    await vi.waitFor(() => expect(minimize.mock.calls).toEqual([["ended", true]]));
+    expect(close).not.toHaveBeenCalled();
+    expect(noteDone).not.toHaveBeenCalled();
+    expect(useShellStore.getState().replyDrafts.ended).toBe(left.words);
+
+    useShellStore.setState({ unsentPicks: { ended: 0 }, replyDrafts: {} });
+    useShellStore.getState().closeCard("ended");
+    await vi.waitFor(() => expect(close).toHaveBeenCalledTimes(1));
+    expect(minimize).toHaveBeenCalledTimes(1);
+  });
+
+  // A home that names no count keeps no draft of an ended card, so aside there the words would be lost.
+  it("against a home that counts nothing, presses Close with the field's words, and closes plainly with an empty field", async () => {
     const noteDone = vi.fn(async () => undefined);
     const close = vi.fn(async () => undefined);
     vi.stubGlobal("window", { infinitary: throughDoor({ cards: { noteDone, close } }) });

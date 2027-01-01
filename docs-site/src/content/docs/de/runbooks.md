@@ -85,6 +85,7 @@ Sieben sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**,
   Es enthält Fakten über die App und dein System, nie deine Namen, Pfade oder Projekte.
 - **Teilen**: Drück **Teilen** bei einem Panel oder Leitfaden, den du gemacht hast, oder bitte deinen ersten Offizier darum, und ein Crewmitglied bereitet ihn vor, damit alle ihn hinzufügen können.
   Eine Karte zeigt jede Datei und den Eintrag so, wie sie öffentlich werden, und nichts wird gesendet, bevor du **Öffentlich teilen** drückst.
+  Ein Panel wird nur mit zwei Bildern davon geteilt, dunkel und hell, die Infinitary aus erfundenen Daten zeichnet; kann es sie nicht zeichnen, sagt die Karte, warum, und nichts wird geteilt.
 - **Erweiterte Architektur**: zeichnet die Teile eines Projekts und ihre Verbindungen und zeigt, was eine Änderung auf dieser Karte verschiebt.
   Sie ist ein Experiment.
 - **Formale Verifikation**: Wenn eine Änderung eine Regel schafft oder ändert, die in jedem Fall gelten muss, etwa wer was darf oder in welcher Reihenfolge Dinge geschehen dürfen, prüft ein Crewmitglied diese Regel am echten Code deines Projekts, mit der stärksten Methode, die passt: einem Beweis, einer Prüfung jeder Reihenfolge von Ereignissen oder jedes Falls bis zu einer Grenze, sonst über viele erzeugte Fälle, und seine Merge-Karte nennt die Regel, wie sie geprüft wurde und was ungeprüft blieb.

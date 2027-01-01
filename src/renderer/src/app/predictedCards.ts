@@ -165,6 +165,7 @@ function keptFor(s: ShellState, homeCards: readonly Card[]): Partial<ShellState>
     cardActionErrors: keyedBy(s.cardActionErrors, has),
     cardAnswers: keyedBy(s.cardAnswers, has),
     reviewModelPicks: keyedBy(s.reviewModelPicks, has),
+    unsentPicks: keyedBy(s.unsentPicks, has),
     cardDrags: keyedBy(s.cardDrags, hasEntry),
     closedThreadIds: s.closedThreadIds.filter(has),
     openedThreadIds: s.openedThreadIds.filter(has),

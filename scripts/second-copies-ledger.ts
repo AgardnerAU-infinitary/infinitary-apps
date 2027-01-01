@@ -46,7 +46,10 @@ export const LEDGER: Ledger = {
     "src/core/dispatcher/projectFolder.ts": [
       stands("owns", "a project's folder moves on the home, so a copy on another computer, which has its own link to that computer's clone, has nothing to follow", 1),
     ],
-    "src/core/files/fileRouter.ts": [stands("owns", FILES_THERE, 4)],
+    "src/core/files/fileRouter.ts": [
+      stands("owns", FILES_THERE, 4),
+      stands("owns", "a task on the home reads the home's files as the home, so only a task on another computer has that computer asked where it runs", 1),
+    ],
     "src/core/homeMove/arriving.ts": [stands("link", HAND_OVER, 1)],
     "src/core/homeMove/wiring.ts": [stands("link", "moving the home finds the tasks that run on the home itself", 1)],
     "src/core/integrations/savedOutsideData.ts": [
@@ -114,6 +117,7 @@ export const LEDGER: Ledger = {
     ],
     "src/core/orchestrator/crewToolHooks.ts": [
       stands("owns", TOOLS_THERE, 9),
+      stands("owns", "a shared panel's pictures are drawn by the home's own window, from a folder on the home", 1),
       stands("older", "a computer takes knowledge tools, merge-card calls and record queries only where its contract lists the change that adds them", 3),
       stands("one record", "the first mate runs only at the home, so a policy met there names the first mate, and one met on another computer names that computer", 1),
       stands("owns", FILES_THERE, 1),

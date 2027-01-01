@@ -46,7 +46,7 @@ a push whose payload may move the held value (`pushesWhen`),
 a push whose payload is the value (`valueFromPush`),
 a push carrying a change folded onto the held value (`deltaFromPush`),
 a presentation overlay (`presentation`),
-or a poll (`pollMs`);
+or a poll (`pollMs`, which `pollWhileSeen` rests while the window cannot be seen and runs at once when it can again);
 `sameValue` keeps a re-run that says the same thing from being delivered twice.
 `ReadExecutor.subscribe(name, args, listener, grant)` validates the name and args synchronously, reads, and re-reads on each declared invalidation, coalescing bursts to one read per `COALESCE_MS` with exactly one follow-up for an invalidation that lands mid-read.
 A predicate is asked of the value held (`events`,

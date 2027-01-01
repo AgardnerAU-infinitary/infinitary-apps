@@ -1034,13 +1034,19 @@ function panelModule(panel: string, own: [string, Message][], languages: [string
 export type CatalogFiles = Record<string, Record<string, string>>;
 
 /**
+ * An object keyed by names a contributor chose. It inherits nothing, so a folder or a message named
+ * `__proto__` or `constructor` is one more key and never the object every other one shares.
+ */
+export const byAnyName = <T>(): Record<string, T> => Object.create(null) as Record<string, T>;
+
+/**
  * Every language's area files, and any file left from before the catalogs
  * were folders (`messages/<tag>.json`), which `scripts/move-catalogs.ts`
  * folds into its language's folder.
  */
 export function readCatalogFiles(root = "."): { files: CatalogFiles; strays: string[] } {
   const dir = join(root, CATALOG_DIR);
-  const files: CatalogFiles = {};
+  const files: CatalogFiles = byAnyName();
   const strays: string[] = [];
   for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => byName(a.name, b.name))) {
     if (entry.isDirectory()) {
@@ -1059,10 +1065,10 @@ export function joinCatalogFiles(files: CatalogFiles): {
   catalogs: Record<string, Record<string, unknown>>;
   problems: string[];
 } {
-  const catalogs: Record<string, Record<string, unknown>> = {};
+  const catalogs = byAnyName<Record<string, unknown>>();
   const problems: string[] = [];
   for (const [tag, areas] of Object.entries(files)) {
-    const messages: Record<string, unknown> = {};
+    const messages = byAnyName<unknown>();
     for (const [area, text] of Object.entries(areas)) {
       const file = `${CATALOG_DIR}/${tag}/${area}.json`;
       let entries: unknown;
@@ -1098,10 +1104,10 @@ export function readCatalogs(root = "."): Record<string, string> {
  * add different messages write different lines (docs/i18n.md, "The catalog").
  */
 export function catalogLayout(messages: Record<string, unknown>): Record<string, string> {
-  const areas: Record<string, Record<string, unknown>> = {};
+  const areas = byAnyName<Record<string, unknown>>();
   for (const id of Object.keys(messages).sort(byName)) {
     const area = areaOf(id);
-    areas[area] ??= {};
+    areas[area] ??= byAnyName();
     areas[area][id] = messages[id];
   }
   return Object.fromEntries(

@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { decode } from "@toon-format/toon";
 import { weekLine } from "./reproduce/week.mjs";
-import { FROM_DISCORD, HANDOFF_LABELS, isRegistryItem, PR_WELCOME } from "../intake-labels.mjs";
+import { CLOSED_BY_TIMER, FROM_DISCORD, HANDOFF_LABELS, isRegistryItem, PR_WELCOME } from "../intake-labels.mjs";
 import { discordAuthor, FILING_ACCOUNT, isFromDiscord, relayedFor } from "./discord-mark.mjs";
 import { readMethodTemplates } from "./draft-check.mjs";
 import { inFlightFrom, readTaskAnswers } from "./in-flight.mjs";
@@ -130,6 +130,13 @@ function neverListed(item, canWrite, base) {
 }
 
 /**
+ * Whether an accepted pull request was closed by the waiting-on-author timer and still waits for the
+ * round's answer, which takes the label off.
+ */
+const closedByTimer = (item) =>
+  Boolean(item.pull_request) && [ACCEPTED_LABEL, CLOSED_BY_TIMER].every((name) => labelsOf(item).includes(name));
+
+/**
  * Labels under which every comment of the workflow account counts as the crew's, unread. On an open
  * issue that account writes only replies and the timer's reminder, which comes only after a crew
  * reply, so this never hides that a first reply is owed. `pr-welcome` stays on for as long as the
@@ -157,6 +164,8 @@ const repliedByLabel = (item) => labelsOf(item).some((name) => REPLIED_LABELS.in
  * (`onGitHubsList`); one labeled `pr-welcome`, which GitHub never takes, at once. `quiet` numbers
  * the items a round owed nothing and nothing moved since (`quietItems`), which no batch holds.
  * `inFlight` names the items live tasks hold, each a number or a hold as `holdsOf` reads it.
+ *
+ * An accepted pull request the timer closed is listed, and named in `timedOut`, until a marked reply answers it.
  *
  * `turns` is GitHub's newest index of whose turn each item is, or null: a pull request whose check
  * fails waits on its author through any reply the index read, and an edit or reopening that answered
@@ -211,9 +220,12 @@ export function owedItems({
   const follow = [];
   /** Since when each open item has been owed an answer, by number. */
   const owedSince = {};
+  const timedOut = [];
   const consider = (item, isClosed) => {
     const labels = labelsOf(item);
-    const never = neverListed(item, canWrite, baseOf.get(item.number));
+    // It keeps `waiting on author`, which would leave any other item out.
+    const timed = isClosed && closedByTimer(item);
+    const never = timed ? null : neverListed(item, canWrite, baseOf.get(item.number));
     if (never) return skipped[never]++;
     const seen = byItem.get(item.number) ?? [];
     const handedOver = HANDOFF_LABELS.some((name) => labels.includes(name));
@@ -237,6 +249,10 @@ export function owedItems({
       const replied = hold.until === -Infinity || (newestCrew !== null && newestCrew > hold.until);
       const actedSince = lastOutside > (newestCrew ?? -Infinity);
       if (!replied || (hold.waiting && !actedSince)) return skipped.inFlight++;
+    }
+    if (timed) {
+      timedOut.push(item.number);
+      return follow.push({ number: item.number, key: at(item.closed_at), act: at(item.closed_at) });
     }
     if (!isClosed && resting.has(item.number)) {
       rested.push(item.number);
@@ -288,8 +304,13 @@ export function owedItems({
     }
   };
   for (const item of open) consider(item, false);
-  const openNumbers = new Set(open.map((item) => item.number));
-  for (const item of closed) if (!openNumbers.has(item.number)) consider(item, true);
+  // Two reads can both hold a closed item, and one that reopened between reads is in the open list too.
+  const considered = new Set(open.map((item) => item.number));
+  for (const item of closed) {
+    if (considered.has(item.number)) continue;
+    considered.add(item.number);
+    consider(item, true);
+  }
 
   const order = (a, b) => a.key - b.key || a.number - b.number;
   const entries = [...fresh.sort(order), ...follow.sort(order)];
@@ -298,7 +319,7 @@ export function owedItems({
   for (let i = 0; i < listed.length; i += batchSize) batches.push(listed.slice(i, i + batchSize));
   // `acts`: each listed item's newest outside act as an ISO time, or null where no act moves it.
   const acts = Object.fromEntries(entries.map((e) => [e.number, e.act === null ? null : new Date(e.act).toISOString()]));
-  return { since, listed: listed.length, noReply: fresh.length, fresh: fresh.map((entry) => entry.number), batches, skipped, rested, acts, owedSince };
+  return { since, listed: listed.length, noReply: fresh.length, fresh: fresh.map((entry) => entry.number), batches, skipped, rested, acts, owedSince, timedOut };
 }
 
 /**
@@ -682,6 +703,13 @@ export function readsToSave(saved, { repo, since = null, now = Date.now(), pageS
     "closed_by.login",
     "closed_by.type",
   ]);
+  // A closed pull request the timer closed waits for its answer however many others changed since.
+  const timedDone = paged(
+    "closed-timer",
+    (page) =>
+      `${base}/issues?state=closed&labels=${encodeURIComponent(ACCEPTED_LABEL)},${encodeURIComponent(CLOSED_BY_TIMER)}&sort=created&direction=asc&per_page=${pageSize}&page=${page}`,
+    [...ITEM_FIELDS, "closed_at"],
+  );
   const dayBefore = utc(Math.floor((now - 24 * HOUR) / HOUR) * HOUR);
   let commentsFrom = since === null ? undefined : utc(since);
   if (commentsFrom === undefined && "open-1" in pages) {
@@ -704,7 +732,7 @@ export function readsToSave(saved, { repo, since = null, now = Date.now(), pageS
       `${base}/actions/workflows/check-file-flag.yml/runs?created=%3E%3D${pushesFrom}&per_page=${pageSize}&page=${page}`,
     PUSH_FIELDS,
   );
-  if (openDone && "closed-1" in pages && commentsDone) {
+  if (openDone && "closed-1" in pages && timedDone && commentsDone) {
     const logins = loginsToRead(saved);
     for (const login of logins) want(`permission-${login}`, `${base}/collaborators/${login}/permission`, ["permission"]);
     const read = new Set(saved.discordRead ?? []);
@@ -919,6 +947,7 @@ async function main() {
     if (untold.size) console.log(`Git could not compare ${untold.size} items with main, so they are listed again: ${[...untold].join(", ")}`);
     for (const digest of result.digests) console.log(`Digest batch, run ${digest.run}, artifact ${digest.artifact}, file ${digest.file}: ${digest.items.join(", ")}`);
     for (const line of labLines(lab, { now, firstToday: since === null })) console.log(line);
+    if (result.timedOut.length) console.log(`Accepted pull requests the waiting-on-author timer closed (${result.timedOut.length}): ${result.timedOut.join(", ")}`);
     if (flight.unheld.length) console.log(`Accepted items no open task holds (${flight.unheld.length}): ${flight.unheld.join(", ")}`);
     result.batches.forEach((batch, i) => console.log(`Batch ${i + 1}: ${batch.join(", ")}`));
     if (reviews.length) console.log(`For the first mate: review ${reviews.map((number) => `#${number}`).join(", ")}`);

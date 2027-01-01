@@ -849,11 +849,10 @@ extension PhoneCards {
         }
     }
 
-    /// Drag moved by `dx` in Swipe to decide mode.
-    func deckSwiped(_ dx: CGFloat) {
+    /// Drag moved to `moved` in Swipe to decide mode: the finger's travel already less the first points, which
+    /// `PhoneCardPan.drag` takes off for the row and the deck alike.
+    func deckSwiped(_ moved: CGFloat) {
         guard !deck.inFlight, let card, swipedFrom == card.id, row.width > 0 else { return }
-        let start = CGFloat(PhoneSwipeDecideMotion.startPt)
-        let moved: CGFloat = dx > 0 ? max(0, dx - start) : min(0, dx + start)
         guard moved != 0, let side = PhoneSwipeSide.from(horizontalDelta: Double(moved), rightToLeft: isRightToLeft) else {
             deck.resetDrag()
             return
@@ -898,15 +897,14 @@ extension PhoneCards {
         }
     }
 
-    /// Drag ended at `dx` with horizontal `velocity` (nil if cancelled) in Swipe to decide mode.
-    func deckReleased(_ dx: CGFloat, _ velocity: CGFloat?) {
+    /// Drag ended at `moved`, measured as in `deckSwiped`, with horizontal `velocity` (nil if cancelled) in Swipe to
+    /// decide mode.
+    func deckReleased(_ moved: CGFloat, _ velocity: CGFloat?) {
         defer { swipedFrom = nil }
         guard !deck.inFlight, let card, swipedFrom == card.id, row.width > 0 else {
             if !deck.inFlight { glideDeckBack(speed: nil) }
             return
         }
-        let start = CGFloat(PhoneSwipeDecideMotion.startPt)
-        let moved: CGFloat = dx > 0 ? max(0, dx - start) : min(0, dx + start)
         guard moved != 0, let side = PhoneSwipeSide.from(horizontalDelta: Double(moved), rightToLeft: isRightToLeft) else {
             glideDeckBack(speed: velocity)
             return

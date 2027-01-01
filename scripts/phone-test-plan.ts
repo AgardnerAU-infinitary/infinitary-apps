@@ -135,7 +135,7 @@ export const PHONE_PARTS = [
   { name: "cards-reader", test: "testReaderCardUnsafeLine", photos: false },
   // The plain edges beside Home's shown card stand at its height after a page turn, a swipe and a pick from the menu.
   { name: "cards-edges", test: "testCardRowEdges", photos: false },
-  { name: "cards-swipe", test: "testCardsSwipeToDecide", photos: false, keys: true, devices: ["ipad"], why: "Swipe to decide runs on iPhone and iPad, with its 160 pt decide cap and popover menu on wide screens" },
+  { name: "cards-swipe", test: "testCardsSwipeToDecide", photos: false, keys: true, devices: ["ipad"], why: "Swipe to decide runs on iPhone and iPad, with its 120 pt decide cap and popover menu on wide screens" },
   // INF-3124: a thread read from its start keeps its place as new lines arrive.
   { name: "cards-place", test: "testThreadKeepsItsPlace", photos: false },
   // INF-3296: notes on a card's parts and selected words, queued and sent as one reply.
@@ -146,7 +146,7 @@ export const PHONE_PARTS = [
   { name: "cards-secret", test: "testSecretAskKeptFromPhone", photos: false },
   { name: "cards-secret-bring", test: "testSecretBringFromPhone", photos: false, devices: ["ipad"], why: "an iPad with a keyboard reaches a bring card's tick rows by Tab, ticks with Space and brings with Return" },
   // INF-5445 piece 2: a card's picks and words shared with every other screen through the test home's real core.
-  { name: "cards-drafts", test: "testCardDrafts", photos: false },
+  { name: "cards-drafts", test: "testCardDrafts", photos: false, devices: ["ipad"], why: "an ended card's foot holds its count of picks not sent, Send my answers and Close in the iPad's wide layout" },
   // A rule's run card: its rows drawn, a pick kept on its row when an earlier row leaves and cleared when its row's own
   // card changes, and Send my picks answering each row's own card (docs/automation.md, "A run's card").
   { name: "cards-run", test: "testRunCard", photos: false },
@@ -172,6 +172,8 @@ export const PHONE_PARTS = [
   { name: "settings-pages", test: "testSettingsPages", photos: false, devices: ["ipad"], why: "the project amount field gets the iPad's numbers-and-punctuation keyboard in place of its pop-up number pad" },
   // INF-19239's plan: Settings' Community with Find, Added and Mine, on the same home's public list and made runbooks.
   { name: "settings-community", test: "testSettingsCommunity", photos: false, devices: ["ipad"], why: "the switch and each row's buttons lay out at the width of the iPad's Settings sheet" },
+  // INF-19745's plan, part phone-pages: Find's orders and a shared item's own page, on that same list.
+  { name: "settings-items", test: "testSettingsItems", photos: false, devices: ["ipad"], why: "an item's page and its picture lay out at the width of the iPad's Settings sheet" },
   // INF-3675 piece 4: the phone in each catalog language, Arabic right to left, Apple's pseudo-languages on Settings →
   // Appearance and its Language row opening iOS Settings by keys.
   { name: "languages", test: "testLanguages", photos: false },

@@ -14,6 +14,7 @@ import {
 } from "../cards/cardReadingPlace";
 import { changesOff } from "../devices/viewWords";
 import { leaveCard, leaveSaying } from "./cardActions";
+import { endedUnsent, onceDraftsSettle } from "./cardDrafts";
 import { readCardsAgain } from "./cardsReadAgain";
 import { forgetConversationVisit } from "./conversationVisit";
 import { pressTogether, sendPress } from "./predictedCards";
@@ -490,6 +491,25 @@ export function cardsHeldAside(s: AsideState): Card[] {
   return asideCards(s, true);
 }
 
+/**
+ * An ended card's part of Put every card aside, as its own minus does it. One
+ * whose field holds what only this window keeps - files, pictures, or
+ * words an older home counts as nothing - stays on the stack: aside there
+ * or closed, they would be lost.
+ */
+async function putEndedAside(set: ShellSet, get: ShellGet, card: Card): Promise<void> {
+  const s = get();
+  const { id } = card;
+  if (endedUnsent(s, card))
+    return leaveSaying(set, id, () => window.infinitary.cards.minimize(id, true));
+  const held =
+    (s.replyDrafts[id] ?? "").trim() !== "" ||
+    [s.replyNotes[id], s.replyPastes[id], s.replyFiles[id], s.replyImages[id]].some(
+      (kept) => kept !== undefined && kept.length > 0,
+    );
+  if (!held) await leaveSaying(set, id, () => leaveCard(card, id, card));
+}
+
 function asideCards(s: AsideState, held: boolean): Card[] {
   const holds = holdOf({
     letThroughCardIds: s.letThroughCardIds ?? [],
@@ -924,7 +944,9 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
           unreadCardIds: s.unreadCardIds.filter((id) => !heldIds.has(id)),
         });
         for (const card of cards)
-          void leaveSaying(set, card.id, () => leaveCard(card, card.id, card));
+          void (card.ended
+            ? onceDraftsSettle(() => putEndedAside(set, get, card))
+            : leaveSaying(set, card.id, () => leaveCard(card, card.id, card)));
       });
     },
     bringBackEveryCard: () => {

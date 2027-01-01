@@ -132,6 +132,11 @@ La carte quitte En attente de vous, et la même carte revient d’elle-même à 
 Vos choix et tout ce que vous aviez tapé reviennent avec elle.
 Si vous l’aviez vue, elle reste devant vous, marquée « Reportée par votre réponse jusqu’à 16:30 », ou ce qui la fait revenir, avec un seul **Fermer**.
 
+Quand l’auteur d’une carte la retire, ou que son travail se termine, avant votre réponse, ce que vous y avez choisi ou tapé reste, même après un redémarrage.
+La carte dit combien de choix ne sont pas envoyés et affiche **Envoyer mes réponses** à côté de **Fermer**.
+**Envoyer mes réponses** les envoie à son auteur en une seule réponse ; **Fermer** supprime les choix non envoyés et envoie ce que vous avez tapé comme réponse.
+Vous pouvez mettre cette carte de côté sans rien en perdre, et une carte que vous aviez déjà mise de côté y reste, marquée comme terminée.
+
 ## Désigner une partie d’une carte {#pointing-at-part-of-a-card}
 
 Pour dire de quelle partie d’une carte parlent vos mots, désignez-la.
@@ -344,7 +349,9 @@ Quand une revue indépendante a besoin de ton choix, sa carte **Constat de la re
 Appuie dessus pour qu’un autre modèle pèse les constats avant que tu répondes : il lit le changement, la carte, tes mots et les rapports, jamais la conversation du relecteur ni celle de qui a construit le changement, et dit pour chaque question si le constat est exact, quelle option il choisirait et s’il en manque une meilleure.
 Rien n’est répondu ni fermé.
 La carte quitte ta pile et revient une fois que le relecteur a répondu au conseil, ou tout de suite si le conseil n’a pas pu se faire ; tu peux l’ouvrir plus tôt des mêmes façons qu’un plan parti pour sa critique.
-Le relecteur révise la même carte : il déplace sa recommandation, ajoute une option ou retire un constat là où il est d’accord, dit pourquoi là où il ne l’est pas, et replie le conseil dans la carte.
+Le relecteur révise la même carte : il déplace sa recommandation, ajoute une option ou retire un constat là où il est d’accord et dit pourquoi là où il ne l’est pas.
+La carte s’ouvre alors sur ce qu’a dit le conseiller : s’il est d’accord, quelle option il choisit et pourquoi, et ce que le relecteur a changé.
+Le choix du conseiller est aussi indiqué sur cette option, et ce qu’il a vérifié est replié.
 Si la revue est déjà fermée, la carte montre le conseil tel qu’il a été donné.
 Une fois la carte changée, le bouton devient **Conseiller à nouveau**.
 Décider automatiquement et le balayage ne l’appuient jamais.

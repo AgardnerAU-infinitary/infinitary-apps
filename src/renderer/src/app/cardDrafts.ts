@@ -1,4 +1,5 @@
-import { CARD_DRAFTS } from "@shared/cardDrafts";
+import { CARD_DRAFTS, draftUnsent } from "@shared/cardDrafts";
+import type { Card } from "@shared/cards";
 import { fillShownBodies } from "../cards/draftFill";
 import { changesOff, isView } from "../devices/viewWords";
 import { ReadRound, windowReads } from "../plugins/reads/oneTime";
@@ -54,6 +55,38 @@ const localOf = (state: ShellState, cardId: string): DraftLocal => ({
 });
 
 /**
+ * Whether an ended card holds something the captain has not sent, so that its
+ * minus and Put every card aside put it aside: Close would delete the picks
+ * (docs/card-authoring.md, "What you left on a card that ended"). The count
+ * is there only where the first mate's computer keeps it; words and notes
+ * read from this window at once.
+ */
+export function endedUnsent(
+  state: Pick<ShellState, "unsentPicks" | "replyDrafts" | "replyNotes">,
+  card: Card,
+): boolean {
+  return (
+    card.ended !== undefined &&
+    draftUnsent({
+      unsentPicks: state.unsentPicks[card.id],
+      words: state.replyDrafts[card.id] ?? "",
+      notes: state.replyNotes[card.id] ?? [],
+    })
+  );
+}
+
+let running: DraftSync | null = null;
+
+/**
+ * Runs `leave` once every change here is with the first mate's computer, so what is unsent counts
+ * a pick made a moment ago. With none on its way it runs before this returns: a press drawn
+ * together with others must leave with them (./predictedCards.ts, `pressTogether`).
+ */
+export function onceDraftsSettle(leave: () => Promise<void>): Promise<void> {
+  return !running || running.settled ? leave() : running.settle().then(leave);
+}
+
+/**
  * Starts this window's side of the drafts: reads them now and at each
  * welcome, follows every change here and every live frame, and lets a card
  * that left the stack go.
@@ -76,6 +109,17 @@ export function startCardDrafts(
     lifecycle: (cardId) => {
       const card = homeCardsOf(get()).find((shown) => shown.id === cardId);
       return card ? (card.lifecycleId ?? null) : undefined;
+    },
+    ended: (cardId) =>
+      homeCardsOf(get()).some((listed) => listed.id === cardId && listed.ended !== undefined),
+    unsentPicks: (cardId, picks) => {
+      if (get().unsentPicks[cardId] === picks) return;
+      set((s) => ({
+        unsentPicks:
+          picks === undefined
+            ? withoutKey(s.unsentPicks, cardId)
+            : { ...s.unsentPicks, [cardId]: picks },
+      }));
     },
     apply: (cardId, parts) => {
       const filled = parts.answers ? fillShownBodies(cardId, parts.answers) : false;
@@ -253,6 +297,7 @@ export function startCardDrafts(
           replyDrafts: anew.reduce((left, id) => withoutKey(left, id), s.replyDrafts),
           replyNotes: anew.reduce((left, id) => withoutKey(left, id), s.replyNotes),
           reviewModelPicks: anew.reduce((left, id) => withoutKey(left, id), s.reviewModelPicks),
+          unsentPicks: anew.reduce((left, id) => withoutKey(left, id), s.unsentPicks),
         }));
       // A card or opening the stack now holds may have a draft this window
       // heard before it knew the card, or never read.
@@ -263,5 +308,6 @@ export function startCardDrafts(
   });
   windowReads.follow(readAll);
   void readAll();
+  running = sync;
   return sync;
 }

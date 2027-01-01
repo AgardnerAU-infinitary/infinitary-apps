@@ -55,6 +55,7 @@ import { arrivalOf } from "../settings/accountArrival";
 import { landingOf } from "../settings/settingsLanding";
 import { askWrapped } from "../settings/wrappedAsk";
 import { askThread } from "./askThread";
+import { endedUnsent, onceDraftsSettle } from "./cardDrafts";
 import { readCardsAgain } from "./cardsReadAgain";
 import { picturesRefusal, takePictures, takesAnyFiles, takesPictureSets } from "./composer";
 import { sendPress } from "./predictedCards";
@@ -87,6 +88,12 @@ export type CardSlice = {
   cardAnswers: Record<string, FrameAnswers>;
   /** The model picked on each card's review button menu, kept as its answers are (./reviewModelPicks.ts). */
   reviewModelPicks: Record<string, StoredReviewModelPick>;
+  /**
+   * How many picks an ended card's draft still holds unsent, as the first
+   * mate's computer counts them (`CardDraft.unsentPicks`): only for a card
+   * that ended, and only where that computer keeps an ended card's draft.
+   */
+  unsentPicks: Record<string, number>;
   /** Sets a card's review model pick, or clears it back to Auto. */
   setReviewModelPick: (cardId: string, pick: StoredReviewModelPick | null) => void;
   /**
@@ -399,6 +406,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
     cardActionErrors: {},
     cardAnswers: savedCardAnswers(),
     reviewModelPicks: savedReviewModelPicks(),
+    unsentPicks: {},
     threads: {},
     threadsLoaded: {},
     replyDrafts: {},
@@ -689,19 +697,20 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       }
       noteCardPress([cardId]);
       const card = get().cards.find((entry) => entry.id === cardId);
-      // An ended card's minus is Close, like its button: words in the field go
-      // with it, through the same press, rather than be lost.
-      const words = withAnythingElse([], get().replyDrafts[cardId] ?? "").length > 0;
-      if (card?.ended && (words || heldIn(cardId))) {
-        // Only a home that takes the field's notes, files and pictures gets them as a press.
-        void (
-          words || homeCarries()
-            ? get().pressNote(cardId, mounted)
-            : leaveSaying(set, cardId, () => leaveCard(card, cardId, mounted))
-        ).catch(() => {});
+      if (!card?.ended) {
+        void leaveSaying(set, cardId, () => leaveCard(card, cardId, mounted));
         return;
       }
-      void leaveSaying(set, cardId, () => leaveCard(card, cardId, mounted));
+      void onceDraftsSettle(async () => {
+        if (endedUnsent(get(), card))
+          return leaveSaying(set, cardId, () => window.infinitary.cards.minimize(cardId, true));
+        // Otherwise its minus is Close, like its button: what only this window holds,
+        // words an older home counts as nothing included, goes through the same press.
+        // Only a home that takes the field's notes, files and pictures gets them as a press.
+        const words = withAnythingElse([], get().replyDrafts[cardId] ?? "").length > 0;
+        if (words || (heldIn(cardId) && homeCarries())) await get().pressNote(cardId, mounted);
+        else await leaveSaying(set, cardId, () => leaveCard(card, cardId, mounted));
+      });
     },
     pressNote: async (cardId, mounted, input) => {
       const thisMac = get().thisMac;
@@ -929,8 +938,9 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         if (answers && cardAnswersBytes(answers) > CARD_ANSWERS_MAX_BYTES) {
           throw new Error(CARD_ANSWERS_TOO_LONG);
         }
-        // Answers alone leave only once the captain picked one, a Recommended pick included.
-        if (empty && (!answers?.length || !reading?.picked)) return;
+        // Answers alone leave only once the captain picked one, a Recommended pick included,
+        // or, on an ended card, took back one they had sent.
+        if (empty && (!answers?.length || !(reading?.picked || get().unsentPicks[cardId]))) return;
         const drawn = await marked;
         drawnFit([...images, ...drawn]);
         // The window's project filter rides a reply too: the first mate hears

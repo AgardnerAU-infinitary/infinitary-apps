@@ -4,7 +4,7 @@ package com.getinfinitary.kit
 internal object PhoneHello {
     /** The contract changes this phone understands, which the computer reads in its hello. */
     val CHANGES = listOf(
-        PhoneContract.frameParts, PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts,
+        PhoneContract.frameParts, PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts, PhoneContract.endedCardDrafts,
         PhoneContract.reviewModelMenu,
         PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown, PhoneContract.removalNotice,
         PhoneContract.planStepsInBody, PhoneContract.sentPictures, PhoneContract.sentFiles, PhoneContract.cardLabelFacts, PhoneContract.pastCardFiles,

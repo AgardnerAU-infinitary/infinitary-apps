@@ -232,6 +232,50 @@ it.each([
 );
 
 /**
+ * On a Linux computer that runs work and has no display, `work allow` and
+ * `work end` over SSH ended every time with "Missing X server or $DISPLAY"
+ * (INF-20219, found reproducing outside issue #1276): they wait for the
+ * running work's door, and Chromium's start ended them first. They now start
+ * the work mode's own display as `run` does; `status` still ends before
+ * Chromium starts, and Windows prepares its work folder for neither.
+ */
+it.each(["allow", "end"])(
+  "`work %s` on Linux with no screen starts the work mode's own display",
+  async (command) => {
+    platform.current = "linux";
+    vi.stubEnv("DISPLAY", "");
+    vi.stubEnv("WAYLAND_DISPLAY", "");
+    vi.mocked(startOwnDisplay).mockResolvedValue({
+      kind: "started",
+      display: ":7",
+      stop: () => {},
+    });
+    try {
+      expect(await prepareWorkMode([command])).toBe(true);
+      expect(startOwnDisplay).toHaveBeenCalledOnce();
+      expect(vi.mocked(startOwnDisplay).mock.calls[0]?.[0]).toMatchObject({
+        platform: "linux",
+        dataDir: "/nowhere/work",
+      });
+      expect(electronApp.exit).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  },
+);
+
+it.each([
+  { command: "status", on: "linux" as const },
+  { command: "allow", on: "win32" as const },
+  { command: "end", on: "win32" as const },
+])("`work $command` on $on starts with nothing prepared", async ({ command, on }) => {
+  platform.current = on;
+  expect(await prepareWorkMode([command])).toBe(true);
+  expect(startOwnDisplay).not.toHaveBeenCalled();
+  expect(workContext).not.toHaveBeenCalled();
+});
+
+/**
  * Task Scheduler keeps nothing a run writes, so a work run on a Windows PC
  * left no reason behind when an error ended it, or when one nothing caught
  * left it going without its home.

@@ -132,6 +132,11 @@ The card leaves Waiting on you, and the same card comes back by itself at that m
 Your picks and anything you typed come back with it.
 If you had seen it, it stays in front of you marked "Put off until 4:30 PM by your reply", or whatever brings it back, with one **Close**.
 
+When a card's author withdraws it, or its work ends, before you answered, what you picked or typed on it stays, even after a restart.
+The card says how many picks are not sent and shows **Send my answers** beside **Close**.
+**Send my answers** sends them to its author as one reply; **Close** deletes the picks not sent, and sends what you typed as a reply.
+You can put such a card aside with them still on it, and one you had already put aside stays there, marked as ended.
+
 ## Pointing at part of a card
 
 To say which part of a card your words are about, point at it.
@@ -344,7 +349,9 @@ When an independent review needs your choice, its **Review finding** card has an
 Press it to have another model weigh the findings before you answer: it reads the change, the card, your words and the reports, never the reviewer's or the builder's conversation, and says for each question whether the finding is correct, which option it would pick and whether a better one is missing.
 Nothing is answered or closed.
 The card leaves your stack and comes back once the reviewer has answered the advice, or at once if the advice could not run; you can open it early the same ways as a plan away for its critique.
-The reviewer revises the same card: it moves its recommendation, adds an option or withdraws a finding where it agrees, says why where it does not, and folds the advice into the card.
+The reviewer revises the same card: it moves its recommendation, adds an option or withdraws a finding where it agrees, and says why where it does not.
+The card then opens with what the adviser said: whether it agrees, which option it picks and why, and what the reviewer changed.
+The adviser's pick is also tagged on that option, and what it checked is folded.
 If the review has already closed, the card shows the advice as it was given.
 After the card changes, the button reads **Advise again**.
 Decide automatically and swiping never press it.

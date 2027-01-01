@@ -69,6 +69,8 @@ export type OwedItems = {
   acts: Record<number, string | null>;
   /** Since when each open item has been owed an answer. */
   owedSince: Record<number, string>;
+  /** Accepted pull requests the waiting-on-author timer closed that no marked reply answered yet. */
+  timedOut: number[];
 };
 export function loginsToRead(saved: Saved): string[];
 export function owedItems(input: Omit<Saved, "turns"> & { turns?: TurnIndex | null; since?: string | null; inFlight?: (number | Hold)[]; quiet?: number[]; local?: LocalSide | null; batchSize?: number }): OwedItems;

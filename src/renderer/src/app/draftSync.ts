@@ -85,6 +85,10 @@ export type DraftDeps = {
    * does not hold, which sends nothing until it does.
    */
   lifecycle: (cardId: string) => string | null | undefined;
+  /** Whether the card ended and the first mate's computer still lists it. */
+  ended: (cardId: string) => boolean;
+  /** An ended card's picks not sent, as the first mate's computer counts them; undefined for an open one's draft. */
+  unsentPicks: (cardId: string, picks: number | undefined) => void;
   /** Shows another window's change here; its write may reach `changed` before it returns. */
   apply: (cardId: string, parts: DraftParts) => void;
   send: (cardId: string, change: CardDraftChange) => Promise<CardDraftChanged>;
@@ -216,8 +220,18 @@ export class DraftSync {
       const read = byCard.get(cardId);
       // A card with no draft has an empty one of its current opening.
       if (read && !this.current(read)) continue;
-      const draft = read ?? emptyDraft(cardId);
       const saved = first ? this.saved(cardId) : null;
+      // A home that keeps no ended card's draft reads none, and one that does reads what the
+      // captain left there: none read says nothing of what this window shows, so it stays.
+      if (!read && this.deps.ended(cardId)) {
+        const marked = this.dirtyOf(cardId);
+        // What was typed as the card ended and had yet to go goes to the ended card's draft.
+        for (const [part, revision] of Object.entries(saved?.parts ?? {}))
+          if (!marked.has(part)) marked.set(part, revision);
+        this.flush(cardId);
+        continue;
+      }
+      const draft = read ?? emptyDraft(cardId);
       if (saved) {
         const marked = this.dirtyOf(cardId);
         const byPage = pageSetParts(this.deps.local(cardId));
@@ -327,6 +341,11 @@ export class DraftSync {
     }
     // A request that comes back can send the card's next group.
     while (this.flying.size > 0) await Promise.all([...this.flying.values()].map((f) => f.done));
+  }
+
+  /** Whether `settle` has nothing to wait for. */
+  get settled(): boolean {
+    return this.timers.size === 0 && this.flying.size === 0;
   }
 
   private schedule(cardId: string): void {
@@ -475,7 +494,10 @@ export class DraftSync {
       if (!was && canonical(local.get(part)) === canonical(value)) continue;
       take.set(part, value);
     }
-    if (!stale) this.heard.set(cardId, draft);
+    if (!stale) {
+      this.heard.set(cardId, draft);
+      this.deps.unsentPicks(cardId, draft.unsentPicks);
+    }
     this.persist(cardId);
     if (take.size === 0) return;
     this.applying = cardId;

@@ -8,7 +8,7 @@ import { focusWithRing } from "../design/focus";
 import { changesOff, changesOffWords, isView } from "../devices/viewWords";
 import type { OpenedItem } from "./CommunityItem";
 import { CommunityNotice, LINE } from "./CommunityLists";
-import { type MinePress, minePresses, mineStandsLine } from "./communityWords";
+import { type MinePress, mineHasPage, minePresses, mineStandsLine } from "./communityWords";
 import { ShareSaid, useShare } from "./ShareItem";
 import { ROW_GAP, SECTION_GAP, SectionLabel, SettingRow } from "./settingRows";
 import type { Community } from "./useCommunity";
@@ -29,14 +29,6 @@ const FOCUS_ROOM: React.CSSProperties = {
 };
 
 const itemKey = ({ kind, id }: MineItem) => `${kind}-${id}`;
-
-/** What the list still holds of the item, taken back or not. */
-const LISTED: ReadonlySet<MineItem["stands"]> = new Set([
-  "shared",
-  "taken-back",
-  "harmful",
-  "gone",
-]);
 
 export function CommunityMine({
   community,
@@ -98,7 +90,7 @@ export function CommunityMine({
         id={`community-mine-${itemKey(item)}`}
         title={item.name}
         onTitle={
-          LISTED.has(item.stands)
+          mineHasPage(item)
             ? () => onOpen({ id: item.id, kind: item.kind, name: item.name })
             : undefined
         }

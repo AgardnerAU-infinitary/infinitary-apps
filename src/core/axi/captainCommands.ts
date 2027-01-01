@@ -749,13 +749,13 @@ async function cardMove(
     verb === "aside" ? [id, true] : [id],
   );
   const now = (await placesNow()).get(id) ?? was;
-  // A card waiting off the stack, or ended, stays where it is. One waiting
+  // A card waiting off the stack, or ended on it with nothing unsent, stays where it is. One waiting
   // for its author's answer arrives on the stack, since that answer clears a
   // put aside (docs/card-threads.md, "Moving a card"); one waiting for a
   // merge or a close-out arrives as the move saved it, read from the stack
   // the window draws.
   const waits = own(now);
-  const stays = waits.place === "waiting" || now.place === "ended";
+  const stays = waits.place === "waiting" || (now.place === "ended" && was.place === "ended");
   const arrives =
     waits.place !== "waiting"
       ? undefined

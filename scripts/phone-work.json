@@ -71,7 +71,11 @@
   },
   "cards-drafts": {
     "iphone": {
-      "reads": 517,
+      "reads": 714,
+      "launches": 2
+    },
+    "ipad": {
+      "reads": 697,
       "launches": 2
     }
   },
@@ -276,6 +280,16 @@
     },
     "ipad": {
       "reads": 958,
+      "launches": 1
+    }
+  },
+  "settings-items": {
+    "iphone": {
+      "reads": 794,
+      "launches": 1
+    },
+    "ipad": {
+      "reads": 692,
       "launches": 1
     }
   },

@@ -4,7 +4,7 @@ import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { speaksInfinitaryNames } from "@shared/contractFeatures";
 import { preparedPublicationRemote } from "@shared/contributions";
-import { HERE } from "@shared/deviceNames";
+import { HERE, PLACE_SAID } from "@shared/deviceNames";
 import { computerForgeName } from "@shared/deviceSetup";
 import type { FmEvent } from "@shared/events";
 import { forgeOf, withoutSignIn } from "@shared/forge";
@@ -1184,13 +1184,17 @@ export class PlacedCopies {
       entries.map((entry) =>
         entry.from === deviceId && entry.at === left.at ? { ...entry, kept } : entry,
       ),
-      {
-        text: kept.sha
-          ? `${name} is back: it stopped running this task, and the working copy it left there stays there; what it held that never merged is saved here at ${kept.ref}`
+      saidLine(
+        kept.sha && kept.ref
+          ? said("recordNoteAwayCopyBackSaved", {
+              computer: name,
+              here: PLACE_SAID.here,
+              ref: kept.ref,
+            })
           : status.present
-            ? `${name} is back: it stopped running this task, and the working copy it left there stays there; it held nothing that never merged`
-            : `${name} is back and stopped running this task; it holds no working copy of it`,
-      },
+            ? said("recordNoteAwayCopyBackNothing", { computer: name })
+            : said("recordNoteAwayCopyBackNone", { computer: name }),
+      ),
     );
     this.options.awayCopyKept?.(taskId);
   }
@@ -1245,11 +1249,15 @@ export class PlacedCopies {
           ? { ...entry, kept: { ...entry.kept, removed: this.options.now() } }
           : entry,
       ),
-      {
-        text: kept.sha
-          ? `The working copy this task left on ${name} is removed there; what it held that never merged stays saved here at ${kept.ref}`
-          : `The working copy this task left on ${name} is removed there; it held nothing that never merged`,
-      },
+      saidLine(
+        kept.sha && kept.ref
+          ? said("recordNoteAwayCopyRemovedSaved", {
+              computer: name,
+              here: PLACE_SAID.here,
+              ref: kept.ref,
+            })
+          : said("recordNoteAwayCopyRemovedNothing", { computer: name }),
+      ),
     );
   }
 

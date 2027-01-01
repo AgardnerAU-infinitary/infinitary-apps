@@ -256,6 +256,16 @@ struct PhoneCardPane: View {
     var replyFits: Bool {
         reply.utf16.count <= PhoneLimits.reply && (!replyWords.isEmpty || !photos.isEmpty || !notes.isEmpty)
     }
+    /// An ended card keeps what the captain entered until they send or close it: Send my answers leads while anything waits.
+    var sendsAnswers: Bool { !card.isPast && card.value["ended"] != .null && session.cardDrafts.sendsAnswers(card.id) }
+    /// The minus's words: an ended card's says Put aside while anything waits, and Close, as the computer words it, otherwise.
+    var minusLabel: String {
+        sendsAnswers ? PhoneMessages.cardLeaveAside() : card.value["corner"]["label"].text ?? PhoneMessages.cardLeaveAside()
+    }
+    var minusRest: String {
+        sendsAnswers ? PhoneMessages.cardEndedAsideRest() : card.value["corner"]["restWords"].text ?? PhoneCardWords.putAsideRest
+    }
+    var unsentPicks: Int { session.cardDrafts.unsentPicks[card.id] ?? 0 }
     var takesReply: Bool { card.takesReplies && !card.isPast }
     /// INF-5608 piece 2: whether the card's buttons carry the field's photos and notes, or wait; a past card sends none.
     var carry: PhoneChoiceCarry {

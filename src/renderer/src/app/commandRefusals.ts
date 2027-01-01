@@ -142,6 +142,8 @@ export type WindowFacts = {
    */
   taskEditTags?: boolean;
   answerDoneReady?: boolean;
+  /** The shown card ended with something unsent, so Send my answers stands beside its Close. */
+  answersToSend?: boolean;
   /** The shown card offers Share in its menu (docs/card-links.md). */
   shareReady?: boolean;
   /** The shown card was shared and counts what came in from its links. */
@@ -261,13 +263,15 @@ function questionRefusal(s: RefusalState): string | null {
   return steps > 0 ? null : m.refuseThisCardAsksNoQuestions();
 }
 
-function choiceRefusal(s: RefusalState, index: number): string | null {
+function choiceRefusal(s: RefusalState, facts: WindowFacts, index: number): string | null {
   if (s.view !== "home") return m.refuseSettingsIsOpen();
   if (s.recording) return m.refuseARecordingIsRunning();
   const entry = shownEntry(s);
   if (!entry) return m.refuseNoCardIsShown();
   // A live note's one button counts as its only choice (INF-2794).
-  const choices = entry.actions.length || ("noteDone" in entry && entry.noteDone ? 1 : 0);
+  const choices =
+    entry.actions.length ||
+    ("noteDone" in entry && entry.noteDone ? 1 + (facts.answersToSend ? 1 : 0) : 0);
   if (isHeldEntry(entry) || choices === 0) return m.refuseThisCardHasNoButtons();
   if (index >= choices) return m.refuseThisCardHasNoSuchChoice();
   if (s.pendingCardActions[entry.id]) return m.refuseThisCardIsWorking();
@@ -282,10 +286,10 @@ function choiceRefusals(): {
   ) => string | null;
 } {
   return {
-    "cards.choice-1": (s) => choiceRefusal(s, 0),
-    "cards.choice-2": (s) => choiceRefusal(s, 1),
-    "cards.choice-3": (s) => choiceRefusal(s, 2),
-    "cards.choice-4": (s) => choiceRefusal(s, 3),
+    "cards.choice-1": (s, facts) => choiceRefusal(s, facts, 0),
+    "cards.choice-2": (s, facts) => choiceRefusal(s, facts, 1),
+    "cards.choice-3": (s, facts) => choiceRefusal(s, facts, 2),
+    "cards.choice-4": (s, facts) => choiceRefusal(s, facts, 3),
   };
 }
 

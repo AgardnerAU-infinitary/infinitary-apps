@@ -75,6 +75,15 @@ a list short enough not to scroll leaves the body's bar in sight.
 The pictures `capture_panel` takes carry the root's mark, its direction and the panel's rail, so they show the same bars (`src/main/host/panelCaptureDocument.ts`).
 `tests/e2e/scroll-bars.spec.ts` reads every bar in the window and its pages, drags each from 9 px inside its edge, and on a Mac switches the bars while the app runs.
 
+## Styles that follow a state
+
+A part of the window that looks different while something else is on the page wears its own mark, an attribute its component sets from the store, and the style reads that mark:
+the message box's dock wears `data-gate-up` while the first launch's gate shows (`useGateUp`, `src/renderer/src/app/FirstRunGate.tsx`).
+A selector that hangs `:has()` on `html` or `:root` instead makes the browser search the whole page and work out styles again at every change to it, even while what it looks for is not there.
+Every typed letter and every word a crewmate streams is such a change.
+`scripts/root-has.ts` refuses one in the stylesheets of the window, the app's own panels and the built-in runbooks' panels;
+its list keeps the three rules that reserve room for open side panels and the one that tints the translucent window behind Settings, and only shrinks.
+
 ## Task record and content-panel sizing
 
 `tests/e2e/frame-scrollbar-threshold.spec.ts` independently probes the other auto-height `FrameMount` surfaces with width-consuming 15px scrollbars in isolated Electron windows.
@@ -406,28 +415,88 @@ After the fade the figures' animation loops stop until the character is shown ag
 
 ## When the figures can be seen
 
-The first mate and the crew draw 60 frames a second while they can be seen, and run no frames while they cannot (the captain's answer on INF-10069's plan: "keep 60fps but when window is not visible then we should pause the work").
-Both loops run through `useAnimationLoop` (`character/motion.ts`), which stops a loop while any of three facts holds:
+The first mate and the crew draw at most 60 frames a second while they can be seen,
+and run no frames while they cannot (the captain's answer on INF-10069's plan:
+"keep 60fps but when window is not visible then we should pause the work").
+The window is see-through,
+so macOS blends every changed pixel of it with the desktop again in each display refresh that changes any:
+a figure that drew on every refresh of a 120 Hz display would cost that blend twice as often,
+however little it drew.
+Both loops run through `useAnimationLoop` (`character/motion.ts`),
+and every loop there asks one shared beat (`character/drawBeat.ts`) whether to draw in a refresh,
+so the first mate and the crew draw in the same ones:
+every refresh at 60 Hz,
+every second one at 120 Hz,
+and an average of 60 a second at 75,
+90 or 144 Hz.
+A loop's first frame and its first frame seen again draw in the next refresh,
+off the beat,
+and so does each move of a drag or a zoom (`chooseCamera`,
+`crew/CrewOrbit.tsx`),
+so the scene follows the hand at the display's own rate.
+`character/drawBeat.test.ts` holds the beat and `tests/browser/animation-loop-beat.test.tsx` the figures on it.
+The crew's two canvases are as large as what they draw, for the same blend (`docs/crew-orbits.md`, "The crew layer is as large as its drawing").
+
+`useAnimationLoop` stops a loop while any of four facts holds:
 
 - **The page is hidden.**
   Chromium marks it so while the window is minimized, hidden, fully covered by another window or on another Space.
+- **The window is parked.** macOS lets no program move a window wholly off the displays.
+  A window manager with workspaces of its own, such as AeroSpace, leaves an edge of each put away window on one.
+  Chromium still marks that window's page visible.
+  The captain's pick on INF-21934's plan is "Yes, stop at once when parked".
+  The main process (`src/main/parkedWindow.ts`) reads the window as parked while no display shows 8 points of it both across and down.
+  Across counts only the display's work area, since AeroSpace leaves its strip beside a Dock on that side and the rest runs on behind it.
+  Down counts the whole display, since a window dragged into the band of a Dock at the bottom still shows beside the Dock.
+  One limit follows: a window that shows only in the band of a Dock on the left or right reads as parked.
+  It reads again at each move, resize and change of the displays, and tells the page over `inf:window:parked`.
+  AeroSpace and PaperWM leave 1 point by default and Paneru 5, while a crewmate's mark is 13 points across at rest.
+  So the figures keep moving in a window dragged mostly off an edge while a person can see one.
+  A Wayland desktop tells no window where it stands, so none reads as parked there, nor does a browser's page.
+  The top bar's sound mark rests with the figures there while the music plays on (`docs/ambient-music.md`).
+  The phone apps have no such window.
 - **Nobody is present.**
   On a locked screen, a sleeping display or a screen saver Chromium marks no window hidden, so the loops follow the main process's presence reading (`src/main/presence.ts`, `ambient/presence.ts`), which reads a lock already in place when the app starts and ends a sleeping display or screen saver at the first touch or unlock even when its own end never arrives (`docs/ambient-music.md`, "When nobody is at the computer").
   An isolated run reads no presence unless `INFINITARY_PRESENCE=system` is set, so a journey's loops never stop for this.
 - **The character is behind the card stack.**
   `HomeMate` sets it once the fade over `--dur-slow` has ended (`character/behindCards.ts`); only the home character's loops follow it.
 
-A stopped loop draws nothing; while the page is hidden or the figures are behind the stack, each figure also gives back its canvas's pixels (`figuresGiveBack` and `releaseCanvas`, `character/motion.ts`): the crew's near and far layers and the first mate's canvas keep their CSS size but hold a 0 x 0 backing, since the crew's two layers are each about the size of the window and the first mate's is 300 x 300, with four times as many pixels on a Retina screen, all held in the page and the GPU process while nobody sees them.
+A stopped loop draws nothing;
+while the page is hidden or the figures are behind the stack,
+each figure also gives back its canvas's pixels (`figuresGiveBack` and `releaseCanvas`,
+`character/motion.ts`):
+the crew's near and far layers and the first mate's canvas keep their CSS size but hold a 0 x 0 backing,
+since the crew's two layers are each as large as what they draw,
+up to the whole window and past it,
+and the first mate's is 300 x 300,
+with four times as many pixels on a Retina screen,
+all held in the page and the GPU process while nobody sees them.
 The first frame seen sizes each canvas again and draws it whole; it is an animation frame, which runs before the page paints, and `HomeMate` clears the behind-the-stack fact in a layout effect, before the frame the fade back in starts on, so a figure is never blank when shown.
-While nobody is present alone the page is still drawn on screen, and the presence reading can reach it up to 2 s after someone is back (`src/main/presenceWatch.ts`), so the pictures stay; a canvas that holds none then, one that mounted, was resized or was given back meanwhile, draws once, so it is never blank when shown.
+While the window is parked its page is still drawn, and the window can be back on the display before the page hears of it, so the pictures stay and the return never shows an empty stage.
+While nobody is present alone the page is still drawn on screen,
+and the presence reading can reach it up to 2 s after someone is back (`src/main/presenceWatch.ts`),
+so the pictures stay;
+in either case a canvas that holds none,
+one that mounted,
+was resized or was given back meanwhile,
+draws once,
+so it is never blank when shown.
 A journey's first mate idle wait (`waitForFirstmateIdle`, `tests/e2e/crew.ts`) reads a 0-wide canvas as one that has stepped, so it still reads the label behind a card.
 The state name on the first mate's canvas and the crew's working and idle count stay current, because they are the signal, not the paint.
 Each changes only on an event, so the loop's `step` runs one frame that draws nothing when one comes: a prop of the first mate, a request on its channel (`character/emoteSignal.ts`, `character/flicker.ts`), or a change to the crew model.
 A state that ends on its own time, an emote or a submit's grace, steps again when it ends (`FirstmateMachine.nextChangeAt`).
 Shown again, a loop draws at once; the stage clock has run on meanwhile, and on that first frame the crew model first runs the last 2.5 s it missed in 50 ms steps (`crew/catchUp.ts`), so its springs stand where a loop that never stopped would have them and the first frame shown does not jump.
 A reduced-motion still draws once more when shown, so it shows the state reached meanwhile.
-`figuresSeen` and `onFiguresSeenChange` read and follow the same three facts for anything else that runs only while the crew can be seen: the crew's state-word clock (`docs/first-launch.md`, "The crewmate's state words") stops with the loop, after one read that cuts a word being shown.
-`tests/browser/figures-pause.test.tsx` holds the three facts, the label behind the stack and the given-back pixels drawn again in the first frame seen, and `tests/browser/crew-state-word-unseen.test.ts` the state-word clock.
+The hidden page and nobody being present are `windowSeen` (`ambient/windowSeen.ts`),
+which the computers' readings a window asks for rest by too (`docs/helper/readings-rest-unseen.md`);
+a parked window still asks for its readings.
+`figuresSeen` and `onFiguresSeenChange` read and follow the same four facts for anything else that runs only while the crew can be seen:
+the crew's state-word clock (`docs/first-launch.md`,
+"The crewmate's state words") stops with the loop,
+after one read that cuts a word being shown.
+`tests/browser/figures-pause.test.tsx` holds the four facts,
+the label behind the stack and the given-back pixels drawn again in the first frame seen,
+and `tests/browser/crew-state-word-unseen.test.ts` the state-word clock.
 
 ## The text cursor
 
@@ -570,7 +639,7 @@ A table, code, a picture group, a lone picture or a drawing whose parent is the 
 One inside a folded section, a panel, a grid, a row, a list item, a table cell, a control or any other box keeps to its box at the column's width, as on the stage.
 A table with a fixed layout, such as a change story's Before and After, takes the whole room so its columns stay even, and a picture stands up to 720px tall instead of 360px, in a table cell too.
 A picture offered as an option breaks out as its whole box, which is never narrower than the column, and its heading wraps inside that box.
-A body with change bars is wider by their gutter so its text stays centered, and a bar beside a part that breaks out moves left with that part.
+A body with change bars is wider by their gutter so its text stays centered, and a bar beside a part that breaks out, or whose figure holds a drawing or picture that does, moves left with it.
 A preview keeps the layout its author wrote for a Full card: the whole body is centered at 1,040px.
 Cards on the stage never carry the mark, so they lay out as before; a panel's card and a task's browser have no card body and keep their whole width.
 The iPhone and iPad app's maximized card (an iPad on its side, an open Duo) sends no mark, so its body lays out as before.

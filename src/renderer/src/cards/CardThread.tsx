@@ -198,12 +198,15 @@ const chatIcon = (
  */
 const CHAT_KEY = "⏎";
 
+type Caret = Pick<HTMLTextAreaElement, "selectionStart" | "selectionEnd" | "selectionDirection">;
+
 /**
  * The card's field had the focus when it left one place for the other (the
  * card's foot, or the thread column beside it): the field that takes its
- * place takes the focus too, as one field that never moved would keep it.
+ * place takes the focus and its caret too, as one field that never moved
+ * would keep them. A new field starts its caret before the first word.
  */
-const focusCarried = new Set<string>();
+const focusCarried = new Map<string, Caret>();
 
 /**
  * Chat opened a card's thread (`ChatButton`'s `onOpen`): its field takes the
@@ -446,13 +449,25 @@ export function ReplyRow({
     return () => observer.disconnect();
   }, []);
   useLayoutEffect(() => {
-    if (focusCarried.delete(cardId) || focusOpened.delete(cardId)) field.current?.focus();
+    const caret = focusCarried.get(cardId);
+    focusCarried.delete(cardId);
+    if (focusOpened.delete(cardId) || caret) field.current?.focus();
+    if (caret)
+      field.current?.setSelectionRange(
+        caret.selectionStart,
+        caret.selectionEnd,
+        caret.selectionDirection,
+      );
     const own = field.current;
     return () => {
       // Read before the field leaves the page: the one that replies it in
       // the same commit takes the focus; one that never comes forgets it.
       if (!own || document.activeElement !== own) return;
-      focusCarried.add(cardId);
+      focusCarried.set(cardId, {
+        selectionStart: own.selectionStart,
+        selectionEnd: own.selectionEnd,
+        selectionDirection: own.selectionDirection,
+      });
       queueMicrotask(() => focusCarried.delete(cardId));
     };
   }, [cardId]);
