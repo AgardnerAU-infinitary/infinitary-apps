@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "crewmates",
       "title": "A busy check is no longer reported to its crewmate as doing nothing",
-      "body": "When a crewmate runs a big build or check, the app now also counts the programs it sees that build or check start outside its own group. Before, a check working hard through a tool such as pnpm could be reported as using almost no processor, with advice to stop it if it was stuck, and its memory use could read far too low. When builds or checks of equal priority wait their turn, the one whose task really uses the least memory now starts first; how much room each needs before it starts has not changed.",
+      "body": "When a crewmate runs a big build or check, the app now also counts the programs it sees that build or check start outside its own group. Before, a check working hard could be reported as using almost no processor, with advice to stop it if it was stuck, and its memory use could read far too low. Those programs now also count when the app decides which of several waiting builds or checks of equal priority starts first. How much room each needs before it starts has not changed.",
       "noPicture": "No screen changes: what changes is the use the app measures for a build or check and what its crewmate is told.",
       "noDocsSite": "The docs site's Let heavy runs wait their turn section does not say how a run's memory or processor use is measured, so no page needs to change.",
       "provenance": { "origin": "change" }
