@@ -8,7 +8,7 @@
  */
 
 import { execFile } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -19,7 +19,7 @@ import { discordAuthor, FILING_ACCOUNT, isFromDiscord, relayedFor } from "./disc
 import { readMethodTemplates } from "./draft-check.mjs";
 import { inFlightFrom, readTaskAnswers } from "./in-flight.mjs";
 import { isAutomation, isBotCrewReply, leftAlone, loginOf, mayWrite, WORKFLOW_BOT, WRITES } from "./outside.mjs";
-import { GITHUB_HANDS_OVER, onGitHubsList, windowOf } from "./sending.mjs";
+import { GITHUB_HANDS_OVER, LOCAL_AFTER, localFrom, onGitHubsList, windowOf } from "./sending.mjs";
 import { newestFirst } from "./shadow/newest-artifact.mjs";
 import { CHECK_FAILS, WHY } from "./whose-turn.mjs";
 
@@ -156,16 +156,20 @@ const repliedByLabel = (item) => labelsOf(item).some((name) => REPLIED_LABELS.in
  * A comment marked `crewReply` is a reply GitHub's side posted, and counts as the crew's. An item
  * with a `discord` author is that person's, and a comment marked `relay` there holds an outside
  * person's words (discord-mark.mjs); `markDiscord` sets both. `local`
- * is given by a local round alone, which shares the open issues with GitHub's side: `now`; `sends`,
- * whether GitHub's side hands over; `news`, items a finished step has something to say on, with when;
- * and `waiting`, items a live waiting task carries. Then an issue GitHub handed over is listed
+ * is given by a local round alone, which shares the open issues with GitHub's side: `now`, when it
+ * read them; `sends`, whether GitHub's side hands over; `news`, items a finished step has something
+ * to say on, with when; and `waiting`, items a live waiting task carries. Then an issue GitHub handed over is listed
  * until a waiting task carries it and again on news, on `unanswered` news whatever the crew replied
  * since, and, while GitHub hands over, an unlabeled one only once it left GitHub's list
- * (`onGitHubsList`); one labeled `pr-welcome`, which GitHub never takes, at once. `quiet` numbers
- * the items a round owed nothing and nothing moved since (`quietItems`), which no batch holds.
- * `inFlight` names the items live tasks hold, each a number or a hold as `holdsOf` reads it.
+ * (`onGitHubsList`); one labeled `pr-welcome`, which GitHub never takes, at once. One nobody answered
+ * never leaves GitHub's list, so `overdue` names those GitHub had for too long, oldest filed first.
+ * `quiet` numbers the items a round owed nothing and nothing moved since (`quietItems`), which no
+ * batch holds. `inFlight` names the items live tasks hold, each a number or a hold as `holdsOf` reads it.
  *
  * An accepted pull request the timer closed is listed, and named in `timedOut`, until a marked reply answers it.
+ *
+ * `unreplied` is given by GitHub's side alone: items an earlier list saw whole with no crew reply,
+ * which `since` may now hide.
  *
  * `turns` is GitHub's newest index of whose turn each item is, or null: a pull request whose check
  * fails waits on its author through any reply the index read, and an edit or reopening that answered
@@ -181,6 +185,7 @@ export function owedItems({
   pushes = [],
   inFlight = [],
   quiet = [],
+  unreplied = [],
   local = null,
   turns = null,
   batchSize = BATCH_SIZE,
@@ -207,6 +212,7 @@ export function owedItems({
   const flying = holdsOf(inFlight);
   const resting = new Set(quiet);
   const rested = [];
+  const knownUnreplied = new Set(unreplied);
   // The label follows a listing pull request's opening by some minutes; its base says so at once.
   const baseOf = new Map(pulls.map((pull) => [pull.number, pull.base?.ref ?? pull.base_ref]));
   const news = new Map();
@@ -218,6 +224,7 @@ export function owedItems({
 
   const fresh = [];
   const follow = [];
+  const overdue = [];
   /** Since when each open item has been owed an answer, by number. */
   const owedSince = {};
   const timedOut = [];
@@ -271,12 +278,13 @@ export function owedItems({
       else skipped.unchanged++;
       return;
     }
-    // Every comment since `since` is seen, so an item filed since then, or any item on a full
-    // sweep, with no crew comment seen has no crew reply at all.
-    const wholeHistory = sinceMs === null || created >= sinceMs || Number(item.comments ?? 0) === 0;
+    // Every comment since `since` is seen, so an item filed since then, one known to have had no crew
+    // reply before it, or any item on a full sweep, with no crew comment seen has no crew reply at all.
+    const wholeHistory = sinceMs === null || created >= sinceMs || Number(item.comments ?? 0) === 0 || knownUnreplied.has(item.number);
+    const answered = newestCrew !== null || !wholeHistory;
     const newAct = newestOutside !== null && (newestCrew === null || newestOutside > newestCrew);
     const owedFrom =
-      newestCrew === null && wholeHistory
+      !answered
         ? created
         : newAct
           ? Math.min(...outside.filter((time) => newestCrew === null || time > newestCrew))
@@ -287,12 +295,15 @@ export function owedItems({
       const hasNews = news.has(item.number) && (newestCrew === null || news.get(item.number) > newestCrew);
       if (handedOver) {
         if (waiting.has(item.number) && !newAct && !hasNews && !unanswered.has(item.number)) return skipped.unchanged++;
-        return newestCrew === null && wholeHistory ? fresh.push({ ...entry, key: created }) : follow.push(entry);
+        return answered ? follow.push(entry) : fresh.push({ ...entry, key: created });
       }
       if (hasNews) return follow.push(entry);
-      if (local.sends && !labels.includes(PR_WELCOME) && owedFrom !== null && onGitHubsList(owedSince[item.number], local.now)) return skipped.onGitHub++;
+      if (local.sends && !labels.includes(PR_WELCOME) && owedFrom !== null && onGitHubsList(owedSince[item.number], local.now, { answered })) {
+        if (local.now >= localFrom(owedSince[item.number])) overdue.push({ number: item.number, key: created });
+        return skipped.onGitHub++;
+      }
     }
-    if (newestCrew === null && wholeHistory) {
+    if (!answered) {
       fresh.push({ number: item.number, key: created, act: Math.max(created, newestOutside ?? -Infinity) });
     } else if (newAct) {
       follow.push({ number: item.number, key: newestOutside, act: newestOutside });
@@ -319,7 +330,19 @@ export function owedItems({
   for (let i = 0; i < listed.length; i += batchSize) batches.push(listed.slice(i, i + batchSize));
   // `acts`: each listed item's newest outside act as an ISO time, or null where no act moves it.
   const acts = Object.fromEntries(entries.map((e) => [e.number, e.act === null ? null : new Date(e.act).toISOString()]));
-  return { since, listed: listed.length, noReply: fresh.length, fresh: fresh.map((entry) => entry.number), batches, skipped, rested, acts, owedSince, timedOut };
+  return {
+    since,
+    listed: listed.length,
+    noReply: fresh.length,
+    fresh: fresh.map((entry) => entry.number),
+    overdue: overdue.sort(order).map((entry) => entry.number),
+    batches,
+    skipped,
+    rested,
+    acts,
+    owedSince,
+    timedOut,
+  };
 }
 
 /**
@@ -567,7 +590,7 @@ function listOf(value, file) {
  * or no list is named there and left unread instead of stopping the reading.
  */
 export function readSaved(dir, refused) {
-  const saved = { open: [], closed: [], comments: [], permissions: {}, pulls: [], pushes: [], pages: {}, handoff: {}, turns: {}, discordRead: [], commentsRead: [] };
+  const saved = { open: [], closed: [], comments: [], permissions: {}, pulls: [], pushes: [], pages: {}, openReadAt: Infinity, handoff: {}, turns: {}, discordRead: [], commentsRead: [] };
   const crewReplies = new Set();
   /** Words read only for their Discord mark, dropped once it is known. */
   const issueWords = new Map();
@@ -604,6 +627,7 @@ export function readSaved(dir, refused) {
         const list = listOf(value, name);
         saved[kind[1]].push(...list);
         saved.pages[file] = list.length;
+        if (kind[1] === "open") saved.openReadAt = Math.min(saved.openReadAt, statSync(join(dir, name)).mtimeMs);
       }
     } catch (error) {
       if (!refused) throw error;
@@ -636,6 +660,10 @@ export function labLines(lab, { now, firstToday }) {
   const monday = new Date(now).toLocaleDateString("en-US", { weekday: "long", timeZone: "America/Los_Angeles" }) === "Monday";
   return [...(LAB_OFF[lab.off] ? [LAB_OFF[lab.off]] : []), ...(monday && firstToday && lab.week ? [weekLine(lab.week)] : [])];
 }
+
+/** What the list step's report says of the issues GitHub's side left with no reply or label for too long. */
+export const overdueLines = (overdue) =>
+  overdue.length ? [`GitHub's intake left ${overdue.length === 1 ? "an issue" : `${overdue.length} issues`} with no reply or label for over ${LOCAL_AFTER / HOUR} hours: ${overdue.map((n) => `#${n}`).join(", ")}.`] : [];
 
 /** The newest artifact kept that a listed run of its workflow made: its run, its id and the saved index. */
 function newestMade({ run: runs, artifact: artifacts, index }) {
@@ -929,7 +957,8 @@ async function main() {
     if (missing.length) throw new Error(missing.join("\n"));
     const batchSize = Number(values["batch-size"]);
     const { run, artifact, index, lab } = saved.handoff;
-    const local = { now, sends: GITHUB_HANDS_OVER, news: [...flight.news, ...labNews(index)], waiting: flight.waiting };
+    // A list can wait hours in line once its reads are saved, and a label GitHub put on since is not in them.
+    const local = { now: saved.openReadAt, sends: GITHUB_HANDS_OVER, news: [...flight.news, ...labNews(index)], waiting: flight.waiting };
     const fresh = saved.turns.index && now - at(saved.turns.index.readAt) <= TURNS_KEPT ? saved.turns.index : null;
     const resting = quietItems({ ...saved, quiet: flight.quiet, news: local.news });
     const { moved, untold } = await movedByMain(resting, process.cwd());
@@ -948,7 +977,7 @@ async function main() {
     if (flight.roundsUnread) console.log("The record's earlier rounds could not be read, so items they owed nothing are listed again.");
     if (untold.size) console.log(`Git could not compare ${untold.size} items with main, so they are listed again: ${[...untold].join(", ")}`);
     for (const digest of result.digests) console.log(`Digest batch, run ${digest.run}, artifact ${digest.artifact}, file ${digest.file}: ${digest.items.join(", ")}`);
-    for (const line of labLines(lab, { now, firstToday: since === null })) console.log(line);
+    for (const line of [...overdueLines(result.overdue), ...labLines(lab, { now, firstToday: since === null })]) console.log(line);
     if (result.timedOut.length) console.log(`Accepted pull requests the waiting-on-author timer closed (${result.timedOut.length}): ${result.timedOut.join(", ")}`);
     if (flight.unheld.length) console.log(`Accepted items no open task holds (${flight.unheld.length}): ${flight.unheld.join(", ")}`);
     result.batches.forEach((batch, i) => console.log(`Batch ${i + 1}: ${batch.join(", ")}`));

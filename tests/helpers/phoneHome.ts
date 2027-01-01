@@ -65,7 +65,7 @@ import { startPhoneCall } from "./phoneCall";
 import { phoneCapture } from "./phoneCapture";
 import { keepHarbourCardFiles } from "./phoneCardFiles";
 import { phoneCardReadControls } from "./phoneCardReads";
-import { carriedHeard, raiseCarriedCard, showCarriedPast } from "./phoneCarried";
+import { carriedHeard, raiseCarriedCard, raiseLateCard, showCarriedPast } from "./phoneCarried";
 import { phoneCatchUpCommands } from "./phoneCatchUp";
 import { keepChoiceEngine, phoneChoiceBody, STALL_SCRIPT } from "./phoneChoiceCard";
 import {
@@ -381,8 +381,8 @@ export async function startPhoneHome(
       readings.stalledCuts += 1;
     });
   });
-  await new Promise<void>((resolve) => stalledServer.listen(0, "127.0.0.1", resolve));
-  const stalledPort = (stalledServer.address() as { port: number }).port;
+  const stalledPort = await claimedPort();
+  await new Promise<void>((resolve) => stalledServer.listen(stalledPort, "127.0.0.1", resolve));
   // INF-1168: every TCP connection to the home's own port, whatever its handshake becomes. When the
   // phone's own handshake deadline cuts a slow but genuine handshake here, no request arrives, so
   // only this count sees that attempt.
@@ -507,8 +507,8 @@ export async function startPhoneHome(
       if (!relayFrozen) end();
     });
   });
-  await new Promise<void>((resolve) => relayServer.listen(0, "127.0.0.1", resolve));
-  const relayPort = (relayServer.address() as { port: number }).port;
+  const relayPort = await claimedPort();
+  await new Promise<void>((resolve) => relayServer.listen(relayPort, "127.0.0.1", resolve));
   subscribe("net.server.socket", countAttempt);
   // A refusal is a connection request pairing admits no device for: the 401 a removed phone reads.
   const pairing = core.services.devices;
@@ -1513,7 +1513,7 @@ export async function startPhoneHome(
               },
             },
             actions: [
-              { id: "later", label: "Not yet" },
+              { id: "later", label: "Not yet", follows: "The chart waits on its branch." },
               {
                 id: "merge",
                 label: "Merge",
@@ -1590,7 +1590,7 @@ export async function startPhoneHome(
             sinceSeenLabel: englishOf(sinceSeenSaid(sinceSeen)),
             sinceSeenSummary: MERGE_SINCE_SEEN_SUMMARY,
             why: "Why",
-            blast: `${RISK_WORDS.blast.label} · ${RISK_WORDS.blast.levels.low}`,
+            blast: `${RISK_WORDS.blast.label}\u2003${RISK_WORDS.blast.levels.low}`,
             sentLead: PAST_CARD_WORDS_LEAD,
             anythingElse: ANYTHING_ELSE_ANSWER,
             requiredLead: REQUIRED_ACTIONS_LEAD,
@@ -1858,8 +1858,8 @@ export async function startPhoneHome(
               [card.id],
             );
           const said = await controlBody(request);
-          const { id } = (said ? JSON.parse(said) : {}) as { id?: string };
-          const raised = raiseCarriedCard(core, id);
+          const { id, late } = (said ? JSON.parse(said) : {}) as { id?: string; late?: boolean };
+          const raised = late ? raiseLateCard(core) : raiseCarriedCard(core, id);
           cardIDs.carried = raised.id;
           turnsBeforeRelease = firstmateTurnsEnded;
           result = raised;
@@ -3089,8 +3089,8 @@ export async function startPhoneHome(
   };
   const control = createServer(controlListener(answer));
   keepControlConnection(control);
-  await new Promise<void>((resolve) => control.listen(0, "127.0.0.1", resolve));
-  const controlPort = (control.address() as { port: number }).port;
+  const controlPort = await claimedPort();
+  await new Promise<void>((resolve) => control.listen(controlPort, "127.0.0.1", resolve));
   return {
     url: `http://127.0.0.1:${controlPort}/${token}`,
     observations: () => [

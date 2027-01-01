@@ -306,7 +306,7 @@ export function browserCommands(): Record<string, AxiCommand<BrowserConnection>>
     ),
     snapshot: command(
       "snapshot [@ref] [--from <line>] [--find <words>] [--full]",
-      `Read the page again as an outline window: from the top, from a line, or around some words. --full shows every line. With a ref, read a passage marked cut short in full. Text you did not type yourself once the captain handed the page back reads ${HIDDEN_VALUE_WORDS}.`,
+      `Read the page again as an outline window: from the top, from a line, or around some words, whose lines then have refs. --full shows every line. With a ref, read a passage marked cut short in full. Text you did not type yourself once the captain handed the page back reads ${HIDDEN_VALUE_WORDS}.`,
       async (args, browser) => {
         const spec = "snapshot [@ref] [--from <line>] [--find <words>] [--full]";
         const [first, ...rest] = args.positional;
@@ -350,7 +350,7 @@ export function browserCommands(): Record<string, AxiCommand<BrowserConnection>>
     ),
     click: command(
       "click @ref",
-      `Click a control by its ref. A click on a link waits for the page it opens. ${rules.payment}. ${rules.review}. ${rules.document}.`,
+      `Click a control, or anything else on the page that has a ref. A click on a link waits for the page it opens. ${rules.payment}. ${rules.review}. ${rules.document}.`,
       async (args, browser) => {
         if (args.positional.length !== 1)
           invalid("click needs one ref", usage("click", "click @ref"));

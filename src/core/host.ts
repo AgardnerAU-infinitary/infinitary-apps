@@ -2,6 +2,7 @@ import type { KeymapSnapshot } from "@shared/keymap";
 import type { FrameLibPins } from "@shared/plugins/frameLib";
 import type { ResourceMemory, ResourceMemoryGate } from "@shared/resources";
 import type { SecretsDesktop } from "@shared/secrets";
+import type { SecretsUnlock } from "@shared/secretsUnlock";
 import type { TaskBrowserField, TaskBrowserInput } from "@shared/taskBrowser";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import type { VoiceDownloadProgress } from "@shared/voice";
@@ -149,7 +150,8 @@ export type HostKeychainOutcome =
 
 export type HostKeychainUnlockOutcome =
   | { kind: "unlocked" }
-  | { kind: "failed"; code?: number; message: string };
+  /** `timedOut`: the dialog's allowance ran out, so macOS gave no code. */
+  | { kind: "failed"; code?: number; message: string; timedOut?: true };
 
 export type HostKeychain = {
   /** Attribute probe: never reads the secret, so it never raises the grant dialog. */
@@ -218,6 +220,22 @@ export const CLIENT_CERTIFICATE_REFUSED = "ERR_BAD_SSL_CLIENT_AUTH_CERT";
 /** An element's place on the page, in the page's own viewport pixels. */
 export type HostBrowserBox = { x: number; y: number; width: number; height: number };
 
+/** A place on a task browser page's viewport. */
+export type HostBrowserPoint = { x: number; y: number };
+
+/** What choosing an option from the element a ref names came to. */
+export type HostChosen =
+  /** A native list took it. */
+  | { kind: "chosen" }
+  /** A list the page draws itself: the option to press with real input. */
+  | { kind: "option"; target: number }
+  /** A closed list, which shows its options once pressed. */
+  | { kind: "closed" }
+  | { kind: "no-match"; options: string[] }
+  /** `apart`: the options of that label sit in different lists. */
+  | { kind: "ambiguous"; apart: boolean }
+  | { kind: "not-a-list" | "disabled" | "covered" };
+
 export type HostConsoleLevel = "log" | "debug" | "info" | "warning" | "error";
 /** Only diagnostic metadata crosses the host seam, never payloads or headers. */
 export type HostBrowserNetwork =
@@ -247,7 +265,8 @@ export type HostPageEvents = {
   /**
    * The page raised a dialog (docs/task-browser.md, "A page's dialog"): the
    * host holds the page's call until the core answers, then answers the
-   * dialog in the frame that raised it.
+   * dialog in the frame that raised it. A leave question the host kept from
+   * being drawn is over as it is told, and takes no answer.
    */
   onDialog: (dialog: HostPageDialog) => Promise<HostDialogAnswer>;
   /**
@@ -287,7 +306,8 @@ export type HostPageEvents = {
 /**
  * A page's dialog (`HostPageEvents.onDialog`): its kind as the engine names
  * it (`alert`, `confirm`, `prompt` or `beforeunload`), its message, the
- * address of the frame that raised it, a prompt's own filled-in answer, and
+ * address of the frame that raised it (the page's own, for a leave question
+ * the host kept from being drawn), a prompt's own filled-in answer, and
  * `ended`, which settles once the dialog is gone however it closed.
  */
 export type HostPageDialog = {
@@ -523,13 +543,23 @@ export type HostBrowserPage = {
   nodes: () => Promise<BrowserNode[]>;
   /** Scroll an element into view and answer its box; null when it has none. */
   box: (target: number) => Promise<HostBrowserBox | null>;
+  /**
+   * Scroll an element into view and move the pointer to a part of it that no
+   * control, frame or other clickable part inside it, and nothing over it,
+   * covers: a click there reaches the element alone. `covered` when it has no
+   * such part, null when it has no box.
+   */
+  clearPoint: (target: number) => Promise<HostBrowserPoint | "covered" | null>;
   /** Give a file field these files, as a person's pick in a picker would. */
   setFiles: (target: number, paths: readonly string[]) => Promise<void>;
   /** A real left click at a point of the viewport. */
   click: (point: { x: number; y: number }) => Promise<void>;
   hover: (point: { x: number; y: number }) => Promise<void>;
-  /** Drag between elements sharing the viewport; false when either is absent. */
-  drag: (source: number, destination: number) => Promise<boolean>;
+  /**
+   * Drag between elements sharing the viewport; false when either is absent.
+   * With `clear`, the source is held as `clearPoint` finds it.
+   */
+  drag: (source: number, destination: number, options?: { clear?: boolean }) => Promise<boolean>;
   /** Focus an element; `selectAll` selects what it holds, so typing replaces it. */
   focus: (target: number, options?: { selectAll?: boolean }) => Promise<void>;
   /** Text typed into whatever has focus, as a person's typing would arrive. */
@@ -537,15 +567,10 @@ export type HostBrowserPage = {
   press: (key: BrowserKey) => Promise<void>;
   scroll: (direction: "up" | "down" | "top" | "bottom") => Promise<void>;
   /**
-   * Choose a list's option by its label or value: `chosen`, the option
-   * labels when none matched, or `not-a-list` for an element that is not one.
+   * Choose a list's option by its label or value. With `orType`, a field
+   * that takes typed words answers `not-a-list`, for the typing to fill.
    */
-  choose: (
-    target: number,
-    option: string,
-  ) => Promise<
-    { kind: "chosen" } | { kind: "no-match"; options: string[] } | { kind: "not-a-list" }
-  >;
+  choose: (target: number, option: string, options?: { orType?: boolean }) => Promise<HostChosen>;
   capture: (options: {
     fullPage: boolean;
     /** Photograph only this element; null when it has no visible box. */
@@ -559,7 +584,10 @@ export type HostBrowserPage = {
   watch: (onFrame: (frame: HostBrowserFrame) => void) => () => void;
   /**
    * The visible page as a JPEG at two pixels per point, as base64, or
-   * nothing where the engine cannot take one safely. The page sees no
+   * nothing where the engine cannot take one safely, or when the page changed
+   * its size or document meanwhile or never answered: the page may then be
+   * asked for another. Rejects when the browser refuses one on a page that
+   * stayed, where asking again would only be refused again. The page sees no
    * resize. A watched page's still is answered only after the page's next
    * picture was handed to the watcher, so a page that changed around it is
    * known to have. One at a time: the caller waits for the last to answer.
@@ -892,8 +920,8 @@ export type HostCapabilities = {
   readonly secrets?: {
     custody: SecretCustody;
     authentication?: FreshAuthentication;
-    /** The person's explicit Unlock gesture; ordinary reads must never prompt. */
-    unlock?: () => Promise<boolean>;
+    /** The person's explicit Unlock gesture and what it came to; ordinary reads must never prompt. */
+    unlock?: () => Promise<SecretsUnlock>;
     /**
      * GNOME Keyring's own password methods (docs/secrets.md, "From a window
      * on another computer"), which Unlock and Set up keyring use with a

@@ -76,7 +76,7 @@ import { forgeSigninReads } from "./scenarios/forgeSigninReads";
 import { githubChange } from "./scenarios/githubChange";
 import { mergeWriteGuard } from "./scenarios/mergeWriteGuard";
 import { unsafeDataReader } from "./scenarios/unsafeDataReader";
-import { showCard, shownCard } from "./stack";
+import { expectNoCard, showCard, shownCard } from "./stack";
 import { pressKey, typeInto } from "./windowKeys";
 
 /**
@@ -463,7 +463,8 @@ for (const runtime of READER_RUNTIMES) {
       }),
       "Enter",
     );
-    await expect(readerCard).toBeHidden();
+    // The press leaves the screen at once and is sent only after its time to Undo.
+    await expectNoCard(page, UNSAFE_DATA_READER_CARD.title);
     const followup = (await page.evaluate(() => window.infinitary.tasks.board())).tasks.find(
       (row) => row.title === UNSAFE_DATA_READER_FOLLOWUP.title,
     );

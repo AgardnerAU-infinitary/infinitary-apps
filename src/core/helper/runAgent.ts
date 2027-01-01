@@ -323,10 +323,19 @@ export async function runAgentStartable(context: RunAgentContext): Promise<boole
 
 /** Whether the run starts at this user's login: what Start at login says while the window stands beside it. */
 export function runAgentAtLogin(context: RunAgentContext): boolean {
-  if ("schtasks" in context) return readRunTask(runTaskFile(context.dataDir))?.atLogin === true;
-  return "launchctl" in context
-    ? existsSync(loginAgentFile(context))
-    : systemdOf(context).startsAtLogin(unitFile(context));
+  return startsAtLogin(
+    "schtasks" in context ? "win32" : "launchctl" in context ? "darwin" : "linux",
+    context,
+  );
+}
+
+/** The same, read from the files alone, for a reader that asks no service manager. */
+export function startsAtLogin(
+  platform: string,
+  files: Pick<RunAgentContext, "label" | "dataDir" | "homeDir" | "unitsDir">,
+): boolean {
+  if (platform === "win32") return readRunTask(runTaskFile(files.dataDir))?.atLogin === true;
+  return existsSync(platform === "darwin" ? loginAgentFile(files) : wantedBy(unitFile(files)));
 }
 
 /**

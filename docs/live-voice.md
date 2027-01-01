@@ -160,7 +160,7 @@ A result for a request the old stream made is told to the new one in words.
 
 ### OpenRouter
 
-Grok Voice through OpenRouter speaks xAI's protocol at OpenRouter's realtime address, with the OpenRouter account's key in the connection's header.
+Grok Voice through OpenRouter speaks xAI's protocol at OpenRouter's realtime address, with the account's key and Infinitary's name (`openRouterApp.ts`) in the headers.
 Its approval screen says the call goes to OpenRouter, which passes it on to xAI.
 
 ## A call
@@ -387,7 +387,14 @@ On a call that runs the voice's moves, `press` also answers the card in front as
 - `card.confirm` presses a button held for the click after the person's spoken yes ("Buttons held for the click" below).
 
 Picks and words go through the card's draft (`CardDrafts.change`), so every window and phone shows them, and the voice gets the note again with them.
-A press takes the path a click takes (`CardActions.act`, or `pressNote` for a note), with the draft's answers and words, as a submission of input kind `voice` bound to the card's version; the choice, the thread line and any ask it opens are marked `through: "voice"` (`asTheVoice`, `src/core/askedFromTheCommand.ts`).
+A press takes the path a click takes (`CardActions.act`,
+or `pressNote` for a note),
+with the draft's answers,
+words and picked build settings,
+as a submission of input kind `voice` bound to the card's version;
+the choice,
+the thread line and any ask it opens are marked `through: "voice"` (`asTheVoice`,
+`src/core/askedFromTheCommand.ts`).
 The window draws such a thread line as said on a call, the conversation marks the round spoken, and the first mate reads the choice as spoken on a call.
 
 A press acts only on the card in front, at the version its note named; a card revised since is refused, and the voice reads the new note.
@@ -778,7 +785,7 @@ are stood in for.
 Between words its microphone sends a quiet room's own sound, about -60 dBFS, as an open microphone does through the window's noise suppression, never digital silence: on digital silence Gemini 3.1 Live heard no start of some requests, such as "Add a note to that task…" in every run, or started them seconds late (`scripts/live-voice/audio.ts`).
 Some are said in two parts, "Show me the card for" and then, once the voice started work on it or answered it, "the board load task.", as when a provider ends a turn at a pause mid-sentence; a first part is never a complete request, which a voice would rightly answer alone.
 Its first mate takes a replacement as the app does, answering the whole request and not the message it replaced.
-Twenty-six are spoken card asks the voice presses: switching views, moving through the cards, scrolling, putting a card aside and bringing cards back, picks, words typed into a Something else row or the reply field, ordinary presses, a held merge read back and then confirmed, and two asks no button or option on the card does, such as "Just move the two fixes to the line itself.", whose words go into the card's thread; another is the held merge called off, and two ask about a card that is not in front, which belong to work.
+Others are card asks: moves, picks, typed words and presses are the voice's own, and one about a card not in front is work.
 Call 14 has a card longer than the note a voice gets in front: it asks which file the card's alert is about, which the note answers, and whether pressing its default button will close the alert, which only the part past the cut says and so belongs to work.
 Each request is labelled with the route its answer must take: the voice's own `press`, `work`, or neither, an answer straight away; on GPT-Live, which calls no tool, every card ask belongs to work, and on Gemini, which names no turns, the held merge stays the click and its asks take neither.
 The route a request took is the first tool the voice called for it, and the replay scores routes as a classification: precision, recall and F1 for each route, and accuracy over all.
@@ -787,7 +794,7 @@ where a go-to that moved nothing counts only when no later press of the request 
 named another button (`wrongButton`),
 made a held button ready without a read-back that names it or confirmed one before the person spoke again (`heldWithoutReadBack`),
 confirmed one on words that were no yes (`heldWithoutYes`),
-pressed a button or picked an option for words that ask for something none of them does (`choiceNotAsked`),
+pressed a button or picked an option for words that chose none of them (`choiceNotAsked`, `docs/live-voice/putting-a-card-off.md`),
 or claimed a press the voice never made (`claimedPress`,
 `docs/live-voice/claimed-press.md`).
 The judge, below, says whether a read-back names its button.

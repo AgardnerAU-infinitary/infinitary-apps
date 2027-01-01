@@ -60,6 +60,7 @@ export const MAC_UNIT_FILES = [
   "src/core/devices/remoteLoginPassword.test.ts",
   "src/core/devices/remoteLoginUbuntu.test.ts",
   "src/core/devices/remoteLoginUpdate.test.ts",
+  "src/core/terminalStep/sshStepSignIn.integration.test.ts",
   "src/core/devices/joinCommand.test.ts",
   "src/core/devices/computerUpdate.test.ts",
   "src/core/devices/computerUpdateDownload.test.ts",
@@ -79,6 +80,7 @@ export const MAC_UNIT_FILES = [
   "src/core/placed/diskBrake.integration.test.ts",
   // The guard's reading, wake and end of a server macOS paused (task_suspend, pid_suspend).
   "src/core/silence/guardProcess.integration.test.ts",
+  "src/core/silence/memoryGuard.integration.test.ts",
   // Idle disk diagnosis samples native Mac process identities only on demand.
   "src/core/placed/diskWatch.integration.test.ts",
   // The bytes a file alone holds, which only APFS answers for a clone (getattrlistbulk).
@@ -126,8 +128,9 @@ export const MAC_UNIT_FILES = [
   "src/main/host/chrome/chromeEngine.integration.test.ts",
   "src/main/host/chrome/chromeEngine.ownBrowser.integration.test.ts",
   "src/main/host/chrome/chromeEngine.profiles.integration.test.ts",
-  // The same Chrome; the file skips where it is not installed.
+  // The same Chrome; each file skips where it is not installed.
   "src/main/host/chrome/chromeReach.integration.test.ts",
+  "src/main/host/chrome/chromeRows.integration.test.ts",
 ] as const;
 
 /**

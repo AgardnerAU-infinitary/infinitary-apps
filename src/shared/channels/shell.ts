@@ -427,6 +427,14 @@ export const shellChannels = {
     request: z.tuple([windowFenceSchema.shape.token]),
     response: okSchema,
   },
+  // The window sent what it still held as the app quits or shows another first mate
+  // (`inf:window:leaving`, src/main/leavingWindows.ts).
+  "inf:window:left": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: okSchema,
+  },
   // The system's folder picker, opened at a starting folder when given:
   // the chosen folder's path, or null when the person cancels. Choosing
   // writes nothing; the caller saves the pick through its own channel.

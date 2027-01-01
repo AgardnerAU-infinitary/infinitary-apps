@@ -53,6 +53,7 @@ import type { AppPaths } from "../paths";
 import { ComputerLoads, placedPriorities, placedRebuilds } from "../placed/computerLoads";
 import { ComputerResourceFeed, crewAtWork } from "../placed/computerResourceFeed";
 import { ComputerResources } from "../placed/computerResources";
+import { guardsCrewPrograms } from "../placed/crewPrograms";
 import { startCrewWatch } from "../placed/crewWatch";
 import { diskPausesAt } from "../placed/diskPauses";
 import type { DiskComputerSample } from "../placed/diskWarning";
@@ -108,7 +109,7 @@ import { appBundleOf, joinCommand } from "./joinCommand";
 import { MacQuestions } from "./macQuestions";
 import { NearbyMacs } from "./nearby";
 import { DevicePairing } from "./pairing";
-import { PhoneDoor } from "./phoneDoor";
+import { PhoneDoor, sayDoorClosed } from "./phoneDoor";
 import { PublishedBuilds, standInTapFetch } from "./publishedBuilds";
 import { RemoteLogin } from "./remoteLogin";
 import { ResetFarewells, removeThereOverSsh } from "./resetFarewells";
@@ -277,7 +278,7 @@ export async function startHomeDevices(options: {
   /** Each project's batch line, which says whose approved change waits for a rebuild (`owesRebuild`). */
   repos: Pick<RepoRegistry, "get" | "onBatch">;
   /** The crewmates' shells this Mac started, by process group (`shellGroupsOf`). */
-  shellGroups: Pick<ShellGroups, "of">;
+  shellGroups: Pick<ShellGroups, "of" | "follow">;
   emit: CoreEventSink;
   broadcastEvent: (event: FmEvent) => void;
   /** The ids this Mac's rail protects for a provider: a computer's Codex and Grok lists are judged by it. */
@@ -374,6 +375,7 @@ export async function startHomeDevices(options: {
     owners: { shells: (group) => options.shellGroups.of(group) },
     ...(options.step ? { step: options.step } : {}),
   });
+  guardsCrewPrograms({ shellGroups: options.shellGroups, loadLine });
   const localResources = new ResourceSampler({
     ...(host.someoneUsing ? { someoneUsing: host.someoneUsing } : {}),
     ...(host.resourceMemory
@@ -866,7 +868,18 @@ export async function startHomeDevices(options: {
   let phoneDoor: PhoneDoor | undefined;
   let opening: Promise<void> | undefined;
   let doorStopped = false;
+  // One write at a time, each reading the rule as it starts, so the last one leaves it as it is.
+  let saying = Promise.resolve();
+  const sayClosed = () => {
+    saying = saying
+      .then(() => sayDoorClosed(paths.phoneDoorDir, networkClosed() && !doorStopped))
+      .catch((error: unknown) => {
+        // Another computer that asks then hears only that Infinitary here is too old.
+        console.warn(`[devices] could not say the door is closed: ${String(error)}`);
+      });
+  };
   const followDoor = () => {
+    sayClosed();
     if (networkClosed() || doorStopped) {
       phoneDoor?.close();
       phoneDoor = undefined;

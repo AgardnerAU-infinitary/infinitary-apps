@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import type { BrowserCommandContext } from "vitest/node";
-import type { IdleReading, LayoutProbe, LayoutReading } from "./browserProvided";
+import type { IdleReading, LayoutProbe, LayoutReading, MarkedOffReading } from "./browserProvided";
 
 /**
  * The journeys' own Playwright helpers, run on a plain page of the browser
@@ -200,5 +200,51 @@ export async function pressOnNewPicture(context: BrowserCommandContext): Promise
     } as unknown as Parameters<typeof clickOnPage>[0];
     await clickOnPage(app, page, "new", "about:srcdoc", "shop");
     return page.locator("canvas").getAttribute("data-pressed");
+  });
+}
+
+/**
+ * Sends `key` with `pressKey` of `tests/e2e/windowKeys.ts` to a button that
+ * is marked off, as Secrets' Clear now is until the copy's own reply
+ * arrives: it takes focus and drops a press. The button comes on once a key
+ * reached it or 30 frames passed, so a helper that does not wait is always
+ * heard while it is still off.
+ */
+export async function keyOnMarkedOff(
+  context: BrowserCommandContext,
+  key: string,
+  whileOff = false,
+): Promise<MarkedOffReading> {
+  const { pressKey } = await context.project.import<typeof import("../e2e/windowKeys")>(
+    join(context.project.config.root, "tests/e2e/windowKeys.ts"),
+  );
+  return onPlainPage(context, async (page) => {
+    await page.setContent(
+      '<!doctype html><button aria-disabled="true">Clear now</button><button>Next</button>',
+    );
+    const button = page.getByRole("button", { name: "Clear now" });
+    await button.evaluate((node) => {
+      const isOff = () => node.getAttribute("aria-disabled") === "true";
+      node.dataset.presses = "0";
+      node.addEventListener("click", () => {
+        if (!isOff()) node.dataset.presses = String(Number(node.dataset.presses) + 1);
+      });
+      node.addEventListener("keydown", () => {
+        node.dataset.heard = isOff() ? "off" : "on";
+      });
+      let frames = 0;
+      const frame = () => {
+        if (node.dataset.heard !== undefined) return;
+        frames += 1;
+        if (frames < 30) requestAnimationFrame(frame);
+        else node.removeAttribute("aria-disabled");
+      };
+      requestAnimationFrame(frame);
+    });
+    await pressKey(button, key, { whileOff });
+    return {
+      heard: await button.getAttribute("data-heard"),
+      presses: Number(await button.getAttribute("data-presses")),
+    };
   });
 }

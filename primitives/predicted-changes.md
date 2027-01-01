@@ -18,6 +18,7 @@ Do not predict what only the first mate's computer can judge, such as whether a 
 Do not predict an open: what it brings forward has to be read first.
 Do not keep a flag, a hidden id or a copied list in a control to make it look quicker; class its request instead.
 Do not queue a press for later: out of reach, it is refused where it is made, in words.
+The one exception waits on purpose: a press that closes a card is held 4 seconds for Undo ("The wait before a send").
 
 ## Owner and entry points
 
@@ -35,6 +36,10 @@ Do not queue a press for later: out of reach, it is refused where it is made, in
   and when the link is back (`sendWatched`,
   `linkNow`,
   `onLinkBack` in [`../src/renderer/src/app/sentChanges.ts`](../src/renderer/src/app/sentChanges.ts)).
+- The wait before a card's press is sent:
+  `stepWait` and `choiceWaits` in [`../src/renderer/src/app/pressWait.ts`](../src/renderer/src/app/pressWait.ts),
+  pure,
+  driven by `holdPress` in `predictedCards.ts`.
 - The cards' ledger: `stepLedger`, `drawnCards` and `drawnThread` in [`../src/renderer/src/app/pressLedger.ts`](../src/renderer/src/app/pressLedger.ts), pure.
 - The pressed cards' pages: `selectSlots` in [`../src/renderer/src/cards/stageSlots.ts`](../src/renderer/src/cards/stageSlots.ts), given `pressedAway` from the ledger.
 - The window's lists: `predictionSlice`, `sendPress` and `pressTogether` in [`../src/renderer/src/app/predictedCards.ts`](../src/renderer/src/app/predictedCards.ts).
@@ -52,6 +57,8 @@ A press is `sent`, then `accepted`, `refused` or `lost`:
 
 - **Sent**: drawn over the last list, in the order made.
 - **Accepted**: it stays drawn until a list shows it, or for 15 seconds (`PRESS_WAIT_MS`), then goes with nothing said.
+  While updates its answer went ahead of are still on their way (`linkNow().behind`, `docs/connection.md`, "Pacing and liveness"), the wait starts over, since the list that shows it is among them.
+  It also starts over while the window reads the cards again after a drop, until that read lands or fails.
 - **Refused**, by an error or by a `{ refusal }` or `{ ok: false }` inside the answer:
   it goes at once,
   the card is back in its place with the words of the refusal,
@@ -61,6 +68,7 @@ A press is `sent`, then `accepted`, `refused` or `lost`:
   Only the two pressed last are kept once they have left (`WAITING_LIMIT`),
   since the app serves few scripted pages at once;
   an older one comes back as a fresh page, with the same words of the refusal.
+  When the question it answered is gone, no card comes back: what the press carried goes to the message box, with the words of the refusal under it (`refusedPress.ts`).
 - **Lost**, when the connection went and the press's own answer never came:
   at the drop,
   or once the link is back for a reply, a button or a Got it,
@@ -69,9 +77,62 @@ A press is `sent`, then `accepted`, `refused` or `lost`:
   One lost while such a list is being read gets the next, asked for as soon as that one is in.
   One that was not brings the card or the words back with "Could not confirm the change", and is never sent again.
 
-A list that shows the change, or a card that changed or left meanwhile, ends the press quietly.
+A list that shows the change, or a card that changed or left meanwhile, ends the press quietly; a button's or a Got it's refusal that comes after that is still said.
 Presses on one card's place settle in the order made, and so do the replies in one thread and the sightings of one card.
 Several presses made as one, such as putting every card aside, are drawn in one move (`pressTogether`).
+
+### The wait before a send
+
+A press that closes a card can be taken back for 4 seconds (`UNDO_MS`),
+in the desktop window, the card overlay and the page in a browser.
+It is `waiting` first: drawn as done, held in that window alone and not sent.
+The crew hear nothing of it, and another window still shows the card and can answer it.
+The note, picks, files and pictures stay in the card's draft until the send, so Undo brings back the same live page, with the caret in the field.
+A window holds one waiting press.
+
+It ends one way, once:
+
+- **Sent**:
+  its time is up,
+  another card is pressed,
+  the window leaves for another first mate,
+  a page in the phone layout is hidden,
+  or the window, its tab or the app closes.
+  Its request then takes the ledger's own path, as `sent`.
+- **Taken back**: Undo, the undo key (`docs/keyboard.md`, "The undo key") or `cards.undo`; nothing is sent and nothing is recorded.
+- **Dropped**:
+  the link to the first mate's computer went, however briefly,
+  or a list shows the card revised, ended, closed or gone.
+  It is never sent later, and the card says why.
+  When the question it answered is gone, the window's one line does,
+  and what the press carried goes to the message box, as for a refusal (`refusedPress.ts`).
+
+The press keeps the version of the card it was made on, and the first mate's computer checks it at the send as it does any press.
+The time stands still while the pointer or the keyboard is on Undo.
+The pointer counts once it moves there: Undo can come up right under the pointer that made the press, which holds nothing back.
+A reply on another card ends no wait.
+
+These go at once, after the press that waits, if any:
+Put aside,
+Critique and Advise,
+a choice that opens something or raises the computer's password prompt,
+one that asks first, such as Discard or **Review carefully** on someone else's pull request,
+one that keeps its card open,
+every choice on a Secrets card,
+**Send my answers** on an ended card,
+a button in a card's own body,
+and what a call's voice chose, which no window sends.
+
+A closing page sends in its `pagehide`, within the event, since it has no later turn.
+A phone may suspend a page left for another app without one, so there the page sends as it is hidden.
+A quit ends the first mate before its windows, and a switch to another first mate leaves this one,
+so the app first asks each window that holds something,
+and the card overlay,
+to send it (`LeavingWindows` in [`../src/main/leavingWindows.ts`](../src/main/leavingWindows.ts)) and waits for its answer at most 2 seconds.
+A send that did not get through leaves the card open; a crash sends nothing.
+
+The cases and the choices that wait are one fixture, `PressWait.json` beside the phone kits' others, which every app with this Undo replays.
+A phone's own Undo after a swipe is its deck's ([the iPhone app](../docs/ios.md), "Cards on the phone").
 
 ### A saved view in Settings
 
@@ -129,14 +190,14 @@ or in a line above the message box when its card is not on the stage.
 Those words go as the card is pressed again or replied to.
 A button in a card's own body hears its refusal too,
 and after a lost answer it hears nothing until a list says whether the press was made.
-The card overlay leaves with its last card only once that card's press is settled,
-since nothing else would show the refusal.
+The card overlay leaves with its last card only once that card's press is settled and its answer dealt with (`pressUnderWay`),
+since nothing else would show the refusal, on the card or in the message box.
 A lost answer that no list settles is asked about again every 15 seconds while the first mate's computer is in reach, so no press waits for good.
 An older list still on its way when a newer reading overtook it can draw a card as it was for the moment until the lists behind it land.
-Closing the window drops the ledger: the next one draws the lists as they are.
+Closing the window sends a waiting press and drops the ledger: the next one draws the lists as they are.
 Why a press in Settings was not made is said once its place is gone too:
 on the project's or the automation's line when only its page was left,
-and otherwise in the window's one line for it, above the message box or at the foot of Settings (`pressNotice`).
+and otherwise in the window's one line for it, under the message box or at the foot of Settings (`pressNotice`).
 A press whose answer was lost, in a part of Settings since left, is said there as not confirmed when the first mate's computer cannot be read.
 
 ## Uses
@@ -154,8 +215,14 @@ A press whose answer was lost, in a part of Settings since left, is said there a
   lists and one drop of the link,
   with what the link asks once it is back,
   over the real ledger,
-  and what the window says of each once all has landed.
+  and what the window says of each once all has landed;
+  a press that waits is sent at most once,
+  never after Undo, a change to its card or a drop of the link,
+  and always ends.
+- [`../src/renderer/src/app/pressWait.test.ts`](../src/renderer/src/app/pressWait.test.ts): the shared cases of the wait, and which choices wait.
+- [`../tests/e2e/card-undo.spec.ts`](../tests/e2e/card-undo.spec.ts): Undo by press and key, what goes at once, and a window closed or an app quit during the wait.
 - [`../src/renderer/src/app/predictedCards.test.ts`](../src/renderer/src/app/predictedCards.test.ts): where a refused or unconfirmed press leaves its card and words.
+- [`../src/renderer/src/app/refusedPress.test.ts`](../src/renderer/src/app/refusedPress.test.ts): what a press refused after its question left puts in the message box.
 - [`../src/renderer/src/cards/stageSlots.test.ts`](../src/renderer/src/cards/stageSlots.test.ts) and [`../tests/browser/card-refusal-same-body.test.tsx`](../tests/browser/card-refusal-same-body.test.tsx):
   a card pressed away comes back as the same page when refused.
 - [`../src/renderer/src/settings/settingSave.bounded.test.ts`](../src/renderer/src/settings/settingSave.bounded.test.ts):

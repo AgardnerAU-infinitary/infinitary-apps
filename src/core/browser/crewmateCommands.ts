@@ -30,6 +30,7 @@ import { crewmateEngineRefusal } from "./engineRefusal";
 import { captureFileName, writePicture } from "./evidenceFiles";
 import { pageKeyRule } from "./keyShapes";
 import {
+  CLICKABLE,
   HIDDEN_VALUE_WORDS,
   keysHidden,
   marksById,
@@ -41,12 +42,13 @@ import {
   type RefEntry,
   type RefStanding,
   refusedRefWords,
+  rowPassage,
   typedHidden,
   unreadKeyOn,
   unreadTypedOn,
 } from "./outline";
 import { clip, guardRefusalLead, refusalWords } from "./pageNotices";
-import { foundWords, nextBlock, type WindowAsk, windowOf } from "./window";
+import { foundWords, holdsWords, nextBlock, type WindowAsk, windowOf } from "./window";
 
 /**
  * A crewmate's browser commands (docs/task-browser.md, "What a crewmate
@@ -268,7 +270,8 @@ export const DID_NAME_MAX = 40;
 
 /** A control in the captain's line: its name quoted, or its kind. */
 export function nameOf(entry: RefEntry): string {
-  return entry.name ? quoted(clip(entry.name, DID_NAME_MAX)) : `a ${entry.role || "control"}`;
+  if (entry.name) return quoted(clip(entry.name, DID_NAME_MAX));
+  return `a ${entry.role === CLICKABLE ? "control" : entry.role || "control"}`;
 }
 
 /** The host an address names, lower case, for the guard's record of it. */
@@ -375,7 +378,12 @@ export async function answer(
   // Read after the page: Chrome says a load stopped before it says that load
   // brought the hidden page back.
   if (entry.hidden) return hiddenAnswer(browser, notice, lead);
-  const outline = outlinePage(nodes, entry.refs, outlineOptions(browser));
+  const outline = outlinePage(nodes, entry.refs, {
+    ...outlineOptions(browser),
+    ...(ask.kind === "find"
+      ? { found: (words, line) => line >= (ask.from ?? 1) && holdsWords(words, ask.words) }
+      : {}),
+  });
   const window = windowOf(outline.lines, ask);
   const samePage = action?.entry === entry && action.refs === entry.refs;
   const head = pageHead(browser);
@@ -985,7 +993,10 @@ export class CrewmateCommands {
         `${labelOf(entry)} is not on the page now (hidden or removed); run ${browserCommand("snapshot")} to see the page as it is.`,
       );
     }
-    const passage = passageOf(onPage, browser.current.refs, options, pageKeyRule(page));
+    const passage =
+      entry.role === CLICKABLE
+        ? { hidden: false as const, ...rowPassage(read, browser.current.refs, entry.ref, options) }
+        : passageOf(onPage, browser.current.refs, options, pageKeyRule(page));
     if (passage.hidden) {
       return answer(browser, `${labelOf(entry)} ${HIDDEN_VALUE_WORDS}.`, {
         kind: "around",
@@ -997,7 +1008,7 @@ export class CrewmateCommands {
       mark?.datetime ? `time: ${mark.datetime}` : undefined,
       mark?.title ? `title: ${quoted(mark.title)}` : undefined,
     ].filter((line): line is string => line !== undefined);
-    const more = passage.omitted > 0 ? `\n(${passage.omitted} more characters not shown.)` : "";
+    const more = passage.omitted ? `\n(${passage.omitted} more characters not shown.)` : "";
     const lead = [
       `Full text of ${labelOf(entry)}:`,
       passage.text || "(This line has no text.)",

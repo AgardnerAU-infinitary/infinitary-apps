@@ -139,14 +139,18 @@ export function DevicesTab() {
   const thisMac = useShellStore((s) => s.thisMac);
   // Several first mates kept: Your first mates leads, with Leave on the shown row.
   const several = useShellStore((s) => switches(s.firstMates));
-  if (remoteOff) return <HomeDevicesTab remoteOff />;
+  if (remoteOff)
+    return (
+      <>
+        {/* It says why this computer can show no other first mate. */}
+        {!isView(thisMac) && <FirstMatesSection />}
+        <HomeDevicesTab remoteOff />
+      </>
+    );
   if (!isView(thisMac)) {
     return (
       <>
-        {/* Another first mate is reached as its window, a kind the list may leave out. */}
-        {policy && (!remoteAllows || remoteAllows.includes("computer-windows")) && (
-          <FirstMatesSection />
-        )}
+        {policy && <FirstMatesSection />}
         <HomeDevicesTab
           policyPending={!policy}
           policyFailed={failed}

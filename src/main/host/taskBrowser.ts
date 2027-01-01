@@ -945,9 +945,13 @@ async function drivePage(
       await drawn.wait();
       await commands.hover(point);
     },
-    drag: async (source, destination) => {
+    clearPoint: async (target) => {
       await drawn.wait();
-      return commands.drag(source, destination);
+      return commands.clearPoint(target);
+    },
+    drag: async (source, destination, options) => {
+      await drawn.wait();
+      return commands.drag(source, destination, options);
     },
     capture: (options) =>
       besideStill(state, () =>

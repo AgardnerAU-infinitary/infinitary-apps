@@ -5,6 +5,7 @@ import { currentLanguage } from "@shared/i18n/current";
 import { wordedLine } from "@shared/i18n/said";
 import { wordedActivity, wordedCardEndings, wordedRunsOn } from "@shared/i18n/wordedActivity";
 import type { CorePushChannel } from "@shared/ipc";
+import { isLostAnswer } from "@shared/lostAnswer";
 import { panelQuotaSnapshot } from "@shared/panelQuota";
 import { panelComputerResources } from "@shared/panelResources";
 import type { PanelFeedLine } from "@shared/personal/contracts";
@@ -13,6 +14,7 @@ import type { ComputerResourcesView } from "@shared/resources";
 import type { ProjectView, TaskBoard, TaskBoardDelta, TaskDetail, TaskView } from "@shared/tasks";
 import { presentBoard, presentProjects, presentTask } from "@shared/taskWaiting";
 import { windowSeen } from "../../ambient/windowSeen";
+import { firstReads } from "../../app/firstReads";
 import { useShellStore } from "../../app/store";
 import { type ReadApi, ReadExecutor } from "./executor";
 import { ReadRound } from "./oneTime";
@@ -210,10 +212,14 @@ function rememberFound(tasks: readonly TaskView[]): void {
  * argument, and is asked for the whole board instead.
  */
 export function readBoardWithoutClosed(round = new ReadRound()): Promise<TaskBoard> {
-  return round.ask("inf:tasks:board", [{ closed: false }], () =>
+  const ask = () =>
     window.infinitary.tasks
       .board({ closed: false })
-      .catch(() => round.ask("inf:tasks:board", [], () => window.infinitary.tasks.board())),
+      .catch(() => round.ask("inf:tasks:board", [], () => window.infinitary.tasks.board()));
+  return round.ask(
+    "inf:tasks:board",
+    [{ closed: false }],
+    () => firstReads.boardTurn()?.then(ask) ?? ask(),
   );
 }
 
@@ -269,7 +275,12 @@ export function firstmateReadApi(): ReadApi {
         // An older home refuses the lesser read: the whole board answers it.
         return window.infinitary.plugins
           .read(name, args as never, grant)
-          .catch(() => window.infinitary.plugins.read(name, {}, grant));
+          .catch(() => window.infinitary.plugins.read(name, {}, grant))
+          .catch((error: unknown) => {
+            // A lost answer is asked again once the link is back, so what waits for the board still does.
+            if (!isLostAnswer(error, "inf:plugins:read")) firstReads.boardSettled();
+            throw error;
+          });
       }
       const value = await window.infinitary.plugins.read(name, args as never, grant, held);
       if (name === "projects.list") {
@@ -278,6 +289,7 @@ export function firstmateReadApi(): ReadApi {
       }
       return value;
     },
+    turn: (name) => (name === "tasks.board" ? firstReads.boardTurn() : null),
     present: (name, value, grant) => {
       const { cards } = useShellStore.getState();
       if (name === "tasks.board") {

@@ -18,6 +18,8 @@ internal object PhoneHello {
         PhoneContract.callVoiceSections,
         // The call's voice comes between the parts of a long board or card list, never behind all of it.
         PhoneContract.callBetweenParts,
+        // Once this phone holds the card list, only the cards that changed cross.
+        PhoneContract.cardsDelta,
         // A call's exchanges come whole, each under one key, and each piece of speech names its reply.
         PhoneContract.callTurns,
         // A call that ended on the voice model's account limit says so, never only that it dropped.
@@ -30,7 +32,7 @@ internal object PhoneHello {
         PhoneContract.cardAnnotations,
         // A panel that reads the computer's settings is sent to a phone that says it reads them.
         PhoneContract.settingsCurrent,
-        PhoneGoogleWords.signInReturn, PhoneGoogleWords.accounts,
+        PhoneGoogleWords.signInReturn, PhoneGoogleWords.accounts, PhoneGoogleWords.chat,
         // The look's crew grouping, which a computer leaves out of the look for a phone that does not list it, and
         // No grouping in it, which a computer sends a phone that does not list it as by computer.
         PhoneContract.crewGrouping,

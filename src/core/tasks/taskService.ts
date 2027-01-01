@@ -5,7 +5,7 @@ import { type Said, type SaidPart, said, saidLine } from "@shared/i18n/said";
 import type { ReasoningPick } from "@shared/modelSlots";
 import type { PlacementRequirements } from "@shared/placement";
 import type { RepoView } from "@shared/repos";
-import type { WorkShape } from "@shared/routingPolicy";
+import { isFolderRepair, type WorkShape } from "@shared/routingPolicy";
 import type {
   ProjectTagChange,
   ProjectTagChangeResult,
@@ -315,7 +315,12 @@ export type TaskServiceOptions = {
       id: string,
     ):
       | (PolicyRepo &
-          Partial<Pick<RepoView, "name" | "origin" | "kind" | "runsIn" | "batchBranch">>)
+          Partial<
+            Pick<
+              RepoView,
+              "name" | "origin" | "kind" | "runsIn" | "runsOn" | "batchBranch" | "batchNames"
+            >
+          >)
       | undefined;
   };
   now?: () => number;
@@ -653,6 +658,12 @@ export class TaskService {
     return this.writer.store.listByStatus("open", "active");
   }
 
+  /** The tasks, closed ones included, that ever kept a share for the captain's click. */
+  withShareAsks(): TaskRecord[] {
+    const { store } = this.writer;
+    return store.delivery.shareAskTaskIds().flatMap((id) => store.get(id) ?? []);
+  }
+
   /** Unacknowledged external eligibility removals, including tasks that already closed. */
   pendingQueueRemovals(): TaskRecord[] {
     return this.writer.store.pendingQueueRemovals();
@@ -717,6 +728,22 @@ export class TaskService {
     return this.writer.store.shapes
       .operationsDoneSince(since, limit)
       .flatMap((id) => this.get(id) ?? []);
+  }
+
+  /** The project's folder repair that is open or active: one stands per project (INF-549). */
+  standingFolderRepair(repoId: string): TaskRecord | undefined {
+    return this.listLive().find(
+      (row) => row.repoId === repoId && isFolderRepair(row.shape?.in_place),
+    );
+  }
+
+  /** The project's folder repair that closed last among these statuses. */
+  lastClosedFolderRepair(
+    repoId: string,
+    statuses: readonly ("done" | "dropped")[],
+  ): TaskRecord | undefined {
+    const id = this.writer.store.shapes.lastClosedFolderRepair(repoId, statuses);
+    return id === undefined ? undefined : this.get(id);
   }
 
   /** The ids of the live set and of every row closed at or after `since`, oldest first. */
@@ -1271,7 +1298,9 @@ export class TaskService {
   /** A repository by id, as the project settings hold it now. */
   repoOf(
     repoId: string,
-  ): (PolicyRepo & Partial<Pick<RepoView, "name" | "origin" | "batchBranch">>) | undefined {
+  ):
+    | (PolicyRepo & Partial<Pick<RepoView, "name" | "origin" | "batchBranch" | "batchNames">>)
+    | undefined {
     return this.options.repos?.get(repoId);
   }
 
@@ -1424,13 +1453,15 @@ export class TaskService {
   /**
    * Started work with no commits of its own starts again in another
    * repository of its project (`restartInRepository`), once the caller has
-   * stopped its crewmate and removed its empty working copy.
+   * stopped its crewmate and removed its empty working copy. What waited on
+   * the stay that ended is told.
    */
   restartInRepository(id: string, target: ProjectRepositoryRef, actor: TaskEventActor): void {
     const at = this.writer.now();
     this.writer.write(() => {
       restartInRepository(this.moves, this.writer.mustGet(id), target, actor, at);
     })();
+    this.placement.stayChanged(id);
   }
 
   /**

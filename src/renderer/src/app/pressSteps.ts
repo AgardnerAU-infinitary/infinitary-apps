@@ -10,7 +10,8 @@ import type { ChangeOutcome } from "@shared/changePresses";
 export type HeldPress = {
   /** Unique in its ledger. */
   id: number;
-  state: "sent" | "accepted" | "lost";
+  /** `waiting` is drawn and not sent: ./pressWait.ts alone ends it, whatever a list shows. */
+  state: "waiting" | "sent" | "accepted" | "lost";
   /** Accepted, and waited long enough with nothing showing it: it goes once the earlier ones on its target have. */
   due?: true;
   /** For a lost one, its ledger's count of readings as its answer was lost. */
@@ -28,12 +29,19 @@ export type PressEnd =
   /** The home refused it. */
   | "refused"
   /** Its answer was lost, and a reading since does not show it. */
-  | "unconfirmed";
+  | "unconfirmed"
+  /** It waited, and was sent: the request's own press is drawn in its place. */
+  | "sent"
+  /** It waited, and the captain took it back. */
+  | "undone"
+  /** It waited, and can no longer be sent. */
+  | "dropped";
 
 export type StepEvent<P> =
   | { kind: "pressed"; presses: readonly P[] }
   | { kind: "settled"; id: number; outcome: ChangeOutcome; readings: number }
   | { kind: "waited"; id: number }
+  | { kind: "released"; id: number; end: "sent" | "undone" | "dropped" }
   | { kind: "heard" };
 
 /** What one ledger knows of its presses, over the home's word as it stands at this step. */
@@ -68,7 +76,10 @@ export function stepPresses<P extends HeldPress>(
   if (event.kind === "pressed") presses = [...presses, ...event.presses];
   else if (event.kind === "waited")
     change(event.id, (press) => (press.state === "accepted" ? { ...press, due: true } : press));
-  else if (event.kind === "settled") {
+  else if (event.kind === "released") {
+    const press = presses.find((entry) => entry.id === event.id);
+    if (press?.state === "waiting") drop(press, event.end);
+  } else if (event.kind === "settled") {
     const press = presses.find((entry) => entry.id === event.id);
     if (press?.state === "sent") {
       if (event.outcome === "refused" || (event.outcome === "lost" && rules.letsGo?.(press)))
@@ -79,6 +90,7 @@ export function stepPresses<P extends HeldPress>(
     }
   }
   const endOf = (press: P): PressEnd | undefined => {
+    if (press.state === "waiting") return undefined;
     const evidence = rules.evidenceOf(press);
     if (evidence === "holds") return "held";
     if (evidence === "void") return "void";
