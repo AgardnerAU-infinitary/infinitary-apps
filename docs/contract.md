@@ -78,7 +78,10 @@ Every change to the contract adds one Markdown file to `src/shared/contract-chan
 - **Minor**: additive - a new request, a new push, a new optional field, a new capability, a new order.
   Nothing a client already sends or reads changes meaning, except for the narrow local MCP grant exception below.
   A minor change adds its file and moves no number, so two changes open at once each add a file of their own and merge cleanly.
-  A new change request a window can send also takes a row in the press table (`src/shared/changePresses.ts`; `primitives/predicted-changes.md`, "Classing a change").
+  A new change request a window can send also takes a row in the press table (`src/shared/changePresses.ts`;
+  `primitives/predicted-changes.md`,
+  "Classing a change"),
+  and `scripts/press-door.ts` refuses it without one.
 - **Major**: anything a client written against an older version could not survive - a request, push or field removed or renamed, a field made required, a new member of a closed set, a meaning changed.
   A major change replaces the folder's one major file, `major-<N>.md`, with `major-<N+1>.md`, removes every minor file, and sets `PROTOCOL_VERSION` to `<N+1>.0.0`.
   Its file says on a line of its own whether it broke views: `Views: keep.` or `Views: break.`
@@ -272,7 +275,13 @@ The home still writes `firstTaskDoneAt`, which nothing in this version reads, fo
 ### Knowledge
 
 The home-only `inf:knowledge:directions` read lists standing directions, the first page across every scope when it is given no arguments, `inf:knowledge:direction` reads one, and each knowledge collection carries an optional `directions` count.
-The home-only `inf:knowledge:direction:set` change adds, revises or retires one, as the app action catalog's `direction` line (`docs/orchestrator-contract.md`, "App action catalog").
+The home-only `inf:knowledge:direction:set` change adds,
+revises,
+retires,
+pauses,
+resumes or confirms one,
+as the app action catalog's `direction` line (`docs/orchestrator-contract.md`,
+"App action catalog").
 `knowledge.directions` is a member of the closed read-name enum panel manifests carry (`PANEL_READ_NAMES`).
 A crewmate on a computer that runs work reads and writes the home's knowledge through the `inf:work:knowledge` and `inf:work:record-knowledge` work requests (`docs/knowledge.md`, "The tools").
 The placed write request carries the `direction` kind and an optional `lane`, which separates captain-stated personal context from saved references without granting different access; the home defaults a crewmate's omitted lane to reference.
@@ -354,6 +363,10 @@ in place of any the crewmate named (`read-workflow-watch`,
 "The run watch").
 It may name several runs in `runIds` (`read-many-runs`); an older home would drop them and answer the first alone, so the computer refuses the call in words before sending it.
 A placed crewmate's `inf:work:github-write` may name an `allowance`, the captain's yes the write rests on, which the home checks (`docs/forge.md`, "A write that asks"); an older home drops the field and keeps the write for the captain's click.
+A placed crewmate's `tasks` read crosses as it was typed in `inf:work:read-tasks` (`read-tasks`),
+and the home answers only the words it shows;
+a home without the change is asked `inf:work:tasks` for the whole rows,
+which every home still answers for an older computer (`docs/helper/reading-tasks.md`).
 A placed crewmate's `inf:work:followup` may carry `issue` and `startAs` (`followup-build-rows`), its `inf:work:report` `waitsOn` (`report-waits-on`) and its `inf:work:tasks` `tag` (`tasks-tag`); an older home would drop each, so the computer refuses the call in words before sending it.
 
 The read-only `inf:working-copy:revision` order reads a task's committed revision.

@@ -38,6 +38,7 @@ const noEndedRows = {
   listEnded: () => [],
   moveEnded: () => {},
   putOffOf: () => undefined,
+  cardsWithThread: () => new Set<string>(),
 };
 
 fakeCrewTimersEachTest();
@@ -104,6 +105,7 @@ describe("a card its author ends after the captain saw it (INF-3071)", () => {
       noteDone: { label: ENDED_CLOSE_LABEL, closesTask: false },
       corner: { label: ENDED_CLOSE_LABEL },
       ended: { by: "crewmate", reason: REASON, ...endedLineOf("crewmate", REASON) },
+      hasThread: true,
     });
     expect(h.supervisor.cards.thread(h.card.id).messages.map((m) => m.who)).toEqual([
       "captain",

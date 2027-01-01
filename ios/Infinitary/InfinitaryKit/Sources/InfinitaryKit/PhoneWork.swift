@@ -238,6 +238,14 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public let filing: Filing?
     public let asks: [Ask]?
     public let skippedPlanBecause: String?
+    /// The task it builds on (`taskDetailSchema.basis`), named only while the computer finds it; the record draws it by
+    /// `PhoneRecord.buildsOn`.
+    public let basis: Basis?
+    public struct Basis: Decodable, Sendable {
+        public let task: Named?
+        /// `cardId` is that task's newest card the captain answered; absent when it has none.
+        public struct Named: Decodable, Sendable { public let id: String; public let key: String; public let title: String; public let cardId: String? }
+    }
     public let browser: Browser?
     public let deliverable: String?
     /// Its parts, each as its Tasks row reads it, in the order they were filed (`taskDetailSchema.parts`); absent on a
@@ -396,7 +404,8 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
             public let absenceDeclared: Bool?
             /// `manual`: a check a person must start, such as a GitLab manual job; it holds (`checkItemSchema`).
             /// `failureAllowed`: a neutral check that failed where its project allows it; it holds nothing.
-            public struct Item: Decodable, Sendable { public let name: String; public let state: String; public let manual: Bool?; public let failureAllowed: Bool? }
+            /// `onReady`: a check of a draft that marking it ready starts; a skipped one is still to come.
+            public struct Item: Decodable, Sendable { public let name: String; public let state: String; public let manual: Bool?; public let failureAllowed: Bool?; public let onReady: Bool? }
         }
         public struct RunChecks: Decodable, Sendable {
             public let state: String

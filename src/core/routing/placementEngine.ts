@@ -13,6 +13,7 @@ import {
   type PlacementRejection,
   type PlacementRequirements,
   type PlacementSystem,
+  type PlacementUnread,
   placementFloorHold,
   publishedSystems,
   ROOM_REJECTIONS,
@@ -99,6 +100,8 @@ export type PlacementCandidate = {
   /** Null is the home, treated equally by every filter and comparison. */
   computerId: string | null;
   inReach: boolean;
+  /** Why nothing read from it counts, for the words of a wait; its unknown facts are what refuse it. */
+  unread?: PlacementUnread;
   /** Connected on an older Firstmate, so it takes no new work: not out of reach. */
   olderFirstmate?: boolean;
   /** The core's one reach value (`reachFrom`), absent for this Mac: a connecting one is still refused as out of reach, and reads connecting. */
@@ -152,6 +155,8 @@ export type PlacementEvaluation = {
   computerId: string | null;
   physicalComputerId: string | null;
   rejections: PlacementRejection[];
+  /** The candidate's own (`PlacementCandidate.unread`). */
+  unread?: PlacementUnread;
   reach?: ComputerReach;
   /** Exact tool identities for the typed missing-tool reasons. */
   missingTools: string[];
@@ -319,6 +324,7 @@ export function evaluatePlacement(input: {
       computerId: candidate.computerId,
       physicalComputerId: candidate.physicalComputerId,
       rejections,
+      ...(candidate.unread ? { unread: candidate.unread } : {}),
       ...(candidate.reach ? { reach: candidate.reach } : {}),
       missingTools,
       resources: candidate.resources,

@@ -30,7 +30,7 @@ import { GraphIndex, type Lookup } from "./graphIndex";
 import { holdingWaits, waitsSince } from "./holdingWaits";
 import { crewFilingStateOf, queueWaitOf } from "./queueWait";
 import { savedStartNotice } from "./roomRetry";
-import { stepWayBack } from "./stepWaits";
+import { openTerminalOf, stepWayBack } from "./stepWaits";
 import { askingDecision, liveGate, liveGates, taskHolds } from "./taskHolds";
 import type { TaskProtocolOptions } from "./taskProtocolOptions";
 import { TaskService } from "./taskService";
@@ -327,6 +327,7 @@ export function viewOf(
     : null;
   const answerNote = options.cards.answerNoteForTask?.(record.id);
   const awayCard = graph.awayCards.get(record.id);
+  const run = openTerminalOf(record);
   const crewStop =
     record.status === "active" && record.backlogSince != null
       ? options.tasks.starts.crewStopOf(record)
@@ -438,6 +439,7 @@ export function viewOf(
             state: record.delivery.captainAction.state,
             result: captainActionResult(record.delivery.captainAction),
             ...(open ? { wayBack: stepWayBack(options.tasks.graph, record) } : {}),
+            ...(run ? { run } : {}),
           },
         }
       : {}),

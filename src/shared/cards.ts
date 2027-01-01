@@ -733,15 +733,22 @@ export const cardSchema = z.strictObject({
   replies: z.literal(false).optional(),
   /**
    * True on a note Infinitary wrote from its own copy rather than about the
-   * person's work (`cards.app_note`): the startup note and the first
-   * crewmate's note, which `CardService.addRecordedFirstmateNote` alone
-   * marks. Its arrival makes no notification on any surface, though an answer
+   * person's work (`cards.app_note`; docs/saved-data/card-app-note.md lists
+   * those notes), which `CardService.addRecordedFirstmateNote` alone marks.
+   * Its arrival makes no notification on any surface, though an answer
    * to a reply under it does (`CardNotifier`, #656). A note put off until
    * later comes back without the mark, so its return notifies
    * (`CardService.putOffs`).
    * No emitted card can carry it, since `buildEmittedCard` names its fields.
    */
   appNote: z.literal(true).optional(),
+  /**
+   * Whether the card's thread held a line when this stack was composed, told
+   * only in the stack the views draw (`EndedCards.stack`) and never kept. A
+   * window draws a card with none before it has read its thread
+   * (docs/renderer.md); absent, as from an older home, says nothing.
+   */
+  hasThread: z.boolean().optional(),
   /**
    * Who answers a reply under a card whose author cannot (`cards.answered_by`,
    * read through `cardAnswerer`): "crewmate" on the app's own card for a
@@ -946,7 +953,7 @@ export function cardPresentation(card: Pick<Card, "author" | "actions">): CardPr
  * one host line) or with a prose message in the thread.
  *
  * A reply never closes a card and never resolves a decision: the buttons
- * stay pinned, and a card still leaves the stage on a button, a settle, the
+ * stay on it, and a card still leaves the stage on a button, a settle, the
  * captain's close or the author's withdrawal - all
  * host code.
  */
@@ -1043,6 +1050,12 @@ export const cardMutationSchema = z.object({
    * its words alone (`card-mutation-left-out.md`).
    */
   leftOut: z.array(z.string()).optional(),
+  /**
+   * What the writer is told of the captain's unsent words its revision has
+   * no field for, naming the fields and never the words
+   * (`card-mutation-dropped-words.md`).
+   */
+  droppedWords: z.string().optional(),
   display: z.enum(["available", "held"]),
   responseId: z.string().optional(),
   refusal: z.string().optional(),

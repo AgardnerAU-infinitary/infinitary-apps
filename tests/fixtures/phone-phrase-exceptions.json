@@ -64,7 +64,6 @@
       "reason": "Tracked shared behavior (INF-14143): card actions, pending sends and pager navigation.",
       "phrases": [
         "phoneCardWebChoiceInProgress",
-        "phoneCardWebMacOnly",
         "phoneCardWebNoAnswer",
         "phoneCardsPagerPast",
         "phoneCommonSending"

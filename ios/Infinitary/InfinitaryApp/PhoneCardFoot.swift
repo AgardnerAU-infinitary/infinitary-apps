@@ -425,6 +425,7 @@ extension PhoneCardPane {
     }
     func decide(_ decision: @escaping @MainActor () async throws -> PhoneSecrets.Outcome) {
         let activeHost = host
+        deckBridge?.flushBeforeTap?()
         perform {
             switch try await decision() {
             case .accepted: break

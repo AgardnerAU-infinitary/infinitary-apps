@@ -289,9 +289,18 @@ extension PhoneJourney {
         XCTAssertNil(after.pastActions["order-diagram"], "The diagram card must stay unanswered")
 
         // 13. A tapped choice flies its card off the deck, the card drawn under it (the fourth, the one card left besides
-        //     it) comes up, and its press goes once.
+        //     it) comes up, and the press waits as a throw does: Undo brings the card back, and tapped again it goes once.
         let confirm = app.buttons["card-action-confirm-plan"].firstMatch
         XCTAssertTrue(confirm.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(confirm)
+        XCTAssertTrue(cardHeading(fourth).waitForPresence(timeout: 10), "A tapped choice must bring up the card drawn under it")
+        XCTAssertTrue(undo.waitForPresence(timeout: 10), "A tapped choice must wait with Undo: \(app.debugDescription)")
+        tapOnPhone(undo, orbiting: true)
+        XCTAssertTrue(cardHeading(diagramCard).waitForPresence(timeout: 10), "Undo must bring the tapped card back")
+        try await staysTrue(4.5, "The tapped choice Undo took back reached the computer") {
+            try await swipeHomeState().pastActions["order-diagram"] == nil
+        }
+        waitForShownBodyRevealed()
         tapOnPhone(confirm)
         XCTAssertTrue(cardHeading(fourth).waitForPresence(timeout: 10), "A tapped choice must bring up the card drawn under it")
         XCTAssertFalse(cardHeading(diagramCard).exists, "A tapped choice must take its card off the deck")

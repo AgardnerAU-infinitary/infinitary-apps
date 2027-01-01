@@ -5,7 +5,7 @@ import { type Said, type SaidPart, said, saidLine } from "@shared/i18n/said";
 import type { ReasoningPick } from "@shared/modelSlots";
 import type { PlacementRequirements } from "@shared/placement";
 import type { RepoView } from "@shared/repos";
-import type { WorkShape } from "@shared/routingPolicy";
+import { isFolderRepair, type WorkShape } from "@shared/routingPolicy";
 import type {
   ProjectTagChange,
   ProjectTagChangeResult,
@@ -728,6 +728,22 @@ export class TaskService {
     return this.writer.store.shapes
       .operationsDoneSince(since, limit)
       .flatMap((id) => this.get(id) ?? []);
+  }
+
+  /** The project's folder repair that is open or active: one stands per project (INF-549). */
+  standingFolderRepair(repoId: string): TaskRecord | undefined {
+    return this.listLive().find(
+      (row) => row.repoId === repoId && isFolderRepair(row.shape?.in_place),
+    );
+  }
+
+  /** The project's folder repair that closed last among these statuses. */
+  lastClosedFolderRepair(
+    repoId: string,
+    statuses: readonly ("done" | "dropped")[],
+  ): TaskRecord | undefined {
+    const id = this.writer.store.shapes.lastClosedFolderRepair(repoId, statuses);
+    return id === undefined ? undefined : this.get(id);
   }
 
   /** The ids of the live set and of every row closed at or after `since`, oldest first. */

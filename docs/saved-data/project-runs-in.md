@@ -2,7 +2,7 @@
 
 The migration `src/core/storage/migration-steps/project-runs-in.ts` adds one nullable column to two tables (`docs/worker-environments.md`, "In the app"):
 
-- `repos.runs_in`: the project's Runs in, `docker`, `podman`, `container`, `tart-linux` or `tart-macos`, and null for a working copy.
+- `repos.runs_in`: the project's Runs in, `docker`, `podman`, `container`, `tart-linux`, `tart-macos`, `wsl` or `hyperv`, and null for a working copy.
   A `cloud` saved here reads as Runs on Cloud sandbox with a working copy (`fromRow`,
   `src/core/workspace/repoRows.ts`);
   the project's next choice of Runs on clears it,

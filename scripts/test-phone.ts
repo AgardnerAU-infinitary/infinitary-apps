@@ -16,6 +16,7 @@ import { libraryPhotoAdded, photosOpened } from "../tests/helpers/phonePhotos.ts
 import { changePhoneTextSize, hardwareKeyboardArguments, observePhoneKeyboard, type PhoneChord, type PhoneDisplayReport, type PhoneTextSize, phoneApplicationPid, phoneDisplayDeadline, phoneTouchDeadline, withPhoneHardwareKeyboard } from "../tests/helpers/phoneKeyboard.ts";
 import { removeScratchDirs, scratchDir } from "../tests/helpers/scratchDirs.ts";
 import { ciModeRefusal } from "./checks-mode.ts";
+import { requireInstalledBrowsers } from "./installed-browser.ts";
 import { completeMigrationOrder } from "./migration-list.ts";
 import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
 import { takeHeavyRunPlace } from "./heavy-run-place.ts";
@@ -178,6 +179,8 @@ if (!left.length && !runsPackageTests) {
   console.log("Every pass of this gate passed in an earlier attempt of this run, at this version");
   process.exit(0);
 }
+// Before the build and the simulators, so a gate that names this part ends at once with why.
+if (left.some((job) => job.part === "browser")) requireInstalledBrowsers("The phone check's browser part (name the other parts with --part to run them here)");
 if (!left.length) console.log("Every pass of this gate passed in an earlier attempt of this run; only the Swift package tests run again");
 // INF-4326: a part on the Mac takes no lane; the plan's queues index the device jobs alone, as `runDeviceLanes` gets them.
 const recordedTimes = partTimes(readFileSync(join(REPO_ROOT, PHONE_PART_TIMES), "utf8"));

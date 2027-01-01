@@ -398,7 +398,7 @@ by a pixel. Build from these before you write your own markup:
 | `Input`, `TextArea` | The fields. Pass what the panel sends as `onSend`: `Input` sends on Enter, `TextArea` on ⌘Enter or Ctrl+Enter while Enter adds a line. |
 | `QuotaMicroMeter`, `QuotaMeter`, `SlotBadge` | Quota, in the app's own instrument. |
 | `TaskStatusMark` with `taskStatusOf`, `taskStatusLabel` | A task's status mark and its words, exactly as the Tasks panel draws them. |
-| `nowGroupOf`, `NOW_GROUP_LABELS` | The lane a task belongs in and the lane's name, as the Tasks panel and the board say them. |
+| `nowGroupOf`, `NOW_GROUP_TITLES` | The lane a task belongs in and the lane's name, as the Tasks panel and the board say them. |
 | `focusWithRing`, `useInPlaceReveal` | The keyboard's ring when your code moves focus, and the drift a group opens with. |
 
 **Send from the field, never a form.** A panel's frame never fires a form's

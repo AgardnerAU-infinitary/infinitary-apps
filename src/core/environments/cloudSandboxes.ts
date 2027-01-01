@@ -1,6 +1,7 @@
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import {
+  type AutomaticCloudAsks,
   CLOUD_NAMES,
   type CloudLimits,
   type CloudProvider,
@@ -20,6 +21,7 @@ import { hostPlatform } from "../platform";
 import { type CloudConnection, CloudConnectionStore } from "../storage/cloudConnectionStore";
 import { CloudSpendingStore } from "../storage/cloudSpendingStore";
 import type { AppDatabase } from "../storage/db";
+import { SettingsStore } from "../storage/settingsStore";
 import type { TaskRecord } from "../storage/taskRecordTypes";
 import { cloudFolder, cloudHosts } from "./cloudDriver";
 import { CLOUD_CONSUMER, cloudKeys } from "./cloudKeys";
@@ -97,6 +99,8 @@ export type CloudSandboxes = {
   offered(): boolean;
   /** The account a task waits to be allowed at, when the person's yes is all it lacks there. */
   asks(taskId: string): { id: string; name: string; limitUsd: number } | undefined;
+  /** What Automatic asks the person of their projects, kept through a restart; `CloudHolds` alone writes it. */
+  automatic: { asks(): AutomaticCloudAsks; keep(asks: AutomaticCloudAsks): void };
   /** What a task's machines have cost until now, and at whose; undefined when it had none. */
   spent(taskId: string): { provider: string; usd: number } | undefined;
   /** The person's own click, and nothing else, calls it. */
@@ -132,6 +136,7 @@ export function cloudSandboxes(options: {
   const now = options.now ?? Date.now;
   const spending = new CloudSpendingStore(db, now);
   const store = new CloudConnectionStore(db, now);
+  const settings = new SettingsStore(db);
   const keys = cloudKeys({ secrets, store, address, marked: () => changed() });
   const stateDir = join(dataDir, ENVIRONMENTS_DIR);
   const supported = hostPlatform() !== "win32";
@@ -427,6 +432,10 @@ export function cloudSandboxes(options: {
       const chosen = choice(taskId);
       const one = "refused" in chosen ? chosen.asks : undefined;
       return one && { id: one.id, name: nameOf(one), limitUsd: one.limitUsd };
+    },
+    automatic: {
+      asks: () => settings.getAutomaticCloudAsks(),
+      keep: (asks) => settings.setAutomaticCloudAsks(asks),
     },
     spent(taskId) {
       const cost = spending.taskUsd(taskId);

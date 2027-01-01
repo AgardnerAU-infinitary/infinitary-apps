@@ -30,7 +30,7 @@ export type InsideCopy = {
   path: string;
   start: Start;
   /** Git's address for the copy, with git's own `options` for the side inside. */
-  address: (options?: readonly string[]) => string;
+  address: (options?: readonly string[]) => Promise<string>;
   /** The clone here already holds all it does, and it has stopped: reading it would start it for nothing. */
   home?: boolean;
 };
@@ -46,6 +46,11 @@ export function configureInsideCopies(by: Find | undefined): void {
 /** The task's copy inside once its work is there; undefined while the clone here is the only copy. */
 export async function insideCopyOf(taskId: string): Promise<InsideCopy | undefined> {
   return find?.(taskId);
+}
+
+/** Whether a copy inside can still hold the task's latest work; a runtime that does not answer may keep one. */
+export async function mayBeInside(taskId: string): Promise<boolean> {
+  return insideCopyOf(taskId).then(Boolean, () => true);
 }
 
 /** Git inside, where the copy's own hooks and watcher would be a command's, and never the app's to wait for. */
@@ -222,8 +227,9 @@ const TAKES = ["-c", "receive.denyCurrentBranch=ignore", "-c", "receive.shallowU
 const CARRIED = ["refs/heads/*", "refs/tags/*", "refs/remotes/*", "refs/infinitary/*"];
 const same = (ref: string) => `+${ref}:${ref}`;
 
-function push(cwd: string, copy: InsideCopy, refspecs: readonly string[]): Promise<string> {
-  return git(cwd, [...EXT, "push", "--quiet", "--no-verify", copy.address(TAKES), ...refspecs]);
+async function push(cwd: string, copy: InsideCopy, refspecs: readonly string[]): Promise<string> {
+  const address = await copy.address(TAKES);
+  return git(cwd, [...EXT, "push", "--quiet", "--no-verify", address, ...refspecs]);
 }
 
 /**
@@ -286,7 +292,7 @@ export async function bringOut(cwd: string, copy: InsideCopy): Promise<void> {
     // Nobody works in the mirror, so its checked-out branch moves like any other.
     "--update-head-ok",
     "--update-shallow",
-    copy.address(),
+    await copy.address(),
     ...CARRIED.map(same),
   ]);
   if (branch) {

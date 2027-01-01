@@ -58,7 +58,7 @@ final class PhoneChoiceHintTests: XCTestCase {
         defer { window.isHidden = true; window.rootViewController = nil }
         var deadline = PhoneWaitDeadline(30)
         while true {
-            let read = heard(in: window)
+            let read = window.heard()
             let found = labels.compactMap { label in read.first { $0.label == label }?.hint }
             if found.count == labels.count {
                 let kept = XCTAttachment(image: window.picture().image)
@@ -73,22 +73,6 @@ final class PhoneChoiceHintTests: XCTestCase {
         }
     }
 
-    /// Every element a screen reader reaches under a view, with its label and hint.
-    private func heard(in root: UIView) -> [(label: String, hint: String)] {
-        var read: [(label: String, hint: String)] = [], met = Set<ObjectIdentifier>(), waiting: [NSObject] = [root]
-        while let next = waiting.popLast() {
-            guard met.insert(ObjectIdentifier(next)).inserted else { continue }
-            if let label = next.accessibilityLabel, next.isAccessibilityElement { read.append((label, next.accessibilityHint ?? "")) }
-            if let children = next.accessibilityElements { waiting += children.compactMap { $0 as? NSObject } }
-            let count = next.accessibilityElementCount()
-            if count != NSNotFound, count > 0 {
-                waiting += (0..<count).compactMap { next.accessibilityElement(at: $0) as? NSObject }
-            }
-            if let view = next as? UIView { waiting += view.subviews }
-        }
-        return read
-    }
-
     private func button(_ identifier: String, in window: UIWindow) -> UIButton? {
         var waiting: [UIView] = [window]
         while let view = waiting.popLast() {
@@ -97,20 +81,6 @@ final class PhoneChoiceHintTests: XCTestCase {
         }
         return nil
     }
-}
-
-/// The simulator's own switch for an accessibility reader, which only this test's process turns.
-private struct AccessibilityReader {
-    private let set: @convention(c) (Int32) -> Void
-
-    init?() {
-        let root = ProcessInfo.processInfo.environment["IPHONE_SIMULATOR_ROOT"] ?? ""
-        guard let library = dlopen(root + "/usr/lib/libAccessibility.dylib", RTLD_NOW),
-              let symbol = dlsym(library, "_AXSSetAutomationEnabled") else { return nil }
-        set = unsafeBitCast(symbol, to: (@convention(c) (Int32) -> Void).self)
-    }
-
-    func turn(on: Bool) { set(on ? 1 : 0) }
 }
 
 /// The sample computer's connection, whose photo card gains Decline and the lines a computer sends beside its buttons.

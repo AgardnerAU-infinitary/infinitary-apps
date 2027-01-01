@@ -239,8 +239,12 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "tests/helpers/phoneSecondHome.ts",
     "tests/helpers/phoneSecondHomeProcess.ts",
   ] },
-  // INF-5608's plan, piece 2: the cards-carried part's card on the test home.
-  { parts: ["cards-carried"], files: ["tests/helpers/phoneCarried.ts"] },
+  // INF-5608's plan, piece 2: the cards-carried part's card on the test home, and what its refused choice puts in the
+  // message box, which no other part reads.
+  { parts: ["cards-carried"], files: [
+    "tests/helpers/phoneCarried.ts",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneRefusedPress.swift",
+  ] },
   // INF-1183: the Mac's own sshd beside the test home, which joining by address signs in to.
   { parts: ["address"], files: ["tests/helpers/phoneSsh.ts"] },
   // The made-up computer the first screen offers, which only the sample part opens.
@@ -320,6 +324,13 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   // card on Home.
   { parts: [...family("cards"), ...family("panels"), "body-field"], files: ["ios/Infinitary/InfinitaryApp/PhoneTypingWebView.swift"] },
   { parts: ["cards-reads"], files: ["tests/helpers/phoneCardReads.ts"] },
+  { parts: ["cards-directions"], files: [
+    "ios/Infinitary/CardRuntime/cardDirections.ts",
+    "ios/Infinitary/InfinitaryApp/PhoneCardDirectionView.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCardDirection.swift",
+    "ios/Infinitary/InfinitaryApp/PhonePanelCardPane.swift",
+    "tests/helpers/phoneCardDirections.ts",
+  ] },
   // The made-up home of real size and what the big-home part sends to it and reads of the phone.
   { parts: ["big-home"], files: ["tests/helpers/phoneBigHome.ts"] },
   // A card's camera and microphone: the row, the chip, the page's own side and the test home's three cards. The call part
@@ -428,6 +439,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneBrowser.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneBrowserPage.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ReadOnlySession+Browser.swift",
+    "scripts/installed-browser.ts",
     "tests/helpers/phoneBrowser.ts",
   ] },
   { parts: family("take"), files: [
@@ -482,6 +494,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   ] },
   { parts: family("settings"), files: [
     "ios/Infinitary/InfinitaryApp/PhoneAutomationPage.swift",
+    "ios/Infinitary/InfinitaryApp/PhoneCommunityCopy.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCommunityItemPage.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCommunityPage.swift",
     "ios/Infinitary/InfinitaryApp/PhoneIntelligencePage.swift",
@@ -526,6 +539,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: [...family("cards"), ...family("panels")], files: ["scripts/generate-phone-cards.ts"] },
   // The page behind a card's or a panel's frame in its color scheme.
   { parts: [...family("cards"), ...family("panels")], files: ["ios/Infinitary/CardRuntime/pageScheme.ts"] },
+  // The person's own press, which both pages ask native code for once their own activation is gone.
+  { parts: [...family("cards"), ...family("panels")], files: ["ios/Infinitary/CardRuntime/personPress.ts"] },
   // A held press: both the cards and panels parts draw pictures in frames that carry the rule, and both scroll their
   // frames natively under the watch that tells the frame a press moved.
   { parts: [...family("cards"), ...family("panels")], files: [
@@ -579,7 +594,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: ["join-read"], files: ["ios/Infinitary/InfinitaryApp/PhoneGoogleSection.swift"] },
   { parts: ["homes"], files: ["ios/Infinitary/InfinitaryApp/PhonePushSection.swift"] },
   { parts: ["join-read", "sample"], files: ["ios/Infinitary/InfinitaryApp/PhoneTailscaleSection.swift"] },
-  { parts: ["join-activity", "cards-merge", "panels", "rest", "big-home"], files: ["ios/Infinitary/InfinitaryApp/PhoneTaskRecord.swift"] },
+  { parts: ["join-activity", "cards-merge", "panels", "rest", "big-home", "settings-community"], files: ["ios/Infinitary/InfinitaryApp/PhoneTaskRecord.swift"] },
   { parts: ["join-read", "join-activity", "cards-merge", "cards-media", "project-filter", "sample", "panels", "fold", "sent-rows", "rest",
     "big-home", "call"], files: ["ios/Infinitary/InfinitaryApp/PhoneTasks.swift"] },
   // The rest part's crew summary checks each fact row against the desktop's words: PhoneTaskFacts words the rows, and

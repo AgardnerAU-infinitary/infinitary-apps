@@ -32,7 +32,7 @@ internal object PhoneHello {
         PhoneContract.cardAnnotations,
         // A panel that reads the computer's settings is sent to a phone that says it reads them.
         PhoneContract.settingsCurrent,
-        PhoneGoogleWords.signInReturn, PhoneGoogleWords.accounts,
+        PhoneGoogleWords.signInReturn, PhoneGoogleWords.accounts, PhoneGoogleWords.chat,
         // The look's crew grouping, which a computer leaves out of the look for a phone that does not list it, and
         // No grouping in it, which a computer sends a phone that does not list it as by computer.
         PhoneContract.crewGrouping,

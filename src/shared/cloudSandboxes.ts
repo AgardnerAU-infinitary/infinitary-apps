@@ -30,6 +30,21 @@ export const cloudLimitsSchema = z.strictObject({
 });
 export type CloudLimits = z.infer<typeof cloudLimitsSchema>;
 
+/** A standing direction as a card quotes it (`directionQuote`), of the project it applies to. */
+const askedDirectionSchema = z.object({ repoId: z.string().min(1), direction: z.string().min(1) });
+/**
+ * What Automatic asks of projects whose tasks a standing direction sends to a
+ * cloud sandbox before the person allowed their code there. `asking` holds one
+ * for each project, with the task that raised it, which runs on a computer
+ * meanwhile. `stopped` holds each the person answered with Run on a computer:
+ * only another direction asks about that project again.
+ */
+export const automaticCloudAsksSchema = z.object({
+  asking: z.array(askedDirectionSchema.extend({ taskId: z.string().min(1) })),
+  stopped: z.array(askedDirectionSchema),
+});
+export type AutomaticCloudAsks = z.infer<typeof automaticCloudAsksSchema>;
+
 /** A connected account as its row in Settings shows it, and nobody else reads (`IntegrationView.cloud`). */
 export const integrationCloudViewSchema = cloudLimitsSchema.extend({
   provider: cloudProviderSchema,

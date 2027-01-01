@@ -34,6 +34,7 @@ import {
   session as electronSession,
   net,
   type Session,
+  systemPreferences,
   type WebContents,
   type WebPreferences,
   webFrameMain,
@@ -45,8 +46,10 @@ import {
   createChromeEngine,
   removeCachesOutside,
 } from "./chrome/chromeEngine";
+import { createFrontWatch, type WatchFront } from "./chrome/chromeFront";
 import { readInstalledBrowserPolicy } from "./chrome/chromePolicy";
 import { findInstalledBrowser, hideAppArguments, ownBrowserArguments } from "./chrome/findChrome";
+import { darwinFront } from "./darwinFront";
 import { endingWithFrame } from "./endingWithFrame";
 import { installedEngineOrder, openInEngine } from "./engineChoice";
 import { inputThroughFrames } from "./offscreenInput";
@@ -945,9 +948,13 @@ async function drivePage(
       await drawn.wait();
       await commands.hover(point);
     },
-    drag: async (source, destination) => {
+    clearPoint: async (target) => {
       await drawn.wait();
-      return commands.drag(source, destination);
+      return commands.clearPoint(target);
+    },
+    drag: async (source, destination, options) => {
+      await drawn.wait();
+      return commands.drag(source, destination, options);
     },
     capture: (options) =>
       besideStill(state, () =>
@@ -1287,6 +1294,14 @@ async function hideApp(pid: number): Promise<void> {
   });
 }
 
+/** The one watch of the app in front on a Mac, made with the first engine there. */
+let frontWatch: WatchFront | undefined;
+function watchFront(): WatchFront | undefined {
+  const front = frontWatch ? undefined : darwinFront(systemPreferences);
+  if (front) frontWatch = createFrontWatch(front);
+  return frontWatch;
+}
+
 /** Each browser's own Chrome still running, stopped as the app quits. */
 const freshEngines = new Set<ChromeEngine>();
 function forget(engine: ChromeEngine): void {
@@ -1330,7 +1345,11 @@ function chromeEngine(
     log: (line) => console.info(line),
     claims: (url) => app.getApplicationNameForProtocol(url) !== "",
     ...(hostPlatform() === "darwin"
-      ? { ownBrowser: (url) => openOwnBrowser(executable(), url), hideApp }
+      ? {
+          ownBrowser: (url) => openOwnBrowser(executable(), url),
+          hideApp,
+          watchFront: watchFront(),
+        }
       : {}),
     ...(options.kept ? { kept: true as const } : {}),
     ...(options.fresh ? { fresh: options.fresh } : {}),

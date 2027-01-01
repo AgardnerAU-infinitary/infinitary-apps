@@ -149,6 +149,8 @@ fun SettingsSheet(
     opening: PhoneSettingsPlace? = null,
     /** Puts Settings away for a card Community had the computer raise. */
     openCard: (String) -> Unit = {},
+    /** Puts Settings away for the record of a task a change in Community names. */
+    openTask: (String) -> Unit = {},
     onClose: () -> Unit,
 ) {
     val palette = LocalPalette.current
@@ -438,7 +440,7 @@ fun SettingsSheet(
                         else -> communityPage?.let { shown ->
                             Heading(PhoneMessages.`panelSettingsCommunity`())
                             // The words typed stay while an item's page shows.
-                            sides.SaveableStateProvider("side") { CommunityPage(shown, community, changes = changesOff == null, open, press) }
+                            sides.SaveableStateProvider("side") { CommunityPage(shown, community, changes = changesOff == null, open, openTask, press) }
                         }
                     }
                 }
