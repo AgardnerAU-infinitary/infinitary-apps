@@ -35,7 +35,13 @@
   },
   "cards-end": {
     "iphone": {
-      "reads": 700,
+      "reads": 1313,
+      "launches": 2
+    }
+  },
+  "cards-new-version": {
+    "iphone": {
+      "reads": 110,
       "launches": 1
     }
   },

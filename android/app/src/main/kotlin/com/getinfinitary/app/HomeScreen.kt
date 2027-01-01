@@ -126,13 +126,17 @@ import com.getinfinitary.kit.PhoneCardPlace
 import com.getinfinitary.kit.PhoneCardRequest
 import com.getinfinitary.kit.PhoneCatchUp
 import com.getinfinitary.kit.PhoneChoiceCarry
+import com.getinfinitary.kit.PhoneError
 import com.getinfinitary.kit.PhoneIntent
 import com.getinfinitary.kit.PhoneIntentLedger
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneMessages
+import com.getinfinitary.kit.PhoneNewVersion
 import com.getinfinitary.kit.PhoneNewWalk
 import com.getinfinitary.kit.PhonePictureBudget
 import com.getinfinitary.kit.PhoneReach
+import com.getinfinitary.kit.PhoneRefusedPress
+import com.getinfinitary.kit.PhoneRequest
 import com.getinfinitary.kit.PhoneReviewModels
 import com.getinfinitary.kit.PhoneSecretAsk
 import com.getinfinitary.kit.PhoneSecretBring
@@ -953,6 +957,14 @@ internal fun CardPage(
         drafts.note(card.id, held.notesBack(drafts.notes.value[card.id].orEmpty()))
     }
 
+    /** Puts all a press carried in the message box once its question is gone; false while the card's field takes it back. */
+    fun goesToBox(kind: PhoneIntent.Kind, held: CardHeld, message: String): Boolean {
+        if (session.stands(kind)) return false
+        fieldPhotos.box(message, held.photos)
+        fieldPhotos[card.id] = held.photosLeft(fieldPhotos[card.id])
+        return true
+    }
+
     /** The body's answers as the home reads them; a body control named as the field's answer gives way to the field. */
     fun bodyAnswers(): List<JsonElement> = reading?.get("answers").list.filter { it["name"].text != PhoneCardWords.anythingElse }
         .map { if (session.homeReadsSkips || it !is JsonObject) it else JsonObject(it - "skipped") }
@@ -1021,8 +1033,15 @@ internal fun CardPage(
         }
     }
 
-    /** What a footer action's press sends: what it takes from the field, the field's words and the request itself. */
-    class Choice(val held: CardHeld, val words: String, val args: List<JsonElement>)
+    /** Share new version answers nothing on the card, so its words and picks stay (docs/listing-share.md). */
+    fun shareNewVersion(offer: PhoneNewVersion) =
+        perform { PhoneNewVersion.refusal(session.change(PhoneRequest.`share`, listOf(offer.ask(card.id)))) }
+
+    /**
+     * What a footer action's press sends: what it takes from the field, the field's words and the request itself, and all
+     * it carries but its photos as a message reads it (`PhoneRefusedPress`).
+     */
+    class Choice(val kind: PhoneIntent.Kind, val held: CardHeld, val words: String, val args: List<JsonElement>, val message: String)
 
     /** Reads a footer action's press now, or null while the button could not go, saying why where its tap would. */
     fun readChoice(action: JsonElement): Choice? {
@@ -1034,9 +1053,11 @@ internal fun CardPage(
         }
         val held = held() ?: return null
         // The field's photos and queued notes go in the same press, beside its answers (`choice-attachments`).
+        val answers = answers()
         val args = listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive("chrome"),
-            PhoneReviewModels.carry(held.value(answers()), PhoneReviewModels.pick(drafts.reviewModels.value[card.id], action, drafts.takesReviewModels.value)), submission())
-        return Choice(held, replyNow(), args)
+            PhoneReviewModels.carry(held.value(answers), PhoneReviewModels.pick(drafts.reviewModels.value[card.id], action, drafts.takesReviewModels.value)), submission())
+        return Choice(PhoneIntent.Kind.Choose(card.id, card.lifecycleId, card.offerId), held, replyNow(), args,
+            PhoneRefusedPress.message(answers, reading["questions"].list, held.notes, replyNow()))
     }
 
     /**
@@ -1045,11 +1066,12 @@ internal fun CardPage(
      */
     fun prepareChoice(action: JsonElement): CardSend? {
         val choice = readChoice(action) ?: return null
-        val kind = PhoneIntent.Kind.Choose(card.id, card.lifecycleId, card.offerId)
-        return {
+        return CardSend({ goesToBox(choice.kind, choice.held, choice.message) }) {
             CharacterReactions.pressed(card.id)
             // Critique and Advise leave the stage at once too: the computer sends the card away until that read is in.
-            session.change(kind, PhoneCardRequest.`act`, choice.args, restore = { drafts.type(card.id, choice.words) }, taps = true)
+            session.change(choice.kind, PhoneCardRequest.`act`, choice.args, restore = {
+                if (!goesToBox(choice.kind, choice.held, choice.message)) { drafts.type(card.id, choice.words); putBack(choice.held) }
+            }, taps = true)
             drafts.type(card.id, "")
             letGo(choice.held)
         }
@@ -1066,7 +1088,13 @@ internal fun CardPage(
         deck?.flush?.invoke()
         CharacterReactions.pressed(card.id)
         perform {
-            val task = session.pressOpenBrowser(choice.args, browserGate(context))
+            val task = try {
+                session.pressOpenBrowser(choice.args, browserGate(context))
+            } catch (refused: PhoneError.Refused) {
+                // The card's own line for a refusal went with its question.
+                if (goesToBox(choice.kind, choice.held, choice.message)) session.say(refused.reason, PhoneIntent.MESSAGE_PLACE)
+                throw refused
+            }
             if (task != null) shows.browser(PhoneBrowserOpening.of(task, card))
             else {
                 // Its browser was gone, and the press answered the card instead, words and all.
@@ -1088,9 +1116,12 @@ internal fun CardPage(
             "changed" to JsonPrimitive(true), "written" to JsonPrimitive(words),
         )))
         val kind = PhoneIntent.Kind.Close(card.id, card.lifecycleId, card.offerId)
-        return {
+        val message = PhoneRefusedPress.message(emptyList(), emptyList(), held.notes, words)
+        return CardSend({ goesToBox(kind, held, message) }) {
             CharacterReactions.pressed(card.id)
-            session.change(kind, PhoneCardRequest.`noteDone`, args, restore = { drafts.type(card.id, words) }, taps = true)
+            session.change(kind, PhoneCardRequest.`noteDone`, args, restore = {
+                if (!goesToBox(kind, held, message)) { drafts.type(card.id, words); putBack(held) }
+            }, taps = true)
             drafts.type(card.id, "")
             letGo(held)
         }
@@ -1102,7 +1133,7 @@ internal fun CardPage(
      */
     fun prepareAside(): CardSend {
         val kind = PhoneIntent.Kind.PutAside(card.id, card.lifecycleId, card.offerId)
-        return {
+        return CardSend {
             if (ended && !drafts.minusPutsAside(card.id)) prepareNoteDone()?.invoke()
             else {
                 CharacterReactions.pressed(card.id)
@@ -1252,7 +1283,7 @@ internal fun CardPage(
     val tucked = shown && chrome?.beside == true
     // A bar that returns pushes a capture's row down with it: held, the words went up under the bar's room and took the
     // row's words, light and time out of sight, as after Android's own permission question.
-    TellsChromeScroll(chrome, tucked && !showsBack, scroll, density) { by -> by < 0f || capture?.let { it.shows && it.rowSeen } != true }
+    TellsChromeScroll(chrome, card.id, tucked && !showsBack, scroll, density) { by -> by < 0f || capture?.let { it.shows && it.rowSeen } != true }
     val endZone = tucked && chrome?.overRow == true
     val rise = if (endZone) chrome!!.edgeRise * chrome.span * density else 0f
     val surface = Modifier.cardSurface(snug, if (rise > 0f) RisenCardShape(PhoneTheme.cardRadius, rise) else RoundedCornerShape(PhoneTheme.cardRadius))
@@ -1512,6 +1543,9 @@ internal fun CardPage(
                         if (focusTo == false) LaunchedEffect(Unit) { faceReply.requestFocus(); focusTo = null }
                     }
                     if (card.isPast) PastCarried(session, card)
+                    else PhoneNewVersion.list(card.value).takeIf { it.isNotEmpty() }?.let { offers ->
+                        NewVersionRows(offers, enabled = enabled && draw.ready, quiet = replyTyping) { if (replyTyping) keyboardDown() else shareNewVersion(it) }
+                    }
                     Choices(back = false)
                     problem?.let {
                         Text(it, style = PhoneFonts.callout.ownDirectionFromLeading(), color = palette.warning,
@@ -1645,7 +1679,7 @@ internal fun CardChoices(
                 ReviewModelButton(
                     id, label, review, review.pick(action),
                     primary = default, danger = action["danger"].flag, muted = quiet || (default && waits),
-                    enabled = enabled && id !in waiting, armed = armed != null && id == armed,
+                    enabled = enabled && id !in waiting, armed = armed != null && id == armed, follows = card.follows(action),
                 ) { onChoose(action) }
                 continue
             }
@@ -1654,7 +1688,7 @@ internal fun CardChoices(
                 primary = default, danger = action["danger"].flag, muted = quiet || (default && waits),
                 enabled = enabled && !card.isPast && action["id"].text !in waiting, tag = "card-action-${action["id"].text}",
                 chosen = chosen != null && action["id"].text == chosen,
-                armed = armed != null && !card.isPast && action["id"].text == armed,
+                armed = armed != null && !card.isPast && action["id"].text == armed, follows = card.follows(action),
             ) { onChoose(action) }
         }
     }

@@ -30,7 +30,7 @@ This document is what keeps that durable record honest at scale: what is bounded
   Every other kind stays with its full payload, provenance and specification receipts among them, so an evidence-heavy timeline may exceed the target (`docs/provenance-capture.md`).
   Of the kinds that fold, every line the app reads back later stays too:
   - a `created` line that says why the task was filed or the start policy it was filed with;
-  - a line holding a key of `KEPT_KEYS`, such as a held merge card's `reworkHeld`, where a closed task's work was `saved`, or a review's `reviewVerdict`;
+  - a line holding a key of `KEPT_KEYS`, such as the `commit` a turn saved, a held merge card's `reworkHeld`, where a closed task's work was `saved`, or a review's `reviewVerdict`;
   - the newest line of each key of `NEWEST_KEYS`,
     whose older lines nothing reads:
     a report a failed turn kept,
@@ -356,7 +356,7 @@ A mount made after the check and before the delete is not seen.
 | --- | --- |
 | A closed task's working copy | Its unmerged work is saved while its checkout can be read, nothing in the copy changes, and its record, the feed and the first mate are told once that it stays and why (`docs/task-record.md`, "After the close answers"). Each start tries again, and for a copy on another computer each contact with it. A person's discard is refused the same way. |
 | A working copy no task's record explains | It stays, each start says so in the feed, and the next one tries again. |
-| A copy going back to the pool of warm copies | It is neither reset nor cleaned (`WorktreePool.finishReturn`), and it stays in the pool's folder, unused. Each start tries again. |
+| A copy going back to the pool of warm copies | It is neither registered anew, cleaned nor reset (`WorktreePool.finishReturn`), and it stays in the pool's folder, unused. Each start tries again. |
 | A provisioned temporary folder | It stays as "A task's temporary folder" says. |
 | Leftover files a week after the close | The parts that hold a mount stay and the others go. The record says why once, and each hourly pass tries again. |
 | A resting task's marked cache | It stays and the other caches go. The record says why once, or for a task on another computer that computer's log does, and each later look at the resting task tries again. |
