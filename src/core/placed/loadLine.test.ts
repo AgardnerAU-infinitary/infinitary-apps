@@ -294,9 +294,10 @@ describe("accepted counted-once admission", () => {
     console.info("Memory counted-once proof", JSON.stringify(line.snapshot()));
   });
 
-  // The approved scope of #1763's fix: a run's readings count programs in other process groups,
-  // and who starts next is judged as before. Programs that share pages each list them, so the
-  // run's resident memory can read 4 GiB higher while the computer has no more room.
+  // #1763: a run's readings count programs in other process groups, and so does the order of
+  // waiting runs (loadLineOrder.test.ts), but the room for the next run does not: programs that
+  // share pages each list them, so the run's resident memory can read 4 GiB higher while the
+  // computer has no more room.
   it("adds back no memory of a program a running run started in another process group", async () => {
     const { line, rows, claim } = setup();
     const four = {

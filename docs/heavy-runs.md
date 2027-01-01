@@ -609,7 +609,10 @@ in whatever process group they are (`RunPrograms`,
 `src/core/placed/runPrograms.ts`):
 its peak,
 its quiet stretch,
-its use past its ask and its part of the graphics chip (#1763).
+its use past its ask,
+its part of the graphics chip,
+and the memory its task holds,
+which puts waiting runs in order ("Capacity and pressure") (#1763).
 Many tools start a program in a process group of its own,
 such as pnpm 12 without a terminal,
 GNU `timeout`,

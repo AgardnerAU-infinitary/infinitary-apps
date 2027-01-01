@@ -481,6 +481,38 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
     ]);
   });
 
+  // #1763: a run's workers often lead process groups of their own, and the memory they hold is
+  // memory its task holds, so its next run goes behind a task that holds less.
+  it("ranks a task by its runs' workers in process groups of their own too", async () => {
+    const gibKb = 1024 ** 2;
+    const rows = [
+      ...leader(4302),
+      ...table(`  4310  4302  4310 0:00.03  ${8 * gibKb} Tue Nov  3 21:25:10 2026
+`),
+      ...leader(4403),
+      ...leader(4503),
+      ...leader(4603),
+    ];
+    const f = line(() => rows);
+    f.line.observe(busy, rows);
+    // 7.6 processors to give: X1 and Y1 take 2 each, so the 6 X2 and Y2 ask for do not fit.
+    await f.line.forTask("X").claim({ pid: 4302, demand: { cpu: 2, memoryBytes: 2 * gib } });
+    await f.line.forTask("Y").claim({ pid: 4403, demand: { cpu: 2, memoryBytes: 4 * gib } });
+    await f.line.forTask("X").claim({ pid: 4503, demand: { cpu: 6, memoryBytes: gib } });
+    await f.line.forTask("Y").claim({ pid: 4603, demand: { cpu: 6, memoryBytes: gib } });
+    f.line.observe(busy, rows);
+    // X asked for 2 GiB and holds 8, Y holds the 4 it asked for: X2 joined first and waits behind Y2.
+    expect(
+      f.line
+        .snapshot()
+        .runs.filter((run) => run.state === "waiting")
+        .map((run) => [run.taskId, run.ahead]),
+    ).toEqual([
+      ["X", 1],
+      ["Y", 0],
+    ]);
+  });
+
   it("keeps a first run's used window when a more urgent run puts it back, and never moves a running run", async () => {
     let rows = [
       ...leader(4302),

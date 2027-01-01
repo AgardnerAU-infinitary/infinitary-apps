@@ -134,7 +134,7 @@ describe("the line on a Windows PC, whose ceiling counts committed memory (#3556
   });
 
   // #1763: an app execution alias starts its program outside the run's job, so that program is in
-  // the run's peak, while who starts next is judged by the job alone.
+  // the run's peak, while the room for the next run is judged by the job alone.
   it("counts a program started outside the run's job in its peak, and no less room for the next run", async () => {
     const f = setup();
     f.observe();
