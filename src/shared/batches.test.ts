@@ -6,7 +6,6 @@ import {
   holdState,
   leftOutNext as panelLeftOutNext,
   practiceSummary,
-  shortCheckName,
   stateFull,
   stateShort,
   toneOf,
@@ -220,14 +219,9 @@ describe("who has a held batch's next step", () => {
     for (const state of others) expect(crewHolds(state)).toBe(false);
   });
 
-  // Intent: INF-9564 approved plan part 1: a failed check shows the part after its last " / ",
-  // and a passed rerun names how many other checks are still running or the app's next look.
-  it("shows a check's job name after the last ' / ' and words a passed rerun by running checks", () => {
-    expect(shortCheckName("Batch checks / Integration tests (Linux; group 2/2)")).toBe(
-      "Integration tests (Linux; group 2/2)",
-    );
-    expect(shortCheckName("CI / Batch / Unit tests")).toBe("Unit tests");
-    expect(shortCheckName("unit-tests")).toBe("unit-tests");
+  // Intent: INF-9564 approved plan part 1: a passed rerun names how many other checks are still
+  // running or the app's next look. A check's short name is `checkNames.test.ts`'s.
+  it("words a passed rerun by running checks", () => {
     const open = {
       number: 31,
       url: null,
@@ -684,6 +678,26 @@ describe("the controls the Batches panel offers", () => {
     expect(stateShort(open({ merging: merging(4), waits }), now)).toBe("waits for INF-12 5m");
     // Stop stays a way out of a merge that keeps failing.
     expect(controlsOf(repo({ open: open({ merging: merging(4) }) }))).toEqual(["stop"]);
+  });
+
+  // Intent: outside issue #2971: for a merged version the app does not know, "hold the batch, say
+  // so to the person and the first mate, and offer a way out".
+  it("says a batch merged at a version nobody can name, and that Try again is the way out", () => {
+    const merged = open({
+      hold: {
+        reason: "merge-way",
+        at: 2_000,
+        checks: [],
+        detail: "Its pull request merged at a version the app does not know.",
+        mergedUnknown: true,
+      },
+    });
+    expect(stateFull(merged)).toMatch(
+      /^Held since .+: it merged where your project lives, at a version Infinitary does not know$/,
+    );
+    expect(holdSentence(merged, "setting")).toBe(
+      "Infinitary cannot tell which changes went in. Try again puts them back in line for a new pull request, without any already merged.",
+    );
   });
 
   // Intent: a defect found while fixing #1941: a batch held because the host never confirmed

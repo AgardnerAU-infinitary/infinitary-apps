@@ -253,7 +253,8 @@ export function holdSentence(open: Open, hold: HoldState): string {
     case "card":
       return m.batchesPanelWhoCard({ key });
     case "setting":
-      // Before `detail`, which an unconfirmed hold carries too: the host never refused that merge.
+      // Before `detail`, which both carry too: the host never refused these merges.
+      if (open.hold?.mergedUnknown) return m.batchesPanelWhoMergedUnknown();
       if (open.hold?.unconfirmed) return m.batchesPanelWhoUnconfirmed();
       return open.hold?.detail ? m.batchesPanelWhoRefused() : m.batchesPanelWhoNoWay();
     case "rule":
@@ -263,46 +264,6 @@ export function holdSentence(open: Open, hold: HoldState): string {
     case "stalled":
       return m.batchesPanelWhoStalled({ key });
   }
-}
-
-/**
- * A checks reading's counts as the bar's caption says them, in order, each
- * with its kind: passed, then failed only when one failed, then running,
- * then those its CI has not started. When every check left waits in its
- * CI's queue, the last says for how long: `waiting in its CI's queue for 40m`.
- */
-export function checksCounts(
-  checks: {
-    passed: number;
-    failed: number;
-    running: number;
-    queued?: number;
-    queuedSince?: number;
-  },
-  now: number,
-): { kind: "passed" | "failed" | "running" | "queued"; text: string }[] {
-  const queued = Math.min(checks.queued ?? 0, checks.running);
-  const started = checks.running - queued;
-  return [
-    { kind: "passed" as const, text: m.batchesPanelCountPassed({ count: String(checks.passed) }) },
-    ...(checks.failed > 0
-      ? [{ kind: "failed" as const, text: m.batchesPanelCountFailed({ count: String(checks.failed) }) }]
-      : []),
-    ...(started > 0 || queued === 0
-      ? [{ kind: "running" as const, text: m.batchesPanelCountRunning({ count: String(started) }) }]
-      : []),
-    ...(queued > 0
-      ? [
-          {
-            kind: "queued" as const,
-            text:
-              started === 0 && checks.queuedSince !== undefined
-                ? m.batchesPanelCountQueuedFor({ duration: took(now - checks.queuedSince) })
-                : m.batchesPanelCountQueued({ count: String(queued) }),
-          },
-        ]
-      : []),
-  ];
 }
 
 /** The details card's line for the early run with the fix, by where it stands. */
@@ -384,7 +345,9 @@ export function stateFull(open: Open): string {
     const since = clock(hold.at);
     if (hold.reason === "rules") return m.batchesPanelHoldRules({ time: since });
     if (hold.reason === "merge-way")
-      return hold.unconfirmed
+      return hold.mergedUnknown
+        ? m.batchesPanelHoldMergedUnknown({ time: since })
+        : hold.unconfirmed
         ? m.batchesPanelHoldUnconfirmed({ time: since })
         : hold.detail
           ? m.batchesPanelHoldRefused({ time: since, detail: hold.detail })
@@ -414,17 +377,18 @@ export function stateFull(open: Open): string {
   }
 }
 
-/** A batch's title: `Batch #1795 · 16 changes`, or a new one before its pull request. */
+/** The open batch's name alone, for a card that says its changes in a fold of their own. */
+export function batchName(number: number | null): string {
+  return number === null
+    ? m.batchesPanelNewBatch()
+    : m.batchesPanelBatchName({ number: String(number) });
+}
+
+/** A batch's title: `Batch #1795  16 changes`, or a new one before its pull request. */
 export function batchTitle(number: number | null, count: number): string {
   return number === null
     ? m.batchesPanelNewBatchTitle({ count })
     : m.batchesPanelBatchTitle({ number: String(number), count });
-}
-
-/** A check's own job name: the part after its last " / ", or the whole name when it has none. */
-export function shortCheckName(name: string): string {
-  const at = name.lastIndexOf(" / ");
-  return at >= 0 && at + 3 < name.length ? name.slice(at + 3) : name;
 }
 
 /** A task as a chip or a list names it: its key, or its title when it has no key. */

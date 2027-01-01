@@ -137,6 +137,9 @@ const SIGN_IN_COMPUTER_PATHS = [
   "src/core/models/accountStore.ts",
   "src/core/models/servedStarters.ts",
   "src/core/pi/accountVault.ts",
+  "src/core/pi/accountVaultCutOffs.ts",
+  "src/core/pi/accountVaultModelPool.ts",
+  "src/core/pi/accountVaultSettings.ts",
   "src/core/pi/bedrock.ts",
   "src/core/pi/bedrockConnection.ts",
   "src/core/pi/googleAiPlanGuard.ts",
@@ -186,6 +189,10 @@ const HOST_CARD_PATHS = [
   "src/core/orchestrator/cardThreads.ts",
   "src/core/orchestrator/hostCards.ts",
   "src/core/orchestrator/settleCardFacts.ts",
+  "src/core/orchestrator/settleBatchCheck.ts",
+  "src/core/orchestrator/settleFollowups.ts",
+  "src/core/orchestrator/settleProjectFiles.ts",
+  "src/core/orchestrator/settleReviewState.ts",
   "src/core/orchestrator/crewSupervisor.ts",
   "src/core/orchestrator/crewSessionPlacement.ts",
   "src/core/orchestrator/cardActions.ts",
@@ -202,15 +209,108 @@ const HOST_CARD_PATHS = [
 export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly string[]; request?: true }[] = [
   {
     // The Dec 21 audit (INF-16338): faults the swept batch caught in journeys no import
-    // reaches from these files. Outside intake's work items (INF-14355).
+    // reaches from these files. Outside intake files work items (INF-14355) and
+    // sets their merge autonomy (INF-16585, Dec 28 audit).
     paths: ["src/core/orchestrator/intake.ts"],
-    specs: ["outside-work-items.spec.ts"],
+    specs: ["outside-work-items.spec.ts", "autonomy.spec.ts"],
     request: true,
   },
   {
-    // The crew camera journeys read the saved preferences as the app applies them (INF-14939).
+    // The app applies these saved preferences in the crew camera (INF-14939)
+    // and in browser and Google account sign-ins (INF-16015, Dec 28 audit).
     paths: ["src/shared/preferences.ts"],
-    specs: ["crew-camera-keys.spec.ts", "crew-camera-cursor.spec.ts"],
+    specs: [
+      "crew-camera-keys.spec.ts",
+      "crew-camera-cursor.spec.ts",
+      "task-browser-sign-ins.spec.ts",
+      "integrations-google-accounts.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // These journeys import keyboard.ts or voiceMoves.ts, one import short of the parts of the
+    // command table that only keyboardCommands.ts imports.
+    paths: ["src/shared/keyboardCardCommands.ts", "src/shared/keyboardMessageCommands.ts"],
+    specs: [
+      "batch-panel-controls.spec.ts",
+      "batch-panel-left-out.spec.ts",
+      "batch-panel.spec.ts",
+      "card-find.spec.ts",
+      "card-keyboard.spec.ts",
+      "key-reminder.spec.ts",
+      "keyboard-moves.spec.ts",
+      "keyboard-presets.spec.ts",
+      "keyboard-regions.spec.ts",
+      "keyboard-settings.spec.ts",
+      "live-voice-moves.spec.ts",
+      "now-collapse.spec.ts",
+      "panel-cards.spec.ts",
+      "runbook-panel.spec.ts",
+      "task-files-tab.spec.ts",
+      "task-tag-keys.spec.ts",
+      "two-key-hint.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // The launch helper is over the importer cap; these two journeys exercise the
+    // setup that broke in INF-16587 (Dec 28 audit).
+    paths: ["tests/e2e/launch.ts"],
+    specs: ["task-browser-booking.spec.ts", "tailscale.spec.ts"],
+    request: true,
+  },
+  {
+    // These journeys reach the task browsers through what imports them, and the owners behind
+    // taskBrowsers.ts only one import further than rule 14 reads
+    // (docs/testing/task-browser-owners.md).
+    paths: [
+      "src/core/browser/browserFacts.ts",
+      "src/core/browser/captainOpens.ts",
+      "src/core/browser/endedBrowsers.ts",
+      "src/core/browser/pageWatchers.ts",
+    ],
+    specs: [
+      "card-presses.spec.ts",
+      "check-list-card.spec.ts",
+      "task-browser-opened-window.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // These journeys import taskBrowsers.ts, whose owners read these.
+    paths: [
+      "src/core/browser/engineRefusal.ts",
+      "src/core/browser/googleRefusal.ts",
+      "src/core/browser/projectServer.ts",
+      "src/core/browser/webSignIns.ts",
+    ],
+    specs: [
+      "task-browser-actions.spec.ts",
+      "task-browser-audit.spec.ts",
+      "task-browser-booking.spec.ts",
+      "task-browser-client-certificate.spec.ts",
+      "task-browser-diagnostics.spec.ts",
+      "task-browser-download.spec.ts",
+      "task-browser-drawn-typed.spec.ts",
+      "task-browser-file-request.spec.ts",
+      "task-browser-form-reload.spec.ts",
+      "task-browser-frames.spec.ts",
+      "task-browser-offscreen.spec.ts",
+      "task-browser-pictures.spec.ts",
+      "task-browser-rules.spec.ts",
+      "task-browser-typed-names.spec.ts",
+      "task-browser-user-agent.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    paths: ["src/renderer/src/settings/UpdateChannelRow.tsx"],
+    specs: ["update-channels.spec.ts"],
+    request: true,
+  },
+  {
+    paths: ["src/renderer/src/cards/cardReadingPlace.ts"],
+    specs: ["card-reading-place.spec.ts"],
     request: true,
   },
   {
@@ -234,6 +334,18 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     request: true,
   },
   {
+    // These journeys reach a merge card's facts through what imports them, and their owners only
+    // one import further than rule 14 reads (docs/testing/settle-facts-owners.md).
+    paths: [
+      "src/core/orchestrator/settleBatchCheck.ts",
+      "src/core/orchestrator/settleFollowups.ts",
+      "src/core/orchestrator/settleProjectFiles.ts",
+      "src/core/orchestrator/settleReviewState.ts",
+    ],
+    specs: ["card-presses.spec.ts", "check-list-card.spec.ts"],
+    request: true,
+  },
+  {
     // These journeys reach the card stack through what imports it, and its owners only one
     // import further than rule 14 reads (docs/testing/card-stack-owners.md).
     paths: [
@@ -242,6 +354,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
       "src/core/orchestrator/cardThreadLines.ts",
     ],
     specs: [
+      "card-presses.spec.ts",
       "check-list-card.spec.ts",
       "forge-signin-reads.spec.ts",
       "older-profile-delivery.spec.ts",
@@ -249,6 +362,121 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
       "rebuild-first-in-line.spec.ts",
       "task-move.spec.ts",
       "tasks-search.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // These journeys reach the inbox store through what imports it, and its lane holds and the
+    // list helper both share only one import further than rule 14 reads
+    // (docs/testing/inbox-store-owners.md).
+    paths: ["src/core/storage/laneHolds.ts", "src/core/storage/placeholders.ts"],
+    specs: [
+      "antigravity-on-computers.spec.ts",
+      "automation-actions.spec.ts",
+      "automation-notes.spec.ts",
+      "automation-panel.spec.ts",
+      "automation-standing.spec.ts",
+      "batch-fit-before-checks.spec.ts",
+      "batch-gate.spec.ts",
+      "check-refresh.spec.ts",
+      "claude-seat-runout.spec.ts",
+      "live-voice-call.spec.ts",
+      "main-thread-freeze.spec.ts",
+      "memory-limit.spec.ts",
+      "priority-notice.spec.ts",
+      "project-focus.spec.ts",
+      "rebuild-first-in-line.spec.ts",
+      "run-work-command.spec.ts",
+      "run-work-folder.spec.ts",
+      "run-work-ssh.spec.ts",
+      "run-work-tasks.spec.ts",
+      "run-work-update.spec.ts",
+      "run-work.spec.ts",
+      "settings-presses.spec.ts",
+      "silence-guard.spec.ts",
+      "take-back.spec.ts",
+      "task-wait-reason.spec.ts",
+      "window-size.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // These journeys reach the workspace service through what imports it, and its owners only one
+    // import further than rule 14 reads (docs/testing/workspace-service-owners.md).
+    paths: [
+      "src/core/workspace/startBases.ts",
+      "src/core/workspace/defaultRepo.ts",
+      "src/core/workspace/reviewBases.ts",
+    ],
+    specs: [
+      "antigravity-on-computers.spec.ts",
+      "forge-signin-reads.spec.ts",
+      "memory-limit.spec.ts",
+      "run-work-command.spec.ts",
+      "run-work-folder.spec.ts",
+      "run-work-ssh.spec.ts",
+      "run-work-update.spec.ts",
+      "run-work.spec.ts",
+      "silence-guard.spec.ts",
+      "standby-peers.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // This journey imports run.ts, which loads the workspace service only through cleanUp.ts or
+    // conversations.ts and then workingCopies.ts, further than rule 14 reads.
+    paths: ["src/core/workspace/workspaceService.ts"],
+    specs: ["standby-peers.spec.ts"],
+    request: true,
+  },
+  {
+    // The workspace service's owners read these, one import further from the same journeys.
+    paths: ["src/core/workspace/forgeAuth.ts", "src/core/workspace/projectFilesHeads.ts"],
+    specs: ["card-action-feedback.spec.ts", "run-work-tasks.spec.ts"],
+    request: true,
+  },
+  {
+    // As the row above, for the journeys that reach it only through the workspace service.
+    paths: ["src/shared/contributions.ts"],
+    specs: ["external-merge.spec.ts", "external-release.spec.ts", "run-work-tasks.spec.ts"],
+    request: true,
+  },
+  {
+    // These journeys reach the project registry through what imports it, and adding a project only
+    // one import further than rule 14 reads (docs/testing/repo-registry-owners.md).
+    paths: ["src/core/workspace/repoSetup.ts"],
+    specs: [
+      "antigravity-on-computers.spec.ts",
+      "asked-answer.spec.ts",
+      "batch-panel-controls.spec.ts",
+      "card-action-feedback.spec.ts",
+      "closing-note.spec.ts",
+      "knowledge-direction-links.spec.ts",
+      "memory-limit.spec.ts",
+      "project-setup-card.spec.ts",
+      "run-work-command.spec.ts",
+      "run-work-folder.spec.ts",
+      "run-work-ssh.spec.ts",
+      "run-work-tasks.spec.ts",
+      "run-work-update.spec.ts",
+      "run-work.spec.ts",
+      "sequences.spec.ts",
+      "silence-guard.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // Adding a project reads these, one import further from the journeys that import the registry.
+    paths: [
+      "src/core/workspace/clone.ts",
+      "src/core/workspace/firstCommit.ts",
+      "src/core/workspace/folderArrivals.ts",
+      "src/core/workspace/heldReads.ts",
+    ],
+    specs: [
+      "batch-panel-restart.spec.ts",
+      "batch-start-from-fit.spec.ts",
+      "project-folder-follow.spec.ts",
     ],
     request: true,
   },
@@ -265,6 +493,21 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
       "task-timeline-tab.spec.ts",
       "timeline-migration.spec.ts",
     ],
+    request: true,
+  },
+  {
+    // The idle ladder's journey reaches what only the ladder's rungs and its tasks' waits import
+    // one import further than rule 14 reads (docs/testing/idle-ladder-owners.md).
+    paths: [
+      "src/core/orchestrator/cardEmit.ts",
+      "src/core/orchestrator/holds.ts",
+      "src/core/orchestrator/keptMergeStop.ts",
+      "src/core/orchestrator/reportWakes.ts",
+      "src/core/tasks/dependencyWaits.ts",
+      "src/core/tasks/taskQuery.ts",
+      "src/shared/recovery.ts",
+    ],
+    specs: ["idle-ladder.spec.ts"],
     request: true,
   },
   {
@@ -390,7 +633,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
       "src/core/placed/computerResourceFeed.ts",
       "src/main/host/resourceMemory.ts",
     ],
-    specs: ["automatic-placement.spec.ts"],
+    specs: ["automatic-placement.spec.ts", "start-anyway.spec.ts"],
   },
   {
     // These journeys meet the first-run screen or its join step on their way
@@ -468,6 +711,28 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     request: true,
   },
   {
+    // These journeys reach the integration service through what imports it, and the owners it
+    // keeps behind its methods only one import further than rule 14 reads
+    // (docs/testing/integrations-service-owners.md).
+    paths: [
+      "src/core/integrations/callReach.ts",
+      "src/core/integrations/connectionAdds.ts",
+      "src/core/integrations/connectionEdits.ts",
+      "src/core/integrations/connectionEvents.ts",
+      "src/core/integrations/integrationRoster.ts",
+    ],
+    specs: [
+      "automation-events.spec.ts",
+      "card-places.spec.ts",
+      "event-screen-offer.spec.ts",
+      "integrations-google.spec.ts",
+      "integrations-inbox.spec.ts",
+      "knowledge-gate.spec.ts",
+      "reader-integrations.spec.ts",
+    ],
+    request: true,
+  },
+  {
     // Tool declarations occupy the first mate's context even when the
     // compaction journey does not call those tools (INF-10419).
     paths: ["src/core/orchestrator/firstmateTools.ts", "src/core/orchestrator/firstmateTaskTools.ts"],
@@ -488,6 +753,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     paths: ["src/core/connection/connectionContacts.ts", "src/core/connection/connectionCuts.ts"],
     specs: [
       "antigravity-on-computers.spec.ts",
+      "memory-limit.spec.ts",
       "run-work-command.spec.ts",
       "run-work-folder.spec.ts",
       "run-work-tasks.spec.ts",
@@ -498,9 +764,95 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     request: true,
   },
   {
+    // These journeys reach dispatcher.ts by import but not the owners only it
+    // imports (docs/testing/dispatcher-owners.md).
+    paths: [
+      "src/core/dispatcher/deviceSignInHandlers.ts",
+      "src/core/dispatcher/modelHandlers.ts",
+      "src/core/dispatcher/presenceHandlers.ts",
+      "src/core/dispatcher/repoHandlers.ts",
+      "src/core/dispatcher/retentionHandlers.ts",
+      "src/core/dispatcher/signInPrompts.ts",
+    ],
+    specs: [
+      "antigravity-on-computers.spec.ts",
+      "home-move-existing-work.spec.ts",
+      "memory-limit.spec.ts",
+      "project-setup-card.spec.ts",
+      "run-work-command.spec.ts",
+      "run-work-folder.spec.ts",
+      "run-work-ssh.spec.ts",
+      "run-work-tasks.spec.ts",
+      "run-work-update.spec.ts",
+      "run-work.spec.ts",
+      "silence-guard.spec.ts",
+      "work-joins-first-mate.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // These journeys reach githubForge.ts by import but not the owners only it
+    // imports: through tests/helpers/placedHome.ts, and the two deliveries
+    // through src/core/forge/index.ts.
+    paths: [
+      "src/core/forge/providers/github/mergeRules.ts",
+      "src/core/forge/providers/github/merges.ts",
+      "src/core/forge/providers/github/projects.ts",
+      "src/core/forge/providers/github/pulls.ts",
+      "src/core/forge/providers/github/teamQueueFiles.ts",
+    ],
+    specs: [
+      "antigravity-on-computers.spec.ts",
+      "bitbucket-delivery.spec.ts",
+      "gitlab-delivery.spec.ts",
+      "memory-limit.spec.ts",
+      "run-work-command.spec.ts",
+      "run-work-folder.spec.ts",
+      "run-work-ssh.spec.ts",
+      "run-work-tasks.spec.ts",
+      "run-work-update.spec.ts",
+      "run-work.spec.ts",
+      "silence-guard.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // These journeys reach accountVault.ts by import but not the owners only it imports: through
+    // src/core/helper/accounts.ts and tests/helpers/liveVoiceHome.ts. Every other journey of the
+    // vault's follows its owners by a stand-in's `@journey-area` or by SIGN_IN_COMPUTER_PATHS.
+    paths: [
+      "src/core/pi/accountVaultCutOffs.ts",
+      "src/core/pi/accountVaultModelPool.ts",
+      "src/core/pi/accountVaultSettings.ts",
+    ],
+    specs: [
+      "antigravity-on-computers.spec.ts",
+      "browser-door-call.spec.ts",
+      "device-setup.spec.ts",
+      "live-voice-sample.spec.ts",
+      "live-voice-sections.spec.ts",
+      "live-voice-style.spec.ts",
+      "live-voice-view.spec.ts",
+    ],
+    request: true,
+  },
+  {
     // The dependency-wait stand-in reads the served prompt, not its builder (INF-10609).
     paths: ["src/core/orchestrator/promptContext.ts"],
     specs: ["dependency-wait.spec.ts"],
+    request: true,
+  },
+  {
+    // The feedback journey presses inside a card's body and refuses it after the card left;
+    // the running app alone joins it to what draws a press and what keeps that body (INF-20505).
+    paths: [
+      "src/renderer/src/app/cardActions.ts",
+      "src/renderer/src/app/predictedCards.ts",
+      "src/renderer/src/app/pressLedger.ts",
+      "src/renderer/src/app/stage/CardLayer.tsx",
+      "src/renderer/src/cards/stageSlots.ts",
+    ],
+    specs: ["card-action-feedback.spec.ts"],
     request: true,
   },
   {

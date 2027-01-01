@@ -9,9 +9,13 @@
 
 import { createHash } from "node:crypto";
 import { BATCH_STATUS_WORDS } from "@shared/batches";
+import { mergeEffectOf } from "@shared/cardActionEffects";
 import { DECLINE_ACTION_ID } from "@shared/cardLeave";
-import { type Card, MERGE_HELD_MARK, mergeEffectOf } from "@shared/cards";
+import { MERGE_HELD_MARK } from "@shared/cardStanding";
+import { type Card, splitSettleFacts } from "@shared/cards";
 import type { ChangePresentation } from "@shared/changePresentation";
+import type { DecisionAnswer } from "@shared/decisions";
+import { DomUtils, parseDocument } from "htmlparser2";
 import { describe, expect, it, vi } from "vitest";
 import {
   askedOn,
@@ -32,7 +36,6 @@ import {
   PUSHED,
   ready,
   SWEEP_DIRECTION,
-  TEST_DIRECTION,
 } from "../../../tests/helpers/mergeCardHarness";
 import { mergeAsks, readingsNone } from "../../../tests/helpers/mergeReadings";
 import { standingApproval } from "../../../tests/helpers/settleHarness";
@@ -40,11 +43,15 @@ import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { ComputerCopiesSide } from "../computers/copies";
 import { nativeServing } from "../decisions/decisionModel";
 import type { EventScreenModels } from "../decisions/eventScreen";
+import type { MergeWords } from "../decisions/mergeWords";
 import { BATCH_CHECK, presentationContentHash, presentationMarkdown } from "../forge";
+import { EMIT_CARD_TOOL } from "../pi/cardTool";
+import { bindTool } from "../session/tools";
 import { DecisionStore } from "../storage/decisionStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { seedTask } from "../tasks/seedTask";
 import { CrewFacts } from "./crewFacts";
+import type { CrewmateSpec } from "./crewSession";
 import { coveredNextStep, mergeHold } from "./mergeAuthorization";
 import { heldLine } from "./settleCardFacts";
 import { renderWake } from "./wakes";
@@ -188,6 +195,37 @@ describe("show_merge_card's card steps (INF-3717 piece 2)", () => {
       answersMessage: askedOn(at.supervisor, card.id),
     });
     expect(answer).toContain("Showed the merge card from story revision 1");
+  });
+
+  // INF-20337: emit_card's saved-story branch dropped answers_message, so the
+  // host refused the revision as not answering the waiting message.
+  it("answers the captain's message and revises a saved-story merge card in one emit_card call", async () => {
+    const at = await ready();
+    await at.call({ id: "merge-meter" });
+    await tick();
+    const card = at.cards().find((entry) => entry.title === "The meter reads true") as Card;
+    at.supervisor.cardActions.replyToCard(card.id, "does the meter still read high at night?");
+    await tick();
+    const asked = askedOn(at.supervisor, card.id);
+    const emitCard = bindTool(EMIT_CARD_TOOL, at.specs[0] as CrewmateSpec);
+    const result = await emitCard.run({
+      id: card.id,
+      title: "The meter reads true",
+      presentation: 1,
+      actions: [{ id: "merge", default: true, effect: { kind: "merge", after: "close" } }],
+      reply: "It reads true at night too; the story says so.",
+      answers_message: asked,
+    });
+    await tick();
+    expect(result.text).toContain("Card shown from presentation 1");
+    expect(at.supervisor.cards.threadAwaitingAuthor(at.taskId)).toBe(false);
+    expect(
+      at.supervisor.cards
+        .thread(card.id)
+        .messages.filter((line) => line.who === "crewmate")
+        .map((line) => [line.text, line.answersMessage]),
+    ).toContainEqual(["It reads true at night too; the story says so.", asked]);
+    expect(at.cards().filter((entry) => entry.id === card.id)).toHaveLength(1);
   });
 
   it("stops at an open wait, naming the first mate, once the checks passed", async () => {
@@ -971,14 +1009,18 @@ describe("the merge question's answer on a merge card the captain clicks", () =>
     heard: { from: "turn" as const },
     scope: "meter",
   };
-  const asked = (directions: (typeof direction)[]) => {
+  const asked = (
+    directions: (typeof direction)[],
+    {
+      words,
+      merge = { value: "unsure", outcome: "abstained" },
+    }: { words?: MergeWords; merge?: Pick<DecisionAnswer, "value" | "outcome"> } = {},
+  ) => {
     const decide = vi.fn<EventScreenModels["decide"]>(async (_caller, _state, questions) => {
-      const readings = readingsNone(questions);
+      const readings = readingsNone(questions, words);
       if (readings) return readings;
       const serving = nativeServing(questions, "meter-decision-model");
-      return {
-        merge: { value: "unsure", outcome: "abstained", version: serving.versions.merge ?? "" },
-      };
+      return { merge: { ...merge, version: serving.versions.merge ?? "" } };
     });
     const extras: Pick<SetupExtras, "mergeDecision" | "copiesOf"> = {
       mergeDecision: (db) => ({
@@ -997,18 +1039,33 @@ describe("the merge question's answer on a merge card the captain clicks", () =>
     };
     return { decide, extras };
   };
-  const shown = async (directions: (typeof direction)[]) => {
-    const { decide, extras } = asked(directions);
+  const shown = async (
+    directions: (typeof direction)[],
+    says: Parameters<typeof asked>[1] = {},
+    projectMerges = false,
+  ) => {
+    const { decide, extras } = asked(directions, says);
     const at = await ready("green", true, extras);
+    if (projectMerges) {
+      at.repos.configure("meter", { autonomy: true });
+      vi.spyOn(at.supervisor.facts, "taskAutonomy").mockReturnValue(true);
+    }
     await at.call({ id: "merge-meter" });
     await tick();
-    const card = at.cards().find((entry) => entry.title === "The meter reads true");
+    const now = () => at.cards().find((entry) => entry.title === "The meter reads true");
+    const card = now();
     const activity = at.tasks
       .timeline(at.taskId)
       .filter((event) => event.data?.mergeDecision !== undefined)
       .map((event) => event.text);
-    return { body: card?.body ?? "", activity, decide };
+    return { at, now, body: card?.body ?? "", activity, decide };
   };
+
+  /** The card's own blocks in reading order, without the app's facts that follow them. */
+  const blocks = (body = "") =>
+    parseDocument(splitSettleFacts(body)?.body ?? "")
+      .children.map((node) => DomUtils.textContent(node).trim())
+      .filter(Boolean);
 
   it("adds no line when the decision model cannot tell, while Activity keeps its answer", async () => {
     const { body, activity, decide } = await shown([direction]);
@@ -1024,6 +1081,38 @@ describe("the merge question's answer on a merge card the captain clicks", () =>
     const { body, decide } = await shown([]);
     expect(decide).not.toHaveBeenCalled();
     expect(body).toContain("No standing direction covers this merge.");
+    expect(blocks(body).at(-1)).toBe("No standing direction covers this merge.");
+  });
+
+  // The card is itself the asking, so it opens with the change, never with why it asks.
+  it.each([
+    [
+      "a direction leaves it to them",
+      { merge: { value: `ask:d:${direction.id}`, outcome: "answered" } },
+      false,
+      "Your direction d:d-meter-tests leaves this merge to you.",
+    ],
+    [
+      "a direction may forbid it in a project that merges by itself",
+      { words: "bans-some", merge: { value: "unsure", outcome: "answered" } },
+      true,
+      "The decision model could not tell whether your direction d:d-meter-tests forbids this merge, so this merge asks you.",
+    ],
+  ] as const)("ends with why the merge asks when %s", async (_why, says, projectMerges, line) => {
+    const { body } = await shown([direction], says, projectMerges);
+    const read = blocks(body);
+    expect(read.length).toBeGreaterThan(1);
+    expect(read.at(-1)).toBe(line);
+    expect(read.filter((block) => block.includes(line))).toHaveLength(1);
+  });
+
+  it("keeps the line that says why Merge is gone at the top", async () => {
+    const { at, now } = await shown([]);
+    seedDelivery(at.tasks, at.taskId, { headSha: PUSHED, prNumber: 7, ci: "pending" });
+    await tick();
+    const read = blocks(now()?.body);
+    expect(read[0]).toContain("A newer version was pushed after this card went up.");
+    expect(read.at(-1)).toBe("No standing direction covers this merge.");
   });
 });
 
@@ -1059,8 +1148,8 @@ describe("a merge the app took under a direction when the directions change", ()
     await tick();
     expect(mergeAsks(decide)).toBe(2);
     expect(activity()).toEqual([
-      `Version 5ca2d466ee21: Under your direction d:d-meter-tests: “${TEST_DIRECTION.text}”`,
-      `Version 5ca2d466ee21: Under your direction d:d-meter-tests: “${TEST_DIRECTION.text}”`,
+      "Version 5ca2d466ee21: Under your direction d:d-meter-tests.",
+      "Version 5ca2d466ee21: Under your direction d:d-meter-tests.",
     ]);
     expect(approval()?.status).not.toBe("invalidated");
     expect(approval()?.id).toBe(first?.id);

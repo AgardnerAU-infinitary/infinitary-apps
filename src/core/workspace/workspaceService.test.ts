@@ -413,6 +413,27 @@ describe("a new task's branch name (INF-4195's plan, piece 2)", () => {
       `The branch name "${BATCH_BRANCH_PREFIX}mine" starts with ${BATCH_BRANCH_PREFIX}, which the app keeps for its batches.`,
     );
   });
+
+  // INF-23273: a batch branch name of the project's own is kept from its tasks as the app's is.
+  it("refuses a name that would clash with the project's own batch branches", () => {
+    const project = { batchBranch: "acme/batch-" };
+    for (const name of ["acme/batch-", "acme/batch-1a2b3c4d", "acme", "infinitary-batch/mine"])
+      expect(branchNameRefusal(name, project), name).toContain("the app keeps for its batches");
+    for (const name of ["acme/batches", "acme-2", "feat/acme"])
+      expect(branchNameRefusal(name, project), name).toBeUndefined();
+    expect(branchNameRefusal("acme/batch-1a2b3c4d")).toBeUndefined();
+
+    // INF-23525: the next batch may take a name that waits, so no task's branch may stand in its way.
+    const waits = {
+      ...project,
+      batchNames: {
+        wait: { name: "train/", at: 1_790_000_000_000, listed: {}, state: "adding" as const },
+      },
+    };
+    for (const name of ["train/1a2b3c4d", "train", "acme/batch-1a2b3c4d"])
+      expect(branchNameRefusal(name, waits), name).toContain("the app keeps for its batches");
+    expect(branchNameRefusal("train/1a2b3c4d", project)).toBeUndefined();
+  });
 });
 
 describe("the copied repository fixture", () => {
@@ -1157,7 +1178,7 @@ describe("retireTaskWorktree (always clean, work saved first)", () => {
     expect(await git(repo, ["show", `${ref}^2:first.txt`])).toBe("first");
   });
 
-  it("never reads an enclosing repository as the tree's own: a plain directory is refused, not removed", async () => {
+  it("never reads an enclosing repository as the tree's own: a plain directory is left, not removed", async () => {
     const { paths } = emptyService();
     // The worktrees area itself sits inside a repository.
     await git(paths.userData, ["init", "--initial-branch=main"]);
@@ -1174,7 +1195,7 @@ describe("retireTaskWorktree (always clean, work saved first)", () => {
       branch: "",
       repoDir: paths.userData,
     });
-    expect(retired).toMatchObject({ outcome: "kept" });
+    expect(retired).toMatchObject({ outcome: "removed", left: true });
     expect(readFileSync(join(dir, "notes.txt"), "utf8")).toBe("not a checkout\n");
   });
 

@@ -9,16 +9,21 @@ extension PhoneCardPane {
     /// key and computer, which shortens first, then the size control and the minus.
     var bar: some View {
         // The captain's full-screen cards: while the pager's pill has stepped aside, the head says the count, always whole.
-        // The place gives it the room, and so does a key that would not fit whole beside it; both come back with the pill.
+        // The place gives it the room, and so do a kind or key that would not fit whole beside it; all come back with the pill.
+        // Nothing here may ask for more than the card's width: the row's least width widens the whole card, whose body then
+        // wraps in fewer lines, and words read at a large text size stopped 178 points short of their end.
         let count = tucked && messageContext.chromeHidden ? messageContext.pagerCount : nil
         return HStack(alignment: .center, spacing: PhoneTheme.space2) {
-            kind
+            ViewThatFits(in: .horizontal) {
+                kind.fixedSize()
+                if count == nil { kind } else { Color.clear.frame(width: 0, height: 0) }
+            }.layoutPriority(2)
             if card.reviewTaskId != nil {
                 Text(PhoneCardWords.reviewFinding).font(PhoneFont.caption).foregroundStyle(PhoneTheme.warning).lineLimit(1)
             }
             // INF-4344: the app's Quick answer mark on a crewmate's card from a task sorted as a quick answer.
             if card.value["quick"].flag {
-                Text(PhoneMessages.cardQuickAnswer()).font(PhoneFont.micro).foregroundStyle(PhoneTheme.secondary).lineLimit(1)
+                Text(PhoneMessages.cardQuickAnswer()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).lineLimit(1)
                     .padding(.horizontal, 6).padding(.vertical, 2)
                     .overlay { Capsule().strokeBorder(PhoneTheme.line) }
                     .accessibilityIdentifier("card-quick")
@@ -33,13 +38,13 @@ extension PhoneCardPane {
                 }
             }
             if count == nil, let place = card.value["place"].text {
-                Text(place).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary).lineLimit(1).truncationMode(.tail)
+                Text(place).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).lineLimit(1).truncationMode(.tail)
                     .layoutPriority(-1).accessibilityIdentifier("card-place")
             }
             Spacer(minLength: 0)
             if let count {
-                Text(count).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary).lineLimit(1).fixedSize()
-                    .transition(.opacity).accessibilityIdentifier("card-head-count")
+                Text(count).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary).lineLimit(1).minimumScaleFactor(0.5)
+                    .layoutPriority(3).transition(.opacity).accessibilityIdentifier("card-head-count")
             }
             PhoneCardShareControls(card: card, session: session)
             reportButton(.face)
@@ -98,11 +103,11 @@ extension PhoneCardPane {
     /// the one on the side that shows.
     func putAsideButton(_ side: CardSide) -> some View {
         Button(action: putAside) {
-            Label(card.isPast ? PhoneCardWords.panelLeave : (card.value["corner"]["label"].text ?? PhoneCardWords.putAside), systemImage: "minus")
+            Label(card.isPast ? PhoneCardWords.panelLeave : minusLabel, systemImage: "minus")
                 .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }
             .keyboardShortcut(shown && showsBack == (side == .back) ? KeyboardShortcut("m", modifiers: [.command, .shift]) : nil)
-            .accessibilityHint(rest(card.isPast ? PhoneCardWords.panelLeaveRest : (card.value["corner"]["restWords"].text ?? PhoneCardWords.putAsideRest)))
+            .accessibilityHint(rest(card.isPast ? PhoneCardWords.panelLeaveRest : minusRest))
             .accessibilityIdentifier(side == .face ? "put-aside-card" : "thread-put-aside")
             .disabled(host.changing || (!card.isPast && !session.canChange))
     }
@@ -120,9 +125,11 @@ extension PhoneCardPane {
         }
     }
 
-    /// The words after a control's name in the Mac's rest line ("Close · stays on INF-1's record"), as its VoiceOver hint.
+    /// The words after a control's name in the Mac's rest line ("Close", a gap, "stays on INF-1's record"), as its VoiceOver hint.
     func rest(_ line: String) -> String {
-        let words = line.components(separatedBy: " · ").dropFirst().joined(separator: " · ")
+        // A computer that has not updated yet still sends the older dot.
+        let mark = line.contains(PhoneWords.factGap) ? PhoneWords.factGap : " \u{B7} "
+        let words = line.components(separatedBy: mark).dropFirst().joined(separator: mark)
         return words.prefix(1).uppercased() + words.dropFirst()
     }
 
@@ -149,12 +156,12 @@ private struct PhoneAskedLine: View {
         VStack(alignment: .leading, spacing: 4) {
             if let cardId = asked.cardId, let onOpenCard {
                 Button { onOpenCard(cardId) } label: {
-                    Text(asked.label()).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
+                    Text(asked.label()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                         .underline().multilineTextAlignment(.leading)
                 }.buttonStyle(.plain)
                     .accessibilityIdentifier("card-asked-label")
             } else {
-                Text(asked.label()).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
+                Text(asked.label()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                     .accessibilityIdentifier("card-asked-label")
             }
             if asked.inBubble {
