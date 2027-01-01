@@ -156,10 +156,14 @@ export const PHONE_PARTS = [
   { name: "cards-run", test: "testRunCard", photos: false },
   // INF-5531 piece 2: a crewmate's card reads live app data through the panels' reads while it is open, and stops once ended.
   { name: "cards-reads", test: "testCardLiveReads", photos: false },
+  // A standing direction's id in a card opens its words beside the link, and Open in Knowledge opens it on Home.
+  { name: "cards-directions", test: "testCardDirections", photos: false, keys: true, devices: ["ipad"], why: "the iPad lays the words out beside a link in its wide card, and a keyboard's Tab, Return and Escape reach, open and close them" },
   // INF-14427's share-phones part: a card shared from its menu, a vote and a note from its link, and End link.
   { name: "cards-share", test: "testCardShare", photos: false, devices: ["ipad"], why: "the iPad shows the system share sheet as a popover from Create link, which iOS refuses to show without a place to point at" },
   // Outside request #501: a tap on Copy puts a card's whole block of text to take out on the device's clipboard.
   { name: "cards-copy", test: "testCardBlockCopy", photos: false },
+  // The note of a finished change offers a new version of the shared runbook it changed, on the home that lists it as shared.
+  { name: "cards-new-version", test: "testCardOffersNewVersion", photos: false },
   // INF-2568: the message box and a card's reply with the keyboard up; each launches fresh and the merge fixture runs once a home.
   { name: "keyboard-pinned", test: "testKeyboardOverPinnedCard", photos: false, devices: ["ipad"], why: "the iPad's keyboard and its taller suggestion row, upright and turned, over the message box and a reply" },
   { name: "keyboard-scrolling", test: "testKeyboardOverScrollingCard", photos: false, devices: ["ipad"], why: "a card that scrolls on the iPhone fits whole above the iPad's keyboard (INF-2737 held back a phone release)" },

@@ -173,6 +173,61 @@ describe("the phone's Intelligence page for a pay-per-use account", () => {
   });
 });
 
+// Issue #646: the row on the desktop and both phones is one view (`rowView`), so a five-hour
+// reading that outlives its reset is told apart from what is left now in all three.
+it("keeps a five-hour reading past its reset, dimmed and with its age instead of its reset", () => {
+  const reset = NOW + 60 * 60_000;
+  const meters = (now: number) =>
+    intelligencePage({
+      accounts: [account("acct_ag", "Google", { providerId: ANTIGRAVITY_PROVIDER_ID })],
+      snapshot: quotaSnapshotViewSchema.parse({
+        generatedAt: new Date(NOW).toISOString(),
+        fetchedAt: NOW,
+        providers: [
+          {
+            provider: "antigravity",
+            label: "Antigravity",
+            accountId: "acct_ag",
+            status: "ok",
+            stale: false,
+            measuredAt: NOW,
+            windows: [
+              {
+                id: "model:gemini:5h",
+                label: "session (Gemini)",
+                percentRemaining: 0,
+                resetText: "resets 1:00pm",
+                resetsAtMs: reset,
+              },
+              {
+                id: "model:gemini:7d",
+                label: "weekly (Gemini)",
+                percentRemaining: 80,
+                resetText: "resets Tue",
+                resetsAtMs: NOW + 5 * 24 * 60 * 60_000,
+              },
+            ],
+          },
+        ],
+      }),
+      providers,
+      devices: [],
+      firstmateAccount: null,
+      home: "Studio",
+      now,
+    }).groups.flatMap((group) => group.rows.flatMap((row) => row.meters));
+  const week = { label: "weekly (Gemini)", text: "80%", stale: false, reset: "resets Tue" };
+  const session = { label: "session (Gemini)", text: "0%" };
+  expect(meters(reset - 1)).toMatchObject([
+    { ...session, stale: false, bar: "danger", figure: "danger", reset: "resets 1:00pm" },
+    week,
+  ]);
+  expect(meters(reset)).toMatchObject([
+    { ...session, stale: true, bar: "idle", figure: "fg-3", reset: "as of 1h ago" },
+    week,
+  ]);
+});
+
 describe("the phone's Intelligence page with a computer that runs work", () => {
   it("groups each account under the computer it is on, and says where a waiting one signs in", () => {
     const { groups, summary } = page("in-reach");
@@ -228,6 +283,35 @@ describe("the phone's Intelligence page with a computer that runs work", () => {
   it("says where a waiting account signs in in the phone's language", () => {
     const { groups } = inLanguage("de", () => page("in-reach"));
     expect(groups[1]?.rows[1]?.signIn).toBe("Anmelden auf Mac mini.");
+  });
+
+  // Outside issue #2408, and the captain's answer on its two buttons: the
+  // phone names each way back the computer's row offers.
+  it("says an address that refused is tried again, or signed in to until a reading is accepted", () => {
+    const line = (accepted?: true) =>
+      intelligencePage({
+        accounts: [
+          account("acct_h1", "Personal", {
+            cutOff: {
+              class: "signed_out",
+              since: 1,
+              gateway: {
+                source: "claude-settings",
+                said: "Only its own key.",
+                ...(accepted ? { accepted } : {}),
+              },
+            },
+          }),
+        ],
+        snapshot: null,
+        providers,
+        devices: [],
+        firstmateAccount: null,
+        home: "Studio",
+        now: NOW,
+      }).groups[0]?.rows[0]?.signIn;
+    expect(line()).toMatch(/^Try again or sign in /);
+    expect(line(true)).toMatch(/^Try again (?!or)/);
   });
 
   // INF-9589's approved plan, from the captain's ask to make clear that "active" holds within one
@@ -846,6 +930,10 @@ describe("the phone's Runbooks page for a runbook added from Community", () => {
       "By ana-r\u2003https://github.com/ana-r/desk/standup-notes\u2003version 1.0.0",
     );
     expect(marked?.notes).toEqual(["Version 1.1.0 is in Community."]);
+    // INF-21958's approved plan: the version's note shows "on the Update row of people who added it".
+    expect(row({ update: "1.1.0", updateNote: "Adds a reading list." })?.notes).toEqual([
+      "Version 1.1.0 is in Community. Adds a reading list.",
+    ]);
     expect(marked?.presses?.map((press) => [press.kind, press.label])).toEqual([
       ["update", "Update"],
       ["remove", "Remove"],

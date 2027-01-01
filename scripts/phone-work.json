@@ -27,6 +27,16 @@
       "launches": 1
     }
   },
+  "cards-directions": {
+    "iphone": {
+      "reads": 450,
+      "launches": 1
+    },
+    "ipad": {
+      "reads": 450,
+      "launches": 1
+    }
+  },
   "cards-reads": {
     "iphone": {
       "reads": 450,
@@ -35,7 +45,13 @@
   },
   "cards-end": {
     "iphone": {
-      "reads": 700,
+      "reads": 1313,
+      "launches": 2
+    }
+  },
+  "cards-new-version": {
+    "iphone": {
+      "reads": 110,
       "launches": 1
     }
   },
@@ -169,7 +185,7 @@
   },
   "google": {
     "iphone": {
-      "reads": 235,
+      "reads": 551,
       "launches": 1
     }
   },

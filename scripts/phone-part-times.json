@@ -115,6 +115,9 @@
   "cards-end": {
     "iphone": 240000
   },
+  "cards-new-version": {
+    "iphone": 72000
+  },
   "cards-copy": {
     "iphone": 60000
   },
@@ -133,6 +136,10 @@
   "cards-reads": {
     "iphone": 120000
   },
+  "cards-directions": {
+    "iphone": 120000,
+    "ipad": 120000
+  },
   "keyboard-ways-out": {
     "iphone": 73775
   },
@@ -143,7 +150,7 @@
     "iphone": 47348
   },
   "google": {
-    "iphone": 58014
+    "iphone": 196683
   },
   "languages": {
     "iphone": 154766

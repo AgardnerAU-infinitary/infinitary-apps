@@ -45,6 +45,11 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     owns: (path) => path === "src/core/orchestrator/settleService.ts",
     readers: ["src/core/orchestrator/settleOwners.discard.test.ts"],
   },
+  // The filed work's rows, split out of settleCardFacts.ts: their own test asks the crew for them.
+  {
+    owns: (path) => path === "src/core/orchestrator/settleFollowups.ts",
+    readers: ["src/core/orchestrator/settleFollowups.test.ts"],
+  },
   {
     owns: (path) => path === "tests/helpers/vitestGlobalSetup.ts",
     readers: ["tests/electron-builder-tools.test.ts", "tests/ensure-electron-installed.test.ts"],
@@ -184,7 +189,8 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
   {
     owns: (path) =>
       path === "src/core/orchestrator/crewSupervisorOptions.ts" ||
-      path === "src/core/orchestrator/reportSort.ts",
+      path === "src/core/orchestrator/reportSort.ts" ||
+      path === "src/core/workspace/taskClone.ts",
     readers: [
       "src/core/orchestrator/crewSteer.test.ts",
       "src/core/orchestrator/crewTurns.failures.test.ts",
@@ -618,6 +624,8 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     readers: [
       "src/core/integrations/providers/mcp/mcpIntegration.keys.test.ts",
       "src/core/integrations/providers/mcp/mcpIntegration.signIn.test.ts",
+      "src/core/integrations/providers/mcp/mcpIntegration.signInAgain.bounded.test.ts",
+      "src/core/integrations/providers/mcp/mcpIntegration.signInEnding.bounded.test.ts",
     ],
   },
   // The binding keeps its sign-ins in an owner only it imports, so the tests
@@ -630,6 +638,8 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/integrations/providers/mcp/loopbackPolicy.test.ts",
       "src/core/integrations/providers/mcp/mcpIntegration.keys.test.ts",
       "src/core/integrations/providers/mcp/mcpIntegration.signIn.test.ts",
+      "src/core/integrations/providers/mcp/mcpIntegration.signInAgain.bounded.test.ts",
+      "src/core/integrations/providers/mcp/mcpIntegration.signInEnding.bounded.test.ts",
       "src/core/integrations/providers/mcp/mcpIntegration.test.ts",
       "src/core/integrations/providers/mcp/mcpMedia.test.ts",
       "src/core/integrations/providers/mcp/readResource.test.ts",
@@ -1413,13 +1423,16 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     owns: (path, root) => processBundle(root, AXI_PROCESS_ENTRY).has(path),
     readers: ["src/core/axi/secretTaskFolder.test.ts", "src/core/axi/secretAskStatus.test.ts"],
   },
-  // The silence guard's test builds the guard into one bundle by its path and forks it, so
-  // no import leads the test to what starts an ended Windows server again.
+  // The silence guard's tests build the guard into one bundle by its path and fork it, so
+  // no import leads them to what starts an ended Windows server again.
   {
     owns: (path, root) =>
       (path.startsWith("src/core/silence/") && !path.endsWith(".test.ts")) ||
       processBundle(root, SILENCE_GUARD_ENTRY).has(path),
-    readers: ["src/core/silence/guardProcess.integration.test.ts"],
+    readers: [
+      "src/core/silence/guardProcess.integration.test.ts",
+      "src/core/silence/memoryGuard.integration.test.ts",
+    ],
   },
   // The resume and pack tests reach the transfer through move wiring and OutgoingHomeMove,
   // beyond two hops. They exercise shared cancellation, reuse, interrupted copies and the

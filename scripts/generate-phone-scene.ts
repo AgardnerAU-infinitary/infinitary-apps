@@ -125,6 +125,7 @@ try {
   const { laneWords, timeWords } = await runner.import<typeof import("../src/renderer/src/cards/taskTimeWords.ts")>(
     join(REPO_ROOT, "src/renderer/src/cards/taskTimeWords.ts"));
   const { crewStateOf } = await runner.import<typeof import("../src/renderer/src/cards/crewmateState.ts")>(join(REPO_ROOT, "src/renderer/src/cards/crewmateState.ts"));
+  const { recordBuildsOn } = await runner.import<typeof import("../src/shared/recordBuildsOn.ts")>(join(REPO_ROOT, "src/shared/recordBuildsOn.ts"));
   const { recordAsksOf, recordWordsFoldName } = await runner.import<{
     recordAsksOf: (task: TaskDetail) => Array<{ id: string }>;
     recordWordsFoldName: (task: TaskDetail) => string | null;
@@ -716,8 +717,9 @@ try {
         workPosture: { state: "active", reason: "job" } }),
       keyed(16, "WEB", "p-web", "Swap the hero copy", { ...started(8), activity: "idle", blockedBy: ["INF-2"],
         workPosture: { state: "idle", reason: "dependency" } }),
+      // Issue #1174: a wait for a time, active for older views, counts as idle.
       keyed(17, "INF", "p-inf", "Retry the tide table", { ...started(7), activity: "idle",
-        workPosture: { state: "idle", reason: "timed-wait" } }),
+        workPosture: { state: "active", reason: "timed-wait" } }),
       keyed(18, "HAR", "p-har", "Answer the guidance", { ...started(6), activity: "idle",
         workPosture: { state: "active", reason: "guidance" } }),
       keyed(19, "INF", "p-inf", "Plan the next pier", { status: "open", firstmate: "handed" }),
@@ -740,8 +742,13 @@ try {
       { kind: "spawn", taskKey: "INFRA-3", text: "Started: a key that only begins with INF", at: now - 6 * min },
       { kind: "done", taskKey: "INF-77", text: "Merged: a task the board no longer lists", at: now - 5 * min },
     ];
+    // Two tasks waiting for a time on a board of their own, so the header's totals read them alone.
+    const waits = ["Publish after review", "Watch the download"].map((title, i) => keyed(20 + i, "INF", "p-inf", title, {
+      ...started(7), activity: "idle", workPosture: { state: "active", reason: "timed-wait" } }));
+    const tallied = { seq: 1, tasks: waits, projects: projects.slice(0, 1) };
     return {
       board, one, lines,
+      tallied: { board: tallied, pills: projectPillsOf(tallied) },
       pills, shown: pillShown(pills),
       lights: tasks.map((task) => ({ id: task.id, light: workingLightOf(task) })), oneShown: pillShown(projectPillsOf(one)),
       held: ["p-inf", "p-old", "p-gone", null].map((saved) => ({ saved, held: heldFocus(saved, pills),
@@ -1124,6 +1131,9 @@ try {
       ["held by a gate after starting", { activity: "idle", workPosture: { state: "idle", reason: "inactive" }, hold: { title: "Held for the tide", text: "It goes on at high tide." } }, null],
       ["standing waits with no times", { activity: "idle", workPosture: { state: "idle", reason: "timed-wait" },
         waits: [wait("w-1", "job", "Sounding job"), wait("w-2", "start", "Start at the tide")] }, null],
+      ["waiting for a time", { activity: "idle", workPosture: { state: "active", reason: "timed-wait" } }, null],
+      ["waiting for a time after an interruption", { activity: "interrupted", workPosture: { state: "active", reason: "timed-wait" } }, null],
+      ["put off until a date after an interruption", { activity: "interrupted", workPosture: { state: "idle", reason: "timed-wait", putOff: "date" } }, null],
       ["a lone job wait", { activity: "idle", workPosture: { state: "active", reason: "job" }, waits: [wait("w-3", "job", "Sounding job")] }, null],
       ["a decision wait beside its card", { activity: "idle", workPosture: { state: "idle", reason: "captain" }, waitingCardId: "card-3001-b",
         waits: [wait("w-4", "decision", "Your answer")] }, null],
@@ -1141,6 +1151,8 @@ try {
         queueWait: { line: "Waiting for a computer with a sign-in", since: now - 6 * min } }, null],
       ["back in the backlog, waiting on a task", { activity: "idle", workPosture: { state: "idle", reason: "dependency" }, backlogSince: now - 15 * min,
         startPolicy: "on-request", blockedBy: ["INF-3010"] }, null],
+      ["a saved plan, waiting on a task", { activity: "idle", workPosture: { state: "idle", reason: "dependency" }, backlogSince: now - 15 * min,
+        savedPlan: true, startPolicy: "on-request", blockedBy: ["INF-3010"] }, null],
       ["its browser in your hands", { activity: "idle", workPosture: { state: "idle", reason: "inactive" },
         browser: { state: "open", site: "localhost:5173", url: "http://localhost:5173/", title: "Chart", control: "captain" } }, null],
       ["merged as a pull request", { status: "done", activity: null, workPosture: undefined, closedReason: "landed", closedAt: now - 31 * min,
@@ -1163,6 +1175,14 @@ try {
       ["a filing under way, built without a plan", { filing: { why: "", originKey: "INF-2990", verdict: "Worth doing now" },
         skippedPlanBecause: "A one-line fix.", intent: null, asks: [ask("a-3", 50, "go ahead")] }, null],
       ["a first mate's own operation", { kind: "operation", intent: null }, null],
+      // Outside request #471: work built on a plan opens the plan.
+      ["backlog, built on a plan answered on its card", { ...unstarted, startPolicy: "on-request",
+        basis: { ref: "INF-2970", verified: true, task: { id: "t-2970", key: "INF-2970", title: "Plan the harbour chart", cardId: "card-2970" } } }, null],
+      ["built on a task with no answered card", {
+        basis: { ref: "INF-2971", verified: true, task: { id: "t-2971", key: "INF-2971", title: "Find where the reef moved" } } }, null],
+      ["a part whose basis is its parent", { parentId: "t-2970",
+        basis: { ref: "INF-2970", verified: true, task: { id: "t-2970", key: "INF-2970", title: "Plan the harbour chart", cardId: "card-2970" } } }, null],
+      ["its basis is no longer found", { basis: { ref: "INF-404", verified: false } }, null],
     ];
     // The Files tab's bound: every way two cards can each hold at most two items of a small pool that has each way two
     // items can be the same content or not - a file on both cards, a file and a picture of the same bytes, two copies of
@@ -1237,7 +1257,7 @@ try {
         crew: crewStateOf(row, live ? { taskId: row.id, text: "", since: live.since } : null),
         attention: withRows(recordAttentionOf(row, now)),
         closed: closed?.map((part) => ("text" in part ? part.text : "at" in part ? checksFinishedAgo(part.at, now) : part.change.words)).join("") ?? null,
-        fold: recordWordsFoldName(row), asks: recordAsksOf(row).map((entry) => entry.id),
+        buildsOn: recordBuildsOn(row), fold: recordWordsFoldName(row), asks: recordAsksOf(row).map((entry) => entry.id),
         drop: end ? { refusal, question: question?.map(withRows) ?? null } : null };
     }) };
   }
@@ -1274,6 +1294,8 @@ try {
         workPosture: { state: "idle", reason: "inactive" }, backlogSince: now - 15 * min })],
       ["backlog, started and waiting on a task", row(3109, "Repair the winch", { ...started(50), activity: "idle",
         workPosture: { state: "idle", reason: "dependency" }, backlogSince: now - 15 * min, blockedBy: ["INF-3101"] })],
+      ["backlog, a saved plan", row(3149, "Plan the new breakwater", { ...started(50), activity: "idle",
+        workPosture: { state: "idle", reason: "inactive" }, backlogSince: now - 15 * min, savedPlan: true })],
       ["queued", row(3110, "Count the buoys", { startPolicy: "when-ready" })],
       ["queued, waiting on a task", row(3111, "Light the buoys", { startPolicy: "when-ready", ...flags(true, false), blockedBy: ["INF-3110"] })],
       // Each shortage Start now can name, since the phone words the question itself.

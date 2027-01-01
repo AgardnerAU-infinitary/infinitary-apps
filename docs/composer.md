@@ -118,8 +118,8 @@ The Edit menu's Redo item reaches the page only when the platform has something 
   Then the foot row appears (hint, count, send).
   A first word that starts with `/` and could still be `/feedback` shows the foot row too, its hint naming the command: "/feedback: tell Infinitary's maker about a problem or an idea" (`typingSlashCommand`; `docs/feedback.md`).
   The text keeps the send control's column clear at every height, so it wraps at the same width in both layouts and cannot flip between them.
-- The input is pinned by its bottom, `--prompt-floor` above the floor: at least `--space-9` in a page 864 px tall or taller.
-  A shorter page gives back up to 84 px of it, all of it at 720 px (`docs/renderer.md`, "Short windows").
+- The input is pinned by its bottom, `--prompt-floor` above the floor: at least `--space-9` in a page 1248 px tall or taller.
+  A shorter page gives back up to 84 px of it, all of it at 960 px and below (`docs/renderer.md`, "Short windows").
   With no card up it stands on a collapsed side panel header it shares columns with rather than cover it, and while a card is up that header steps aside instead (`docs/renderer.md`, "Collapsed headers under the input").
   A `ResizeObserver` on the shell writes `--prompt-rise` (its height over one line, plus the last turn's `LAST_TURN_RISE` while a turn shows) on the document, and the height over one line alone as `--prompt-growth`, which a side rail that ends above the input follows (`docs/renderer.md`, "Expanded panels beside the input").
   It never goes through the store, so a new line never re-renders the stage: `HomeMate` and `HomeScreen` subscribe only to whether there is a draft.
@@ -233,6 +233,8 @@ A round is one thing the captain did and what came back: a message and the reply
   A message sent becomes the newest round at once (`user_turn`, which carries its `askId` and `sentAt`, so a message sent from a card, the command or the phone can be taken back too), the round it follows becomes the older one, and the round before that leaves; one sent while the first mate is busy keeps the spinning mark.
   After a spoken message the window reads the last turn again, since a call's request may have replaced the round it follows (`docs/live-voice.md`, "The bridge").
   A new card round does the same once the strip reads it.
+  When a line of the first mate's arrives while such a read is out, the window asks again instead of drawing that read (`loadLastTurn`, `store.ts`),
+  since the home may have read it before the line: a message put back with Try again keeps its answer however late the read lands.
   The older round comes back as the older round on a new round even after it dissolved.
   Becoming the second-to-last round starts 15 seconds of visible reading time, then only that older round dissolves in place over `--dur-slow` (700 ms), with no movement; the newest round stays until the next round.
   The clock belongs to the older round’s arrival, not the newest reply’s completion or eligibility: work, a queued receipt, an unanswered newest message or a newest problem neither delays nor restarts it.
@@ -643,7 +645,10 @@ Thread messages render with `white-space: pre-wrap`, so a multi-line reply keeps
   an operational wake leaves it alone),
   `settingsMigrations.test.ts` (migration 68),
   `store.test.ts` ("the last turn above the input",
-  an undo line beside the message it names),
+  an undo line beside the message it names,
+  the answer to a message tried again kept when the press's read lands after it),
+  `lastTurnReads.bounded.test.ts` (every order of up to seven steps of Try again, an answer, an interrupt and the reads out:
+  the window ends on the answer its home keeps and never goes back behind a line it heard),
   `LastTurn.test.tsx` (what each bubble says,
   the revert icon with no words,
   a taken-back message's marks),

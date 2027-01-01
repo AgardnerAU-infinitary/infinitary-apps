@@ -8,7 +8,6 @@ import {
 } from "@shared/batches";
 import type { RepoView } from "@shared/repos";
 import { resolvedWorkBranch } from "@shared/workingBranch";
-import { gitFailure } from "../workspace/git";
 import type { BatchesOptions } from "./batches";
 import { recordedVersions } from "./branchVersions";
 import { clashPartner } from "./clashPartner";
@@ -18,7 +17,6 @@ import {
   type CombineInput,
   combine as combineChanges,
   deleteRef,
-  fetchDefault,
   LEFT_OUT_WORDS,
   mergedBaseIn,
   PRACTICE_REF_PREFIX,
@@ -26,6 +24,7 @@ import {
   readable,
   versionsClash,
 } from "./combine";
+import { failedRead } from "./failedRead";
 import { readingApprovals } from "./heldAnswers";
 import {
   carried,
@@ -51,7 +50,7 @@ import {
   stackPracticeKey,
   stackStands,
 } from "./stackPractice";
-import { stackRefsStand } from "./stackReplay";
+import { fetchDefault, stackRefsStand } from "./stackReplay";
 import {
   keepTip,
   keptTip,
@@ -177,6 +176,8 @@ export type PracticeOwner = {
   fitted?: (repo: RepoView, tip: WaitingTip) => void;
   /** A run ended with tries a batch forming by itself waits for: it may form now (`form`). */
   tried?: (repo: RepoView) => void;
+  /** A run failed: told by each ask that joined it, with the one failure they all got. */
+  runFailed?: (repoId: string, caught: unknown) => void;
   /** A ref among `BatchRecord.practiced` that stays though no told rebuild names it. */
   kept?: (repo: RepoView) => string | undefined;
   /**
@@ -408,9 +409,7 @@ export class BatchPractice {
           if (this.stackProbes.get(repo.id) === key)
             this.stackProbes.set(repo.id, `checked:${key}`);
         })
-        .catch((caught: unknown) =>
-          console.warn("[batches] checking a stack:", gitFailure(caught)),
-        );
+        .catch((caught: unknown) => this.host.runFailed?.(repo.id, caught));
     }
     return "wait";
   }
@@ -675,14 +674,21 @@ export class BatchPractice {
     );
   }
 
+  /** A due batch waits on the tries, so a busy Mac holding their reads back holds it back too. */
+  private belowUi(repoId: string): boolean {
+    return !this.states.get(repoId)?.due;
+  }
+
   /** Undefined when this clone misses the open batch's version: nothing to stand on. */
   private async ground(repo: RepoView, plan: Plan, formed: number): Promise<Ground | undefined> {
     const forge = this.host.options.forgeFor(repo);
     const defaultBranch = await resolvedWorkBranch(repo.workingBranch, () => forge.defaultBranch());
+    const belowUi = this.belowUi(repo.id);
     const main = await fetchDefault({
       repoDir: repo.path,
       defaultBranch,
       ref: PRACTICE_BASE_REF,
+      belowUi,
       ...(repo.origin ? { remote: repo.origin } : {}),
     });
     const onto = plan.trial?.head ?? plan.open?.head ?? main;
@@ -696,7 +702,13 @@ export class BatchPractice {
     );
     const refsCurrent =
       lastStack < 0 ||
-      (await stackRefsStand(repo.path, repo.origin ?? "origin", refs.slice(0, lastStack + 1)));
+      (await stackRefsStand(
+        repo.path,
+        repo.origin ?? "origin",
+        refs.slice(0, lastStack + 1),
+        undefined,
+        belowUi,
+      ));
     return { target: plan.target, defaultBranch, main, onto, refsCurrent, formed };
   }
 
@@ -715,6 +727,7 @@ export class BatchPractice {
     const stood = await standingTip(
       repo.path,
       moved,
+      ground.main,
       plan.waiting,
       (members) =>
         ground.refsCurrent &&
@@ -879,6 +892,7 @@ export class BatchPractice {
       ...(record.regenerated !== undefined ? { regenerates: true } : {}),
       keep: TIP_HEAD_REF,
       scratch: PRACTICE_REFS,
+      belowUi: true,
       merged: mergedWith,
       versions: recordedVersions(record),
       ...(options.unmergedBase ? { unmergedBase: options.unmergedBase } : {}),
@@ -907,6 +921,7 @@ export class BatchPractice {
     this.show(repo, plan, ground, state, change);
     const result = await (this.host.options.combine ?? combineChanges)({
       ...this.combineInput(repo, plan, ground),
+      belowUi: this.belowUi(repo.id),
       tip: membersOf(tip),
       changes: [change],
     });
@@ -1597,7 +1612,7 @@ export class BatchPractice {
 
 /** A tip git cannot read costs a batch its head start, never its forming. */
 function unreadTip(caught: unknown): undefined {
-  console.warn("[batches] forming from the waiting batch's tip:", gitFailure(caught));
+  console.warn("[batches] forming from the waiting batch's tip:", failedRead(caught));
 }
 
 /**

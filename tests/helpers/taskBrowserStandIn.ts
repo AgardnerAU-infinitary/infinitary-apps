@@ -22,6 +22,7 @@ import type {
   HostBrowserInputAnswer,
   HostBrowserOpen,
   HostBrowserPage,
+  HostChosen,
   HostCookie,
   HostDialogAnswer,
   HostEngineRefused,
@@ -287,9 +288,9 @@ export class FakePage implements HostBrowserPage {
   scroll = async (direction: "up" | "down" | "top" | "bottom") => {
     this.effects.push(`scroll ${direction}`);
   };
-  choose = async (target: number, option: string) => {
+  choose = async (target: number, option: string): Promise<HostChosen> => {
     this.effects.push(`choose ${target} ${option}`);
-    if (target !== 17) return { kind: "not-a-list" as const };
+    if (target !== 17) return { kind: "not-a-list" };
     return option === "Window"
       ? { kind: "chosen" as const }
       : { kind: "no-match" as const, options: ["Aisle", "Window"] };
