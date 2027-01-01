@@ -99,7 +99,7 @@ Those are a Pi crewmate's and the first mate's shell commands from their start, 
   as are the load command's bare,
   `--help` and `run --help` words.
   With the scheduler on,
-  the heavy-run line keeps for each running run the larger of what it declared and what its programs have committed,
+  the heavy-run line keeps for each running run the larger of what it declared and what the programs in its job have committed,
   and starts another beside it only when its declaration fits what is left under the ceiling ([heavy-runs.md](heavy-runs.md),
   "Capacity and pressure").
   The line cannot know that a run will commit more than it declared:

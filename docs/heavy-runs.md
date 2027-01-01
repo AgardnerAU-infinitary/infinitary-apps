@@ -1121,6 +1121,10 @@ Windows has no process groups, so the app makes a named Windows job object stand
 The launcher runs under Git Bash, which numbers its programs itself, so it reads its Windows process number from `/proc/$$/winpid` and claims with that.
 At the first claim the app makes the waiting wrapper lead a job of its own, named after the wrapper's number and birth stamp, and puts in it the programs the wrapper already started.
 No program in the job may leave it, because Git Bash's programs leave every job that allows it, so a program the payload starts stays in it after its parent ends.
+The one exception is a program started through an app execution alias,
+such as the `python` in `WindowsApps`:
+Windows starts it outside the job,
+so only its parent links it to the run ("Which programs are a run's").
 A program's group in the process table is the leader of the smallest job the app keeps that lists it, and 0 when none does.
 A run started from a crewmate's shell leads a job made inside the shell's job, so the larger jobs that list a program are kept beside its group, and the command door's caller check counts a program in a crewmate shell's job as the crew's through any job made inside it (`docs/axi-commands.md`, "Never the crew's").
 A job is alive while it lists a living program; after a restart the app reopens a saved hold's job by its name, and one it cannot open has ended.
