@@ -35,6 +35,7 @@ import {
   type AskTypedUnder,
   askReceipt,
 } from "../storage/askStore";
+import { ORIGIN_CARD_KEY } from "../storage/choiceLine";
 import { readConversation } from "../storage/conversationRead";
 import { readConversationWindow } from "../storage/conversationWindow";
 import { steerReceipt } from "../storage/sentFiles";
@@ -234,6 +235,7 @@ export class TaskCapture {
             .listFrom(taskId, "discovered-from")
             .filter((link) => link.actor !== "host" || filedBy.has(link.toId))
             .filter((link) => link.actor !== "crewmate" || !crewFound(taskId))
+            .filter((link) => this.tasks.graph.namedFound(taskId, link.toId) === undefined)
             .map((link) => link.toId);
         },
         foundOn: (taskId) => this.foundOn(taskId),
@@ -397,6 +399,7 @@ export class TaskCapture {
         data: {
           ...(run ? { [RUN_NOTE_KEY]: run } : {}),
           ...(marked ? { [HOST_MARK_KEY]: true } : {}),
+          ...(origin.kind === "chose" ? { [ORIGIN_CARD_KEY]: origin.cardId } : {}),
           said: line.said,
         },
         feed: false,
@@ -497,12 +500,20 @@ export class TaskCapture {
     return walk(id);
   }
 
-  /** The tasks whose crewmate found this one outside their own work (`file_followup`), never a program it started for it. */
+  /**
+   * The tasks this one was found on: whose crewmate found it outside their own
+   * work (`file_followup`), never a program it started for it, or whose change
+   * the first mate named when filing it (`TaskGraph.namedFound`).
+   */
   private foundOn(id: string): string[] {
-    if (this.writer.store.get(id)?.shape?.program) return [];
+    const crewFound = !this.writer.store.get(id)?.shape?.program;
     return this.writer.links
       .listFrom(id, "discovered-from")
-      .filter((link) => link.actor === "crewmate")
+      .filter(
+        (link) =>
+          (link.actor === "crewmate" && crewFound) ||
+          this.tasks.graph.namedFound(id, link.toId) === true,
+      )
       .map((link) => link.toId);
   }
 
@@ -1444,6 +1455,8 @@ export class TaskCapture {
       actor?: TaskEventActor;
       /** The captain's answers to the body's own questions (contract 4.22). */
       answers?: CardAnswer[];
+      /** The card asked a permission of its own crewmate's (`asksPermission`); `besidesPermissions` says who else reads the answer. */
+      permission?: true;
       /**
        * The card evidence's observation of the same choice or close: the
        * explicit alias the unified timeline folds this event into.
@@ -1468,6 +1481,7 @@ export class TaskCapture {
           action: input.action,
           ...(input.how ? { how: input.how } : {}),
           ...(input.answers ? { answers: input.answers } : {}),
+          ...(input.permission ? { permission: true } : {}),
           ...(input.observation ? { observation: input.observation } : {}),
           ...(input.carried ? { carried: input.carried } : {}),
         },

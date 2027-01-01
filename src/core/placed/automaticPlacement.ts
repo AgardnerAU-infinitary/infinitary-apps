@@ -9,6 +9,7 @@ import type { ComputerLoadReading } from "@shared/load";
 import { namesOffering, offeringKey } from "@shared/modelSlots";
 import {
   directionQuote,
+  LEVELS_WAIT,
   MODEL_WAIT,
   ONE_TASK_ROOM_WAIT,
   PLACEMENT_FACT_MAX_AGE_MS,
@@ -450,6 +451,7 @@ export class AutomaticPlacement {
           namesOffering(preview.named?.model ?? "", committed);
         if (preview && keptByUseOn(preview))
           return { wait: MODEL_WAIT, useOnOnly: true } satisfies AutomaticWait;
+        if (preview?.result.levelsWait) return { wait: LEVELS_WAIT } satisfies AutomaticWait;
         if (preview?.named && (!preview.named.served || swapped))
           return {
             wait: placementNamedModelWait(preview.named.model),
@@ -478,7 +480,8 @@ export class AutomaticPlacement {
       task: shape.placement_requirements,
       home,
       workingCopy: true,
-      runsIn: runsInOf(record, repo),
+      // It compares computers alone: a task its Runs on sends to a cloud sandbox never comes here.
+      runsIn: runsInOf(record, repo, null),
     });
     // The same round that views use, finished before the probes below start: a
     // quiet feed's first window is a quarter second, which the processes those
@@ -791,6 +794,7 @@ export class AutomaticPlacement {
               name: nameOf(row.computerId),
               ...(row.computerId === null ? { here: true as const } : {}),
               rejections: row.rejections,
+              ...(row.model?.result.levelsWait ? { levelsWait: true as const } : {}),
               ...(row.reach ? { reach: row.reach } : {}),
               ...(this.updating(row.computerId) ? { updating: true as const } : {}),
               ...(this.restarting(row.computerId) ? { restarting: true as const } : {}),
@@ -1343,7 +1347,7 @@ export class AutomaticPlacement {
         : {}),
       home: this.options.home?.() ?? thisDeviceSystem(),
       workingCopy: true,
-      runsIn: runsInOf(record, repo),
+      runsIn: runsInOf(record, repo, null),
     });
     const there = computerId === null ? null : name;
     const origin = repo?.origin ? withoutSignIn(repo.origin) : undefined;

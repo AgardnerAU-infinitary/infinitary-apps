@@ -98,6 +98,8 @@ jobs:
       - name: Drive Chrome under its managed policy
         env:
           INFINITARY_INSTALLED_BROWSER_POLICY: "1"
+        # A session of its own (docs/testing/step-own-session.md).
+        shell: &own-session setsid --wait bash --noprofile --norc -eo pipefail {0}
         run: |
           Xvfb :99 -screen 0 1920x1200x24 -ac -displayfd 1 > "$RUNNER_TEMP/xvfb-display" &
           export DISPLAY=:99
@@ -124,6 +126,7 @@ jobs:
       # every Chrome on the computer.
       - name: Drive Chrome and Edge beside a desktop
         if: ${{ !cancelled() }}
+        shell: *own-session
         run: |
           google-chrome --version
           microsoft-edge --version

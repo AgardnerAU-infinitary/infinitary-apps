@@ -64,7 +64,7 @@ describe("appCommandLines", () => {
         "- `infinitary-forge-axi`: Read where your project lives, write where your project lives, and inspect CI workflow runs and logs.",
         '  - `infinitary-forge-axi read --path "<path>" --fields "<fields>" --fields "<fields>"`',
         '  - `infinitary-forge-axi write --method <POST|PATCH|PUT|DELETE> --path "<path>" [--body "<The request\'s JSON text>"] [--allowance "<allowance>"]`',
-        "  - `infinitary-forge-axi workflow --run-id <runId> [--job-id <Job whose log to read; omit for a short run read.>] [--save] [--limit <Log lines per page: 1 to 500, default 200>]`",
+        '  - `infinitary-forge-axi workflow --run-id "<Repeat; up to 50>" [--job-id <Job id for its log; omit for the run>] [--save] [--limit <Log lines per page: 1 to 500, default 200>]`',
       ].join("\n"),
     ]);
   });
@@ -80,7 +80,7 @@ describe("appCommandLines", () => {
     expect(appCommandLines(held)).toEqual([
       [
         "- `infinitary-forge-axi`: Inspect CI workflow runs and logs and download CI artifacts.",
-        "  - `infinitary-forge-axi workflow --run-id <runId> [--job-id <Job whose log to read; omit for a short run read.>] [--save] [--limit <Log lines per page: 1 to 500, default 200>]`",
+        '  - `infinitary-forge-axi workflow --run-id "<Repeat; up to 50>" [--job-id <Job id for its log; omit for the run>] [--save] [--limit <Log lines per page: 1 to 500, default 200>]`',
         "  - `infinitary-forge-axi artifact --run-id <runId> --artifact-id <From read of run artifacts; list needs it> [--list]`",
       ].join("\n"),
     ]);

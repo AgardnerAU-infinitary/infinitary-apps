@@ -345,6 +345,9 @@ jobs:
       - uses: ./Application Support/firstmate/.github/actions/linux-desktop
         with:
           working-directory: Application Support/firstmate
+      - uses: ./Application Support/firstmate/.github/actions/window-recorder
+        with:
+          working-directory: Application Support/firstmate
       # The browser door's journey opens the app in a plain headless Chromium
       # beside the Electron window (docs/browser-door.md); Electron's own
       # Chromium cannot stand in, since Playwright launches only its own build.
@@ -382,8 +385,9 @@ jobs:
       - name: Run the journeys with the sandbox on
         id: journeys
         # Affected journeys end at 75 minutes and their command at 90
-        # (INF-1083, the captain's check limits, as journeys.yml).
-        timeout-minutes: ${{ inputs.suite == 'affected' && 90 || 360 }}
+        # (INF-1083, the captain's check limits, as journeys.yml). A group of
+        # the full suite takes 15 to 31 minutes, a fresh-start one no longer.
+        timeout-minutes: ${{ inputs.suite == 'affected' && 90 || 60 }}
         continue-on-error: ${{ inputs.confirm_in_group == true && inputs.suite == 'full' }}
         # pipefail: the step fails when the journeys do, not when the tee
         # that keeps the log for the confirm below does.

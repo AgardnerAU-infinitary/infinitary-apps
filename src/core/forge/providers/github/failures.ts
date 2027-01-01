@@ -1,6 +1,7 @@
 import { cutText } from "@shared/textCut";
 import type { ForgeApiResponse } from "../../api";
 import { ForgeAllowanceSpent, ForgeBaseMoved, ForgeError, HOST_WAIT_FLOOR_MS } from "../../forge";
+import { CallsHeld } from "../../hostCalls";
 
 /**
  * GitHub's words for its secondary limit, which it may send with calls left
@@ -237,4 +238,11 @@ export function failureOf(
   )
     return new ForgeBaseMoved(what);
   return statusFailure(response.status, what);
+}
+
+/** Why a request got no answer: held before it was sent, or GitHub not reached. */
+export function unansweredFailureOf(caught: unknown, place: string): unknown {
+  if (caught instanceof CallsHeld) return caught;
+  const message = caught instanceof Error ? caught.message : String(caught);
+  return new ForgeError("transient", `could not reach ${place}: ${message}`);
 }

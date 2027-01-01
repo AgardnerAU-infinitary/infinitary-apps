@@ -267,6 +267,12 @@ export type ProtocolPage = {
    * (`pickerGuard`). Absent in an engine that holds each new window itself.
    */
   windowsReady?: () => Promise<unknown>;
+  /**
+   * The protocol attaches to the page's frames alone, never to its workers:
+   * for an engine that hears a worker's requests another way. Absent in one
+   * that asks the core about them over the protocol.
+   */
+  framesOnly?: true;
 };
 
 /** What a clipboard holds, in the forms a page pastes and copies: the picture is a PNG in base64, and an absent form is empty. */
@@ -335,6 +341,8 @@ export type ProtocolState = {
   frames: PageFrames;
   /** A sharp still being taken (`./pageStill.ts`), which a resize, an input and a crewmate's picture wait for. */
   still?: Promise<void>;
+  /** Called when a new document replaces the page's, which ends a still the browser was taking. */
+  renewed?: () => void;
   /** Until when the browser may send the pointer by the page as a still drew it. */
   strayUntil?: number;
   /** Set while a still keeps the page's stream stopped: one asked for meanwhile starts at its end. */
@@ -526,6 +534,10 @@ export function protocolMessage(
   }
   // The rest is the page's own: a frame from another site logs nothing to the crewmate.
   if (sessionId) return false;
+  if (method === "Page.frameNavigated") {
+    if (!(params.frame as { parentId?: string }).parentId) state.renewed?.();
+    return false;
+  }
   if (method === "Page.screencastFrame") {
     // Acknowledged at once, so the stream never stalls on a slow window:
     // the window keeps only the newest picture it has not drawn yet.

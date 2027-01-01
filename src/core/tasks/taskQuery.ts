@@ -13,6 +13,7 @@ import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
 import type { TaskTime, TaskTimeSpan } from "@shared/taskTime";
 import { attachmentPath } from "../attachments";
 import { readerSavedAnswer, servedTaskTitle } from "../orchestrator/readerData";
+import type { BatchLine } from "../prompts/batchLines";
 import type { CardResolution } from "../storage/cardStore";
 import { currentReceipt } from "../storage/changeProjection";
 import type { TaskEvent, TaskEventActor } from "../storage/taskEventStore";
@@ -102,6 +103,11 @@ export type TaskQueryInput = {
    */
   projects?: boolean;
   /**
+   * What the Batches panel shows instead of tasks (docs/forge.md, "The
+   * Batches panel"), for `project` or what names `key`'s task alone.
+   */
+  batches?: boolean;
+  /**
    * With `key`: a regular expression `first_tag` counts only matching tag
    * names under, such as one product's tags in a project tagging several.
    */
@@ -179,6 +185,8 @@ export type TaskQueryReach = {
   step?: <T>(run: () => T) => T;
   /** A review window's token use from the usage ledger (`windowUsage.ts`). */
   windowUsage?: (input: WindowUsageInput) => Promise<WindowUsage>;
+  /** What the Batches panel shows, line by line (`readBatches`). */
+  batches?: (ask: { project?: string; key?: string }) => Promise<BatchLine[]>;
 };
 
 /** Closing metadata keeps distinct bodies; a body equal to the newest card is not repeated. */
@@ -543,6 +551,14 @@ export async function queryTasksAsync(
   ...args: Parameters<typeof queryTasks>
 ): Promise<ReturnType<typeof queryTasks>> {
   const [tasks, input, repoName, , , reach] = args;
+  if (input.batches) {
+    const { project, key } = input;
+    const lines = await reach?.batches?.({
+      ...(project ? { project } : {}),
+      ...(key ? { key } : {}),
+    });
+    return { rows: [], total: 0, ...(lines ? { batches: lines } : {}) };
+  }
   const window = windowOf(input);
   if (window) return windowPage(tasks, input, window, repoName, reach);
   const result = await (reach?.step
@@ -915,6 +931,8 @@ export type TaskQueryResult = {
   rows: TaskQueryRow[];
   total: number;
   projects?: TaskQueryProject[];
+  /** What `batches` asked for, a line per fact. */
+  batches?: BatchLine[];
   order?: string[];
   /** A review window's first page (`TaskQueryInput.since`). */
   summary?: TaskWindowSummary;
