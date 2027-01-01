@@ -501,15 +501,21 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
     await f.line.forTask("X").claim({ pid: 4503, demand: { cpu: 6, memoryBytes: gib } });
     await f.line.forTask("Y").claim({ pid: 4603, demand: { cpu: 6, memoryBytes: gib } });
     f.line.observe(busy, rows);
+    const shown = () => f.line.snapshot().runs.map((run) => [run.taskId, run.state, run.ahead]);
     // X asked for 2 GiB and holds 8, Y holds the 4 it asked for: X2 joined first and waits behind Y2.
-    expect(
-      f.line
-        .snapshot()
-        .runs.filter((run) => run.state === "waiting")
-        .map((run) => [run.taskId, run.ahead]),
-    ).toEqual([
-      ["X", 1],
-      ["Y", 0],
+    expect(shown()).toEqual([
+      ["X", "running", 0],
+      ["Y", "running", 0],
+      ["X", "waiting", 1],
+      ["Y", "waiting", 0],
+    ]);
+    // With every processor idle there is room for one of them beside X1 and Y1, and Y2 starts.
+    f.line.observe({ ...reading, cpu: { ...reading.cpu, idleFraction: 1 } }, rows);
+    expect(shown()).toEqual([
+      ["X", "running", 0],
+      ["Y", "running", 0],
+      ["X", "waiting", 0],
+      ["Y", "running", 0],
     ]);
   });
 
