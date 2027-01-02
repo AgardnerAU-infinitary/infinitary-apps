@@ -2,10 +2,9 @@ import { chmodSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } 
 import { basename, dirname, join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { giveToAnother, takeBack } from "../../tests/helpers/anothersFolders";
-import { fakeHost } from "../../tests/helpers/bootedCore";
+import { fakeHost, startCore } from "../../tests/helpers/bootedCore";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
-import { removeLeftStores } from "./homeMove/setAsideTasks";
-import { type Core, startCore } from "./index";
+import type { Core } from "./index";
 import type { SavedAsk } from "./orchestrator/savedAskRecord";
 import { appendOverflow, capWithOverflow, overflowFilePath, withPastedFiles } from "./overflow";
 import { type AppPaths, appPathsFor } from "./paths";
@@ -21,8 +20,6 @@ import { seedTask } from "./tasks/seedTask";
 vi.mock("./utilityQos", async (importOriginal) =>
   (await import("../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
-
-vi.mock("./homeMove/setAsideTasks", { spy: true });
 
 /**
  * The ask (INF-15303): the retention purge, Settings' Purge task data,
@@ -172,8 +169,6 @@ describe("a purge past every set of folders that refuse removal", () => {
     userData = scratchDir("dispatcher-purge-refusals-");
     paths = appPathsFor(userData);
     core = await startCore(fakeHost(userData).host);
-    // The start removes the first mate's old Antigravity folder without waiting for it, and `fill` writes there.
-    await vi.mocked(removeLeftStores).mock.results.at(-1)?.value;
   }, 60_000);
   afterAll(async () => {
     await core?.dispose();

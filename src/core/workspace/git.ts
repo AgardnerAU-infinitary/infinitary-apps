@@ -9,6 +9,7 @@ import { withoutSignIn } from "@shared/forge";
 import { refusalLine } from "@shared/gitRefusals";
 import { cutText } from "@shared/textCut";
 import { RENAMED_FROM_LIMIT, UNPUSHED_LIMIT, type Unpushed } from "@shared/workCopies";
+import { BackgroundWork, background } from "../background";
 import { operationRefs } from "../forge/gitEndpoint/appOperation";
 import {
   bundledGit,
@@ -338,7 +339,7 @@ const cleanups = new GitCleanups({
 export const holdCleanups = (): (() => void) => cleanups.hold();
 
 /** The cleanups asked for that have not ended, for `cleanupsSettled`. */
-const cleaning = new Set<Promise<void>>();
+const cleaning = new BackgroundWork(background);
 
 /**
  * Resolves once every cleanup asked for has ended. Whoever removes a
@@ -346,9 +347,7 @@ const cleaning = new Set<Promise<void>>();
  * cleanup still running there fails and warns after the folder is gone, and
  * under vitest a warning after the test file ended fails the whole run.
  */
-export async function cleanupsSettled(): Promise<void> {
-  while (cleaning.size > 0) await Promise.allSettled([...cleaning]);
-}
+export const cleanupsSettled = (): Promise<void> => cleaning.settled();
 
 /**
  * Asks for the app's own cleanup of the project `repoDir` is in, which runs on
@@ -375,10 +374,7 @@ export function askRemotesCleanup(repoDir: string): void {
 
 /** Runs a cleanup on after its asker, below the UI even where the asker's own gits are not. */
 function inBackground(work: () => Promise<void>): void {
-  const cleanup = usualPriority.run(false, work);
-  cleaning.add(cleanup);
-  const settle = () => cleaning.delete(cleanup);
-  cleanup.then(settle, settle);
+  cleaning.start("clean-up-project", usualPriority.run(false, work));
 }
 
 async function cleanProjectOf(repoDir: string): Promise<void> {

@@ -50,6 +50,7 @@ import { TaskService } from "../../src/core/tasks/taskService";
 import { RepoRegistry } from "../../src/core/workspace/repoRegistry";
 import type { WorkspaceService } from "../../src/core/workspace/workspaceService";
 import { AdmissionClock } from "./admissionClock";
+import { BACKGROUND_HOOK_MS, backgroundEnded } from "./backgroundEnds";
 import { readContexts } from "./contextReader";
 import { freshDatabase as openInMemoryDatabase } from "./database";
 import { FAKE_CONTROL_PROFILE, fakeBinding, fakeSessionFactory, heldTools } from "./fakeSession";
@@ -730,7 +731,8 @@ function disposeAtTestEnd(agent: FirstmateAgent): void {
   const first = [new WeakRef(agent)];
   onTestFinished(async () => {
     await Promise.all(first.map((held) => held.deref()?.dispose()));
-  });
+    await backgroundEnded();
+  }, BACKGROUND_HOOK_MS);
   if (test) madeIn.set(test, first);
 }
 
@@ -899,10 +901,11 @@ export function toolsOf(specs: SessionSpec[]): Map<string, ToolHandle> {
  * this once at its top level.
  */
 export function fakeClockEachTest(): void {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await backgroundEnded();
     admissionClock.clear();
     vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
-  });
+  }, BACKGROUND_HOOK_MS);
   afterEach(() => {
     admissionClock.clear();
     if (vi.isFakeTimers()) vi.clearAllTimers();

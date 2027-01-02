@@ -481,6 +481,7 @@
         "!src/core/core.browserDoorFirewall.integration.test.ts",
         "!src/core/core.settingPress.integration.test.ts",
         "!src/core/core.takeOverLeft.integration.test.ts",
+        "!src/core/core.startWork.integration.test.ts",
         "!src/core/core.changeLines.integration.test.ts",
         "!src/core/core.directionCards.integration.test.ts",
         "!src/core/core.secretsAtStart.integration.test.ts",

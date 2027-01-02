@@ -91,6 +91,7 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
   a task's container or cloud sandbox,
   its clone and what crosses.
 - `fseventsd.md`: Mac file change service readings, consent to restart, the opt-in automatic restart and session recovery.
+- `background-work.md`: the owner of the work the core starts without waiting for it, who waits for it, and the check that refuses a new start outside it.
 - `heavy-runs.md`: declared heavy runs and the load line on the computer that runs them.
 - `paced-downloads.md`: a crewmate's large download, which gives way while someone uses its computer.
 - `helper/network-use.md`: each computer's network use, and the task whose download fills its link.
