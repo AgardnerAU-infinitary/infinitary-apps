@@ -1042,7 +1042,7 @@ export class CrewmateCards {
     const shown = handoff
       ? {
           ...finished,
-          actions: this.browser.withSavedSignIn(task.id, handoff.site, finished.actions),
+          actions: this.browser.withOffers(task.id, handoff, finished.actions),
         }
       : finished;
     // What the click sends, drawn by the host from its own record after the

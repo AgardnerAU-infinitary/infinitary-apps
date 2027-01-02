@@ -8,6 +8,7 @@ import type { FmEvent } from "@shared/events";
 import type { IntegrationApprovalChoice, IntegrationRule } from "@shared/integrations";
 import type { LeftoversReport } from "@shared/leftoverPrograms";
 import type { LoadRun } from "@shared/load";
+import type { OwnChromeAct } from "@shared/ownChrome/acts";
 import type { RepoView } from "@shared/repos";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
 import type {
@@ -1184,6 +1185,12 @@ export type CrewSupervisorOptions = {
           taskId: string,
           handle: TaskBrowserHandle,
           offered: string,
+        ) => Promise<TaskBrowserCommandResult>;
+        /** The captain's click on a request card's button for their own Chrome, by what it offered. */
+        grantOwnChrome?: (
+          taskId: string,
+          handle: TaskBrowserHandle,
+          asked: { site: string; act: OwnChromeAct },
         ) => Promise<TaskBrowserCommandResult>;
       }
     | undefined;

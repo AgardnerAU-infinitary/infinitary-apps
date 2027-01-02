@@ -11,6 +11,7 @@
   "taskBrowserDriverNobody": "personne ne pilote",
   "taskBrowserDriverTaking": "vous prenez la main",
   "taskBrowserDriverWaiting": "en pause, il attend votre aide",
+  "taskBrowserExtension": "Permet aux tâches d’Infinitary sur cet ordinateur d’utiliser les onglets qu’elles ouvrent dans ce Chrome, dans leur groupe.",
   "taskBrowserStaleAttachment": "le navigateur de cette carte est arrêté",
   "taskBrowserStoppedCaptain": "vous l’avez arrêté",
   "taskBrowserStoppedCrewmate": "l’équipier l’a fermé",

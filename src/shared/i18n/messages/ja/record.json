@@ -627,6 +627,8 @@
   "recordNoteCrewWhyTaskCancelled": "先にタスクがキャンセルされたため",
   "recordNoteCrewWhyTaskFailed": "先にタスクが失敗したため",
   "recordNoteCrewWhyTaskGone": "タスクがなくなったため",
+  "recordNoteHostBrowserChromeAllowed": "あなた自身の Chrome で {site} を使うことを許可しました",
+  "recordNoteHostBrowserChromeUsed": "あなた自身の Chrome で {site} を使いました",
   "recordNoteHostBrowserControlReturned": "あなたがタスクのブラウザーの操作を返しました",
   "recordNoteHostBrowserControlTaken": "あなたがタスクのブラウザーの操作を引き継ぎました",
   "recordNoteHostBrowserDownloaded": "タスクのブラウザーが {site} から {file} をダウンロードしました",

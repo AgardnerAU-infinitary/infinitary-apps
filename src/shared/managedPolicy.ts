@@ -104,6 +104,7 @@ export const POLICY_KEY_RULES = {
   disableBuiltInBrowserEngine: { kind: "switch" },
   disableBrowserDownloads: { kind: "switch" },
   disableBrowserHttpOverride: { kind: "switch" },
+  disableOwnChrome: { kind: "switch" },
   allowedApprovalModes: { kind: "allow", item: z.enum(["full", "auto", "ask"]) },
   allowRemoteAccess: { kind: "allow", item: remoteKindSchema },
   browserAllowedUrls: { kind: "allow", item: urlFilterItem },
@@ -893,6 +894,8 @@ export function policyKeyTitle(key: ManagedPolicyKey): string {
       return m.settingsPolicyBrowserDownloads();
     case "disableBrowserHttpOverride":
       return m.settingsPolicyBrowserHttp();
+    case "disableOwnChrome":
+      return m.settingsPolicyOwnChrome();
     case "browserBlockedUrls":
       return m.settingsPolicyBrowserBlocked();
     case "browserAllowedUrls":

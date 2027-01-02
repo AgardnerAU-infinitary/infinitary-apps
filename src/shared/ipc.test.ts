@@ -613,6 +613,8 @@ describe("ipc contract", () => {
       "inf:batches:list",
       "inf:browser:ask",
       "inf:browser:input",
+      "inf:browser:own-chrome",
+      "inf:browser:own-chrome:change",
       "inf:browser:places",
       "inf:browser:private-sites",
       "inf:browser:private-sites:add",
@@ -1144,6 +1146,8 @@ describe("ipc contract", () => {
       "inf:browser:take",
       "inf:browser:ask",
       "inf:browser:return",
+      "inf:browser:own-chrome",
+      "inf:browser:own-chrome:change",
       // Point at's outline read: a view on another computer marks the picture it already has.
       "inf:browser:places",
     ])

@@ -742,6 +742,8 @@
   "recordNoteCrewWhyTaskCancelled": "أُلغيت المهمة أولًا",
   "recordNoteCrewWhyTaskFailed": "فشلت المهمة أولًا",
   "recordNoteCrewWhyTaskGone": "لم تعد المهمة موجودة",
+  "recordNoteHostBrowserChromeAllowed": "سمحت لها باستخدام {site} في متصفح Chrome الخاص بك",
+  "recordNoteHostBrowserChromeUsed": "استخدمت {site} في متصفح Chrome الخاص بك",
   "recordNoteHostBrowserControlReturned": "أعدتَ التحكم في متصفحها",
   "recordNoteHostBrowserControlTaken": "تولّيتَ التحكم في متصفحها",
   "recordNoteHostBrowserDownloaded": "نزّل متصفحها {file} من {site}",

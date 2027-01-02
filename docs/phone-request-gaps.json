@@ -40,6 +40,7 @@
   "inf:automation:kept-remove": "task: INF-24990 — Plans phone Settings coverage for kept automation jobs and their file watches.",
   "inf:automation:notes-save": "first-mate: Ask the first mate to change or remove the automation; the phones already expose its run controls.",
   "inf:automation:watch-preview": "task: INF-24990 — Plans phone Settings coverage for kept automation jobs and their file watches.",
+  "inf:browser:own-chrome": "task: INF-24990 — Plans phone Settings coverage for browser places, saved sign-ins and private site settings.",
   "inf:browser:places": "task: INF-24990 — Plans phone Settings coverage for browser places, saved sign-ins and private site settings.",
   "inf:browser:private-sites:add": "task: INF-24990 — Plans phone Settings coverage for browser places, saved sign-ins and private site settings.",
   "inf:browser:private-sites:remove": "task: INF-24990 — Plans phone Settings coverage for browser places, saved sign-ins and private site settings.",

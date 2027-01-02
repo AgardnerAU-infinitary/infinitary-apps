@@ -317,6 +317,8 @@ export const placedSpecSchema = z.object({
    * computer drops it.
    */
   taskKey: z.string().min(1).max(64).optional(),
+  /** The task's short name (`own-chrome.md`), which its tab group in the person's own Chrome carries with its key. */
+  taskName: z.string().min(1).max(200).optional(),
   /**
    * The session's own provider search is taken away: Claude's WebSearch, or
    * the Codex `web_search` this computer's Pi factory adds, since the home's

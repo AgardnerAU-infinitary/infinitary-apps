@@ -673,6 +673,8 @@
   "recordNoteCrewWhyTaskCancelled": "la tarea se canceló antes",
   "recordNoteCrewWhyTaskFailed": "la tarea falló antes",
   "recordNoteCrewWhyTaskGone": "la tarea ya no existe",
+  "recordNoteHostBrowserChromeAllowed": "le permitiste usar {site} en tu propio Chrome",
+  "recordNoteHostBrowserChromeUsed": "usó {site} en tu propio Chrome",
   "recordNoteHostBrowserControlReturned": "devolviste el control de su navegador",
   "recordNoteHostBrowserControlTaken": "tomaste el control de su navegador",
   "recordNoteHostBrowserDownloaded": "su navegador descargó {file} de {site}",

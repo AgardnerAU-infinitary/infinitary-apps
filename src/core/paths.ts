@@ -54,6 +54,8 @@ export type AppPaths = {
    * `PrivateSites`.
    */
   privateSitesFile: string;
+  /** What the person chose about their own Chrome on this computer (`OwnChromeHere`). */
+  ownChromeFile: string;
   /**
    * The freeze recorder's bounded record (docs/freeze-recorder.md): one
    * JSON line per main thread stall, written only by its watchdog thread.
@@ -250,6 +252,7 @@ export function appPathsFor(userData: string): AppPaths {
     devicesDir: join(userData, "devices"),
     webSignInsDir: join(userData, "web-sign-ins"),
     privateSitesFile: join(userData, "private-sites.json"),
+    ownChromeFile: join(userData, "own-chrome.json"),
     freezeRecordPath: join(userData, "freezes.jsonl"),
     freezeTallyPath: join(userData, "freeze-tally.json"),
     passRecordPath: join(userData, "minute-passes.jsonl"),

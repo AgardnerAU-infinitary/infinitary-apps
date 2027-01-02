@@ -650,6 +650,8 @@
   "recordNoteCrewWhyTaskCancelled": "the task cancelled first",
   "recordNoteCrewWhyTaskFailed": "the task failed first",
   "recordNoteCrewWhyTaskGone": "the task is gone",
+  "recordNoteHostBrowserChromeAllowed": "you let it use {site} in your own Chrome",
+  "recordNoteHostBrowserChromeUsed": "used {site} in your own Chrome",
   "recordNoteHostBrowserControlReturned": "you returned control of its browser",
   "recordNoteHostBrowserControlTaken": "you took control of its browser",
   "recordNoteHostBrowserDownloaded": "its browser downloaded {file} from {site}",

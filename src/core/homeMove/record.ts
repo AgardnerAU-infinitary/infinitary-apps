@@ -52,7 +52,7 @@ export const KEPT_JOBS_RECORD = "kept/jobs.json";
  * with no new link.
  *
  * What belongs to the computer stays: sign-ins (`auth/`, `accounts/`,
- * `forges/`, `web-sign-ins/`), working copies and project folders, caches,
+ * `forges/`, `web-sign-ins/`), the choice about the person's own Chrome, working copies and project folders, caches,
  * doors, locks, logs, the computer's own SSH key and the hosts it checked,
  * where devices last reached it, Secrets (sealed by this computer's own
  * keychain), and the browser's own files. Only the copy of the Secrets sealed

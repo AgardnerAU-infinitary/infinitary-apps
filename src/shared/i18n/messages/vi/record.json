@@ -627,6 +627,8 @@
   "recordNoteCrewWhyTaskCancelled": "tác vụ đã bị hủy trước đó",
   "recordNoteCrewWhyTaskFailed": "tác vụ đã không thành công trước đó",
   "recordNoteCrewWhyTaskGone": "tác vụ không còn nữa",
+  "recordNoteHostBrowserChromeAllowed": "bạn đã cho phép nó dùng {site} trong Chrome của riêng bạn",
+  "recordNoteHostBrowserChromeUsed": "đã dùng {site} trong Chrome của riêng bạn",
   "recordNoteHostBrowserControlReturned": "bạn đã trả lại quyền điều khiển trình duyệt của nó",
   "recordNoteHostBrowserControlTaken": "bạn đã tiếp quản trình duyệt của nó",
   "recordNoteHostBrowserDownloaded": "trình duyệt của nó đã tải {file} xuống từ {site}",

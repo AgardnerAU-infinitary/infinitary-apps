@@ -11,6 +11,7 @@
   "taskBrowserDriverNobody": "nobody is driving",
   "taskBrowserDriverTaking": "you are taking control",
   "taskBrowserDriverWaiting": "paused for your help",
+  "taskBrowserExtension": "Lets tasks in Infinitary on this computer use the tabs they open in this Chrome, in a tab group of their own.",
   "taskBrowserStaleAttachment": "this card's browser has stopped",
   "taskBrowserStoppedCaptain": "you stopped it",
   "taskBrowserStoppedCrewmate": "the crewmate closed it",

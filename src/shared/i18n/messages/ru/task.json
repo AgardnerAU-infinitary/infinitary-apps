@@ -11,6 +11,7 @@
   "taskBrowserDriverNobody": "никто не управляет",
   "taskBrowserDriverTaking": "вы берёте управление",
   "taskBrowserDriverWaiting": "на паузе: нужна ваша помощь",
+  "taskBrowserExtension": "Позволяет задачам Infinitary на этом компьютере использовать вкладки, которые они открывают в этом Chrome, в отдельной группе.",
   "taskBrowserStaleAttachment": "браузер этой карточки остановлен",
   "taskBrowserStoppedCaptain": "вы его остановили",
   "taskBrowserStoppedCrewmate": "член экипажа закрыл его",

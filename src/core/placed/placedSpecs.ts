@@ -286,6 +286,7 @@ export type OpenThere = {
   readonly project: string | null;
   /** The task's key, which that computer's audit events and errors carry; none where the task has none. */
   readonly taskKey?: string | undefined;
+  readonly taskName?: string | undefined;
   readonly takes: OpenTakes;
 };
 
@@ -306,7 +307,16 @@ export function placedProviderSearch(
  * asked for what it cannot serve.
  */
 export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenThere): PlacedSpec {
-  const { deviceId, resume, speed: supportsSpeed, roster, takes, project, taskKey } = there;
+  const {
+    deviceId,
+    resume,
+    speed: supportsSpeed,
+    roster,
+    takes,
+    project,
+    taskKey,
+    taskName,
+  } = there;
   const compaction = compactionNow(spec.compaction);
   // An older computer opens with no approval and is refused every message
   // until it may run one (`placedOpens`' order for inf:session:prompt): a
@@ -373,6 +383,7 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
       : {}),
     ...(spec.noRepositorySkills ? { noRepositorySkills: true } : {}),
     ...(taskKey ? { taskKey } : {}),
+    ...(taskName ? { taskName } : {}),
     // Only to a computer that builds the fence, refused above for any other.
     ...(spec.fenced ? { fenced: true } : {}),
     ...(spec.runsIn ? { runsIn: spec.runsIn } : {}),

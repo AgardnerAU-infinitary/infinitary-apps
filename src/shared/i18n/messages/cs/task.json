@@ -11,6 +11,7 @@
   "taskBrowserDriverNobody": "nikdo ho neovládá",
   "taskBrowserDriverTaking": "přebíráte ovládání",
   "taskBrowserDriverWaiting": "pozastaven, čeká na vaši pomoc",
+  "taskBrowserExtension": "Umožňuje úkolům Infinitary na tomto počítači používat karty, které v tomto Chromu otevřou, ve vlastní skupině karet.",
   "taskBrowserStaleAttachment": "prohlížeč této karty se zastavil",
   "taskBrowserStoppedCaptain": "zastaven vámi",
   "taskBrowserStoppedCrewmate": "zavřel ho člen posádky",

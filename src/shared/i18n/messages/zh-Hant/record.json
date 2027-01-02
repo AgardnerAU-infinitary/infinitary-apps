@@ -627,6 +627,8 @@
   "recordNoteCrewWhyTaskCancelled": "任務先被取消了",
   "recordNoteCrewWhyTaskFailed": "任務先失敗了",
   "recordNoteCrewWhyTaskGone": "任務已不存在",
+  "recordNoteHostBrowserChromeAllowed": "你允許它在你自己的 Chrome 中使用 {site}",
+  "recordNoteHostBrowserChromeUsed": "在你自己的 Chrome 中使用了 {site}",
   "recordNoteHostBrowserControlReturned": "你交還了它瀏覽器的控制權",
   "recordNoteHostBrowserControlTaken": "你取得了它瀏覽器的控制權",
   "recordNoteHostBrowserDownloaded": "它的瀏覽器從 {site} 下載了 {file}",

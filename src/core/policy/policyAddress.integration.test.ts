@@ -133,6 +133,7 @@ const ALL_ON = {
   browserRequestHeaders: [],
   disableBrowserDownloads: true,
   disableBrowserHttpOverride: true,
+  disableOwnChrome: true,
 };
 
 /** The one address source of a policy. */

@@ -11,6 +11,7 @@
   "taskBrowserDriverNobody": "誰も操作していません",
   "taskBrowserDriverTaking": "操作を引き継いでいます",
   "taskBrowserDriverWaiting": "あなたの手助け待ちで一時停止中",
+  "taskBrowserExtension": "このコンピューターの Infinitary のタスクが、この Chrome で自分が開いたタブを、専用のタブグループで使えるようにします。",
   "taskBrowserStaleAttachment": "このカードのブラウザは停止しました",
   "taskBrowserStoppedCaptain": "あなたが停止しました",
   "taskBrowserStoppedCrewmate": "乗組員が閉じました",

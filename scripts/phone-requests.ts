@@ -91,6 +91,7 @@ export const requests = {
   browserWatch: "inf:browser:watch", browserUnwatch: "inf:browser:unwatch", browserSize: "inf:browser:size",
   browserInput: "inf:browser:input", browserTake: "inf:browser:take", browserReturn: "inf:browser:return",
   browserAsk: "inf:browser:ask", browserStop: "inf:browser:stop", browserReopen: "inf:browser:reopen",
+  browserOwnChrome: "inf:browser:own-chrome:change",
   // A Report sheet's facts and its Send (docs/sharing.md, "A report of a model's words").
   reportPreview: "inf:settings:sharing:report-preview", report: "inf:settings:sharing:report",
   // A card shared as a link (docs/card-links.md, "Sharing from a phone"): the first mate's computer builds, seals and

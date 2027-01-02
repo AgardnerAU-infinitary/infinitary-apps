@@ -11,6 +11,7 @@
   "taskBrowserDriverNobody": "沒有人在操作",
   "taskBrowserDriverTaking": "你正在接手",
   "taskBrowserDriverWaiting": "已暫停，等你協助",
+  "taskBrowserExtension": "讓這台電腦上的 Infinitary 任務使用它們在此 Chrome 中開啟的分頁，並放在單獨的分頁群組中。",
   "taskBrowserStaleAttachment": "這張卡片的瀏覽器已停止",
   "taskBrowserStoppedCaptain": "你已停止",
   "taskBrowserStoppedCrewmate": "船員已關閉",

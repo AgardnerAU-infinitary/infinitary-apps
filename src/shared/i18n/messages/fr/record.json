@@ -673,6 +673,8 @@
   "recordNoteCrewWhyTaskCancelled": "la tâche a été annulée entre-temps",
   "recordNoteCrewWhyTaskFailed": "la tâche a échoué entre-temps",
   "recordNoteCrewWhyTaskGone": "la tâche n’existe plus",
+  "recordNoteHostBrowserChromeAllowed": "vous lui avez permis d’utiliser {site} dans votre propre Chrome",
+  "recordNoteHostBrowserChromeUsed": "a utilisé {site} dans votre propre Chrome",
   "recordNoteHostBrowserControlReturned": "vous avez rendu le contrôle de son navigateur",
   "recordNoteHostBrowserControlTaken": "vous avez pris le contrôle de son navigateur",
   "recordNoteHostBrowserDownloaded": "son navigateur a téléchargé {file} depuis {site}",

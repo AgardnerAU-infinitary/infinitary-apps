@@ -263,6 +263,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "Settings' field takes no more and the order refuses it; a longer command goes in a script the command names",
     ),
   },
+  "src/shared/ownChrome/setting.ts": {
+    PROFILE_NAME_MAX: physical("bounds one row of the box; its field takes no more characters than that"),
+    ASKS_FIRST_MAX: physical(
+      "bounds one computer's saved record and its request; Settings refuses one more in words naming the number",
+    ),
+  },
   "src/shared/plugins/panelOffers.ts": {
     SCHEMA_DEPTH_MAX: physical("the manifest is refused in words naming the depth; the action takes a flatter input"),
   },

@@ -26,6 +26,7 @@ import { browserPolicyResult } from "../browser/browserPolicy";
 import type { GuardLookup } from "../browser/connectionGuard";
 import { HomeAnswers } from "../browser/homeAnswers";
 import { keptPagesIn } from "../browser/keptPages";
+import { OwnChromeHere } from "../browser/ownChromeHere";
 import { type BrowserWatchWants, type PagePicture, PLAIN_WATCH } from "../browser/pagePictures";
 import { PageStarts } from "../browser/pageStarts";
 import { type BrowserFrameSink, type CrewmateBrowser, TaskBrowsers } from "../browser/taskBrowsers";
@@ -128,6 +129,12 @@ export type ComputerBrowsersOptions = {
    * and across a restart; ComputerBrowsers is its only writer.
    */
   homeKeyFile?: string;
+  /** Where this computer keeps what the person chose about their own Chrome here, and what its tasks are to it. */
+  ownChrome?: {
+    file: string;
+    project: (task: string) => string | null;
+    title: (task: string) => string;
+  };
   /**
    * The grant's device id this computer joined its home with; the saved
    * answer counts only for that grant, so a computer that joins another home
@@ -191,6 +198,7 @@ export class ComputerBrowsers {
   private readonly unsubscribePolicy: (() => void) | undefined;
   private readonly unsubscribeShell: (() => void) | undefined;
   readonly browsers: TaskBrowsers;
+  private readonly ownChrome: OwnChromeHere | undefined;
 
   private constructor(
     private readonly options: ComputerBrowsersOptions,
@@ -198,7 +206,19 @@ export class ComputerBrowsers {
     private readonly disabled: () => boolean,
     private readonly setHomeDisabled: (value: boolean) => void,
   ) {
+    const own = options.host?.own;
+    this.ownChrome =
+      own && options.ownChrome
+        ? new OwnChromeHere({
+            ...options.ownChrome,
+            own,
+            off: () => disabled() || options.policy?.current().effective.disableOwnChrome === true,
+            browsers: () => this.browsers,
+            log: options.log,
+          })
+        : undefined;
     this.browsers = new TaskBrowsers({
+      ...(this.ownChrome ? { ownChrome: this.ownChrome.choice } : {}),
       host: options.host ?? {
         open: async () => {
           throw new Error("No browser engine.");
@@ -304,6 +324,7 @@ export class ComputerBrowsers {
         return;
       this.crossAudit(task, event);
     });
+    void this.ownChrome?.open();
   }
 
   /** One audit event this computer heard, crossed to the home for its own managed setup. */
@@ -322,6 +343,7 @@ export class ComputerBrowsers {
   private policyChanged(): void {
     if (this.disabled()) this.dropped();
     this.browsers.policyChanged();
+    void this.ownChrome?.policyChanged();
   }
 
   keepsBrowserEngine(): boolean {
@@ -554,6 +576,7 @@ export class ComputerBrowsers {
     this.unsubscribeShell?.();
     for (const task of [...this.watching.keys()]) this.unwatch(task);
     this.browsers.closeAll();
+    this.ownChrome?.close();
     this.channel.close();
   }
 
@@ -571,8 +594,10 @@ export class ComputerBrowsers {
     const browsers = this.browsers;
     switch (channel) {
       case "inf:task-browser:policy": {
-        const [{ disabled }] = request as BrowserOrderRequest<"inf:task-browser:policy">;
+        const [{ disabled, ownChromeOff }] =
+          request as BrowserOrderRequest<"inf:task-browser:policy">;
         this.setHomeDisabled(disabled);
+        void this.ownChrome?.homeSaid(ownChromeOff === true);
         this.policyChanged();
         void this.homePolicyChanged();
         return { ok: true };
@@ -681,6 +706,19 @@ export class ComputerBrowsers {
       }
       case "inf:task-browser:sign-in-remove-all":
         return browsers.removeAllSavedSignIns();
+      case "inf:task-browser:own-chrome":
+        if (!this.ownChrome) throw new Error("This computer has no way to the person's Chrome.");
+        return this.ownChrome.view();
+      case "inf:task-browser:own-chrome-set": {
+        const [change] = request as BrowserOrderRequest<"inf:task-browser:own-chrome-set">;
+        if (!this.ownChrome) throw new Error("This computer has no way to the person's Chrome.");
+        return this.ownChrome.change(change);
+      }
+      case "inf:task-browser:use-own-chrome": {
+        const [{ task, handle, site, act }] =
+          request as BrowserOrderRequest<"inf:task-browser:use-own-chrome">;
+        return browsers.grantOwnChrome(task, handle, { site, act });
+      }
       case "inf:task-browser:private-sites": {
         const [{ sites }] = request as BrowserOrderRequest<"inf:task-browser:private-sites">;
         if (!this.disabled()) browsers.privateSitesChanged(sites);

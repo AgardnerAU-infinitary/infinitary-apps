@@ -25,6 +25,7 @@ import { hostEnv } from "@core/hostEnv";
 import { keptBrowserFolder } from "@core/keptProfiles";
 import { hostPlatform, hostPlatformProfile } from "@core/platform";
 import { systemPolicyIo } from "@core/policy/readPolicy";
+import type { SecretCustody } from "@core/secrets/custody";
 import { settingFrom } from "@shared/envSettings";
 import { KEPT_PARTITION } from "@shared/taskBrowser";
 import {
@@ -56,6 +57,7 @@ import { answerRequest, holdFirstDocument, startRenderer } from "./firstDocument
 import { withScriptText } from "./namedScripts";
 import { inputThroughFrames } from "./offscreenInput";
 import { OpeningWindows } from "./openingWindows";
+import { ownChromeWay } from "./ownChrome/ownChromeWay";
 import { systemClipboard } from "./pageClipboard";
 import { givePagePrompt } from "./pagePrompt";
 import {
@@ -1140,6 +1142,10 @@ function cookieJar(ses: Session): HostBrowserCookies {
 export function createTaskBrowserHost(
   chooseFiles?: HostTaskBrowser["chooseFiles"],
   openApp?: HostTaskBrowser["openApp"],
+  /** Where its way to the person's own Chrome is kept, under the app's data: one for each process that makes one. */
+  ownChromeFolder = "own-chrome",
+  /** The secret store its key to the extension is kept in (./nativeSecrets.ts). */
+  ownChromeKeyStore?: SecretCustody,
 ): HostTaskBrowser {
   // A page a website opens loads its first document with the identity its
   // renderer and session start from: Electron's per-page override does not
@@ -1197,6 +1203,16 @@ export function createTaskBrowserHost(
         log: (line) => console.info(line),
       });
     },
+    own: ownChromeWay({
+      folder: join(app.getPath("userData"), ownChromeFolder),
+      keyStore: ownChromeKeyStore,
+      packaged: app.isPackaged,
+      platform: hostPlatform(),
+      appDir: app.getAppPath(),
+      clipboard: systemClipboard,
+      claims: (url) => app.getApplicationNameForProtocol(url) !== "",
+      log: (line) => console.info(`[own-chrome] ${line}`),
+    }),
     ...(chooseFiles ? { chooseFiles } : {}),
     ...(openApp ? { openApp } : {}),
     kept: {

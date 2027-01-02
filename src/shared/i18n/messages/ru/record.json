@@ -696,6 +696,8 @@
   "recordNoteCrewWhyTaskCancelled": "задача была отменена раньше",
   "recordNoteCrewWhyTaskFailed": "задача раньше завершилась сбоем",
   "recordNoteCrewWhyTaskGone": "задачи больше нет",
+  "recordNoteHostBrowserChromeAllowed": "вы разрешили ей использовать {site} в вашем собственном Chrome",
+  "recordNoteHostBrowserChromeUsed": "использовала {site} в вашем собственном Chrome",
   "recordNoteHostBrowserControlReturned": "вы вернули управление его браузером",
   "recordNoteHostBrowserControlTaken": "вы взяли на себя управление его браузером",
   "recordNoteHostBrowserDownloaded": "его браузер скачал {file} с сайта {site}",

@@ -11,6 +11,7 @@
   "taskBrowserDriverNobody": "không ai đang điều khiển",
   "taskBrowserDriverTaking": "bạn đang tiếp quản",
   "taskBrowserDriverWaiting": "đang tạm dừng chờ bạn giúp",
+  "taskBrowserExtension": "Cho phép tác vụ trong Infinitary trên máy tính này dùng các tab mà chúng mở trong Chrome này, trong nhóm tab riêng.",
   "taskBrowserStaleAttachment": "trình duyệt của thẻ này đã dừng",
   "taskBrowserStoppedCaptain": "bạn đã dừng trình duyệt",
   "taskBrowserStoppedCrewmate": "thủy thủ đã đóng trình duyệt",

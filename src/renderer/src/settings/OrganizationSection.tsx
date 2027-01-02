@@ -178,6 +178,10 @@ export const keyWords = (
     title: m.settingsPolicyBrowserHttp,
     off: m.settingsPolicyBrowserHttpOff,
   },
+  disableOwnChrome: {
+    title: m.settingsPolicyOwnChrome,
+    off: m.settingsPolicyOwnChromeOff,
+  },
   browserAllowedUrls: { title: m.settingsPolicyBrowserAllowed },
   browserBlockedUrls: { title: m.settingsPolicyBrowserBlocked },
   browserRequestHeaders: {

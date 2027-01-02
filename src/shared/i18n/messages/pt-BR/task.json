@@ -11,6 +11,7 @@
   "taskBrowserDriverNobody": "ninguém está conduzindo",
   "taskBrowserDriverTaking": "você está assumindo o controle",
   "taskBrowserDriverWaiting": "em pausa, esperando a sua ajuda",
+  "taskBrowserExtension": "Permite que tarefas do Infinitary neste computador usem as abas que abrem neste Chrome, em um grupo de abas próprio.",
   "taskBrowserStaleAttachment": "o navegador deste cartão parou",
   "taskBrowserStoppedCaptain": "você o parou",
   "taskBrowserStoppedCrewmate": "o tripulante o fechou",

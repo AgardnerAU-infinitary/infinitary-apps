@@ -2250,6 +2250,8 @@ The screen's top holds the site, which opens the address field while the captain
 Under it sits every line the desktop's view says there now: a site's ask with its answers, an address the browser refused, Open over http, or The crewmate cannot see this page.
 The page's own dialog comes up as the desktop's does, and a request card's steps and its reply field sit behind one line under the page.
 Return control opens a sheet with the desktop's question about later tasks, Hide this page when the page offers it, and the return notice.
+A page in the person's own Chrome (`docs/task-browser.md`, "The person's own Chrome") says so on that line, and the two rule answers stand under it for a site their yes opened there.
+While the captain holds such a tab the phone draws where it is in the picture's place and sends it nothing (`PhoneBrowserFact.letGo`), since the browser has let go of it; Return control works as ever.
 
 One finger scrolls the page, a pinch zooms the picture and two fingers move a zoomed one; a tap presses there, and a long press offers iOS's own Copy, Paste and Select All.
 A page the captain took on another screen shows as watched, with a line saying so, until Take control is confirmed here once.

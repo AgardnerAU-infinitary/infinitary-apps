@@ -11,6 +11,7 @@
   "taskBrowserDriverNobody": "لا أحد يتحكم فيه",
   "taskBrowserDriverTaking": "أنت تتولى التحكم",
   "taskBrowserDriverWaiting": "متوقف مؤقتًا بانتظار مساعدتك",
+  "taskBrowserExtension": "تتيح للمهام في Infinitary على هذا الحاسوب استخدام التبويبات التي تفتحها في Chrome هذا، في مجموعة تبويبات خاصة بها.",
   "taskBrowserStaleAttachment": "توقف متصفح هذه البطاقة",
   "taskBrowserStoppedCaptain": "أوقفته أنت",
   "taskBrowserStoppedCrewmate": "أغلقه فرد الطاقم",

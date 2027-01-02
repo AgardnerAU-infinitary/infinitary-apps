@@ -11,6 +11,7 @@
   "taskBrowserDriverNobody": "조작하는 사람이 없어요",
   "taskBrowserDriverTaking": "선장님이 넘겨받는 중이에요",
   "taskBrowserDriverWaiting": "도움을 기다리며 멈춤",
+  "taskBrowserExtension": "이 컴퓨터의 Infinitary 작업이 이 Chrome에서 직접 연 탭을 별도의 탭 그룹에서 사용하게 해요.",
   "taskBrowserStaleAttachment": "이 카드의 브라우저가 중지됐어요",
   "taskBrowserStoppedCaptain": "선장님이 중지했어요",
   "taskBrowserStoppedCrewmate": "선원이 닫았어요",
