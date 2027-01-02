@@ -57,6 +57,9 @@ export const PERSISTENT_REASONING = contractChange("persistent-reasoning");
 /** A computer that serves the routed `web_search` and takes `providerSearch` (`web-search-list.md`). */
 const WEB_SEARCH_LIST = contractChange("web-search-list");
 
+/** A computer that gives each helper of a Claude crewmate the rules it works by (`helper-rules.md`). */
+const HELPER_RULES = contractChange("helper-rules");
+
 const BROWSER_POLICY = contractChange("task-browser-policy");
 /** A computer that builds an unsafe data reader's fence (`fenced-reader.md`). */
 export const FENCED_READER = contractChange("fenced-reader");
@@ -345,6 +348,9 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
       ...(spec.thinking.quick ? { quick: true } : {}),
     },
     instructions: spec.instructions.base,
+    ...(spec.helpers && takes.listsChange(deviceId, HELPER_RULES)
+      ? { helperRules: spec.helpers.rules }
+      : {}),
     ...(spec.homeSource ? { homeSource: spec.homeSource } : {}),
     // Set only for a computer that lists `builder-text` (`CrewSessions.openBound`).
     ...(spec.callbacks?.guides === "builder" ? { builderText: true } : {}),

@@ -283,6 +283,13 @@ export const placedSpecSchema = z.object({
     quick: z.boolean().optional(),
   }),
   instructions: z.string(),
+  /**
+   * The app's consent rules for each helper a Claude crewmate starts there
+   * (`SessionSpec.helpers`), whose standing directions that computer asks
+   * with `inf:work:helper-directions`. The home sends it only to a computer
+   * that lists `helper-rules`.
+   */
+  helperRules: z.string().optional(),
   /** Only the opt-in travels; each computer reads its own user files. */
   personalResources: z.boolean().optional(),
   /**
@@ -623,6 +630,15 @@ export const workRequests = {
       choice: webSearchChoiceSchema,
       models: z.object({ codex: modelRefSchema.optional(), claude: modelRefSchema.optional() }),
     }),
+  },
+  /**
+   * The standing directions that reach the crewmate, as they stand, asked as
+   * it starts a helper (`helper-rules.md`); null when none do.
+   */
+  "inf:work:helper-directions": {
+    effect: "read",
+    request: asked({}),
+    response: z.object({ directions: z.string().nullable() }),
   },
   /**
    * One search with a service the person added with their own key, sent by

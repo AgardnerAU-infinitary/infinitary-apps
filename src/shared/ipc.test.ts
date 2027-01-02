@@ -1070,6 +1070,7 @@ describe("ipc contract", () => {
       "inf:work:github-read",
       "inf:work:github-write",
       "inf:work:handover-file",
+      "inf:work:helper-directions",
       "inf:work:image-choice",
       "inf:work:image-usage",
       "inf:work:integrations",

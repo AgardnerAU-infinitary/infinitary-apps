@@ -455,6 +455,12 @@ export type CrewmateToolDelegate = {
     models: Partial<Record<WebSearchPlanRow, { provider: string; id: string }>>;
   }>;
   /**
+   * The standing directions that reach this crewmate, as they stand, for each
+   * helper it starts (`SessionSpec.helpers`); a computer that runs work asks
+   * them over `inf:work:helper-directions`.
+   */
+  helperDirections?: () => string | undefined;
+  /**
    * A search with a service the person added, which a computer that runs
    * work asks the home to send, since only the home keeps its key
    * (`inf:work:web-search-service`).

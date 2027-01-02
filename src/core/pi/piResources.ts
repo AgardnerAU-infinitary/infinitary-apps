@@ -522,6 +522,19 @@ function crewmateOpening(backend: CrewmateBackend | undefined): string {
     : "You are a crewmate: a background worker aboard Infinitary, working for the first mate, the captain's calm desktop first officer.";
 }
 
+function whoseBranch(ownBranch?: boolean): string {
+  // i18n-exempt: served to a model
+  return ownBranch ? "the branch this task goes into" : "this project's working branch";
+}
+
+/** "Never merge or push", naming the branch work goes into when it is not the default one. */
+export function noPushToWords(workBranch?: string, ownBranch?: boolean): string {
+  // i18n-exempt: served to a model
+  return workBranch
+    ? `Never merge a pull request or push to \`${workBranch}\`, ${whoseBranch(ownBranch)}, or to a default branch from your shell`
+    : "Never merge a pull request or push to a default branch from your shell";
+}
+
 /**
  * Two passages of the core are a ceiling (docs/principles.md, "Build the
  * agent's reach, never its verdicts"), kept until no model the crew is
@@ -584,16 +597,12 @@ export function buildCrewmateSystemPrompt(
   guides = false,
 ): string {
   const projectSkills = projectSkillsLine(noRepositorySkills);
-  // i18n-exempt: served to a model
-  const whose = ownBranch ? "the branch this task goes into" : "this project's working branch";
+  const whose = whoseBranch(ownBranch);
   // i18n-exempt: served to a model
   const rebaseOnto = workBranch
     ? `git rebase onto \`${workBranch}\`, ${whose}`
     : "git rebase onto the default branch";
-  // i18n-exempt: served to a model
-  const noPushTo = workBranch
-    ? `Never merge a pull request or push to \`${workBranch}\`, ${whose}, or to a default branch from your shell`
-    : "Never merge a pull request or push to a default branch from your shell";
+  const noPushTo = noPushToWords(workBranch, ownBranch);
   // Its facilities and its captain, the same lines after either text.
   const facilities = [
     ...(backend ? [crewmateBackendNote(backend, commandTool)] : []),

@@ -97,6 +97,7 @@ export const DESKTOP_SUITES = [
   "claude-account-switch.spec.ts",
   "claude-bypass-policy.spec.ts",
   "claude-crew-commands.spec.ts",
+  "claude-crew-helpers.spec.ts",
   "claude-folder-move.spec.ts",
   "claude-own-folder-resources.spec.ts",
   "claude-own-folders.spec.ts",

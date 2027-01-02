@@ -83,6 +83,7 @@ import { dueLaneRows } from "./laneSelection";
 import { folderGone, folderGoneError } from "./missingFolder";
 import { notePersonalRead } from "./personalRead";
 import { premiumWaitAt } from "./premiumHold";
+import { standingDirectionsOf } from "./promptContext";
 import { keptOn, reopenedOn } from "./reopenedOn";
 import { noteOpenedAt, openOnLane } from "./repairConversations";
 import { foldStandingWords, restartStanding, rowsWithStanding } from "./restartStanding";
@@ -275,6 +276,10 @@ export class CrewSessions {
         : {}),
       ...(lists(CODEX_WEB_SEARCH) ? {} : { noAppSearch: true as const }),
       ...crewHostedTools(this.core.options, task.id, crewmate, binding),
+      // Only Claude's client starts helpers that read none of this (`claudeHelperRules.ts`).
+      ...(binding.backend === "claude" && !crewmate.fenced
+        ? { helperDirections: () => standingDirectionsOf(this.core, task.id) }
+        : {}),
     };
     const ownPolicy = () => this.core.options.policyOf?.(task.id) ?? NO_POLICY;
     const policy = ownPolicy();
