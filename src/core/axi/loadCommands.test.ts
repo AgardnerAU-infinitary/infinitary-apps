@@ -25,7 +25,7 @@ const refused = {
 describe("a run's end line on Windows", () => {
   it("gives the committed peak, also of a run that ended before any reading", () => {
     expect(peakLine(refused)).toBe(
-      "peak memory 5206 MiB committed of 640 MiB declared (the most the run's processes had committed together, touched or not and any refused request included, which Windows counts against the memory ceiling; declare more than this for the same work, and more still if Windows refused it memory; work that needs more than the whole memory ceiling must use less); not in this figure: programs the run did not start itself, such as a simulator, virtual machine or container the system started for it; a later declaration of the same work must cover them too",
+      "peak memory 5206 MiB committed of 640 MiB declared (memory touched or not, which Windows counts against the memory ceiling: the larger of the most the line's readings, one every 2 seconds, found the run's processes had committed together and Windows' own count for the run's job alone, which includes any request refused there; declare more than this for the same work, and more still if Windows refused it memory; work that needs more than the whole memory ceiling must use less); not in this figure: programs the run did not start itself, such as a simulator, virtual machine or container the system started for it; a later declaration of the same work must cover them too",
     );
   });
 });

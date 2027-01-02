@@ -312,6 +312,11 @@ describe("the isolated task AXI runtime", () => {
     expect(run).toContain(
       "Processors stay reserved until a complete reading covers verified launch, then measured load counts instead; memory growth stays reserved until the group exits.",
     );
+    // #1763: the figure counts the run's processes, in any group; of the two Windows
+    // figures, Windows' own covers the run's job alone (docs/heavy-runs.md, "Which programs are a run's").
+    expect(run).toContain(
+      "the summed memory of the run's processes, which on a Mac includes graphics and compressed memory. On Windows it is committed memory: the larger of what the line's readings found the run's processes had committed together and Windows' own count for the run's job alone.",
+    );
     // The system starts a simulator the run boots, so the peak leaves it out and the help
     // says the declaration covers it.
     expect(run).toContain(

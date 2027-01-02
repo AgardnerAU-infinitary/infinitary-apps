@@ -479,6 +479,18 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
     expect(browser.act).toHaveBeenCalledTimes(1);
   });
 
+  // #1763: `run --help` never reaches the app; the native wrapper prints a usage of its own,
+  // which says what a run's peak counts as well as what it leaves out.
+  it("says in the native wrapper's run help that the peak counts the run's processes", async () => {
+    const channel = await openChannel();
+    const granted = channel.grant("run-help", { browser: standIn("Sign up") });
+    const help = await shell(granted, ["run", "--help"], {}, "infinitary-load-axi");
+    expect(help.exitCode).toBe(0);
+    expect(help.stdout).toContain(
+      "Its last line names the peak memory the line measured for the run’s processes, which leaves out such programs when the system starts them for it.",
+    );
+  });
+
   // INF-2004: curl's documented timeout exit is a lost answer, not a refusal.
   // Inject that transport result at curl's executable seam while running the
   // real launcher; no real task key, network destination or app state is used.

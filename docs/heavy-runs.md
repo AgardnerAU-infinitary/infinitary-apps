@@ -53,10 +53,12 @@ and it names only the programs the run did not start itself as left out.
 On Windows it names committed memory,
 which a declaration there means,
 and says to declare more than it:
-`peak memory 5206 MiB committed of 640 MiB declared (the most the run's processes had committed together, …)`,
+`peak memory 5206 MiB committed of 640 MiB declared (memory touched or not, …: the larger of the most the line's readings, …, found the run's processes had committed together and Windows' own count for the run's job alone, …)`,
 and it too names only the programs the run did not start itself as left out,
 since committed memory counts what the system compressed or swapped out.
-That figure is the larger of the line's readings and Windows' own count for the run's job, so a short run and a peak between two readings are measured too.
+Only Windows' count misses no moment and includes a refused request, and it covers the run's job alone,
+so a short run and a peak between two readings are measured for the programs in that job;
+a program outside it counts only in the line's readings.
 The line keeps the most memory each running hold's programs held together from every reading that lists one ("Which programs are a run's"),
 the same figure measured Use counts except on Windows,
 and how many readings measured it;
@@ -66,8 +68,9 @@ and its release entry and ended record say so (`countedSinceRestart`,
 "The journal");
 Windows' own count outlives the restart with the run's job,
 so there only the readings start again.
-The figure counts the programs the run started, in whatever process group they are ("Which programs are a run's"),
-so it leaves out every program the run did not start itself,
+The line's readings count the programs they list and can tie to the run, in whatever process group those are ("Which programs are a run's"),
+so a program that lived between two readings, or whose parent ended before any reading listed it, can go uncounted.
+The figure leaves out every program the run did not start itself,
 and where it reads resident memory alone,
 on Linux,
 it also leaves out memory the system compressed or swapped out.
@@ -342,7 +345,7 @@ Against free memory every system reserves the larger of the declaration and resi
 so a Windows run that declares all it commits is held back by free memory too,
 while what a run commits past its declaration without touching it counts only under the ceiling.
 This arithmetic keeps resident memory where the line reads what programs hold too, since resident memory is the figure the available-memory reading lacks.
-Memory a run uses outside its own processes' resident memory,
+Memory a run uses outside its own group's resident memory,
 such as a program it started or a local model server running in another process group,
 a simulator it booted,
 compressed memory or memory the graphics chip filled,
