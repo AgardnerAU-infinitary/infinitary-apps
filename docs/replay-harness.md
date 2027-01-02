@@ -310,7 +310,7 @@ It runs as a step of the `mac` lane in `.github/workflows/verify.yml` - inside e
   the owner that takes in new work (`intake.ts`),
   the owners of its crewmates' sessions,
   turns and steering and the core they share (`crewSessions.ts` with `crewHandover.ts` and `crewStops.ts`,
-  `crewTurns.ts` with the lane delivery,
+  `crewTurns.ts` with `turnMoves.ts` and `turnTail.ts`, the refused writes of `unsavedWrites.ts`, the lane delivery,
   renewed conversations,
   served models,
   report recording, report sorting and personal commit it composes in `crewLane.ts`,

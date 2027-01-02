@@ -210,6 +210,9 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/unaskedStopNotice.ts": [
       stands("owns", "a turn on another computer went on when this one's run stopped, so the notice names only the turns that ran here", 1),
     ],
+    "src/core/orchestrator/unsavedWrites.ts": [
+      stands("link", "a turn on a computer out of reach goes on there while the home holds no crewmate for it, so only a task the home runs is ended for having none", 1),
+    ],
     "src/core/orchestrator/useOnHold.ts": [
       stands("owns", "a plain account id on a task another computer runs is that computer's own, so its Use on is read where that computer binds it", 1),
     ],
