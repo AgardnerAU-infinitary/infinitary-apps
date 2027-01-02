@@ -316,6 +316,7 @@ export const DESKTOP_SUITES = [
   "runbooks.spec.ts",
   "runner-git-signing.spec.ts",
   "save-unconfirmed.spec.ts",
+  "saved-asks.spec.ts",
   "saved-codex-reset.spec.ts",
   "scroll-bars.spec.ts",
   "secret-ask.spec.ts",

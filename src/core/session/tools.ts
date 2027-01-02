@@ -12,7 +12,7 @@ import type { CheckChangeInput } from "@shared/checkRepair";
 import type { CrewResponse } from "@shared/crewResponses";
 import type { CrewSpeed, SpeedSelection } from "@shared/crewSpeed";
 import type { FmUsage } from "@shared/events";
-import type { SaidPart } from "@shared/i18n/said";
+import type { Said, SaidPart } from "@shared/i18n/said";
 import type { ImageGenerationChoice } from "@shared/imageGeneration";
 import type { SqlAnswer, SqlViewName } from "@shared/personal/contracts";
 import type { PlanPart } from "@shared/planParts";
@@ -824,9 +824,59 @@ export type ToolOutput = {
    * model reads it, and the Claude client has no place for it.
    */
   details?: Record<string, unknown>;
+  /**
+   * The answer says only that what was asked took effect, so a saved ask
+   * that ends with it tells nobody (`../orchestrator/savedAsks.ts`). Left
+   * out, the first mate is told the answer.
+   */
+  plain?: true;
+  /** The fact a refusal's text was worded from, which a task's Activity words in the reader's language. */
+  said?: Said;
 };
 
 export type ToolRun = (params: unknown, signal?: AbortSignal) => Promise<ToolOutput>;
+
+/** What a saved ask does, which its task's row and its answers word. */
+export const SAVED_ASK_KINDS = [
+  "close",
+  "merge",
+  "land",
+  "discard",
+  "move",
+  "move-cancel",
+  "review",
+  "replace",
+  "batch",
+] as const;
+export type SavedAskKind = (typeof SAVED_ASK_KINDS)[number];
+
+/** An ask to save: whose line it runs in, what it does, and what its own parameters leave unsaid. */
+export type SavedStep = {
+  /** The id of the task it acts on, or the held batch's project. Asks on one run in the order given. */
+  on: { task: string } | { project: string };
+  kind: SavedAskKind;
+  /** The commit of the change it is for, as the app's record names it: a review's. */
+  head?: string;
+  /** What the answer that it is saved also says, such as whose words the work carries. */
+  note?: string;
+};
+
+/**
+ * The first step of a command that saves first: `save` what to carry out
+ * behind the answer, the `answer` that refuses it from the app's own record,
+ * or nothing, for a call that answers in place. It returns no promise, so it
+ * can wait on nothing.
+ */
+export type FirstStep =
+  | { save: SavedStep; answer?: never }
+  | {
+      answer: ToolOutput;
+      on?: SavedStep["on"];
+      /** What to save instead while a move, or its cancel, is saved ahead and will change what this read. */
+      behindMove?: SavedStep;
+      save?: never;
+    }
+  | undefined;
 
 /**
  * One tool bound to what it runs on: the unit both runtimes serve. The name
@@ -848,6 +898,12 @@ export type BoundTool<N extends string = string, T extends TObject = TObject> = 
   validationFields?: TObject["properties"];
   run: ToolRun;
   /**
+   * The step before `run`, for a command that can wait on Git, a project's
+   * host, another computer, a lock or a running turn. With it, `run` is what
+   * goes on behind the answer.
+   */
+  first?: (params: unknown) => FirstStep;
+  /**
    * Words a schema refusal adds, by top-level parameter, when the check
    * refuses that parameter: what its value is for and what to send instead,
    * which its type alone cannot say. They reach the model only on a refusal,
@@ -860,6 +916,16 @@ export type ToolCallOf<Tool> = Tool extends { name: infer N; parameters: infer T
   ? { name: N; args: Static<T> }
   : never;
 
+/** A first step's schema refusal reads as `run`'s does. */
+function inPlainWords<T>(step: () => T): T {
+  try {
+    return step();
+  } catch (error) {
+    if (error instanceof z.ZodError) throw new Error(zodRefusal(error));
+    throw error;
+  }
+}
+
 /**
  * Declare a bound tool. The parameters type the run's params; the entry is
  * then held by the runtime-neutral shape both generators read.
@@ -871,6 +937,7 @@ export function boundTool<const N extends string, T extends TObject>(spec: {
   parameters: T;
   validationFields?: TObject["properties"];
   run: (params: Static<T>, signal?: AbortSignal) => ToolOutput | Promise<ToolOutput>;
+  first?: (params: Static<T>) => FirstStep;
   refusalHints?: Readonly<Record<string, string>>;
 }): BoundTool<N, T> {
   return {
@@ -880,6 +947,9 @@ export function boundTool<const N extends string, T extends TObject>(spec: {
     parameters: spec.parameters,
     ...(spec.validationFields ? { validationFields: spec.validationFields } : {}),
     ...(spec.refusalHints ? { refusalHints: spec.refusalHints } : {}),
+    ...(spec.first
+      ? { first: (params: unknown) => inPlainWords(() => spec.first?.(params as Static<T>)) }
+      : {}),
     run: async (params, signal) => {
       try {
         return await (signal === undefined
@@ -1046,6 +1116,15 @@ export function toolContent(output: ToolOutput) {
 }
 
 /**
+ * How a first mate's command answers (docs/firstmate-runaway-hardening.md,
+ * "A command that saves first"): `in-place` once it is done, `saves-first`
+ * before it is carried out, or `by-call`, for a tool whose own first step
+ * says which calls save. What can wait on Git, a project's host, another
+ * computer, a lock, a batch or a running turn saves first.
+ */
+export type CommandAnswers = "in-place" | "saves-first" | "by-call";
+
+/**
  * The Firstmate's tool set as the self-source map records it, in
  * registration order (`buildFirstmateTools`, which binds each entry
  * to the host). The
@@ -1065,38 +1144,47 @@ export function toolContent(output: ToolOutput) {
  * elsewhere behind the host's consent card. knowledge and record_knowledge
  * (docs/knowledge.md) serve every build.
  */
-export const FIRSTMATE_TOOLS: readonly { name: string; module: string }[] = [
-  { name: "emit_card", module: "src/core/pi/cardTool.ts" },
-  { name: "close_card", module: "src/core/pi/cardTool.ts" },
-  { name: "spawn_crewmate", module: "src/core/pi/crewTools.ts" },
-  { name: "steer_crewmate", module: "src/core/pi/crewTools.ts" },
-  { name: "interrupt_crewmate", module: "src/core/pi/crewTools.ts" },
-  { name: "settle_task", module: "src/core/pi/crewTools.ts" },
-  { name: "move_task", module: "src/core/pi/crewTools.ts" },
-  { name: "crew_status", module: "src/core/pi/crewTools.ts" },
-  { name: "create_task", module: "src/core/pi/taskTools.ts" },
-  { name: "update_task", module: "src/core/pi/taskTools.ts" },
-  { name: "link_tasks", module: "src/core/pi/taskTools.ts" },
-  { name: "tasks", module: "src/core/pi/taskTools.ts" },
-  { name: "locate_project", module: "src/core/pi/locateTool.ts" },
-  { name: "schedule_prompt", module: "src/core/pi/scheduleTools.ts" },
-  { name: "cancel_schedule", module: "src/core/pi/scheduleTools.ts" },
-  { name: "open_work", module: "src/core/pi/openWorkTool.ts" },
-  { name: "let_wait", module: "src/core/pi/letWaitTool.ts" },
-  { name: "supervision_log", module: "src/core/pi/supervisionTools.ts" },
-  { name: "flag_missed_escalation", module: "src/core/pi/supervisionTools.ts" },
-  { name: "flag_duplicate", module: "src/core/pi/supervisionTools.ts" },
-  { name: "knowledge", module: "src/core/knowledge/knowledgeTools.ts" },
-  { name: "record_knowledge", module: "src/core/knowledge/knowledgeTools.ts" },
-  { name: "integrations", module: "src/core/pi/integrationTools.ts" },
-  { name: "use_integration", module: "src/core/pi/integrationTools.ts" },
-  { name: "ask_secret", module: "src/core/pi/secretTools.ts" },
-  { name: "give_secret", module: "src/core/pi/secretTools.ts" },
-  { name: "say_on_call", module: "src/core/pi/callTool.ts" },
-  { name: "correction_case", module: "src/core/pi/correctionTool.ts" },
-  { name: "app_state", module: "src/core/pi/appTools.ts" },
-  { name: "app_change", module: "src/core/pi/appTools.ts" },
-  { name: "personalize", module: "src/core/pi/personalizeTool.ts" },
-  { name: "install_plugin", module: "src/core/pi/pluginTools.ts" },
-  { name: "read_more", module: "src/core/session/answerPages.ts" },
-];
+export const FIRSTMATE_TOOLS: readonly { name: string; module: string; answers: CommandAnswers }[] =
+  [
+    { name: "emit_card", module: "src/core/pi/cardTool.ts", answers: "in-place" },
+    { name: "close_card", module: "src/core/pi/cardTool.ts", answers: "in-place" },
+    { name: "spawn_crewmate", module: "src/core/pi/crewTools.ts", answers: "by-call" },
+    { name: "steer_crewmate", module: "src/core/pi/crewTools.ts", answers: "in-place" },
+    { name: "interrupt_crewmate", module: "src/core/pi/crewTools.ts", answers: "in-place" },
+    { name: "settle_task", module: "src/core/pi/crewTools.ts", answers: "saves-first" },
+    { name: "move_task", module: "src/core/pi/crewTools.ts", answers: "by-call" },
+    { name: "crew_status", module: "src/core/pi/crewTools.ts", answers: "in-place" },
+    { name: "create_task", module: "src/core/pi/taskTools.ts", answers: "in-place" },
+    { name: "update_task", module: "src/core/pi/taskTools.ts", answers: "in-place" },
+    { name: "link_tasks", module: "src/core/pi/taskTools.ts", answers: "in-place" },
+    { name: "tasks", module: "src/core/pi/taskTools.ts", answers: "in-place" },
+    { name: "locate_project", module: "src/core/pi/locateTool.ts", answers: "in-place" },
+    { name: "schedule_prompt", module: "src/core/pi/scheduleTools.ts", answers: "in-place" },
+    { name: "cancel_schedule", module: "src/core/pi/scheduleTools.ts", answers: "in-place" },
+    { name: "open_work", module: "src/core/pi/openWorkTool.ts", answers: "in-place" },
+    { name: "let_wait", module: "src/core/pi/letWaitTool.ts", answers: "in-place" },
+    { name: "supervision_log", module: "src/core/pi/supervisionTools.ts", answers: "in-place" },
+    {
+      name: "flag_missed_escalation",
+      module: "src/core/pi/supervisionTools.ts",
+      answers: "in-place",
+    },
+    { name: "flag_duplicate", module: "src/core/pi/supervisionTools.ts", answers: "in-place" },
+    { name: "knowledge", module: "src/core/knowledge/knowledgeTools.ts", answers: "in-place" },
+    {
+      name: "record_knowledge",
+      module: "src/core/knowledge/knowledgeTools.ts",
+      answers: "in-place",
+    },
+    { name: "integrations", module: "src/core/pi/integrationTools.ts", answers: "in-place" },
+    { name: "use_integration", module: "src/core/pi/integrationTools.ts", answers: "in-place" },
+    { name: "ask_secret", module: "src/core/pi/secretTools.ts", answers: "in-place" },
+    { name: "give_secret", module: "src/core/pi/secretTools.ts", answers: "in-place" },
+    { name: "say_on_call", module: "src/core/pi/callTool.ts", answers: "in-place" },
+    { name: "correction_case", module: "src/core/pi/correctionTool.ts", answers: "in-place" },
+    { name: "app_state", module: "src/core/pi/appTools.ts", answers: "in-place" },
+    { name: "app_change", module: "src/core/pi/appTools.ts", answers: "by-call" },
+    { name: "personalize", module: "src/core/pi/personalizeTool.ts", answers: "in-place" },
+    { name: "install_plugin", module: "src/core/pi/pluginTools.ts", answers: "in-place" },
+    { name: "read_more", module: "src/core/session/answerPages.ts", answers: "in-place" },
+  ];

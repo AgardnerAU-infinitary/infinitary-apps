@@ -17,6 +17,7 @@ import { heardFromActor } from "../../src/core/dispatcher/catalogDispatch";
 import { knowledgeHandlers } from "../../src/core/dispatcher/knowledgeHandlers";
 import type { IntegrationBinding, IntegrationsService } from "../../src/core/integrations";
 import { KnowledgeService } from "../../src/core/knowledge/knowledgeService";
+import { COMMAND_ANSWERED_REF } from "../../src/core/orchestrator/commandWakes";
 import { CrewSupervisor } from "../../src/core/orchestrator/crewSupervisor";
 import { emoteMark } from "../../src/core/orchestrator/emoteMarks";
 import {
@@ -907,4 +908,20 @@ export function fakeClockEachTest(): void {
     if (vi.isFakeTimers()) vi.clearAllTimers();
     vi.useRealTimers();
   });
+}
+
+/**
+ * What the app's saved asks came to once each is carried out
+ * (docs/firstmate-runaway-hardening.md, "A command that saves first"): the
+ * answer of the newest that told the first mate, or nothing after a plain success.
+ */
+export async function carriedOut(f: {
+  settings: SettingsStore;
+  db: AppDatabase;
+}): Promise<string | undefined> {
+  await vi.waitFor(() => expect(f.settings.getFirstmateSavedAsks()).toEqual([]));
+  const told = f.db
+    .prepare("SELECT payload FROM inbox WHERE ref = ? ORDER BY id DESC LIMIT 1")
+    .get(COMMAND_ANSWERED_REF) as { payload: string } | undefined;
+  return told && (JSON.parse(told.payload) as { facts: { answer: string } }).facts.answer;
 }

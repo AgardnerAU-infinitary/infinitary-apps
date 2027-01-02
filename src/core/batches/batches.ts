@@ -432,7 +432,7 @@ export class Batches extends BatchRepairs {
     this.merges = new BatchMerges({
       options,
       record: (repoId) => this.record(repoId),
-      save: (repoId, record) => this.save(repoId, record),
+      save: (...saving) => this.save(...saving),
       label: (repo, open) => this.label(repo, open),
       atBatchAddress: (repo, open) => this.atBatchAddress(repo, open),
       recombine: (repo, record, join) => this.recombine(repo, record, join),
@@ -752,7 +752,7 @@ export class Batches extends BatchRepairs {
     return {
       repo: (repoId) => this.options.repos.get(repoId),
       record: (repoId) => this.record(repoId),
-      save: (repoId, record) => this.save(repoId, record),
+      save: (...saving) => this.save(...saving),
       recordAsks: (repoId, asks) => this.options.repos.recordBatchAsks(repoId, asks),
       write: (repoId, taskId, change) => this.write(repoId, "crew", taskId, change),
       serial: (repoId, taskId, run) => this.serial(repoId, "crew", run, taskId),
@@ -766,8 +766,8 @@ export class Batches extends BatchRepairs {
       label: (repo, open) => this.label(repo, open),
       approvedFixInLine: (repo, record) => approvedFixInLine(this.options, repo, record),
       follow: (repo, record) => this.follow(repo, record),
-      leaveMerged: (repo, record) => this.merges.leaveMerged(repo, record),
-      replaceWaited: (repo, record) => this.merges.replaceWaited(repo, record),
+      leaveMerged: (...left) => this.merges.leaveMerged(...left),
+      replaceWaited: (...waited) => this.merges.replaceWaited(...waited),
       withCurrentApprovals: (repo, record) => this.withCurrentApprovals(repo, record),
       goUp: (repoId) => this.goingUp(repoId),
       note: (fact) => this.options.note(fact),
@@ -1645,14 +1645,14 @@ export class Batches extends BatchRepairs {
       : forge.label({ number: open.number, branch: open.branch, headSha: open.head, url: null });
   }
 
-  private save(repoId: string, record: BatchRecord): BatchRecord {
+  private save(repoId: string, record: BatchRecord, alongside?: () => void): BatchRecord {
     // Every write passes here, so whichever step moves the open batch's branch or ends the
     // batch, the version it moved from stays named.
     const before = this.record(repoId);
     const kept = withBatchVersions(before, record, this.options.now());
     // A batch that ended takes its checks reading with it.
     if (!kept.open && this.readings.delete(repoId)) this.options.checksRead?.(repoId);
-    this.options.repos.recordBatch(repoId, kept);
+    this.options.repos.recordBatch(repoId, kept, alongside);
     this.turns.changed(repoId);
     if (kept.open) this.controls.opened(repoId, kept);
     this.fixWaits.saved(repoId, before);

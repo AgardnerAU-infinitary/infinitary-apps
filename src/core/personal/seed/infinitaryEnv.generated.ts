@@ -295,6 +295,11 @@ declare module "@infinitary/contracts" {
       startNow?: { computer: string; short: "critical" | "warning" | "memory" | "processor" };
     };
     /**
+     * What the first mate asked of it that the app is carrying out now, such as its close, worded
+     * with when it was asked (\`since\`, epoch ms). Absent otherwise, and on an older home.
+     */
+    savedAsk?: { line: string; since: number };
+    /**
      * Started work that went back to the backlog: when it went. It waits for Start with its work
      * kept. Absent otherwise, and on an older home.
      */

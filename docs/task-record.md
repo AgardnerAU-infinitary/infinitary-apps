@@ -2155,6 +2155,12 @@ and board list rows and native lists keep reading the wait fact,
 except a board row that only waits for Start,
 which says nothing its lane already does.
 A wait for a set time is the one undated line: it carries that time as `starts` and says only when the task starts, on the row, the board tile and both phones.
+While the app carries out what the first mate asked of an open task,
+such as its close,
+that line stands in the wait's place on every row,
+tile and record (`savedAsk`;
+`docs/firstmate-runaway-hardening.md`,
+"A command that saves first").
 Desktop kanban tiles and records reconcile the structured wait projection with their existing fields instead of repeating that line.
 The first mate reads the same line as `waiting` in `tasks` and `gate` in crew status.
 An on-request row waits for the first mate’s go, unless its start failed: then it names the failure's reason and, for a want of room, that it starts again by itself (docs/task-graph.md, "A start that found no room"); a ready row with no placement reading says it waits for a computer to start it, without claiming that a computer is busy.

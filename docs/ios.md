@@ -2071,6 +2071,8 @@ without deciding readiness on the phone;
 a wait for a set time (`starts`) says when the task starts in the phone’s language,
 a wait the Mac saved with its fact (`said`) is worded in it with when the wait began, its date included as on the Mac,
 and any other keeps the Mac’s line.
+While the computer carries out what the first mate asked of an open task (`savedAsk`, `docs/task-record.md`),
+its row, its record and its status say that instead, in any group, such as Closing and since when.
 The row words come from `src/panels/now/words.ts` through the generated `PhoneTaskRowWords`, and `PhoneTaskListTests` replays the desktop panel's own reading of one board, recorded by `scripts/generate-phone-scene.ts`.
 A card put aside on the Mac lists its task under Waiting on you by the Mac's `presentTask` rule, which `PhoneBoard.presenting` follows; a card with no task gets its own row titled by the card.
 A tap follows the Mac's order (`openTask`), which `PhoneBoard.opening` holds: a row whose task has cards put aside first brings them all back on every Mac.

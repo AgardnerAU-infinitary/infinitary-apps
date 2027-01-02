@@ -706,6 +706,7 @@ export class CrewSupervisor {
       ...(options.openPulls ? { openPulls: options.openPulls } : {}),
       ...(options.mergedStory ? { mergedStory: options.mergedStory } : {}),
       assessRepair: (taskId) => this.reviews.assessRepair(taskId),
+      ...(options.askSaved ? { askSaved: options.askSaved } : {}),
       fileFolderRepair: (merged, refusal) => this.inPlaceWork.fileFolderRepair(merged, refusal),
       folderMissing: (repoId, noticed, by) => this.inPlaceWork.folderMissing(repoId, noticed, by),
       filePullRepair: (abandoned, problem) => this.inPlaceWork.filePullRepair(abandoned, problem),

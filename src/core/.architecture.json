@@ -4153,6 +4153,38 @@
       ]
     },
     {
+      "name": "a saved ask",
+      "in": "orchestrator",
+      "about": "What the first mate asked of a task or a held batch that the app carries out behind its answer",
+      "states": ["saved", "in effect", "done", "told"],
+      "moves": [
+        {
+          "from": "saved",
+          "to": "in effect",
+          "why": "the write that makes the effect marks it, so a restart never repeats it",
+          "by": "orchestrator"
+        },
+        {
+          "from": "saved",
+          "to": "told",
+          "why": "it was refused or failed, and the first mate hears why once",
+          "by": "orchestrator"
+        },
+        {
+          "from": "in effect",
+          "to": "done",
+          "why": "a plain success, which tells nobody",
+          "by": "orchestrator"
+        },
+        {
+          "from": "in effect",
+          "to": "told",
+          "why": "it came to more than was asked, which the first mate hears once",
+          "by": "orchestrator"
+        }
+      ]
+    },
+    {
       "name": "a kept merge approval",
       "in": "orchestrator",
       "about": "The captain's merge click, kept while checks finish",

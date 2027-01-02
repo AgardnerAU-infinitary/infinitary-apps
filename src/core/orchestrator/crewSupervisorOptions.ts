@@ -326,6 +326,8 @@ export type AccountAttachment = {
 };
 
 export type CrewSupervisorOptions = {
+  /** Whether an ask of the first mate's is saved on a task (`savedAsks.ts`), which carries its close on itself. */
+  askSaved?: (taskId: string) => boolean;
   /**
    * The rules a repository's own files declare, for a merge card's line on
    * what merging changes (docs/project-files.md, "On a merge card"), which

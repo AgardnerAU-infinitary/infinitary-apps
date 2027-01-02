@@ -63,6 +63,8 @@ export type SettleWorld = SettleOwners & {
   cards: CardService;
   /** The facts the supervisor reads live; a test changes them mid-settle. */
   live: {
+    /** Whether the project's folder stays behind after a merge; absent, nothing refreshes it. */
+    folderBehind?: boolean;
     runtime: "starting" | "streaming" | "idle" | undefined;
     delivery: "direct-pr" | "queue-pr" | "local-only";
     autonomy: boolean;
@@ -193,6 +195,11 @@ export function settleWorld(
     },
     commitOnMain: async () => world.live.onMain,
     fullCommit: async () => world.live.fullCommit,
+    get refreshManagedCheckout() {
+      const behind = world.live.folderBehind;
+      if (behind === undefined) return undefined;
+      return async () => (behind ? { refreshed: false, cause: "unreadable" } : { refreshed: true });
+    },
     retireTaskWorktree: async (copy: TaskWorkspace) => {
       log.push(`retire worktree: ${state()}`);
       return world.retireCopy(copy);

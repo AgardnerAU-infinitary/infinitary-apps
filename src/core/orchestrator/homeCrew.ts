@@ -94,6 +94,7 @@ import { withPlaceQuestion } from "./placeQuestion";
 import { PurgedFolderHolds, removeLeftPurgedFolders } from "./purgedFolders";
 import { ReaderWebService } from "./readerWeb";
 import { reviewerChooser } from "./reviewerChoice";
+import { savedAsksByTask } from "./savedAskRecord";
 import type { Ticker } from "./ticker";
 import type { WatchGate } from "./watchGate";
 import { WatchRound } from "./watchRound";
@@ -362,6 +363,7 @@ export function startHomeCrew({
   const supervisor: CrewSupervisor = new CrewSupervisor({
     captainPlaces,
     captainTimeZone: (at) => timeZoneFact(at),
+    askSaved: (taskId) => savedAsksByTask(settings.getFirstmateSavedAsks()).has(taskId),
     fileRules: (repoId) => later.fileRules(repoId),
     ...(later.projectRunbooks ? { projectRunbooks: later.projectRunbooks } : {}),
     ...(later.projectPanels ? { projectPanels: later.projectPanels } : {}),
