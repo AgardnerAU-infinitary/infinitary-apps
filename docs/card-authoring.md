@@ -901,6 +901,7 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
   The window plays only a clip the card's body names, starts it only on the captain's own press, and plays one sound at a time, so a new press replaces the one before.
   The clip keeps playing while the window is hidden, and stops on Pause, at its end, or when its card leaves the front; `cards.sound` presses the strip's Play or Pause from the keyboard (`docs/keyboard.md`).
   A computer that runs work sends the clip home before the card, and only to a home that keeps clips (`card-sound-clips`, `src/shared/contract-changes/`).
+  A clip in a merge card story's own markup goes the same way, before the story, and a story with one is refused for a home that keeps none.
 - **Fonts by reference.**
   A preview draws a project's screens in that project's own typeface: an `@font-face` rule in its `<style>` sheet names a font file in its `src` `url()` - a path relative to the working copy, or an absolute path inside the task's evidence folder, where a crewmate saves a font its project links from an address.
   `font-src` admits only the host's own frame scheme, so a font named any other way loads nothing.
