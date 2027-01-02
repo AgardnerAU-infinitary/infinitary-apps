@@ -192,10 +192,11 @@ export async function pressRow(page: Page, key: string, within?: string): Promis
 
 /**
  * Opens a collapsed Tasks group with a press inside its frame, and waits
- * until it is open. A group the panel always shows (`OPEN_BY_DEFAULT` in
+ * until it is open. A group the panel always shows (`ALWAYS_OPEN` in
  * `src/panels/now/rows.ts`) has a label for a header, with no
- * `aria-expanded` and nothing to press, so it is open already; a group an
- * earlier step opened is left open, since a press would fold it.
+ * `aria-expanded` and nothing to press, so it is open already; a group that
+ * starts open, or one an earlier step opened, is left open, since a press
+ * would fold it.
  */
 export async function openGroup(page: Page, group: NowGroup): Promise<void> {
   const header = nowFrame(page).locator(`[data-now-group-header="${group}"]`);

@@ -268,8 +268,8 @@ test.beforeAll(async () => {
   const board: TaskBoard = await launched.page.evaluate(() => window.infinitary.tasks.board());
   keys = Object.fromEntries(board.tasks.map((task) => [task.id, task.key]));
   await expandDock(launched.page, "now");
-  // Queued work starts by itself and always shows, like Working; the backlog
-  // waits for the captain's word and sits behind its collapsed header.
+  // Queued work starts by itself and its group starts open; the backlog waits
+  // for the captain's word and sits behind its collapsed header.
   await expect(nowFrame(launched.page).locator('[data-now-group-header="queued"]')).toBeAttached({
     timeout: 30_000,
   });
