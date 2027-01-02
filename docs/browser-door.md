@@ -532,6 +532,12 @@ A message with many pictures or long files leaves the page in parts, packed by t
 `docs/connection.md`,
 "A request longer than a frame").
 
+A picture or file waiting in a card's field stays in the page.
+The page tells the first mate how many wait on its own connection (`src/web/pageWaiting.ts`),
+again at each welcome,
+and none as it closes or loads again (`docs/card-authoring.md`,
+"Files that wait elsewhere").
+
 ## Watched pages and calls
 
 The page keeps two rules of a window over a connection with the desktop program's own code:

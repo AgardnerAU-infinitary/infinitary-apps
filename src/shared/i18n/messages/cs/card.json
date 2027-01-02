@@ -633,6 +633,35 @@
   "cardFilesSavedAll": "uloženo ve složce Stažené soubory, v podsložce {folder}",
   "cardFilesShowAll": "Zobrazit vše",
   "cardFilesShowFewer": "Zobrazit méně",
+  "cardFilesWaitHere": {
+    "plural": "count",
+    "one": "V jiném okně na tomto počítači čeká: {items}.",
+    "few": "V jiném okně na tomto počítači čeká: {items}.",
+    "many": "V jiném okně na tomto počítači čeká: {items}.",
+    "other": "V jiném okně na tomto počítači čeká: {items}."
+  },
+  "cardFilesWaitLast": "{line} {without}",
+  "cardFilesWaitOn": {
+    "plural": "count",
+    "one": "Na zařízení {device} čeká: {items}.",
+    "few": "Na zařízení {device} čeká: {items}.",
+    "many": "Na zařízení {device} čeká: {items}.",
+    "other": "Na zařízení {device} čeká: {items}."
+  },
+  "cardFilesWaitWithout": {
+    "plural": "count",
+    "one": "Odpověď odsud se odešle bez této přílohy.",
+    "few": "Odpověď odsud se odešle bez těchto příloh.",
+    "many": "Odpověď odsud se odešle bez těchto příloh.",
+    "other": "Odpověď odsud se odešle bez těchto příloh."
+  },
+  "cardFilesWaitedOn": {
+    "plural": "count",
+    "one": "Na zařízení {device} čekalo, když bylo naposledy v dosahu ({when}): {items}.",
+    "few": "Na zařízení {device} čekalo, když bylo naposledy v dosahu ({when}): {items}.",
+    "many": "Na zařízení {device} čekalo, když bylo naposledy v dosahu ({when}): {items}.",
+    "other": "Na zařízení {device} čekalo, když bylo naposledy v dosahu ({when}): {items}."
+  },
   "cardFirstmateCrewOnlyBody": "Přes poskytovatele {provider} teď běží jen vaše posádka, a proto aplikace Infinitary přesunula vašeho prvního důstojníka na model {model} v jiném z vašich předplatných. Naváže na vaši nedávnou konverzaci.",
   "cardFirstmateCrewOnlyChoose": "Chcete-li pro prvního důstojníka vybrat jiný model, otevřete Nastavení → Inteligence.",
   "cardFirstmateCrewOnlyOpen": "Otevřít Nastavení",

@@ -607,6 +607,31 @@
   "cardFilesSavedAll": "enregistré dans Téléchargements, dans le dossier {folder}",
   "cardFilesShowAll": "Tout afficher",
   "cardFilesShowFewer": "Afficher moins",
+  "cardFilesWaitHere": {
+    "plural": "count",
+    "one": "{items} attend dans une autre fenêtre sur cet ordinateur.",
+    "many": "{items} attendent dans une autre fenêtre sur cet ordinateur.",
+    "other": "{items} attendent dans une autre fenêtre sur cet ordinateur."
+  },
+  "cardFilesWaitLast": "{line} {without}",
+  "cardFilesWaitOn": {
+    "plural": "count",
+    "one": "{items} attend sur {device}.",
+    "many": "{items} attendent sur {device}.",
+    "other": "{items} attendent sur {device}."
+  },
+  "cardFilesWaitWithout": {
+    "plural": "count",
+    "one": "Une réponse d’ici part sans cette pièce jointe.",
+    "many": "Une réponse d’ici part sans ces pièces jointes.",
+    "other": "Une réponse d’ici part sans ces pièces jointes."
+  },
+  "cardFilesWaitedOn": {
+    "plural": "count",
+    "one": "{items} attendait sur {device} la dernière fois qu’il était à portée, {when}.",
+    "many": "{items} attendaient sur {device} la dernière fois qu’il était à portée, {when}.",
+    "other": "{items} attendaient sur {device} la dernière fois qu’il était à portée, {when}."
+  },
   "cardFirstmateCrewOnlyBody": "{provider} ne fait plus travailler que votre équipage, alors Infinitary a passé votre second à {model}, sur un autre de vos abonnements. Il reprend là où votre conversation récente s’est arrêtée.",
   "cardFirstmateCrewOnlyChoose": "Pour choisir un autre modèle pour votre second, ouvrez Réglages → Intelligence.",
   "cardFirstmateCrewOnlyOpen": "Ouvrir les Réglages",

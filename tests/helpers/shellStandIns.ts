@@ -4,6 +4,7 @@ import type { BrowserFrameSink } from "@core/browser/taskBrowsers";
 import { type HomeConnection, startConnection } from "@core/connection/connection";
 import { DevicePairing } from "@core/devices/pairing";
 import type { CoreDispatch } from "@core/dispatcher";
+import { isWindowSaid, type WindowSaid } from "@core/dispatcher/windowSaid";
 import { CoreEventBus } from "@core/events";
 import type { Core } from "@core/index";
 import { SomeoneHere } from "@core/someoneHere";
@@ -100,9 +101,8 @@ export async function otherMac(
   const returns: unknown[] = [];
   /** What each Mac's window said of its work half, by the Mac the connection named. */
   const workSetups: { view: string | undefined; report: unknown }[] = [];
-  /** What each computer's window said of itself, newest last: whether it is in front and whether someone is there. */
-  const windowSaid: { channel: "inf:window:front" | "inf:window:someone-here"; said: unknown }[] =
-    [];
+  /** What each computer's window said of itself, newest last: whether it is in front, whether someone is there and what waits in its cards. */
+  const windowSaid: { channel: WindowSaid; said: unknown }[] = [];
   /** Each window's answer to an ask this Mac sent it, by the ask's id. */
   const windowAnswers: { id: string; answer: unknown }[] = [];
   const dispatch = (async (channel, args, actor, viewer) => {
@@ -112,7 +112,7 @@ export async function otherMac(
       windowAnswers.push({ id, answer });
       return { ok: true };
     }
-    if (channel === "inf:window:front" || channel === "inf:window:someone-here") {
+    if (isWindowSaid(channel)) {
       windowSaid.push({ channel, said: (args as unknown[])[0] });
       return { ok: true };
     }
@@ -197,7 +197,7 @@ export async function otherMac(
     windowSaid,
     windowAnswers,
     /** The newest word a window said on `channel`, or undefined while none has. */
-    lastSaid: (channel: "inf:window:front" | "inf:window:someone-here") =>
+    lastSaid: (channel: WindowSaid) =>
       windowSaid.filter((each) => each.channel === channel).at(-1)?.said,
     events,
     pairing,

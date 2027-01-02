@@ -153,6 +153,11 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   "inf:cards:reply": ["not-a-setting", "Conversation, not an app setting"],
   // The captain's unsent picks, words and notes on a card, kept for every window until a press or reply sends them.
   "inf:cards:draft": CARD_CLICKS,
+  "inf:cards:waiting": [
+    "window",
+    // i18n-exempt: a channel's coverage reason, read by the coverage check, never shown
+    "A window counting the pictures and files that wait in its cards' reply fields; nothing is set",
+  ],
   // docs/card-links.md: only the person's own Create link or Update link sends any part of a card.
   "inf:card-links:create": [
     "consent",
@@ -967,6 +972,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
   "inf:update:unsent": [
     "window",
     "A window telling its own app whether it holds words not yet sent, which holds that app's restart onto a newer version; nothing is set",
+  ],
+  "inf:cards:waiting-here": [
+    "window",
+    "A page telling its own program what waits in its cards' reply fields; nothing is set",
   ],
   "inf:cards:save-file": [
     "window",

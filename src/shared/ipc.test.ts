@@ -381,6 +381,8 @@ describe("ipc contract", () => {
       "inf:cards:view-close",
       "inf:cards:view-file",
       "inf:cards:view-piece",
+      // INF-24418's accepted plan: a page tells its own program what waits in its cards' fields.
+      "inf:cards:waiting-here",
       // The window's unsent message lent to the card overlay, words the overlay kept with
       // no window to take them, and words the window gives back to be kept because it was
       // typed in as they came (docs/card-overlay.md, "The message box").
@@ -677,6 +679,7 @@ describe("ipc contract", () => {
       "inf:cards:show-past",
       "inf:cards:thread",
       "inf:cards:typeface",
+      "inf:cards:waiting",
       "inf:claude-policy:get",
       "inf:computers:container-apps",
       "inf:computers:directions",

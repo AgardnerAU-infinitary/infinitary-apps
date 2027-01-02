@@ -82,6 +82,7 @@ import type {
 import type { DictationSettings } from "./dictation";
 import type { CrewCounts, FmEvent } from "./events";
 import type { FeedLine } from "./feed";
+import type { WaitingPage } from "./filesWaiting";
 import type { FileViewAnswer } from "./fileViewer";
 import type { MoveLeave } from "./firstMateRoles";
 import type { FirstMatesView, ShowFirstMateAnswer } from "./firstMates";
@@ -955,6 +956,8 @@ export type FirstmateApi = SignInsApi & {
     buildWaits?: (cardId: string, actionId: string) => Promise<BuildWaits>;
     /** What this window changed in one card's draft since it last heard it at `change.since`. */
     draft?: (cardId: string, change: CardDraftChange) => Promise<CardDraftChanged>;
+    /** Tells this window's program what waits in each card's reply field here, whole (docs/card-authoring.md, "Files that wait elsewhere"); absent on an older preload. */
+    waitingHere?: (page: WaitingPage) => Promise<{ ok: true }>;
     /** The card a click on its notification asked this window to open, once; null for none. */
     takeNotified: () => Promise<{ cardId: string | null }>;
     /** A click on a card's notification: take which card with `takeNotified`. */

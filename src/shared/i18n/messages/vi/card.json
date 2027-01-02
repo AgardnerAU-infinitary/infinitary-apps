@@ -555,6 +555,23 @@
   "cardFilesSavedAll": "đã lưu trong thư mục Downloads tại thư mục {folder}",
   "cardFilesShowAll": "Hiện tất cả",
   "cardFilesShowFewer": "Thu gọn",
+  "cardFilesWaitHere": {
+    "plural": "count",
+    "other": "{items} đang chờ trong một cửa sổ khác trên máy tính này."
+  },
+  "cardFilesWaitLast": "{line} {without}",
+  "cardFilesWaitOn": {
+    "plural": "count",
+    "other": "{items} đang chờ trên {device}."
+  },
+  "cardFilesWaitWithout": {
+    "plural": "count",
+    "other": "Câu trả lời gửi từ đây sẽ không kèm theo."
+  },
+  "cardFilesWaitedOn": {
+    "plural": "count",
+    "other": "{items} đã chờ trên {device} khi máy này trong tầm với lần cuối, {when}."
+  },
   "cardFirstmateCrewOnlyBody": "{provider} giờ chỉ chạy thủy thủ đoàn, nên Infinitary đã chuyển thuyền phó của bạn sang {model} trên một gói đăng ký khác của bạn. Thuyền phó tiếp tục từ cuộc trò chuyện gần đây của bạn.",
   "cardFirstmateCrewOnlyChoose": "Để chọn mô hình khác cho thuyền phó, hãy mở Cài đặt → Trí tuệ.",
   "cardFirstmateCrewOnlyOpen": "Mở Cài đặt",

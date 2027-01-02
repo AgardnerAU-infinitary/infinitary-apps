@@ -607,6 +607,31 @@
   "cardFilesSavedAll": "guardado en Descargas en la carpeta {folder}",
   "cardFilesShowAll": "Mostrar todo",
   "cardFilesShowFewer": "Mostrar menos",
+  "cardFilesWaitHere": {
+    "plural": "count",
+    "one": "{items} espera en otra ventana de esta computadora.",
+    "many": "{items} esperan en otra ventana de esta computadora.",
+    "other": "{items} esperan en otra ventana de esta computadora."
+  },
+  "cardFilesWaitLast": "{line} {without}",
+  "cardFilesWaitOn": {
+    "plural": "count",
+    "one": "{items} espera en {device}.",
+    "many": "{items} esperan en {device}.",
+    "other": "{items} esperan en {device}."
+  },
+  "cardFilesWaitWithout": {
+    "plural": "count",
+    "one": "Una respuesta desde aquí se envía sin ese adjunto.",
+    "many": "Una respuesta desde aquí se envía sin esos adjuntos.",
+    "other": "Una respuesta desde aquí se envía sin esos adjuntos."
+  },
+  "cardFilesWaitedOn": {
+    "plural": "count",
+    "one": "{items} esperaba en {device} la última vez que estuvo al alcance, {when}.",
+    "many": "{items} esperaban en {device} la última vez que estuvo al alcance, {when}.",
+    "other": "{items} esperaban en {device} la última vez que estuvo al alcance, {when}."
+  },
   "cardFirstmateCrewOnlyBody": "{provider} ahora solo ejecuta a tu tripulación, así que Infinitary pasó a tu primer oficial a {model}, en otra de tus suscripciones. Sigue desde tu conversación reciente.",
   "cardFirstmateCrewOnlyChoose": "Para elegir otro modelo para tu primer oficial, abre Configuración → Inteligencia.",
   "cardFirstmateCrewOnlyOpen": "Abrir Configuración",

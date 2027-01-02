@@ -125,6 +125,10 @@ Uma resposta em um cartão que aparece enquanto seu imediato está parado espera
 - Digite nele e pressione **Chat** para enviar uma resposta sem escolher.
 - Digite nele e pressione uma escolha para enviar suas palavras junto com essa escolha.
 
+Uma imagem ou um arquivo que você anexa fica onde você o adicionou até ser enviado.
+O mesmo cartão nos seus outros computadores, ou em outra janela, diz acima do campo quantos aguardam e onde.
+Uma resposta enviada de lá vai sem esses anexos.
+
 Uma resposta vai para quem escreveu o cartão.
 Em um cartão que o próprio Infinitary mostra, a resposta vai para o tripulante que o pediu, ou então para o seu imediato.
 A primeira resposta abre uma conversa ao lado do cartão, e o autor responde ali.

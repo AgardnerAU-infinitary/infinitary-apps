@@ -1,8 +1,11 @@
+import { EventEmitter } from "node:events";
 import { join } from "node:path";
 import { CONTRACT_CHANGES } from "@core/connection/contractChanges";
+import { FILES_WAITING } from "@shared/filesWaiting";
 import * as m from "@shared/i18n/messages.generated";
 import { presetKeymap, type SavedKeymap } from "@shared/keymap";
 import { DEFAULT_SHELL_PREFERENCES } from "@shared/preferences";
+import type { WebContents } from "electron";
 import { describe, expect, it, vi } from "vitest";
 import {
   besideShell,
@@ -446,6 +449,44 @@ describe("the window beside a command's first mate", () => {
     await command.open().settled();
     await expect.poll(said, { timeout: 5_000 }).toEqual([[true], [false], [true], [true]]);
   });
+
+  // docs/card-authoring.md, "Files that wait elsewhere": the first mate drops what waits here with
+  // this window's connection, so it hears the list at each welcome, and one from before the change never.
+  it.each([true, false])(
+    "tells the first mate what waits in the window's reply fields, and again after a drop (the change listed: %s)",
+    async (listed) => {
+      const command = commandRun();
+      const door = () =>
+        listed
+          ? command.open()
+          : command.open(
+              JOINED,
+              CONTRACT_CHANGES.names.filter((name) => name !== FILES_WAITING),
+            );
+      await door().settled();
+      const at = besideShell(command.doorDir);
+      await at.start();
+      const last = () => JSON.stringify(command.asked("inf:cards:waiting").at(-1));
+      const page = { page: "page-1", cards: [{ card: "card-1", pictures: 1, files: 0 }] };
+      at.shell.filesWaiting.say(new EventEmitter() as unknown as WebContents, page);
+      if (listed) await expect.poll(last).toBe(JSON.stringify([[page]]));
+      const before = command.asked("inf:cards:waiting").length;
+      const welcomes = command.asked("inf:own-window:here").length;
+      await command.stop();
+      await door().settled();
+      if (listed) {
+        await expect
+          .poll(() => command.asked("inf:cards:waiting").length, { timeout: 5_000 })
+          .toBeGreaterThan(before);
+        expect(last()).toBe(JSON.stringify([[page]]));
+        return;
+      }
+      await expect
+        .poll(() => command.asked("inf:own-window:here").length, { timeout: 5_000 })
+        .toBeGreaterThan(welcomes);
+      expect(command.asked("inf:cards:waiting")).toEqual([]);
+    },
+  );
 
   // INF-7038's approved plan, Part 2, with the captain's answers: the phone stays quiet while
   // someone is at a computer showing the first mate, and acting on the phone counts as having

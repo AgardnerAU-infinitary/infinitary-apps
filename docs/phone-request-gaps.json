@@ -62,6 +62,7 @@
   "inf:cards:open-page": "not-needed: The phones open their card views and past cards directly; they do not open a desktop card page or report its window placement.",
   "inf:cards:places": "not-needed: The phones open their card views and past cards directly; they do not open a desktop card page or report its window placement.",
   "inf:cards:show-past": "not-needed: The phones open their card views and past cards directly; they do not open a desktop card page or report its window placement.",
+  "inf:cards:waiting": "task: INF-25004 — Shows and sends what waits in a card's reply on both phone apps.",
   "inf:claude-policy:get": "task: INF-24990 — Plans phone Settings coverage for Claude’s managed settings.",
   "inf:computers:container-apps": "task: INF-24990 — Plans phone Settings coverage for computer resources and where work may run.",
   "inf:computers:directions": "task: INF-24990 — Plans phone Settings coverage for computer resources and where work may run.",

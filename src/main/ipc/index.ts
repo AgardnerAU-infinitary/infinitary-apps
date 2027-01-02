@@ -303,6 +303,11 @@ export function registerIpc(options: IpcOptions): void {
     shell.windowUnsent(id, holds);
     return { ok: true as const };
   });
+  // What waits in the cards' reply fields of this program's pages (docs/card-authoring.md).
+  handleInvoke("inf:cards:waiting-here", rendererSource, (event, page) => {
+    shell.filesWaiting.say(event.sender, page);
+    return { ok: true as const };
+  });
   // The size and movement keys chosen by name in command search run their
   // keys' own handlers (docs/keyboard.md).
   handleInvoke("inf:keyboard:run", rendererSource, (event, command) => {

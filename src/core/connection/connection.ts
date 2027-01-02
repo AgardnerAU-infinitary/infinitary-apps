@@ -552,6 +552,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         const spelled = channelIn(channel, client.spelling);
         const payload =
           channel === DRAFTS_CHANNEL ? draftFor(sent as CardDraft, client.changes) : sent;
+        if (payload === null) continue;
         if (mode === "live") {
           send(client, JSON.stringify({ t: "live", channel: spelled, payload }), "live");
           continue;

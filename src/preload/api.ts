@@ -597,6 +597,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
         invoke("inf:cards:build-menu", cardId, actionId, computer),
       buildWaits: (cardId, actionId) => invoke("inf:cards:build-waits", cardId, actionId),
       draft: (cardId, change) => invoke("inf:cards:draft", cardId, change),
+      waitingHere: (page) => invoke("inf:cards:waiting-here", page),
       past: (cardId) => invoke("inf:cards:past", cardId),
       showPast: (cardId) => invoke("inf:cards:show-past", cardId),
       openPage: (cardId) => invoke("inf:cards:open-page", cardId),

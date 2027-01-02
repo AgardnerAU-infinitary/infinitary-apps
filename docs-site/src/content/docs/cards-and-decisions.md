@@ -125,6 +125,10 @@ A reply under a card shown while your first mate is down waits until it is back,
 - Type in it and press **Chat** to send a reply without choosing.
 - Type in it and press a choice to send your words with that choice.
 
+A picture or file you attach stays where you added it until you send it.
+The same card on your other computers, or in another window, says above its field how many wait and where.
+An answer from there goes without them.
+
 A reply goes to whoever wrote the card.
 On a card Infinitary puts up itself, a reply goes to the crewmate that asked for it, or otherwise to your first mate.
 The first reply opens a thread beside the card, and the author answers there.

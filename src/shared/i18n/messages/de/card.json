@@ -581,6 +581,27 @@
   "cardFilesSavedAll": "in „Downloads“ im Ordner {folder} gesichert",
   "cardFilesShowAll": "Alle anzeigen",
   "cardFilesShowFewer": "Weniger anzeigen",
+  "cardFilesWaitHere": {
+    "plural": "count",
+    "one": "{items} wartet in einem anderen Fenster auf diesem Computer.",
+    "other": "{items} warten in einem anderen Fenster auf diesem Computer."
+  },
+  "cardFilesWaitLast": "{line} {without}",
+  "cardFilesWaitOn": {
+    "plural": "count",
+    "one": "{items} wartet auf {device}.",
+    "other": "{items} warten auf {device}."
+  },
+  "cardFilesWaitWithout": {
+    "plural": "count",
+    "one": "Eine Antwort von hier geht ohne diesen Anhang raus.",
+    "other": "Eine Antwort von hier geht ohne diese Anhänge raus."
+  },
+  "cardFilesWaitedOn": {
+    "plural": "count",
+    "one": "{items} wartete auf {device}, als das Gerät zuletzt in Reichweite war, {when}.",
+    "other": "{items} warteten auf {device}, als das Gerät zuletzt in Reichweite war, {when}."
+  },
   "cardFirstmateCrewOnlyBody": "{provider} führt jetzt nur noch deine Crew aus, deshalb hat Infinitary deinen ersten Offizier zu {model} auf einem deiner anderen Abos verlegt. Er macht bei deinem letzten Gespräch weiter.",
   "cardFirstmateCrewOnlyChoose": "Um ein anderes Modell für deinen ersten Offizier zu wählen, öffne Einstellungen → Intelligenz.",
   "cardFirstmateCrewOnlyOpen": "Einstellungen öffnen",

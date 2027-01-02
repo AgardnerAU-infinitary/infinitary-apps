@@ -125,6 +125,10 @@ Eine Antwort unter einer Karte, die erscheint, während dein erster Offizier aus
 - Schreib hinein und drück auf **Chat**, um eine Antwort zu senden, ohne zu wählen.
 - Schreib hinein und drück auf eine Möglichkeit, um deine Worte mit dieser Wahl zu senden.
 
+Ein Bild oder eine Datei, die du anhängst, bleibt dort, wo du sie hinzugefügt hast, bis du sie sendest.
+Dieselbe Karte auf deinen anderen Computern oder in einem anderen Fenster sagt über ihrem Feld, wie viele warten und wo.
+Eine Antwort von dort geht ohne diese Anhänge raus.
+
 Eine Antwort geht an den, der die Karte geschrieben hat.
 Auf einer Karte, die Infinitary selbst zeigt, geht eine Antwort an das Crewmitglied, das sie angefragt hat, sonst an deinen ersten Offizier.
 Die erste Antwort öffnet neben der Karte einen Verlauf, und der Verfasser antwortet dort.

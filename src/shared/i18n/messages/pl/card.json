@@ -633,6 +633,35 @@
   "cardFilesSavedAll": "zapisane w folderze Pobrane, w folderze {folder}",
   "cardFilesShowAll": "Pokaż wszystkie",
   "cardFilesShowFewer": "Pokaż mniej",
+  "cardFilesWaitHere": {
+    "plural": "count",
+    "one": "W innym oknie na tym komputerze czeka: {items}.",
+    "few": "W innym oknie na tym komputerze czeka: {items}.",
+    "many": "W innym oknie na tym komputerze czeka: {items}.",
+    "other": "W innym oknie na tym komputerze czeka: {items}."
+  },
+  "cardFilesWaitLast": "{line} {without}",
+  "cardFilesWaitOn": {
+    "plural": "count",
+    "one": "Na urządzeniu {device} czeka: {items}.",
+    "few": "Na urządzeniu {device} czeka: {items}.",
+    "many": "Na urządzeniu {device} czeka: {items}.",
+    "other": "Na urządzeniu {device} czeka: {items}."
+  },
+  "cardFilesWaitWithout": {
+    "plural": "count",
+    "one": "Odpowiedź stąd zostanie wysłana bez tego załącznika.",
+    "few": "Odpowiedź stąd zostanie wysłana bez tych załączników.",
+    "many": "Odpowiedź stąd zostanie wysłana bez tych załączników.",
+    "other": "Odpowiedź stąd zostanie wysłana bez tych załączników."
+  },
+  "cardFilesWaitedOn": {
+    "plural": "count",
+    "one": "Na urządzeniu {device} czekało, gdy było ostatnio w zasięgu ({when}): {items}.",
+    "few": "Na urządzeniu {device} czekało, gdy było ostatnio w zasięgu ({when}): {items}.",
+    "many": "Na urządzeniu {device} czekało, gdy było ostatnio w zasięgu ({when}): {items}.",
+    "other": "Na urządzeniu {device} czekało, gdy było ostatnio w zasięgu ({when}): {items}."
+  },
   "cardFirstmateCrewOnlyBody": "Dostawca {provider} obsługuje teraz tylko twoją załogę, więc aplikacja Infinitary przeniosła twojego pierwszego oficera na model {model} w innej twojej subskrypcji. Pierwszy oficer kontynuuje od waszej ostatniej rozmowy.",
   "cardFirstmateCrewOnlyChoose": "Aby wybrać inny model dla swojego pierwszego oficera, otwórz Ustawienia → Inteligencja.",
   "cardFirstmateCrewOnlyOpen": "Otwórz ustawienia",

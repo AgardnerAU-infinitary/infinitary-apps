@@ -607,6 +607,31 @@
   "cardFilesSavedAll": "salvo em Downloads na pasta {folder}",
   "cardFilesShowAll": "Mostrar tudo",
   "cardFilesShowFewer": "Mostrar menos",
+  "cardFilesWaitHere": {
+    "plural": "count",
+    "one": "{items} aguarda em outra janela neste computador.",
+    "many": "{items} aguardam em outra janela neste computador.",
+    "other": "{items} aguardam em outra janela neste computador."
+  },
+  "cardFilesWaitLast": "{line} {without}",
+  "cardFilesWaitOn": {
+    "plural": "count",
+    "one": "{items} aguarda em {device}.",
+    "many": "{items} aguardam em {device}.",
+    "other": "{items} aguardam em {device}."
+  },
+  "cardFilesWaitWithout": {
+    "plural": "count",
+    "one": "Uma resposta enviada daqui vai sem esse anexo.",
+    "many": "Uma resposta enviada daqui vai sem esses anexos.",
+    "other": "Uma resposta enviada daqui vai sem esses anexos."
+  },
+  "cardFilesWaitedOn": {
+    "plural": "count",
+    "one": "{items} aguardava em {device} na última vez que esteve ao alcance, {when}.",
+    "many": "{items} aguardavam em {device} na última vez que esteve ao alcance, {when}.",
+    "other": "{items} aguardavam em {device} na última vez que esteve ao alcance, {when}."
+  },
   "cardFirstmateCrewOnlyBody": "O {provider} agora roda só a sua tripulação, então o Infinitary passou seu imediato para {model}, em outra das suas assinaturas. Ele continua de onde parou a sua conversa recente.",
   "cardFirstmateCrewOnlyChoose": "Para escolher outro modelo para o seu imediato, abra Ajustes → Inteligência.",
   "cardFirstmateCrewOnlyOpen": "Abrir Ajustes",

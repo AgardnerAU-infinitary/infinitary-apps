@@ -555,6 +555,23 @@
   "cardFilesSavedAll": "다운로드의 {folder} 폴더에 저장됨",
   "cardFilesShowAll": "모두 보기",
   "cardFilesShowFewer": "적게 보기",
+  "cardFilesWaitHere": {
+    "plural": "count",
+    "other": "이 컴퓨터의 다른 창에서 전송 대기 중: {items}."
+  },
+  "cardFilesWaitLast": "{line} {without}",
+  "cardFilesWaitOn": {
+    "plural": "count",
+    "other": "{device}에서 전송 대기 중: {items}."
+  },
+  "cardFilesWaitWithout": {
+    "plural": "count",
+    "other": "여기서 보내는 답에는 포함되지 않아요."
+  },
+  "cardFilesWaitedOn": {
+    "plural": "count",
+    "other": "{device}에 마지막으로 연결됐을 때({when}) 전송 대기 중이던 항목: {items}."
+  },
   "cardFirstmateCrewOnlyBody": "이제 {provider}은(는) 선원만 실행해서, Infinitary가 일등항해사를 다른 구독의 {model}(으)로 옮겼어요. 최근 대화에서 이어서 진행해요.",
   "cardFirstmateCrewOnlyChoose": "일등항해사의 다른 모델을 고르려면 설정 → 지능을 여세요.",
   "cardFirstmateCrewOnlyOpen": "설정 열기",

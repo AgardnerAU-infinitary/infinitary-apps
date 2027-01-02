@@ -408,6 +408,7 @@ The task prompt, a card's reply row (both layouts) and a task's Crewmate tab box
   Other drafts are never touched.
 - **Where bytes live.**
   Preparation is local and in renderer memory: nothing is copied before the captain sends, so there is no staging to clean, and drafts (words, paths, chips, recall) stay session-only.
+  Pictures and files in a card's reply field are counted for the card's other screens, never copied there (`docs/card-authoring.md`, "Files that wait elsewhere").
   On acceptance the core gives the message its own copies of its pictures (`src/core/attachments.ts`: `<userData>/attachments/<message id>/`, 0700 folders, 0600 files, digest and type recorded, written through a temporary file) and its inbox row names them, so a parked, queued or retried message still has its bytes after a restart (`docs/inbox.md`).
   Its ask row names them too, so they stay with every task the message attaches to and reach the crewmate that takes it (`docs/task-capture.md`, "Pictures stay with the task").
   Originals are never edited, moved or deleted.

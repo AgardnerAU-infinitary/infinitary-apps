@@ -1882,6 +1882,36 @@ A crewmate's sign-off (`reply` with `signs_off`, `docs/card-threads.md` "Signing
 A decision its author marked as settled by the captain's reply (`settles`, `docs/card-threads.md` "Settled by your reply") ends the same way, its ended line "Settled by your reply" with the author's words in place of the withdrawal's (`settledLineOf`).
 `close_card`'s reason is the line the captain reads, so its parameter asks for one plain line written for them, and its answer says when the card stays up.
 
+### Files that wait elsewhere
+
+A picture or file attached to a card's reply field stays in the page that took it until it is sent (`docs/composer.md`, "Where bytes live").
+Every other screen that shows the card says so above its field (`FilesElsewhere`,
+`src/renderer/src/cards/FilesElsewhere.tsx`):
+one line for each device that holds some,
+with how many pictures and files and the device's name,
+and after the last line that an answer from here goes without them.
+The words and their counting are `waitingElsewhereLines` in `src/shared/filesWaiting.ts`; a long paste is a file.
+
+- **In reach** a line says they wait on that device; **out of reach** it says they were waiting when the device was last in reach, with the time, or the date and time when that was not today.
+- **On the same computer** it says another window here holds them, the card overlay included.
+- **It goes** when they are sent or removed, the card closes, the page that held them closes or loads again, or that device's app starts again without them.
+  Removing a device in Settings → Your devices takes its lines too.
+- **It never changes a press.**
+  A choice stays one press with no question, and leaves the files where they are.
+- **What travels** is counts, the card's id and the page's own random id; the first mate's computer knows the device from the connection.
+  No name or byte leaves the page, and no agent, command or call reads the counts.
+
+A page tells its own program what waits in its fields (`followFilesHere`, `src/renderer/src/app/filesWaiting.ts`; `inf:cards:waiting-here`).
+The program says every page's list as one (`FilesWaitingHere`,
+`src/main/filesWaiting.ts`) to the first mate its windows show,
+and an empty one to every other it keeps;
+a paired browser's page says its own (`src/web/pageWaiting.ts`).
+Each says the whole list again at every welcome (`inf:cards:waiting`), an empty one included, so an app that started again without the files takes its line back.
+`CardDrafts` stays the drafts' one writer and keeps the counts beside them (`FilesWaitingAtHome`, `src/core/orchestrator/filesWaiting.ts`), one row for each card and device.
+They count as nothing unsent, move no revision and keep no card up; `CardDraft.waiting` carries them to the windows.
+The change is `files-waiting-elsewhere`: a client that does not list it gets drafts without the part, and a first mate that does not list it is never asked.
+The rules that hold in every order of events are tried in `src/core/orchestrator/filesWaiting.bounded.test.ts`.
+
 ### What you left on a card that ended
 
 What the captain entered on a card - picks,
@@ -1926,7 +1956,10 @@ an outside report of eight cards whose unsent picks went when their author withd
   each after a pick made a moment ago has reached the computer.
   Put every card aside does the same to each ended card (`putEndedAside`, `src/renderer/src/app/stackActions.ts`).
   `EndedCards.move` takes an ended card aside only while it holds something unsent.
-  Files and pictures are in no draft: an ended card whose field holds only those stays on the stack through Put every card aside, and its own minus sends them with the Close.
+  A draft says how many pictures and files wait in a card's field and on which device,
+  never the files ("Files that wait elsewhere"):
+  an ended card whose field holds only those stays on the stack through Put every card aside,
+  and its own minus sends them with the Close.
 - `CardDraft.unsentPicks` counts the picks that differ from the newest answers the captain sent under this opening of the card (`sentAnswers`, `src/core/storage/cardEvidenceStore.ts`).
   While it is above zero,
   or the field holds words or a note is queued,

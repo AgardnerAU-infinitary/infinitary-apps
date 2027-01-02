@@ -33,6 +33,7 @@ import { VIEW_PUSHES } from "@shared/viewPushes";
 import type { WorkSetupReport } from "@shared/workSetup";
 import { Attendance } from "./attendance";
 import { type BesideOptions, BesideWindow } from "./besideWindow";
+import { FilesWaitingHere } from "./filesWaiting";
 import type { PictureSource } from "./frames/frameProtocol";
 import { InstalledKeymap, type SizeCommandHandlers } from "./keyboard";
 import { OwnLookOver } from "./ownLookOver";
@@ -62,6 +63,9 @@ const FIRST_MATE_PUSHES: ReadonlySet<PushChannel> = new Set<PushChannel>([
   ...VIEW_PUSHES,
   "inf:cards:draft",
 ]);
+
+/** The window of a first mate it asks with no connection of its own, which goes only with this program. */
+const DIRECT_WINDOW: BrowserViewer = { show: () => {}, onGone: () => {} };
 
 /**
  * What this app is on its Mac, and the one place the rest of the main
@@ -101,6 +105,10 @@ export class Shell {
   private attendance: Attendance | null = null;
   /** The windows that hold words not yet sent, as each last said (`windowUnsent`). */
   private readonly unsent: UnsentWords;
+  /** What waits in the cards' reply fields of this program's pages. */
+  readonly filesWaiting = new FilesWaitingHere(() => this.sayWaiting());
+  /** Whether this computer's own first mate was last told that something waits here. */
+  private ownHasWaiting = false;
   /**
    * The times the window on this computer had to read everything again
    * after a gap in what its first mate told it (docs/view.md, "The window
@@ -198,6 +206,7 @@ export class Shell {
       ownPush: (channel, payload) => this.ownPush(channel, payload),
       readAgainHere: () => this.readAgainHere(),
       linkBackHere: () => this.linkBackHere(),
+      sayWaitingToOwn: () => this.sayWaitingToOwn(),
       dropLinks: () => this.dropLinks(),
     });
   }
@@ -943,7 +952,7 @@ export class Shell {
    */
   private besideFront(): void {
     const mode = this.mode;
-    if (mode?.kind === "beside") mode.beside.front(this.inFront && !mode.shown);
+    if (mode?.kind === "beside") mode.beside.says.front(this.inFront && !mode.shown);
   }
 
   /**
@@ -1024,7 +1033,7 @@ export class Shell {
   private tellHere(here: boolean): void {
     const mode = this.mode;
     if (mode?.kind === "home") mode.core.services.someoneHere.own(here);
-    if (mode?.kind === "beside") mode.beside.here(here);
+    if (mode?.kind === "beside") mode.beside.says.here(here);
     // Every kept first mate's link, shown or not: someone here sees its cards here either way.
     for (const link of this.links.values()) link.here(here);
   }
@@ -1044,6 +1053,33 @@ export class Shell {
 
   windowHoldsWords(windowId: number): boolean {
     return this.unsent.holds(windowId);
+  }
+
+  /**
+   * What waits in this program's reply fields goes to the first mate the
+   * windows show; every other kept one hears that nothing does
+   * (docs/card-authoring.md, "Files that wait elsewhere").
+   */
+  private sayWaiting(): void {
+    const shown = this.shownView()?.id;
+    this.sayWaitingToOwn();
+    for (const [id, link] of this.links) link.waiting(id === shown ? this.filesWaiting.all() : []);
+  }
+
+  /** The same for this computer's own first mate, which hears it again at each welcome too. */
+  private sayWaitingToOwn(): void {
+    const mode = this.mode;
+    const pages = this.shownView() ? [] : this.filesWaiting.all();
+    if (mode?.kind === "beside") mode.beside.says.waiting(pages);
+    if (mode?.kind !== "home") return;
+    // It keeps nothing past this program's connection, so with nothing said there is nothing to take back.
+    if (pages.length === 0 && !this.ownHasWaiting) return;
+    this.ownHasWaiting = pages.length > 0;
+    const said = mode.window
+      ? mode.window.dispatch("inf:cards:waiting", [pages])
+      : mode.core.dispatch("inf:cards:waiting", [pages], { kind: "captain" }, DIRECT_WINDOW);
+    // Out of reach: the next welcome says it again.
+    said.catch(() => {});
   }
 
   /** The Mac woke. */
@@ -1161,8 +1197,8 @@ export class Shell {
       now: this.now,
     });
     this.mode = { kind: "beside", beside, shown: null };
-    if (this.inFront) beside.front(true);
-    if (this.attendance) beside.here(this.attendance.here());
+    if (this.inFront) beside.says.front(true);
+    if (this.attendance) beside.says.here(this.attendance.here());
     this.preferences.use(beside.preferences);
     await beside.start();
   }
@@ -1302,6 +1338,7 @@ export class Shell {
       phoneActed: () => this.attendance?.phoneActed(),
     });
     if (this.inFront && !background) view.front(true);
+    if (!background) view.waiting(this.filesWaiting.all());
     if (this.attendance) view.here(this.attendance.here());
     return view;
   }
@@ -1504,6 +1541,7 @@ export class Shell {
         await change();
       } finally {
         this.switching = null;
+        this.sayWaiting();
         if (this.mode && !keepWindows) this.options.restartWindows();
       }
     })();

@@ -555,6 +555,23 @@
   "cardFilesSavedAll": "「ダウンロード」のフォルダ {folder} に保存しました",
   "cardFilesShowAll": "すべて表示",
   "cardFilesShowFewer": "表示を減らす",
+  "cardFilesWaitHere": {
+    "plural": "count",
+    "other": "このコンピュータの別のウィンドウで{items}が送信を待っています。"
+  },
+  "cardFilesWaitLast": "{line}{without}",
+  "cardFilesWaitOn": {
+    "plural": "count",
+    "other": "{device}で{items}が送信を待っています。"
+  },
+  "cardFilesWaitWithout": {
+    "plural": "count",
+    "other": "ここからの回答には含まれません。"
+  },
+  "cardFilesWaitedOn": {
+    "plural": "count",
+    "other": "{device}に最後につながったとき（{when}）、{items}が送信を待っていました。"
+  },
   "cardFirstmateCrewOnlyBody": "{provider} は乗組員だけを動かすようになったため、Infinitary は一等航海士を別のサブスクリプションの {model} に移しました。最近の会話の続きから再開します。",
   "cardFirstmateCrewOnlyChoose": "一等航海士の別のモデルを選ぶには、設定 → インテリジェンス を開いてください。",
   "cardFirstmateCrewOnlyOpen": "設定を開く",

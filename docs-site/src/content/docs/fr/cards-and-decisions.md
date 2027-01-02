@@ -125,6 +125,10 @@ Une réponse sous une carte affichée pendant que votre second est arrêté atte
 - Tapez-y et appuyez sur **Discuter** pour envoyer une réponse sans choisir.
 - Tapez-y et appuyez sur un choix pour envoyer vos mots avec ce choix.
 
+Une image ou un fichier que vous joignez reste là où vous l’avez ajouté jusqu’à l’envoi.
+La même carte sur vos autres ordinateurs, ou dans une autre fenêtre, indique au-dessus de son champ combien attendent et où.
+Une réponse envoyée de là part sans ces pièces jointes.
+
 Une réponse va à celui qui a écrit la carte.
 Sur une carte qu’Infinitary affiche lui-même, une réponse va à l’équipier qui l’a demandée, sinon à votre second.
 La première réponse ouvre un fil à côté de la carte, et l’auteur y répond.
