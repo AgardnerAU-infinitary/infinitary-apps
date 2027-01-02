@@ -98,6 +98,8 @@ export function settleWorld(
   options: {
     reviews?: boolean;
     mergeDecision?: SettleServiceHost["mergeDecision"];
+    /** A missing local folder must not prevent a hosted merge reading. */
+    repoDir?: string | null;
     removeQueuedApproval?: SettleServiceHost["removeQueuedApproval"];
     /** The computer port's copies, as the app wires them (`homeCrew`); absent, the close reads `workspace`. */
     copiesOf?: SettleServiceHost["copiesOf"];
@@ -139,7 +141,7 @@ export function settleWorld(
     title: "Correct the meter",
     status: "idle",
     repoId: "project",
-    repoDir: "/not-mounted/project",
+    repoDir: options.repoDir === null ? undefined : (options.repoDir ?? "/not-mounted/project"),
     worktreeDir: options.worktreeDir ?? "/not-mounted/worktree",
     branch: options.branch ?? "fm/task-meter",
     outcome: "The meter reads on time.",
