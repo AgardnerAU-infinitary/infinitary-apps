@@ -524,7 +524,11 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
   // tests/helpers/prCiHarness.ts, a hub over TWO_HOP_IMPORTER_CAP (docs/testing/reviewed-publication-reach.md).
   {
     owns: (path, root) =>
-      ["src/core/orchestrator/changePublication.ts", "src/core/orchestrator/changeContext.ts"].some(
+      [
+        "src/core/orchestrator/changePublication.ts",
+        "src/core/orchestrator/changeRequestPublication.ts",
+        "src/core/orchestrator/changeContext.ts",
+      ].some(
         (owner) => path === owner || moduleImports(root, owner).has(path),
       ),
     readers: ["src/core/orchestrator/changePublication.reviewed.test.ts"],
