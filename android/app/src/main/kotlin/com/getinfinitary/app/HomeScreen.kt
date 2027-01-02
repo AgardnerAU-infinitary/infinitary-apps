@@ -39,7 +39,6 @@ import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -94,7 +93,6 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneAllowMenu
@@ -124,6 +122,7 @@ import com.getinfinitary.kit.PhoneSecretAsk
 import com.getinfinitary.kit.PhoneSecretBring
 import com.getinfinitary.kit.PhoneSecrets
 import com.getinfinitary.kit.PhoneSession
+import com.getinfinitary.kit.PhoneSubscriptions
 import com.getinfinitary.kit.PhoneSwipeCardState
 import com.getinfinitary.kit.PhoneSwipeCardVersion
 import com.getinfinitary.kit.PhoneSwipeDecideMotion
@@ -224,7 +223,9 @@ internal fun HomeStage(
     val undo = rememberUndo(hold, pagerKeys, swipe, onUndo)
     if (cards.isEmpty()) Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         val room = Modifier.weight(1f).fillMaxWidth()
-        if (greets) StageGreeting(session, scene, focus, room, frosted, openTask, greetingDraft!!)
+        val connect = connectHome(session)
+        if (connect != null) ConnectHome(session, connect, scene, focus, room, frosted, openTask)
+        else if (greets) StageGreeting(session, scene, focus, room, frosted, openTask, greetingDraft!!)
         else CrewStage(session, scene, focus, room, frosted, openTask)
         // No card is left to act on, so the words go by themselves.
         LaunchedEffect(hold.notSent) { if (hold.notSent != null) { delay(PhoneSwipeDecideMotion.UNDO_HOLD_MS); hold.notSent = null } }
@@ -284,30 +285,6 @@ internal fun ReachLine(session: PhoneSession, reach: PhoneReach, onPress: () -> 
         Box(Modifier.size(7.dp).background(if (reach == PhoneReach.Lost) palette.warning else palette.idle, CircleShape))
         Spacer(Modifier.size(PhoneTheme.space2))
         Text(words, style = PhoneFonts.caption, color = palette.secondary)
-    }
-}
-
-/**
- * The sample says so on the line under the bar, on every tab, with Leave the sample beside it, so leaving is one press;
- * on a narrow window the button goes under the words.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun SampleLine(onLeave: () -> Unit) {
-    val palette = LocalPalette.current
-    FlowRow(
-        Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4).testTag("sample-line"),
-        horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space3, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.Center,
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(PhoneMessages.`phoneSampleBand`(), style = PhoneFonts.caption, color = palette.secondary, textAlign = TextAlign.Center)
-        Text(
-            PhoneMessages.`phoneSampleLeave`(), style = PhoneFonts.caption, color = palette.accent,
-            modifier = Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(PhoneTheme.controlRadius))
-                .clickable(role = Role.Button, onClick = onLeave).padding(horizontal = PhoneTheme.space2, vertical = PhoneTheme.space3)
-                .wrapContentHeight(Alignment.CenterVertically).testTag("leave-sample"),
-        )
     }
 }
 
@@ -515,6 +492,7 @@ internal fun CardPage(
     }
     // Infinitary's own Secrets cards: a use this phone may allow, an ask's masked fields and a bring's tick rows.
     val secrets = LocalSecrets.current
+    val subscriptions = LocalSubscriptions.current
     secrets?.approvals?.collectAsState()?.value
     secrets?.key?.collectAsState()?.value
     val computer = session.mac.collectAsState().value.name
@@ -890,6 +868,14 @@ internal fun CardPage(
         }
     }
 
+    /** The card stays up until the computer sees the account signed in: this only opens the steps. */
+    fun signIn(action: JsonElement) {
+        val steps = subscriptions ?: return session.say(PhoneMessages.`phoneCardsDoThisOn`(`computer` = computer), card.id)
+        deck?.hold?.flush()
+        val account = action["effect"]["arg"].text
+        if (account != null) perform { steps.signInAgain(account); null } else steps.connect(from = PhoneSubscriptions.Place.Home)
+    }
+
     /** A live note's one button, Done or Got it, built as [prepareChoice] builds a footer action's. */
     fun prepareNoteDone(): CardSend? {
         if (!drawNow.ready || !takesPress()) return null
@@ -950,6 +936,7 @@ internal fun CardPage(
         if (action["confirmDiscard"].flag) { discard = action; return }
         if (PhoneTheirs.carefulQuestion(card.value, action) != null) { careful = action; return }
         if (PhoneSecrets.onComputer(action, card)) { session.say(PhoneMessages.`phoneCardsDoThisOn`(`computer` = computer), card.id); return }
+        if (PhoneSwipeDecision.signsIn(action)) { signIn(action); return }
         if (PhoneSwipeDecision.opensBrowser(action)) { openBrowser(action); return }
         if (ask != null && PhoneSecretAsk.isKeep(action)) { deck?.hold?.flush(); keepSecrets(ask); return }
         if (bring != null && PhoneSecretBring.isBring(action)) { deck?.hold?.flush(); bringSecrets(bring); return }

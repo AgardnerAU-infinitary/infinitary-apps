@@ -32,6 +32,11 @@ export const requests = {
   // computer's own actions (docs/ios.md, "Settings pages in the computer's words").
   accounts: "inf:accounts:list", quota: "inf:quota:snapshot", providers: "inf:auth:providers",
   devicesShown: "inf:devices:shown", deviceSignIns: "inf:devices:sign-ins", firstmateAccount: "inf:settings:firstmate-account:get",
+  // Connecting, renewing and managing subscriptions from the phone (docs/ios.md, "Subscriptions from the phone").
+  accountAdd: "inf:accounts:add", accountSignIn: "inf:accounts:sign-in", accountRemove: "inf:accounts:remove",
+  accountRename: "inf:accounts:rename", accountEnabled: "inf:accounts:set-enabled",
+  authAnswer: "inf:auth:prompt-reply", authCancel: "inf:auth:cancel", authFlow: "inf:auth:flow",
+  missingClients: "inf:auth:missing-clients", installClient: "inf:auth:install-client",
   automations: "inf:automation:list", automationHistory: "inf:automation:history", automationPreview: "inf:automation:preview",
   automationProjects: "inf:projects:list",
   // A change to a project file's rule, applied from the phone's rule page (docs/project-files.md, "Apply").

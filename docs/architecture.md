@@ -1497,7 +1497,15 @@ Every class reaches the seat through the one admission ladder, the same for a Pi
   A seat turn's typed cut-off is recorded on its account first (S7's `noteCutOff`), so the next read already sees it; nothing reads the client's words.
 - **The ladder at an idle boundary** (`FirstmateSeat.admitTurn`): rung 1 rebinds to a sibling of the same provider that can serve (a feed line, the system working); otherwise the seat pauses.
   A seat that serves on credits takes rung 1 too when a sibling still has included allowance, since credits come after every included allowance.
-  Rung 2 is one card, `card-fm-flagship-move`, asking to move to another provider with measured headroom; rung 3 is one card saying it waits - `card-fm-refused` ("<provider> is not answering your first mate right now", with "Try <provider> again" and "Open settings") for a refusal, `card-fm-no-headroom` titled per class for the rest.
+  Rung 2 is one card,
+  `card-fm-flagship-move`,
+  asking to move to another provider with measured headroom,
+  or after a lost sign-in,
+  which spent nothing,
+  one with no reading yet;
+  rung 3 is one card saying it waits - `card-fm-refused` ("<provider> is not answering your first mate right now",
+  with "Try <provider> again" and "Open settings") for a refusal,
+  `card-fm-no-headroom` titled per class for the rest.
   A card carries its class's way back beside the move: "Sign in" (`restore-account`, a click only - the seat never runs a sign-in) for a lost sign-in, "Try again" (`try-again`) for a refusal.
   A spent allowance's card leads with "Keep going on credits" (`keep-going-on-credits`) when its provider says credits are available and the account's switch is off, and otherwise with "Recheck allowance" (`try-again` on that account, its default), with the move or "Open settings" beside it; while the recheck runs the card says so and offers no second one, and a seat still paused gets its card back saying when the allowance was read and who is signed in (INF-1079, `docs/quota.md` "A changed login").
   That card also offers one attempt, "Try <provider> again" (`try-again` with `spentAttemptArg`), beside its recheck: the reading did not change, but the client may answer on a login the store does not name.

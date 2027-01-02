@@ -123,7 +123,7 @@
     {
       "name": "accounts",
       "path": "src/core/accounts",
-      "about": "Whether each sign-in is healthy",
+      "about": "Whether each sign-in is healthy, and the sign-ins a phone started",
       "group": "Models and accounts"
     },
     {
@@ -1663,6 +1663,11 @@
       "why": "copies its skills in and reads retired ones"
     },
     {
+      "from": "devices",
+      "to": "accounts",
+      "why": "keeps each sign-in a phone named, the home's own included"
+    },
+    {
       "from": "accounts",
       "to": "routing",
       "why": "finds another account with room on a computer that runs work"
@@ -2725,7 +2730,7 @@
     {
       "from": "accounts",
       "to": "claude",
-      "why": "reads a Claude login’s store, clears its Keychain lock, checks Claude Code for setup and gives its installer the person’s proxy and privacy choices"
+      "why": "reads a Claude login’s store, clears its Keychain lock, checks Claude Code for setup, gives its installer the person’s proxy and privacy choices, and tells a Mac nobody is logged in to"
     },
     {
       "from": "accounts",
@@ -2915,7 +2920,7 @@
     {
       "from": "computers",
       "to": "accounts",
-      "why": "reads cut-off reasons and provider rows and starts client setup on the selected computer"
+      "why": "reads cut-off reasons and provider rows, starts client setup on the selected computer, and starts, answers and stops the sign-ins a phone named"
     },
     {
       "from": "computers",
@@ -5167,6 +5172,38 @@
           "to": "unknown",
           "why": "the tool ends, never answers or the app restarts; it is never sent again",
           "by": "computerUse"
+        }
+      ]
+    },
+    {
+      "name": "a sign-in a phone started",
+      "in": "accounts",
+      "about": "One subscription's sign-in on the home, named by the phone that asked for it",
+      "states": ["running", "waiting for an answer", "ended"],
+      "moves": [
+        {
+          "from": "running",
+          "to": "waiting for an answer",
+          "why": "the provider's sign-in asks for a code, a key or a choice",
+          "by": "accounts"
+        },
+        {
+          "from": "waiting for an answer",
+          "to": "running",
+          "why": "the answer named this sign-in and the prompt it waits on",
+          "by": "computers"
+        },
+        {
+          "from": "waiting for an answer",
+          "to": "ended",
+          "why": "it is cancelled, or its time runs out",
+          "by": "accounts"
+        },
+        {
+          "from": "running",
+          "to": "ended",
+          "why": "the account is signed in, refused or cancelled",
+          "by": "accounts"
         }
       ]
     }

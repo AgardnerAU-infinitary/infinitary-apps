@@ -208,6 +208,15 @@ whichever folder holds the login.
 
 Each account must be the person's own subscription: Anthropic's terms let a person use their own Claude plan through Claude Code, not share one (`docs/architecture.md` §16.1).
 
+### A Mac nobody is logged in to
+
+macOS keeps the login Keychain, where the client keeps its login, locked while nobody is logged in to that Mac, so a sign-in there would run its whole course and keep nothing.
+Before it starts a sign-in the backend asks launchd whether the user's `gui` domain exists (`hasLoginSession`,
+`src/core/claude/loginSession.ts`),
+which touches no Keychain,
+and refuses with the reason when it does not (`NoLoginSessionError`).
+Another system, or a Mac that cannot be asked, counts as logged in, and the sign-in itself says how it went.
+
 ### Accounts connected before the update
 
 A Claude account connected before each account kept its own folder has no `claude-folder.json`, so it keeps today's login, the Terminal's `~/.claude`, and works as it did.

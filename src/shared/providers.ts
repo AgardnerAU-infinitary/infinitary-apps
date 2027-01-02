@@ -29,6 +29,8 @@ export const unavailableSchema = z.object({
   detail: z.string(),
   link: z.object({ label: z.string(), url: z.string() }).optional(),
   appFound: z.boolean().optional(),
+  /** The line that installs it on that computer, for someone who is not at it (`named-sign-ins.md`). */
+  command: z.string().optional(),
   /**
    * The provider is off for now (`isComingSoonProvider`), not missing a
    * program: the window says the computer's own words, never an install
@@ -526,6 +528,14 @@ export function githubEnterpriseHost(input: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** The Enterprise host a sign-in was asked for, none when it names none; refused in words when it is no such address. */
+export function askedEnterpriseHost(input: string | undefined): string | undefined {
+  if (input === undefined) return undefined;
+  const host = githubEnterpriseHost(input);
+  if (!host) throw new Error(CODE_STEP_WORDS.badEnterprise);
+  return host;
 }
 
 /**

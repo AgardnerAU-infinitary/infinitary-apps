@@ -253,6 +253,9 @@ export const LEDGER: Ledger = {
     "src/renderer/src/settings/DeviceTopology.tsx": [stands("link", DEVICES, 1)],
     "src/renderer/src/settings/HomeMove.tsx": [stands("one record", "moving the home moves the one record to another computer", 1)],
     "src/renderer/src/settings/OwnChromeSection.tsx": [stands("owns", "each computer keeps its own choice about the person's Chrome, so a press goes to the one whose row it is on, this computer's own among them", 4)],
+    "src/renderer/src/settings/phoneSignIn.ts": [
+      stands("owns", "each computer keeps its own accounts and providers, so a sign-in started on a phone reads the lists of the computer it is on", 4),
+    ],
     "src/renderer/src/settings/modelChecks.ts": [
       stands("owns", "each computer names its own accounts, so a row's model check line is kept under its account and the computer it is on", 1),
     ],

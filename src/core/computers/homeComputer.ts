@@ -17,6 +17,7 @@ import type { QuotaSnapshotView, RoutingSettings } from "@shared/quota";
 import { signInStates } from "@shared/signInState";
 import type { AntigravityMoved, LimitRefusal } from "@shared/signIns";
 import { installClient, missingClients } from "../accounts/clientSetup";
+import type { NamedSignIns } from "../accounts/namedSignIns";
 import type { AccountVault } from "../pi/accountVault";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import { crewAccountStop } from "../quota/accountStops";
@@ -100,7 +101,7 @@ export type HomeComputerOptions = {
 };
 
 /** The home through the computer port (`./computers.ts`): its own store, called directly. */
-export function homeComputer(options: HomeComputerOptions): Computer {
+export function homeComputer(options: HomeComputerOptions, named: NamedSignIns): Computer {
   const said = async () => ({
     signIns: await signInsReport({
       vault: options.vault,
@@ -128,11 +129,21 @@ export function homeComputer(options: HomeComputerOptions): Computer {
       checkReader: (command) => options.homeQuota.checkReader(command),
       checkModels: (accountId) => options.checkModels(accountId),
       add: (providerId, type, addOptions, bridge) =>
-        addHere(options, providerId, type, addOptions, bridge),
-      signIn: (accountId, signInOptions, bridge) =>
-        signInHere(options, accountId, signInOptions, bridge),
-      answer: (promptId, value, bridge) => bridge.answer(promptId, value),
-      cancel: (bridge) => bridge.cancel(),
+        underItsName(named, addOptions.signInId, { providerId }, bridge, (run) =>
+          addHere(options, providerId, type, addOptions, run),
+        ),
+      signIn: async (accountId, signInOptions, bridge) => {
+        const { signInId } = signInOptions;
+        const providerId = options.vault.get(accountId)?.providerId;
+        if (signInId && !providerId) throw new Error("The account is no longer registered.");
+        const what = { providerId: providerId ?? "", accountId };
+        return underItsName(named, signInId, what, bridge, (run) =>
+          signInHere(options, accountId, signInOptions, run),
+        );
+      },
+      answer: (promptId, value, bridge, signInId) =>
+        signInId ? named.answer(signInId, promptId, value) : bridge.answer(promptId, value),
+      cancel: (bridge, signInId) => (signInId ? named.cancel(signInId) : bridge.cancel()),
       custom: {
         profiles: () => options.vault.customProfiles(),
         review: (baseUrl, mode, pem) => options.vault.customReview(baseUrl, mode, pem),
@@ -208,6 +219,18 @@ function nowHere(options: HomeComputerOptions): SignInsNow {
     },
     ...(moved ? { antigravityMoved: moved } : {}),
   };
+}
+
+/** Runs a sign-in here: under the asking view's name when it gave one, else with the windows' shared prompt. */
+async function underItsName<T extends { id: string }>(
+  named: NamedSignIns,
+  signInId: string | undefined,
+  what: { providerId: string; accountId?: string },
+  bridge: SignInBridge,
+  run: (bridge: SignInBridge) => Promise<T>,
+): Promise<T | { signInId: string }> {
+  if (signInId === undefined) return run(bridge);
+  return named.start(signInId, what, (stoppable) => run({ ...bridge, stoppable }));
 }
 
 async function addHere(

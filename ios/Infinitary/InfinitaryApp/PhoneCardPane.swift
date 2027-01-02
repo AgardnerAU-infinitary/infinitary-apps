@@ -158,6 +158,7 @@ struct PhoneCardPane: View {
     @Environment(\.scenePhase) var phase
     @Environment(PhoneMessageContext.self) var messageContext
     @Environment(PhoneSecrets.self) var secrets: PhoneSecrets?
+    @Environment(PhoneSubscriptions.self) var subscriptions: PhoneSubscriptions?
     @Environment(\.openURL) var openURL
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     @Environment(\.verticalSizeClass) var verticalSize
