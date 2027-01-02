@@ -4989,6 +4989,9 @@
                         "type": "boolean",
                         "const": true
                       },
+                      "baseRead": {
+                        "type": "string"
+                      },
                       "number": {
                         "type": "integer",
                         "exclusiveMinimum": 0,
@@ -5173,6 +5176,9 @@
                           "rebuilt": {
                             "type": "boolean",
                             "const": true
+                          },
+                          "baseRead": {
+                            "type": "string"
                           },
                           "number": {
                             "type": "integer",
@@ -5490,6 +5496,9 @@
                                     "type": "boolean",
                                     "const": true
                                   },
+                                  "baseRead": {
+                                    "type": "string"
+                                  },
                                   "number": {
                                     "type": "integer",
                                     "exclusiveMinimum": 0,
@@ -5768,6 +5777,9 @@
                               "rebuilt": {
                                 "type": "boolean",
                                 "const": true
+                              },
+                              "baseRead": {
+                                "type": "string"
                               },
                               "number": {
                                 "type": "integer",
@@ -6092,6 +6104,9 @@
                                   "type": "boolean",
                                   "const": true
                                 },
+                                "baseRead": {
+                                  "type": "string"
+                                },
                                 "number": {
                                   "type": "integer",
                                   "exclusiveMinimum": 0,
@@ -6402,6 +6417,9 @@
                             "type": "boolean",
                             "const": true
                           },
+                          "baseRead": {
+                            "type": "string"
+                          },
                           "number": {
                             "type": "integer",
                             "exclusiveMinimum": 0,
@@ -6683,6 +6701,9 @@
                                     "rebuilt": {
                                       "type": "boolean",
                                       "const": true
+                                    },
+                                    "baseRead": {
+                                      "type": "string"
                                     },
                                     "number": {
                                       "type": "integer",
@@ -7549,6 +7570,9 @@
                             "type": "boolean",
                             "const": true
                           },
+                          "baseRead": {
+                            "type": "string"
+                          },
                           "number": {
                             "type": "integer",
                             "exclusiveMinimum": 0,
@@ -7755,6 +7779,9 @@
                                 "type": "boolean",
                                 "const": true
                               },
+                              "baseRead": {
+                                "type": "string"
+                              },
                               "number": {
                                 "type": "integer",
                                 "exclusiveMinimum": 0,
@@ -7952,6 +7979,9 @@
                           "rebuilt": {
                             "type": "boolean",
                             "const": true
+                          },
+                          "baseRead": {
+                            "type": "string"
                           },
                           "number": {
                             "type": "integer",
@@ -9094,6 +9124,9 @@
                           "type": "boolean",
                           "const": true
                         },
+                        "baseRead": {
+                          "type": "string"
+                        },
                         "number": {
                           "type": "integer",
                           "exclusiveMinimum": 0,
@@ -9278,6 +9311,9 @@
                             "rebuilt": {
                               "type": "boolean",
                               "const": true
+                            },
+                            "baseRead": {
+                              "type": "string"
                             },
                             "number": {
                               "type": "integer",
@@ -9595,6 +9631,9 @@
                                       "type": "boolean",
                                       "const": true
                                     },
+                                    "baseRead": {
+                                      "type": "string"
+                                    },
                                     "number": {
                                       "type": "integer",
                                       "exclusiveMinimum": 0,
@@ -9873,6 +9912,9 @@
                                 "rebuilt": {
                                   "type": "boolean",
                                   "const": true
+                                },
+                                "baseRead": {
+                                  "type": "string"
                                 },
                                 "number": {
                                   "type": "integer",
@@ -10197,6 +10239,9 @@
                                     "type": "boolean",
                                     "const": true
                                   },
+                                  "baseRead": {
+                                    "type": "string"
+                                  },
                                   "number": {
                                     "type": "integer",
                                     "exclusiveMinimum": 0,
@@ -10507,6 +10552,9 @@
                               "type": "boolean",
                               "const": true
                             },
+                            "baseRead": {
+                              "type": "string"
+                            },
                             "number": {
                               "type": "integer",
                               "exclusiveMinimum": 0,
@@ -10788,6 +10836,9 @@
                                       "rebuilt": {
                                         "type": "boolean",
                                         "const": true
+                                      },
+                                      "baseRead": {
+                                        "type": "string"
                                       },
                                       "number": {
                                         "type": "integer",
@@ -11654,6 +11705,9 @@
                               "type": "boolean",
                               "const": true
                             },
+                            "baseRead": {
+                              "type": "string"
+                            },
                             "number": {
                               "type": "integer",
                               "exclusiveMinimum": 0,
@@ -11860,6 +11914,9 @@
                                   "type": "boolean",
                                   "const": true
                                 },
+                                "baseRead": {
+                                  "type": "string"
+                                },
                                 "number": {
                                   "type": "integer",
                                   "exclusiveMinimum": 0,
@@ -12057,6 +12114,9 @@
                             "rebuilt": {
                               "type": "boolean",
                               "const": true
+                            },
+                            "baseRead": {
+                              "type": "string"
                             },
                             "number": {
                               "type": "integer",
@@ -13629,6 +13689,9 @@
                       "type": "boolean",
                       "const": true
                     },
+                    "baseRead": {
+                      "type": "string"
+                    },
                     "number": {
                       "type": "integer",
                       "exclusiveMinimum": 0,
@@ -13813,6 +13876,9 @@
                         "rebuilt": {
                           "type": "boolean",
                           "const": true
+                        },
+                        "baseRead": {
+                          "type": "string"
                         },
                         "number": {
                           "type": "integer",
@@ -14130,6 +14196,9 @@
                                   "type": "boolean",
                                   "const": true
                                 },
+                                "baseRead": {
+                                  "type": "string"
+                                },
                                 "number": {
                                   "type": "integer",
                                   "exclusiveMinimum": 0,
@@ -14408,6 +14477,9 @@
                             "rebuilt": {
                               "type": "boolean",
                               "const": true
+                            },
+                            "baseRead": {
+                              "type": "string"
                             },
                             "number": {
                               "type": "integer",
@@ -14732,6 +14804,9 @@
                                 "type": "boolean",
                                 "const": true
                               },
+                              "baseRead": {
+                                "type": "string"
+                              },
                               "number": {
                                 "type": "integer",
                                 "exclusiveMinimum": 0,
@@ -15042,6 +15117,9 @@
                           "type": "boolean",
                           "const": true
                         },
+                        "baseRead": {
+                          "type": "string"
+                        },
                         "number": {
                           "type": "integer",
                           "exclusiveMinimum": 0,
@@ -15323,6 +15401,9 @@
                                   "rebuilt": {
                                     "type": "boolean",
                                     "const": true
+                                  },
+                                  "baseRead": {
+                                    "type": "string"
                                   },
                                   "number": {
                                     "type": "integer",
@@ -16189,6 +16270,9 @@
                           "type": "boolean",
                           "const": true
                         },
+                        "baseRead": {
+                          "type": "string"
+                        },
                         "number": {
                           "type": "integer",
                           "exclusiveMinimum": 0,
@@ -16395,6 +16479,9 @@
                               "type": "boolean",
                               "const": true
                             },
+                            "baseRead": {
+                              "type": "string"
+                            },
                             "number": {
                               "type": "integer",
                               "exclusiveMinimum": 0,
@@ -16592,6 +16679,9 @@
                         "rebuilt": {
                           "type": "boolean",
                           "const": true
+                        },
+                        "baseRead": {
+                          "type": "string"
                         },
                         "number": {
                           "type": "integer",
@@ -17688,6 +17778,9 @@
                       "type": "boolean",
                       "const": true
                     },
+                    "baseRead": {
+                      "type": "string"
+                    },
                     "number": {
                       "type": "integer",
                       "exclusiveMinimum": 0,
@@ -17872,6 +17965,9 @@
                         "rebuilt": {
                           "type": "boolean",
                           "const": true
+                        },
+                        "baseRead": {
+                          "type": "string"
                         },
                         "number": {
                           "type": "integer",
@@ -18189,6 +18285,9 @@
                                   "type": "boolean",
                                   "const": true
                                 },
+                                "baseRead": {
+                                  "type": "string"
+                                },
                                 "number": {
                                   "type": "integer",
                                   "exclusiveMinimum": 0,
@@ -18467,6 +18566,9 @@
                             "rebuilt": {
                               "type": "boolean",
                               "const": true
+                            },
+                            "baseRead": {
+                              "type": "string"
                             },
                             "number": {
                               "type": "integer",
@@ -18791,6 +18893,9 @@
                                 "type": "boolean",
                                 "const": true
                               },
+                              "baseRead": {
+                                "type": "string"
+                              },
                               "number": {
                                 "type": "integer",
                                 "exclusiveMinimum": 0,
@@ -19101,6 +19206,9 @@
                           "type": "boolean",
                           "const": true
                         },
+                        "baseRead": {
+                          "type": "string"
+                        },
                         "number": {
                           "type": "integer",
                           "exclusiveMinimum": 0,
@@ -19382,6 +19490,9 @@
                                   "rebuilt": {
                                     "type": "boolean",
                                     "const": true
+                                  },
+                                  "baseRead": {
+                                    "type": "string"
                                   },
                                   "number": {
                                     "type": "integer",
@@ -20248,6 +20359,9 @@
                           "type": "boolean",
                           "const": true
                         },
+                        "baseRead": {
+                          "type": "string"
+                        },
                         "number": {
                           "type": "integer",
                           "exclusiveMinimum": 0,
@@ -20454,6 +20568,9 @@
                               "type": "boolean",
                               "const": true
                             },
+                            "baseRead": {
+                              "type": "string"
+                            },
                             "number": {
                               "type": "integer",
                               "exclusiveMinimum": 0,
@@ -20651,6 +20768,9 @@
                         "rebuilt": {
                           "type": "boolean",
                           "const": true
+                        },
+                        "baseRead": {
+                          "type": "string"
                         },
                         "number": {
                           "type": "integer",
@@ -35028,6 +35148,9 @@
                       "type": "boolean",
                       "const": true
                     },
+                    "baseRead": {
+                      "type": "string"
+                    },
                     "number": {
                       "type": "integer",
                       "exclusiveMinimum": 0,
@@ -35212,6 +35335,9 @@
                         "rebuilt": {
                           "type": "boolean",
                           "const": true
+                        },
+                        "baseRead": {
+                          "type": "string"
                         },
                         "number": {
                           "type": "integer",
@@ -35529,6 +35655,9 @@
                                   "type": "boolean",
                                   "const": true
                                 },
+                                "baseRead": {
+                                  "type": "string"
+                                },
                                 "number": {
                                   "type": "integer",
                                   "exclusiveMinimum": 0,
@@ -35807,6 +35936,9 @@
                             "rebuilt": {
                               "type": "boolean",
                               "const": true
+                            },
+                            "baseRead": {
+                              "type": "string"
                             },
                             "number": {
                               "type": "integer",
@@ -36131,6 +36263,9 @@
                                 "type": "boolean",
                                 "const": true
                               },
+                              "baseRead": {
+                                "type": "string"
+                              },
                               "number": {
                                 "type": "integer",
                                 "exclusiveMinimum": 0,
@@ -36441,6 +36576,9 @@
                           "type": "boolean",
                           "const": true
                         },
+                        "baseRead": {
+                          "type": "string"
+                        },
                         "number": {
                           "type": "integer",
                           "exclusiveMinimum": 0,
@@ -36722,6 +36860,9 @@
                                   "rebuilt": {
                                     "type": "boolean",
                                     "const": true
+                                  },
+                                  "baseRead": {
+                                    "type": "string"
                                   },
                                   "number": {
                                     "type": "integer",
@@ -37588,6 +37729,9 @@
                           "type": "boolean",
                           "const": true
                         },
+                        "baseRead": {
+                          "type": "string"
+                        },
                         "number": {
                           "type": "integer",
                           "exclusiveMinimum": 0,
@@ -37794,6 +37938,9 @@
                               "type": "boolean",
                               "const": true
                             },
+                            "baseRead": {
+                              "type": "string"
+                            },
                             "number": {
                               "type": "integer",
                               "exclusiveMinimum": 0,
@@ -37991,6 +38138,9 @@
                         "rebuilt": {
                           "type": "boolean",
                           "const": true
+                        },
+                        "baseRead": {
+                          "type": "string"
                         },
                         "number": {
                           "type": "integer",
