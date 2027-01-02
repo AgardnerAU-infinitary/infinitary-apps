@@ -101,6 +101,8 @@ describe("the one way to an installed browser", () => {
       "asks the owner before it draws the release card, on hosted Linux",
     "scripts/windows-feasibility/browser.ts": "started by probes.ts, which asks the owner first",
     "src/main/host/chrome/findChrome.test.ts": "the finder's own test, on invented files",
+    "src/main/host/ownChrome/registration.test.ts":
+      "names Chrome's own folder under a scratch home, and starts no browser",
     "tests/fixtures/opened-window/entry.ts":
       "started by task-browser-opened-window.spec.ts in the journeys' environment, which pins the engine",
     "tests/helpers/browserProgram.ts":
