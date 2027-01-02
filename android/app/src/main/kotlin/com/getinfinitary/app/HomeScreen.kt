@@ -145,6 +145,8 @@ import com.getinfinitary.kit.PhoneTyping
 import com.getinfinitary.kit.PhoneVoiceMoveRefusal
 import com.getinfinitary.kit.PhoneVoiceMoved
 import com.getinfinitary.kit.PhoneVoiceMoves
+import com.getinfinitary.kit.keyringFirst
+import com.getinfinitary.kit.replaces
 import com.getinfinitary.kit.secretsHome
 import com.getinfinitary.kit.flag
 import com.getinfinitary.kit.get
@@ -784,7 +786,10 @@ internal fun CardPage(
     secrets?.approvals?.collectAsState()?.value
     secrets?.key?.collectAsState()?.value
     val computer = session.mac.collectAsState().value.name
+    // While the computer's keyring comes first, its password's form stands where the secret's fields would.
+    val keyringFirst = secrets?.keyringFirst(card) == true
     val ask = remember(card) { if (card.isPast) null else PhoneSecretAsk.of(card) }
+    val asksSecret = ask != null || keyringFirst
     val bring = remember(card) { if (card.isPast) null else PhoneSecretBring.of(card) }
     var secretValues by remember(card.id) { mutableStateOf(emptyMap<String, String>()) }
     // The rows ticked now, kept with the pass they were ticked for: a card raised again carries new passes, so it
@@ -800,7 +805,7 @@ internal fun CardPage(
     val messages = card.messages(thread)
     // A live ask to keep a secret has a back from the start: its face holds no plain field beside the masked ones, so its
     // reply is typed on the back, which Chat turns to.
-    val hasBack = messages.isNotEmpty() || ask != null
+    val hasBack = messages.isNotEmpty() || asksSecret
     val showsBack = turned && hasBack
     // A step from the back turns the card to its face, where the question is, as the iPhone's `stepQuestion` does.
     fun stepQuestion(step: Int, unpicked: Boolean, keyboard: Boolean) {
@@ -846,7 +851,7 @@ internal fun CardPage(
         if (back == showsBack) return
         val from = if (back) focused.face else focused.back
         val carries = from.field || (from.any && inputMode.inputMode == InputMode.Keyboard)
-        if (carries && !back && ask != null) { focusTo = null; focusManager.clearFocus() } else if (carries) focusTo = back
+        if (carries && !back && asksSecret) { focusTo = null; focusManager.clearFocus() } else if (carries) focusTo = back
         turned = back
     }
     CardTurnKeys.Register(shown && hasBack) { turnOver(!showsBack) }
@@ -1376,11 +1381,11 @@ internal fun CardPage(
                 quiet = replyTyping,
                 waiting = if (bring != null && ticks.isEmpty()) card.actions.filter(PhoneSecretBring::isBring).mapNotNull { it["id"].text }.toSet() else emptySet(),
                 // Chat turns an ask to its back with the caret in the back's field, as Chat opens the Mac's thread.
-                leading = if (!back && ask != null) {
+                leading = if (!back && asksSecret) {
                     { PhoneButton(PhoneCardWords.chat, enabled = refusal == null, tag = "card-chat") { focusTo = true; turned = true } }
                 } else null,
                 onStep = if (draw == PhoneCardDraw.Drawn) { step, unpicked -> stepQuestion(step, unpicked, keyboard = false) } else null,
-                omitted = { back && ((ask != null && PhoneSecretAsk.isKeep(it)) || (bring != null && PhoneSecretBring.isBring(it))) },
+                omitted = { secrets?.replaces(it, card) == true || back && ((ask != null && PhoneSecretAsk.isKeep(it)) || (bring != null && PhoneSecretBring.isBring(it))) },
                 armed = callArmed?.takeIf { it.card == card.id }?.action,
                 review = if (takesReviewModels) ReviewModelChoices(
                     pick = { PhoneReviewModels.pick(reviewModel, it, takesReviewModels) },
@@ -1596,7 +1601,8 @@ internal fun CardPage(
                     else if (workingBefore) WorkingCue {
                         card.workTaskId?.let { id -> RecordVoiceTabs.asked.value = id to "crewmate"; openers?.task?.invoke(id) }
                     }
-                    ask?.let { SecretAskFields(it, secretValues, enabled, onValue = { field, value -> secretValues = secretValues + (field to value) }, onKeep = { keepSecrets(it) }) }
+                    if (keyringFirst && secrets != null) KeyringForm(session, secrets, Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2), onCard = true)
+                    else ask?.let { SecretAskFields(it, secretValues, enabled, onValue = { field, value -> secretValues = secretValues + (field to value) }, onKeep = { keepSecrets(it) }) }
                     bring?.let { b ->
                         BringRows(b, ticks, bringNote(secrets, card, computer), enabled) { row ->
                             bringTicked = b.pass to (if (row.id in ticks) ticks - row.id else ticks + row.id)
@@ -1604,7 +1610,7 @@ internal fun CardPage(
                     }
                     // The iPhone's foot order: the thread's latest line, then the reply, then the choices last, so the card's end
                     // shows them. On an ask to keep a secret no plain field sits beside the masked ones: its reply is on the back.
-                    if (!card.isPast && ask == null) {
+                    if (!card.isPast && !asksSecret) {
                         Field(face = true, focus = faceReply, onFocus = { focused.face.field = it; replyFocused = it }, onPlaced = { placed -> placedIn(placed)?.let { replyAt = it } }, room = replyRoom,
                             modifier = Modifier.bringIntoViewRequester(fieldInView))
                         if (focusTo == false) LaunchedEffect(Unit) { faceReply.requestFocus(); focusTo = null }

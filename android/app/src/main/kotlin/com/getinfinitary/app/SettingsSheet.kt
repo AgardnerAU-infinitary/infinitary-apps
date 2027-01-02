@@ -160,7 +160,7 @@ fun SettingsSheet(
     val googleState = google?.state?.collectAsState()?.value
     val secrets = LocalSecrets.current
     val approvalsAnswer = secrets?.approvals?.collectAsState()?.value
-    val approves = secrets != null && secrets.standing != PhoneSecrets.Standing.Unavailable
+    val approves = secrets != null && secrets.showsApprovals
     var page by rememberSaveable {
         mutableStateOf(
             when {
@@ -450,6 +450,13 @@ fun SettingsSheet(
                 }
                 SettingsPage.Approvals -> if (secrets != null && approves) {
                     Heading(PhoneMessages.`phoneSettingsSecretsApprovals`())
+                    KeyringForm(session, secrets)
+                    if (secrets.homeNeedsUpdate) {
+                        Text(
+                            PhoneMessages.`phoneSecretsKeyringUpdateThere`(`computer` = mac.name), style = PhoneFonts.callout, color = palette.secondary,
+                            modifier = Modifier.testTag("keyring-update-there"),
+                        )
+                    }
                     ApprovalsSection(session, secrets)
                 }
                 SettingsPage.About -> {
@@ -804,6 +811,8 @@ private fun approvalsState(secrets: PhoneSecrets, computer: String): String {
     // Each flow the standing reads beside the approvals the sheet already reads, so a new key or damage redraws the row.
     secrets.key.collectAsState().value
     secrets.damage.collectAsState().value
+    secrets.approvals.collectAsState().value?.store?.let { return it.summary }
+    if (secrets.homeNeedsUpdate) return PhoneMessages.`settingsSecretsStorageLocked`()
     return when (secrets.standing) {
         PhoneSecrets.Standing.Enrolled -> PhoneMessages.`phoneSettingsStateOn`()
         PhoneSecrets.Standing.Offered -> PhoneMessages.`phoneSettingsStateConfirm`(`computer` = computer)

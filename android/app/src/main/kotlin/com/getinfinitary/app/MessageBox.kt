@@ -461,6 +461,8 @@ fun MessageBox(
         line?.let { Text(it, style = PhoneFonts.caption, color = if (problem != null) palette.warning else palette.secondary, modifier = Modifier.testTag("message-line")) }
         // The computer's own update, while the versions differ or it moves on (docs/android.md, "Updating the computer").
         if (!session.isSample && !short) HomeUpdateControls(session)
+        // While the computer waits locked since its start, what waits and Unlock.
+        if (!session.isSample && !short) KeyringNotice(session)
         // Last, so a notice already standing here keeps its place above it.
         if (!short) QuietNotice(session, canChange)
     }

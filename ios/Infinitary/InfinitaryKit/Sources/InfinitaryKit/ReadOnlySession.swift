@@ -174,6 +174,8 @@ import Observation
     /// The home takes a whole set of pictures in one message, up to `PhoneLimits.messagePictures` together
     /// (`message-picture-sets`); against one that does not, each box takes `PhoneLimits.images` (`PhonePictureBudget`).
     public private(set) var homeTakesPictureSets = false
+    /// The computer takes a keyring password from a phone (docs/secrets.md, "From a phone").
+    public private(set) var homeTakesKeyring = false
     /// The home takes a Crewmate tab line of pictures alone (`crewmate-tab-files`), so the record's steer box offers Photos.
     public private(set) var homeTakesCrewmateFiles = false
     /// Whether the home answers a Crewmate tab read that names the transcript it holds (`crewmate-transcript-held`).
@@ -1100,7 +1102,7 @@ import Observation
         var reached = false
         var hello: [String: Any] = ["t": "hello", "protocolVersion": PhoneContract.version,
             "as": "view", "viewFloor": PhoneContract.viewFloor, "system": "ios", "spellings": ["inf"],
-            "changes": [PhoneContract.frameParts, PhoneContract.cardAnnotations, PhoneGoogleWords.signInReturn, PhoneGoogleWords.accounts, PhoneGoogleWords.chat, PhoneContract.secretsAsk, PhoneContract.secretsBring,
+            "changes": [PhoneContract.frameParts, PhoneContract.cardAnnotations, PhoneGoogleWords.signInReturn, PhoneGoogleWords.accounts, PhoneGoogleWords.chat, PhoneContract.secretsAsk, PhoneContract.keyringFromPhone, PhoneContract.secretsBring,
                         PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts, PhoneContract.endedCardDrafts, PhoneContract.broughtOverPicks, PhoneContract.reviewModelMenu, PhoneContract.buildMenu, PhoneContract.allowMenu, PhoneContract.settingsCurrent,
                         PhoneContract.choiceAttachments, PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown,
                         PhoneContract.removalNotice,
@@ -1297,6 +1299,7 @@ import Observation
             cardDrafts.takesAllow = homeChanges.contains(PhoneContract.allowMenu)
             homeStampsFeed = homeChanges.contains(PhoneContract.feedPushStamp)
             homeTakesChoiceAttachments = homeChanges.contains(PhoneContract.choiceAttachments)
+            homeTakesKeyring = homeChanges.contains(PhoneContract.keyringFromPhone)
             homeTakesPictureSets = homeChanges.contains(PhoneContract.pictureSets)
             homeTakesCrewmateFiles = homeChanges.contains(PhoneContract.crewmateTabFiles)
             homeHoldsTranscripts = homeChanges.contains(PhoneContract.crewmateTranscriptHeld)

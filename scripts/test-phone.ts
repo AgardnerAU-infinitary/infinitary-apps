@@ -815,7 +815,7 @@ const onePart = async () => {
   // shared runbook, start their computer with accounts, projects, recorded usage, automations and Community's list;
   // every other part's computer stays as it was.
   fixture = await startPhoneHome(root, recording, { settings: values.part![0]!.startsWith("settings-") || values.part![0] === "cards-new-version", call: ["call", "cards-capture"].includes(values.part![0]!),
-    browser: values.part![0] === "browser",
+    browser: values.part![0] === "browser", keyring: values.part![0] === "cards-keyring",
     launch: values.test?.includes(PHONE_STORE_TEST) });
   writeFileSync(join(evidence, "published-client.json"), JSON.stringify(await fixture.checkPublishedClient(), null, 2));
   const destination = ["-parallel-testing-enabled", "NO", "-destination", `platform=iOS Simulator,id=${owned}`,

@@ -225,8 +225,8 @@ struct PhoneCardPane: View {
     }
     /// A card has a back once its thread has a message. A live ask to keep a secret has one from the start: its face
     /// holds no plain field beside the masked ones, so Chat turns it to the back's field, as Chat opens the Mac's thread.
-    static func hasBack(_ card: PhoneCard, _ messages: [PhoneJSON]) -> Bool {
-        !messages.isEmpty || (card.takesReplies && !card.isPast && PhoneSecretAsk.of(card) != nil)
+    static func hasBack(_ card: PhoneCard, _ messages: [PhoneJSON], keyringFirst: Bool = false) -> Bool {
+        !messages.isEmpty || (card.takesReplies && !card.isPast && (keyringFirst || PhoneSecretAsk.of(card) != nil))
     }
     static func messages(_ card: PhoneCard, _ session: ReadOnlySession) -> [PhoneJSON] {
         if card.isPast { return card.value["messages"].list }
@@ -297,7 +297,7 @@ struct PhoneCardPane: View {
     var hasFoot: Bool {
         !card.actions.isEmpty || line != nil || takesReply || factsHost != nil || !messages.isEmpty
     }
-    var hasBack: Bool { Self.hasBack(card, messages) }
+    var hasBack: Bool { Self.hasBack(card, messages, keyringFirst: keyringFirst) }
     var showsBack: Bool { turned && hasBack }
     /// The author's messages that came while the card showed its face.
     var unread: Int {

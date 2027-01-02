@@ -66,6 +66,11 @@ try {
   // INF-4239 piece 4: the phone draws an ask's masked fields, so its hello lists the change and the home sends Keep.
   const secretsAskChange = "secrets-ask";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${secretsAskChange}.md`))) throw new Error(`No contract change ${secretsAskChange}`);
+  // The phone reads what a Linux home's secret store needs and sends its password, so its hello lists the change.
+  const keyringFromPhoneChange = "keyring-from-phone";
+  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${keyringFromPhoneChange}.md`))) throw new Error(`No contract change ${keyringFromPhoneChange}`);
+  const { secretAskCardId } = await runner.import<typeof import("../src/core/secrets/askCard.ts")>(join(REPO_ROOT, "src/core/secrets/askCard.ts"));
+  const secretAskCardPrefix = secretAskCardId("", "").replace(/-$/, "");
   // The phone draws a bring card's tick rows, so its hello lists the change and the home keeps Bring into Secrets on its copy.
   const secretsBringChange = "secrets-bring";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${secretsBringChange}.md`))) throw new Error(`No contract change ${secretsBringChange}`);
@@ -373,6 +378,8 @@ public enum PhoneContract {
     public static let cardAnnotations = ${JSON.stringify(annotationsChange)}
     public static let boardWithoutClosed = ${JSON.stringify(boardWithoutClosedChange)}
     public static let secretsAsk = ${JSON.stringify(secretsAskChange)}
+    public static let keyringFromPhone = ${JSON.stringify(keyringFromPhoneChange)}
+    public static let secretAskCardPrefix = ${JSON.stringify(secretAskCardPrefix)}
     public static let secretsBring = ${JSON.stringify(secretsBringChange)}
     public static let secretBringCardPrefix = ${JSON.stringify(bringCardPrefix)}
     public static let cardAnswerSkipped = ${JSON.stringify(answerSkippedChange)}
@@ -704,7 +711,7 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
     ktConst("maxFrameBytes", contract.connection.maxFrameBytes),
     ...Object.entries({
       frameParts: partsChange, cardAnnotations: annotationsChange, boardWithoutClosed: boardWithoutClosedChange,
-      secretsAsk: secretsAskChange, secretsBring: secretsBringChange, secretBringCardPrefix: bringCardPrefix,
+      secretsAsk: secretsAskChange, keyringFromPhone: keyringFromPhoneChange, secretAskCardPrefix, secretsBring: secretsBringChange, secretBringCardPrefix: bringCardPrefix,
       cardAnswerSkipped: answerSkippedChange, cardAnsweredByCrewmate: answeredByCrewmateChange, settingsCurrent: settingsCurrentChange,
       cardDrafts: cardDraftsChange, endedCardDrafts: endedCardDraftsChange, broughtOverPicks: broughtOverPicksChange, reviewModelMenu: reviewModelMenuChange, allowMenu: allowMenuChange, buildMenu: buildMenuChange, allowLinesHidden: ALLOW_LINES_HIDDEN, feedPushStamp: feedPushStampChange, choiceAttachments: choiceAttachmentsChange, catchUpShown: catchUpShownChange,
       removalNotice: removalNoticeChange,

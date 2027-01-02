@@ -40,6 +40,8 @@ const pairedSecretsChannels = [
   "inf:secrets:entry",
   "inf:secrets:history",
   "inf:secrets:keep",
+  // The one unlock a phone may ask; a window's stays `inf:secrets:action`.
+  "inf:secrets:keyring",
   "inf:secrets:paired-copy",
   "inf:secrets:shown",
   "inf:secrets:view",

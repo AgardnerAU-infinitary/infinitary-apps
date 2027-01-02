@@ -13,6 +13,8 @@ export const requests = {
   secretApprovals: "inf:secrets:approvals", secretEnroll: "inf:secrets:enroll", secretDecide: "inf:secrets:decide",
   // INF-4239 piece 4: Keep on Infinitary's own ask to keep a secret (docs/secrets.md, "Asking to keep a secret").
   secretKeep: "inf:secrets:keep",
+  // The keyring password typed on the phone (docs/secrets.md, "From a phone").
+  secretKeyring: "inf:secrets:keyring",
   // Bring into Secrets on Infinitary's own bring card: the pass and the ticked rows (docs/secrets.md, "Bringing secrets from another tool").
   secretBring: "inf:secrets:bring",
   // INF-3454's phone part: Google's row in the phone's Settings (docs/ios.md, "Google in Settings").

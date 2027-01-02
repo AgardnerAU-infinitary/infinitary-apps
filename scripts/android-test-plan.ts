@@ -52,6 +52,8 @@ export type AndroidPartRow = {
   call?: boolean;
   /** The part's crewmate is given a browser, so the runner starts its home with the command process that needs (`tests/helpers/phoneBrowser.ts`). */
   browser?: boolean;
+  /** The part's computer is a server with no secret store yet (`tests/helpers/phoneKeyring.ts`). */
+  keyring?: boolean;
 } & (
   | { devices?: undefined; onlyOn?: undefined }
   | { devices: readonly AndroidTier[]; why: string; onlyOn?: true }
@@ -202,6 +204,8 @@ export const ANDROID_PARTS = [
   // answers the system's question where the simulator's Face ID does. The iPhone checks approvals in its rest part;
   // here they have a part of their own.
   { name: "cards-secret", test: "com.getinfinitary.app.journeys.CardsSecretJourney", iphone: "cards-secret" },
+  // docs/secrets.md, "From a phone": a server's keyring made and unlocked with its password typed on the phone.
+  { name: "cards-keyring", test: "com.getinfinitary.app.journeys.CardsKeyringJourney", iphone: "cards-keyring", keyring: true, owns: [SETTINGS_SCRIPT] },
   { name: "cards-secret-bring", test: "com.getinfinitary.app.journeys.CardsSecretBringJourney", iphone: "cards-secret-bring", devices: ["tablet"], why: "a bring card's tick rows and Bring into Secrets lay out in the wide layout's card column beside the sidebar" },
   { name: "secrets-approvals", test: "com.getinfinitary.app.journeys.SecretsApprovalsJourney", owns: [SETTINGS_SCRIPT] },
   { name: "take-over", test: "com.getinfinitary.app.journeys.TakeOverJourney", iphone: "take-over", standby: true },

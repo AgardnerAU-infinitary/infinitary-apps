@@ -181436,6 +181436,39 @@
               "tampered"
             ]
           },
+          "store": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "checking",
+                  "locked",
+                  "no-keyring",
+                  "no-store",
+                  "unanswered",
+                  "empty",
+                  "restart"
+                ]
+              },
+              "takesPassword": {
+                "type": "boolean"
+              },
+              "install": {
+                "type": "string"
+              },
+              "installRestarts": {
+                "type": "boolean"
+              },
+              "restart": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "state",
+              "takesPassword"
+            ]
+          },
           "home": {
             "anyOf": [
               {
@@ -181771,6 +181804,39 @@
               "uninitialized",
               "lost",
               "tampered"
+            ]
+          },
+          "store": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "checking",
+                  "locked",
+                  "no-keyring",
+                  "no-store",
+                  "unanswered",
+                  "empty",
+                  "restart"
+                ]
+              },
+              "takesPassword": {
+                "type": "boolean"
+              },
+              "install": {
+                "type": "string"
+              },
+              "installRestarts": {
+                "type": "boolean"
+              },
+              "restart": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "state",
+              "takesPassword"
             ]
           },
           "home": {
@@ -182376,6 +182442,55 @@
         },
         "required": [
           "kept"
+        ]
+      }
+    },
+    "inf:secrets:keyring": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "create": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "value",
+              "create"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string",
+            "enum": [
+              "unlocked",
+              "wrong",
+              "changed",
+              "unanswered",
+              "elsewhere",
+              "restart"
+            ]
+          }
+        },
+        "required": [
+          "answer"
         ]
       }
     },

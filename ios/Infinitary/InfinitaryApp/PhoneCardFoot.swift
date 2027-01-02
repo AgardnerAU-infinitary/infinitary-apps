@@ -38,6 +38,11 @@ extension PhoneCardPane {
         }
     }
 
+    /// The computer's keyring comes before this ask: its password's form stands where the secret's fields would.
+    var keyringFirst: Bool { secrets?.keyringFirst(card) ?? false }
+    /// A face that holds a masked field, so its reply is on the thread's back.
+    var asksSecret: Bool { keyringFirst || PhoneSecretAsk.of(card) != nil }
+
     /// Save secret stays with its masked fields on the face, and Bring into Secrets with its tick rows: on the back they
     /// would sit under the thread's plain field.
     func savesFromBack(_ action: PhoneJSON) -> Bool {
@@ -86,7 +91,7 @@ extension PhoneCardPane {
             }
             // On an ask to keep a secret no plain field sits beside the masked ones: the reply is on the thread's back,
             // as on the Mac, where Chat opens the thread beside the card.
-            if takesReply && pick == nil && PhoneSecretAsk.of(card) == nil {
+            if takesReply && pick == nil && !asksSecret {
                 PhoneCardReplyField(pane: self, side: .face).modifier(PhoneFaceOnly(angle: turnAngle))
                     // INF-3468: the field and the margin under it, the place a typing field in a scrolling card rests.
                     .background(alignment: .top) {
@@ -101,7 +106,9 @@ extension PhoneCardPane {
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in replyHeight = height; followCaret() }
             }
             if card.isPast { PhonePastCarried(words: sentWords, carried: card.value["carried"]) }
-            if pick == nil, !card.isPast, let ask = PhoneSecretAsk.of(card) {
+            if pick == nil, let secrets, keyringFirst {
+                PhoneKeyringForm(secrets: secrets, session: session, onCard: true).modifier(PhoneFaceOnly(angle: turnAngle))
+            } else if pick == nil, !card.isPast, let ask = PhoneSecretAsk.of(card) {
                 secretFields(ask).modifier(PhoneFaceOnly(angle: turnAngle))
             }
             if pick == nil, !card.isPast {
@@ -197,7 +204,7 @@ extension PhoneCardPane {
                 if let allow { allowReach(allow, back: back) }
                 PhoneChoiceRow {
                     // The Mac's Chat on a card with a masked field: the reply is typed on the thread's back, never beside it.
-                    if takesReply && !showsBack && PhoneSecretAsk.of(card) != nil {
+                    if takesReply && !showsBack && asksSecret {
                         Button { chatOnBack() } label: { Text(PhoneCardWords.chat) }
                             .buttonStyle(PhoneChoiceStyle(.secondary))
                             .disabled(!session.canChange)
@@ -207,7 +214,7 @@ extension PhoneCardPane {
                     if asking, let count = host.reading["of"].numeric {
                         answersCount(Int(count)).layoutValue(key: PhoneChoiceRow.Leading.self, value: true)
                     }
-                    ForEach(Array(footerOrder.filter { !savesFromBack($0) }.enumerated()), id: \.offset) { _, action in
+                    ForEach(Array(footerOrder.filter { !savesFromBack($0) && secrets?.replaces($0, on: card) != true }.enumerated()), id: \.offset) { _, action in
                         let lit = armed(action)
                         if !card.isPast, session.cardDrafts.takesReviewModels, PhoneReviewModels.offers(action) {
                             reviewChoice(action, armed: lit, keys: shown && back == showsBack)

@@ -144,7 +144,11 @@ Reads search for unlocked and locked paths separately: a locked match returns `l
 Its schema is made with `SECRET_SCHEMA_DONT_MATCH_NAME`, so searches match the store and slot alone: GNOME Keyring loads a keyring that is locked at its start, as after an automatic login, without each item's plain `xdg:schema`, and a search naming the schema would find nothing there and read a locked root as absent, then `lost`.
 Writes still set `xdg:schema` on each item.
 Writes check the collection before creating an item, never run a returned creation prompt, and replace existing items through SetSecret, which cannot request an unlock.
-Outside recovery, only two explicit capabilities may unlock: `LinuxSecretCustody.unlock()` invokes the service's unlock flow and its prompt, and `keyringPassword.open` sends a password typed in a window to GNOME Keyring's own password methods ("Opening GNOME Keyring with its password"); each checks the resulting lock state rather than treating a dismissed prompt or a sent password as success.
+Outside recovery,
+only two explicit capabilities may unlock:
+`LinuxSecretCustody.unlock()` invokes the service's unlock flow and its prompt,
+and `keyringPassword.open` sends a password typed in a window or on a phone to GNOME Keyring's own password methods ("Opening GNOME Keyring with its password");
+each checks the resulting lock state rather than treating a dismissed prompt or a sent password as success.
 The same gesture makes the default keyring when the store has none ("When the store needs setting up").
 Potentially blocking service calls run in Koffi's native worker pool; local memory allocation, decoding and release do not make service calls.
 A keyring that gives no answer is given up on, never waited on for good ("When the keyring does not answer").
@@ -294,7 +298,10 @@ A sealed home reads its credential, not the keyring, so it is never silent.
 
 #### Opening GNOME Keyring with its password
 
-GNOME Keyring also opens without its prompt: custody's `keyringPassword` (`KeyringPassword`, `src/core/secrets/custody.ts`) unlocks or makes the login keyring with a password typed in a window on another computer ("From a window on another computer"), for a first mate's computer with no screen.
+GNOME Keyring also opens without its prompt:
+custody's `keyringPassword` (`KeyringPassword`,
+`src/core/secrets/custody.ts`) unlocks or makes the login keyring with a password typed in a window on another computer ("From a window on another computer") or on a phone ("From a phone"),
+for a first mate's computer with no screen.
 It is offered only where the Secret Service answering now is GNOME Keyring, read from the bus without a prompt: the owner of `org.freedesktop.secrets` is the owner of `org.gnome.keyring`.
 KWallet, KeePassXC, macOS and Windows offer none.
 It calls GNOME Keyring's own password methods on `/org/freedesktop/secrets` (`org.gnome.keyring.InternalUnsupportedGuiltRiddenInterface`): `UnlockWithMasterPassword` on each locked keyring holding a custody item, or the default keyring where an item is still missing, and `CreateWithMasterPassword` for a keyring named login, set as `default` when the store did not make it so.
@@ -305,7 +312,12 @@ It never makes a second keyring: where one already exists it answers `changed`, 
 A first mate's computer with no screen shows no store prompt, since nobody would see it (`HostCapabilities["secrets"].screen`, `src/main/host/sessionScreen.ts`).
 It reads the screen at each Unlock and each ask: a yes when the app started with `DISPLAY` or `WAYLAND_DISPLAY`, otherwise whether the person's desktop session names one in `systemctl --user show-environment`, since a desktop start by systemd hands the app neither, and a no where no user manager answers.
 The display a run starts for itself is never a screen, because no one sees it.
-Its own Unlock and Set up keyring answer with a line saying so, naming a window on another computer where the store is GNOME Keyring, and the ask card draws no Unlock or Set up keyring, saying the same.
+Its own Unlock and Set up keyring answer with a line saying so,
+naming a window on another computer where the store is GNOME Keyring,
+and the ask card draws no Unlock or Set up keyring,
+saying where the password can be typed:
+on that card on a phone,
+or in a window's Settings.
 
 The root opens once per owner start and is read again at every use, so a locked or replaced root stops a use that was already approved.
 An owner that opened its store is kept until recovery replaces it, so its uses wait and run on it even once the store locks again.
@@ -584,7 +596,7 @@ When the first mate cannot confirm locally, its row starts a handoff to a reacha
 That Mac shows the confirmation on its Secrets page, outside the originating row; if it already has a question, the handoff does not start and leaves that question intact.
 Keep returns focus to the button that asked; after Forget, focus moves to the next secret, or Add secret when none is left.
 Each window that controls the first mate asks its own: the view it reads carries only the question that window asked, and only that window can spend its passes (`askingWindow`, `src/core/secrets/fromAWindow.ts`).
-A paired phone never sees these questions: it has no Secrets page.
+A paired phone never sees these questions: it has no Secrets page, only Secrets approvals ("From a phone").
 
 ### From a window on another computer
 
@@ -617,6 +629,53 @@ Each secret or use-history change a window on another computer makes - adding, r
 A window whose first mate's computer does not list the change shows the Secrets tab with one line saying to update Infinitary there and sends none of the five requests (`secretsNeedUpdateThere`, `viewBackend.ts`).
 Command search's Open Secrets opens the tab in every window that controls the first mate, and Move secrets from another tool starts there as the page's button does, refused with that update line while the tab offers no such button (`commandRefusals.ts`).
 The first mate's card for a page or a row of Secrets opens it in the window it was pressed in; an older window still refuses it there.
+
+### From a phone
+
+A paired phone or tablet has no Secrets page,
+but it can open a Linux computer's GNOME Keyring,
+so a phone can be the only controller of a server with no screen (the contract change `keyring-from-phone`).
+Settings → Secrets approvals shows there while the store keeps Secrets shut, whatever approvals read.
+
+`inf:secrets:approvals` carries `store` for a phone that lists the change (`storeNeeds`,
+`keyringFromAWindow.ts`):
+`locked`,
+`no-keyring`,
+`no-store`,
+`unanswered`,
+`empty`,
+`checking` or, once a save it could not confirm stopped Secrets, `restart`,
+whether a typed password opens it,
+and `restart` while the computer waits locked since its start.
+A keyring that holds nothing of Infinitary's reads `uninitialized` even while it is locked, so custody's `keyringPassword.locked()` tells `locked` from `empty`.
+`no-store` carries the line that installs GNOME Keyring on that system (`linuxStoreInstall.ts`,
+read from `/etc/os-release`),
+and `installRestarts` where the store's library was missing when Infinitary started.
+A system it has no line for sends none, and the phone names the package manager instead.
+A computer whose TPM keeps the key, a Mac and a Windows PC send no `store`, so the phone asks nothing, and neither does one whose Secrets is being restored or started over.
+KWallet and KeePassXC take no typed password, so the phone and the ask card say that only that computer's screen opens the store.
+The store's readings can wait on programs that do not answer, so after `STORE_ANSWER_MS` (3 seconds) the phone is told `checking`, and a change event brings the rest when it is read.
+
+The password goes in its own request, `inf:secrets:keyring`, over the paired connection's encryption, with `create` when it makes the keyring; a phone is refused a window's `inf:secrets:action`.
+The phone sends it only after its owner confirmed that one request with Face ID, a fingerprint or the device's passcode (`PhoneKeyringGate`), and a phone with no lock sends nothing.
+The home opens the keyring as it does for a window ("Opening GNOME Keyring with its password"),
+zero-fills its copy,
+records nothing of it and answers one word:
+`unlocked`,
+`wrong`,
+`changed`,
+`unanswered`,
+`elsewhere` or `restart`.
+A wrong password changes nothing.
+The phone clears its fields once it sends, and keeps, logs and shows the password nowhere.
+
+Where the form takes no password it has Check again, which reads the store once more and is off while the computer is out of reach.
+The same form takes the place of an ask card's fields and its Save,
+Unlock or Set up keyring while the store takes its password ("Asking to keep a secret"),
+stands above the card's own Check again where no store is installed,
+and a notice under the message box offers it while the computer waits locked since its start.
+An older home sends no `store`, so a phone whose approvals read `locked` names the computer to update; an older phone reads on the ask card to update itself.
+`settings.keyringPhone.test.ts` holds the home's half, and the kits' `PhoneKeyringTests` and `PhoneKeyringTest` try every reading of the store, typed pair and answer to the phone's question.
 
 ### Asking to keep a secret
 
@@ -1828,7 +1887,7 @@ A paired view reaches this through three channels, answered in `SecretsSettings`
   A signed Allow that moves the use to executing closes its approval card on every view without waiting for the program to finish.
 
 A computer that controls a first mate asks these three, `inf:secrets:bring` with the picked rows and any signed decision ("Bringing secrets from another tool"), `inf:secrets:keep`, which carries the values typed on an ask's card with its one-time pass ("Asking to keep a secret"), and Settings → Secrets' own requests ("From a window on another computer"); a use's rehearsal stays on the home (`docs/view.md`, "What the window asks").
-KWallet and KeePassXC need their own prompt; GNOME Keyring also accepts its password from another window ("From a window on another computer").
+KWallet and KeePassXC need their own prompt; GNOME Keyring also accepts its password from another window ("From a window on another computer") or a phone ("From a phone").
 
 ### A list that comes late
 

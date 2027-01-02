@@ -276,6 +276,8 @@ class PhoneSession(
     private val _messageLine = MutableStateFlow<String?>(null)
     /** The line under the message box while reading only and the computer still hears this phone's words: that it does, naming the side to update. */
     val messageLine: StateFlow<String?> = _messageLine.asStateFlow()
+    /** The computer takes a keyring password from a phone (docs/secrets.md, "From a phone"). */
+    var homeTakesKeyring = false; private set
     private val _homeTakesPictureSets = MutableStateFlow(false)
     /** The computer takes a message's pictures up to a whole set's size (`message-picture-sets`), not one each. */
     val homeTakesPictureSets: StateFlow<Boolean> = _homeTakesPictureSets.asStateFlow()
@@ -983,6 +985,7 @@ class PhoneSession(
         grouping.welcomed(PhoneContract.crewGrouping in changes)
         _homeTakesTailscale.value = PhoneContract.phoneTailscale in changes
         moveReach.homeKeepsGivenAddresses = PhoneContract.homeAddedAddresses in changes
+        homeTakesKeyring = PhoneContract.keyringFromPhone in changes
         _homeTakesPictureSets.value = PhoneContract.pictureSets in changes
         _homeTakesBack.value = PhoneContract.takeBackMessage in changes
         _homeTakesReports.value = PhoneContract.outputReport in changes

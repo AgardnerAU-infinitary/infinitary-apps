@@ -8,7 +8,7 @@ internal object PhoneHello {
         PhoneContract.reviewModelMenu, PhoneContract.allowMenu, PhoneContract.buildMenu,
         PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown, PhoneContract.removalNotice,
         PhoneContract.planStepsInBody, PhoneContract.sentPictures, PhoneContract.sentFiles, PhoneContract.cardLabelFacts, PhoneContract.pastCardFiles,
-        PhoneContract.secretsAsk, PhoneContract.secretsBring,
+        PhoneContract.secretsAsk, PhoneContract.keyringFromPhone, PhoneContract.secretsBring,
         // A picked voice from a later provider, which a computer calls no pick for a phone that does not list it.
         PhoneContract.liveVoiceSources,
         // The call's voice moves this phone's cards, lights a button it waits on the captain's yes for and names a

@@ -993,6 +993,8 @@ export type HostCapabilities = {
      * password typed in a window on another computer; only Linux composes it.
      */
     keyringPassword?: import("./secrets/custody").KeyringPassword;
+    /** What a phone says to install where a Linux computer has no secret store at all. */
+    storeInstall?: () => Promise<{ install?: string; installRestarts?: boolean }>;
     /**
      * Whether the store's prompt has a screen to show on now, asked at each
      * Unlock and ask card: on Linux, whether this user's desktop session has
