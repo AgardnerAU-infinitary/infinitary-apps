@@ -308,6 +308,8 @@ Uma tarefa iniciada pode ir para outro computador que roda trabalho.
 Abra o registro dela, pressione **Mover para um computador** e escolha para onde ela vai.
 Ela mantém a chave, o branch, os arquivos e o registro.
 A tarefa muda assim que o tripulante dela termina o que está fazendo; até lá, você pode pressionar **Cancelar mudança**.
+Na animação da tripulação, agrupada por computador, o tripulante dela continua trabalhando no lugar dele enquanto a mudança espera, e algumas das linhas dele se estendem em direção ao outro computador.
+Quando o trabalho atravessa, o tripulante é desenhado pela metade em cada computador até chegar, e o resumo dele diz para onde ele está indo.
 
 Quando o computador em que uma tarefa roda está desligado ou fora de alcance, **Mover para um computador** ainda funciona.
 A tarefa continua então a partir do commit mais recente que o computador onde seu imediato mora trouxe dele.

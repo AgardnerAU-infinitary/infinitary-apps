@@ -1586,6 +1586,16 @@ crew in cloud sandboxes sit in their provider's group after every computer,
 as on the desktop (`docs/crew-orbits.md`,
 "Crew in cloud sandboxes"),
 and freeze and dim with the first mate's computer's own crew while the phone cannot reach it.
+By computer,
+a started task that moves between two groups is drawn waiting,
+crossing and landed or stayed as on the desktop (`docs/crew-orbits.md`,
+"A task that moves between computers").
+`PhoneCrewMoves` ports that rule and its wires,
+and `PhoneCrewMovesTests` replays the desktop's own histories,
+wire places and boards (`PhoneCrewMoves.generated.json`).
+A crossing crewmate holds its second seat in `PhoneSceneRoster` only while its row says its work crosses;
+`PhoneSceneMotion` then keeps that half's last picture until the wires have come home.
+The crew summary and the crewmate's VoiceOver name say where it is moving (`PhoneTask.moveWords`).
 With No grouping, every crewmate in reach sits on the first mate's ring, which has no name, and an away computer's crew keep that computer's group.
 By project, the first mate's ring takes the middle project's name while its crew sit there, and otherwise has no name and no name button, as on the desktop.
 The middle project is the one project of the person's own with crew, else the phone's own project focus ("The project filter" below), as the window's focus on the desktop; a summary's light falls on its computer's crew, while the focus alone still lights its project, as on the desktop.

@@ -146,6 +146,8 @@ data class PhoneTask(
     val executionDeviceId: String? = null,
     /** The cloud sandbox an active task works in (the Mac's `taskSandboxSchema`); null for every other task and from an older Mac. */
     val sandbox: Sandbox? = null,
+    /** A started task's move for the crew animation (the Mac's `crewMoveSchema`); null with no move and from an older Mac. */
+    val crewMove: CrewMove? = null,
     val reviewOf: String? = null,
     val program: Boolean? = null,
     val workPosture: WorkPosture? = null,
@@ -522,6 +524,15 @@ data class PhoneTask(
             get() = name?.let { if (stopped) PhoneMessages.`placeSandboxStopped`(it) else PhoneMessages.`placeSandbox`(it) }
     }
 
+    /** Each end is a device id, `this-mac` or a sandbox's provider after `cloud:`; `toName` is the destination's own name (`computerMove`). */
+    data class CrewMove(val from: String, val to: String, val state: String, val toName: String? = null) {
+        /** Where it is moving, as the desktop's `crewMoveWords`; `home` is the computer's name, which the computer calls itself this computer. */
+        fun words(home: String): String? {
+            val to = toName?.let { if (it in PhoneContract.hereWords) home else it } ?: return null
+            return if (state == "moving") PhoneMessages.`placeMoving`(to) else PhoneMessages.`placeMovingWaits`(to)
+        }
+    }
+
     /** Where it runs when not on the first mate's computer itself, as said after its project in a crew summary. */
     val whereWords: String? get() = place?.where ?: sandbox?.words
 
@@ -746,6 +757,10 @@ data class PhoneTask(
                 tier = f.stringOr("tier"),
                 executionDeviceId = f.stringOr("executionDeviceId"),
                 sandbox = f.objOr("sandbox") { val s = PhoneFields.of(it); Sandbox(s.string("provider"), s.boolOr("stopped") == true) },
+                crewMove = f.objOr("crewMove") {
+                    val m = PhoneFields.of(it)
+                    CrewMove(m.string("from"), m.string("to"), m.string("state"), f.objOr("computerMove") { move -> PhoneFields.of(move).stringOr("to") })
+                },
                 reviewOf = f.stringOr("reviewOf"),
                 program = f.boolOr("program"),
                 workPosture = f.objOr("workPosture", WorkPosture::read),

@@ -122,6 +122,18 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
             name.map { stopped == true ? PhoneMessages.placeSandboxStopped(provider: $0) : PhoneMessages.placeSandbox(provider: $0) }
         }
     }
+    /// A started task's move for the crew animation (the Mac's `crewMoveSchema`), each end a device id, `this-mac` or a
+    /// sandbox's provider after `cloud:`; absent with no move and from an older Mac.
+    public let crewMove: CrewMove?
+    public struct CrewMove: Decodable, Sendable { public let from: String, to: String, state: String }
+    let computerMove: ComputerMove?
+    struct ComputerMove: Decodable, Sendable { let to: String }
+    /// Where it is moving, as the desktop's `crewMoveWords`; `home` is the computer's name, which the computer calls itself this computer.
+    public func moveWords(home: String) -> String? {
+        guard let crewMove, let name = computerMove?.to else { return nil }
+        let to = PhoneContract.hereWords.contains(name) ? home : name
+        return crewMove.state == "moving" ? PhoneMessages.placeMoving(to: to) : PhoneMessages.placeMovingWaits(to: to)
+    }
     /// Where it runs when not on the first mate's computer itself, as said after its project in a crew summary.
     public var whereWords: String? { place?.wordedWhere ?? sandbox?.words }
     public let reviewOf: String?

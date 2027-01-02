@@ -51,6 +51,8 @@
   "placeLacksMoved": "담당 선원이 샌드박스에 다음이 없다고 해서 클라우드 샌드박스에서 {to}(으)로 옮겼어요: {missing}",
   "placeLevelsWait": "대기 중: 수준에 있는 모델 가운데 이 작업이 실행되는 곳에서 지금 쓸 수 있는 것이 없어요. 설정 → 지능에서 그 모델을 제공하는 계정을 다시 켜거나 다른 모델을 수준에 넣으세요.",
   "placeModelWait": "이 작업을 맡을 수 있는 모델이 있는 컴퓨터를 기다리는 중이에요. 기존 작업은 시작한 곳에 그대로 있어요.",
+  "placeMoving": "{to}(으)로 옮겨 가는 중",
+  "placeMovingWaits": "{to}(으)로 옮겨 가려고 대기 중",
   "placeNamedModelWait": "요청한 모델 {model}을(를) 로그인으로 쓸 수 있는 컴퓨터를 기다리는 중이에요. 기존 작업은 시작한 곳에 그대로 있어요.",
   "placeOn": "{computer}에서",
   "placeOnOther": "다른 컴퓨터에서",

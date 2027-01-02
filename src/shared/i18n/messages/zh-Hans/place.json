@@ -51,6 +51,8 @@
   "placeLacksMoved": "已从云沙盒移到 {to}，因为它的船员说沙盒缺少：{missing}",
   "placeLevelsWait": "等待中：你的级别中没有可在此任务运行位置使用的模型。在 设置 → 智能 中恢复提供其中某个模型的账户，或把另一个模型放入某个级别。",
   "placeModelWait": "等待一台有模型能接手此任务的电脑。已有的工作留在开始的地方。",
+  "placeMoving": "正在移到 {to}",
+  "placeMovingWaits": "等待移到 {to}",
   "placeNamedModelWait": "等待一台登录可提供 {model}（你要求的模型）的电脑。已有的工作留在开始的地方。",
   "placeOn": "在 {computer} 上",
   "placeOnOther": "在另一台电脑上",

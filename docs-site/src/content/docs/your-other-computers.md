@@ -308,6 +308,8 @@ A started task can move to another computer that runs work.
 Open its record and press **Move to a computer**, then pick where it goes.
 It keeps its key, branch, files and record.
 The task moves once its crewmate finishes what it is doing; until then you can press **Cancel move**.
+In the crew animation grouped by computer, its crewmate works on in its own place while the move waits, with a few of its lines reaching toward the other computer.
+Once its work crosses, the crewmate is drawn half on each computer until it arrives, and its summary says where it is moving.
 
 When the computer a task runs on is off or out of reach, **Move to a computer** still works.
 The task then continues from the newest commit the computer where your first mate lives brought back from it.

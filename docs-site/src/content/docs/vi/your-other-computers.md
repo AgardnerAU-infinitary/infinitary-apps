@@ -308,6 +308,8 @@ Một tác vụ đã bắt đầu có thể chuyển sang một máy tính khác
 Mở hồ sơ của nó và nhấn **Chuyển sang một máy tính**, rồi chọn nơi nó sẽ đến.
 Tác vụ giữ nguyên mã, nhánh, tệp và hồ sơ của nó.
 Tác vụ chuyển đi khi thủy thủ của nó làm xong việc đang làm; cho đến lúc đó bạn có thể nhấn **Hủy chuyển**.
+Trong hoạt ảnh thủy thủ đoàn, khi nhóm theo máy tính, thủy thủ của nó vẫn làm việc tại chỗ trong lúc việc chuyển còn chờ, và vài đường nét của thủy thủ vươn về phía máy tính kia.
+Khi công việc đang chuyển sang, thủy thủ được vẽ một nửa ở mỗi máy tính cho đến khi tới nơi, và phần tóm tắt của thủy thủ cho biết đang chuyển đến đâu.
 
 Khi máy tính mà một tác vụ đang chạy trên đó bị tắt hoặc ở ngoài tầm với, **Chuyển sang một máy tính** vẫn hoạt động.
 Khi đó tác vụ tiếp tục từ commit mới nhất mà máy tính nơi thuyền phó của bạn sống đã mang về từ máy đó.

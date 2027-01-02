@@ -308,6 +308,8 @@ Eine gestartete Aufgabe kann auf einen anderen Computer wechseln, der Arbeit aus
 Öffne ihr Protokoll und drück **Auf Computer verschieben**, dann wähl, wohin sie geht.
 Sie behält ihr Kürzel, ihren Branch, ihre Dateien und ihr Protokoll.
 Die Aufgabe zieht um, sobald ihr Crewmitglied beendet hat, was es gerade tut; bis dahin kannst du **Umzug abbrechen** drücken.
+In der Crew-Animation, nach Computer gruppiert, arbeitet ihr Crewmitglied an seinem Platz weiter, solange der Umzug wartet, und einige seiner Linien strecken sich zum anderen Computer.
+Sobald seine Arbeit hinüberwechselt, ist es auf jedem der beiden Computer zur Hälfte gezeichnet, bis es ankommt, und seine Zusammenfassung sagt, wohin es umzieht.
 
 Ist der Computer, auf dem eine Aufgabe läuft, ausgeschaltet oder außer Reichweite, funktioniert **Auf Computer verschieben** trotzdem.
 Die Aufgabe macht dann mit dem neuesten Commit weiter, den der Computer, auf dem dein erster Offizier lebt, von dort zurückgeholt hat.

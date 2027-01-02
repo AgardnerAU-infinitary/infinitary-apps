@@ -3,6 +3,7 @@ import { linkKey } from "./boardDelta.ts";
 import { checkSnapshotSchema } from "./checkSnapshot";
 import { taskSandboxSchema } from "./cloudSandboxes";
 import { taskCostViewSchema } from "./costLimit";
+import { crewMoveSchema } from "./crewMove";
 import { CREW_STOP_OWNERS } from "./crewStopOwners";
 import { decisionCardsSchema } from "./decisionCards";
 import { recordDeliveryFactSchema } from "./deliveryFacts";
@@ -534,6 +535,8 @@ const taskViewShape = {
    */
   movable: z.literal(true).optional(),
   computerMove: computerMoveViewSchema.optional(),
+  /** That move's ends by id, for the crew animation. Absent with no move under way, and on an older home. */
+  crewMove: crewMoveSchema.optional(),
   /**
    * A switch of started work to another model that waits for its
    * crewmate's turn to end or runs now (docs/task-record.md, "Switching a

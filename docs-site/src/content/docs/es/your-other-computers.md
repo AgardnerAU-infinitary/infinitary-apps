@@ -308,6 +308,8 @@ Una tarea iniciada puede pasar a otra computadora que hace trabajo.
 Abre su registro y presiona **Mover a una computadora**, y luego elige adónde va.
 Conserva su clave, su rama, sus archivos y su registro.
 La tarea se mueve cuando su tripulante termina lo que está haciendo; hasta entonces puedes presionar **Cancelar la mudanza**.
+En la animación de la tripulación, agrupada por computadora, su tripulante sigue trabajando en su lugar mientras la mudanza espera, y algunas de sus líneas se extienden hacia la otra computadora.
+Cuando su trabajo cruza, el tripulante se dibuja a medias en cada computadora hasta que llega, y su resumen dice adónde se muda.
 
 Cuando la computadora donde se ejecuta una tarea está apagada o fuera de alcance, **Mover a una computadora** sigue funcionando.
 La tarea continúa entonces desde la confirmación más reciente que la computadora donde vive tu primer oficial trajo de ella.

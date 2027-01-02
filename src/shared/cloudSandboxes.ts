@@ -21,6 +21,9 @@ export const CLOUD_NAMES: Readonly<Record<CloudProvider, string>> = {
 export const knownProvider = (provider: string | undefined): CloudProvider | undefined =>
   CLOUD_PROVIDERS.find((known) => known === provider);
 
+/** A sandbox provider where a computer's id could stand, as a group of crew or a move's end: this, then its id. */
+export const CLOUD_GROUP = "cloud:";
+
 /**
  * The cloud sandbox a task's commands run in, named by its provider alone:
  * never the account, which only Settings shows. `provider` is a

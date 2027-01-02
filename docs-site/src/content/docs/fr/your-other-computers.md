@@ -308,6 +308,8 @@ Une tâche démarrée peut passer sur un autre ordinateur qui exécute le travai
 Ouvrez sa fiche et appuyez sur **Déplacer vers un ordinateur**, puis choisissez sa destination.
 Elle garde sa clé, sa branche, ses fichiers et sa fiche.
 La tâche se déplace une fois que son équipier a fini ce qu’il fait ; d’ici là, vous pouvez appuyer sur **Annuler le déplacement**.
+Dans l’animation de l’équipage, groupée par ordinateur, son équipier continue de travailler à sa place tant que le déplacement attend, et quelques-unes de ses lignes se tendent vers l’autre ordinateur.
+Quand son travail passe de l’un à l’autre, l’équipier est dessiné à moitié sur chaque ordinateur jusqu’à son arrivée, et son résumé dit où il va.
 
 Quand l’ordinateur sur lequel une tâche s’exécute est éteint ou hors de portée, **Déplacer vers un ordinateur** fonctionne quand même.
 La tâche reprend alors à partir du commit le plus récent que l’ordinateur où vit votre second en a rapporté.
