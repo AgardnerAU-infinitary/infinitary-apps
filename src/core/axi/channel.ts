@@ -63,6 +63,7 @@ import {
   type SecretsCommand,
   type UseCheckInput,
 } from "../secrets/requests";
+import { commandSchema } from "../session/toolArgs";
 import type { BoundTool } from "../session/tools";
 import type { TaskStopsAnswer, TaskStopsCommand } from "../tasks/taskStops";
 import { answerAppToolOp } from "./appToolCalls";
@@ -1516,7 +1517,7 @@ export class AxiChannel {
       .map((tool) => ({
         name: tool.name,
         description: tool.description,
-        parameters: tool.parameters as unknown as Record<string, unknown>,
+        parameters: commandSchema(tool),
         ...retiredFields(tool),
       }));
   }

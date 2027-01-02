@@ -59,6 +59,7 @@ import {
   createSupervisionLogTool,
 } from "../pi/supervisionTools";
 import { createTaskTools } from "../pi/taskTools";
+import { FIRSTMATE_RECORD_KNOWLEDGE_DESCRIPTION } from "../prompts/knowledgeWords";
 import { QUIET_MERGE_WORDS } from "../prompts/quietMergeWords";
 import { START_DIRECTION_NOT_SPAWNED } from "../prompts/startDirection";
 import { secretAskCardId } from "../secrets/askCard";
@@ -1273,7 +1274,13 @@ export function buildFirstmateTools(
     ...(knowledge
       ? filingOperations(
           host,
-          [bindTool(KNOWLEDGE_TOOL, knowledge), bindTool(RECORD_KNOWLEDGE_TOOL, knowledge)],
+          [
+            bindTool(KNOWLEDGE_TOOL, knowledge),
+            {
+              ...bindTool(RECORD_KNOWLEDGE_TOOL, knowledge),
+              description: FIRSTMATE_RECORD_KNOWLEDGE_DESCRIPTION,
+            },
+          ],
           {
             record_knowledge: (params) => {
               const scope = stringParam(params.scope);

@@ -39,7 +39,7 @@ import type {
 } from "@shared/workSecrets";
 import type { TasksRead } from "@shared/workTools";
 import { parseWithZodRefusal, zodRefusal } from "@shared/zodRefusal";
-import { type Static, type TObject, type TUnsafe, Type } from "typebox";
+import { type Static, type TObject, type TSchema, type TUnsafe, Type } from "typebox";
 import { z } from "zod";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import type { ProtectedPlaces } from "../files/fileReach";
@@ -896,6 +896,12 @@ export type BoundTool<N extends string = string, T extends TObject = TObject> = 
    * must leave fields added by tool wrappers intact.
    */
   validationFields?: TObject["properties"];
+  /**
+   * The whole shape of each field `parameters` serves open (`boundTool`'s `servedOpen`). The
+   * argument check reads it, and so do a command's template and help (`commandSchema`), so what a
+   * session is told and what a call may give stay as if the schema carried it.
+   */
+  wholeFields?: TObject["properties"];
   run: ToolRun;
   /**
    * The step before `run`, for a command that can wait on Git, a project's
@@ -936,6 +942,9 @@ export function boundTool<const N extends string, T extends TObject>(spec: {
   description: string;
   parameters: T;
   validationFields?: TObject["properties"];
+  wholeFields?: TObject["properties"];
+  /** Object or object-list fields served open, since their words or a guide spell them. */
+  servedOpen?: readonly ServedOpen<T>[];
   run: (params: Static<T>, signal?: AbortSignal) => ToolOutput | Promise<ToolOutput>;
   first?: (params: Static<T>) => FirstStep;
   refusalHints?: Readonly<Record<string, string>>;
@@ -944,7 +953,7 @@ export function boundTool<const N extends string, T extends TObject>(spec: {
     name: spec.name,
     label: spec.label,
     description: spec.description,
-    parameters: spec.parameters,
+    ...servedSchema(spec),
     ...(spec.validationFields ? { validationFields: spec.validationFields } : {}),
     ...(spec.refusalHints ? { refusalHints: spec.refusalHints } : {}),
     ...(spec.first
@@ -1036,6 +1045,51 @@ export function zodParameter<T>(
   });
 }
 
+/** An object served without its fields, since the words beside it or a guide spell them. */
+export function openObject<T>(options?: { description?: string }): TUnsafe<T> {
+  return Type.Unsafe<T>({
+    type: "object",
+    additionalProperties: true,
+    ...(options?.description !== undefined ? { description: options.description } : {}),
+  });
+}
+
+type ServedOpen<T extends TObject> = T extends TObject ? keyof T["properties"] & string : never;
+
+/**
+ * A tool's schema with its `servedOpen` fields served without their shapes,
+ * each because its own description or the guide read before it already spells
+ * that shape. The whole shape goes to `wholeFields`.
+ */
+function servedSchema<T extends TObject>({
+  parameters,
+  wholeFields,
+  servedOpen,
+}: {
+  parameters: T;
+  wholeFields?: TObject["properties"];
+  servedOpen?: readonly ServedOpen<T>[];
+}): { parameters: T; wholeFields?: TObject["properties"] } {
+  if (!servedOpen?.length) return { parameters, ...(wholeFields ? { wholeFields } : {}) };
+  const whole: TObject["properties"] = { ...wholeFields };
+  const open: TObject["properties"] = {};
+  const fields: TObject["properties"] = parameters.properties;
+  const required = parameters.required as readonly string[] | undefined;
+  for (const name of servedOpen as readonly string[]) {
+    const field = fields[name] as TSchema & { type?: string; description?: string };
+    const served =
+      field.type === "array"
+        ? Type.Array(openObject(), field.description ? { description: field.description } : {})
+        : openObject(field);
+    whole[name] = field;
+    open[name] = required?.includes(name) ? served : Type.Optional(served);
+  }
+  return {
+    parameters: Type.Object({ ...fields, ...open }) as unknown as T,
+    wholeFields: whole,
+  };
+}
+
 export { parseWithZodRefusal, zodRefusal };
 
 export type CrewmateTool<N extends string = string, T extends TObject = TObject> = {
@@ -1044,6 +1098,7 @@ export type CrewmateTool<N extends string = string, T extends TObject = TObject>
   label: string;
   description: string;
   parameters: T;
+  wholeFields?: TObject["properties"];
   /**
    * The tool bound to one crewmate's callbacks, or undefined when the
    * callbacks it needs are absent - then neither runtime serves it.
@@ -1070,18 +1125,31 @@ export function crewmateTool<const N extends string, T extends TObject>(spec: {
   description: string;
   parameters: T;
   validationFields?: TObject["properties"];
+  /** As `boundTool`'s. */
+  servedOpen?: readonly ServedOpen<T>[];
   bind: (
     delegate: CrewmateToolDelegate,
   ) => ((params: Static<T>, signal?: AbortSignal) => ToolOutput | Promise<ToolOutput>) | undefined;
 }): CrewmateTool<N, T> {
+  const { name, label, description, validationFields } = spec;
+  const served = servedSchema(spec);
   return {
-    name: spec.name,
-    label: spec.label,
-    description: spec.description,
-    parameters: spec.parameters,
+    name,
+    label,
+    description,
+    ...served,
     bind: (delegate) => {
       const run = spec.bind(delegate);
-      return run ? boundTool({ ...spec, run }) : undefined;
+      return run
+        ? boundTool({
+            name,
+            label,
+            description,
+            ...served,
+            ...(validationFields ? { validationFields } : {}),
+            run,
+          })
+        : undefined;
     },
   };
 }

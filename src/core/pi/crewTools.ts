@@ -1054,7 +1054,7 @@ export function createCrewTools(delegate: CrewDelegate) {
           },
           {
             description:
-              "Card and captain message this request concerns; omit otherwise. Routing context, never edit permission.",
+              "{card_id, captain_message_id}: the card and captain message this request concerns; omit otherwise. Routing context, never edit permission.",
           },
         ),
       ),
@@ -1066,6 +1066,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       // Its meaning rides the context block's computers rule (INF-992).
       files_from: Type.Optional(Type.String()),
     }),
+    servedOpen: ["response_context"],
     run: async (params) => {
       const response: import("@shared/crewResponses").AskedResponsePolicy = {
         mode: params.response_mode ?? "expected",
