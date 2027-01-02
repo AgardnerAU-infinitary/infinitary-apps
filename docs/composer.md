@@ -611,6 +611,12 @@ The iPhone, iPad and Android apps offer the same three in their own message box 
 
 The window opens with the main message enabled and focused in its first frame, unless a card is in front (`docs/keyboard.md`, "Where focus lands"), so a person can type at once, in every preset.
 Until the window's first read of the first-launch gate settles, the field takes words, pictures, files and hold-to-talk as always, and only a send waits (`firstRunUnread`, `src/renderer/src/app/composer.ts`): Enter keeps the words in the field and marks the send (`sendWaiting`).
+A read refused because this computer's own first mate is still out of reach settles nothing:
+the send stays marked through the start notice,
+however long the start takes,
+and the gate is read again once the first mate is back (`loadFirstRun`,
+`src/renderer/src/app/store.ts`).
+The page that holds the words stays too, so its pictures and files go with them (`docs/run.md`, "Drawn before the first welcome").
 Once the read settles with the input open, the marked send goes with the words the field then holds; when the read says the gate is up, the mark is dropped, the words stay in the held field and first-run setup goes on as its own flow (`docs/first-launch.md`).
 
 ## A draft started with words

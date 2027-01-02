@@ -530,7 +530,14 @@ The first mate stores each setting once and tells the window, the window applies
 - **Drawn before the first welcome.**
   The window is made at once, drawn with the look it keeps, while the command's first mate is still starting, instead of after its welcome (`BesideWindow.start`).
   What the window asks the first mate before that welcome, a message typed meanwhile among them, waits and goes in the order it was asked once the welcome was read and the window said it is here (`held`).
-  A first mate that never welcomes it leaves the window under its notice ("When the command stops" below), and what waited is refused as out of reach, so a message waiting comes back to the message box.
+  A first mate that never welcomes it leaves the window under its notice ("When the command stops" below),
+  and what waited is refused as out of reach;
+  a message sent before the welcome keeps waiting in the message box and goes once the first mate is ready (`docs/composer.md`,
+  "At launch").
+  A window that stood under that notice starts over on the welcome,
+  except while it holds words not yet sent and no first mate has answered it yet:
+  then the page stays and reads everything again,
+  since starting over would drop a waiting send and its files (`startWindowsOver`).
 - **A browser profile of its own.**
   Two programs cannot share one browser profile, so the window keeps its own in `window-profile` inside the data folder and holds its single-instance lock there, so a second launch brings the same window forward and only one window opens beside a command (`windowProfileDir`, `src/main/runCommand.ts`).
 - **The look and the keys follow the first mate's** (look_here=follow).

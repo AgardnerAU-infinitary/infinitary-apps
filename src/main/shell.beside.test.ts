@@ -807,6 +807,41 @@ describe("the window beside a command's first mate", () => {
     expect(at.relaunch).not.toHaveBeenCalled();
   });
 
+  // INF-25710: a message sent while the first mate was still starting was lost with its page when
+  // the start outlasted the window's wait, its words back in the box and its files gone. Once the
+  // first mate has answered, a page under a notice starts over as before.
+  it("keeps the page that holds words through a slow first start, and starts it over on a later stop", async () => {
+    const command = commandRun();
+    const at = besideShell(command.doorDir, {
+      records: {
+        running: true,
+        run: { ...JOINED, progress: { step: "door", since: new Date().toISOString() } },
+        lastStop: null,
+      },
+      readyMs: 20,
+    });
+    await at.start();
+    at.shell.windowUnsent(1, true);
+    const notice = () => {
+      const mac = at.shell.thisMac();
+      return "command" in mac ? mac.command?.state : undefined;
+    };
+    await expect.poll(notice, { timeout: 5_000 }).toBe("stopped");
+    await command.open().settled();
+    await expect.poll(notice, { timeout: 5_000 }).toBeUndefined();
+    await expect.poll(() => at.shell.dictationEnabled()).toBe(true);
+    expect(at.restartWindows).not.toHaveBeenCalled();
+    // The page kept reads everything again in place of starting over.
+    expect(at.shell.thisMac()).toHaveProperty("caughtUp");
+
+    at.command.records = stopped("quit", 0);
+    await command.stop();
+    await expect.poll(notice, { timeout: 5_000 }).toBe("stopped");
+    at.command.records = { running: true, run: { ...JOINED, pid: 42 }, lastStop: null };
+    await command.open({ ...JOINED, pid: 42 }).settled();
+    await expect.poll(() => at.restartWindows.mock.calls.length, { timeout: 5_000 }).toBe(1);
+  });
+
   // INF-4622: after an update from 0.6.3, a person's window never opened. A command that
   // welcomes the window and then never answers left the window waiting for its first answers
   // with no end, so it never drew; one whose door never opened left a window with nothing on it.
