@@ -3,6 +3,7 @@ import type { PressedBuildSettings } from "./buildSettings";
 import { type PlanEvent, planEventSchema } from "./planEvent";
 import { isAnswerKind, KINDS_BY_DELIVERABLE } from "./routingPolicy";
 import { shortTitleRefusal, TASK_TITLE_MAX } from "./taskTitle";
+import { workingBranchSchema } from "./workingBranch";
 
 /**
  * A plan's parts and what each needs (docs/task-graph.md, "An approved
@@ -128,8 +129,33 @@ export const planPartSchema = z.object({
   /** The part starts only once this event came, and its needs are met. */
   waits_for: planEventSchema.optional(),
   ...planTagWaitShape,
+  /**
+   * The branch the part's task starts from and its change goes into, filed as
+   * the task's own `into` (docs/forge.md, "A task's own branch"); the
+   * project's own when absent.
+   */
+  into: workingBranchSchema.optional(),
+  /**
+   * `into` is not a branch yet: starting the plan makes it from the project's
+   * own branch. Said rather than guessed, so a misspelled branch is refused
+   * instead of made.
+   */
+  into_new: z.literal(true).optional(),
 });
 export type PlanPart = z.infer<typeof planPartSchema>;
+
+/**
+ * Whether what a card declares reads as a plan, before its task is asked
+ * (`isPlanCard` in `src/core/orchestrator/planCards.ts`): parts, or steps its
+ * approval files. A design-only preview files nothing, so it never does.
+ */
+export function declaresPlan(declared: {
+  parts: readonly unknown[];
+  steps: readonly unknown[];
+  designOnly: boolean;
+}): boolean {
+  return !declared.designOnly && (declared.parts.length > 0 || declared.steps.length > 0);
+}
 
 /**
  * No fact bounds how many parts a plan files: its planner judges the plan's
@@ -141,10 +167,12 @@ export const planPartsSchema = z.array(planPartSchema);
 /**
  * The first mate's reading of words sent with the approval, applied to the
  * declaration in the same write: drop or include a part or step, replace a part's
- * needs or outside event, change its title, goal, project or kind, or set one
- * build apart from the settings the approval's button put on every build.
+ * needs or outside event, change its title, goal, project, kind or branch, or
+ * set one build apart from the settings the approval's button put on every
+ * build. Strict, so a field no change takes is refused, never dropped while
+ * the answer says the plan was filed.
  */
-export const planChangeSchema = z.object({
+export const planChangeSchema = z.strictObject({
   id: planRefSchema,
   drop: z.literal(true).optional(),
   /** Files a part or step whose `when` the captain's answers did not meet. */
@@ -157,6 +185,9 @@ export const planChangeSchema = z.object({
   needs: z.array(planNeedSchema).max(20).optional(),
   /** Sets the part's outside event, or with null files it without one. */
   waits_for: planEventSchema.nullable().optional(),
+  /** Sets the branch the part goes into, or with null files it into its project's own. */
+  into: workingBranchSchema.nullable().optional(),
+  into_new: z.literal(true).optional(),
   /**
    * The words sent about this one build, over what the approval's button set
    * on every build (docs/task-graph.md, "Settings picked at approval"): the

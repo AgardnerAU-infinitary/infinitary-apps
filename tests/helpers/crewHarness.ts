@@ -5,7 +5,7 @@
  * Each test file that drives a supervisor imports what it needs from here.
  */
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { KnowledgeService } from "@core/knowledge/knowledgeService";
@@ -67,7 +67,8 @@ import type { WorkShape } from "@shared/routingPolicy";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
 import { signInPlace } from "@shared/signIns";
 import { branchWorkGoesInto } from "@shared/workingBranch";
-import { afterEach, beforeEach, type Mock, onTestFinished, vi } from "vitest";
+import { afterEach, beforeEach, type Mock, vi } from "vitest";
+import { BACKGROUND_HOOK_MS, backgroundEnded, backgroundEndsWithTheCase } from "./backgroundEnds";
 import { completionCardBody } from "./completionCard";
 import { freshDatabase as openInMemoryDatabase } from "./database";
 import { type FakeSession, type FakeSessionOptions, fakeBinding, fakeSession } from "./fakeSession";
@@ -103,9 +104,25 @@ export type FakeCrewmate = FakeSession & {
   promptOrders: (string | undefined)[];
   finishPrompt: () => void;
   failPrompt: (message: string | Error) => void;
+  /** The folder it was opened in (`crewSessions`), shared by the copies a case spreads of it. */
+  opened: { cwd?: string };
   steer: Mock<ModelSession["steer"]>;
   dispose: Mock<ModelSession["dispose"]>;
 };
+
+const madeFolders = new Set<string>();
+
+/**
+ * Makes the folder a task's client runs in, which the stand-in workspace names and never makes: a
+ * failure is read as its folder's when none is there (`missingFolder`). Made only as a client fails,
+ * since real git started in a folder that stands outlasts `tick()`; and once, so a folder a case
+ * moved away stays away.
+ */
+export function makeTaskFolder(cwd: string | undefined): void {
+  if (!cwd || madeFolders.has(cwd)) return;
+  madeFolders.add(cwd);
+  mkdirSync(cwd, { recursive: true });
+}
 
 /**
  * A crewmate on a backend that cannot take guidance mid-turn: its
@@ -149,7 +166,8 @@ export function fakeCrewmate(options: FakeSessionOptions = {}): FakeCrewmate {
   const servedPrompts: string[] = [];
   const promptImageCalls: (Parameters<ModelSession["prompt"]>[1] | undefined)[] = [];
   const promptOrders: (string | undefined)[] = [];
-  const { prompt, steer, dispose } = session;
+  const { prompt, steer, dispose, emit } = session;
+  const opened: FakeCrewmate["opened"] = {};
   return Object.assign(session, {
     promptCalls,
     servedPrompts,
@@ -166,9 +184,47 @@ export function fakeCrewmate(options: FakeSessionOptions = {}): FakeCrewmate {
       session.aborts.push(failure);
     },
     finishPrompt: () => session.settle(),
-    failPrompt: (message: string | Error) => session.rejectPrompt(message),
+    opened,
+    emit: (event: Parameters<typeof emit>[0]) => {
+      if (event.type === "turn_failed") makeTaskFolder(opened.cwd);
+      emit(event);
+    },
+    failPrompt: (message: string | Error) => {
+      makeTaskFolder(opened.cwd);
+      session.rejectPrompt(message);
+    },
     steer: vi.fn(steer),
     dispose: vi.fn(dispose),
+  });
+}
+
+/**
+ * A Claude client stops its background tasks as its session is let go, says so with where each
+ * one's output is, and only then is gone (`ClaudeRollingSession.close`), after `closing` when given.
+ */
+export function saysStoppedAsItGoes(
+  crewmate: FakeCrewmate,
+  tasks: { id: string; description: string }[],
+  closing: Promise<void> = Promise.resolve(),
+): void {
+  const goes = crewmate.dispose.getMockImplementation();
+  crewmate.dispose.mockImplementation(() => {
+    setImmediate(async () => {
+      await closing;
+      crewmate.emit({
+        type: "background_work_changed",
+        count: 0,
+        tasks: tasks.map((task) => ({
+          ...task,
+          ended: {
+            status: "stopped",
+            by: "close",
+            output: { path: `/private/tmp/claude-501/tasks/${task.id}.output` },
+          },
+        })),
+      });
+      goes?.();
+    });
   });
 }
 
@@ -203,10 +259,20 @@ export function reopensRecorded(): {
  */
 export function crewSessions(
   paths: AppPaths,
-  open: (spec: SessionSpec) => Promise<ModelSession>,
+  opens: (spec: SessionSpec) => Promise<ModelSession>,
   specs: CrewmateSpec[] = [],
   alsoServes: readonly ("claude" | "antigravity")[] = [],
 ): Pick<CrewSupervisorOptions, "sessions" | "bind" | "sessionSpec"> {
+  const open = async (spec: SessionSpec): Promise<ModelSession> => {
+    try {
+      const session = await opens(spec);
+      if ("opened" in session) (session as FakeCrewmate).opened.cwd = spec.cwd;
+      return session;
+    } catch (caught) {
+      makeTaskFolder(spec.cwd);
+      throw caught;
+    }
+  };
   const others = Object.fromEntries(
     alsoServes.map((backend) => [backend, { backend, controlProfile: PI_CONTROL_PROFILE, open }]),
   );
@@ -278,20 +344,11 @@ export function readSteers(crewmate: FakeCrewmate): void {
 }
 
 /**
- * Holds the end of the case until every close this supervisor began has saved and parked its
- * working copy. The record reads closed before the copy is retired, and the park makes the warm
- * pool's folder under the app folder: one still running when the file's scratch folders are
- * removed makes the app folder again, and the run's temp check fails on it. Each step can start
- * the next, a retire its park and a park its deletion, so they are waited for in that order.
+ * The default branch a project's host names, as the app asks its host (src/core/orchestrator/homeCrew.ts).
+ * Without it a merge card's branch is read by git in the project's folder, on the real clock, which
+ * `tick` never waits for: whether a card named the branch then depended on the computer's load.
  */
-function closesEndWithTheCase(supervisor: CrewSupervisor, workspace: WorkspaceService): void {
-  if (!(workspace instanceof RealWorkspaceService)) return;
-  onTestFinished(async () => {
-    await supervisor.settling.closing.workspacesRetired();
-    await workspace.poolSettled();
-    await workspace.deletionsSettled();
-  });
-}
+const hostDefaultBranch = async () => "main";
 
 export function reboot(
   over: RebootOver,
@@ -315,9 +372,10 @@ export function reboot(
     broadcastEvent: () => {},
     broadcastCards: () => {},
     heldPartSince: (taskId, since) => new DecisionStore(over.db).heldPartSince(taskId, since),
+    hostDefaultBranch,
     ...given,
   });
-  closesEndWithTheCase(supervisor, over.workspace);
+  backgroundEndsWithTheCase();
   return supervisor;
 }
 
@@ -348,7 +406,8 @@ export type SetupExtras = {
    * computers that run work on the list (docs/helper.md,
    * "Automatic starts"); nothing asks those computers anything here.
    */
-  automatic?: Pick<AutomaticPlacement, "choose"> & Partial<Pick<AutomaticPlacement, "startRan">>;
+  automatic?: Pick<AutomaticPlacement, "choose"> &
+    Partial<Pick<AutomaticPlacement, "startRan" | "moveRefusal">>;
   /** What a project's host answers this computer's sign-in, for a task held on an organization. */
   projectReading?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["projectReading"];
   /** This computer's key and login for an account a project records. */
@@ -405,6 +464,7 @@ export type SetupExtras = {
   /** A model's Settings name (`ModelSlots.nameOf`). */
   modelName?: (model: { provider: string; id: string }) => string;
   serveability?: AccountServeability;
+  accountHeld?: CrewSupervisorOptions["accountHeld"];
   /** Where the first mate's reading of a refusal holds an account (`CrewSupervisorOptions.refusals`). */
   refusals?: CrewSupervisorOptions["refusals"];
   quotaGateCleared?: (ref: string, deviceId: string | null) => boolean | Promise<boolean>;
@@ -440,6 +500,7 @@ export type SetupExtras = {
   copiesOf?: CrewSupervisorOptions["copiesOf"];
   reviewGate?: CrewSupervisorOptions["reviewGate"];
   readPull?: CrewSupervisorOptions["readPull"];
+  openPulls?: CrewSupervisorOptions["openPulls"];
   mergedStory?: CrewSupervisorOptions["mergedStory"];
   openChange?: (
     taskId: string,
@@ -473,6 +534,7 @@ export type SetupExtras = {
   captainTimeZone?: CrewSupervisorOptions["captainTimeZone"];
   /** The commit name a crewmate session's shell carries (`workspace/commitName.ts`). */
   commitName?: CrewSupervisorOptions["commitName"];
+  folderRemotes?: CrewSupervisorOptions["folderRemotes"];
   /** A panel's held call was answered: the panel hears the choice (`HomeIntegrations`). */
   panelAskAnswered?: CrewSupervisorOptions["panelAskAnswered"];
   checkCi?: CrewSupervisorOptions["checkCi"];
@@ -503,8 +565,12 @@ export type SetupExtras = {
   taskCommands?: CrewSupervisorOptions["taskCommands"];
   /** Each computer's declared-run owner; absent, no crewmate's shell has the load command. */
   load?: CrewSupervisorOptions["load"];
+  /** Computer use on this computer; absent, no crewmate's shell has the computer command. */
+  computerUse?: CrewSupervisorOptions["computerUse"];
   /** This computer's task containers; absent, it opens none. */
   environments?: CrewSupervisorOptions["environments"];
+  /** The accounts at cloud sandbox providers on the harness's database; absent, none is connected. */
+  cloud?: (db: AppDatabase) => CrewSupervisorOptions["cloud"];
   /** The host's one clock (the ticker's), for the task record, the inbox and the supervisor. */
   now?: () => number;
   /** An account's binding; absent, every account binds to a Pi runtime. */
@@ -517,6 +583,9 @@ export type SetupExtras = {
   savedCards?: Card[];
   /** The computers that run work for this one, as the crew reads them. */
   machines?: CrewMachines;
+  /** What the home holds of each computer's heavy-run line, and its asking that line again; absent, unknown. */
+  lineWait?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["lineWait"];
+  askLine?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["askLine"];
   prepareReturnedFiles?: CrewSupervisorOptions["prepareReturnedFiles"];
   /** The crew's approval where a task runs (docs/managed-policy.md, "Approval modes"). */
   crewApproval?: CrewSupervisorOptions["crewApproval"];
@@ -679,6 +748,14 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
           ),
       })
     : undefined;
+  if (realWorkspace) {
+    // A first turn starts within a `tick()` here, and fake time never waits for the real git that
+    // reads a copy's hooks; that reading is copyHooks.integration.test.ts's.
+    const install = realWorkspace.installDependencies.bind(realWorkspace);
+    vi.spyOn(realWorkspace, "installDependencies").mockImplementation(async (cwd) =>
+      existsSync(join(cwd, "pnpm-lock.yaml")) ? install(cwd) : { outcome: "skipped" },
+    );
+  }
   const specs: CrewmateSpec[] = [];
   const sessionSpecs: SessionSpec[] = [];
   const open = vi.fn(async (spec: SessionSpec): Promise<ModelSession> => {
@@ -781,6 +858,11 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
             (taskId: string, preview: { result: import("@core/routing/router").RouteResult }) =>
               routed(taskId, preview.result),
           ),
+          propose: (
+            taskId: string,
+            preview: { result: import("@core/routing/router").RouteResult },
+          ) => routed(taskId, preview.result),
+          claimed: () => {},
           // The builder's served provider (R9): the routed model's, as the
           // real router reads it off routing_decisions.
           servedProvider: () => extras.routedModel?.provider,
@@ -813,6 +895,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.bind ? { bind: extras.bind } : {}),
     workspace: realWorkspace ?? workspace,
     repos,
+    hostDefaultBranch,
     tasks,
     cardStore,
     inbox,
@@ -838,6 +921,8 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.accountlessServes ? { accountlessServes: extras.accountlessServes } : {}),
     ...(extras.accountlessModels ? { accountlessModels: extras.accountlessModels } : {}),
     ...(extras.machines ? { machines: extras.machines } : {}),
+    ...(extras.lineWait ? { lineWait: extras.lineWait } : {}),
+    ...(extras.askLine ? { askLine: extras.askLine } : {}),
     ...(extras.prepareReturnedFiles ? { prepareReturnedFiles: extras.prepareReturnedFiles } : {}),
     ...(extras.personal
       ? {
@@ -852,6 +937,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
       : {}),
     ...(extras.crewApproval ? { crewApproval: extras.crewApproval } : {}),
     ...(extras.commitName ? { commitName: extras.commitName } : {}),
+    ...(extras.folderRemotes ? { folderRemotes: extras.folderRemotes } : {}),
     ...(extras.recallUpdateCard ? { recallUpdateCard: extras.recallUpdateCard } : {}),
     ...(extras.programProcess ? { programProcess: extras.programProcess } : {}),
     ...(extras.answerJson ? { answerJson: extras.answerJson } : {}),
@@ -862,6 +948,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.noteCutOff ? { noteCutOff: extras.noteCutOff } : {}),
     ...(extras.modelName ? { modelName: extras.modelName } : {}),
     ...(extras.serveability ? { serveability: extras.serveability } : {}),
+    ...(extras.accountHeld ? { accountHeld: extras.accountHeld } : {}),
     ...(extras.refusals ? { refusals: extras.refusals } : {}),
     ...(extras.quotaGateCleared ? { quotaGateCleared: extras.quotaGateCleared } : {}),
     ...(extras.quotaGateRefValid ? { quotaGateRefValid: extras.quotaGateRefValid } : {}),
@@ -871,6 +958,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.oldestRunningJob ? { oldestRunningJob: extras.oldestRunningJob } : {}),
     ...(extras.oldestLineJob ? { oldestLineJob: extras.oldestLineJob } : {}),
     ...(extras.environments ? { environments: extras.environments } : {}),
+    ...(extras.cloud ? { cloud: extras.cloud(db) } : {}),
     ...(extras.lineRun ? { lineRun: extras.lineRun } : {}),
     ...(extras.killJobs ? { killJobs: extras.killJobs } : {}),
     ...(extras.purgedFolders ? { purgedFolders: extras.purgedFolders(db) } : {}),
@@ -883,6 +971,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.reviewGate ? { reviewGate: extras.reviewGate } : {}),
     ...(extras.closePullRequest ? { closePullRequest: extras.closePullRequest } : {}),
     ...(extras.readPull ? { readPull: extras.readPull } : {}),
+    ...(extras.openPulls ? { openPulls: extras.openPulls } : {}),
     ...(extras.mergedStory ? { mergedStory: extras.mergedStory } : {}),
     ...(extras.githubRead ? { githubRead: extras.githubRead } : {}),
     ...(extras.webRead ? { webRead: extras.webRead } : {}),
@@ -913,6 +1002,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.classifier ? { classifier: extras.classifier } : {}),
     ...(extras.browsers ? { browsers: extras.browsers } : {}),
     ...(extras.load ? { load: extras.load } : {}),
+    ...(extras.computerUse ? { computerUse: extras.computerUse } : {}),
     ...(extras.browsers || extras.taskCommands
       ? {
           taskCommands: extras.taskCommands ?? {
@@ -945,11 +1035,12 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     },
     emptyCardField: (cardId) => cardDrafts.replied(cardId),
     keptCardDraft: (cardId) => cardDrafts.kept(cardId),
+    unsentCardWords: (cardId) => cardDrafts.unsentWords(cardId),
     endedCardDrafts: cardDrafts,
     giveBackCardDraft: (cardId, lifecycle, draft) =>
       void cardDrafts.giveBack(cardId, lifecycle, draft),
   });
-  closesEndWithTheCase(supervisor, realWorkspace ?? workspace);
+  backgroundEndsWithTheCase();
   const hooks: FirstmateHooks = {
     notifyOp: (wake, origin, ref) => {
       const line = served(wake);
@@ -961,6 +1052,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
   };
   supervisor.setFirstmateHooks(hooks);
   return {
+    hostDefaultBranch,
     supervisor,
     events,
     ops,
@@ -1014,9 +1106,10 @@ export function served(wake: WakeBody): string {
  * with `vi.waitFor`, since `tick` refuses the real clock.
  */
 export function fakeCrewTimersEachTest(): void {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await backgroundEnded();
     vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
-  });
+  }, BACKGROUND_HOOK_MS);
   afterEach(() => {
     if (vi.isFakeTimers()) vi.clearAllTimers();
     vi.useRealTimers();

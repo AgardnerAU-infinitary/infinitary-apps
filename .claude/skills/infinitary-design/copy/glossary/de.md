@@ -15,11 +15,12 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | a panel by <name> | ein Panel von <Name> | |
 | A phone (the item under Devices) | „Ein Telefon“ | Quoted mid-sentence. |
 | a stronger model | ein stärkeres Modell | |
+| Abandon (a plan card's button) | Verwerfen | Closes the plan and files none of it; never the word for Cancel. |
 | About (the phone's Settings row) | Über | Under This phone; holds the app's version and the privacy policy. |
 | account | Konto | |
 | action (an integration action) | Aktion | |
 | administrative template (Windows) | administrative Vorlage | Windows' own German word; the Group Policy editor's folder is „Administrative Vorlagen“. |
-| administrator password | Administratorpasswort | The account password for sudo, not a password to sign in over SSH. |
+| administrator password | Administratorpasswort | The account password for that computer’s SSH sign-in and sudo. |
 | advice (on a review's findings) | Rat | The Advise button: "Beraten". |
 | adviser (the model an Advise press asks) | Berater | On its finding card's Advice block. |
 | agent plugins | Agenten-Plugins | Only the plugins turned on in the person's coding agent; a panel stays "Panel". |
@@ -31,9 +32,11 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Always allow (secrets approval button) | Immer erlauben | Sets the secrets its run names to Always allowed. |
 | Always allowed (a secret's or an integration action's setting) | „Immer erlaubt“ | Quoted mid-sentence; the status line writes it bare. |
 | Always use | Immer verwenden | Quoted „Immer verwenden“ mid-sentence. |
+| any device (who the web address's switch lets in to the page) | jedes Gerät | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | Erscheinungsbild | As macOS German names it. |
 | approval mode (`allowedApprovalModes`) | Genehmigungsmodus | One of the Crew actions modes an organization's policy allows. |
 | approval screen (a provider's, before its model is turned on) | Bestätigungsbildschirm | |
+| Approve and build / Save and defer (a plan card's buttons) | Genehmigen und umsetzen / Sichern und zurückstellen | |
 | Approves secret uses (switch) | Gibt Geheimnisse frei | The computer's Settings → Devices should show the same words. |
 | Ask first | Vorher fragen | a Crew actions mode |
 | Asks first | Fragt vorher | |
@@ -57,7 +60,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | builder (the crewmate whose change a review reads) | Ersteller | The crewmate whose change a review reads; "der Anbieter des Erstellers". |
 | built in place | direkt im Ordner gebaut | Says where the work happened without "in place" jargon. |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | Cache-Markierung | |
-| Calendar, Drive, Docs, Sheets (Google's products) | Kalender, Drive, Docs, Tabellen | Google's own German names; Gmail stays Gmail. |
+| Calendar, Drive, Docs, Sheets (Google's products) | Kalender, Drive, Docs, Tabellen | Google's own German names; Gmail and Google Chat stay as they are. |
 | call (a voice call with the first mate) | Anruf | Masculine; the same word as an integration's "Aufruf" would blur the two, so a voice call is always "Anruf". |
 | call (one request an integration action sends) | Aufruf | Masculine; "{place} hat den Aufruf gestoppt". |
 | camera (a computer's own, which a card may ask for) | Kamera | Feminine. |
@@ -68,10 +71,12 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | certificate | Zertifikat | "CA-Zertifikat" for an organization certificate. |
 | certificate log (public, where certificates are recorded) | Zertifikatsprotokoll | "öffentliche Zertifikatsprotokolle". |
 | Chat (card button) | Chat | The established German word (der Chat); pages name it as the button shows. |
+| Chrome profile (one of several a person keeps in Chrome) | Chrome-Profil | As Chrome itself names it. |
 | CI's queue (where a check run waits) | Warteschlange seiner CI | As the app says it: „wartet in der Warteschlange seiner CI“; CI is feminine. |
 | claim (recorded claim) | Aussage | "Festgehaltene Aussage" |
 | clipboard | Zwischenablage | Where Copy value puts a secret's value. |
 | clone | klonen | "geklont", never "kopiert". |
+| cloud sandbox (a provider's, where a task's commands run) | Cloud-Sandbox | Feminine, plural "Cloud-Sandboxes". |
 | code host (where a project's repositories live, such as GitHub) | Code-Host | Masculine ("der Code-Host"), short beside "der Host des Projekts". |
 | collection | Sammlung | |
 | collector (an organization's OpenTelemetry collector) | Collector | Masculine ("dein Collector"), as OpenTelemetry's own German docs keep it; "OpenTelemetry-Collector" in full. |
@@ -138,6 +143,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Graphics chip | Grafikchip | The part of a computer that draws and runs local models, apart from its processors; the word a task's Use line shows its share by. |
 | Group Policy (Windows) | Gruppenrichtlinie | Windows' own German word. |
 | guest (an anonymous viewer of a shared card) | Gast | "Gast 3". |
+| guidance (a direction you have not confirmed) | Orientierung | "als Orientierung"; approves nothing. |
 | guidance (words held for a crewmate) | Hinweise |  |
 | hand-over folder | Übergabeordner |  |
 | harness (the program the crew runs in, which enforces its rules) | Laufumgebung | Feminine; "Infinitary ist seine eigene Laufumgebung". |
@@ -204,6 +210,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Notifications (the phone's Settings row) | Mitteilungen | Under This phone. |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | Auf Abruf / Schwer / Normal / Einfach, Schwierigkeit | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
 | on pace / empty (allowance verdicts) | im Plan / leer | "leer in 2h", "jetzt leer". |
+| one-use code (what connects a browser) | Einmalcode | |
 | Only this time (secrets approval button) | Nur dieses Mal | Gives the secret to one run. |
 | Order (the menu that sorts Community's Find) | Reihenfolge | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | außer Reichweite | Replaces offline and unreachable. |
@@ -278,8 +285,10 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Settings | Einstellungen | Plural, so "Die Einstellungen sind offen". |
 | sign (a commit), signing key | signieren, Signaturschlüssel | "signierte Commits"; never "anmelden", which is signing in. |
 | sign-in / sign in | Anmeldung / anmelden | "sich erneut anmelden". |
+| Sites that ask first | Websites, die zuerst fragen | |
 | skill (a runbook's, for crewmates) | Skill | Masculine, plural "Skills", as the Runbooks examples already say. |
 | spending budget (a pay-per-use account's own amount per day, week or month) | Ausgabenbudget | "Budget" alone on the button, the row and the task's facts; the crew "teilt ihre Arbeit ein" (paces) to it. |
+| spending limit (one the person set at the provider itself, such as OpenRouter) | Ausgabenlimit | Never the word for a spending budget, which Infinitary keeps. |
 | squash (the host's merge method) | Squash | Kept as GitHub's method name; "Squash" on the merge strip's call line. |
 | Stable, Alpha (the update channels) | Stabil, Alpha | Quoted in a sentence, as in: im Kanal „Stabil“. |
 | standing reply (your words kept on a task, which pass its holds) | stehende Antwort | |
@@ -345,5 +354,6 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Wrapped (the Usage view) | Wrapped | The feature's name, never translated. |
 | yes (a person's yes at a computer before another device drives it) | Zustimmung | „Ja“ alone reads as a button; „zustimmen“ for the verb, „Jede Zustimmung beenden“ for End every yes. |
 | Your asks (the task board view of your messages that started work) | Deine Anfragen | |
+| Your own Chrome (the Chrome a person browses with) | Dein eigenes Chrome | |
 | your plan's allowance | das Kontingent deines Tarifs | "Kontingent" replaces quota, rate limit and usage window. |
 | your project | dein Projekt | |

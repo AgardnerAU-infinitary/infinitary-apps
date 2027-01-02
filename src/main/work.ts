@@ -11,6 +11,7 @@ import type { HostKeychain } from "@core/host";
 import { hostEnv } from "@core/hostEnv";
 import { fseventsdHelperPath } from "@core/placed/fseventsdAutoRestart";
 import { macGraphics } from "@core/placed/macGraphics";
+import { networkReader } from "@core/placed/networkReader";
 import { silenceGuardHost } from "@core/silence/serverSide";
 import { dataFolderRefusal } from "@core/storage/dataFolderRefusal";
 import { keepDataFolderPrivate } from "@core/storage/ownerOnly";
@@ -31,7 +32,8 @@ import { readFoldersInUtilityProcess } from "./host/folderReadProcess";
 import { hostProbes } from "./host/hostProbes";
 import { createLocalDialProcessSpawner } from "./host/localDialProcess";
 import { keepServerUnpaused } from "./host/macPauseMark";
-import { nativeStandbyLock } from "./host/nativeSecrets";
+import { nativeStandbyLock, ownChromeKeyStore } from "./host/nativeSecrets";
+import { sessionScreen } from "./host/sessionScreen";
 import { createSetAsideProcessSpawner } from "./host/setAsideProcess";
 import { createSilenceGuardSpawner } from "./host/silenceGuardProcess";
 import { createTaskBrowserHost } from "./host/taskBrowser";
@@ -53,6 +55,9 @@ import { workContext } from "./workContext";
  * recording (`./frames/frameScheme.ts`).
  */
 registerFrameScheme();
+
+/** Read as this module loads, before `prepareWorkMode` points DISPLAY at a display no one sees. */
+const desktopScreen = sessionScreen(process.env);
 
 /**
  * The app started as `<app> work <command> ...` (docs/helper.md): it runs
@@ -279,11 +284,16 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
     : nativeStandbyLock({
         platform: hostPlatform(),
         flavor: place.flavor,
+        screen: desktopScreen,
       });
 
   const guardHost = silenceGuardHost(
     createSilenceGuardSpawner(join(mainDir, "silenceGuardProcess.js")),
-    { packaged: app.isPackaged, setting: settingFrom(process.env, "SILENCE_GUARD") },
+    {
+      packaged: app.isPackaged,
+      setting: settingFrom(process.env, "SILENCE_GUARD"),
+      reading: settingFrom(process.env, "MEMORY_READING"),
+    },
   );
   // The yes at this computer asks its person with a notification while the work runs here.
   const ask = askNotification({ isolated, packaged: app.isPackaged });
@@ -368,7 +378,18 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
     // its crewmate reaches it through this computer's own task channel
     // (docs/task-browser.md, "On another computer").
     browser: {
-      host: createTaskBrowserHost(),
+      host: createTaskBrowserHost(
+        undefined,
+        undefined,
+        "own-chrome-work",
+        isolated
+          ? undefined
+          : ownChromeKeyStore({
+              platform: hostPlatform(),
+              flavor: place.flavor,
+              screen: desktopScreen,
+            }),
+      ),
       spawner: createAxiProcessSpawner(join(mainDir, "axiProcess.js")),
       localDialProcess: createLocalDialProcessSpawner(join(mainDir, "localDialProcess.js")),
       binDir: app.isPackaged
@@ -378,6 +399,12 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
     // A file the home copies from here is set aside in a process of its
     // own, so the copy never drops this process's locks (docs/files.md).
     diskDiscovery: diskDiscovery(join(mainDir, "diskVolumeProcess.js")),
+    networkReader: () =>
+      networkReader({
+        packaged: app.isPackaged,
+        resourcesDir: process.resourcesPath,
+        appDir: app.getAppPath(),
+      }),
     ...(hostPlatform() === "darwin"
       ? {
           graphicsProcess: macGraphics({

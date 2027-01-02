@@ -22,6 +22,7 @@ import { START_DIRECTION_UNSET } from "../prompts/startDirection";
 import { formatServedLocalTime } from "../prompts/timeZone";
 import { tierFor } from "../routing/policy";
 import type { RouteResult } from "../routing/router";
+import type { SavedStep } from "../session/tools";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskLinkType } from "../storage/taskLinkStore";
 import type { TaskGate, TaskRecord, TaskStartPolicy } from "../storage/taskRecords";
@@ -94,6 +95,8 @@ export type TaskIntakeHost = {
   /** Let go of a crewmate's session (`CrewSessions.releaseSession`); `ended` when its task stops here. */
   releaseSession(runtime: TaskRuntime, ended?: boolean): void;
   forgetRuntime(taskId: string): void;
+  /** Saves a finished turn that waits; throws while the disk refuses it (`UnsavedWrites.saveTurnEnd`). */
+  saveTurnEnd(taskId: string): void;
   /** The interrupt request or outcome's timeline event. */
   recordInterrupt(
     taskId: string,
@@ -130,8 +133,8 @@ export type TaskIntakeHost = {
   ): Promise<void>;
   /**
    * Whether a standing direction could set new work's merging as it starts
-   * in this project: the merge decision use is on and a direction heard from
-   * the captain is served to its crew (`CaptainOverrides.startDirectionServed`).
+   * in this project: the merge decision use is on and a direction the
+   * captain confirmed is served to its crew (`CaptainOverrides.startDirectionServed`).
    */
   directionCanSetMerging(repoId: string): boolean;
   /** A started task the first mate's answer did not wait for; a failure wakes it. */
@@ -248,6 +251,59 @@ export class TaskIntake {
     return new IntakeAdvice(this.options, this.host).commissionAdvice(...args);
   }
 
+  /** The task a review ask names, refused for what a review takes no part of. */
+  private reviewNamed(
+    input: { foundOn?: string; shape: WorkShapeAsk },
+    reviewOf: string,
+  ): TaskRecord {
+    if (input.foundOn)
+      throw new Error(`${NOTHING_SPAWNED} A review is filed for no finding; omit found_on.`);
+    if (input.shape.in_folder)
+      throw new Error(`${NOTHING_SPAWNED} A review reads its builder's branch; omit in_folder.`);
+    // Review placement belongs to the builder, never a second choice.
+    if (input.shape.runs_on_ask?.trim()) {
+      const builder = this.resolveTaskRef(reviewOf, "review_of");
+      throw new Error(
+        `${NOTHING_SPAWNED} A review runs on its builder's computer: ${builder.key || builder.id} runs ${this.host.placement.reviewPlaceWords(builder)}. The same call without runs_on_ask starts the review there.`,
+      );
+    }
+    // A planning task has no branch to read: review_of critiques its plan card.
+    return this.resolveTaskRef(reviewOf, "review_of");
+  }
+
+  /**
+   * What the app's own record says of a review ask, or of an attempt that
+   * replaces another: the ask to save, thrown as its refusal when the record
+   * alone refuses it, or nothing for work that waits on neither. It waits on
+   * nothing (`savedAsks.ts`).
+   */
+  firstStep(input: {
+    title: string;
+    intent: SpawnIntent;
+    repoId?: string;
+    foundOn?: string;
+    shape?: WorkShapeAsk;
+  }): SavedStep | undefined {
+    assertDeliverableConstraints(input.intent, input.shape?.in_folder === true);
+    const reviewOf = input.shape?.review_of?.trim();
+    if (input.shape && reviewOf) {
+      const named = this.reviewNamed({ ...input, shape: input.shape }, reviewOf);
+      const on = { task: named.id };
+      if (named.kind === "work" && deliverableOf(named) === "answer") {
+        this.reviews.critiqueOnRecord(named.id, input.intent.constraints);
+        return { on, kind: "review" };
+      }
+      const head = this.reviews.reviewOnRecord(reviewOf, input.repoId).delivery?.headSha;
+      return { on, kind: "review", ...(head ? { head } : {}) };
+    }
+    const replaces = resolveEscalation(
+      (ref, param) => this.resolveTaskRef(ref, param),
+      input.shape?.escalate_from,
+      input.shape?.premium_ask,
+    );
+    return replaces && { on: { task: replaces.previous.id }, kind: "replace" };
+  }
+
   /**
    * Commission a crewmate (the spawn_crewmate tool). Fail-loud: an unknown
    * repoId rejects rather than silently landing in the default workspace.
@@ -295,7 +351,7 @@ export class TaskIntake {
      * What the first mate's spawn said of its merging beside autonomy_ask:
      * `project` when it left merging to the project on purpose, `unsaid`
      * when it said nothing, which a project change started now is refused
-     * for while a heard direction could set it (`directionCanSetMerging`).
+     * for while a confirmed direction could set it (`directionCanSetMerging`).
      * The app's own starts pass none.
      */
     merging?: "project" | "unsaid";
@@ -321,20 +377,9 @@ export class TaskIntake {
     // An independent review (delivery rigor phase 2) is its own commission:
     // the host briefs it from the record and holds nothing on the builder
     // (INF-1876).
-    if (input.shape?.review_of?.trim()) {
-      if (input.foundOn)
-        throw new Error(`${NOTHING_SPAWNED} A review is filed for no finding; omit found_on.`);
-      if (input.shape.in_folder)
-        throw new Error(`${NOTHING_SPAWNED} A review reads its builder's branch; omit in_folder.`);
-      // Review placement belongs to the builder, never a second choice.
-      if (input.shape.runs_on_ask?.trim()) {
-        const builder = this.resolveTaskRef(input.shape.review_of.trim(), "review_of");
-        throw new Error(
-          `${NOTHING_SPAWNED} A review runs on its builder's computer: ${builder.key || builder.id} runs ${this.host.placement.reviewPlaceWords(builder)}. The same call without runs_on_ask starts the review there.`,
-        );
-      }
-      // A planning task has no branch to read: review_of critiques its plan card.
-      const named = this.resolveTaskRef(input.shape.review_of.trim(), "review_of");
+    const reviewOf = input.shape?.review_of?.trim();
+    if (input.shape && reviewOf) {
+      const named = this.reviewNamed({ ...input, shape: input.shape }, reviewOf);
       if (named.kind === "work" && deliverableOf(named) === "answer")
         return this.commissionCritique(named.id, {
           started: "first-mate",
@@ -355,7 +400,7 @@ export class TaskIntake {
             ? { named: input.shape.override_model_id.trim() }
             : {}),
         },
-        input.shape.review_of.trim(),
+        reviewOf,
       );
     }
     // The first mate's tool cuts a long title before it gets here; any other
@@ -500,6 +545,8 @@ export class TaskIntake {
       },
       intent,
     );
+    // Before the fresh row exists: the attempt it replaces is let go with its last turn saved.
+    if (escalation) this.host.saveTurnEnd(escalation.previous.id);
     const graph = {
       ...(placement.parentId ? { parentId: placement.parentId } : {}),
       ...(input.priority !== undefined ? { priority: input.priority } : {}),
@@ -538,7 +585,7 @@ export class TaskIntake {
 
     // A standing direction sets merging only as work starts (docs/delivery-
     // rigor.md, "Merging set at start from a direction"), and this work starts
-    // in this call: while one heard from the captain could set it, a change
+    // in this call: while one the captain confirmed could set it, a change
     // in a project that asks first, whose spawn said nothing of its merging,
     // is refused before a row exists. A project that merges on its own needs
     // no direction to merge, so its spawn passes.
@@ -580,6 +627,8 @@ export class TaskIntake {
     // the claimed row instead of asking the first mate for the go again, and
     // the start reads the record once the attempt is closed.
     const superseded = escalation ? this.applyEscalation(escalation, taskId) : undefined;
+    // A start refused at once throws past the await below, and a rejection nobody hears is unhandled.
+    superseded?.catch(() => {});
     const started = this.host.startBehind(taskId, {
       requested: { by: "firstmate", spawned: true },
       message: { attachments: input.attachments ?? [], files: input.messageFiles ?? [] },
@@ -1003,6 +1052,14 @@ export class TaskIntake {
   private async applyEscalation(plan: EscalationPlan, freshId: string): Promise<void> {
     const fresh = this.options.tasks.get(freshId);
     if (!fresh) return;
+    this.recordEscalation(plan, fresh);
+    await this.supersedeAttempt(plan.previous.id, fresh.key || fresh.id);
+  }
+
+  private recordEscalation(
+    plan: Pick<EscalationPlan, "previous" | "stamp">,
+    fresh: TaskRecord,
+  ): void {
     // The captain's chosen link: provenance only. A discovered-from edge
     // gates no readiness and holds no close; the fresh attempt's start waits
     // for the close below through the spawn's `after` instead.
@@ -1013,7 +1070,29 @@ export class TaskIntake {
       attempt: plan.stamp.attempt,
       tier: plan.stamp.floor,
     });
-    await this.supersedeAttempt(plan.previous.id, fresh.key || fresh.id);
+  }
+
+  /**
+   * The rest of an escalation whose fresh row was filed before the app
+   * closed (`savedAsks.ts`): the rejected attempt closes as it would have,
+   * and one already closed goes on from its pull request. What is already
+   * done is not done again.
+   */
+  async finishEscalation(freshId: string): Promise<void> {
+    const { tasks } = this.options;
+    const fresh = tasks.get(freshId);
+    const stamp = fresh?.shape?.escalation;
+    const previous = stamp && tasks.resolve(stamp.from);
+    if (!fresh || !previous) return;
+    if (tasks.eventsOfKinds(freshId, ["escalated"]).length === 0)
+      this.recordEscalation({ previous, stamp }, fresh);
+    if (!TaskService.isClosed(previous)) {
+      await this.supersedeAttempt(previous.id, fresh.key || fresh.id);
+      return;
+    }
+    if (previous.closedReason === "superseded")
+      await this.host.settling.closing.closeOpenPullRequest(previous.id);
+    await this.clearSuperseded(previous);
   }
 
   /**
@@ -1063,10 +1142,15 @@ export class TaskIntake {
       void this.host.settling.closing.retireWorkspace(taskId, { keepAlways: true });
       this.options.inbox.purgeTask(taskId);
     }
-    this.host.cards.retireTaskCards(taskId, "superseded");
+    await this.clearSuperseded(record);
+  }
+
+  /** What goes with an attempt another one replaced: its cards, its reviews and what waited on it. */
+  private async clearSuperseded({ id, title }: TaskRecord): Promise<void> {
+    this.host.cards.retireTaskCards(id, "superseded");
     this.host.cards.scheduleBroadcast();
     this.host.broadcastCrewCounts();
-    await this.host.settling.closing.retireDeliveryChildren(taskId, record.title);
+    await this.host.settling.closing.retireDeliveryChildren(id, title);
     void this.host.sweepGates(this.host.now());
   }
 

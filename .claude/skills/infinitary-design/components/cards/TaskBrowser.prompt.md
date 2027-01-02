@@ -43,6 +43,7 @@ Hide sits in that corner on every tab of the task's card, in every state of the 
 - Back, Forward and Reload, 28 px icon buttons (Lucide `chevron-left`, `chevron-right`, `rotate-cw`).
   Navigation belongs to whoever has control, and watching is not control, so while the captain watches all three are marked off (`../core/IconButton.prompt.md`): dimmed, still Tab stops, their labels saying why (`Back the crewmate is driving`).
   While the captain has control they are enabled and move the captain's page.
+  From a press on one of them, a page picked in the tab strip or Close page until the browser answers, `WorkingMark` (`../core/Switch.prompt.md`) stands before the row's menu; Open again is a button of its own and reads `Working...` itself.
 - The address field takes the rest of the row, like a browser's address bar: a `--bg-1` field with a `--line-1` border and `--radius-m` corners.
   In order it holds:
   - the control button at its start, a small Button carrying the status dot before its words: `Take control` (secondary) while the crewmate drives or nobody does, `Take control` (primary) while the browser is paused for the captain's help, `Return control` (primary) while the captain has control, `Close page` (primary) on a page the captain's own click opened.
@@ -153,6 +154,13 @@ In the kept profile a browser opens only the sites it was allowed and the sign-i
 When a crewmate asks for help on a site the computer lists and its browser may not use it yet, its card's default is `Use my aurora.example sign-in`, beside `Sign in myself` and `Leave waiting` (`ResponseCard.prompt.md`).
 That click opens the page in the kept profile, signed in, hands it back to the crewmate, and opens this view, where the row reads `the crewmate is driving fresh look at the page`; the captain never takes control and types nothing.
 `Sign in myself` is the ordinary handoff above.
+
+**The captain's own Chrome.**
+On a computer whose tasks use the captain's own Chrome (Settings → Integrations, `components/integrations/IntegrationRow.prompt.md`), the same line under the row says where the page is, in the same size and colour, after every line above: `In your Chrome on Kitchen Mac, signed in as you.` A page that opened in Infinitary's own browser instead says why there: `In Infinitary's own browser, signed out. harbor-bank.example asks you on a card first.`, `… You stopped this task in your Chrome.`, `… Your Chrome on Kitchen Mac is closed.` or `… Your Chrome on Kitchen Mac does not answer.` The foot line leaves out its caption about sign-ins while the page is in the captain's Chrome, since this line says it.
+On a card that asks for a sign-in, the default is `Use harbor-bank.example in my Chrome`, beside `Sign in myself` and `Leave waiting`; while Chrome is closed it is `Open Chrome`, or `Open Chrome and use harbor-bank.example there`.
+On any other hand-off, such as a payment, the card keeps its own default and `Use harbor-bank.example in my Chrome` comes second, only where the site asks first or the captain stopped the task in Chrome; `Open Chrome` is not offered there.
+Once the page is there, one 44 px row under that line asks about later tasks: the legend `harbor-bank.example in your Chrome on Kitchen Mac. Later tasks:`, then the two radios `Ask me each time` and `Use it without asking`, drawn as the kept profile's.
+While the captain has control, Infinitary has let go of the tab: the page's place holds one centred line on `--bg-1`, `This tab is yours, in your Chrome on Kitchen Mac.`, no picture comes, the page's controls are off with that line as their reason, and the violet row reads `Infinitary let go of the tab, so nothing you do there is heard or recorded. Returning control lets the crewmate read and use the page you leave it on.` Once the captain stopped it, in Chrome or here, the stopped panel's detail says every tab stays theirs and that the task carries on in Infinitary's own browser until they allow Chrome again on its card.
 
 Settings → Secrets lists them last, under the micro label `Signed-in sites`, after Protected secrets, in every storage state and on every window (`components/secrets/SecretsTab`, "Signed-in sites"); a build without protected storage offers the tab for them alone.
 One `--text-sm --fg-2` line leads: "They stay in that computer's browser profile, not in protected storage."

@@ -74,6 +74,7 @@ export type FirstmateWakeKind =
   | "check-back-bound"
   | "turn-failed"
   | "commit-failed"
+  | "record-refused"
   | "program-bound"
   | "program-ended"
   | "build-row-filed"
@@ -184,10 +185,12 @@ export type OwnBatchWakeKind =
   | "batch-no-checks"
   | "batch-start-failed"
   | "batch-unmerged"
+  | "batch-merged-unknown"
   | "batch-sent-back"
   | "batch-rebuild"
   | "batch-trial-failed"
   | "batch-trial-not-started"
+  | "batch-fix-stopped"
   | "approval-left-line"
   | "batch-clash-merged"
   | "merge-line";
@@ -228,7 +231,12 @@ export type CrewmateForgeWakeKind = Extract<
 /** The crewmate kinds about checks and runs: `wakes.words.crewmate.checks.test.ts`. */
 export type CrewmateChecksWakeKind = Extract<
   CrewmateWakeKind,
-  "repair-assessed" | "main-check-observed" | "checks-settled" | "run-watch" | "job-exit"
+  | "repair-assessed"
+  | "repair-ended-late"
+  | "main-check-observed"
+  | "checks-settled"
+  | "run-watch"
+  | "job-exit"
 >;
 
 /** The crewmate kinds `jobWakes.ts` words but a job's exit: `wakes.words.crewmate.jobs.test.ts`. */

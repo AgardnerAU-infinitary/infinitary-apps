@@ -23,9 +23,9 @@ import {
 import { browserCommand } from "./commandWords";
 import type { PageRequest } from "./destinations";
 import {
-  atOrUnder,
   cookiesOfSite,
   coversSite,
+  nameAtOrUnder,
   namesPage,
   type SignedInSite,
   sameSignInSite,
@@ -131,7 +131,8 @@ export class SavedSignInGrants {
    * and the captain signs in - or the captain's own click opened it.
    */
   offerOf(browser: Browser): { offer?: OfferedSignIn } {
-    if (browser.captains) return {};
+    // In the person's own Chrome the page already has their sign-in, kept nowhere else.
+    if (browser.captains || browser.own) return {};
     const address = addressOf(browser, browser.current);
     if (!isWebAddress(address)) return {};
     const record = this.find(browser, siteOf(address));
@@ -367,14 +368,26 @@ export class SavedSignInGrants {
    * The captain took a browser whose crewmate asked for a sign-in: its
    * page reopens in the kept profile, at the same address, so what the
    * captain signs in to stays (docs/task-browser.md, "Signed-in sites").
+   * `ready` runs once, when no later step here replaces the page: as the
+   * kept one takes its place, before it loads, or on the page as it is when
+   * nothing reopens.
    */
-  async openForSignIn(taskId: string, browser: Browser): Promise<void> {
+  async openForSignIn(taskId: string, browser: Browser, ready: () => void): Promise<void> {
     const url = addressOf(browser, browser.current);
-    if (!isWebAddress(url) || browser.captains || !this.core.options.signIns) return;
-    if (insideOnly(browser, url)) return;
-    const moved = await this.move(taskId, browser, true, url);
+    if (
+      !isWebAddress(url) ||
+      browser.captains ||
+      browser.own ||
+      !this.core.options.signIns ||
+      insideOnly(browser, url)
+    ) {
+      ready();
+      return;
+    }
+    const moved = await this.move(taskId, browser, true, url, ready);
     // A stop ends the move too, and says nothing of the kept profile.
     if (!moved && this.core.browsers.get(taskId) === browser) {
+      ready();
       this.core.options.note?.(taskId, said("recordNoteHostBrowserKeptProfileFailed"));
     }
   }
@@ -600,9 +613,9 @@ export class SavedSignInGrants {
       ]),
     );
     // A name that covers the removed site too claims nothing, or names under this one would stay.
-    const claiming = [...others].filter((other) => !atOrUnder(key, other));
+    const claiming = [...others].filter((other) => !nameAtOrUnder(key, other));
     const anothers = (one: string): boolean =>
-      others.has(one) || claiming.some((other) => atOrUnder(one, other));
+      others.has(one) || claiming.some((other) => nameAtOrUnder(one, other));
     const sites = [
       key,
       ...[...(removed?.via ?? []), ...(removed?.opened ?? [])].filter((one) => !anothers(one)),
@@ -611,7 +624,7 @@ export class SavedSignInGrants {
     const names = [...(shown?.sites ?? [])];
     const under = names
       .map(([one]) => one)
-      .filter((one) => sites.some((site) => atOrUnder(one, site)) && !anothers(one));
+      .filter((one) => sites.some((site) => nameAtOrUnder(one, site)) && !anothers(one));
     const pages = names.filter(([, as]) => as === "page").map(([one]) => one);
     let failed = shown?.unread ?? false;
     try {
@@ -711,8 +724,15 @@ export class SavedSignInGrants {
     browser: Browser,
     kept: boolean,
     url: string,
+    replaced?: () => void,
   ): Promise<HostLoadOutcome | undefined> {
-    const outcome = await this.core.moveProfile(taskId, browser, kept, url);
+    const outcome = await this.core.moveProfile(
+      taskId,
+      browser,
+      kept ? "kept" : "fresh",
+      url,
+      replaced,
+    );
     if (!outcome || this.core.browsers.get(taskId) !== browser) return undefined;
     const site = siteOf(url);
     browser.notices.keep(

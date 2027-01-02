@@ -3,19 +3,23 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "electron-vite";
 import type { Plugin } from "vite";
 import { asciiSourcePlugin } from "./scripts/ascii-source";
+import { browserCopyPlugin } from "./scripts/browser-copy";
 import {
   buildFolderWatchHelper,
   buildFseventsdRestartHelper,
   buildGraphicsUseHelper,
   buildLoadSupervisor,
+  buildNetworkUseHelper,
   buildTaskKeeper,
 } from "./scripts/build-load-supervisor";
 import { bundleCatalogFencePlugin } from "./scripts/bundle-catalog-fence";
 import { BUNDLED_PACKAGES, bundledPackagesPlugin } from "./scripts/bundled-packages";
 import { frameLibPlugin } from "./scripts/frame-lib";
 import { writeCompiledMessages } from "./scripts/generate-messages";
+import { completeMigrationOrder } from "./scripts/migration-list";
 import { minifyMainPlugin } from "./scripts/minify-main";
 import { pageBundleFencePlugin } from "./scripts/page-bundle-fence";
+import { readyNodePty } from "./scripts/ready-node-pty";
 import { webBridgePlugin } from "./scripts/web-bridge";
 import { contractChangeFiles } from "./src/core/connection/contractChanges";
 import { contractRevisionFiles } from "./src/core/prompts/contractVersion";
@@ -24,6 +28,8 @@ import { PRODUCTION_CSP } from "./src/shared/csp";
 // The catalogs' compiled modules are built, never committed (docs/i18n.md,
 // "The catalog"): every build and dev run compiles the catalogs first.
 writeCompiledMessages(__dirname);
+// Before the bundler reads the core (scripts/migration-list.ts).
+completeMigrationOrder(__dirname);
 
 /**
  * Injects the section 4 CSP as a meta fallback into each built page.
@@ -137,7 +143,9 @@ export default defineConfig({
           buildFseventsdRestartHelper();
           buildFolderWatchHelper();
           buildGraphicsUseHelper();
+          buildNetworkUseHelper();
           buildTaskKeeper();
+          readyNodePty();
         },
       },
       bundledPackagesPlugin(__dirname),
@@ -226,6 +234,8 @@ export default defineConfig({
       ]),
       // The browser door's page entry, built on its own into out/web (scripts/web-bridge.ts).
       webBridgePlugin(__dirname, resolve(__dirname, "out/web")),
+      // The door's packed copy of both, which only a browser gets (scripts/browser-copy.ts).
+      browserCopyPlugin(__dirname),
     ],
   },
 });

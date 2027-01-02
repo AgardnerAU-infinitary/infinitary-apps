@@ -8,6 +8,7 @@ import {
   notificationsHereSchema,
 } from "../browserPush";
 import {
+  browserAnyDeviceRequestSchema,
   browserIdSchema,
   browserInviteSchema,
   browsersViewSchema,
@@ -67,6 +68,7 @@ import {
 import { schedulerAnswerSchema } from "../loadScheduler";
 import { macPromptSchema, macQuestionSchema } from "../macosQuestions";
 import { managedPolicySchema } from "../managedPolicy";
+import { memoryStoppedSchema } from "../memoryStopped";
 import { nearbyMacsViewSchema } from "../nearbyMacs";
 import { phonePushAnswerSchema, phonePushRegistrationSchema } from "../phonePush";
 import { computerDirectedSchema } from "../placement";
@@ -91,6 +93,7 @@ import { repoViewSchema } from "../repos";
 import { computerResourcesSchema, RESOURCE_TASK_USE_DEMAND } from "../resources";
 import { guestsTooSchema, runtimeFactSchema } from "../runsIn";
 import { remoteProofSchema } from "../secrets";
+import { setUpAskSchema, setUpRunSchema } from "../setUpRun";
 import {
   deviceSignInsSchema,
   forgeHostSchema,
@@ -199,9 +202,10 @@ export const deviceChannels = {
     request: z.tuple([remoteLoginAddressSchema, remoteLoginAddOptionsSchema.optional()]),
     response: remoteLoginAddAnswerSchema,
   },
-  // Setting the first mate up on another computer over SSH, from the
-  // welcome screen's Another computer (docs/first-launch.md, "Setting it up
-  // from here"): one step each call - its key line, the password once, the
+  // Setting a first mate up on another computer over SSH
+  // (docs/first-launch.md, "Setting it up from here"), asked by a window's
+  // program for the one run it holds, never by its page
+  // (`PROGRAM_ONLY_CHANNELS`): one step each call - its key line, the password once, the
   // question before making an account, the offer to connect where it already
   // runs - until the first mate there started. `home-at-cancel` stops the
   // one under way at its next step.
@@ -282,8 +286,9 @@ export const deviceChannels = {
     response: z.strictObject({ ok: z.boolean(), text: z.string().min(1).max(600) }),
   },
   // Where the running move stands, as its last push said, so a Devices tab
-  // opened mid-move shows it at once rather than at the next push; null with
-  // no move running (`home-move-steps.md`).
+  // opened mid-move shows it at once rather than at the next push; with none
+  // running, how the move ended that this app started again after, or null
+  // (`home-move-steps.md`, `home-move-undo-kept.md`).
   "inf:home-move:now": {
     effect: "read",
     surface: "core",
@@ -451,8 +456,9 @@ export const deviceChannels = {
     response: ownComputerNamesSchema,
   },
   // Built-in Tailscale device (INF-9620 part 1): off by default, toggled from
-  // Settings -> Devices (for the home or any connected computer) or via the
-  // first mate's consent card.
+  // Settings -> Devices (for the home or any connected computer), by
+  // `infinitary tailscale on` in its terminal (docs/run.md, "Tailscale by
+  // command") or via the first mate's consent card.
   "inf:devices:tailscale:get": {
     effect: "read",
     surface: "core",
@@ -507,6 +513,16 @@ export const deviceChannels = {
       }),
     ]),
     response: z.strictObject({ ok: z.literal(true) }),
+  },
+  // A computer that runs work says its guard stopped a program of the crew's
+  // before the computer ran out of memory (docs/run.md, "The hard memory limit").
+  // `kept` is false until the home has it for good, and the computer says it again.
+  "inf:work:memory-stopped": {
+    effect: "change",
+    surface: "core",
+    reach: "work",
+    request: z.tuple([memoryStoppedSchema]),
+    response: z.strictObject({ kept: z.boolean() }),
   },
   // A computer that runs work says its administrator's policy whole as it
   // reaches the home and on each change (docs/managed-policy.md, "On every computer").
@@ -1048,6 +1064,22 @@ export const deviceChannels = {
     request: z.tuple([z.enum(["join", "forget"])]),
     response: joinOutcomeSchema,
   },
+  // The one setup of a first mate on another computer this app runs, which
+  // its program holds (docs/first-launch.md, "Setting it up from here"):
+  // read as a window starts, and each press on it, false when it no longer
+  // applies. Every change is pushed as `inf:devices:set-up`.
+  "inf:devices:set-up-run": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: setUpRunSchema.nullable(),
+  },
+  "inf:devices:set-up-do": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([setUpAskSchema]),
+    response: z.strictObject({ ok: z.boolean() }),
+  },
   // Set up from your first mate's computer, at this app's first launch
   // (docs/view.md, "Joining"): this computer's addresses, its Remote Login
   // state and its check line, read without an administrator; its Sharing
@@ -1132,6 +1164,14 @@ export const deviceChannels = {
     request: z.tuple([]),
     response: okSchema,
   },
+  // Try again on the notice of a computer whose first mate moved away and left
+  // its record in place (docs/devices.md, "The computer it leaves").
+  "inf:devices:set-record-aside": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
+    response: okSchema,
+  },
   // Take over: a Mac that keeps a copy becomes the first mate's computer
   // while it is out of reach, once the person confirms it with Touch ID or
   // the password (docs/devices.md, "Taking over"). A kept first mate's id
@@ -1192,6 +1232,15 @@ export const deviceChannels = {
     reach: "views",
     request: z.tuple([]),
     response: browserTailscalePermissionSchema,
+  },
+  // Any device: the captain's switch beside the address, after the words that strangers can then
+  // reach the page.
+  "inf:browsers:any-device": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([browserAnyDeviceRequestSchema]),
+    response: browsersViewSchema,
   },
   // The card bodies and panels a paired browser mounts, which the door serves it under the key
   // its welcome named (docs/browser-door.md, "Frames").

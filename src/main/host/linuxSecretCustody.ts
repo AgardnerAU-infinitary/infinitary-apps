@@ -74,6 +74,8 @@ export type LibsecretApi = {
   setup(): Promise<CustodySetup | undefined>;
   /** Whether the store is GNOME Keyring, whose own password methods open a keyring without a prompt. */
   passwordOffered(): Promise<boolean>;
+  /** Whether the store's default keyring is there and locked, read without a prompt. */
+  defaultLocked?(): Promise<boolean>;
   /** Opens or makes the keyring with a typed password (`KeyringPassword.open`); never a prompt. */
   openWithPassword(
     store: string,
@@ -170,13 +172,18 @@ const LABEL: Record<CustodySlot, string> = {
   "authority-head": "Infinitary Secrets rules check",
   // i18n-exempt: an item's name in the person's keyring, kept beside its English siblings' names
   "task-uses-head": "Infinitary Secrets task access check",
+  // i18n-exempt: an item's name in the person's keyring, kept beside its English siblings' names
+  "project-uses-head": "Infinitary Secrets project access check",
+  // i18n-exempt: an item's name in the person's keyring, kept beside its English siblings' names
+  "standby-locks-head": "Infinitary Secrets copies check",
   "post-quantum": "Infinitary Standby Secrets post-quantum lock",
   "forge-sign-ins": "Infinitary sign-ins where projects live",
 };
 /**
- * What Unlock and setup wait on. `task-uses-head` is left out: it is missing
- * until the first task allowance, and a missing item here asks for the default
- * keyring. Where it alone reads locked, a kept allowance asks again.
+ * What Unlock and setup wait on. `task-uses-head`, `project-uses-head` and
+ * `standby-locks-head` are left out: each is missing until it is first made,
+ * and a missing item here asks for the default keyring. Where only one of them
+ * reads locked, a kept yes asks again, or a copy's locks wait to be saved.
  */
 const SLOTS: readonly CustodySlot[] = ["root", "authority-head"];
 
@@ -236,6 +243,13 @@ export function createLinuxSecretCustody(
       async offered() {
         try {
           return (await api?.passwordOffered()) ?? false;
+        } catch {
+          return false;
+        }
+      },
+      async locked() {
+        try {
+          return (await api?.defaultLocked?.()) ?? false;
         } catch {
           return false;
         }
@@ -483,6 +497,14 @@ export function libsecretFromService(native: LibsecretService): LibsecretApi {
           // Reading the alias starts a store the bus can start, so its names have an owner.
           await service.collection();
           return await service.gnomeKeyring();
+        } catch {
+          return false;
+        }
+      }),
+    defaultLocked: () =>
+      run(async (service) => {
+        try {
+          return (await service.collection())?.locked ?? false;
         } catch {
           return false;
         }

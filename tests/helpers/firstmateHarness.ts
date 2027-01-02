@@ -11,12 +11,13 @@ import type { PanelMounts } from "@shared/personal/mounts";
 import type { ModelsCatalogView, Slot } from "@shared/quota";
 import { parseServedInput, type ServedWakeOrigin, withoutWordsMarks } from "@shared/servedFrame";
 import { decode } from "@toon-format/toon";
-import { afterEach, beforeEach, expect, onTestFinished, vi } from "vitest";
+import { afterEach, beforeEach, expect, onTestFinished, TestRunner, vi } from "vitest";
 import { z } from "zod";
 import { heardFromActor } from "../../src/core/dispatcher/catalogDispatch";
 import { knowledgeHandlers } from "../../src/core/dispatcher/knowledgeHandlers";
 import type { IntegrationBinding, IntegrationsService } from "../../src/core/integrations";
 import { KnowledgeService } from "../../src/core/knowledge/knowledgeService";
+import { COMMAND_ANSWERED_REF } from "../../src/core/orchestrator/commandWakes";
 import { CrewSupervisor } from "../../src/core/orchestrator/crewSupervisor";
 import { emoteMark } from "../../src/core/orchestrator/emoteMarks";
 import {
@@ -49,6 +50,7 @@ import { TaskService } from "../../src/core/tasks/taskService";
 import { RepoRegistry } from "../../src/core/workspace/repoRegistry";
 import type { WorkspaceService } from "../../src/core/workspace/workspaceService";
 import { AdmissionClock } from "./admissionClock";
+import { BACKGROUND_HOOK_MS, backgroundEnded } from "./backgroundEnds";
 import { readContexts } from "./contextReader";
 import { freshDatabase as openInMemoryDatabase } from "./database";
 import { FAKE_CONTROL_PROFILE, fakeBinding, fakeSessionFactory, heldTools } from "./fakeSession";
@@ -710,6 +712,30 @@ function reactingSeats(
   return wrapped;
 }
 
+const madeIn = new WeakMap<object, WeakRef<FirstmateAgent>[]>();
+
+/**
+ * A wake opens the first mate's conversation in the background, and the opening makes folders
+ * under the app folder. A case can end with one under way, which would make the app folder
+ * again once the file's scratch folders are removed; the quit stops it and waits for it.
+ * One hook holds a test's agents weakly, or a long test would keep every case's agent until it
+ * ends (docs/test-cohorts/long-tests-close-databases.md).
+ */
+function disposeAtTestEnd(agent: FirstmateAgent): void {
+  const test = TestRunner.getCurrentTest();
+  const made = test && madeIn.get(test);
+  if (made) {
+    made.push(new WeakRef(agent));
+    return;
+  }
+  const first = [new WeakRef(agent)];
+  onTestFinished(async () => {
+    await Promise.all(first.map((held) => held.deref()?.dispose()));
+    await backgroundEnded();
+  }, BACKGROUND_HOOK_MS);
+  if (test) madeIn.set(test, first);
+}
+
 export function createTrackedAgent(
   options: ConstructorParameters<typeof FirstmateAgent>[0],
   tracking: { silent?: boolean } = {},
@@ -727,10 +753,7 @@ export function createTrackedAgent(
   admission.drainInbox = admissionClock.track(admission.drainInbox.bind(agent));
   const seat = admission.seat;
   seat.moveFlagship = admissionClock.track(seat.moveFlagship.bind(seat));
-  // A wake opens the first mate's conversation in the background, and the opening makes folders
-  // under the app folder. A case can end with one under way, which would make the app folder
-  // again once the file's scratch folders are removed; the quit stops it and waits for it.
-  onTestFinished(() => agent.dispose());
+  disposeAtTestEnd(agent);
   return agent;
 }
 
@@ -819,7 +842,7 @@ export const FIX_MERGE_RULE =
  * The core's catalog path for the `direction` line, as the dispatcher runs
  * it for the first mate (src/core/dispatcher.ts): the line's permission for
  * the wake the agent stamps, where the captain's words for it were heard
- * as the dispatcher sets it (`heardFromActor`), the knowledge service's
+ * and whose click stands behind it as the dispatcher sets them (`heardFromActor`), the knowledge service's
  * change, and the trail's word back to the agent.
  */
 export function bindDirections(agent: FirstmateAgent, knowledge: KnowledgeService): void {
@@ -878,13 +901,30 @@ export function toolsOf(specs: SessionSpec[]): Map<string, ToolHandle> {
  * this once at its top level.
  */
 export function fakeClockEachTest(): void {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await backgroundEnded();
     admissionClock.clear();
     vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
-  });
+  }, BACKGROUND_HOOK_MS);
   afterEach(() => {
     admissionClock.clear();
     if (vi.isFakeTimers()) vi.clearAllTimers();
     vi.useRealTimers();
   });
+}
+
+/**
+ * What the app's saved asks came to once each is carried out
+ * (docs/firstmate-runaway-hardening.md, "A command that saves first"): the
+ * answer of the newest that told the first mate, or nothing after a plain success.
+ */
+export async function carriedOut(f: {
+  settings: SettingsStore;
+  db: AppDatabase;
+}): Promise<string | undefined> {
+  await vi.waitFor(() => expect(f.settings.getFirstmateSavedAsks()).toEqual([]));
+  const told = f.db
+    .prepare("SELECT payload FROM inbox WHERE ref = ? ORDER BY id DESC LIMIT 1")
+    .get(COMMAND_ANSWERED_REF) as { payload: string } | undefined;
+  return told && (JSON.parse(told.payload) as { facts: { answer: string } }).facts.answer;
 }

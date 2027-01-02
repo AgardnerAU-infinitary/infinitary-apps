@@ -47,8 +47,10 @@ export function MenuSplit({
   menuLabel,
   items,
   picked,
+  off,
   onClear,
   onOpen,
+  onPointed,
   children,
 }: {
   /** Names this menu's parts in the page: `data-<mark>-split`, `-hairline` and `-menu`. */
@@ -62,8 +64,11 @@ export function MenuSplit({
   items: readonly CascadeItem[];
   /** Something other than the button's own start is picked, which `onClear` takes back. */
   picked: boolean;
+  /** Why the menu has nothing to open, which the chevron shows on rest and focus; the button still presses. */
+  off?: string;
   onClear: () => void;
   onOpen?: () => void;
+  onPointed?: () => void;
   children: SplitHalf;
 }) {
   const [open, setOpen] = useState(false);
@@ -72,6 +77,7 @@ export function MenuSplit({
   const { keys, "aria-keyshortcuts": shortcuts } = useCommandKeys(MENU_COMMANDS[mark]);
 
   const show = () => {
+    if (off !== undefined) return;
     setOpen(true);
     onOpen?.();
   };
@@ -81,7 +87,7 @@ export function MenuSplit({
   };
 
   const rest = useRestLabelWith<HTMLButtonElement>(
-    chevronLabel,
+    off ?? chevronLabel,
     { keys },
     {
       ref: trigger,
@@ -160,6 +166,8 @@ export function MenuSplit({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={chevronLabel}
+        aria-disabled={off !== undefined ? true : undefined}
+        aria-description={off}
         aria-keyshortcuts={shortcuts}
         disabled={busy}
         onClick={() => (open ? close() : show())}
@@ -171,12 +179,13 @@ export function MenuSplit({
           justifyContent: "center",
           border: 0,
           padding: 0,
-          cursor: busy ? "default" : "pointer",
+          cursor: busy || off !== undefined ? "default" : "pointer",
           color: primary ? "var(--on-accent)" : "var(--fg-2)",
-          background: lit === "chevron" && !busy ? litBackground : "transparent",
+          background:
+            lit === "chevron" && !busy && off === undefined ? litBackground : "transparent",
           borderStartEndRadius: radius,
           borderEndEndRadius: radius,
-          opacity: busy ? 0.4 : 1,
+          opacity: busy || off !== undefined ? 0.4 : 1,
           transition: "background var(--dur-fast) var(--ease-out)",
         }}
       >
@@ -194,7 +203,14 @@ export function MenuSplit({
           <path d="m6 9 6 6 6-6" />
         </svg>
       </button>
-      <MenuCascade open={open} label={menuLabel} items={items} trigger={trigger} onClose={close} />
+      <MenuCascade
+        open={open}
+        label={menuLabel}
+        items={items}
+        trigger={trigger}
+        onClose={close}
+        onPointed={onPointed}
+      />
     </span>
   );
 }

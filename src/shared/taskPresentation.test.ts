@@ -87,6 +87,12 @@ describe("one task status", () => {
     expect(parked).toMatchObject({ mark: "backlog", word: "Backlog", since: 9 });
     expect(taskStatusLabel(parked)).toBe("Backlog\u2003Started. Its work waits for your Start");
   });
+  // The captain, 2026-12-29: starting a saved plan reactivates its own task and builds nothing.
+  it("reads a saved plan as Backlog, waiting for the captain to reopen it", () => {
+    const saved = read({ status: "active", activity: "idle", backlogSince: 9, savedPlan: true });
+    expect(saved).toMatchObject({ mark: "backlog", word: "Backlog", since: 9 });
+    expect(saved.reason).toBe("Saved until you reopen the plan");
+  });
   // #357: a stop the crew declared names who stopped it and why on the tile.
   it("reads a crew stop as Backlog with who stopped it and why", () => {
     const why = "CONTRIBUTING.md asks a maintainer first";
@@ -402,6 +408,20 @@ describe("one task status", () => {
 // Mac mini", "as Builder") reads in that language on the Tasks row, the Now
 // panel, the crew summary and the phone's Tasks. Each reads the task as
 // `presentTask` gives it, from the place the core sends (`TaskPlacement.taskPlace`).
+describe("a task the app is doing something to", () => {
+  const savedAsk = { line: "Closing\u2003since 5:33 PM", since: 1 };
+  it("keeps its mark and word, and says what is being done as the reason", () => {
+    const waits = { workPosture: { state: "active", reason: "checks" } } as const;
+    const standing = read(waits);
+    expect(read({ ...waits, savedAsk })).toMatchObject({
+      mark: standing.mark,
+      word: standing.word,
+      reason: savedAsk.line,
+    });
+    expect(read({ status: "done", activity: null, savedAsk }).reason).not.toBe(savedAsk.line);
+  });
+});
+
 describe("a task's status, in the reader's language", () => {
   // INF-17669: the status word and the reason beside it came out English in
   // every window language, while the phone's already read in the person's.

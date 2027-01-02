@@ -33,6 +33,7 @@ const NAMED = {
   INFINITARY_ADD_COUNTER_URL: "http://127.0.0.1:9/adds",
   INFINITARY_PI_CATALOG_URL: "http://127.0.0.1:9/pi-dev",
   INFINITARY_CONNECTION_LOOPBACK_PORT: "40123",
+  INFINITARY_FAR_CONNECTION_PORT: "40124",
   INFINITARY_STAND_IN_ADDRESSES: " 192.168.1.20 , ,fd00::20",
   INFINITARY_JOINS_FROM_ANOTHER_MAC: "1",
   INFINITARY_STAND_IN_NETWORK_NAME: "studio",
@@ -48,6 +49,7 @@ const NAMED = {
   INFINITARY_OPENROUTER_DECISIONS_BASE_URL: "http://127.0.0.1:9/openrouter",
   INFINITARY_OPENCODE_GO_DECISIONS_BASE_URL: "http://127.0.0.1:9/opencode-go-decisions",
   INFINITARY_RELEASE_NOTES_DIR: "/stand-ins/notes",
+  INFINITARY_CLOUD_SANDBOX_URL: "http://127.0.0.1:9/cloud",
 };
 
 describe("readStandIns", () => {
@@ -80,6 +82,7 @@ describe("readStandIns", () => {
       addCounterUrl: "http://127.0.0.1:9/adds",
       piCatalogUrl: "http://127.0.0.1:9/pi-dev",
       loopbackPort: 40123,
+      farConnectionPort: 40124,
       addresses: ["192.168.1.20", "fd00::20"],
       joinsFromAnotherMac: true,
       networkName: "studio",
@@ -95,6 +98,7 @@ describe("readStandIns", () => {
       openRouterDecisionsBaseUrl: "http://127.0.0.1:9/openrouter",
       openCodeGoDecisionsBaseUrl: "http://127.0.0.1:9/opencode-go-decisions",
       releaseNotesDir: "/stand-ins/notes",
+      cloudAddress: "http://127.0.0.1:9/cloud",
     });
   });
 

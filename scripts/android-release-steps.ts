@@ -20,7 +20,7 @@ import { splitLevel } from "./ci-job-names.mjs";
 import { PLAY_PUBLISHED, phoneRuns, type PlayRelease, readGitHub, type Run } from "./phone-order.ts";
 
 type Environment = Record<string, string | undefined>;
-export type Step = Exclude<Mode, "upload" | "hand">;
+export type Step = Exclude<Mode, "upload" | "hand" | "listing">;
 
 const HOUR = 3_600_000;
 /** How long testers hold a build before everyone may get it: a full day, or less for a fix alone. */
@@ -63,7 +63,7 @@ const CHOICES = { none: "none", publish: "publish", "publish-before-testers-time
 /** A step's own inputs, checked without reading anything. */
 export function stepRequest(env: Environment, resolved: { mode: Mode; version: string; version_code: string }): StepRequest {
   const step = resolved.mode;
-  if (step === "upload" || step === "hand") throw new Error("An upload is no step of a build Play already holds.");
+  if (step === "upload" || step === "hand" || step === "listing") throw new Error("An upload or the store listing is no step of a build Play already holds.");
   const replaces = env.REPLACES ?? "";
   const things = env.THINGS_TO_TRY ?? "";
   const choice = CHOICES[(env.CAPTAIN_CHOICE || "none") as keyof typeof CHOICES];
@@ -90,11 +90,11 @@ export type PlayView = { closed: TrackView; production: TrackView };
 type Stage = "none" | "pending" | "live" | "halted";
 
 const DRAFT = "RELEASE_LIFECYCLE_STATE_DRAFT";
-const APPROVED = "RELEASE_LIFECYCLE_STATE_APPROVED_NOT_PUBLISHED";
+export const APPROVED = "RELEASE_LIFECYCLE_STATE_APPROVED_NOT_PUBLISHED";
 const UNSENT = "RELEASE_LIFECYCLE_STATE_NOT_SENT_FOR_REVIEW";
-const REJECTED = "RELEASE_LIFECYCLE_STATE_NOT_APPROVED";
+export const REJECTED = "RELEASE_LIFECYCLE_STATE_NOT_APPROVED";
 
-const listedStates = (view: TrackView, build: string) =>
+export const listedStates = (view: TrackView, build: string) =>
   view.listed.filter((release) => release.activeArtifacts?.some(({ versionCode }) => String(versionCode) === build)).map((release) => release.releaseLifecycleState);
 const inEdit = (view: TrackView, build: string) => view.releases.find((release) => release.versionCodes?.includes(build));
 
@@ -114,7 +114,7 @@ const buildsOn = (view: TrackView) =>
     ...view.listed.flatMap((release) => (release.activeArtifacts ?? []).map(({ versionCode }) => String(versionCode))),
   ])].sort((a, b) => Number(b) - Number(a));
 
-const publishedOn = (view: TrackView) => buildsOn(view).filter((build) => listedStates(view, build).includes(PLAY_PUBLISHED));
+export const publishedOn = (view: TrackView) => buildsOn(view).filter((build) => listedStates(view, build).includes(PLAY_PUBLISHED));
 
 /** The builds between testers and everyone: newer than any the public was given, and on a track. */
 export function onTheWay(play: PlayView): string[] {
@@ -123,6 +123,9 @@ export function onTheWay(play: PlayView): string[] {
     .filter((build) => Number(build) > newestPublic)
     .filter((build) => stageOn(play.closed, build) !== "none" || stageOn(play.production, build) !== "none");
 }
+
+/** The version and optional App Store journal watermark in android-release.yml's upload run name. */
+export const ANDROID_UPLOAD_TITLE = /^Infinitary for Android (\d+\.\d+\.\d+) — internal track(?: from [a-f0-9]{40}| — iPhone submission ([1-9]\d*))?$/;
 
 /** What this workflow's own runs say, which Play's API cannot. */
 export type Records = {
@@ -191,13 +194,12 @@ export function githubRecords(env: Environment, request: typeof fetch = fetch): 
     async fixAlone(build, stopped) {
       const all = await runs();
       // A replacement's upload also names its source (android-release.yml's run-name).
-      const uploadTitle = /^Infinitary for Android (\d+\.\d+\.\d+) — internal track(?: from [a-f0-9]{40})?$/;
       const versions = [stopped, build].map((code) => {
         const upload = all.find((run) => String(run.run_number) === code);
-        const version = uploadTitle.exec(upload?.display_title ?? "")?.[1];
+        const version = ANDROID_UPLOAD_TITLE.exec(upload?.display_title ?? "")?.[1];
         // The tag job comes last, so only an upload that passed tagged its source. A version that passed twice keeps the
         // first build's tag, which then names another build's source.
-        const tagged = all.filter((run) => run.conclusion === "success" && uploadTitle.exec(run.display_title)?.[1] === version);
+        const tagged = all.filter((run) => run.conclusion === "success" && ANDROID_UPLOAD_TITLE.exec(run.display_title)?.[1] === version);
         return tagged.length === 1 && tagged[0] === upload ? version : undefined;
       });
       if (versions.includes(undefined)) return { alone: false, why: "no android-v tag names each build's source alone" };
@@ -316,7 +318,7 @@ async function publishable(play: PlayView, records: Records, { build, replaces, 
     await notStopped(play, records, build);
     const waiting = buildsOn(play.production).find((code) => stageOn(play.production, code) === "pending");
     if (waiting) throw new Error(`Do not press Publish for build ${build}: it would send build ${waiting}, which waits on production, to everyone too. Take that one out first, by a halted request or in Play Console.`);
-    return { said: `Publish may be pressed now to give testers build ${build}. First read Publishing overview in Play Console: take out the store listing this build came with, which its production request sends again, and anything else but this build. Request soaking right after.` };
+    return { said: `Publish may be pressed now to give testers build ${build}. First read Publishing overview in Play Console: take out anything but this build. Request soaking right after.` };
   }
   const missing: string[] = [];
   const need = async (check: () => Promise<void> | void) => {
@@ -351,7 +353,7 @@ async function publishable(play: PlayView, records: Records, { build, replaces, 
   if (choice === "none") missing.push("The captain has not chosen Publish for it.");
   if (missing.length > 0) throw new Error(`Do not press Publish for build ${build}.\n${missing.join("\n")}`);
   return {
-    said: `Publish may be pressed now for build ${build}, on the captain's choice${short ? `, which accepts that the testers' time is short. ${time}` : `. ${time}`} First check that Publishing overview in Play Console lists only this build and the store listing sent with it.`,
+    said: `Publish may be pressed now for build ${build}, on the captain's choice${short ? `, which accepts that the testers' time is short. ${time}` : `. ${time}`} First check that Publishing overview in Play Console lists only this build.`,
   };
 }
 
@@ -399,7 +401,7 @@ async function resumed(play: PlayView, records: Records, { build }: StepRequest)
   return { changes, said: `Build ${build} is no longer stopped. If it had not reached everyone, request production for it again.` };
 }
 
-async function readPlay(call: PlayCall, editId: string): Promise<PlayView> {
+export async function readPlay(call: PlayCall, editId: string): Promise<PlayView> {
   const view = async (track: string): Promise<TrackView> => ({
     releases: ((await call("GET", `/edits/${editId}/tracks/${track}`)) as { releases?: Release[] }).releases ?? [],
     // Play answers a track with no release without a body.
@@ -409,12 +411,12 @@ async function readPlay(call: PlayCall, editId: string): Promise<PlayView> {
 }
 
 /**
- * Runs one step. `editId` is the edit that already holds the listing, which `closed` and `production` commit with the
- * build; the others open one of their own. Whatever refuses a step deletes the edit, so Play keeps nothing of it.
+ * Runs one step in an edit of its own, which holds the build's change alone and never the store listing. Whatever
+ * refuses a step deletes the edit, so Play keeps nothing of it.
  */
-export async function runStep(call: PlayCall, records: Records, request: StepRequest, { editId, now = Date.now() }: { editId?: string; now?: number } = {}): Promise<string> {
+export async function runStep(call: PlayCall, records: Records, request: StepRequest, { now = Date.now() }: { now?: number } = {}): Promise<string> {
   const { step, build, version } = request;
-  const id = editId ?? ((await call("POST", "/edits", {})) as { id: string }).id;
+  const { id } = (await call("POST", "/edits", {})) as { id: string };
   let kept = true;
   try {
     const play = await readPlay(call, id);
@@ -510,11 +512,9 @@ export async function dryRun(request: StepRequest): Promise<string> {
     fixAlone: async () => ({ alone: true, why: "" }),
     noLaterHalt: async () => undefined,
   };
-  const listing = request.step === "closed" || request.step === "production";
-  await runStep(call, records, { ...request, ...(request.step === "publishable" ? { choice: "publish" as const } : {}) }, listing ? { editId: "EDIT" } : {});
+  await runStep(call, records, { ...request, ...(request.step === "publishable" ? { choice: "publish" as const } : {}) });
   return [
     `Dry run: nothing was sent. These are ${request.step}'s requests to Google Play for build ${request.build} (${request.version}) when ${assumed}. EDIT stands for the id Play gives.`,
-    ...(listing ? ["Gradle Play Publisher opens EDIT and puts the store listing in it first."] : []),
     ...lines,
   ].join("\n");
 }

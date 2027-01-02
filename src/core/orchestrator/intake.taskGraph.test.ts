@@ -598,6 +598,7 @@ describe("the task graph (task-system P2)", () => {
           { text: "Not now", said: { m: "mergeButtonNotNow" } },
           { text: "Review carefully", said: { m: "mergeButtonReviewCarefully" } },
           { text: "Merge anyway", said: { m: "mergeButtonAnyway" } },
+          { text: "Merge without an approval", said: { m: "mergeButtonWithoutApproval" } },
         ])}"></template>` +
         // The status line (INF-3709's plan): a task with no checks has no
         // state, so the line holds only the reference - the project, and
@@ -1195,6 +1196,7 @@ describe("parent tasks with planned children", () => {
       id: card.id,
       title: "Task cards",
       body: "<p>Make task popovers normal cards.</p><p>Proposal default: one record.</p>",
+      asking: true,
       actions: [
         { id: "abandon", label: "Abandon" },
         { id: "defer", label: "Save and defer" },

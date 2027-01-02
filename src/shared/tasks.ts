@@ -1,7 +1,9 @@
 import { z } from "zod";
 import { linkKey } from "./boardDelta.ts";
 import { checkSnapshotSchema } from "./checkSnapshot";
+import { taskSandboxSchema } from "./cloudSandboxes";
 import { taskCostViewSchema } from "./costLimit";
+import { crewMoveSchema } from "./crewMove";
 import { CREW_STOP_OWNERS } from "./crewStopOwners";
 import { decisionCardsSchema } from "./decisionCards";
 import { recordDeliveryFactSchema } from "./deliveryFacts";
@@ -522,11 +524,19 @@ const taskViewShape = {
   /** Where it runs, in words, when another computer runs it; absent on this Mac. */
   place: taskPlaceSchema.optional(),
   /**
+   * The cloud sandbox an active task works in, from the moment its provider
+   * is picked. Such a task names no computer and no `place`, so a view that
+   * does not read this shows it with the home's own crew.
+   */
+  sandbox: taskSandboxSchema.optional(),
+  /**
    * Started work that may move to another computer now: the record offers
    * Move to a computer. Absent otherwise, and on an older home.
    */
   movable: z.literal(true).optional(),
   computerMove: computerMoveViewSchema.optional(),
+  /** That move's ends by id, for the crew animation. Absent with no move under way, and on an older home. */
+  crewMove: crewMoveSchema.optional(),
   /**
    * A switch of started work to another model that waits for its
    * crewmate's turn to end or runs now (docs/task-record.md, "Switching a
@@ -735,6 +745,15 @@ const taskViewShape = {
     })
     .optional(),
   /**
+   * What the first mate asked of it that the app is carrying out now, worded
+   * with when it was asked, such as its close
+   * (docs/firstmate-runaway-hardening.md, "A command that saves first").
+   * Absent otherwise, and on an older home.
+   */
+  savedAsk: z
+    .object({ line: z.string(), since: z.number(), said: saidPartSchema.optional() })
+    .optional(),
+  /**
    * Started work that went back to the backlog (INF-2062): when it went.
    * It waits there for Start with its work kept. Absent otherwise, and on an older home.
    */
@@ -746,6 +765,12 @@ const taskViewShape = {
    * moved it, and on an older home.
    */
   backlogStop: crewStopViewSchema.optional(),
+  /**
+   * It is a plan the captain saved, in the backlog: its start brings the
+   * plan's card back and builds nothing (docs/task-graph.md). Absent
+   * otherwise, and on an older home.
+   */
+  savedPlan: z.literal(true).optional(),
   /**
    * When the captain pinned it to the top of Tasks (INF-3127): it lists in
    * Pinned whatever its state. Absent while it is not pinned, and on an older home.
@@ -1109,7 +1134,25 @@ const taskDetailObject = taskViewSchema.extend({
    * and whether it holds - done or reported - derived at read, never
    * stored. Null when no basis was named.
    */
-  basis: z.object({ ref: z.string(), verified: z.boolean() }).nullable(),
+  basis: z
+    .object({
+      ref: z.string(),
+      verified: z.boolean(),
+      /**
+       * The task the reference names now, for the record's Builds on row
+       * (`recordBuildsOn`), and its newest answered card, when it has one.
+       * Absent when the reference no longer resolves, and from an older home.
+       */
+      task: z
+        .object({
+          id: z.string(),
+          key: z.string(),
+          title: z.string(),
+          cardId: z.string().optional(),
+        })
+        .optional(),
+    })
+    .nullable(),
   /** Firstmate's declared reason for building without a plan, if any. */
   skippedPlanBecause: z.string().nullable(),
   /** The rendered brief the crewmate ran from. */

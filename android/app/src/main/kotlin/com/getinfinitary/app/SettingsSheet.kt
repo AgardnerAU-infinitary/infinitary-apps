@@ -99,6 +99,7 @@ import com.getinfinitary.kit.PhoneRulePage
 import com.getinfinitary.kit.PhoneRunbooksPage
 import com.getinfinitary.kit.PhoneSettings
 import com.getinfinitary.kit.PhoneSettingsPlace
+import com.getinfinitary.kit.PhoneSubscriptions
 import com.getinfinitary.kit.PhoneUsagePage
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -149,6 +150,8 @@ fun SettingsSheet(
     opening: PhoneSettingsPlace? = null,
     /** Puts Settings away for a card Community had the computer raise. */
     openCard: (String) -> Unit = {},
+    /** Puts Settings away for the record of a task a change in Community names. */
+    openTask: (String) -> Unit = {},
     onClose: () -> Unit,
 ) {
     val palette = LocalPalette.current
@@ -158,7 +161,7 @@ fun SettingsSheet(
     val googleState = google?.state?.collectAsState()?.value
     val secrets = LocalSecrets.current
     val approvalsAnswer = secrets?.approvals?.collectAsState()?.value
-    val approves = secrets != null && secrets.standing != PhoneSecrets.Standing.Unavailable
+    val approves = secrets != null && secrets.showsApprovals
     var page by rememberSaveable {
         mutableStateOf(
             when {
@@ -240,8 +243,8 @@ fun SettingsSheet(
     LaunchedEffect(session, google) { session.follow { google?.refresh() } }
     // A page the computer stopped answering leaves for the list.
     LaunchedEffect(googleState?.read) { if (page == SettingsPage.Integrations && googleState?.read != true) page = SettingsPage.List }
-    // Secrets approvals leaves for the list once the computer stops offering them or a read of them fails. A window made
-    // anew waits for its first answer: until then the approvals read nothing, as after a failed read.
+    // Secrets approvals leaves for the list once the computer stops offering them. A window made anew waits for its first
+    // answer: until then the approvals read nothing. A read that fails keeps the last answer, so the page stays.
     var approvalsSeen by remember { mutableStateOf(false) }
     LaunchedEffect(approves, approvalsAnswer) {
         if (approves) approvalsSeen = true
@@ -305,6 +308,7 @@ fun SettingsSheet(
     }
     PhoneSheet(frosted, onClose = { if (page == SettingsPage.List) onClose() else back() }, tall = true, onKey = keys) {
         BackHandler(enabled = page != SettingsPage.List, onBack = back)
+        LocalSubscriptions.current?.let { SubscriptionSteps(session, it, PhoneSubscriptions.Place.Settings, frosted) }
         // Each page opens at its top, whatever the page it came from was scrolled to.
         val pageScroll = key(page, path.size) { rememberScrollState() }
         // Community waits under an item's page, and that under a file of it, each scrolled where it was left.
@@ -438,7 +442,7 @@ fun SettingsSheet(
                         else -> communityPage?.let { shown ->
                             Heading(PhoneMessages.`panelSettingsCommunity`())
                             // The words typed stay while an item's page shows.
-                            sides.SaveableStateProvider("side") { CommunityPage(shown, community, changes = changesOff == null, open, press) }
+                            sides.SaveableStateProvider("side") { CommunityPage(shown, community, changes = changesOff == null, open, openTask, press) }
                         }
                     }
                 }
@@ -448,6 +452,13 @@ fun SettingsSheet(
                 }
                 SettingsPage.Approvals -> if (secrets != null && approves) {
                     Heading(PhoneMessages.`phoneSettingsSecretsApprovals`())
+                    KeyringForm(session, secrets)
+                    if (secrets.homeNeedsUpdate) {
+                        Text(
+                            PhoneMessages.`phoneSecretsKeyringUpdateThere`(`computer` = mac.name), style = PhoneFonts.callout, color = palette.secondary,
+                            modifier = Modifier.testTag("keyring-update-there"),
+                        )
+                    }
                     ApprovalsSection(session, secrets)
                 }
                 SettingsPage.About -> {
@@ -608,7 +619,8 @@ private fun FoldSplit(prefs: PhoneFoldPrefs) {
 /**
  * Group crew animation is this phone's own choice (docs/android.md, "Grouping the crew"), shown where the computer shows
  * its own, ahead of Theme: once the computer answers its grouping and two projects of the person's own are on its
- * board, or a second computer runs work, or the choice is other than By computer. A pick is kept on this phone alone.
+ * board, or a second computer runs work, or crew work in cloud sandboxes, or the choice is other than By computer. A
+ * pick is kept on this phone alone.
  */
 @Composable
 private fun CrewGrouping(session: PhoneSession, appearance: PhoneAppearance, device: String) {
@@ -620,7 +632,8 @@ private fun CrewGrouping(session: PhoneSession, appearance: PhoneAppearance, dev
     val computers by session.computers.collectAsState()
     val grouping = PhoneCrewGrouping.drawn(saved, heard, groups)
     val own = board?.projects.orEmpty().count { project -> project.archived != true && project.repo?.let { it.kind != "personal" } == true }
-    if (!groups || (grouping == "computer" && computers.isEmpty() && own < 2)) return
+    val inCloud = board?.tasks.orEmpty().any { it.sandbox?.name != null }
+    if (!groups || (grouping == "computer" && computers.isEmpty() && own < 2 && !inCloud)) return
     val choices = listOf(
         PhoneChoice("computer", PhoneMessages.`settingsAppearanceCrewGroupingComputer`()),
         PhoneChoice("project", PhoneMessages.`settingsAppearanceCrewGroupingProject`()),
@@ -800,6 +813,8 @@ private fun approvalsState(secrets: PhoneSecrets, computer: String): String {
     // Each flow the standing reads beside the approvals the sheet already reads, so a new key or damage redraws the row.
     secrets.key.collectAsState().value
     secrets.damage.collectAsState().value
+    secrets.approvals.collectAsState().value?.store?.let { return it.summary }
+    if (secrets.homeNeedsUpdate) return PhoneMessages.`settingsSecretsStorageLocked`()
     return when (secrets.standing) {
         PhoneSecrets.Standing.Enrolled -> PhoneMessages.`phoneSettingsStateOn`()
         PhoneSecrets.Standing.Offered -> PhoneMessages.`phoneSettingsStateConfirm`(`computer` = computer)
@@ -910,7 +925,7 @@ private fun ComputerSettingsPage(
             Heading(page.title)
             when (page) {
                 SettingsPage.Projects -> pages.projects?.let { ProjectsPage(it) { id -> open(SettingsDetail.Project(id), false) } }
-                SettingsPage.Intelligence -> pages.intelligence?.let { IntelligencePage(it) }
+                SettingsPage.Intelligence -> pages.intelligence?.let { IntelligencePage(it, LocalSubscriptions.current) }
                 SettingsPage.Runbooks -> pages.runbooks?.let { RunbooksPage(it, settings, changes) }
                 SettingsPage.Usage -> pages.usage?.let { UsagePage(it, settings) }
                 SettingsPage.Automation -> pages.automation?.let { automation ->

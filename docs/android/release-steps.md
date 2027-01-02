@@ -7,11 +7,23 @@ It reads Google Play's own tracks, so a step done in Play Console counts.
 
 ## What starts a build
 
-- An iPhone version submitted for App Store review starts an Android build by itself, once the submission is sent.
-- A crash fix starts at once.
-- A view-breaking desktop release asks for an Android build first (`docs/alpha.md`, "The phone goes first").
+- Each iPhone and iPad version sent to App Store review owes a new Android build, even when no Android release note changed.
+  The first successful hourly look with no upload running and no build on its way to everyone offers the work to the crew.
+  A public build's five-day watch never holds up the next one.
+- A crash fix starts at once, without waiting for the owed build or the hourly look.
+- A desktop release does not trigger this rule.
+  A view-breaking desktop release has its own phone-first step (`docs/alpha.md`, "The phone goes first").
 
-Nothing starts while the last build is on its way to everyone, or when nothing changed for Android since that build.
+For an owed build, use the newest `android-build-owed` record and the next Android version.
+Before dispatch, read the current tracks and Android release runs again; an old offer is not permission to jump ahead of a build on its way or an upload already running.
+If an upload run already succeeded for that `iphone_submission` or a later one, do not dispatch it again.
+Otherwise dispatch `android-release.yml` on `main` with `move` `none`, `source` empty and `iphone_submission` from the record.
+Several submissions waiting together use one build from `main` as it stands then.
+If the run fails, check Play's internal track.
+If Play holds the build, fix the failed confirmation or tag without uploading again.
+Otherwise make a fresh request under a new version code; never rerun an upload with the same version code.
+After the upload passes, request `closed` and give testers three things to try (use basic Android checks when there are no relevant notes).
+Uploads and sending to testers need no yes; publishing to everyone always waits for the captain's own choice.
 
 ## The steps
 
@@ -19,16 +31,14 @@ Nothing starts while the last build is on its way to everyone, or when nothing c
 | --- | --- | --- | --- |
 | 1 · Upload | The crew | Dispatch with `move` `none`, and `source` for a crash fix; every Android check and the join on Android 10 through 15 run first | About half an hour |
 | 2 · To testers | The crew | `closed`, with `things_to_try`; once Google approves it, `publishable`, Publish in Play Console, then `soaking` | Google's review: 9 to 53 minutes so far |
-| 3 · Tell testers | The crew | One message asking testers to update now, and `production` in the same hour | Google reviews it while testers use it |
-| 4 · One day with testers | The crew | A check reads crashes, freezes and reports every hour | 24 hours; 6 for a fix alone |
+| 3 · To the public review | The crew | `production`, in the same hour as `soaking` | Google reviews it while testers use it |
+| 4 · One day with testers | The crew | `android-soak.yml` reads crashes, freezes and phones every hour (`docs/android/soak-check.md`) | 24 hours; 6 for a fix alone |
 | 5 · Publish | The captain | A card with the testers' result and what is missing, if anything; then `publishable` with `captain_choice`, and Publish in Play Console | The captain's click |
 | 6 · Everyone | The crew | The check runs hourly for a day, then each morning | Five days, which hold up nothing |
 
 Every build goes to testers without asking.
 The captain signs in to Play Console when it asks; the crew presses Publish there, for everyone only after the captain's choice.
-The message in step 3 goes once to the testers' Google Group and once to Discord,
-and names the same three things as the build's What's new text,
-which `closed` writes from `things_to_try`: three things separated by `|`.
+The build's What's new text names three things to try, which `closed` writes from `things_to_try`: three things separated by `|`.
 Testers report in `infinitary-feedback` on Discord, or in Play's private tester feedback.
 
 Google gives no time for when testers got a build, so its time with them counts from the first `soaking` request that passed.
@@ -41,20 +51,25 @@ Name the stopped build in `replaces` on `closed` and on `publishable`; any other
 ## Pass and stop
 
 A build passes with one full day with testers, 25 phones that used it, at least one each on Android 16 and 17, and no new crash, freeze or blocking report.
+A phone that never told its Android version or how its last run ended proves neither, so those 25 are phones that told how their last run ended (`docs/android/soak-check.md`, "What it reads").
 The card in step 5 comes when the day ends either way, and names what is missing.
-`publishable` with `captain_choice` `publish` checks the time, the review and the order; it cannot read phones or crashes, so the card names those.
+`publishable` with `captain_choice` `publish` checks the time, the review and the order; it reads no phones or crashes, so the card names those from the check's `print`.
 `publish-before-testers-time` records that the captain accepted a shorter time with testers.
 
 A build stops when:
 
 - with testers, one phone has a new crash or freeze, or someone cannot open the app, join, answer or send;
-- in public, two people have a new crash, until Google shows rates; after that, 1.09% of people have a crash or 0.47% a freeze.
+- in public, two people have a new crash, until Google shows a rate for crashes;
+- in public, once Google shows a rate, 1.09% of people have a crash or 0.47% a freeze, and at least two people are affected.
+
+When Google's rate reaches its limit and no second person is known, nothing halts: the check tells the crew, who tell the captain.
+Nothing halts either when two people have a new crash and Google's rate is under its limit, and the check tells the crew.
 
 ## When a build must stop
 
 1. **Halt it.**
    Request `halted`: phones that have the build keep it, and everyone else gets the version before.
-   A public build is halted at once, and the captain is told.
+   The hourly check asks for it at once when a public build must stop, and the captain is told.
 2. **If the request is refused**, press Halt on the release in Play Console.
    Google refuses a halt while it reviews something, and may refuse one when the track has no earlier published build.
    The stop counts from the request either way: no later step takes that build further.
@@ -67,6 +82,7 @@ A build stops when:
 
 If the testers' day ends before a fix is ready, the captain chooses to wait or to publish with the fault named.
 Request `resumed` only when the captain asks for it.
+A build put back over Google's rate stops again when that rate goes higher (`docs/android/soak-check.md`, "Pass, wait or stop").
 A build resumed in Play Console after a `halted` request needs a `resumed` request too, which records it.
 
 ## Build the fix on the build people have
@@ -113,13 +129,10 @@ No API presses it or tells whether Managed publishing is on, so read both in Pla
 Publish sends every approved change at once:
 
 - Press it only after a `publishable` request says it may be pressed.
-- `closed` and `production` each send the store listing with the build, and the listing has no testers' version.
-  Before the testers' Publish, take the listing out, so the overview lists that build alone.
-  It then waits under the changes not yet sent for review: leave it there, and `production` sends it again.
-  At everyone's Publish, the listing sent with the build goes with it.
-- When the overview lists anything else, take that out first.
+- When the overview lists anything but that build, take it out first.
+  No step sends the store listing, which goes in [a request of its own](play-listing-request.md) and has no testers' version.
 - When a build waits for Send for review, press that: Google reviews nothing before it.
-  Never press it for the listing alone, since Google refuses `production` and a halt while it reviews anything.
+- Send the listing, or press Send for review for it, only when no build is on its way to everyone, since Google refuses `production` and a halt while it reviews anything.
 
 Google does not say whether a halt or a resume also waits for Publish.
 Read it in Play Console at the first real halt, and write the answer here.

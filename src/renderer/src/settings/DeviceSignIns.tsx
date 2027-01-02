@@ -21,7 +21,9 @@ import { CustomApiDialog, CustomApiForm } from "../accounts/CustomApiForm";
 import { deviceCustomClient } from "../accounts/customApiClient";
 import { computerFlow, type SignInView } from "../accounts/signInFlow";
 import { choicesForUseOn, type UseOnProject, useUseOnProjects } from "../accounts/UseOnPanel";
+import { sendForAnswer } from "../app/predictedCards";
 import "../accounts/customApi.css";
+import { linkNow } from "../app/sentChanges";
 import { useShellStore } from "../app/store";
 import { type StripTab, TabStrip } from "../design/core/TabStrip";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
@@ -40,6 +42,7 @@ import { DeviceSignInWait, deviceSignInWaitLine } from "./DeviceSignInWait";
 import { checkLineKey, checkModels, computerModelCheck, useModelChecks } from "./modelChecks";
 import { rowAt, type SettingDraw } from "./settingSave";
 import { onDevice, useDeviceSignInsSave } from "./useDeviceSignIns";
+import { sayInWindow } from "./useSettingSave";
 
 /**
  * Settings -> Intelligence, grouped by computer (design skill
@@ -123,6 +126,12 @@ function computerEdits(deviceId: string, save: DevicesSave) {
         ACCOUNT_DRAWS.pin(providerId, pinned),
         rowAt(id, "pin"),
       ),
+    tryAgain: (id: string) =>
+      edit(
+        () => accounts.tryAgain(id, deviceId),
+        ACCOUNT_DRAWS.tryAgain(id),
+        rowAt(id, "try-again"),
+      ),
     keepGoing: (id: string, on: boolean) =>
       edit(
         () => accounts.keepGoing(id, on, deviceId),
@@ -196,6 +205,7 @@ function computerActions(
     rename: (account, label) => edits.rename(account.id, label),
     setEnabled: (account, enabled) => edits.setEnabled(account.id, enabled),
     pin: (account) => edits.pin(account.providerId, account.id, account.pinned ? null : account.id),
+    tryAgain: (account) => edits.tryAgain(account.id),
     keepGoing: (account) => edits.keepGoing(account.id, !account.keepGoingOnCredits),
     remove: (account) => edits.remove(account.id),
     savedReset: (account) => applySavedReset(deviceId, account.id),
@@ -629,7 +639,11 @@ function applySavedReset(deviceId: string, accountId: string): void {
  * steps show it working; a refusal stays under the row as the flow's end.
  */
 function turnOnAutoResets(deviceId: string, accountId: string): void {
-  void window.infinitary.accounts
-    .setUseSavedResets(accountId, true, { deviceId, signIn: true })
-    .catch(() => {});
+  const unsent = linkNow().off;
+  void sendForAnswer(() =>
+    window.infinitary.accounts.setUseSavedResets(accountId, true, { deviceId, signIn: true }),
+  ).catch(() => {
+    // One that never left has no flow to end under the row.
+    if (unsent !== null) sayInWindow(unsent);
+  });
 }

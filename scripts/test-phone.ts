@@ -15,7 +15,10 @@ import { capturePhoneWebStacks } from "../tests/helpers/phoneWebStacks.ts";
 import { libraryPhotoAdded, photosOpened } from "../tests/helpers/phonePhotos.ts";
 import { changePhoneTextSize, hardwareKeyboardArguments, observePhoneKeyboard, type PhoneChord, type PhoneDisplayReport, type PhoneTextSize, phoneApplicationPid, phoneDisplayDeadline, phoneTouchDeadline, withPhoneHardwareKeyboard } from "../tests/helpers/phoneKeyboard.ts";
 import { removeScratchDirs, scratchDir } from "../tests/helpers/scratchDirs.ts";
+import { allowSimulatorMicrophone } from "../tests/helpers/simulatorMicrophone.ts";
 import { ciModeRefusal } from "./checks-mode.ts";
+import { requireInstalledBrowsers } from "./installed-browser.ts";
+import { completeMigrationOrder } from "./migration-list.ts";
 import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
 import { takeHeavyRunPlace } from "./heavy-run-place.ts";
 import { startPhoneActivity } from "./phone-activity.ts";
@@ -177,6 +180,8 @@ if (!left.length && !runsPackageTests) {
   console.log("Every pass of this gate passed in an earlier attempt of this run, at this version");
   process.exit(0);
 }
+// Before the build and the simulators, so a gate that names this part ends at once with why.
+if (left.some((job) => job.part === "browser")) requireInstalledBrowsers("The phone check's browser part (name the other parts with --part to run them here)");
 if (!left.length) console.log("Every pass of this gate passed in an earlier attempt of this run; only the Swift package tests run again");
 // INF-4326: a part on the Mac takes no lane; the plan's queues index the device jobs alone, as `runDeviceLanes` gets them.
 const recordedTimes = partTimes(readFileSync(join(REPO_ROOT, PHONE_PART_TIMES), "utf8"));
@@ -204,6 +209,7 @@ process.env.INFINITARY_MANAGED_POLICY_DIR = join(root, "no-managed-policy");
 // token, whose refusal would raise a sign-in card on the phone's deck mid-step.
 process.env.INFINITARY_GITHUB_API_URL = "http://127.0.0.1:9";
 startPhoneLoadClock();
+completeMigrationOrder(REPO_ROOT);
 const runner = await openModuleRunner();
 const core = await runner.import<typeof import("../src/core/hostEnv")>(join(REPO_ROOT, "src/core/hostEnv.ts"));
 const { env, packageFetch } = phoneGateEnvs(core, home);
@@ -435,6 +441,15 @@ const recording = {
     const sha256 = Object.fromEntries(files.map((name) => [name, createHash("sha256").update(readFileSync(join(store, name))).digest("hex")]));
     return { copies: names.toSorted(), sha256 };
   },
+  filesHolding: async (words: readonly string[]) => {
+    if (!simulator) throw new Error("No owned simulator exists");
+    const container = resolve((await run("xcrun", ["simctl", "get_app_container", simulator, phoneBundle, "data"])).trim());
+    if (!container.split("/").includes(simulator)) throw new Error("The app container is not on this run's simulator");
+    const files = readdirSync(container, { recursive: true, encoding: "utf8" }).filter((name) => statSync(join(container, name), { throwIfNoEntry: false })?.isFile());
+    // The app that runs meanwhile may take a file away between the listing and the read.
+    const holds = (name: string) => existsSync(join(container, name)) && words.some((word) => readFileSync(join(container, name)).includes(word));
+    return files.filter(holds).toSorted();
+  },
   start: async (name = "reconnect") => {
     if (!demo.enabled || recorder || !simulator) return;
     if (!["reconnect", "reopen", "talk", "composer", "character", "conversation", "native-scene-pan", "native-scene-keyboard", "native-orbit-gap", "card-form", "card-paging", "card-reply", "card-picture", "card-recording", "review-recovery"].includes(name)) throw new Error("Unknown phone recording");
@@ -630,6 +645,8 @@ const pressesKeys = (part: string) => !!PHONE_PARTS.find((each) => each.name ===
 const everyPart = async () => {
   const xcode = await run("xcodebuild", ["-version"]);
   phoneXcode(xcode);
+  // INF-24930: before any part can make a sound, since macOS's question, once asked and unanswered, holds every later one.
+  allowSimulatorMicrophone();
   // INF-2125 piece 3: the simulators the first lanes use start, and wait for their wallpaper prewarm, while Xcode
   // builds, so their first parts begin as the build ends, or as a lane's prewarm finishes when that comes later; a
   // lane past --simulators' places starts its own when its places free.
@@ -803,10 +820,12 @@ const onePart = async () => {
   keyboard = await observePhoneKeyboard({ simulator: owned, env, evidence, children });
   const { startPhoneHome } = await runner.import<typeof import("../tests/helpers/phoneHome")>(join(REPO_ROOT, "tests/helpers/phoneHome.ts"));
   await demo.prepare();
-  // INF-3563: only the parts that read the phone's Settings pages start their computer with accounts, projects,
-  // recorded usage, automations and Community's list; every other part's computer stays as it was.
-  fixture = await startPhoneHome(root, recording, { settings: values.part![0]!.startsWith("settings-"), call: ["call", "cards-capture"].includes(values.part![0]!),
-    browser: values.part![0] === "browser",
+  // INF-3563: only the parts that read the phone's Settings pages, and the one whose card offers a new version of a
+  // shared runbook, start their computer with accounts, projects, recorded usage, automations and Community's list;
+  // every other part's computer stays as it was.
+  fixture = await startPhoneHome(root, recording, { settings: values.part![0]!.startsWith("settings-") || values.part![0] === "cards-new-version", call: ["call", "cards-capture"].includes(values.part![0]!),
+    browser: values.part![0] === "browser", keyring: values.part![0] === "cards-keyring",
+    subscriptions: values.part![0]!.startsWith("subscriptions"),
     launch: values.test?.includes(PHONE_STORE_TEST) });
   writeFileSync(join(evidence, "published-client.json"), JSON.stringify(await fixture.checkPublishedClient(), null, 2));
   const destination = ["-parallel-testing-enabled", "NO", "-destination", `platform=iOS Simulator,id=${owned}`,

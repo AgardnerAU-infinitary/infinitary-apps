@@ -5,6 +5,8 @@ import {
 } from "@shared/allowanceReader";
 import { ownStylesSchema } from "@shared/ambientOwn";
 import { type ApprovalMode, approvalModeSchema, DEFAULT_APPROVAL_MODE } from "@shared/approvalMode";
+import { accountBudgetSchema } from "@shared/budget";
+import { type AutomaticCloudAsks, automaticCloudAsksSchema } from "@shared/cloudSandboxes";
 import { colorThemeSchema } from "@shared/colorThemes";
 import { type CostLimit, costLimitSchema, DEFAULT_COST_LIMIT } from "@shared/costLimit";
 import {
@@ -116,7 +118,9 @@ import { z } from "zod";
 import { runbookStateSchema } from "../../shared/runbooks";
 import { type LeftCommand, leftCommandSchema } from "../orchestrator/commandWakes";
 import { type InterruptedRun, interruptedRunSchema } from "../orchestrator/firstmateInterrupt";
+import { readSavedAsks, type SavedAsk } from "../orchestrator/savedAskRecord";
 import { type SeatDigestEntry, seatDigestEntrySchema } from "../orchestrator/seatDigest";
+import { noteSave } from "./changeTurns";
 import { ComputerDictation } from "./computerDictation";
 import type { AppDatabase } from "./db";
 import { prepared } from "./statements";
@@ -166,6 +170,8 @@ const firstmatePausedSchema = z.object({
   accountId: z.string(),
   class: z.enum(["signed_out", "no_headroom", "refused", "client", "unavailable"]),
   move: z.string().optional(),
+  /** The spending budget that is spent, so a changed one is a new pause (`SeatPause.budget`). */
+  budget: accountBudgetSchema.optional(),
 });
 export type FirstmatePaused = z.infer<typeof firstmatePausedSchema>;
 
@@ -383,6 +389,7 @@ export class SettingsStore {
   }
 
   private set(key: string, value: unknown): void {
+    noteSave(this.db, key);
     this.projection?.delete(key);
     this.db
       .prepare(
@@ -392,6 +399,7 @@ export class SettingsStore {
   }
 
   private remove(key: string): void {
+    noteSave(this.db, key);
     this.projection?.delete(key);
     this.db.prepare("DELETE FROM settings WHERE key = ?").run(key);
   }
@@ -1147,7 +1155,9 @@ export class SettingsStore {
   /**
    * The person's hooks for crew work (docs/hooks.md): off with none approved
    * until they turn Hooks on. Each entry is read on its own, so one this
-   * build cannot read is left out, and never runs.
+   * build cannot read is left out, and never runs. An approval with `args`,
+   * or turned on without them, is saved under `withArgs`, which a build that
+   * reads no `args` leaves out: it would run the command alone.
    */
   getHooks(): SavedHooks {
     const parsed = savedHooksSchema.safeParse(this.get("crew-hooks"));
@@ -1155,18 +1165,26 @@ export class SettingsStore {
     return {
       enabled: parsed.data.enabled,
       approved: parsed.data.approved.flatMap((entry) => {
-        const hook = approvedHookSchema.safeParse(entry);
+        const { withArgs } = (entry ?? {}) as { withArgs?: unknown };
+        const hook = approvedHookSchema.safeParse(withArgs ?? entry);
         return hook.success ? [hook.data] : [];
       }),
       written: parsed.data.written.flatMap((entry) => {
         const hook = writtenHookSchema.safeParse(entry);
         return hook.success ? [hook.data] : [];
       }),
+      ...(parsed.data.fieldsRead ? { fieldsRead: true } : {}),
+      ...(parsed.data.fieldsUnread ? { fieldsUnread: parsed.data.fieldsUnread } : {}),
     };
   }
 
   setHooks(hooks: SavedHooks): void {
-    this.set("crew-hooks", hooks);
+    this.set("crew-hooks", {
+      ...hooks,
+      approved: hooks.approved.map((hook) =>
+        hook.args || hook.fieldMissed ? { withArgs: hook } : hook,
+      ),
+    });
   }
 
   /**
@@ -1706,6 +1724,15 @@ export class SettingsStore {
     this.set("firstmate-left-commands", commands);
   }
 
+  /** The first mate's asks saved to be carried out behind their answers (`savedAsks.ts`), oldest first. */
+  getFirstmateSavedAsks(): SavedAsk[] {
+    return readSavedAsks(this.get("firstmate-saved-asks"));
+  }
+
+  setFirstmateSavedAsks(asks: readonly SavedAsk[]): void {
+    this.set("firstmate-saved-asks", asks);
+  }
+
   /** What the person interrupted, until the next turn is served its line (`firstmateInterrupt.ts`). */
   getFirstmateInterrupted(): InterruptedRun | null {
     const parsed = interruptedRunSchema.safeParse(this.get("firstmate-interrupted"));
@@ -1737,5 +1764,15 @@ export class SettingsStore {
 
   setOfferDeclines(entries: readonly OfferDecline[]): void {
     this.set("app-offer-declines", entries);
+  }
+
+  /** What Automatic asks of a project it would send to a cloud sandbox (`AutomaticCloudAsks`). An unreadable record is empty. */
+  getAutomaticCloudAsks(): AutomaticCloudAsks {
+    const parsed = automaticCloudAsksSchema.safeParse(this.get("cloud-automatic-asks"));
+    return parsed.success ? parsed.data : { asking: [], stopped: [] };
+  }
+
+  setAutomaticCloudAsks(asks: AutomaticCloudAsks): void {
+    this.set("cloud-automatic-asks", asks);
   }
 }

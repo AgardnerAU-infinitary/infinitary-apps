@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { getBuiltinModelDataGeneratedAt } from "@earendil-works/pi-ai/providers/all";
@@ -16,13 +17,13 @@ import type { SecretsView } from "@shared/secrets";
 import type { StandbyViews } from "@shared/standby";
 import { WINDOW_ASK_WORDS } from "@shared/windowAsks";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { fakeHost, quotaFixture } from "../../tests/helpers/bootedCore";
+import { fakeHost, quotaFixture, startCore } from "../../tests/helpers/bootedCore";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { playSettingsWindow, type WindowSettings } from "../../tests/helpers/windowSettings";
 import { createActionTrail } from "./dispatcher/actionTrail";
 import { type CoreHandlers, createCatalogDispatch } from "./dispatcher/catalogDispatch";
 import { HOME_MOVE_WORDS } from "./homeMove/words";
-import { type Core, startCore } from "./index";
+import type { Core } from "./index";
 import { panelChange } from "./personal/panelChange";
 import { createAppTools } from "./pi/appTools";
 import { catalogRefreshesSettled } from "./pi/modelRuntime";
@@ -1144,7 +1145,7 @@ describe("the first mate's Settings actions, driven through the whole core", () 
       services: core.services,
       handlers,
       ...createActionTrail(core.services, {}),
-      automation: { said: undefined },
+      automation: new AsyncLocalStorage(),
       viewWindows: new ViewWindows({ liveToView: () => false }),
     });
     const act = async (action: ActionName, channel: CoreInvokeChannel, args: unknown[]) => {

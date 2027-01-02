@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFile, realpath, rm, stat } from "node:fs/promises";
-import { isAbsolute, join, relative } from "node:path";
+import { isAbsolute, join } from "node:path";
 import { AFTER_MERGE_TITLE_PREFIX } from "@shared/afterMerge";
 import { CARD_PICTURE_TYPES, CARD_TYPEFACE_HOST } from "@shared/cardPictures";
 import type { StagedCardSection } from "@shared/cardSections";
@@ -18,6 +18,8 @@ import { APP_FRAME_SCHEME } from "@shared/csp";
 import { fromRetiredStory, type RetiredStory, retiredStorySchema } from "@shared/retiredStory";
 import { TASK_TITLE_MAX } from "@shared/taskTitle";
 import { parseWithZodRefusal } from "@shared/zodRefusal";
+import { pathHere } from "../environments/insidePaths";
+import { isInsideFolder } from "../files/insideFolder";
 import { presentationHtmlText } from "../forge";
 import { packStoryMap, type StoryMap } from "../forge/storyMap";
 import { reviewDiffBase, seededReviewBase } from "../workspace/changeReading";
@@ -77,13 +79,14 @@ const PART_REFUSED = "Story part refused";
  * its evidence folder, read as emit_card reads a body_file.
  */
 async function readPart(
-  src: string,
+  named: string,
   root: CardPictureRoot,
   cardBodiesDir: string | undefined,
   /** What the card calls the part, which the card shape lint names. */
   // i18n-exempt: the part's name in a refusal served to the crewmate
   title = "What changed",
 ): Promise<string> {
+  const src = pathHere(named) ?? named;
   const evidence = root.evidenceDir
     ? await realpath(root.evidenceDir).catch(() => undefined)
     : undefined;
@@ -91,10 +94,7 @@ async function readPart(
     evidence !== undefined &&
     isAbsolute(src) &&
     (await realpath(src).then(
-      (file) => {
-        const rel = relative(evidence, file);
-        return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
-      },
+      (file) => isInsideFolder(evidence, file),
       () => false,
     ));
   const home = inEvidence ? evidence : cardBodiesDir;

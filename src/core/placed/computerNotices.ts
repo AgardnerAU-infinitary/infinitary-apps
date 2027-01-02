@@ -23,6 +23,7 @@ import { GraphicsRunNotice, type LiveRunFacts } from "./graphicsRunNotice";
 import { finishedTask, LineBlocked, leftBehindReader } from "./leftBehindNotices";
 import { LineStoppedNotice } from "./lineStoppedNotice";
 import { type LineReach, LineWait } from "./lineWait";
+import { LinkNotice } from "./linkNotice";
 import { LowDiskTasks } from "./lowDiskTasks";
 import { OverAskNotice } from "./overAskNotice";
 import { recordedPressureLeftovers, resolveClearedLeftovers } from "./pressureLeftovers";
@@ -31,7 +32,7 @@ import { QuietRun } from "./quietRun";
 import { ResourcePressure } from "./resourcePressure";
 import type { WaitingMovesFeed } from "./waitingMoves";
 import type { WorkDevices } from "./workDevices";
-import { hoursOpen } from "./workHours";
+import { hoursOpenFor } from "./workHours";
 
 /**
  * Resource notices share the home's feed, independently of work admission.
@@ -76,8 +77,9 @@ export function attachComputerNotices(
     /** Tells a task's crewmate its program was held, stopped or ended (`CrewMemoryNotices`, `CaptureStopNotices`, `PrivacyWaitNotices`). */
     steerProgram?: (taskId: string, wake: TypedWake) => unknown;
     /**
-     * Tells a task's crewmate its run is past its ask or fills the graphics chip,
-     * reaching one that waits on the run (`OverAskNotice`, `GraphicsRunNotice`).
+     * Tells a task's crewmate its run is past its ask or fills the graphics chip, or
+     * its download fills the link, reaching one that waits on it (`OverAskNotice`,
+     * `GraphicsRunNotice`, `LinkNotice`).
      */
     steerOverAsk: (taskId: string, wake: TypedWake & { facts: LiveRunFacts }) => unknown;
     inbox: Pick<InboxStore, "wokenNames" | "wokenTimes" | "recordOnce" | "woken">;
@@ -192,7 +194,7 @@ export function attachComputerNotices(
     snapshot: () => feed.computerResourceFeed.snapshot(),
     readNext: async (id) => feed.computerResourceFeed.readNext?.([id]),
     takesWork: (id) => options.work.inReach(id) && options.work.takesCurrentWork(id),
-    inHours: (id) => hoursOpen(feed.pairing?.hours.of(id), Date.now()),
+    inHours: (id, lastMs = 0) => hoursOpenFor(feed.pairing?.hours.of(id), Date.now(), lastMs),
     moveDestinations: async (taskId, computers) => {
       const idOf = (computerId: string | null) => computerId ?? RUNS_ON_THIS_MAC;
       const move = await options.moves.readMoveOptions(
@@ -236,6 +238,7 @@ export function attachComputerNotices(
   const quietRun = new QuietRun({ open, woken, steer: options.steer });
   const overAsk = new OverAskNotice({ open, woken, steer: options.steerOverAsk });
   const graphicsRun = new GraphicsRunNotice({ open, woken, steer: options.steerOverAsk });
+  const link = new LinkNotice({ open, woken, steer: options.steerOverAsk });
   const steerProgram = options.steerProgram;
   const crewMemory = steerProgram
     ? new CrewMemoryNotices({
@@ -315,6 +318,7 @@ export function attachComputerNotices(
     quietRun.observe(view);
     overAsk.observe(view);
     graphicsRun.observe(view);
+    link.observe(view);
     crewMemory?.observe(view);
     captureStops.observe(view);
     privacyWaits.observe(view);

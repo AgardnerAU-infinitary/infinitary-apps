@@ -1,6 +1,7 @@
 {
   "taskBacklogCrewStopped": "它的船员停止了这个任务并移到待办列表：{why}。它在等待：{until}。工作已保留。",
   "taskBacklogReviewStopped": "它的审查 {review} 停止了这个任务并移到待办列表：{why}。它在等待：{until}。工作已保留。",
+  "taskBacklogSavedPlan": "你保存了这个计划。它在待办列表中等你重新打开。",
   "taskBacklogStartedOnReason": "你的大副从待办列表重新开始了这个任务：{reason}。它的船员在同一对话中继续。",
   "taskBacklogStartedOnReasonHeld": "你的大副从待办列表重新开始了这个任务：{reason}。应用在它的回合中意外停止了两次，所以这个回合会一直暂停，直到你的大副给它指引、重新开始它或移走它。",
   "taskBacklogStartedOnWords": "你的大副根据你的话从待办列表重新开始了这个任务：“{words}”。它的船员在同一对话中继续。",
@@ -10,6 +11,7 @@
   "taskBrowserDriverNobody": "没有人在操作",
   "taskBrowserDriverTaking": "你正在接管",
   "taskBrowserDriverWaiting": "已暂停，等你帮忙",
+  "taskBrowserExtension": "让这台电脑上的 Infinitary 任务使用它们在此 Chrome 中打开的标签页，并放在单独的标签页组中。",
   "taskBrowserStaleAttachment": "这张卡片的浏览器已停止",
   "taskBrowserStoppedCaptain": "你已停止它",
   "taskBrowserStoppedCrewmate": "船员已关闭它",
@@ -47,6 +49,10 @@
   },
   "taskChecksIncomplete": "读取不完整",
   "taskChecksMergedOutside": "已在应用之外合并",
+  "taskChecksNamedStartOnReady": {
+    "plural": "count",
+    "other": "{names} 在标记为就绪后启动"
+  },
   "taskChecksNeedsDecision": "需要决定",
   "taskChecksNeedsDecisionCount": {
     "plural": "count",
@@ -86,6 +92,11 @@
     "plural": "count",
     "other": "{count} 项已跳过"
   },
+  "taskChecksStartOnReady": "标记为就绪后启动",
+  "taskChecksStartOnReadyCount": {
+    "plural": "count",
+    "other": "{count} 项在标记为就绪后启动"
+  },
   "taskChecksTimedOut": "已超时",
   "taskChecksTimedOutCount": {
     "plural": "count",
@@ -107,6 +118,7 @@
   "taskFilesNone": "这个任务的卡片还没有文件、图片、录屏或声音片段。",
   "taskFilesOpenPicture": "打开图片：{alt}",
   "taskFilesPlayRecording": "播放录屏：{caption}",
+  "taskFolderGone": "{task} 无法继续：你的大副所在的电脑上没有它的文件夹。没有发送或启动任何内容。要重新做这项工作，请放弃任务，然后按“重新开始”。",
   "taskGroupBacklog": "待办",
   "taskGroupLanded": "完成，7 天",
   "taskGroupPutOffByYou": "你已推迟",
@@ -120,6 +132,7 @@
   "taskHoldCostLimit": "费用上限",
   "taskHoldDecisions": "未决的决定",
   "taskHoldLoadLine": "繁重运行的排队",
+  "taskHoldOtherBranch": "工作要合入的分支",
   "taskHoldParts": "未完成的部分",
   "taskHoldProof": "交付证明",
   "taskHoldRetired": "已停用的项目",
@@ -164,6 +177,7 @@
   "taskNoteStepPutOff": "你用“暂不”推迟了此步骤。{back}。",
   "taskNoteStepPutOffNothing": "你用“暂不”推迟了此步骤。没有设置任何内容让卡片回来；在此任务上点“显示卡片”可再次显示。",
   "taskOverrideDirectionGone": "你的指引 d:{direction} 已不再有效，它在这个任务上不再越过{holds}的暂缓。",
+  "taskOverrideDirectionPaused": "你的指引 d:{direction} 已暂停或没有经你点击确认，它在这个任务上不再越过{holds}的暂缓。",
   "taskOverrideDirectionRevised": "你的指引 d:{direction} 有了新的修订，它在这个任务上不再越过{holds}的暂缓。",
   "taskOverrideDirectionTask": "你的指引 d:{direction} 让这个任务在余下的时间里越过{holds}的暂缓，直到它被修订或停用：“{words}”",
   "taskOverrideDirectionVersion": "你的指引 d:{direction} 让这个版本越过{holds}的暂缓，直到它被修订或停用：“{words}”",
@@ -240,10 +254,31 @@
   "taskRecordRenewedTools": "它已转到新的对话，因为之前的对话开始时所用的工具有了变化。之前的对话已保留。",
   "taskRecordRenewedUpdate": "它已转到新的对话，因为应用已更新。之前的对话已保留。",
   "taskRecordStartAgainRoom": "自动重新开始：运行处的订阅现在有余量了",
+  "taskReopenPlanAsk": "重新打开 {key} 的计划吗？它的卡片会带着你之前的选择回来。在你做出选择前不会构建任何内容。",
+  "taskReopenPlanDetail": "它的卡片会带着你之前的选择回来。暂时不会构建任何内容。",
+  "taskReopenPlanDone": "{key} 已重新打开。它的卡片正在回来。",
+  "taskReopenPlanFirst": "这个计划已保存。要继续，请重新打开计划。",
+  "taskReopenedPlanFirstmate": "你的大副重新打开了这个计划。它的卡片回来了，在你做出选择前不会构建任何内容。",
+  "taskReopenedPlanYou": "你重新打开了这个计划。它的卡片回来了，在你做出选择前不会构建任何内容。",
+  "taskSavedAskClosing": "正在关闭",
+  "taskSavedAskDiscarding": "正在丢弃",
+  "taskSavedAskMerging": "正在合并",
+  "taskSavedAskMoveCancelling": "正在取消移动",
+  "taskSavedAskMoveStarting": "正在开始移动",
+  "taskSavedAskNotClosed": "未关闭。{why}",
+  "taskSavedAskNotDiscarded": "未丢弃。{why}",
+  "taskSavedAskNotMerged": "未合并。{why}",
+  "taskSavedAskNotMoveCancelled": "迁移未取消。{why}",
+  "taskSavedAskNotMoveStarted": "迁移未开始。{why}",
+  "taskSavedAskNotReplaced": "另一次尝试未开始。{why}",
+  "taskSavedAskNotReviewed": "审查未开始。{why}",
+  "taskSavedAskReplacing": "正在开始另一次尝试",
+  "taskSavedAskReviewing": "正在开始审查",
   "taskStartAnywayCritical": "{computer} 的内存严重不足。开始这个任务可能会让它变慢。",
   "taskStartAnywayMemory": "{computer} 的可用内存不多。开始这个任务可能会让它变慢。",
   "taskStartAnywayProcessor": "{computer} 正忙于其他工作。开始这个任务可能会让它变慢。",
   "taskStartAnywayWarning": "{computer} 的内存不足。开始这个任务可能会让它变慢。",
+  "taskStartWaitsBudget": "{task} 在等 {name} 上 {provider} {budget}的预算，将在 {time} 重置。重置后它会自己开始，绝不会改在{here}上运行。",
   "taskStartWaitsTag": "暂时无法开始 {task}：当其项目的某个标签包含它所等待的全部已合并工作时，它才会开始。",
   "taskStartWithFirstmate": "{task} 已交给你的大副：它用自己的工具完成这项工作，所以不会有船员开始它。",
   "taskStatusAnswerReady": "回答已就绪",
@@ -265,6 +300,7 @@
     "plural": "count",
     "other": "由它的 {count} 个部分完成工作"
   },
+  "taskStatusSavedPlan": "已保存，等你重新打开计划",
   "taskStatusStartedInBacklog": "已开始。它的工作在等你点击“开始”",
   "taskStatusStartsOnStart": "在你点击“开始”时开始",
   "taskStatusStartsWhenReady": "准备就绪时自动开始",
@@ -333,6 +369,7 @@
   "taskWaitBackgroundRunningSince": "后台工作，自 {time} 起运行",
   "taskWaitBackgroundWork": "后台工作",
   "taskWaitBacklog": "等待开始",
+  "taskWaitBudget": "{provider} {budget}的预算",
   "taskWaitChainUntil": "正在等待 {on}。{end} 等到 {time}",
   "taskWaitChainUpdate": "正在等待 {on}。{end} 在等待应用更新",
   "taskWaitChainVia": "正在等待 {on}，它在等待 {end}",
@@ -358,5 +395,6 @@
   "taskWaitOnUntil": "正在等待 {on}。它等到 {time}",
   "taskWaitOnUpdate": "正在等待 {on}。它在等待应用更新",
   "taskWaitScheduledContinuation": "计划继续",
-  "taskWaitScheduledStart": "计划开始"
+  "taskWaitScheduledStart": "计划开始",
+  "taskWaitsBudgetThere": "{task} 在等 {name} 上 {provider} {budget}的预算，将在 {time} 重置。"
 }

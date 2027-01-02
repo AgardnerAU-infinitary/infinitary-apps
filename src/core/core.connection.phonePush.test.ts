@@ -15,6 +15,7 @@ import {
   AT_FIRST_LAUNCH,
   fakeHost,
   serveConnection,
+  startCore,
   waitFor,
 } from "../../tests/helpers/bootedCore";
 import { connectClient } from "../../tests/helpers/connectionClient";
@@ -23,7 +24,7 @@ import { scratchDir } from "../../tests/helpers/scratchDirs";
 import type { BrowserViewer } from "./browser/browserViews";
 import type { startConnection } from "./connection/connection";
 import { claimLink } from "./devices/dial";
-import { type Core, startCore } from "./index";
+import type { Core } from "./index";
 import type { Catalog, NoteEntry, ReleaseManifest } from "./releaseNotes/catalog";
 import { openDatabase } from "./storage/db";
 import { SettingsStore } from "./storage/settingsStore";
@@ -95,9 +96,13 @@ describe("a phone's usage events reach Diagnostics through its computer", () => 
     const { link } = await core.dispatch("inf:devices:invite", [{ kind: "mac", at }]);
     await connection.settled();
     const grant = await claimLink(link, { ...AT_FIRST_LAUNCH, name: "iPhone" });
+    // A download gives way to a connected phone too (docs/paced-downloads.md).
+    const { someoneHere } = core.services;
+    expect(someoneHere.anywhere()).toBe(false);
     const phone = await connectClient(grant, { system: { system: "ios" } });
 
     expect(await phone.invoke("inf:settings:sharing:phone", handed("ios_launch"))).toBeNull();
+    expect([someoneHere.anywhere(), someoneHere.any()]).toEqual([true, false]);
     await waitFor(() => phoneEvents().length === 1, 10_000);
     const computerId = (await core.dispatch("inf:settings:sharing:get", [])).diagnostics.installId;
     const [launch] = phoneEvents();
@@ -127,6 +132,7 @@ describe("a phone's usage events reach Diagnostics through its computer", () => 
 
     await core.dispatch("inf:devices:remove", [grant.deviceId]);
     expect(await phone.closed).toBe(CONNECTION_CLOSE.unpaired);
+    await waitFor(() => !someoneHere.anywhere(), 10_000);
     expect((await core.dispatch("inf:settings:sharing:get", [])).diagnostics.phones).toEqual({});
   }, 60_000);
 });

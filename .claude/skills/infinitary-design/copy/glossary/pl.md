@@ -19,11 +19,12 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | a panel by <name> | panel od <nazwa> | |
 | A phone (the item under Devices) | „Telefon” | Quoted mid-sentence. |
 | a stronger model | mocniejszy model | |
+| Abandon (a plan card's button) | Porzuć | Closes the plan and files none of it; never the word for Cancel. |
 | About (the phone's Settings row) | O aplikacji | Under This phone; holds the app's version and the privacy policy. |
 | account | konto | |
 | action (an integration action) | działanie | |
 | administrative template (Windows) | szablon administracyjny | Windows' own Polish word; the Group Policy editor's folder is „Szablony administracyjne”. |
-| administrator password | Hasło administratora | The account password for sudo, not a password to sign in over SSH. |
+| administrator password | Hasło administratora | The account password for that computer’s SSH sign-in and sudo. |
 | advice (on a review's findings) | porada | The Advise button: "Doradź". |
 | adviser (the model an Advise press asks) | doradca | On its finding card's Advice block. |
 | agent plugins | wtyczki agenta | Only the plugins turned on in the person's coding agent; a panel stays "panel". |
@@ -36,8 +37,10 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | Always allow (secrets approval button) | Zawsze zezwalaj | Sets the secrets its run names to Always allowed. |
 | Always allowed (a secret's or an integration action's setting) | „Zawsze dozwolone” | Quoted mid-sentence; the status line writes it bare. |
 | Always use | Zawsze używaj | Quoted „Zawsze używaj” mid-sentence. |
+| any device (who the web address's switch lets in to the page) | każde urządzenie | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | Wygląd | As macOS Polish names it. |
 | approval mode (`allowedApprovalModes`) | tryb zatwierdzania | One of the Crew actions modes an organization's policy allows. |
+| Approve and build / Save and defer (a plan card's buttons) | Zatwierdź i zbuduj / Zapisz i odłóż | |
 | Approves secret uses (switch) | Zatwierdza użycia sekretów | The computer's Settings → Devices should show the same words. |
 | Ask first | Najpierw pytaj | a Crew actions mode |
 | Asks first | Najpierw pyta | |
@@ -62,7 +65,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | browser (a web browser paired with the first mate) | przeglądarka | Feminine; the button that pairs one is „Steruj z przeglądarki”, the feature's one name. |
 | built in place | zbudowane bezpośrednio w folderze | Says where the work happened without "in place" jargon. |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | oznaczenie pamięci podręcznej | |
-| Calendar, Drive, Docs, Sheets (Google's products) | Kalendarz, Dysk, Dokumenty, Arkusze | Google's own Polish names; Gmail stays Gmail. |
+| Calendar, Drive, Docs, Sheets (Google's products) | Kalendarz, Dysk, Dokumenty, Arkusze | Google's own Polish names; Gmail and Google Chat stay as they are. |
 | call (a voice call with the first mate) | połączenie | Neuter; kept apart from "wywołanie", one request an integration sends, and from "rozmowa", a conversation. |
 | call (one request an integration action sends) | wywołanie | Neuter; "{place} zatrzymało wywołanie" is avoided by putting the noun first: "wywołanie zatrzymane przez {place}". |
 | camera (a computer's own, which a card may ask for) | kamera | Feminine. |
@@ -75,10 +78,12 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | certificate | certyfikat | "Certyfikat urzędu certyfikacji" for an organization certificate. |
 | certificate log (public, where certificates are recorded) | dziennik certyfikatów | "publiczne dzienniki certyfikatów". |
 | Chat (card button) | Czat | Pages name it as the button shows. |
+| Chrome profile (one of several a person keeps in Chrome) | profil Chrome | As Chrome itself names it. |
 | CI's queue (where a check run waits) | kolejka swojego CI | As the app says it: „czeka w kolejce swojego CI”; CI stays as written. |
 | claim (recorded claim) | twierdzenie | "Zapisane twierdzenie" |
 | clipboard | schowek | Where Copy value puts a secret's value. |
 | clone | sklonować | "Sklonowano", never "skopiowano". |
+| cloud sandbox (a provider's, where a task's commands run) | piaskownica w chmurze | Feminine, plural "piaskownice w chmurze". |
 | code host (where a project's repositories live, such as GitHub) | hosting kodu | Masculine; matches "hosting projektu". |
 | code owners | właściciele kodu | The project's own reviewers for a path, as GitHub names them. |
 | collection | kolekcja | |
@@ -145,6 +150,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | Graphics chip | układ graficzny | The part of a computer that draws and runs local models, apart from its processors; the word a task's Use line shows its share by. |
 | Group Policy (Windows) | zasady grupy | Windows' own Polish word. |
 | guest (an anonymous viewer of a shared card) | gość | "Gość 3". |
+| guidance (a direction you have not confirmed) | wskazówka | Approves nothing. |
 | guidance (words held for a crewmate) | wskazówka |  |
 | hand-over folder | folder przekazywania |  |
 | harness (the program the crew runs in, which enforces its rules) | środowisko uruchomieniowe | "Infinitary to własne środowisko uruchomieniowe". |
@@ -216,6 +222,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | Notifications (the phone's Settings row) | Powiadomienia | Under This phone. |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | Na żądanie / Trudne / Zwykłe / Proste, Trudność | How hard the task is, agreeing with "zadanie"; never a reasoning word; On demand is the level the person asks for. |
 | on pace / empty (allowance verdicts) | w normie / wyczerpany | "wyczerpany za 2 godz.", "wyczerpany teraz". |
+| one-use code (what connects a browser) | jednorazowy kod | |
 | Only this time (secrets approval button) | Tylko tym razem | Gives the secret to one run. |
 | Order (the menu that sorts Community's Find) | Kolejność | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | poza zasięgiem | Replaces offline and unreachable. |
@@ -299,8 +306,10 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | Sharing (Settings section) | Udostępnianie | As macOS Polish names Sharing. |
 | sign (a commit), signing key | podpisać, klucz do podpisywania | "podpisane commity". |
 | sign-in / sign in | logowanie / zalogować się | "zaloguj się ponownie". |
+| Sites that ask first | Strony, które najpierw pytają | |
 | skills (an agent's) | umiejętności | |
 | spending budget (a pay-per-use account's own amount per day, week or month) | budżet wydatków | „Budżet” alone on the button, the row and the task's facts; the menu item says „Budżet wydatków” and the command „Ustaw budżet wydatków”; the crew "rozkłada pracę" (paces) within it. Kept apart from "limit" (a plan's allowance). |
+| spending limit (one the person set at the provider itself, such as OpenRouter) | limit wydatków | Never the word for a spending budget, which Infinitary keeps. |
 | squash (the host's merge method) | squash | Kept as GitHub's method name. |
 | Stable, Alpha (the update channels) | Stabilny, Alfa | Quoted in a sentence, so the name keeps its form: w kanale „Stabilny”. |
 | standing reply (your words kept on a task, which pass its holds) | stała odpowiedź | |
@@ -367,5 +376,6 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | Wrapped (Usage's shareable picture) | Wrapped | A feature name kept as is: „Otwórz Wrapped”. |
 | yes (a person's yes at a computer before another device drives it) | zgoda | „Wyraź zgodę” for the verb; pairs with the Zezwól button; „Wycofaj wszystkie zgody” for End every yes. |
 | Your asks (the task board view of your messages that started work) | Twoje prośby | |
+| Your own Chrome (the Chrome a person browses with) | Twój własny Chrome | |
 | your plan's allowance | limit twojego planu | "Limit" replaces quota, rate limit and usage window. |
 | your project | twój projekt | |

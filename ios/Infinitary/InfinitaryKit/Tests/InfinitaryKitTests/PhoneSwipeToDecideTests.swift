@@ -335,6 +335,20 @@ import Testing
         #expect(thrown != .pressAction(beside))
     }
 
+    /// An account's Sign in opens this phone's own sheet and answers nothing yet, so it is neither the computer's nor a throw's.
+    @Test func aThrowNeverSignsASubscriptionIn() throws {
+        let notNow = action("later", label: "Not now", declines: true)
+        for effect: [String: PhoneJSON] in [
+            ["kind": .string("host"), "op": .string("restore-account"), "arg": .string("acct-1")],
+            ["kind": .string("open"), "target": .string("subscriptions")],
+        ] {
+            let signIn = action("sign-in", label: "Sign in", default: true, effect: .object(effect))
+            let lapsed = try makeCard(author: "host", actions: [notNow, signIn])
+            #expect(!PhoneSwipeDecision.onMac(signIn, on: lapsed))
+            #expect(PhoneSwipeDecision.resolve(lapsed, side: .towardMain, state: PhoneSwipeCardState()) == .resist(.takesATap))
+        }
+    }
+
     @Test func menuPlacesDangerFirstThenMiddleThenNo() throws {
         let no = action("not-now", label: "Not now", declines: true)
         let middle = action("review", label: "Review carefully")
@@ -521,6 +535,7 @@ import Testing
     @Test func formalRule2HeldChoiceAtMostOnceAndCancellationBoundedCheck() {
         enum Event: CaseIterable {
             case holdNew
+            case holdSame
             case undo
             case timerCurrent
             case timerStale
@@ -571,6 +586,13 @@ import Testing
                     curToken = res.token
                     t[res.token] = Tracker()
                     effect = res.effect
+                case .holdSame:
+                    // A second press on the card whose choice waits: nothing goes, and the first keeps its place and its time.
+                    if let held = m.current {
+                        let again = PhoneSwipeCardVersion(cardID: held.version.cardID, offerID: "o-1", face: "o-1")
+                        effect = m.hold(version: again, label: "Hold", payload: "second").effect
+                        #expect(m.current == held && effect == .none, "A second press on the waiting card must change nothing")
+                    } else { effect = .none }
                 case .undo:
                     if let active = m.current?.token { t[active]?.undone = true }
                     effect = m.undo()
@@ -578,6 +600,7 @@ import Testing
                     effect = curToken.map { m.timerFired(token: $0) } ?? .none
                 case .timerStale:
                     effect = oldToken.map { m.timerFired(token: $0) } ?? .none
+                    #expect(m.current == machine.current && effect == .none, "An older choice's timer must change nothing")
                 case .flush:
                     effect = m.flush()
                 case .stripRewritten:
@@ -601,6 +624,14 @@ import Testing
                     effect = m.reachChanged(canChange: false)
                 }
 
+                // A choice leaves the hold only by one ending, and an ending names the choice that left.
+                let ended: UInt64? = switch effect {
+                case .none: nil
+                case .send(let entry), .undone(let entry), .dropped(let entry, _): entry.token
+                }
+                let left = machine.current.flatMap { m.current?.token == $0.token ? nil : $0.token }
+                #expect(ended == left, "\(event) must end the choice it takes from the hold, and no other")
+
                 if case .send(let entry) = effect {
                     t[entry.token]?.sentCount += 1
                     let record = t[entry.token]!
@@ -622,8 +653,8 @@ import Testing
         }
 
         explore(depth: 0, machine: PhoneSwipeHold<String>(), trackers: [:], lastToken: nil, staleToken: nil, nextCardNum: 1)
-        // 9^5 = 59,049 complete event sequences of length 5 checked exhaustively
-        #expect(sequencesChecked == 59_049)
+        // 10^5 = 100,000 complete event sequences of length 5 checked exhaustively
+        #expect(sequencesChecked == 100_000)
     }
 
     /// `Fixtures/PhoneCardStrip.json`: one merge card as the computer's own card service and strip code wrote it, before

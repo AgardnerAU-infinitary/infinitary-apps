@@ -430,7 +430,7 @@ describe("a builder briefed from a task whose cards were answered one by one", (
     await settle();
     const brief = h.crewmate.promptCalls
       .map(String)
-      .find((call) => call.includes(`grounded in ${key}`));
+      .find((call) => new RegExp(`This (work is grounded in|task names) ${key} `).test(call));
     if (!brief) throw new Error("no builder was briefed on the task");
     return { key, brief, cards: brief.split(`Another card answered ${key} too`) };
   }
@@ -458,7 +458,7 @@ describe("a builder briefed from a task whose cards were answered one by one", (
     await settle();
     const question = h.cardStore.listOpen().find((card) => card.title === PRIVATE.title);
     if (inWords) await answerInWords(h, h.plan.id);
-    else h.supervisor.cardActions.act(h.plan.id, "build", "chrome", { answers: [] });
+    else h.supervisor.cardActions.act(h.plan.id, "approve", "chrome", { answers: [] });
     await settle();
     await endTurn(h.crewmate, h.taskId, "The question stays up.");
     if (inWords) await answerInWords(h, question?.id as string);
@@ -516,7 +516,7 @@ describe("a builder briefed from a task whose cards were answered one by one", (
       required_actions: [],
       continues: true,
     });
-    h.supervisor.cardActions.act(h.plan.id, "defer", "chrome", { answers: [] });
+    h.supervisor.cardActions.act(h.plan.id, "abandon", "chrome", { answers: [] });
     await settle();
     vi.setSystemTime(Date.now() + 1_000);
     await h.specs[0]?.onCard?.({ ...PLAN, title: "Build it as one change" });
@@ -586,6 +586,27 @@ describe("a builder briefed from a task whose cards were answered one by one", (
     expect(h.supervisor.cards.answersForTask(taskId).map((card) => card.title)).toEqual([
       PRIVATE.title,
     ]);
+  });
+
+  // Outside request #471: the record of the work built on a plan opens the card they answered.
+  it("names the card they answered for a Builds on row, never one still open or only read", async () => {
+    const h = await answerTask(ANSWER, PLAN);
+    const opens = () => h.supervisor.cards.answeredCardOf(h.taskId);
+    expect(opens()).toBeUndefined();
+    const plan = h.idOf(PLAN.title);
+    h.supervisor.cardActions.act(plan, "approve");
+    await settle();
+    expect(opens()).toBe(plan);
+    const saved = await answerTask(ANSWER);
+    const answer = saved.idOf(ANSWER.title);
+    saved.supervisor.pressNote(answer);
+    await settle();
+    expect(saved.supervisor.cards.answeredCardOf(saved.taskId)).toBe(answer);
+    const update = { ...ANSWER, answering: false };
+    const read = await answerTask(update);
+    read.supervisor.pressNote(read.idOf(update.title));
+    await settle();
+    expect(read.supervisor.cards.answeredCardOf(read.taskId)).toBeUndefined();
   });
 
   it("hands over a plan the app approved beside the question the captain answered, naming who chose", async () => {

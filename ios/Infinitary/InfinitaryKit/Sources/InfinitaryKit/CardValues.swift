@@ -146,6 +146,13 @@ public struct PhoneCard: Decodable, Identifiable, Sendable, Equatable {
         if action["confirmDiscard"].flag { return PhoneMessages.cardMergeDiscard() }
         return action["label"].text.map { worded.text($0, body: value["body"].text, said: action["labelSaid"]) }
     }
+    /// What follows a button's press, in the phone's language from the fact the computer sent beside it, as the Mac's
+    /// `followsWords`: the desktop's tooltip, read here as the button's hint. Nil on a past card's button and on one
+    /// written before the line.
+    public func follows(of action: PhoneJSON) -> String? {
+        guard !isPast else { return nil }
+        return action["follows"].text.map { worded.text($0, said: action["followsSaid"]) }
+    }
     /// A live note's one button, Done or Got it, and its rest words, in the phone's language from the facts the computer
     /// sent beside them, as the Mac's `wordedNoteDone`; the words as sent by a computer from before those facts. Nil on a
     /// card the computer gave no such button.
@@ -154,6 +161,8 @@ public struct PhoneCard: Decodable, Identifiable, Sendable, Equatable {
         guard let label = done["label"].text else { return nil }
         return (worded.text(label, said: done["said"]["label"]), worded.text(done["restWords"].text ?? "", said: done["said"]["restWords"]))
     }
+    /// Whether that button closes the card's task too, which the computer alone knows: another card may still hold it open.
+    public var noteCloses: Bool { value["noteDone"]["closesTask"].flag }
     /// The computer's line on a card its author or its task's close ended, in the phone's language from the fact saved beside it,
     /// as the Mac's `endedLineWords`; the English as saved on a card ended before that fact. Nil on a card not ended.
     public var endedLine: String? {
@@ -200,6 +209,12 @@ public struct PhoneCard: Decodable, Identifiable, Sendable, Equatable {
     public var currentUpdateID: String? { value["currentUpdateId"].text }
     public var currentUpdateSeen: Bool { value["currentUpdateSeen"].flag }
     public var actions: [PhoneJSON] { value["actions"].list }
+    /// A copy with other buttons, for a footer that draws the card's own another way (`PhoneAllowMenu`).
+    func with(actions: [PhoneJSON]) -> PhoneCard {
+        guard case .object(var fields) = value else { return self }
+        fields["actions"] = .array(actions)
+        return PhoneCard(trusted: .object(fields), worded: worded)
+    }
     /// The captain's own steps the lead above the body draws, as the Mac's afterMergeStrip: none on a card that merges
     /// nothing whose body the host drew them in, beside when each part of its plan starts (the Mac's `planStepsInBody`).
     /// A card shown before the host drew them there keeps them above the body.

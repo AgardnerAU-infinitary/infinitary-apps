@@ -12,6 +12,7 @@ import type { TaskListRowKey } from "@shared/taskListRow";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
 import type { TaskTime, TaskTimeSpan } from "@shared/taskTime";
 import { attachmentPath } from "../attachments";
+import type { ConsentStanding } from "../orchestrator/consentStanding";
 import { readerSavedAnswer, servedTaskTitle } from "../orchestrator/readerData";
 import type { BatchLine } from "../prompts/batchLines";
 import type { CardResolution } from "../storage/cardStore";
@@ -28,6 +29,7 @@ import { type AgentTimelineReader, agentTimeline, agentTimelineParts } from "./a
 import { alreadyAllowed } from "./alreadyAllowed";
 import { askHoldsReaderWords } from "./readerAskLines";
 import type { ReportEntry } from "./reportEntry";
+import { servedAnswers } from "./servedCaptainWords";
 import { servedHoldWords } from "./servedHold";
 import { startQueueWait } from "./startQueueWait";
 import { stepWayBack } from "./stepWaits";
@@ -168,6 +170,8 @@ export type TaskQueryReach = {
   sessionFolderOf?: (record: TaskRecord) => { dir: string; computer: string };
   /** The words of a task's newest card, served as its body is (`servedNewestWords`). */
   cardWords?: (taskId: string) => string | undefined;
+  /** Where each consent of a task stands now (`ConsentCards.forTask`). */
+  consents?: (taskId: string) => ConsentStanding[];
   /** Where a task's time went, as its record's Timeline tab reads it (`taskTimeFrom`). */
   time?: (record: TaskRecord, read?: TaskTimeRead) => TaskTime;
   /**
@@ -242,6 +246,13 @@ export type TaskQueryRow = {
    * words, what it covers, and the task it was given on when that is another.
    */
   allowed?: { card: string; words: string; covers: string; at: string; from?: string }[];
+  /**
+   * On a by-key read, where each card that asked for such a yes or for a
+   * live validation request stands now, who answered it and what that allows
+   * (`ConsentCards`), the words its `card` and the card read carry too; and
+   * each such request still to be asked on a card.
+   */
+  consents?: ConsentStanding[];
   key: string;
   task_id: string;
   merge_commit?: string;
@@ -863,6 +874,7 @@ export function queryTasks(
           // A long history takes tens of milliseconds to decode, so the
           // whole row reads it once.
           const events = one ? tasks.timeline(record.id) : [];
+          const consents = one && !timelineOnly ? reach.consents?.(record.id) : undefined;
           const row = windowRow(
             tasks,
             record,
@@ -880,6 +892,7 @@ export function queryTasks(
                     ? { response_requests: reach.pendingResponses(record.id) }
                     : {}),
                   ...(timelineOnly ? {} : cardWordsOf(row.card, reach.cardWords?.(record.id))),
+                  ...(consents?.length ? { consents } : {}),
                   ...(reach.time && !timelineOnly
                     ? { time: reach.time(record, { events, ...ahead }) }
                     : {}),
@@ -897,7 +910,7 @@ export function queryTasks(
             ...(one && record.delivery?.liveValidation
               ? {
                   live_validation: {
-                    ...record.delivery.liveValidation,
+                    ...servedAnswers(record.delivery.liveValidation, record.id, tasks, "answer"),
                     runs: record.delivery.liveValidation.runs.map((run) => ({
                       ...run,
                       evidence: run.evidence.map(({ text: _text, ...item }) => item),
@@ -1059,7 +1072,7 @@ function toRow(
   const policies = tasks.policiesOf(record);
   const pictures = cardBody ? picturesOf(tasks, record.id, history) : [];
   const builtOnBy = cardBody ? builtOnRows(tasks, record.id) : [];
-  const allowed = cardBody ? alreadyAllowed(tasks, record).allowances : [];
+  const allowed = cardBody ? alreadyAllowed(tasks, record, undefined, "answer").allowances : [];
   const tags = tasks.tagsOf(record.id).map((tag) => tag.name);
   const markers = cardBody ? tasks.markersOf(record.id) : [];
   return {

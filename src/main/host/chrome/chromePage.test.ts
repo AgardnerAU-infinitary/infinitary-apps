@@ -1,5 +1,6 @@
 import type { HostPageEvents } from "@core/host";
 import { describe, expect, it } from "vitest";
+import { AskGrants } from "../pageProtocol";
 import type { CdpPipe } from "./cdpPipe";
 import { type ChromePage, type ChromePageInput, driveChromePage } from "./chromePage";
 
@@ -56,6 +57,7 @@ async function chromeWithPage(
     events,
     open: { allow: () => true, onRefused: () => undefined },
     viewport: { width: 1280, height: 800 },
+    grants: new AskGrants(),
     pictureFromStream: false,
     claims: () => false,
     showWindow: async () => undefined,
@@ -122,6 +124,7 @@ async function waitingOn(requests: { url: string; type: string }[]) {
     events: new Proxy({}, { get: () => () => undefined }) as unknown as HostPageEvents,
     open: { allow: () => true, onRefused: (refusal: unknown) => refused.push(refusal) },
     viewport: { width: 1280, height: 800 },
+    grants: new AskGrants(),
     pictureFromStream: false,
     claims: () => false,
     showWindow: async () => undefined,
@@ -154,5 +157,49 @@ describe("a Chrome page whose site asks for a client certificate", () => {
     page.certificateAsked?.({ host: "members.example", port: 443 });
     expect(await load).not.toMatchObject({ code: "ERR_BAD_SSL_CLIENT_AUTH_CERT" });
     expect(refused).toEqual([{ kind: "client-certificate", url: `${MEMBERS}logo.png` }]);
+  });
+});
+
+describe("a page in the person's own Chrome", () => {
+  it("is told to the core when Chrome shows one it kept whole, and the host loads nothing in its place", async () => {
+    const BANK = "https://bank.example/";
+    const sent: string[] = [];
+    const shown: string[] = [];
+    const chrome = await driveChromePage({
+      pipe: {
+        send: async (method: string) => {
+          sent.push(method);
+          return {};
+        },
+      },
+      sessionId: SESSION,
+      targetId: TARGET,
+      events: new Proxy(
+        { onNavigated: (url: string) => shown.push(url) },
+        { get: (own, name) => Reflect.get(own, name) ?? (() => undefined) },
+      ),
+      open: { allow: () => false, onRefused: () => undefined },
+      viewport: { width: 1280, height: 800 },
+      grants: new AskGrants(),
+      pictureFromStream: false,
+      claims: () => false,
+      showWindow: async () => undefined,
+      close: () => undefined,
+      own: {
+        popup: () => undefined,
+        keepsFrom: [],
+        file: () => undefined,
+        setFiles: async () => undefined,
+      },
+    } as unknown as ChromePageInput);
+    sent.length = 0;
+    chrome.message(
+      "Page.frameNavigated",
+      { frame: { id: TARGET, loaderId: "kept", url: BANK } },
+      SESSION,
+    );
+    expect(shown).toEqual([BANK]);
+    expect(sent).not.toContain("Page.navigate");
+    expect(sent).not.toContain("Network.setBypassServiceWorker");
   });
 });

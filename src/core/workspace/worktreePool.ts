@@ -3,6 +3,7 @@ import { existsSync, readdirSync, realpathSync } from "node:fs";
 import { access, mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
+import { BackgroundWork, background } from "../background";
 import { refuseMounts } from "../folderMounts";
 import { KeyedTurns } from "../keyedTurns";
 import { git } from "./git";
@@ -10,27 +11,38 @@ import { linkOutOf } from "./linkOut";
 import { OPERATION_UNDER_WAY } from "./operationUnderWay";
 import { repositoryAt } from "./taskClone";
 import { taskCloneAt } from "./taskCloneFile";
+import { COPY_MARK_PREFIX } from "./workspaceRefs";
+import {
+  hasNewCopySettings,
+  isRenewed,
+  renewalFolder,
+  renewRegistration,
+} from "./worktreeRegistration";
 
 /**
  * The warm worktree pool (scout fm3000-warm-worktree-pool-s1, captain's
  * board answer 2026-09-23: "Hybrid - Infinitary code, treehouse design"). A
  * closed task's working copy is not deleted: once its work is saved (the
- * kept ref, #270), it is reset clean - every tracked change and every
- * untracked or ignored file gone except `node_modules` - and parked here,
+ * kept ref, #270), it is registered with git anew, so no setting, hook or
+ * flag of that task stays (`renewRegistration`), and reset clean - every
+ * tracked change and every untracked or ignored file gone except
+ * `node_modules` - and parked here,
  * so the next task on the same repository starts from a tree whose
  * dependencies only need an incremental install instead of a full one.
  *
  * Treehouse's safety rules, not its binary:
  * - fail closed: a slot is handed out only when git proves it is a
- *   detached, pristine checkout of THIS repository, and no link in its
- *   dependency trees leads out of it; anything else is retired, never
- *   reused;
+ *   detached, pristine checkout of THIS repository, no link in its
+ *   dependency trees leads out of it, and its git settings are the ones a
+ *   new copy would get; anything else is retired, never reused;
  * - anything on disk the pool cannot explain is retired, not trusted;
  * - stale git bookkeeping is pruned whenever a slot leaves.
  *
  * The filesystem is the state: a slot is a directory under
  * `<pool>/<repo key>/`, named `<parkedAtMs>-<id>` once it is proven clean,
- * or `returning-<id>` while its reset runs. Taking or parking one is a
+ * or `returning-<id>` while its reset runs; beside it, `slot-<name>` is
+ * where git makes the registration of the slot to be called `<name>`, for as
+ * long as that takes. Taking or parking one is a
  * `git worktree move` (a rename plus git's own bookkeeping), so a crash
  * leaves either the old or the new name, and boot finishes or retires
  * whatever it finds. A slot handed to a task's path keeps its commit on a
@@ -66,7 +78,7 @@ const KEPT_DIR = "node_modules";
 
 /**
  * Set on a slot's commit as it leaves for a task's path, and dropped once
- * the task's branch is checked out (`dropHandoverMark`). The closed task's
+ * the task's branch is checked out (`finishHandover`). The closed task's
  * branch is gone by then, and its kept ref can be missing too, as a move of
  * the first mate that carried only branches and tags leaves a project folder
  * (`savedWorkRefs.ts`), so this ref is what lets a quit's leftover prove its
@@ -75,7 +87,7 @@ const KEPT_DIR = "node_modules";
  * `git worktree move`, goes with `git worktree prune`, and no other checkout
  * of the repository lists it.
  */
-const HANDOVER_REF = "refs/worktree/infinitary/handed-over";
+export const HANDOVER_REF = "refs/worktree/infinitary/handed-over";
 
 type IdleSlot = { dir: string; key: string; parkedAt: number };
 
@@ -95,8 +107,14 @@ export class WorktreePool {
   private readonly returnChecks = new KeyedTurns();
   /** The folders of the pool a step is at work on (`alone`). */
   private readonly taken = new Set<string>();
+  /**
+   * The `renewalFolder` of each renewal under way. Not `taken`: a sweep takes
+   * the folder a cut renewal left to retire it, while the return beside it
+   * must still delete that folder's registration.
+   */
+  private readonly renewing = new Set<string>();
   /** Every step under way, for `settled`. */
-  private readonly working = new Set<Promise<unknown>>();
+  private readonly working = new BackgroundWork(background);
 
   constructor(
     private readonly poolDir: string,
@@ -113,7 +131,7 @@ export class WorktreePool {
    * base and then drops the mark.
    */
   acquire(repoDir: string, target: string): Promise<boolean> {
-    return this.track(this.takeWarm(repoDir, target));
+    return this.working.keep("take-parked-copy", this.takeWarm(repoDir, target));
   }
 
   private async takeWarm(repoDir: string, target: string): Promise<boolean> {
@@ -134,7 +152,9 @@ export class WorktreePool {
     repoDir: string,
     target: string,
   ): Promise<boolean> {
-    if (Date.now() - slot.parkedAt > this.maxIdleAgeMs || !(await isReusable(slot.dir, common))) {
+    const startsAsNew = async (dir: string) =>
+      (await isReusable(dir, common)) && (await hasRegistrationOfNew(dir, slot.dir, repoDir));
+    if (Date.now() - slot.parkedAt > this.maxIdleAgeMs || !(await startsAsNew(slot.dir))) {
       await this.retire(slot.dir);
       return false;
     }
@@ -154,7 +174,7 @@ export class WorktreePool {
     // Nothing waits between this check and the caller's branch switch. The
     // check above still comes first, so that a quit right after the move
     // leaves the task's path a tree its next start can take back.
-    if (await isReusable(target, common)) return true;
+    if (await startsAsNew(target)) return true;
     await this.retire(target);
     return false;
   }
@@ -165,10 +185,11 @@ export class WorktreePool {
    * discarded) the work the tree holds. Only the fast part runs here - the
    * tree is detached so its branch can be deleted, and moved out of the
    * task's path - so a settle waits on a rename, as it did with the trash;
-   * the reset runs in the background. False leaves the tree where it was.
+   * the reset runs in the background. False leaves the tree where it was,
+   * its branch still checked out.
    */
   park(cwd: string, repoDir: string): Promise<boolean> {
-    return this.track(this.takeIn(cwd, repoDir));
+    return this.working.keep("park-working-copy", this.takeIn(cwd, repoDir));
   }
 
   private async takeIn(cwd: string, repoDir: string): Promise<boolean> {
@@ -178,13 +199,21 @@ export class WorktreePool {
       await this.lines.run(key, async () => {
         await assertCheckoutOf(cwd, common);
         const staging = join(this.poolDir, key, `${RETURNING_PREFIX}${slotId()}`);
+        const branch = await git(cwd, ["symbolic-ref", "--quiet", "HEAD"]).catch(() => null);
         // Detaching keeps every file as it is; it only frees the branch.
         await git(cwd, ["checkout", "--quiet", "--detach"]);
-        await mkdir(dirname(staging), { recursive: true });
-        await git(repoDir, ["worktree", "move", cwd, staging]);
+        try {
+          await mkdir(dirname(staging), { recursive: true });
+          await git(repoDir, ["worktree", "move", cwd, staging]);
+        } catch (refused) {
+          // Windows refuses the move while a program is in the tree, which
+          // then stays as it was: naming its branch again touches no file.
+          if (branch) await git(cwd, ["symbolic-ref", "HEAD", branch]).catch(() => {});
+          throw refused;
+        }
         // Begun while the line is still held, so the boot's sweep, which
         // reads the folder in this line, never begins the same return again.
-        this.inBackground(staging, () => this.finishReturn(staging));
+        this.inBackground(staging, () => this.finishReturn(staging, repoDir));
       });
       return true;
     } catch (caught) {
@@ -195,11 +224,12 @@ export class WorktreePool {
 
   /**
    * Boot: finishes the returns a quit interrupted and applies the budget
-   * and age limit to what is idle. Anything under the pool that is not a
-   * slot of its own is retired. Never throws.
+   * and age limit to what is idle. A slot a version before
+   * `renewRegistration` parked is returned again, which renews it. Anything
+   * under the pool that is not a slot of its own is retired. Never throws.
    */
   sweep(): Promise<void> {
-    return this.track(this.sweepAll());
+    return this.working.keep("sweep-parked-copies", this.sweepAll());
   }
 
   private async sweepAll(): Promise<void> {
@@ -209,14 +239,16 @@ export class WorktreePool {
     } catch {
       return;
     }
-    await Promise.all(
-      keys.map((key) => this.lines.run(key, async () => this.sweepRepository(key))),
-    );
+    await Promise.all(keys.map((key) => this.lines.run(key, () => this.sweepRepository(key))));
     this.enforceBudget();
   }
 
-  private sweepRepository(key: string): void {
+  private async sweepRepository(key: string): Promise<void> {
     const folder = join(this.poolDir, key);
+    const older = new Set<string>();
+    for (const { dir } of this.idleSlots(key))
+      if (!(await isRenewed(dir, basename(dir)))) older.add(dir);
+    // Read after that wait, so a slot that left meanwhile is not returned again.
     let entries: string[];
     try {
       entries = readdirSync(folder);
@@ -227,14 +259,15 @@ export class WorktreePool {
     }
     for (const entry of entries) {
       const dir = join(folder, entry);
-      if (entry.startsWith(RETURNING_PREFIX)) this.inBackground(dir, () => this.finishReturn(dir));
+      if (entry.startsWith(RETURNING_PREFIX) || older.has(dir))
+        this.inBackground(dir, () => this.finishReturn(dir));
       else if (parkedAt(entry) === null) this.inBackground(dir, () => this.retire(dir));
     }
   }
 
   /** Resolves once every step begun so far, and every background step those began, has finished. */
-  async settled(): Promise<void> {
-    while (this.working.size > 0) await Promise.allSettled([...this.working]);
+  settled(): Promise<void> {
+    return this.working.settled();
   }
 
   /** The idle slots of every repository, for tests and the budget. */
@@ -243,31 +276,52 @@ export class WorktreePool {
   }
 
   /**
-   * The slow half of a return: everything but the dependency tree goes,
-   * then the slot is proven pristine and renamed idle - or retired. What is
-   * written after that check, a start's own checks find (`handOver`).
+   * The slow half of a return: the closed task's registration and everything
+   * but the dependency tree go, then the slot is proven pristine and renamed
+   * idle - or retired. What is written after that check, a start's own checks
+   * find (`handOver`). A quit at any step leaves a copy the next boot returns
+   * from the start. `project` is the project's folder, whose own git settings
+   * a new copy takes; a boot does not know it, and a start refuses a slot
+   * whose settings are not those of its own.
    */
-  private async finishReturn(staging: string): Promise<void> {
+  private async finishReturn(staging: string, project?: string): Promise<void> {
     const key = basename(dirname(staging));
+    const name = `${Date.now()}-${slotId()}`;
     try {
       // Reset and clean both reach into a mounted disk; the retire below refuses it too, so it stays.
       await refuseMounts(staging);
       const common = await ownCheckout(staging);
-      await git(staging, ["reset", "--hard", "--quiet"]);
+      const fresh = renewalFolder(staging, name);
+      await this.alone(fresh, async () => {
+        this.renewing.add(fresh);
+        try {
+          await renewRegistration(staging, fresh, project ?? repoOf(common), common, (folder) =>
+            this.renewing.has(folder),
+          );
+        } finally {
+          this.renewing.delete(fresh);
+        }
+      });
+      // Before the reset, while there is no index: tracked files go too, so
+      // the reset writes each as a new copy has it, with no line ending,
+      // filter or file outside a sparse checkout left from the last task.
       // -x: ignored files go too (build output, .env, reports from the last
       // task); -e keeps every node_modules, at any depth, out of the clean.
       await git(staging, ["clean", "-ffdxq", "-e", KEPT_DIR]);
+      await git(staging, ["reset", "--hard", "--quiet"]);
+      // The reset names the closed task's last commit there.
+      await git(staging, ["update-ref", "-d", "ORIG_HEAD"]);
       // The next task reads this tree's HEAD log as its own, to tell the
       // commits it made from the ones it only checked out (`unmergedWork`,
       // #1600); the task before it already had its work saved. Only this
       // tree's log goes: a linked worktree's HEAD log is its own.
-      await git(staging, ["reflog", "expire", "--expire=all", "--expire-unreachable=all", "HEAD"]);
+      await clearHeadLog(staging);
       if (!(await this.returnChecks.run(key, () => isReusable(staging, common)))) {
         await this.retire(staging);
         return;
       }
       await this.lines.run(key, async () => {
-        const idle = join(dirname(staging), `${Date.now()}-${slotId()}`);
+        const idle = join(dirname(staging), name);
         // Its new name is there before git has finished the move.
         await this.alone(idle, () => git(repoOf(common), ["worktree", "move", staging, idle]));
         this.enforceBudget();
@@ -361,14 +415,8 @@ export class WorktreePool {
   }
 
   private inBackground(dir: string, step: () => Promise<void>): void {
-    void this.track(this.alone(dir, step));
-  }
-
-  private track<T>(work: Promise<T>): Promise<T> {
-    const done = () => this.working.delete(work);
-    this.working.add(work);
-    work.then(done, done);
-    return work;
+    // Kept, never reported: a step says its own failure, and the next start tries again.
+    this.working.keep("work-on-parked-copy", this.alone(dir, step));
   }
 }
 
@@ -385,6 +433,15 @@ async function isReusable(dir: string, common: string): Promise<boolean> {
   if (!(await isPristineSlot(dir, common))) return false;
   try {
     return (await linkOutOf(dir)) === null;
+  } catch {
+    return false;
+  }
+}
+
+/** Whether git reads the copy at `dir`, idle as `slot`, with the registration and settings a new copy of `repoDir` would have. */
+async function hasRegistrationOfNew(dir: string, slot: string, repoDir: string): Promise<boolean> {
+  try {
+    return (await isRenewed(dir, basename(slot))) && (await hasNewCopySettings(dir, repoDir));
   } catch {
     return false;
   }
@@ -480,7 +537,10 @@ export async function copyToTakeBack(
     // drop it; one made on `branch` is the copy's own work, held by no other ref.
     const held = (await git(dir, ["for-each-ref", "--contains", "HEAD", "--format=%(refname)"]))
       .split("\n")
-      .some((ref) => ref && !(branch && ref === `refs/heads/${branch}`));
+      .some(
+        (ref) =>
+          ref && !ref.startsWith(COPY_MARK_PREFIX) && !(branch && ref === `refs/heads/${branch}`),
+      );
     if (!held) return null;
     const marked = await git(dir, [
       "for-each-ref",
@@ -594,9 +654,27 @@ export async function detachedOnBranch(
   }
 }
 
-/** Takes the handover mark off a copy now on its task's branch (`HANDOVER_REF`); a copy without one is left as it is. */
-export async function dropHandoverMark(dir: string): Promise<void> {
+/**
+ * Ends the hand-over of a copy now on its task's branch: clears its HEAD log,
+ * whose only entry names the closed task's commit the switch came from, so
+ * `git checkout -` or `HEAD@{1}` would go there, then takes the mark off
+ * (`HANDOVER_REF`). The mark goes last, so a start after a quit between the
+ * two does both. A copy without one has its own task's log and is left as it is.
+ */
+export async function finishHandover(dir: string): Promise<void> {
+  if (!(await git(dir, ["for-each-ref", "--format=%(refname)", HANDOVER_REF]))) return;
+  await clearHeadLog(dir);
   await git(dir, ["update-ref", "-d", HANDOVER_REF]);
+}
+
+/** One made in a bare repository, as a computer that runs work clones a project, may have none yet. */
+async function clearHeadLog(dir: string): Promise<void> {
+  const logged = await git(dir, ["reflog", "exists", "HEAD"]).then(
+    () => true,
+    () => false,
+  );
+  if (logged)
+    await git(dir, ["reflog", "expire", "--expire=all", "--expire-unreachable=all", "HEAD"]);
 }
 
 function isThere(path: string): Promise<boolean> {

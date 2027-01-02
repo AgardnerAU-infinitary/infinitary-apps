@@ -19,6 +19,7 @@ import { DeviceOutOfReachError } from "../connection/connection";
 import { orderFrameBytes } from "../connection/orderFrame";
 import { crewmateResume } from "../orchestrator/crewSession";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
+import { noSpaceError } from "../session/noSpace";
 import {
   type ControlProfile,
   type ModelSession,
@@ -166,8 +167,12 @@ export class PlacedSession implements ModelSession {
   private running:
     | { turn: number; orderId: string; adopted: boolean; seen: boolean; answered?: number }
     | undefined;
-  /** A client continuation, or a replayed report whose prompt's start is before the kept checkpoint. */
-  private continuing: "client" | "report" | undefined;
+  /**
+   * A client continuation, a replayed report whose prompt's start is before the kept checkpoint,
+   * or work an open found there with no turn named (`found`): a continuation, or a prompt's turn
+   * whose start is still on its way and then stands for it (`started`).
+   */
+  private continuing: "client" | "report" | "found" | undefined;
   /** The newest turn that ended there. */
   private lastEnded = 0;
   private undelivered: string[] = [];
@@ -324,7 +329,8 @@ export class PlacedSession implements ModelSession {
           this.prompts.delete(orderId);
           // Refused with no turn begun there: no model read it, so a close hands its rows back.
           this.unreadPrompt = asked.turn === undefined;
-          reject(error instanceof Error ? error : new Error(String(error)));
+          const refused = error instanceof Error ? error : new Error(String(error));
+          reject(noSpaceError(refused.message) ?? refused);
         },
       );
     });
@@ -505,7 +511,7 @@ export class PlacedSession implements ModelSession {
     return answer?.letGo === true;
   }
 
-  dispose(): void {
+  dispose(why?: "move"): void {
     if (this.disposed) return;
     this.disposed = true;
     this.listeners.clear();
@@ -518,7 +524,7 @@ export class PlacedSession implements ModelSession {
     // Idle there, its client lets go too, and the record's copy takes its
     // last words. The computer reads its live session for that: a turn in
     // progress or carried on by itself is never stopped.
-    void this.detachThere()
+    void this.detachThere(why === "move")
       .then(() => (this.link.inReach() ? this.link.copy() : undefined))
       .catch(() => undefined)
       .finally(() => this.retire());
@@ -629,12 +635,12 @@ export class PlacedSession implements ModelSession {
    * carried-on turn is read only from a row no event taken here has passed
    * (`current`), since its end has no turn number to compare.
    */
-  adopt(entry: PlacedRosterTask, current: boolean): void {
+  adopt(entry: Partial<PlacedRosterTask>, current: boolean): void {
     if (entry.state) this.hold(entry.state);
     const running = entry.running;
     if (!running) {
       if (current && entry.state?.streaming && !this.isStreaming()) {
-        this.continuing = "client";
+        this.continuing = "found";
         this.emit({ type: "continuation_started" });
       }
       return;
@@ -708,6 +714,7 @@ export class PlacedSession implements ModelSession {
       return;
     }
     this.running = { turn, orderId, adopted: true, seen: true };
+    if (this.continuing === "found") this.continuing = undefined;
     this.emit({ type: "continuation_started", order: orderId });
     const closed = this.closedUnfollowed;
     this.closedUnfollowed = undefined;
@@ -753,7 +760,7 @@ export class PlacedSession implements ModelSession {
             ? new UseOnRefusal(this.link.task)
             : event.unstarted
               ? new StoppedBeforeStartError()
-              : new Error(error),
+              : (noSpaceError(error) ?? new Error(error)),
         );
         return;
       }
@@ -828,10 +835,16 @@ export class PlacedSession implements ModelSession {
     });
   }
 
-  private detachThere(): Promise<void> {
+  private detachThere(moved: boolean): Promise<void> {
     if (!this.link.inReach()) return Promise.resolve();
     return this.link
-      .order("inf:session:detach", [{ orderId: `detach:${randomUUID()}`, task: this.link.task }])
+      .order("inf:session:detach", [
+        {
+          orderId: `detach:${randomUUID()}`,
+          task: this.link.task,
+          ...(moved ? { moved: true as const } : {}),
+        },
+      ])
       .then(
         () => undefined,
         () => undefined,

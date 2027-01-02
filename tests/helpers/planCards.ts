@@ -2,6 +2,7 @@
  * A read-only planner with its plan card up, through the real emit_card
  * path, shared by the plan-chain tests beside the orchestrator.
  */
+import type { Card } from "@shared/cards";
 import type { RequiredAction } from "@shared/requiredActions";
 import type { CrewmateSpec } from "../../src/core/orchestrator/crewSession";
 import { EMIT_CARD_TOOL } from "../../src/core/pi/cardTool";
@@ -85,7 +86,7 @@ export const strip = (body: string) => {
   ].map((row) => ({
     number: Number(row[1]) || Number.POSITIVE_INFINITY,
     words: (row[2] ?? "").replace(
-      /<label class="inf-plan-careful">[\s\S]*?<\/label>(<p class="inf-plan-careful-why">[^<]*<\/p>)?/g,
+      /<label class="inf-plan-careful"[^>]*>[\s\S]*?<\/label><span class="inf-plan-careful-rest"[^>]*>[^<]*<\/span>(<p class="inf-plan-careful-why">[^<]*<\/p>)?/g,
       "",
     ),
   }));
@@ -97,6 +98,29 @@ export const strip = (body: string) => {
       .join("")
   );
 };
+
+/**
+ * Give the plan card up the buttons an older version left on it, whose Save
+ * and defer closes the plan rather than putting it back in the backlog.
+ */
+export function withOlderButtons(h: ReturnType<typeof setup> & { taskId: string; plan: Card }) {
+  const card = h.supervisor.cards.get(h.plan.id);
+  if (!card) throw new Error("the plan card is not up");
+  h.supervisor.cards.put({
+    ...card,
+    actions: [
+      { id: "abandon", label: "Abandon", variant: "secondary" },
+      { id: "save-and-defer", label: "Save and defer", variant: "secondary" },
+      { id: "approve", label: "Approve and build", variant: "primary", default: true },
+    ],
+  });
+  const offer = h.tasks.get(h.taskId)?.delivery?.requiredActionOffer;
+  const offerId = h.supervisor.cards.get(card.id)?.offerId;
+  if (offer && offerId)
+    h.tasks.delivery.recordPermissionRecords(h.taskId, {
+      requiredActionOffer: { ...offer, offerId },
+    });
+}
 
 /** A read-only planner whose plan card is up, declaring what `first` names. */
 export async function plannerWithPlanCard(
@@ -131,9 +155,18 @@ export async function plannerWithPlanCard(
       title: "Build the Gemini sign-in in three parts",
       body: "<p>Part 1 adds the guard. Part 2 is your request to Google. Part 3 adds the sign-in once Google answers.</p>",
       actions: [
-        { id: "abandon", label: "Abandon" },
-        { id: "defer", label: "Save and defer" },
-        { id: "build", label: "Approve and build", default: true },
+        { id: "abandon", label: "Abandon", follows: "Its author takes it from here." },
+        {
+          id: "save-and-defer",
+          label: "Save and defer",
+          follows: "Its author takes it from here.",
+        },
+        {
+          id: "approve",
+          label: "Approve and build",
+          follows: "Its author takes it from here.",
+          default: true,
+        },
       ],
       ...fields,
     } as never);

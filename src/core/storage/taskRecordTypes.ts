@@ -18,6 +18,7 @@ import type { WorkShape } from "@shared/routingPolicy";
 import type { LevelWaitCause } from "@shared/taskHold";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
 import type { ReviewFrom, RunChecks, TaskDeliveryMode } from "@shared/tasks";
+import type { UpstreamChangeLines } from "@shared/upstreamChangeLines";
 import type { IntegrationAllowance, IntegrationDecline, WriteAsk } from "@shared/writeAsk";
 import type { SpawnIntent } from "../orchestrator/intentBrief";
 
@@ -317,6 +318,16 @@ export type MergeAuthorization = {
    * decisions hold at every last look. An older app reads it as a click.
    */
   fromWords?: true;
+  /**
+   * The captain's click said to merge without the approval the project's
+   * Merges need a review asks for: on Merge without an approval, or on the
+   * plain merge words a sign-in the host lets skip reviews reads (INF-8780).
+   * Where that click marked the crew's draft ready, its merge also passes an
+   * approval the host requires once the checks pass (`clickPassesReview`).
+   * Never set by the app's own approvals or by words. An older app ignores it
+   * and merges as it always has.
+   */
+  withoutApproval?: true;
   at: number;
   /** The offer the captain clicked: the card, its occurrence and version, the action and the gesture. */
   card: {
@@ -721,7 +732,8 @@ export type TaskDelivery = {
   headSha?: string;
   /**
    * Commits on the task's branch in its working copy that `pushed`, the
-   * `headSha` read beside it, does not hold (INF-7438): `head` is the
+   * `headSha` read beside it or, while the check watch reads none, the branch's own
+   * remote-tracking copy, does not hold (INF-7438): `head` is the
    * checked-out tip, `commits` the newest of the commits it is ahead by (at
    * most `UNPUSHED_COMMITS_KEPT`). Read by the host after
    * the crewmate's turn; absent while nothing is unpushed or nothing was
@@ -729,6 +741,10 @@ export type TaskDelivery = {
    * click while this stands, since the merge would leave these out.
    */
   unpushed?: { pushed: string; head: string; commits: string[] };
+  /** The upstream GitHub request's own comparison, never a local measurement. */
+  upstreamLines?: UpstreamChangeLines;
+  /** A later-started contribution read supersedes earlier responses, even without totals. */
+  contributionRead?: { id: string; kind: import("@shared/forge").ForgeKind; watched?: true };
   /**
    * The commit a local-only task's working copy has checked out, read by
    * the host after the crewmate's turn (#483): a local change has no
@@ -743,8 +759,8 @@ export type TaskDelivery = {
   localConflict?: { into: string; target: string; head: string; files: string[] };
   /**
    * The lines the whole offered change adds and deletes (INF-820), read by
-   * the host from git at `head` against its starting commit `base`; the fact
-   * strip shows them only while `head` is the offered version. Absent
+   * the host from git at `head` against its starting commit `base`; outside
+   * GitHub contribution notes, the strip uses them only at the offered head. Absent
    * until a reading succeeded: an unread change is never zero.
    */
   changeLines?: {

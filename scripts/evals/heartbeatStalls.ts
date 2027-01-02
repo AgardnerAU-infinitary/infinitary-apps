@@ -195,6 +195,8 @@ async function serveStall(
       letRowsWait: (waits) => letRowsWait(beatHost!, waits, clock()),
       appReads: async (channel: string) => {
         if (channel === "inf:quota:snapshot") return usageView(stall, beatAt);
+        // The reading's own line also reads each account's sign-in; a case names no accounts.
+        if (channel === "inf:accounts:list") return [];
         throw new Error("Only the usage reading is connected in this evaluation");
       },
     },
@@ -311,6 +313,7 @@ async function serveStall(
       ...host,
       ending: supervisor.askEnding,
       waits: supervisor.waits,
+      savedPlans: () => supervisor.cards.putOffs.savedTasks(),
       capacity: capacityOf(stall, ids, beatAt),
     };
     beatHost = standing;

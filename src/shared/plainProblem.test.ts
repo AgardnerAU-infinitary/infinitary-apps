@@ -51,10 +51,10 @@ describe("plainProblem", () => {
         '401: {"message":"Incorrect API key provided","code":"invalid_api_key"}',
         "the provider did not accept your sign-in - sign in again",
       ],
-      ["No API key found for openai", "the provider did not accept your sign-in - sign in again"],
+      ["No API key found for openai", "no connected subscription can run this - connect one first"],
       [
         "No signed-in model can serve this turn",
-        "the provider did not accept your sign-in - sign in again",
+        "no connected subscription can run this - connect one first",
       ],
       [
         "Response incomplete: max_time_limit",
@@ -322,6 +322,18 @@ describe("plainProblem for a typed failure", () => {
     expect(plainProblem("Credit balance is too low", { cutOff: { class: "refused" } })).toBe(
       PLAIN_PROBLEM_FALLBACK,
     );
+  });
+
+  // Outside issue #2408
+  it("names an address that refused and what it answered, never a sign-in to redo", () => {
+    const line = plainProblem("API Error: 401", {
+      cutOff: {
+        class: "signed_out",
+        gateway: { source: "claude-settings", said: "Only its own key." },
+      },
+    });
+    expect(line).toContain("Only its own key.");
+    expect(line).not.toContain("sign in again");
   });
 
   it("never reads a sign-in, an allowance or a slow-down out of a typed failure's words", () => {

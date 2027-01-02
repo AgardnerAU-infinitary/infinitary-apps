@@ -29,6 +29,7 @@ The field is a textarea at `--text-md` on `--leading-body`.
 It grows one line at a time, instantly, up to 8 lines, or less when its top would reach the first mate's frame (about 6 lines at the 960 × 640 minimum window), and then scrolls inside.
 The radius stays `--prompt-radius` at every height: a pill at one line, a rounded rectangle taller.
 The shell stays clear at every height - its hairline alone, never acrylic, never blur.
+At rest beside a card on a phone's page (`oneLine`) it stays that pill whatever the draft holds, with no Add files and no foot row; focus opens it to the whole draft.
 In the card overlay (`docs/card-overlay.md`) the same input hangs 12px under the pager, typed only, no wider than the card or 560px, on the overlay's pill surface (`--bg-1`, `--line-1`, `--shadow-2`) so it reads over any scene; the newest round above it stands on the same surface at `--radius-m`.
 
 Rows, top to bottom: the chip row (only when something is attached), the text, and the foot row (only when the draft is multi-line - it holds a line break, wraps, or carries a chip - or while recording).
@@ -39,7 +40,8 @@ The foot row carries the key hint on the left (`--text-sm`, `--fg-3`, keys as `K
 The text keeps the send control's column clear at every height, so no line re-wraps when the control moves down to the foot row.
 
 The stage lifts: the input is pinned by its bottom, `--space-9` above the floor.
-Short windows: in a page shorter than 864 px (a 1280 × 720 window, or a larger size) the stage's air gives way in proportion - the input's foot down to `--space-3` above the floor, the gap between the top bar and the stack, and the gap between the pager and the last turn - so a card keeps the room it has in an 864 px page down to a 720 px one, and the input's foot never comes down past the notices hanging under it.
+Short windows: in a page shorter than 1248 px (a laptop's window, or a larger size) the stage's air gives way in proportion, all of it from 960 px down - the input's foot down to `--space-3` above the floor, the gap between the top bar and the stack, and the gap between the pager and the last turn - so a card reads nearly from the top bar to the input, and the input's foot never comes down past the notices hanging under it.
+With under 64 px free below it, a key hint stands above the input in place of the last choice's line, never over the input (`../core/KeyReminder.prompt.md`).
 A rail drawn as headers only puts all of them under the input, which stands on them (`docs/renderer.md`, "The header-only fallback").
 The input is centered on the window, or under the card's column where the views stand side by side (`CardStack.prompt.md`, "Side by side"), at most 560 px wide and `--space-4` clear of each docked rail, and never narrower than 328 px, its width with Activity and Tasks both expanded in the 960 px window at 100%, where every hint has a form that fits its line.
 Where a larger Size would leave it less, the docked rails fold for it as they do for a card, with or without a card up: their panels go out of sight, keep running and keep their saved choices, and come back when a wider window or a smaller Size gives the room back.
@@ -214,6 +216,7 @@ It is never drawn beside the row.
 
 **A call on another device**: the pill wears the same shell and grows by the same row with End call and "Studio is on a call" in `--text-xs --fg-2`, the device named as Settings lists it, or "Another device is on a call"; no time, voice level or Mute, which are that device's.
 In the top bar the chip holds the same words, at most 240 px wide, and End.
+End reads `Working...` in place of the device from the press until the first mate's computer answers, and why in the same place, as an alert, when it was not made.
 The row stays until the call is over, and End is off with its reason while the first mate's computer is out of reach.
 A Call refused because of it says "Studio is already on a call." in the notice below.
 

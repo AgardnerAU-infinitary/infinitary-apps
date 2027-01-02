@@ -111,6 +111,7 @@ export const CLOSED_STAND_INS: { [K in keyof StandIns]-?: Closed } = {
   piCatalogUrl: setting("PI_CATALOG_URL", at("/pi-dev")),
   pushRelayUrl: setting("PUSH_RELAY_URL", at("/v1/push")),
   browserPushService: setting("BROWSER_PUSH_SERVICE", CLOSED_ORIGIN),
+  cloudAddress: setting("CLOUD_SANDBOX_URL", CLOSED_ORIGIN),
   shareServiceUrl: setting("SHARE_SERVICE_URL", CLOSED_ORIGIN),
   jevUrl: setting("JEV_URL", at("/jev")),
   geminiUrl: setting("GEMINI_DECISIONS_URL", at("/gemini-decisions")),
@@ -149,6 +150,9 @@ export const CLOSED_STAND_INS: { [K in keyof StandIns]-?: Closed } = {
   managedClaudeSettings: { open: "a fixture file a journey names" },
   copyInside: { open: "a switch on where a task's files are kept; reaches nothing" },
   loopbackPort: { open: "the port a launch keeps its own connection to; the launcher names it" },
+  farConnectionPort: {
+    open: "a loopback port looked at on a journey's stand-in for another computer; the journey names it",
+  },
   browserDoorPort: {
     open: "the loopback port a journey's own browser door answers on; the journey names it",
   },

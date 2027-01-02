@@ -78,6 +78,7 @@ La mayoría de las decisiones también tienen un discreto botón **Rechazar**, p
 
 Presiona un botón para elegir.
 ⌘1 (Ctrl+1 en Linux y Windows) presiona el botón principal, y de ⌘2 a ⌘4 los demás.
+Deja el puntero sobre un botón, o llega a él con Tab, para leer qué empieza y qué espera.
 
 Algunas tarjetas hacen más de una pregunta en su cuerpo, junto a la parte a la que se refiere cada pregunta.
 Elige una respuesta para cada una y luego presiona un botón para enviarlas todas juntas.
@@ -95,6 +96,20 @@ Para enviar tus respuestas sin elegir, presiona ⌘Enter (Ctrl+Enter en Linux y 
 - Cada pregunta con opciones termina con **Otra cosa**.
   Elígela y escribe tu propia respuesta en el campo que se abre.
 
+## Deshacer una elección {#taking-back-a-choice}
+
+Una elección que cierra su tarjeta espera 4 segundos antes de enviarse.
+La tarjeta se va enseguida, y donde estaban los números de las tarjetas aparece **Deshacer**, con el nombre de tu elección y un anillo que se vacía a medida que pasa el tiempo.
+
+- Presiona **Deshacer**, o ⌘Z (Ctrl+Z en Linux y Windows), y vuelve la misma tarjeta con tus respuestas, tu texto y tus archivos, sin que se haya enviado nada.
+  En un campo en el que hayas escrito desde entonces, ⌘Z deshace lo que escribiste.
+- Mientras el puntero está sobre **Deshacer**, el tiempo se detiene.
+- Tu siguiente elección, en otra tarjeta, envía enseguida la que espera, y también lo hace cerrar la ventana o salir de la app.
+
+Las fusiones, los permisos, **Entendido** y **Rechazar** también esperan.
+Estas se envían enseguida: **Apartar**, una elección que abre algo, una que primero te pide confirmar y todas las de una tarjeta de Secrets.
+Si la tarjeta cambia, o la computadora de tu primer oficial queda fuera de alcance, mientras una elección espera, la elección no se envía; la tarjeta vuelve y dice por qué.
+
 ## Redacción antigua y nueva {#old-and-new-wording}
 
 Cuando una tarjeta te pide confirmar una nueva redacción para algo que ya está en vigor, como una directriz, la indicación de una automatización, un manual o el archivo de instrucciones de un proyecto, muestra la redacción actual junto a la redacción propuesta.
@@ -109,6 +124,10 @@ Una respuesta bajo una tarjeta que aparece mientras tu primer oficial está dete
 
 - Escribe en él y presiona **Conversar** para enviar una respuesta sin elegir.
 - Escribe en él y presiona una opción para enviar tus palabras con esa opción.
+
+Una imagen o un archivo que adjuntas se queda donde lo agregaste hasta que lo envías.
+La misma tarjeta en tus otras computadoras, o en otra ventana, dice encima de su campo cuántos esperan y dónde.
+Una respuesta desde ahí se envía sin esos adjuntos.
 
 Una respuesta le llega a quien escribió la tarjeta.
 En una tarjeta que muestra el propio Infinitary, la respuesta le llega al tripulante que la pidió, o si no, a tu primer oficial.
@@ -160,7 +179,7 @@ Con otras teclas, busca en los comandos **Mover un cursor en la tarjeta** (o **S
 En una tarjeta de decisión, usa `{` y `}` con Vim o Tmux (o **Pregunta siguiente** y **Pregunta anterior** con otras teclas) para pasar entre preguntas y a los botones del pie al pasar la última; Espacio elige una opción, Intro elige una opción única y pasa a la siguiente pregunta, `1` a `9` eligen por número, e `i` o Intro abren un campo de texto para escribir y Escape vuelve al cursor.
 Desde el cursor, pulsa Mayús con una flecha (o `v` con Vim o Tmux) para seleccionar palabras, amplía la selección con las teclas de movimiento (`o` intercambia sus extremos con Vim o Tmux) y pulsa Intro para escribir una nota, `y` para copiar o `V` (Mayús+V) con Vim o Tmux para señalar la parte entera.
 Escape sale de la selección y vuelve al cursor, y un segundo Escape oculta el cursor; al poner una nota en cola, el cursor vuelve al final de esas palabras.
-Una franja al pie de la ventana muestra las teclas activas de cada modo.
+Una franja al pie de la ventana muestra las teclas activas de cada modo; en una ventana del tamaño de un portátil se coloca justo encima del cuadro de mensaje, para no tapar nunca lo que escribes.
 
 Cada nota espera en el hilo, marcada **Sin enviar**, con **Editar** y **Quitar**.
 **Señalar** se desactiva después de cada nota, así que presiónalo otra vez para la parte siguiente.
@@ -168,6 +187,7 @@ Con dos notas en espera, **Conversar** dice **Enviar 2 notas**, y las envía jun
 El autor de la tarjeta lee cada nota con la parte que señala, y con dónde está dicho en palabras: la opción o la línea que contiene las palabras que elegiste, la pregunta o el encabezado que tienen encima y, en la tarjeta de una automatización, la tarea en cuya fila están.
 Así, una nota sobre una palabra que la tarjeta repite muchas veces llega igualmente a la única pregunta que querías.
 Tu primer oficial pasa una nota solo a la tarea o el punto que nombra ese lugar; cuando el lugar puede referirse a varios, te pregunta en el hilo de la tarjeta cuál querías antes de pasar la nota.
+Más adelante puede volver a consultar una nota, con el lugar donde la escribiste, incluida una que enviaste con un botón de la tarjeta.
 
 ### Señalar un lugar en una imagen {#pointing-at-a-picture}
 
@@ -199,6 +219,14 @@ Para traer de vuelta una tarjeta, haz clic en su tarea en Tareas.
 Tu primer oficial aparta una tarjeta solo cuando se lo pides, y puede traer de vuelta una tarjeta o todas.
 Puedes nombrar la tarjeta con tus propias palabras, incluso una cerrada, que vuelve solo para leer; cuando tus palabras encajan con más de una tarjeta, te pregunta a cuál te refieres.
 Una tarjeta que se muestra dentro de la tarjeta de una automatización se mueve con esa tarjeta.
+
+## Leer una tarjeta larga {#reading-a-long-card}
+
+Una tarjeta crece con el espacio de tu ventana, y una ventana del tamaño de un portátil le da casi todo lo que hay entre la barra superior y el cuadro de mensaje.
+Desplaza una tarjeta más larga para seguir leyendo: su título sube con sus palabras, así que caben más.
+Cuando el título deja de verse, su nombre aparece en la línea superior de la tarjeta; pulsa el nombre para volver arriba.
+Los botones y el campo para tus palabras se quedan en su sitio.
+En una tarjeta de fusión demasiado larga para la ventana, los datos junto a los botones ocupan una línea, con el nombre del cambio acortado; señala el nombre, o llega a él con Tab, para leerlo entero.
 
 ## Maximizar una tarjeta {#maximizing-a-card}
 
@@ -329,6 +357,8 @@ Tu trabajo queda guardado.
 Si después Infinitary fusiona el cambio por su cuenta, los botones de la tarjeta desaparecen.
 Cuando el servidor del proyecto todavía necesita la revisión de una persona, el botón dice **Fusionar cuando se apruebe**: tu clic se guarda, la tarea espera a los revisores que nombra, y el cambio se fusiona en cuanto lo aprueban. Si GitHub permite a tu sesión fusionar sin la revisión, el botón sigue diciendo **Fusionar la solicitud de incorporación de cambios**, la línea **Aprobación** dice que tu sesión puede fusionar sin ella, y tu clic fusiona en el acto.
 Cuando las fusiones de un proyecto necesitan revisión, su solicitud de incorporación de cambios se abre como un borrador, y el botón dice **Enviar a revisión**: tu clic la marca como lista para las personas que nombra la tarjeta, o la tarjeta dice quién puede aprobarla cuando el servicio no pide revisión a nadie, y el cambio se fusiona cuando se aprueba.
+Espera esa aprobación aunque el host del proyecto no la exija; **Fusionar sin aprobación**, al lado, fusiona de inmediato, para quien trabaja en solitario.
+En GitHub, si marcar el borrador como listo inicia más comprobaciones, la fusión también espera a que esas pasen.
 Consulta [Tu primera tarea](/es/your-first-task/) para saber qué hace cada botón mientras las comprobaciones están en curso o después de que fallan.
 
 Si la solicitud de incorporación de cambios de la tarea ya existe como borrador, **Enviar solo para revisión** la marca como lista sin aprobar la fusión, incluso si las comprobaciones omiten los borradores.
@@ -342,28 +372,30 @@ La flecha abre un menú con las opciones, la más corta primero, cada una con lo
 Lo que elijas cambia las palabras del botón y la línea encima de los botones, y no ejecuta nada hasta que pulses el botón.
 Vale solo en esa tarjeta, y tus otras ventanas también lo muestran.
 Pulsa Suprimir en la flecha para volver a la opción con la que llegó la tarjeta.
-En las apps para iPhone, iPad y Android, cada opción es su propio botón.
+En las apps para iPhone, iPad y Android, toca la flecha o mantén pulsado el botón para abrir el mismo menú.
+Una opción que el teléfono no puede dar se queda atenuada en el menú y dice que la elijas en una computadora.
 
 ## Elegir ajustes al aprobar un plan {#choose-settings-as-you-approve-a-plan}
 
 Cuando un plan enumera las tareas que iniciará su aprobación, su botón principal tiene una pequeña flecha junto a sus palabras que abre un menú de ajustes para esas tareas.
 Empieza en **Ajustes habituales**: pulsa el botón sin abrir el menú y las tareas se inician como siempre.
 
-- **Computadora** elige dónde se ejecutan, cuando tienes más de una computadora para el proyecto.
+- **Computadora** elige dónde se ejecutan, cuando tienes más de una computadora para el proyecto. Bajo el nombre de cada computadora ves cuántas ejecuciones pesadas esperan allí ahora, o **Espera desconocida**.
 - **Inicio** las retiene hasta la hora que fijes, la próxima vez que tu reloj la marque. Una tarea que también necesita otro trabajo antes empieza en el más tardío de los dos momentos.
 - **Modelo** elige el modelo con el que se ejecutan.
 - **Prioridad** las pone por delante o por detrás de tus otras tareas.
 - **Fusión** es **Fusiona por su cuenta**, cuando pasan las comprobaciones de una tarea, o **Pregunta antes**, incluso donde una regla tuya permitiría fusionar.
 
 Lo que eliges aparece en una línea sobre los botones y no inicia nada hasta que pulses el botón.
+Cuando las tareas se ejecutarían en otra computadora que el plan, una línea sobre los botones nombra ambas computadoras y cuántas ejecuciones pesadas esperan en cada una.
 Vale solo para esa tarjeta, y tus otras ventanas también lo muestran.
 Lo que escribas para una tarea manda en esa tarea.
 Elige **Ajustes habituales**, o pulsa Suprimir sobre la flecha, para borrar todo lo elegido.
-En las apps de iPhone, iPad y Android, el botón no tiene flecha y aprueba con los ajustes habituales.
+En las apps de iPhone, iPad y Android, toca la flecha, o mantén presionado el botón, para abrir el mismo menú.
 
 ## Criticar un plan {#critique-a-plan}
 
-Una tarjeta de plan lista para aprobar tiene un botón **Criticar** a la izquierda de su botón principal.
+Todas las tarjetas de plan tienen los mismos cuatro botones en el mismo orden: **Guardar y posponer**, **Abandonar**, **Criticar** y luego su botón principal, **Aprobar y construir**, o **Iniciar el siguiente paso** cuando nada de lo que enumera el plan cambia el proyecto.
 Púlsalo para que un revisor independiente lea el plan antes de aprobarlo: lee la tarjeta, tus palabras y el informe del planificador, nunca su conversación, y mira si la dirección y la forma del plan son correctas.
 No se aprueba ni se cierra nada.
 La tarjeta sale de tu pila al instante y sube la siguiente; su hilo y el feed dicen que la crítica empezó, y la fila del planificador dice qué modelo está leyendo el plan.
@@ -371,7 +403,7 @@ La tarjeta vuelve cuando la crítica llega y el planificador la ha respondido, o
 El planificador revisa la misma tarjeta: cambia el plan donde está de acuerdo, te pregunta donde solo tu elección lo decide y pliega en la tarjeta lo que hizo con cada hallazgo.
 La tarjeta empieza entonces con lo que encontró la crítica: cuántos problemas son graves y cuántos son para considerar, cada uno en una frase, y si el plan se revisó desde entonces.
 Lo que haría el revisor en su lugar queda plegado debajo, y todo sigue en cada versión posterior de la tarjeta hasta que vuelvas a pulsar Criticar.
-Después de que el plan cambie, el botón dice **Criticar de nuevo**.
+Mientras hay una crítica en curso, el botón está atenuado y lo dice; cuando ha terminado alguna, dice **Criticar de nuevo**.
 Decidir automáticamente y deslizar nunca lo pulsan.
 
 **Criticar**, **Aconsejar** y **Revisar con cuidado** tienen cada uno una pequeña flecha junto a sus palabras que elige el modelo que hace la revisión.
@@ -423,12 +455,19 @@ Cuando pospones un paso hasta que pase algo, como una versión, tu primer oficia
 Un paso que necesita permisos de administrador, como reconstruir el sistema de un Mac, muestra su comando exacto completo, con **Copiar**.
 En la ventana de Infinitary en un ordenador que nombra el paso, **Ejecutar en Terminal** abre el comando en tu propia terminal allí.
 Tu terminal vuelve a mostrar el comando y solo lo ejecuta cuando pulsas Return; cerrar la ventana no ejecuta nada.
+Si no se abre ninguna terminal en 30 segundos, la tarjeta vuelve y lo dice, y una ventana que se abra después no ejecuta nada.
+**Ejecutar aquí** abre en cambio una terminal en la propia tarjeta, en cualquier ventana de Infinitary de un ordenador que controle a tu primer oficial.
+Muestra el mismo comando y solo lo ejecuta en el ordenador que nombra el paso cuando pulsas Return.
+Responde ahí mismo a lo que pida el comando, como una contraseña; cerrar la ventana no detiene nada.
 Cómo terminó vuelve al hilo de la tarjeta con el final de su salida, y un paso que se completa cuando su comando tiene éxito se completa solo.
+Hasta que el paso termina, su tarjeta muestra cómo fue la última ejecución: dónde y cuándo se ejecutó, su estado de salida o por qué no se ejecutó nada, y las últimas líneas que mostró.
+Si un paso continúa después de su comando, la tarjeta pide lo que falta cuando el comando ha tenido éxito, y **Ejecutar de nuevo** queda al lado.
 Si el paso indica el Mac o el ordenador Linux de tu primer oficial, también puedes elegir **Ejecutar por SSH** en una ventana de otro ordenador.
 Comprueba el ordenador, la cuenta y el comando, escribe la contraseña de administrador si hace falta y elige **Ejecutar comando**.
-Solo sudo recibe esa contraseña, no el comando ni tu primer oficial.
+Solo el inicio de sesión de ese ordenador y sudo reciben esa contraseña, no el comando ni tu primer oficial.
 La tarjeta sabe si el comando se ejecutó correctamente, pero no recibe su salida.
-Necesitas una clave SSH que te permita iniciar sesión desde este ordenador y Sesión remota en el Mac o un servidor SSH en Linux.
+Ese ordenador necesita Sesión remota en un Mac o un servidor SSH en Linux.
+Infinitary inicia sesión con una clave SSH que ese ordenador ya acepte y, si no acepta ninguna, con la contraseña que escribiste; desde un PC con Windows necesitas la clave.
 Si el equipo de destino usa Windows, estás en el teléfono o no tienes SSH, elige **Copiar** y ejecuta el comando por tu cuenta.
 Si ejecutaste el comando por tu cuenta, elige **Lo ejecuté por mi cuenta** en la tarjeta, en cualquier ventana o en tu teléfono, y el paso se completa con tu palabra.
 Cuando un tripulante necesita un paso así antes de que se apruebe nada, como un informe del disco que solo un administrador puede ejecutar, la propia tarjeta del paso aparece enseguida, y la tarjeta del tripulante dice que ya está a la vista.
@@ -437,6 +476,7 @@ Cuando un tripulante necesita un paso así antes de que se apruebe nada, como un
 
 Una tarjeta que respondiste se guarda.
 Abre su tarea y elige la pestaña **Tarjetas** para volver a leerla, con lo que elegiste.
+Una tarea que se basa en un plan que respondiste abre la tarjeta de ese plan desde **Se basa en**, en su pestaña **Info**, y al ocultar la tarjeta vuelves a la tarea.
 Si la tarjeta traía archivos, vuelven a aparecer debajo con **Guardar** (o **Abrir** una vez guardados) y **Guardar todo** cuando se pliegan, desde la última versión de la tarjeta; nada se copia hasta que los presionas.
 Un PDF, una grabación, una imagen o un sonido tiene ahí también **Ver**.
 [Toda la conversación](/es/the-first-mate/#the-whole-conversation) también enumera las tarjetas que respondiste, en su vista **Tarjetas**.

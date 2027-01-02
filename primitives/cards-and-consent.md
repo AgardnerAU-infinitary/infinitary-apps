@@ -63,7 +63,16 @@ A question that needs a structured answer uses the questions in the body ([decis
 - A required action's words: the first mate's `update_task revise_required_action` and the crewmate's `revise_required_action`, through `CardService.reviseRequiredAction` to `TaskService.delivery.reviseRequiredAction` (`docs/required-actions.md`, "Correcting the words").
 - The shape lint at both emit boundaries: [`src/core/pi/cardLint.ts`](../src/core/pi/cardLint.ts).
 - Card pictures: `verifyCardImages` in [`src/core/pi/cardImages.ts`](../src/core/pi/cardImages.ts).
-- An open card's unsent draft - picks, the field's words and queued notes, kept for every window until the card closes - has its own writer, [`CardDrafts`](../src/core/orchestrator/cardDrafts.ts) (`card_drafts`), and is never read by an agent but the voice on the captain's own call, which answers the card in front through it (`docs/card-authoring.md`, "Unsent picks follow you"; `docs/live-voice.md`, "Answering the card in front").
+- An open card's unsent draft - picks,
+  the field's words and queued notes,
+  with how many pictures and files wait on each device,
+  kept for every window until the card closes - has its own writer,
+  [`CardDrafts`](../src/core/orchestrator/cardDrafts.ts) (`card_drafts`),
+  and is never read by an agent but the voice on the captain's own call,
+  which answers the card in front through it (`docs/card-authoring.md`,
+  "Unsent picks follow you";
+  `docs/live-voice.md`,
+  "Answering the card in front").
 - A click: `CardActions.act` in [`src/core/orchestrator/cardActions.ts`](../src/core/orchestrator/cardActions.ts) dispatches on the action's `effect`, never on its id.
 - The card contract has one home per kind in [`src/core/prompts/cardContract.ts`](../src/core/prompts/cardContract.ts) (`CARD_AUTHORING`, `CARD_MECHANICS`, `CARD_REPLY`, and `HANDOFF` for what a choice authorizes); no persona prompt repeats it.
 
@@ -110,7 +119,13 @@ A question that needs a structured answer uses the questions in the body ([decis
   Every merge offer names the change it was shown for, and its click refuses once another change is current.
   A merge leaves a task open while a question or another of its pull requests is open, and the crewmate judges what comes next (INF-2525; `docs/forge.md`, "A requested merge").
   First-mate cards, including older restored merge cards, never count as replacement merge cards that end a kept approval.
-- What a choice authorizes (`HANDOFF`, contract v4.41): Approve and build authorizes implementation, not merging; Save and defer keeps the plan and authorizes no build; Abandon files nothing.
+- What a choice authorizes (`HANDOFF`,
+  contract v4.41):
+  Approve and build authorizes implementation,
+  not merging;
+  Save and defer puts the plan's own task back in the backlog and authorizes no build,
+  and reopening it builds nothing;
+  Abandon files nothing.
 - Explicit build words in a reply authorize implementation, not merging; settings, selection, praise, dismissal, script-triggered actions and a preview's controls authorize neither.
 - Merge, discard, a stronger model and unrelated work asked for under a crewmate's card are not the crewmate's to run: it closes its card and reports the captain's words verbatim with `needs_firstmate`.
 - Cards are threads (`docs/card-threads.md`): a reply goes to the card's author and resolves nothing but its author's signed-off line, and putting it away resolves nothing; nothing in the host reads the captain’s words.
@@ -118,7 +133,12 @@ A question that needs a structured answer uses the questions in the body ([decis
 - A Careful validation question binds its approval to one ordinary action with `emit_card.validation_request` (`docs/delivery-rigor.md`, "Careful live validation").
   A check approval is kept on the check by id while it declares the same resources and cost per run.
   Several checks share one host-drawn list, named in `checks`, whose ticked rows the click approves; the kept yes lists those checks and covers no other.
-  It rests on its own card or on the current consent named in `allowance`: a captain-origin direction of the task's project or everywhere heard from the captain by `d:` id, `standing` for the task's recorded reply, or a kept yes's card.
+  It rests on its own card or on the current consent named in `allowance`:
+  a captain-origin direction of the task's project or everywhere,
+  confirmed by the captain,
+  by `d:` id,
+  `standing` for the task's recorded reply,
+  or a kept yes's card.
   An effect others can see starts only once; a named allowance replaces the card only while its consent is current and independent review has cleared that exact effect.
   Prerequisite draft publication still uses its own exact-action card.
   A version's gaps share one host-drawn checklist whose ticked rows the click accepts, on a card with no script or field of its own.
@@ -155,8 +175,24 @@ A question that needs a structured answer uses the questions in the body ([decis
 One check decides whether an outside write goes without the captain's click, whichever tool sends it: `cover` in [`src/core/yeses/outsideYeses.ts`](../src/core/yeses/outsideYeses.ts).
 The integrations service asks it for every integration call and the forge gateway for every `github_write`; neither keeps coverage rules of its own.
 It reads the place facts a kind declares and names no kind, and each store it reads keeps its one writer: the action's Settings rule, Always allow here and Allow for this task through [`IntegrationYeses`](../src/core/yeses/integrationYeses.ts), and a yes in words through the Already allowed list (`keptYeses`).
-It answers in order: an unsafe data reader's write waits for the click; a shipping task's write to its own project goes, and so does a run start or rerun there from a task that only answers or does an outside action; the crew's mode on the task's computer decides a crewmate's change or send, so under Ask first it asks once for Only this time and under Automatic review the action gate's reviewer reads it first ([`docs/integrations.md`](../docs/integrations.md), "The crew's mode"); a typed yes goes; a yes in words the crewmate names goes where the write would be kept softly, unless the action gate kept it, which passes no write; otherwise it asks.
-A write that goes names the one source that let it go, by the audit stream's approval names for an integration call, and `words` for a `github_write` a yes in words sent.
+It answers in order:
+an unsafe data reader's write waits for the click;
+a shipping task's write to its own project goes,
+and so does a run start or rerun there from a task that only answers or does an outside action;
+the crew's mode on the task's computer decides a crewmate's change or send,
+so under Ask first it asks once for Only this time and under Automatic review the action gate's reviewer reads it first ([`docs/integrations.md`](../docs/integrations.md),
+"The crew's mode");
+a change or send of a task that only answers goes on Allow for this task alone,
+else it asks;
+a typed yes goes;
+a yes in words the crewmate names goes where the write would be kept softly,
+unless the action gate kept it,
+which passes no write;
+otherwise it asks.
+A write that goes names the one source that let it go,
+by the audit stream's approval names for an integration call,
+and `words` for a `github_write` a yes in words sent;
+a task's timeline names the saved yes each change or send went on (`savedYesLine`).
 A `github_write` it keeps asks through the connection that serves its sign-in, when one does (`through`): the integrations service answers it with the same typed yeses and approval card as that connection's `write` (`docs/forge.md`, "A write that asks").
 The other way round,
 a crewmate's integration call for a read or write its own tool makes at once is answered with that tool's call and raises no card,
@@ -199,7 +235,8 @@ and an agent's card that sets it is refused.
 - **The press** sends the picked action's own id with the offer it was drawn from; `CardActions` refuses one from an older drawing as `action-changed`, whatever the card offers now.
 - **A yes left out** by a setting, a policy or the computer the card is read on stays as a dim row with why (`without`); any other yes the card cannot offer has no row.
 - **One yes** draws as a plain button, with the same line above it only where a dim row stands beside it.
-- **Older windows and the phone apps** read the same actions as separate buttons, with the body's own lines on their reach; a window that draws the menu hides those lines (`ALLOW_LINES_HIDDEN`).
+- **The phone apps** draw the same button and menu from the same field (`PhoneAllowMenu` in each kit; `docs/ios.md`, "The Allow button's menu"); a yes a phone cannot give is a dim row there.
+- **Older windows and phones** read the same actions as separate buttons, with the body's own lines on their reach; a view that draws the menu hides those lines (`ALLOW_LINES_HIDDEN`).
 
 A merge, an action gate's question, a crewmate's own consent card, a site sign-in and a place's own question keep their buttons: their choices differ in what happens, not in how long one yes lasts.
 [`allowMenu.bounded.test.ts`](../src/core/orchestrator/allowMenu.bounded.test.ts) runs every set of the three kinds Only this time, For this task and Always, with no dim row,
@@ -207,6 +244,7 @@ each start,
 pick and revision, through the real press:
 it gives the yes the button names,
 and never one the current card does not offer.
+`PhoneAllowMenuTests` and `PhoneAllowMenuTest` run the same sets on each phone kit's reading, with every set of yeses the phone can give.
 
 ## Compositions
 
@@ -231,7 +269,7 @@ and never one the current card does not offer.
 ## Uses
 
 - Completion merge offer: a crewmate's finished change, with the host's merge and discard pair, settle facts, risk chart and required actions.
-- Plan and preview approval: Approve and build, Save and defer and Abandon under `HANDOFF`.
+- Plan approval: the four buttons the app draws on every plan card, Save and defer, Abandon, Critique and the approval (`src/core/orchestrator/planCards.ts`), under `HANDOFF`.
 - The idle ladder's stall card (`card-stall-<task>`) with Nudge, Back to backlog and Discard, and a reply row the first mate answers (`Card.answeredBy`).
 - The next-move check's card (`card-next-move-<task>`) with Start it and Leave it, and a reply row the first mate answers (`docs/report-sort.md`, "The next-move check").
 - The decision on a part the captain stopped that is left as its parent's last open part (`card-last-part-<task>`) with Start now and Keep it waiting, and a reply row the first mate answers (`docs/report-sort.md`, "The last part the captain stopped").

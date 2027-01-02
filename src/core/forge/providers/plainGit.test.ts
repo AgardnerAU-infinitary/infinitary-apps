@@ -3,8 +3,9 @@ import { writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../../tests/helpers/scratchDirs";
+import { cleanupsSettled } from "../../workspace/git";
 import { createForgeResolver } from "../index";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
@@ -12,6 +13,9 @@ import { createForgeResolver } from "../index";
 vi.mock("../../utilityQos", async (importOriginal) =>
   (await import("../../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
+
+// Each push leaves the app's cleanup of the host's folder running, which the file's end removes.
+afterAll(cleanupsSettled);
 
 /**
  * A plain Git host, end to end against real repositories (git integration
@@ -278,7 +282,7 @@ describe("PlainGitForge", () => {
       });
       await expect(forge.changeFor("fm/task-1")).rejects.toMatchObject({
         failure: "sign-in",
-        message: expect.stringContaining("could not read Password for 'http://octo@127.0.0.1:"),
+        message: expect.stringContaining("could not read Password for 'http://127.0.0.1:"),
       });
     } finally {
       await new Promise<void>((resolve) => host.close(() => resolve()));

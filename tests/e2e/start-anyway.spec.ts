@@ -77,7 +77,7 @@ const pressEnterOnFocused = (app: LaunchedApp) =>
 test("the captain starts a task that waits for room from its menu with the keyboard", {
   tag: MAC_ONLY_TAG,
 }, async () => {
-  test.skip(process.platform !== "darwin", "only a Mac reads a memory pressure level");
+  test.skip(process.platform !== "darwin", "replays a Mac's recorded memory reading");
   test.setTimeout(240_000);
   const app = await launchShortOnMemory(
     "infinitary-start-anyway-",
@@ -142,7 +142,7 @@ test("the captain starts a task that waits for room from its menu with the keybo
 test("the captain starts a task from its record at critical memory pressure, once told", {
   tag: MAC_ONLY_TAG,
 }, async () => {
-  test.skip(process.platform !== "darwin", "only a Mac reads a memory pressure level");
+  test.skip(process.platform !== "darwin", "replays a Mac's recorded memory reading");
   test.setTimeout(240_000);
   const app = await launchShortOnMemory(
     "infinitary-start-critical-",

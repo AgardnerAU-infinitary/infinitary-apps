@@ -246,10 +246,17 @@ export type PanelTaskRow = {
     startNow?: { computer: string; short: "critical" | "warning" | "memory" | "processor" };
   };
   /**
+   * What the first mate asked of it that the app is carrying out now, such as its close, worded
+   * with when it was asked (`since`, epoch ms). Absent otherwise, and on an older home.
+   */
+  savedAsk?: { line: string; since: number };
+  /**
    * Started work that went back to the backlog: when it went. It waits for Start with its work
    * kept. Absent otherwise, and on an older home.
    */
   backlogSince?: number;
+  /** A plan the captain saved, in the backlog: `start-task` brings its card back and builds nothing. */
+  savedPlan?: true;
   /** On a backlog parent that runs no program and nothing blocks: its open parts' status. */
   partsStatus?: "waiting" | "interrupted" | "working" | "starting" | "idle" | "queued" | "backlog";
   /** Its project's tags it carries, alphabetical, with who set each; absent while none. */

@@ -15,11 +15,12 @@ A number placeholder sits directly against its counter with no space (「{count}
 | a panel by <name> | <name> 作のパネル | 作 marks who made it. |
 | A phone (the item under Devices) | 「スマートフォン」 |  |
 | a stronger model | より強力なモデル | Replaces escalation. |
+| Abandon (a plan card's button) | 破棄 | Closes the plan and files none of it; never the word for Cancel. |
 | About (the phone's Settings row) | 情報 | Under This phone; holds the app's version and the privacy policy. |
 | account | アカウント | Standard. |
 | address (of a computer) | アドレス | A computer's SSH address, and a browser page's address. |
 | administrative template (Windows) | 管理用テンプレート | Windows's own Japanese name in the Group Policy editor. |
-| administrator password | 管理者パスワード | The account password for sudo, not a password to sign in over SSH. |
+| administrator password | 管理者パスワード | The account password for that computer’s SSH sign-in and sudo. |
 | advice (on a review's findings) | 助言 | The Advise button: "助言". |
 | adviser (the model an Advise press asks) | 助言役 | On its finding card's Advice block. |
 | agent plugins | エージェントプラグイン | Only the plugins turned on in the person's coding agent; a panel stays パネル. |
@@ -30,7 +31,9 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Always allow (secrets approval button) | 常に許可 | Sets the secrets its run names to Always allowed. |
 | Always allowed (a secret's or an integration action's setting) | 「常に許可」 | Quoted mid-sentence; the status line writes it bare. |
 | Always use | 常に使う | The setting that sends all crew work to one model; quoted as 「常に使う」 in sentences. |
+| any device (who the web address's switch lets in to the page) | どのデバイスからでも | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | 外観 | macOS Japanese. |
+| Approve and build / Save and defer (a plan card's buttons) | 承認して実装 / 保存して後回し | |
 | Approves secret uses (switch) | シークレットの使用を承認 | The computer's Settings → Devices should show the same words. |
 | Ask first | 先に確認 | a Crew actions mode |
 | Asks first | 先に確認 | Merge setting. |
@@ -50,7 +53,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | builder (the crewmate whose change a review reads) | ビルダー | The crewmate whose change a review reads; ビルダーのプロバイダー. |
 | built in place | その場で作成 | Delivery with no branch or pull request. |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | キャッシュ用の印 | |
-| Calendar, Drive, Docs, Sheets (Google's products) | カレンダー、ドライブ、ドキュメント、スプレッドシート | Google's own Japanese names; Gmail stays Gmail. |
+| Calendar, Drive, Docs, Sheets (Google's products) | カレンダー、ドライブ、ドキュメント、スプレッドシート | Google's own Japanese names; Gmail and Google Chat stay as they are. |
 | call (a voice call with the first mate) | 通話 | Kept apart from 呼び出し, one request an integration sends. |
 | call (one request an integration action sends) | 呼び出し | 「呼び出しを停止」. |
 | camera (a computer's own, which a card may ask for) | カメラ | |
@@ -64,9 +67,11 @@ A number placeholder sits directly against its counter with no space (「{count}
 | certificate log (public, where certificates are recorded) | 証明書ログ | 「公開の証明書ログ」. |
 | Chat (card button) | チャット | Plain loanword; pages name it as the button shows. |
 | check (of a finding) | 検証 | 「検証済み」「再検証が必要」; チェック stays for a pull request's checks. |
+| Chrome profile (one of several a person keeps in Chrome) | Chrome プロファイル | As Chrome itself names it. |
 | CI's queue (where a check run waits) | CI のキュー | As the app says it: 「CI のキューで待機中」. |
 | clipboard | クリップボード | Where Copy value puts a secret's value. |
 | clone | クローン | 「クローン済み」, never コピー. |
+| cloud sandbox (a provider's, where a task's commands run) | クラウドサンドボックス | サンドボックス alone once it is clear. |
 | code host (where a project's repositories live, such as GitHub) | コードのホスト | Matches プロジェクトのホスト. |
 | collector (an organization's OpenTelemetry collector) | コレクター | Long-vowel mark; "OpenTelemetry Collector" stays as written when it names the product. |
 | command (run in Terminal) | コマンド | Run in 「ターミナル」, macOS's own Japanese name for Terminal. |
@@ -136,6 +141,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Graphics chip | グラフィックチップ | The part of a computer that draws and runs local models, apart from its processors; the word a task's Use line shows its share by. |
 | Group Policy (Windows) | グループ ポリシー | Windows's own Japanese name. |
 | guest (an anonymous viewer of a shared card) | ゲスト | 「ゲスト 3」. |
+| guidance (a direction you have not confirmed) | 参考 | Approves nothing. |
 | guidance (words held for a crewmate) | メッセージ |  |
 | hand-over folder | 受け渡し用フォルダ |  |
 | harness (what the first mate and crew run in) | ハーネス | The administrator guide's word, as Claude Code and Codex docs say it in Japanese. |
@@ -204,6 +210,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | note (card kind) | お知らせ | A note card carries a fact for the person; メモ is kept for a crewmate's own notes and first mate's noted lines. |
 | Notifications (the phone's Settings row) | 通知 | Under This phone. |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | オンデマンド / 難しい / 普通 / 簡単, 難易度 | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
+| one-use code (what connects a browser) | 1回限りのコード | |
 | Only this time (secrets approval button) | 今回のみ | Gives the secret to one run. |
 | Order (the menu that sorts Community's Find) | 並び順 | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | 連絡がつきません | Replaces offline; the short label is the same phrase. |
@@ -279,7 +286,9 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Settings | 設定 | macOS Japanese. |
 | sign (a commit), signing key | 署名、署名キー | 「署名済みのコミット」; never サインイン, which is signing in. |
 | sign-in / sign in | サインイン / サインインする | Apple and GitHub Japanese use サインイン; never トークン or 認証情報. |
+| Sites that ask first | 先に尋ねるサイト | |
 | spending budget (a pay-per-use account's own amount per day, week or month) | 支出予算 | 「予算」 alone on the button, the row and the task's facts; the crew paces its work to it (作業ペースを配分). |
+| spending limit (one the person set at the provider itself, such as OpenRouter) | 支出上限 | Never the word for a spending budget, which Infinitary keeps. |
 | squash (the host's merge method) | スカッシュ | GitHub Japanese docs' スカッシュマージ. |
 | Stable, Alpha (the update channels) | 安定版、アルファ版 | Quoted in a sentence: 「安定版」チャンネル. |
 | standing reply (your words kept on a task, which pass its holds) | 有効な返信 | |
@@ -347,5 +356,6 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Wrapped (the Usage view) | Wrapped | The feature's name, never translated. |
 | yes (a person's yes at a computer before another device drives it) | 許可 | Same word as the 許可 button; 許可待ち for Waiting for a yes, すべての許可を終了 for End every yes. |
 | Your asks (the task board view of your messages that started work) | あなたの依頼 | |
+| Your own Chrome (the Chrome a person browses with) | 自分の Chrome | |
 | your plan's allowance | プランの利用枠 | Replaces quota and rate limit; 「残り{percent}%」 for allowance left. |
 | your project | プロジェクト | The possessive is dropped as Japanese does; あなたのプロジェクト reads as translationese. |

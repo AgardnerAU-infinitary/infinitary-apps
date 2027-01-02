@@ -3,6 +3,7 @@ import { mergeEffectOf } from "./cardActionEffects.ts";
 import { deviceAbilitySchema } from "./deviceAbilities.ts";
 import { deviceMakeSchema } from "./deviceArrival.ts";
 import { HOST_OPS } from "./hostOps.ts";
+import { OWN_CHROME_ACTS } from "./ownChrome/acts.ts";
 
 /**
  * A host-run discard: the task closes unmerged and its working copy goes.
@@ -71,7 +72,7 @@ export const requestWriteEffectSchema = z.object({
   pick: z.string().min(1).max(256).optional(),
   /**
    * The project direction's words the click also asks the first mate to
-   * keep, heard from this card: only the host's Yes, and make it standing
+   * keep, which the click confirms: only the host's Yes, and make it standing
    * beside a crewmate's kept write carries it (docs/forge.md, "A yes that
    * still stands").
    */
@@ -118,7 +119,7 @@ export type ForgeSignInOn = z.infer<typeof forgeSignInOnSchema>;
  * Integrations), `item` what that section shows on arrival, as a panel's
  * `point.openSettings` names it (a project's id in Projects, a computer's in
  * Devices, a page in Secrets, `kept:<id>` in Automation, `inbox` in
- * Integrations), and `phone` asks Devices to make a phone's link on
+ * Integrations, `budget:<account id>` for its budget sheet in Intelligence), and `phone` asks Devices to make a phone's link on
  * arrival. `fromHome` keeps an act on the first mate's own
  * computer until both ends support its Settings controls in a view. Each is optional, so a
  * view from before opens the target's section as it did. An agent's card
@@ -145,7 +146,9 @@ export const settingsPlaceShape = {
  * docs/task-browser.md "Asking for help"), the card's own attachment naming which browser. With
  * `savedSignIn` the browser gets the captain's saved sign-in for its site instead and goes back to
  * its crewmate ("Signed-in sites"); only the host adds that action, with `savedSite`, the kept
- * sign-in its button offered, so the click uses that one or none.
+ * sign-in its button offered, so the click uses that one or none. With `ownChrome` too, `savedSite`
+ * is the site the click opens in the captain's own Chrome ("The person's own Chrome"); a view from
+ * before it does what it does for a saved sign-in, which is the same: nothing of its own.
  */
 export const openEffectSchema = z.object({
   kind: z.literal("open"),
@@ -153,6 +156,7 @@ export const openEffectSchema = z.object({
   folder: z.literal(true).optional(), // A Choose folder button on projects (docs/fleet.md)
   savedSignIn: z.literal(true).optional(),
   savedSite: z.string().min(1).max(260).optional(),
+  ownChrome: z.enum(OWN_CHROME_ACTS).optional(),
   signIn: z.string().min(1).max(253).optional(),
   make: deviceMakeSchema.optional(),
   remove: z.string().min(1).max(64).optional(),
