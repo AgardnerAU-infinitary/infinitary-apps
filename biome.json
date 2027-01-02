@@ -81,7 +81,8 @@
         "./tests/lint/e2e-frame-door.grit",
         "./tests/lint/e2e-bare-focus.grit",
         "./tests/lint/e2e-text-lookup.grit",
-        "./tests/lint/e2e-scenario-imports.grit"
+        "./tests/lint/e2e-scenario-imports.grit",
+        "./tests/lint/e2e-own-browser-temp.grit"
       ]
     },
     {
