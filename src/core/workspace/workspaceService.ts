@@ -1525,7 +1525,11 @@ export class WorkspaceService {
     // i18n-exempt: a log line
     console.warn(`[workspace] left ${cwd}: it is not the task's own copy`);
     await forgetReplacedClone(cwd);
-    if (!keepBranch && branch) {
+    if (keepBranch) {
+      // Git's notes on the copy that stood there still hold the branch, and
+      // git refuses to replace a branch a working copy holds.
+      await pruneWorktrees(repoDir);
+    } else if (branch) {
       const gone = await removeLeftBranch(repoDir, branch).catch(() => false);
       if (gone) await releaseTaskRemote(repoDir, branch).catch(() => undefined);
     }
