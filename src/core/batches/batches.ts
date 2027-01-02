@@ -424,6 +424,7 @@ export class Batches {
     this.ahead = new SentAhead(besideThePass);
     this.practice = new BatchPractice({
       ...besideThePass,
+      turn: (repoId, work) => this.serial(repoId, "try", work),
       options,
       approved: options.approved,
       tellOpen: (...told) => this.rebuilds.tellRebuild(...told),
