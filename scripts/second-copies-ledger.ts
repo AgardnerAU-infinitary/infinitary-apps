@@ -244,6 +244,7 @@ export const LEDGER: Ledger = {
     "src/panels/now/boardTiles.ts": [stands("link", OUT_OF_REACH, 1)],
     "src/panels/now/cards/board.tsx": [stands("link", OUT_OF_REACH, 1)],
     "src/panels/now/row.tsx": [stands("link", OUT_OF_REACH, 3)],
+    "src/main/setUpRun.ts": [stands("link", "a setup hears the steps of the computer it is adding, which has no device id yet, and leaves those of a computer already on the list", 1)],
     "src/main/view/adminSteps.ts": [stands("link", "the paired window needs its device id to bind a reviewed SSH step to the same connection at execution", 1)],
     "src/renderer/src/character/crew/computers.ts": [stands("one record", "a move names its two ends by id and the home by its own, so the crew drawing finds the group of each", 1)],
     "src/renderer/src/design/core/TaskStatusMark.tsx": [stands("link", OUT_OF_REACH, 2)],

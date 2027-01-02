@@ -70,13 +70,13 @@ import { LoadLine } from "../placed/loadLine";
 import { placesDueOn, placesHeld, takesPlaces } from "../placed/movedPlaces";
 import type { PlacedSessions } from "../placed/placedSessions";
 import { physicalComputerId } from "../placed/placementFacts";
-import { readProcessPass, readReceiptProcess } from "../placed/processResources";
+import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
 import { SCHEDULER_FILE, SchedulerSwitches } from "../placed/schedulerSwitches";
 import type { ShellGroups } from "../placed/shellGroups";
 import { stayOn } from "../placed/stays";
 import { WorkDevices } from "../placed/workDevices";
-import { hostPlatform, thisDeviceSystem } from "../platform";
+import { hostPlatform } from "../platform";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import { startCaptureWatch } from "../privacy/captureWatch";
 import { privacyLogHere, type TaskPlace } from "../privacy/privacyLog";
@@ -91,7 +91,7 @@ import type { KeptRunning } from "../tasks/keptRunning";
 import { homeLineLeaves, movingOffLine } from "../tasks/movingOffLine";
 import { TaskService } from "../tasks/taskService";
 import { TEMP_DIR_NAME } from "../tasks/taskTemp";
-import { linuxUpdateCommand, readLinuxInstallation } from "../update/linuxInstall";
+import { linuxUpdateCommand } from "../update/linuxInstall";
 import { findOnPath } from "../userBin";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import { announcedFor, dnsSdAnnounceArgs, HomeAnnouncement } from "./announce";
@@ -104,15 +104,15 @@ import { DeviceSignIns, type DeviceSignInsOptions } from "./deviceSignIns";
 import { DeviceUpdateNudge } from "./deviceUpdateNudge";
 import { thisDeviceUser } from "./deviceUser";
 import { runDnsSd, runDnsSdHeld, SYSTEM_DNS_SD } from "./dnsSd";
-import { type FarBuild, FarBuilds } from "./farBuilds";
+import type { FarBuild } from "./farBuilds";
+import { farBuildsHere } from "./farBuildsHere";
 import { farSystemNamed } from "./farSystems";
 import { ownBrowserFirewallLook, ownFirewallLook } from "./firewall";
-import { appBundleOf, joinCommand } from "./joinCommand";
+import { joinCommand } from "./joinCommand";
 import { MacQuestions } from "./macQuestions";
 import { NearbyMacs } from "./nearby";
 import { DevicePairing } from "./pairing";
 import { PhoneDoor, sayDoorClosed } from "./phoneDoor";
-import { PublishedBuilds, standInTapFetch } from "./publishedBuilds";
 import { RemoteLogin } from "./remoteLogin";
 import { ResetFarewells, removeThereOverSsh } from "./resetFarewells";
 import { pauseTasksFor } from "./saveThere";
@@ -610,39 +610,14 @@ export async function startHomeDevices(options: {
   }
   // The app a command on another Mac gets from this one, and how another
   // user on this Mac starts this one (docs/devices.md, "Joining by a command").
-  const appBundle = appBundleOf({
-    packaged,
-    executable: process.execPath,
-    env: process.env,
-    // An installed Linux app sends itself whole only as the AppImage it runs from.
-    appImage:
-      packaged && hostPlatform() === "linux"
-        ? (readLinuxInstallation({
-            chip: process.arch,
-            resourcesDir: host.app.resourcesDir,
-            execPath: process.execPath,
-            env: process.env,
-          }).appImage ?? null)
-        : null,
-  });
   const flavor = host.app.flavor ?? (packaged ? "release" : "dev");
-  // The Firstmate a computer of another system gets from this one
-  // (docs/devices.md, "Infinitary for another system"): this app's own when it
-  // suits, else the one published for that system at this version. Only an
-  // installed release reads the public tap; a development run reads a
-  // stand-in tap a test names, or none, and so keeps link pairing.
-  const tapStandIn = standIns.publishedTap;
-  const farBuilds = new FarBuilds({
-    own: () => appBundle,
-    published:
-      (packaged && flavor === "release") || tapStandIn
-        ? new PublishedBuilds({
-            version: host.app.version,
-            dir: join(paths.devicesDir, "builds"),
-            ...(tapStandIn ? { fetchImpl: standInTapFetch(tapStandIn) } : {}),
-          })
-        : null,
-    chip: thisDeviceSystem().chip ?? null,
+  const { appBundle, builds: farBuilds } = farBuildsHere({
+    packaged,
+    flavor,
+    version: host.app.version,
+    resourcesDir: host.app.resourcesDir,
+    standIns,
+    dir: join(paths.devicesDir, "builds"),
   });
   const farBuild: HomeDevices["farBuild"] = async (system, chip, kind) => {
     // A Windows PC whose work keeps its own copy asks for the Windows zip.
@@ -805,6 +780,7 @@ export async function startHomeDevices(options: {
     flavor,
     appBundle: () => appBundle,
     builds: farBuilds,
+    ...(standIns.farConnectionPort ? { farConnectionPort: standIns.farConnectionPort } : {}),
     version: host.app.version,
     listening: () => workDevices.settled(),
     inReach: (deviceId) => workDevices.inReach(deviceId),

@@ -116,6 +116,9 @@
     // The main process's draft relay, which the window's bounded check runs beside the window's own side
     // (src/renderer/src/app/lendDraft.interleavings.bounded.test.ts).
     "src/main/overlayDraft.ts",
+    // The setup of a first mate the main process holds, which the browser layer's stand-in runs
+    // behind the window's channels (tests/browser/setUpRunStandIn.ts).
+    "src/main/setUpRun.ts",
     // The core's search of the public list, which the browser layer's stand-in home answers Find with
     // (tests/browser/sharedList.ts).
     "src/core/plugins/listingSearch.ts",

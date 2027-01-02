@@ -160,8 +160,14 @@ Vos autres seconds restent, et un second gardé sur l’ordinateur que vous util
 Au premier lancement, quand rien n'a encore été configuré, rejoindre remplace plutôt le second de l’ordinateur que vous utilisez, et la question avant de rejoindre dit ce qui se passe.
 Un ordinateur qui a son propre second, ou qui exécute le travail d'un second, ne fait que piloter les seconds qu'il ajoute, et leur travail n'y tourne pas.
 
+Pour donner à un autre Mac ou ordinateur Linux son propre second, choisissez **Sur un autre ordinateur** à côté de **Installer un nouveau second** au même endroit, et saisissez l’adresse de cet ordinateur telle que vous vous y connectez en SSH.
+L’ordinateur que vous utilisez l’installe, et continue quand vous fermez les Réglages ou montrez un autre second ; quitter Infinitary l’arrête.
+Le menu en haut à gauche montre où il en est et quand il attend votre réponse.
+Quand il est prêt, cliquez sur **L’afficher et se connecter** pour lui connecter un abonnement ; d’ici là, la fenêtre garde le second qu’elle montre.
+Un compte qui exécute déjà le travail d’un second ne peut pas avoir le sien : utilisez un autre compte là-bas.
+
 Le coin supérieur gauche de la fenêtre nomme le second montré.
-Cliquez dessus, ou appuyez sur ⌘I (Ctrl+I sous Linux et Windows), pour ouvrir un menu : il liste chaque second et s'il répond d'ici, pour que vous puissiez changer, puis **Se connecter à un second existant**, qui ouvre **Rejoindre par son adresse**, et **Gérer les seconds**.
+Cliquez dessus, ou appuyez sur ⌘I (Ctrl+I sous Linux et Windows), pour ouvrir un menu : il liste chaque second et s'il répond d'ici, pour que vous puissiez changer, puis **Installer un nouveau second**, **Se connecter à un second existant**, qui ouvre **Rejoindre par son adresse**, et **Gérer les seconds**.
 Là où rejoindre remplacerait le second de l’ordinateur que vous utilisez, ce coin reste vide.
 Chaque second que vous gardez et qui n'est pas montré envoie ses cartes ici en notifications, chacune à son nom ; cliquez sur l'une d'elles pour montrer ce second et sa carte.
 

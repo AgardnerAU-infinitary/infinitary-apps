@@ -69,8 +69,13 @@ export async function otherMac(
   pairingOptions: { joinsFromAnotherMac?: boolean } = {},
 ) {
   const asked: string[] = [];
-  /** What its stage shows, and its own Notifications switch. */
-  const stage = { cards: [] as Card[], notifications: true, panel: null as PanelFiles };
+  /** What its stage shows, its own Notifications switch, and its first launch where a test says it. */
+  const stage = {
+    cards: [] as Card[],
+    notifications: true,
+    panel: null as PanelFiles,
+    firstRun: null as { gateOpen: boolean; firstTurnAt: number | null; untouched: boolean } | null,
+  };
   /** Its task browsers: each page's watchers, and the room each asked for. */
   const pages = {
     sinks: new Map<string, Set<BrowserFrameSink>>(),
@@ -135,6 +140,7 @@ export async function otherMac(
       return { ok: true };
     }
     if (channel === "inf:cards:list") return stage.cards;
+    if (channel === "inf:app:first-run" && stage.firstRun) return stage.firstRun;
     if (channel === "inf:integrations:sign-in-return") {
       returns.push((args as unknown[])[0]);
       return { status: 200, page: "Signed in to Google." };

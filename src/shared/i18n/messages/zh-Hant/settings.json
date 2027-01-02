@@ -943,6 +943,7 @@
   "settingsDevicesSeenRestarted": "這台電腦重新啟動後尚未登入",
   "settingsDevicesSeenSince": "連絡不上的起始時間",
   "settingsDevicesSeenSinceWhen": "從 {when} 起連絡不上",
+  "settingsDevicesSetUpInstead": "如果想讓它有自己的大副：",
   "settingsDevicesSettingUp": "正在設定",
   "settingsDevicesShowProgress": "查看進度",
   "settingsDevicesShownAsPart": "顯示為 {name}",

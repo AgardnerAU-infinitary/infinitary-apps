@@ -1033,6 +1033,7 @@
   "settingsDevicesSeenRestarted": "لم يُسجَّل الدخول منذ إعادة تشغيل هذا الحاسوب",
   "settingsDevicesSeenSince": "خارج المتناول منذ",
   "settingsDevicesSeenSinceWhen": "خارج المتناول منذ {when}",
+  "settingsDevicesSetUpInstead": "لمنحه نائب قبطان خاصًا به بدلًا من ذلك:",
   "settingsDevicesSettingUp": "جارٍ الإعداد",
   "settingsDevicesShowProgress": "عرض التقدم",
   "settingsDevicesShownAsPart": "يظهر باسم {name}",

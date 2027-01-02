@@ -344,6 +344,7 @@ export const DESKTOP_SUITES = [
   "sent-rows.spec.ts",
   "served-starters.spec.ts",
   "set-aside-copies.spec.ts",
+  "set-up-first-mate.spec.ts",
   "settings-handover-cards.spec.ts",
   "settings-hooks.spec.ts",
   "settings-presses.spec.ts",

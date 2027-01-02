@@ -943,6 +943,7 @@
   "settingsDevicesSeenRestarted": "这台电脑重启后尚未登录",
   "settingsDevicesSeenSince": "无法联系的起始时间",
   "settingsDevicesSeenSinceWhen": "自 {when} 起无法联系",
+  "settingsDevicesSetUpInstead": "如果想让它有自己的大副：",
   "settingsDevicesSettingUp": "正在设置",
   "settingsDevicesShowProgress": "查看进度",
   "settingsDevicesShownAsPart": "显示为 {name}",

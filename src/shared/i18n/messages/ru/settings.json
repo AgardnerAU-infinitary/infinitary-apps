@@ -997,6 +997,7 @@
   "settingsDevicesSeenRestarted": "нет входа с момента перезапуска этого компьютера",
   "settingsDevicesSeenSince": "вне досягаемости с",
   "settingsDevicesSeenSinceWhen": "вне досягаемости с {when}",
+  "settingsDevicesSetUpInstead": "Чтобы вместо этого дать ему собственного старпома:",
   "settingsDevicesSettingUp": "настройка",
   "settingsDevicesShowProgress": "Показать ход",
   "settingsDevicesShownAsPart": "показано как {name}",

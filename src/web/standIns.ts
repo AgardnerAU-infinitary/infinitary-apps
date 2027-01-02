@@ -502,6 +502,10 @@ export const HOST_NOT_ANSWERED_HERE: Readonly<Record<string, string>> = {
     "Only Add another first mate and the first-run gate's own choices join, which a browser never draws.",
   "inf:devices:join-held":
     "Only Add another first mate and the first-run gate's own choices join, which a browser never draws.",
+  "inf:devices:set-up-run":
+    "Refused, so the window holds no setup: only Add another first mate and the first-run gate draw one, which a browser never draws.",
+  "inf:devices:set-up-do":
+    "Only Add another first mate and the first-run gate's own choices ask it, which a browser never draws.",
   "inf:devices:set-up-here":
     "Only Add another first mate and the first-run gate's own choices ask it, which a browser never draws.",
   "inf:devices:take-over":

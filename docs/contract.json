@@ -25345,6 +25345,10 @@
               "account": {
                 "type": "boolean",
                 "const": true
+              },
+              "finds": {
+                "type": "boolean",
+                "const": true
               }
             },
             "additionalProperties": false
@@ -25526,6 +25530,8 @@
                       "controls",
                       "no-link",
                       "not-started",
+                      "organization",
+                      "another-account",
                       "cancelled"
                     ]
                   }
@@ -25629,6 +25635,15 @@
                 ]
               },
               "changed": {
+                "type": "boolean",
+                "const": true
+              },
+              "home": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "own": {
                 "type": "boolean",
                 "const": true
               }

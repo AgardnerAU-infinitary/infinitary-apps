@@ -12,6 +12,7 @@ import type { UpdateChecker } from "@core/update/updateChecker";
 import type { CommandNotice } from "@shared/commandNotice";
 import { dictationSettingsSchema } from "@shared/dictation";
 import { replayedPointing } from "@shared/events";
+import type { HomeAtAnswer, HomeAtOptions } from "@shared/homeAt";
 import {
   type CoreInvokeChannel,
   type InvokeResponse,
@@ -77,6 +78,10 @@ const JOIN_BY_ADDRESS_BESIDE = contractChange("join-by-address-beside");
 const JOIN_BY_ADDRESS_REACH = contractChange("join-by-address-reach");
 /** What else an address found: an organization's rule, or work for another first mate (`join-by-address-finds.md`). */
 const JOIN_BY_ADDRESS_FINDS = contractChange("join-by-address-finds");
+/** What else a setup on another computer stops at, asked by a window's program (`set-up-from-any-window.md`). */
+const SET_UP_FROM_ANY_WINDOW = contractChange("set-up-from-any-window");
+/** Setting a first mate up on another computer (`home-at.md`). */
+const HOME_AT = contractChange("home-at");
 /** The one list of own styles and themes the first mate keeps (`shared-own-list.md`). */
 const SHARED_OWN_LIST = contractChange("shared-own-list");
 
@@ -858,6 +863,33 @@ export class BesideWindow {
         ...(listsChange(changes, JOIN_BY_ADDRESS_FINDS) ? { finds: true as const } : {}),
       },
     ]);
+  }
+
+  /** Whether the command's first mate can set one up on another computer: it keeps this computer's SSH trust. */
+  setsUp(): boolean {
+    return listsChange(this.window.homeChanges(), HOME_AT);
+  }
+
+  /**
+   * One step of setting a first mate up on another computer
+   * (docs/first-launch.md, "Setting it up from here"), which the command's
+   * first mate signs in for, as `linkAt` is asked.
+   */
+  async homeAt(address: string, options: HomeAtOptions): Promise<HomeAtAnswer> {
+    if (this.held) await this.held;
+    const changes = this.window.homeChanges();
+    if (!listsChange(changes, HOME_AT)) return { refused: "failed", step: "key" };
+    // A first mate from before reads its options strictly, so it is asked only what it knows.
+    const { finds: _finds, ...asked } = options;
+    return this.window.dispatch("inf:devices:home-at", [
+      address,
+      { ...asked, ...(listsChange(changes, SET_UP_FROM_ANY_WINDOW) ? { finds: true } : {}) },
+    ]);
+  }
+
+  /** Cancel: the setup under way at that address stops at its next step. */
+  async cancelHomeAt(address: string): Promise<void> {
+    await this.window.dispatch("inf:devices:home-at-cancel", [address]);
   }
 
   /**

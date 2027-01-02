@@ -961,6 +961,7 @@
   "settingsDevicesSeenRestarted": "nicht angemeldet, seit dieser Computer neu gestartet wurde",
   "settingsDevicesSeenSince": "außer Reichweite seit",
   "settingsDevicesSeenSinceWhen": "außer Reichweite seit {when}",
+  "settingsDevicesSetUpInstead": "Um ihm stattdessen einen eigenen ersten Offizier zu geben:",
   "settingsDevicesSettingUp": "wird eingerichtet",
   "settingsDevicesShowProgress": "Fortschritt anzeigen",
   "settingsDevicesShownAsPart": "angezeigt als {name}",

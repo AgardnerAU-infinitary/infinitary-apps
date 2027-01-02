@@ -329,6 +329,7 @@ export const FAR_LINUX_JOURNEYS = [
   "join-by-address.spec.ts",
   "run-work-command.spec.ts",
   "run-work-ssh.spec.ts",
+  "set-up-first-mate.spec.ts",
 ];
 
 /**

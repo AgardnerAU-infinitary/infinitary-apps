@@ -90,7 +90,6 @@ import type { FirstmateTurnView, InterruptFirstmateResult, TryAgainResult } from
 import type { CrewWord, FirstRunView } from "./firstRun";
 import type { GenerationSettingsApi } from "./generationSettings";
 import type { SecretAsk, ShownSecret } from "./hiddenSecrets";
-import type { HomeAtAnswer, HomeAtOptions } from "./homeAt";
 import type { HomeMoveProgress, HomeMoveReady } from "./homeMove";
 import type { HomeUpdate } from "./homeUpdate";
 import type { HookFileText, HooksChange, HooksView } from "./hooks";
@@ -194,6 +193,7 @@ import type {
   SecretRehearsalInput,
   SecretsView,
 } from "./secrets";
+import type { SetUpAsk, SetUpRun } from "./setUpRun";
 import type { SharingAskAnswer, SharingChannel, SharingPreview, SharingView } from "./sharing";
 import type { DeviceSignInEvent, DeviceSignIns } from "./signIns";
 import type { SignInsApi } from "./signInsWindowApi";
@@ -841,10 +841,11 @@ export type FirstmateApi = SignInsApi & {
     joinAt: (address: string, options?: JoinAtOptions) => Promise<JoinAtAnswer>;
     /** Joins with the link `joinAt` held, or forgets it. */
     joinHeld: (choice: "join" | "forget") => Promise<JoinOutcome>;
-    /** One step of setting the first mate up on the computer at an address over SSH (`inf:devices:home-at`). */
-    homeAt: (address: string, options?: HomeAtOptions) => Promise<HomeAtAnswer>;
-    /** Cancel: the setup under way at that address stops at its next step. */
-    cancelHomeAt: (address: string) => Promise<{ ok: true }>;
+    /** The setup of a first mate on another computer under way, as the program holds it, or null. */
+    setUpRun: () => Promise<SetUpRun | null>;
+    onSetUpRun: (listener: (run: SetUpRun | null) => void) => () => void;
+    /** One press on it, or the address it starts with; false when it no longer applies. */
+    setUpDo: (ask: SetUpAsk) => Promise<{ ok: boolean }>;
     /**
      * Leaves one kept first mate - the one the window shows, or `id` - and
      * keeps every other (docs/view.md, "Several first mates"): leaving the

@@ -265,11 +265,11 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   ],
   "inf:devices:home-at": [
     "credential",
-    `Sets the first mate up on another ${COMPUTER.one} over the person's own SSH from the welcome screen, on their click, with their password once`,
+    `One step of setting a first mate up on another ${COMPUTER.one} over the person's own SSH, asked only by the window's own program for the setup they began`,
   ],
   "inf:devices:home-at-cancel": [
     "consent",
-    "The person's own Cancel on the welcome screen's setup on another computer",
+    "The person's own Cancel on a setup on another computer, asked only by the window's own program",
   ],
   "inf:admin-step:home": [
     "consent",
@@ -908,6 +908,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
   "inf:devices:join-held": [
     "credential",
     "Joins with, or forgets, the joining link the window holds",
+  ],
+  "inf:devices:set-up-do": [
+    "credential",
+    `Sets a first mate up on another ${COMPUTER.one} over the person's own SSH, on their click, with their password once`,
   ],
   "inf:devices:leave": [
     "destructive",

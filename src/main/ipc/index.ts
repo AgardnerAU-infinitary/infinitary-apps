@@ -227,6 +227,11 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:devices:join-at", rendererSource, (_event, address, options) =>
     shell.joinAt(address, options),
   );
+  // The setup of a first mate on another computer (docs/first-launch.md, "Setting it up from here").
+  handleInvoke("inf:devices:set-up-run", rendererSource, () => shell.setUps.read());
+  handleInvoke("inf:devices:set-up-do", rendererSource, (_event, ask) => ({
+    ok: shell.setUps.ask(ask),
+  }));
   handleInvoke("inf:devices:join-held", rendererSource, (_event, choice) => shell.joinHeld(choice));
   // The first mates this computer keeps, each with its link's reach (docs/view.md, "Several first mates").
   handleInvoke("inf:devices:first-mates", rendererSource, () => shell.readFirstMates());

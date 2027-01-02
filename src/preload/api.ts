@@ -543,8 +543,9 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       onThisMac: (listener) => subscribe("inf:devices:this-mac", listener),
       join: (link) => invoke("inf:devices:join", link),
       joinAt: (address, options) => invoke("inf:devices:join-at", address, options),
-      homeAt: (address, options) => invoke("inf:devices:home-at", address, options),
-      cancelHomeAt: (address) => invoke("inf:devices:home-at-cancel", address),
+      setUpRun: () => invoke("inf:devices:set-up-run"),
+      onSetUpRun: (listener) => subscribe("inf:devices:set-up", listener),
+      setUpDo: (ask) => invoke("inf:devices:set-up-do", ask),
       joinHeld: (choice) => invoke("inf:devices:join-held", choice),
       leave: (id) =>
         id === undefined ? invoke("inf:devices:leave") : invoke("inf:devices:leave", id),

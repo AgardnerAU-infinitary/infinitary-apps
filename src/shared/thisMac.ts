@@ -401,6 +401,18 @@ export function screenSharingHost(window: ThisMac | null, mac: boolean): string 
   return mac && window?.role === "view" ? window.address : null;
 }
 
+/** Why a link did not join this computer. */
+export const joinRefusalSchema = z.enum([
+  "not-a-link",
+  "kind",
+  "used",
+  "expired",
+  "unknown",
+  "unreachable",
+  "not-that-mac",
+  "other",
+]);
+
 /**
  * How joining another Mac with a pasted link went (docs/view.md). A refusal
  * names what happened, never the link: `not-a-link` text that is not one,
@@ -414,16 +426,7 @@ export const joinOutcomeSchema = z.discriminatedUnion("ok", [
   z.strictObject({ ok: z.literal(true) }),
   z.strictObject({
     ok: z.literal(false),
-    refused: z.enum([
-      "not-a-link",
-      "kind",
-      "used",
-      "expired",
-      "unknown",
-      "unreachable",
-      "not-that-mac",
-      "other",
-    ]),
+    refused: joinRefusalSchema,
   }),
 ]);
 export type JoinOutcome = z.infer<typeof joinOutcomeSchema>;

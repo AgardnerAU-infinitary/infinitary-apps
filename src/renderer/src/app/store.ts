@@ -9,6 +9,7 @@ import type { CrewWord, FirstRunView } from "@shared/firstRun";
 import type { LastRound, LastTurn } from "@shared/lastTurn";
 import { isLostAnswer } from "@shared/lostAnswer";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
+import type { SetUpRun } from "@shared/setUpRun";
 import type { TaskBoard, TaskStatus } from "@shared/tasks";
 import type { ShownTurn } from "@shared/turnIntents";
 import { create, type StoreApi } from "zustand";
@@ -255,10 +256,18 @@ type ShellCore = {
    */
   firstMateTakeOver: string | null;
   /**
-   * Connect to an existing first mate was picked in the menu: Settings ->
-   * Devices opens Join by its address with its field focused, once.
+   * A way to add a first mate was picked in the menu or by a link from
+   * another form: Settings -> Devices opens it once, with its field focused
+   * and the address typed there so far in it.
    */
-  firstMateConnect: boolean;
+  firstMateAdd: { way: "set-up" | "connect"; address?: string } | null;
+  /** The setup's form asked for + A computer's instead: Settings -> Devices opens that once, with this address in it. */
+  computerAdd: { address: string } | null;
+  /**
+   * The one setup of a first mate on another computer, as the program holds
+   * it (docs/first-launch.md, "Setting it up from here"); null while none runs.
+   */
+  setUpRun: SetUpRun | null;
   /**
    * The first mate a switch to it was just refused for, with why, which its
    * item in the switcher and its row in Settings -> Devices say until the
@@ -524,7 +533,9 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   firstMates: null,
   firstMatesOpen: false,
   firstMateTakeOver: null,
-  firstMateConnect: false,
+  firstMateAdd: null,
+  computerAdd: null,
+  setUpRun: null,
   firstMateRefused: null,
   secretsShown: false,
   secretsSitesOnly: false,
@@ -611,6 +622,18 @@ export const useShellStore = create<ShellState>()((set, get) => ({
       .firstMates()
       .then((firstMates) => {
         if (!get().firstMates) set({ firstMates });
+      })
+      .catch(() => {});
+    // The setup of a first mate elsewhere, which goes on while the window reloads.
+    let setUpHeard = false;
+    window.infinitary.devices.onSetUpRun((setUpRun) => {
+      setUpHeard = true;
+      set({ setUpRun });
+    });
+    void window.infinitary.devices
+      .setUpRun()
+      .then((setUpRun) => {
+        if (!setUpHeard) set({ setUpRun });
       })
       .catch(() => {});
     // Asked once: a build offers Devices or not for as long as it runs. A

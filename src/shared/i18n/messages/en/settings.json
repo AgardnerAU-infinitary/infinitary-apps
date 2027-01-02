@@ -961,6 +961,7 @@
   "settingsDevicesSeenRestarted": "not logged in since this computer restarted",
   "settingsDevicesSeenSince": "out of reach since",
   "settingsDevicesSeenSinceWhen": "out of reach since {when}",
+  "settingsDevicesSetUpInstead": "To give it a first mate of its own instead:",
   "settingsDevicesSettingUp": "setting up",
   "settingsDevicesShowProgress": "View progress",
   "settingsDevicesShownAsPart": "shown as {name}",

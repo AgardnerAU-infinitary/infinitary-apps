@@ -943,6 +943,7 @@
   "settingsDevicesSeenRestarted": "このコンピューターの再起動後、まだログインしていません",
   "settingsDevicesSeenSince": "連絡がつかなくなった時刻",
   "settingsDevicesSeenSinceWhen": "{when} から連絡がつきません",
+  "settingsDevicesSetUpInstead": "代わりに専用の一等航海士を置くには:",
   "settingsDevicesSettingUp": "設定中",
   "settingsDevicesShowProgress": "進行状況を表示",
   "settingsDevicesShownAsPart": "表示名 {name}",
