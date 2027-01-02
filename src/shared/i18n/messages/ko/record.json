@@ -653,6 +653,7 @@
   "recordNoteHostCopyBranchSaved": "작업의 브랜치에서 저장했어요: {saved}",
   "recordNoteHostCopyInUse": "작업 사본을 남겨 뒀어요 - 프로그램이 사용하고 있어서 아무것도 삭제하지 않았어요. 앱을 열 때마다 다시 시도해요",
   "recordNoteHostCopyKept": "작업 사본을 남겨 뒀어요 - 작업 내용을 먼저 저장하지 못했어요. 제거하려면 폐기하세요",
+  "recordNoteHostCopyKeptWhy": "작업 사본을 남겨 뒀어요 - 제거하려면 폐기하세요. {why}",
   "recordNoteHostCopyLeftOn": "{computer}에 작업 사본이 남아 있어요 - 연락이 닿지 않는 동안 컴퓨터가 제거되어 병합되지 않은 작업은 그곳에 남아요",
   "recordNoteHostCopyNotInPlace": "작업 사본이 제자리에 없어요 - 그곳의 폴더에는 이 작업의 것이라는 표시가 없어 그대로 뒀어요",
   "recordNoteHostCopyNotInPlaceThere": "{computer}의 작업 사본이 제자리에 없어요 - 그곳의 폴더에는 이 작업의 것이라는 표시가 없어 그대로 뒀어요",

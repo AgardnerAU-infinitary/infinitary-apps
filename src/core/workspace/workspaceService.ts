@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { existsSync, readdirSync } from "node:fs";
 import { mkdir, realpath, rm } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
-import type { UnremovedMounts } from "@shared/folderMounts";
 import type { FolderRefreshRefusal } from "@shared/folderRefresh";
 import type { KnownForgeHost } from "@shared/forge";
 import * as m from "@shared/i18n/messages.generated";
@@ -12,7 +11,7 @@ import type { ProjectFileChange, ProjectSettingChange } from "@shared/projectFil
 import { cutText } from "@shared/textCut";
 import { COMMITS_UNDER_READ, type SinceRead } from "@shared/work";
 import type { ChangeOnBatch, CopyHooks, OwnEarlierAt } from "@shared/workCopies";
-import { retireCopy } from "../computers/copies";
+import { type CopyRetirement, retireCopy } from "../computers/copies";
 import { homeCopies } from "../computers/homeCopies";
 import { holdsNoFiles } from "../files/holdsNoFiles";
 import { refuseMounts } from "../folderMounts";
@@ -274,7 +273,7 @@ export {
  */
 export type WorktreeRetirement =
   | { outcome: "removed"; kept: KeptWork | null; left?: true }
-  | { outcome: "kept"; reason: string; mounts?: UnremovedMounts; inUse?: true };
+  | Extract<CopyRetirement, { outcome: "kept" }>;
 
 /**
  * Where a repair works while its project's folder is missing (INF-572): the
@@ -1234,8 +1233,9 @@ export class WorkspaceService {
    * ref, `trackedIntegrationRefs`) nor are in `kept`. Without `strict`, a
    * missing worktree or branch counts as nothing to lose, so a discard can
    * still clean up the bookkeeping. Naming `kept`, null included, is a
-   * removal's last reading, so it also refuses, with `CopyHoldsUnreadFiles`,
-   * a container's copy with files that can be neither read nor kept.
+   * removal's last reading, so it also refuses, with `CopyHoldsUnreadFiles`
+   * or `CopyHoldsRepositories`, a container's copy with work that can be
+   * neither read nor kept.
    */
   async taskWorkStatus(
     workspace: TaskWorkspace,
@@ -1316,7 +1316,13 @@ export class WorkspaceService {
     console.warn(
       `[workspace] kept ${workspace.cwd}: ${inUse ? "it is in use" : "its work could not be saved"}: ${reason}`,
     );
-    return { outcome: "kept", reason, ...(inUse ? { inUse } : {}) };
+    const refusal = retired.outcome === "kept" ? retired.refusal : undefined;
+    return {
+      outcome: "kept",
+      reason,
+      ...(refusal ? { refusal } : {}),
+      ...(inUse ? { inUse } : {}),
+    };
   }
 
   /**

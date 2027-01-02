@@ -1092,7 +1092,10 @@ export class TaskClosing {
           stays,
         },
       );
-      if (closed.outcome !== "kept") return closed.outcome;
+      if (closed.outcome !== "kept") {
+        if (options.force) await this.host.leftovers?.discarded?.(record.id);
+        return closed.outcome;
+      }
       // `kept` is a save that failed, which a start names in one line of its own.
       if (closed.mounts) return "stuck";
       return closed.inUse ? "in-use" : "kept";

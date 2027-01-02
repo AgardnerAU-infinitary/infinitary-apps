@@ -520,7 +520,7 @@
     {
       "from": "worker environments",
       "to": "container runtimes",
-      "why": "creates, runs commands in, pauses and removes containers and virtual machines"
+      "why": "creates, runs commands in, stops, pauses and removes containers and virtual machines"
     },
     {
       "from": "worker environments",
@@ -556,7 +556,7 @@
         {
           "from": "ready",
           "to": "stopped",
-          "why": "its lease ran out, or its container or machine ended",
+          "why": "its lease ran out, its container or machine ended, or its owner stopped it",
           "by": "container runtimes"
         },
         {

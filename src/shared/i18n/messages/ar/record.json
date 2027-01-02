@@ -768,6 +768,7 @@
   "recordNoteHostCopyBranchSaved": "حُفظ من فرع المهمة: {saved}",
   "recordNoteHostCopyInUse": "أُبقيت نسخة العمل - يستخدمها برنامج، لذلك لم يُحذف منها شيء؛ يحاول التطبيق مجددًا في كل مرة يُفتح فيها",
   "recordNoteHostCopyKept": "أُبقيت نسخة العمل - تعذّر حفظ عملها أولًا؛ اختر «تجاهل» لإزالتها",
+  "recordNoteHostCopyKeptWhy": "أُبقيت نسخة العمل - اختر «تجاهل» لإزالتها. {why}",
   "recordNoteHostCopyLeftOn": "بقيت نسخة العمل على {computer} - أُزيل الحاسوب وهو خارج المتناول، لذا يبقى هناك أي عمل لم يُدمج",
   "recordNoteHostCopyNotInPlace": "نسخة العمل ليست في مكانها - المجلد الموجود هناك غير معلَّم بأنه لهذه المهمة، لذا تُرك كما هو",
   "recordNoteHostCopyNotInPlaceThere": "نسخة العمل على {computer} ليست في مكانها - المجلد الموجود هناك غير معلَّم بأنه لهذه المهمة، لذا تُرك كما هو",

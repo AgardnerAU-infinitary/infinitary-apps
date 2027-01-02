@@ -653,6 +653,7 @@
   "recordNoteHostCopyBranchSaved": "已从任务的分支保存：{saved}",
   "recordNoteHostCopyInUse": "工作副本已保留——有程序正在使用它，因此其中没有任何内容被删除；应用每次打开时都会再试一次",
   "recordNoteHostCopyKept": "工作副本已保留——它的工作未能先保存；丢弃即可移除它",
+  "recordNoteHostCopyKeptWhy": "工作副本已保留——丢弃即可移除它。{why}",
   "recordNoteHostCopyLeftOn": "工作副本留在 {computer} 上——它是在无法联系时移除的，所以任何未合并的工作都留在那里",
   "recordNoteHostCopyNotInPlace": "工作副本不在原位——那里的文件夹没有标记为此任务所有，因此保持原样",
   "recordNoteHostCopyNotInPlaceThere": "{computer} 上的工作副本不在原位——那里的文件夹没有标记为此任务所有，因此保持原样",

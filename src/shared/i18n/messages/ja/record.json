@@ -653,6 +653,7 @@
   "recordNoteHostCopyBranchSaved": "タスクのブランチから保存しました: {saved}",
   "recordNoteHostCopyInUse": "作業コピーを残しました - プログラムが使用中のため、中のものは何も削除していません。アプリは開くたびにもう一度試します",
   "recordNoteHostCopyKept": "作業コピーを残しました - 先に作業を保存できなかったためです。削除するには破棄してください",
+  "recordNoteHostCopyKeptWhy": "作業コピーを残しました - 削除するには破棄してください。{why}",
   "recordNoteHostCopyLeftOn": "作業コピーは {computer} に残っています - 連絡がつかない間にそのコンピューターが削除されたため、マージされていない作業はそこに残ります",
   "recordNoteHostCopyNotInPlace": "作業コピーが元の場所にありません - そこにあるフォルダーにはこのタスクのものという印がないため、そのまま残しました",
   "recordNoteHostCopyNotInPlaceThere": "{computer} の作業コピーが元の場所にありません - そこにあるフォルダーにはこのタスクのものという印がないため、そのまま残しました",

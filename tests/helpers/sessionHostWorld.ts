@@ -310,7 +310,7 @@ export function folderCopies(dataDir: string): WorkingCopies {
 export async function placed(
   options: {
     /** True for `folderCopies`, or what of `WorkingCopies` stands in with it. */
-    copies?: true | Partial<Pick<WorkingCopies, "keep" | "retire">>;
+    copies?: true | Partial<Pick<WorkingCopies, "keep" | "retire" | "discard">>;
     mediaProbe?: MediaProbe;
     typefaceProbe?: TypefaceProbe;
     /** The contract the home's welcome says, in place of the one the link heard. */
@@ -331,6 +331,8 @@ export async function placed(
     tools?: readonly CrewmateTool[];
     /** The close order's sweep of what a task left running (docs/leftover-programs.md). */
     leftovers?: SessionHostOptions["leftovers"];
+    /** Its task containers (docs/worker-environments.md). */
+    environments?: SessionHostOptions["environments"];
     /** A task's move there keeps its waiting heavy runs' places (`LoadLine.accountMoved`). */
     accountMoved?: SessionHostOptions["accountMoved"];
     /** What commands still running there have printed (`JobManager.runningOutputs`). */
@@ -422,6 +424,7 @@ export async function placed(
           tasks: new PlacedTasks(dir, copies?.worktreesDir),
           ...(copies ? { copies } : {}),
           ...(options.leftovers ? { leftovers: options.leftovers } : {}),
+          ...(options.environments ? { environments: options.environments } : {}),
           ...(options.accountMoved ? { accountMoved: options.accountMoved } : {}),
           ...(options.runningOutputs ? { runningOutputs: options.runningOutputs } : {}),
           ...(options.commitName ? { commitName: options.commitName } : {}),

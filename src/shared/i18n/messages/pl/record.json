@@ -722,6 +722,7 @@
   "recordNoteHostCopyBranchSaved": "z gałęzi zadania zapisano: {saved}",
   "recordNoteHostCopyInUse": "zachowano kopię roboczą – używa jej program, więc nic w niej nie usunięto; aplikacja próbuje ponownie przy każdym otwarciu",
   "recordNoteHostCopyKept": "zachowano kopię roboczą – nie udało się najpierw zapisać jej pracy; odrzuć, aby ją usunąć",
+  "recordNoteHostCopyKeptWhy": "zachowano kopię roboczą – odrzuć, aby ją usunąć. {why}",
   "recordNoteHostCopyLeftOn": "kopia robocza została na komputerze ({computer}) – komputer usunięto, gdy był poza zasięgiem, więc cała niescalona praca zostaje tam",
   "recordNoteHostCopyNotInPlace": "kopii roboczej nie ma na swoim miejscu – folder, który tam jest, nie jest oznaczony jako należący do tego zadania, więc pozostał bez zmian",
   "recordNoteHostCopyNotInPlaceThere": "kopii roboczej na komputerze {computer} nie ma na swoim miejscu – folder, który tam jest, nie jest oznaczony jako należący do tego zadania, więc pozostał bez zmian",

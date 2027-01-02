@@ -192,6 +192,8 @@ export type SettleServiceHost = {
   leftovers?: {
     begin(taskId: string, after?: Promise<unknown>): Promise<void>;
     settled(taskId: string): Promise<void>;
+    /** Ends the container a closed task's discarded copy stayed in (`LeftoverPrograms.discarded`). */
+    discarded?(taskId: string): Promise<void>;
   };
   /**
    * A task whose working copy is on a computer that runs work

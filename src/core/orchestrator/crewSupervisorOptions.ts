@@ -777,6 +777,8 @@ export type CrewSupervisorOptions = {
   leftovers?: {
     begin(taskId: string, after?: Promise<unknown>): Promise<void>;
     settled(taskId: string): Promise<void>;
+    /** Ends the container a closed task's discarded copy stayed in (`LeftoverPrograms.discarded`). */
+    discarded?(taskId: string): Promise<void>;
     /** Ends the container of an open task that left this computer (`LeftoverPrograms.leave`). */
     leave?(taskId: string): Promise<LeftoversReport | undefined>;
     /** Runs what an open task registered in the cloud sandbox it left (`LeftoverPrograms.stopInLeft`). */
