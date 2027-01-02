@@ -836,6 +836,7 @@ so the stage keeps each card's side,
 read count and the offer its face last showed (`PhoneCardSide`),
 and a pane built while its back shows starts on its back.
 A revision that came while the back showed puts a dot on Card's chevron, with the value `updated`, until Card turns the card to its face.
+A revision that comes while the captain types on the card waits ("A revision while you type" below).
 The thread shows each message as the Mac's does: who wrote it (you, crew, mate or app) in its color, its time, its words, and a captain's settings folded on one line, then a working line while its author is at work.
 The thread's words (the count, `1 new`, Card, `updated`) are the Mac's own, from `src/renderer/src/cards/threadWords.ts`.
 An address in a message's words that the safe opener takes is a link a tap opens in the device's default browser, split where the Mac splits it (`PhoneLinkedWords`): the pattern, punctuation and hosts are `src/shared/linkify.ts`'s, generated into `PhoneAddressRule`, and the kit's test replays the Mac's own split of the same messages; task keys in a message stay words.
@@ -1099,6 +1100,35 @@ Each piece must answer the offset asked, the card's size and sha256, and at most
 One file reads at a time, and a file over 1 GB, the most a card carries, is refused before any read.
 The captain's while-open answer on INF-7850 decides where the copy waits: in a folder of its own inside `card-files` in the app's temporary folder, protected while the phone is locked unless still open, and excluded from backup as that folder is (`PhoneCardFileStore`).
 The system viewer shows it (Quick Look), whose Share hands it to another app, to Files or, for a picture or video, to Photos (`NSPhotoLibraryAddUsageDescription`); the copy goes when the viewer closes, and with the read when the rows that own it go, a card revised, answered or removed among them (`PhoneCardFileOpening`); each start of the app removes the whole folder, a copy the app was closed over included.
+
+### A revision while you type
+
+A pane built again for a new face closes the keyboard and loses the letters that follow,
+so a revision that lands while the captain types on the shown card waits until they stop (`PhoneTypedCard` in the kit).
+Typing is the caret in the card's reply on either side, in the note editor's comment, or in a text box of the body, with a hardware keyboard too; words only selected in the body are not typing.
+The waiting version comes up 300 ms after the last box lets go, so the caret moving from one box to the next is not a stop and the body reads its last letters first.
+A note's comment with words in it holds the version too, with or without the caret, until it is queued, emptied or its note closes.
+
+- **Which versions wait.**
+  Only a revision of the same opening waits.
+  A card that ended, opened anew under its id or left shows so at once, and a change that keeps the face, such as a thread line, is drawn as it comes.
+- **What shows it.**
+  The card's bar says `updated` in place of the task's key, and Card's chevron on the back carries its dot; pressing `updated` ends the typing and shows the new version.
+  A note's comment still being written then joins the queued notes, since its editor goes with the earlier version.
+- **What a press does.**
+  Nothing pressed on the version typed in goes while a newer one waits:
+  a choice in the footer or the body,
+  Send,
+  the minus,
+  a throw and a menu pick send nothing,
+  show the new version with the typed words kept,
+  and say it was not sent because the card changed (`ReadOnlySession.takesPress`).
+  The computer takes a press made on an earlier version of the same opening, so the phone holds this rule itself.
+- **Another screen's answers.**
+  An answer that arrives meanwhile for a question only the waiting version asks is kept aside and starts that version.
+
+A secret ask's masked fields and a panel's own cards do not hold a revision.
+Android holds the same rule for what a revision builds again there (`docs/android/typing-through-a-revision.md`).
 
 ### Unsent picks on the phone
 

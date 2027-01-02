@@ -176,6 +176,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ReadOnlySession+Waits.swift",
     // INF-5445 piece 2: every card's draft, which the session reads at each welcome and every card on Home writes.
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCardDrafts.swift",
+    // The version typed in, which every card on Home is drawn and pressed through.
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTypedCard.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneDraftSync.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/Resources/",
     // The last turn's whole-word cut, which every part's message box draws (MessageComposer.swift).
@@ -286,6 +288,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     parts: ["cards-revised-scroll"],
     files: ["tests/helpers/phoneRevisedCard.ts", "tests/helpers/phoneApprovalCard.ts"],
   },
+  // The cards-revise part's decision with a text box on the test home.
+  { parts: ["cards-revise"], files: ["tests/helpers/phoneTypedCard.ts"] },
   // INF-7472: the scene-drift part's crew and cards on the test home.
   { parts: ["scene-drift"], files: ["tests/helpers/phoneSceneDrift.ts"] },
   // The cards-run part's automation run card on the test home.

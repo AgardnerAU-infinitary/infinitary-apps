@@ -65,10 +65,12 @@ struct PhoneCards<Content: View>: View {
     /// The card updates "N new" came back to after showing every new card once, which it does not come back to again.
     @State private var newReturned: Set<String> = []
     @Environment(\.accessibilityReduceMotion) var reduceMotion
-    /// Home's row: the computer's cards, then the cards the panels put up on this phone, as the Mac's stack holds both.
+    /// Home's row: the computer's cards, then the cards the panels put up on this phone, as the Mac's stack holds both. A
+    /// card typed in stands at the version typed in (`PhoneTypedCard`).
     var stack: [PhoneCard] {
-        let own = panels?.stackCards ?? []
-        return own.isEmpty ? session.stack : session.stack + own
+        let own = panels?.stackCards ?? [], typed = session.cardDrafts.typed
+        let cards = typed.standing == nil ? session.stack : session.stack.map(typed.shown)
+        return own.isEmpty ? cards : cards + own
     }
     /// `stack` with the cards the project focus holds back from Home, which are open all the same: a waiting choice's card
     /// is looked for here, so a project picked in the Filter sheet meanwhile drops no choice.

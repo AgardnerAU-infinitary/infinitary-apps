@@ -1477,7 +1477,9 @@ extension PhoneCards {
     }
 
     /// A held choice that never went took nothing from its card's field, whose words and notes went with the question.
+    /// A version that waited for the typing on it comes up, as after any press that could not go (`PhoneTypedCard`).
     private func giveBack(_ prepared: PhoneSwipePreparedSend) {
+        session.cardDrafts.typed.stops(prepared.cardID)
         guard prepared.goesToMessageBox(session, messageContext) else { return }
         desks.desk(prepared.cardID, session).photos.removeAll { photo in prepared.photos.contains { $0.id == photo.id } }
     }
