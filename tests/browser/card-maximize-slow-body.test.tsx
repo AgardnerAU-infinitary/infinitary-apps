@@ -1,3 +1,4 @@
+import type { Card, CardThread } from "@shared/cards";
 import type { Appearance, ShellPreferences } from "@shared/preferences";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -50,7 +51,7 @@ async function expectBlankCardInPlace(how: string): Promise<void> {
 }
 
 test("a maximized card whose body has not arrived stays inside the window, clear of the stack's arrows", async () => {
-  const home = subscribed(
+  const seeded = subscribed(
     await seededHome({
       notes: [
         { id: "first", title: FIRST, body: berths(6) },
@@ -58,16 +59,25 @@ test("a maximized card whose body has not arrived stays inside the window, clear
       ],
     }),
   );
+  // The slow card's thread has begun: a card listed with none draws its body before the read.
+  const home = {
+    ...seeded,
+    "inf:cards:list": (seeded["inf:cards:list"] as Card[]).map((card) =>
+      card.id === "slow" ? { ...card, hasThread: true } : card,
+    ),
+  };
+  const line = { id: 1, cardId: "slow", who: "firstmate", text: "Two checks use it.", at: 2_000 };
   const bridge = fakeBridge(home);
   answerStack(bridge, home);
   let arrive = () => {};
   const arrived = new Promise<void>((resolve) => {
     arrive = resolve;
   });
-  const thread = home["inf:cards:thread"] as (id: string) => unknown;
+  const thread = seeded["inf:cards:thread"] as (id: string) => CardThread;
   bridge.answer("inf:cards:thread", (async (id: string) => {
-    if (id === "slow") await arrived;
-    return thread(id);
+    if (id !== "slow") return thread(id);
+    await arrived;
+    return { cardId: id, messages: [line] };
   }) as never);
   const read = home["inf:settings:appearance:get"] as Appearance;
   const appearance: Appearance = { ...read, defaultCardSize: "maximized" };
