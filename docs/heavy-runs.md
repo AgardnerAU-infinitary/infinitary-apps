@@ -53,9 +53,10 @@ and it names only the programs the run did not start itself as left out.
 On Windows it names committed memory,
 which a declaration there means,
 and says to declare more than it:
-`peak memory 5206 MiB committed of 640 MiB declared (memory touched or not, …: the larger of the most the line's readings, …, found the run's processes had committed together and Windows' own count for the run's job alone, …)`,
+`peak memory 5206 MiB committed of 640 MiB declared (memory touched or not, …: the highest figure available from the line's readings, …, of what the run's processes had committed together and from Windows' own count for the run's job alone, …)`,
 and it too names only the programs the run did not start itself as left out,
 since committed memory counts what the system compressed or swapped out.
+The figure is the larger of the two, or the only one there is when a run ends before any reading or Windows gives no count.
 Only Windows' count misses no moment and includes a refused request, and it covers the run's job alone,
 so a short run and a peak between two readings are measured for the programs in that job;
 a program outside it counts only in the line's readings.
