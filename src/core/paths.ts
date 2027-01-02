@@ -49,6 +49,12 @@ export type AppPaths = {
    */
   webSignInsDir: string;
   /**
+   * Computer use on this computer (docs/computer-use.md): the tool's one copy
+   * and its state, and the record of which task holds which app, written only
+   * by `ComputerUse`.
+   */
+  computerUseDir: string;
+  /**
    * The captain's private sites list for task browsers on every computer
    * (docs/task-browser.md, "Private sites"): one 0600 file, written only by
    * `PrivateSites`.
@@ -251,6 +257,7 @@ export function appPathsFor(userData: string): AppPaths {
     integrationsDir: join(userData, "integrations"),
     devicesDir: join(userData, "devices"),
     webSignInsDir: join(userData, "web-sign-ins"),
+    computerUseDir: join(userData, "computer-use"),
     privateSitesFile: join(userData, "private-sites.json"),
     ownChromeFile: join(userData, "own-chrome.json"),
     freezeRecordPath: join(userData, "freezes.jsonl"),

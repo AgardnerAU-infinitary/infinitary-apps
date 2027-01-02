@@ -83,6 +83,7 @@ import { remoteAllowed } from "@shared/remoteAccess";
 import { app, BrowserWindow, dialog, Menu, nativeTheme, powerMonitor, session } from "electron";
 import { hostDesktop, hostPlatform, hostSystemVersion } from "../core/platform";
 import { giveProgramsOnlyTheirDescriptors } from "../core/programDescriptors";
+import { runningFile } from "../core/runningFile";
 import { nameAppMenu } from "./appMenu";
 import {
   betweenStops,
@@ -133,7 +134,7 @@ import { openWindowStandIn } from "./host/openWindowStandIn";
 import { followWindowHiding } from "./host/outsideWords";
 import { chooseSecretRecoveryPaths } from "./host/secretRecoveryDialogs";
 import { sessionScreen } from "./host/sessionScreen";
-import { followInstall, runningFile, startInstalledCopy } from "./installedCopy";
+import { followInstall, startInstalledCopy } from "./installedCopy";
 import { broadcast, registerIpc } from "./ipc";
 import { runsFromKeptCopy } from "./keptCopyRun";
 import { KeyReminderStore } from "./keyReminders";

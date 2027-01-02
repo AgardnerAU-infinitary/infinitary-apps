@@ -27,6 +27,7 @@ The shape and the merge are `src/shared/managedPolicy.ts`; the reader is `src/co
 | `browserBlockedUrls` | block list of address filters | Addresses no page or frame of the crew's browser opens at ("The crew's browser", below). |
 | `browserAllowedUrls` | allow list of address filters | The only addresses a page or frame of the crew's browser opens at; a blocked one is still refused ("The crew's browser", below). |
 | `browserRequestHeaders` | records of `{urls, name, value}` | Headers the crew's browser adds to every request to the addresses each record names, such as a sign-in provider's tenant restriction ("The crew's browser", below). |
+| `disableComputerUse` | switch | `true` turns off computer use: every `infinitary-computer-axi` command is refused, what runs is stopped and Infinitary's copy of the tool is deleted (`docs/computer-use.md`, "Who allows what"). |
 | `allowedApprovalModes` | allow list of `full`, `auto` and `ask` | The crew's approval modes a person may pick in Settings > General, Crew actions ("Approval modes", below). |
 | `autoReview` | named lists `environment`, `allow`, `soft_deny` and `hard_deny` | The rules the reviewer decides each crew action by under Automatic review, in Claude Code's `autoMode` shape: each list holds rules in prose ("Approval modes", below; `docs/action-gate.md`, "The reviewer"). |
 | `updateChannel` | choice of `stable` or `alpha` | Locks the update channel of the computer that updates ("The update channel" below, `docs/alpha.md`). |

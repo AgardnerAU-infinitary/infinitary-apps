@@ -2354,6 +2354,8 @@
   "settingsPolicyBrowserOff": "متوقفة. لا يفتح الطاقم أي صفحة ويب في متصفح خاص به.",
   "settingsPolicyCardSharing": "روابط البطاقات",
   "settingsPolicyCardSharingOff": "متوقفة. لا يمكن لأحد مشاركة بطاقة كرابط.",
+  "settingsPolicyComputerUse": "استخدام الكمبيوتر",
+  "settingsPolicyComputerUseOff": "متوقف. لا يقرأ الطاقم أي تطبيق على شاشة هذا الكمبيوتر ولا يستخدمه.",
   "settingsPolicyDiagnostics": "التشخيص",
   "settingsPolicyDiagnosticsOff": "متوقف. لا يرسل Infinitary أي تشخيص من هذا الحاسوب أو من الهواتف المقترنة به.",
   "settingsPolicyFrom": "من {sources}",

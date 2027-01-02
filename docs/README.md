@@ -81,6 +81,7 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 - `tool-repetition.md`: how repeated completed operations are noticed.
 - `axi-commands.md`: task commands in a crewmate's shell, their launcher, the task channel and a shell's limit.
 - `task-browser.md`: a task's own browser, which its crewmate drives.
+- `computer-use.md`: one app on a Mac that a task sees and uses, its one owner, what is refused and the tool behind it.
 - `files.md`: files on another computer, the files command and how a copy travels.
 - `leftover-programs.md`: programs a task leaves running, registered stops and ending them at a task's close.
 - `worker-environments.md`:

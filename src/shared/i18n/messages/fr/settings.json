@@ -2225,6 +2225,8 @@
   "settingsPolicyBrowserOff": "Désactivés. L’équipage n’ouvre aucune page web dans un navigateur à lui.",
   "settingsPolicyCardSharing": "Liens de carte",
   "settingsPolicyCardSharingOff": "Désactivés. Personne ne peut partager une carte sous forme de lien.",
+  "settingsPolicyComputerUse": "Utilisation de l’ordinateur",
+  "settingsPolicyComputerUseOff": "Désactivée. L’équipage ne lit et n’utilise aucune app à l’écran de cet ordinateur.",
   "settingsPolicyDiagnostics": "Diagnostics",
   "settingsPolicyDiagnosticsOff": "Désactivés. Infinitary n’envoie aucun diagnostic depuis cet ordinateur ni depuis les téléphones associés.",
   "settingsPolicyFrom": "Depuis {sources}",

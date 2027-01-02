@@ -2268,6 +2268,8 @@
   "settingsPolicyBrowserOff": "Wyłączone. Załoga nie otwiera żadnej strony internetowej we własnej przeglądarce.",
   "settingsPolicyCardSharing": "Linki do kart",
   "settingsPolicyCardSharingOff": "Wyłączone. Nikt nie może udostępnić karty jako linku.",
+  "settingsPolicyComputerUse": "Obsługa komputera",
+  "settingsPolicyComputerUseOff": "Wyłączone. Załoga nie odczytuje ani nie używa żadnej aplikacji na ekranie tego komputera.",
   "settingsPolicyDiagnostics": "Diagnostyka",
   "settingsPolicyDiagnosticsOff": "Wyłączone. Infinitary nie wysyła żadnych danych diagnostycznych z tego komputera ani ze sparowanych z nim telefonów.",
   "settingsPolicyFrom": "Źródło: {sources}",

@@ -38,6 +38,7 @@ import type { VoiceSamples } from "./call/voiceSamples";
 import type { CardLinkInput } from "./cardLinks/cardLinkInput";
 import type { CardLinks } from "./cardLinks/cardLinks";
 import type { ComputerPort } from "./computers/computers";
+import type { ComputerUse } from "./computerUse/owner";
 import type { HomeSource } from "./connection/connection";
 import type { DecisionModels } from "./decisions/decisionModel";
 import type { EventScreenOffer } from "./decisions/eventScreenOffer";
@@ -319,6 +320,8 @@ export type CoreServices = {
   browsers?: HomeBrowsers | undefined;
   browserData?: HomeBrowsers;
   browserDisabled?: (taskId: string) => boolean;
+  /** This computer's one owner of computer use, and how it ends with the app (docs/computer-use.md). */
+  computerUse?: { owner: ComputerUse; close: () => Promise<void> };
   /** The task channel its crewmate's commands reach it by (docs/axi-commands.md); absent with no browser. */
   taskCommands?: AxiChannel;
   /** The launch marker safe mode reads (Step 5); a clean quit settles it. */

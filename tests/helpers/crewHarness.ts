@@ -565,6 +565,8 @@ export type SetupExtras = {
   taskCommands?: CrewSupervisorOptions["taskCommands"];
   /** Each computer's declared-run owner; absent, no crewmate's shell has the load command. */
   load?: CrewSupervisorOptions["load"];
+  /** Computer use on this computer; absent, no crewmate's shell has the computer command. */
+  computerUse?: CrewSupervisorOptions["computerUse"];
   /** This computer's task containers; absent, it opens none. */
   environments?: CrewSupervisorOptions["environments"];
   /** The accounts at cloud sandbox providers on the harness's database; absent, none is connected. */
@@ -1000,6 +1002,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.classifier ? { classifier: extras.classifier } : {}),
     ...(extras.browsers ? { browsers: extras.browsers } : {}),
     ...(extras.load ? { load: extras.load } : {}),
+    ...(extras.computerUse ? { computerUse: extras.computerUse } : {}),
     ...(extras.browsers || extras.taskCommands
       ? {
           taskCommands: extras.taskCommands ?? {

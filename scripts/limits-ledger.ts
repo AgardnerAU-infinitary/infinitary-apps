@@ -9,6 +9,10 @@ export const physical = (way: string): LimitEntry => ({ rests: "physical limit",
  * its way out; those of `src/core` are in `limits-ledger-core.ts`.
  */
 export const LIMITS: Record<string, Record<string, LimitEntry>> = {
+  // A command in a crewmate's shell answers within its minute (docs/computer-use.md).
+  "src/shared/computerUse.ts": {
+    COMPUTER_WAIT_MAX_SECONDS: physical("a longer wait is refused in words naming 30 seconds; the crewmate waits again"),
+  },
   // A quit or a switch to another first mate waits for each window to send the choice it still holds for Undo.
   "src/main/leavingWindows.ts": {
     LEAVING_LIMIT_MS: physical(

@@ -460,6 +460,7 @@ async function buildServices(
   const { onConnectionsChanged, onRowsChanged, homePersonal, personal, panelMounts } = reach;
   const { decisions, moveDecisionKeys, programQuestions, classifier } = reach;
   const { browserData, readBrowsers, browserDisabled } = reach;
+  const { computerUse, computerUseDisabled } = reach;
   const taskCommands = await openTaskChannel({
     // A journey's channel that does not open is one with no command process to open it with.
     host: standIns.taskChannelRefused ? { app: host.app } : host,
@@ -470,6 +471,7 @@ async function buildServices(
     shellGroups,
     browsers: browserData,
     browserDisabled,
+    computerUseDisabled,
     onDisk,
   });
   taskFacts.browserDisabled = browserDisabled;
@@ -656,6 +658,7 @@ async function buildServices(
     homePersonal,
     readBrowsers: () => browserData,
     browserDisabled,
+    computerUse,
     onDisk,
     crewApproval,
     taskCommands,

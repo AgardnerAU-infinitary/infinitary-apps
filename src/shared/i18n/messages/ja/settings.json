@@ -2139,6 +2139,8 @@
   "settingsPolicyBrowserOff": "オフ。クルーは自分のブラウザーで Web ページを開きません。",
   "settingsPolicyCardSharing": "カードのリンク",
   "settingsPolicyCardSharingOff": "オフ。カードをリンクで共有することはできません。",
+  "settingsPolicyComputerUse": "コンピューターの操作",
+  "settingsPolicyComputerUseOff": "オフ。クルーはこのコンピューターの画面にあるアプリを読み取ったり操作したりしません。",
   "settingsPolicyDiagnostics": "診断",
   "settingsPolicyDiagnosticsOff": "オフ。Infinitary はこのコンピューターからも、ペアリングした電話からも診断を送りません。",
   "settingsPolicyFrom": "{sources} から",

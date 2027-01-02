@@ -91,6 +91,7 @@ const urlFilterItem: z.ZodType<string> = z
  */
 export const POLICY_KEY_RULES = {
   disableBrowser: { kind: "switch" },
+  disableComputerUse: { kind: "switch" },
   disableRemoteAccess: { kind: "switch" },
   requireLocalApproval: { kind: "switch" },
   restrictLoopbackMcp: { kind: "switch" },
@@ -868,6 +869,8 @@ export function policyKeyTitle(key: ManagedPolicyKey): string {
   switch (key) {
     case "disableBrowser":
       return m.settingsPolicyBrowser();
+    case "disableComputerUse":
+      return m.settingsPolicyComputerUse();
     case "disableRemoteAccess":
       return m.settingsPolicyRemote();
     case "requireLocalApproval":

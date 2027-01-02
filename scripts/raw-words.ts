@@ -335,6 +335,11 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/axi/channel.ts": 33,
   "src/core/axi/cli.ts": 9,
   "src/core/axi/commandDoor.ts": 19,
+  // The computer command and its owner answer a crewmate alone (docs/computer-use.md).
+  "src/core/axi/computerCommands.ts": 59,
+  "src/core/computerUse/cuaWire.ts": 7,
+  "src/core/computerUse/owner.ts": 79,
+  "src/core/computerUse/rules.ts": 7,
   "src/core/axi/fileCommands.ts": 24,
   "src/core/axi/integrationCommands.ts": 21,
   "src/core/axi/loadCommands.ts": 7,

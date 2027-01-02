@@ -2268,6 +2268,8 @@
   "settingsPolicyBrowserOff": "Vypnuto. Posádka neotevírá žádnou webovou stránku ve vlastním prohlížeči.",
   "settingsPolicyCardSharing": "Odkazy na karty",
   "settingsPolicyCardSharingOff": "Vypnuto. Kartu nemůže nikdo sdílet jako odkaz.",
+  "settingsPolicyComputerUse": "Ovládání počítače",
+  "settingsPolicyComputerUseOff": "Vypnuto. Posádka nečte ani nepoužívá žádnou aplikaci na obrazovce tohoto počítače.",
   "settingsPolicyDiagnostics": "Diagnostika",
   "settingsPolicyDiagnosticsOff": "Vypnuto. Aplikace Infinitary neodesílá žádná diagnostická data z tohoto počítače ani z telefonů s ním spárovaných.",
   "settingsPolicyFrom": "Zdroj: {sources}",

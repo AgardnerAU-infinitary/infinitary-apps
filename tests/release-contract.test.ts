@@ -558,6 +558,8 @@ describe("electron-builder configuration", () => {
       "infinitary-integrations-axi",
       // INF-2468's files command, which reads a file on another of the captain's computers.
       "infinitary-files-axi",
+      // The computer command, which uses one app on a Mac; it has no Windows launcher yet.
+      "infinitary-computer-axi",
       // INF-6172's feedback command, which drafts a /feedback report for the captain's click.
       "infinitary-feedback-axi",
       // The share command, which keeps a panel or runbook drafted for others for the captain's click.

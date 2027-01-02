@@ -2139,6 +2139,8 @@
   "settingsPolicyBrowserOff": "Tắt. Thủy thủ đoàn không mở trang web nào trong trình duyệt riêng.",
   "settingsPolicyCardSharing": "Liên kết thẻ",
   "settingsPolicyCardSharingOff": "Tắt. Không ai có thể chia sẻ thẻ dưới dạng liên kết.",
+  "settingsPolicyComputerUse": "Sử dụng máy tính",
+  "settingsPolicyComputerUseOff": "Tắt. Thủy thủ đoàn không đọc hay dùng ứng dụng nào trên màn hình máy tính này.",
   "settingsPolicyDiagnostics": "Chẩn đoán",
   "settingsPolicyDiagnosticsOff": "Tắt. Infinitary không gửi chẩn đoán từ máy tính này hay các điện thoại đã ghép nối với nó.",
   "settingsPolicyFrom": "Từ {sources}",

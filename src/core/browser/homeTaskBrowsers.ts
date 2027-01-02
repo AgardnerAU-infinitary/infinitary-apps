@@ -218,6 +218,7 @@ export async function openTaskChannel(options: {
         Partial<Pick<HomeBrowsers, "lifecycleFact">>)
     | undefined;
   browserDisabled?: (taskId: string) => boolean;
+  computerUseDisabled?: () => boolean;
   /** What each command's answer waits for (`AxiChannelOptions.onDisk`). */
   onDisk?: () => Promise<void>;
 }): Promise<AxiChannel | undefined> {
@@ -226,6 +227,9 @@ export async function openTaskChannel(options: {
     ? await AxiChannel.open({
         spawner: host.axiProcess,
         ...(options.browserDisabled ? { browserDisabled: options.browserDisabled } : {}),
+        ...(options.computerUseDisabled
+          ? { computerUseDisabled: options.computerUseDisabled }
+          : {}),
         binDir: options.axiBinDir,
         version: host.app.version,
         keysDir: options.paths.taskChannelDir,

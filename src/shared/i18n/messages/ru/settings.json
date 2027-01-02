@@ -2268,6 +2268,8 @@
   "settingsPolicyBrowserOff": "Отключены. Экипаж не открывает веб-страницы в собственном браузере.",
   "settingsPolicyCardSharing": "Ссылки на карточки",
   "settingsPolicyCardSharingOff": "Отключены. Никто не может поделиться карточкой по ссылке.",
+  "settingsPolicyComputerUse": "Управление компьютером",
+  "settingsPolicyComputerUseOff": "Отключено. Экипаж не читает и не использует приложения на экране этого компьютера.",
   "settingsPolicyDiagnostics": "Диагностика",
   "settingsPolicyDiagnosticsOff": "Отключена. Infinitary не отправляет диагностику с этого компьютера и связанных с ним телефонов.",
   "settingsPolicyFrom": "Источник: {sources}",

@@ -2225,6 +2225,8 @@
   "settingsPolicyBrowserOff": "Desativados. A tripulação não abre nenhuma página da web em um navegador próprio.",
   "settingsPolicyCardSharing": "Links de cartões",
   "settingsPolicyCardSharingOff": "Desativado. Ninguém pode compartilhar um cartão como link.",
+  "settingsPolicyComputerUse": "Uso do computador",
+  "settingsPolicyComputerUseOff": "Desativado. A tripulação não lê nem usa nenhum app na tela deste computador.",
   "settingsPolicyDiagnostics": "Diagnóstico",
   "settingsPolicyDiagnosticsOff": "Desativado. O Infinitary não envia diagnóstico deste computador nem dos telefones pareados a ele.",
   "settingsPolicyFrom": "De {sources}",

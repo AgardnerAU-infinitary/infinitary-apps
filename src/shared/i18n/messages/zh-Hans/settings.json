@@ -2139,6 +2139,8 @@
   "settingsPolicyBrowserOff": "已关闭。船员不会在自己的浏览器中打开任何网页。",
   "settingsPolicyCardSharing": "卡片链接",
   "settingsPolicyCardSharingOff": "已关闭。任何人都无法以链接分享卡片。",
+  "settingsPolicyComputerUse": "电脑操作",
+  "settingsPolicyComputerUseOff": "已关闭。船员不会读取或使用这台电脑屏幕上的任何应用。",
   "settingsPolicyDiagnostics": "诊断",
   "settingsPolicyDiagnosticsOff": "已关闭。Infinitary 不会从这台电脑或与它配对的手机发送诊断。",
   "settingsPolicyFrom": "来自{sources}",

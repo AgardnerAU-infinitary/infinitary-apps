@@ -156,6 +156,10 @@
       "about": "Google Chrome first, then Microsoft Edge, before the built-in engine"
     },
     {
+      "name": "computer use tool",
+      "about": "Cua Driver, which reads and works one Mac app's windows for a task"
+    },
+    {
       "name": "cloud sandbox providers",
       "about": "E2B, boat.dev and Agent37, whose machines run a task's commands on the person's own account"
     },
@@ -516,6 +520,11 @@
       "from": "core",
       "to": "worker environments",
       "why": "starts a driver, speaks its protocol and checks its answers"
+    },
+    {
+      "from": "core",
+      "to": "computer use tool",
+      "why": "places a pinned copy, tells it what one task may do in one app and stops it"
     },
     {
       "from": "worker environments",

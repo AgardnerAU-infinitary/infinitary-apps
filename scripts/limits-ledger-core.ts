@@ -3,6 +3,16 @@ import { outside, physical, record } from "./limits-ledger.ts";
 
 /** The part of LIMITS for `src/core`. */
 export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
+  // A computer use tool may hang, and its command must still answer within
+  // its minute (docs/computer-use.md, "One owner").
+  "src/core/computerUse/owner.ts": {
+    LIMITS: physical(
+      "a read that gets no answer says to run the command again, an action says its outcome is unknown and to look first, a download goes on while its command says to come back, and an idle minute gives the pointer back, which front takes again",
+    ),
+  },
+  "src/core/computerUse/cuaWire.ts": {
+    ANSWER_MAX: physical("a tool's answer over 64 MiB ends the call as one that got no answer; a narrower snapshot --find reads less"),
+  },
   // A shell may write forever, and its screen is memory on the computer that
   // runs it (docs/terminals.md, "Nothing lost, nothing twice").
   "src/core/terminals/terminals.ts": {

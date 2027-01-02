@@ -2182,6 +2182,8 @@
   "settingsPolicyBrowserOff": "Off. The crew opens no web page in a browser of its own.",
   "settingsPolicyCardSharing": "Card links",
   "settingsPolicyCardSharingOff": "Off. Nobody can share a card as a link.",
+  "settingsPolicyComputerUse": "Computer use",
+  "settingsPolicyComputerUseOff": "Off. The crew reads and uses no app on this computer's screen.",
   "settingsPolicyDiagnostics": "Diagnostics",
   "settingsPolicyDiagnosticsOff": "Off. Infinitary sends no Diagnostics from this computer or the phones paired with it.",
   "settingsPolicyFrom": "From {sources}",

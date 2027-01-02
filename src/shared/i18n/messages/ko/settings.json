@@ -2139,6 +2139,8 @@
   "settingsPolicyBrowserOff": "꺼짐. 크루는 자체 브라우저로 웹 페이지를 열지 않아요.",
   "settingsPolicyCardSharing": "카드 링크",
   "settingsPolicyCardSharingOff": "꺼짐. 아무도 카드를 링크로 공유할 수 없어요.",
+  "settingsPolicyComputerUse": "컴퓨터 사용",
+  "settingsPolicyComputerUseOff": "꺼짐. 크루는 이 컴퓨터 화면의 앱을 읽거나 사용하지 않아요.",
   "settingsPolicyDiagnostics": "진단",
   "settingsPolicyDiagnosticsOff": "꺼짐. Infinitary는 이 컴퓨터와 연결된 휴대폰에서 진단을 보내지 않아요.",
   "settingsPolicyFrom": "{sources}에서",

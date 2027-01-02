@@ -175,6 +175,12 @@
       "group": "A crewmate's reach"
     },
     {
+      "name": "computerUse",
+      "path": "src/core/computerUse",
+      "about": "The one owner of computer use on this computer: which app a task uses, what is refused, and the tool behind it",
+      "group": "A crewmate's reach"
+    },
+    {
       "name": "web",
       "path": "src/core/web",
       "about": "Reads a public web page as text, signed out, for an unsafe data reader",
@@ -494,6 +500,10 @@
     {
       "name": "cloud sandbox providers",
       "about": "E2B, boat.dev and Agent37, whose machines run a task's commands on the person's own account"
+    },
+    {
+      "name": "computer use tool",
+      "about": "Cua Driver, which reads and works one Mac app's windows for a task"
     }
   ],
   "links": [
@@ -3681,6 +3691,41 @@
       "from": "placed",
       "to": "environments",
       "why": "asks a computer which container runtimes are ready, and whether a cloud sandbox could take a task that is about to start"
+    },
+    {
+      "from": "axi",
+      "to": "computerUse",
+      "why": "runs the computer command"
+    },
+    {
+      "from": "orchestrator",
+      "to": "computerUse",
+      "why": "gives the command to a task the person allowed it"
+    },
+    {
+      "from": "computerUse",
+      "to": "tasks",
+      "why": "makes a task's evidence folder for its pictures"
+    },
+    {
+      "from": "computerUse",
+      "to": "update",
+      "why": "downloads the tool and checks its bytes"
+    },
+    {
+      "from": "computerUse",
+      "to": "shared",
+      "why": "reads the command's operations, the policy refusal and the app's own ids"
+    },
+    {
+      "from": "computerUse",
+      "to": "computer use tool",
+      "why": "places, starts, asks and stops it"
+    },
+    {
+      "from": "computerUse",
+      "to": "the system",
+      "why": "reads which programs run which app and checks a signature"
     }
   ],
   "machines": [
@@ -5084,6 +5129,44 @@
           "to": "serving",
           "why": "a read of the public list no longer calls it harmful",
           "by": "plugins"
+        }
+      ]
+    },
+    {
+      "name": "an action in an app",
+      "in": "computerUse",
+      "about": "One click, key or text a task sends to its app",
+      "states": ["written down", "sent", "done", "refused", "unknown"],
+      "moves": [
+        {
+          "from": "written down",
+          "to": "sent",
+          "why": "the rules still hold right before the call",
+          "by": "computerUse"
+        },
+        {
+          "from": "written down",
+          "to": "refused",
+          "why": "the policy, the person's yes or a stop changed meanwhile",
+          "by": "computerUse"
+        },
+        {
+          "from": "sent",
+          "to": "done",
+          "why": "the tool answers",
+          "by": "computer use tool"
+        },
+        {
+          "from": "sent",
+          "to": "refused",
+          "why": "the tool says no and does nothing",
+          "by": "computer use tool"
+        },
+        {
+          "from": "sent",
+          "to": "unknown",
+          "why": "the tool ends, never answers or the app restarts; it is never sent again",
+          "by": "computerUse"
         }
       ]
     }

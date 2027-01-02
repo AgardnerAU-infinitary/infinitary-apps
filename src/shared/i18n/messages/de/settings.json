@@ -2182,6 +2182,8 @@
   "settingsPolicyBrowserOff": "Aus. Die Crew öffnet keine Webseite in einem eigenen Browser.",
   "settingsPolicyCardSharing": "Kartenlinks",
   "settingsPolicyCardSharingOff": "Aus. Niemand kann eine Karte als Link teilen.",
+  "settingsPolicyComputerUse": "Computernutzung",
+  "settingsPolicyComputerUseOff": "Aus. Die Crew liest und bedient keine App auf dem Bildschirm dieses Computers.",
   "settingsPolicyDiagnostics": "Diagnose",
   "settingsPolicyDiagnosticsOff": "Aus. Infinitary sendet keine Diagnose von diesem Computer oder den damit gekoppelten Telefonen.",
   "settingsPolicyFrom": "Aus {sources}",
