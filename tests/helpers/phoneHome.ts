@@ -1882,6 +1882,7 @@ export async function startPhoneHome(
         case "POST carried-older-home":
         case "POST browser-older-home":
         case "POST community-older-home":
+        case "POST allow-older-home":
           await connection.close();
           connection = connect(PROTOCOL_VERSION, true, undefined, olderHome(command));
           await connection.settled();
@@ -2839,8 +2840,7 @@ export async function startPhoneHome(
           observations.push({ check: "character-fixture", result });
           break;
         }
-        // INF-1066: an older home, on the last major before the scene reads came without a name,
-        // advertises no named additions and refuses unsupported scene reads.
+        // INF-1066: a home of the last major before the scene reads names no additions and refuses them.
         case "POST scene-older-home":
         case "POST scene-current-home":
           await connection.close();

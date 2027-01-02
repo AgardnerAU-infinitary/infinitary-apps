@@ -129,6 +129,7 @@
   "phoneCardsApprovalTurnOn": "Chcete-li povolovat zde, zapněte v Nastavení „Schvaluje použití tajných údajů“. Povolit můžete i na počítači {computer}.",
   "phoneCardsCameraNotAllowed": "Chcete-li pořídit fotku, zapněte v Nastavení u aplikace Infinitary volbu „Fotoaparát“.",
   "phoneCardsChooseFallback": "Vybrat",
+  "phoneCardsChooseOnComputer": "Vyberte to na počítači",
   "phoneCardsChoosePhotos": "Vybrat fotky",
   "phoneCardsChosen": "Vybráno",
   "phoneCardsDoThisOn": "Udělejte to na počítači {computer}.",

@@ -123,6 +123,7 @@
   "phoneCardsApprovalTurnOn": "ここで許可するには、「設定」で「シークレットの使用を承認」をオンにしてください。{computer} で許可することもできます。",
   "phoneCardsCameraNotAllowed": "写真を撮るには、「設定」で Infinitary の「カメラ」を許可してください。",
   "phoneCardsChooseFallback": "選択",
+  "phoneCardsChooseOnComputer": "コンピューターで選択してください",
   "phoneCardsChoosePhotos": "写真を選択",
   "phoneCardsChosen": "選択済み",
   "phoneCardsDoThisOn": "{computer} で操作してください。",

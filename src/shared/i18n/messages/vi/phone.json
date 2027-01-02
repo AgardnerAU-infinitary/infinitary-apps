@@ -123,6 +123,7 @@
   "phoneCardsApprovalTurnOn": "Để cho phép tại đây, hãy bật Duyệt việc dùng bí mật trong Cài đặt. Bạn cũng có thể cho phép trên {computer}.",
   "phoneCardsCameraNotAllowed": "Cho phép quyền Máy ảnh cho Infinitary trong Cài đặt để chụp ảnh.",
   "phoneCardsChooseFallback": "Chọn",
+  "phoneCardsChooseOnComputer": "Chọn mục này trên máy tính",
   "phoneCardsChoosePhotos": "Chọn ảnh",
   "phoneCardsChosen": "Đã chọn",
   "phoneCardsDoThisOn": "Thực hiện việc này trên {computer}.",

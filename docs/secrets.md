@@ -1021,7 +1021,8 @@ The button starts on Allow for this task wherever the card offers it,
 and otherwise on the narrowest allow:
 a task that needs a secret once usually needs it again,
 and the captain asked for that start on Secrets cards alone.
-The start is the card's default action, so an older window and a phone start there too.
+The start is the card's default action, so an older window starts there too.
+A phone draws the same menu and starts there when it can sign that yes; a yes it cannot sign is a dim row ("Remote decisions").
 For this project and Always stay in the menu dim, with why, where the administrator's policy turned them off and other allows remain.
 On an approving Mac or Windows PC, each allow it cannot sign stays dim, naming the first mate's computer as the one that can give it (`MacApprover`).
 
@@ -1176,7 +1177,7 @@ Allow for each task grants each ticked row its own task's allowance ("Allow for 
 Allow for each project gives each ticked row's project its own yes, once that row's program began ("For this project");
 Always allow sets every secret a ticked row names to Always allowed in one authority revision under the same confirmation,
 once this press has started every ticked row.
-Allow for each task, Allow for each project and Always allow show only when every row offers them; phones keep the computer-only link for Always allow.
+Allow for each task, Allow for each project and Always allow show only when every row offers them; on a phone the last two are dim rows of the menu.
 Not now refuses every row it listed without asking the system.
 A row that ends, by a cancel, its task closing or a fact it binds changing, leaves the card, which is drawn again with the rest or taken down with the last.
 A card taken down is first drawn once more without the line saying a system prompt is open, since that prompt has ended and the closed card stays readable (`takeDown` in `useOffers.ts`).
@@ -1917,8 +1918,13 @@ Only this time confirms and signs on an enrolled phone holding the use's challen
 Allow for this task confirms and signs the same way, as a task yes over the card's rows, for a computer whose `formats` lists the task kind; from an older computer it stays a choice made on the computer.
 For this project,
 Always allowed or a short read allowance is given only on a computer:
+For this project,
+Always and For 10 minutes are dim rows of the phone's Allow menu that say to choose them on a computer (`docs/ios.md`,
+"The Allow button's menu").
+With an older computer,
+which draws no menu,
 Allow for this project,
-Always allow and Allow for 10 minutes stay on the phone as a small link after the card's note,
+Always allow and Allow for 10 minutes stay a small link after the card's note,
 so the choices made here keep one row;
 they send nothing and point to an approving Mac or Windows PC while the first mate’s computer cannot confirm,
 otherwise to the first mate’s computer.
@@ -1951,8 +1957,10 @@ An unenrolled window names where to approve.
 Older homes keep Always allow and Allow for 10 minutes on the home; Not now goes to the home as pressed.
 The home leaves any Allow pass a paired view presses unspent (`askingView`), so its own confirmation never rises for a press made elsewhere.
 The phone check's `testSecretsApprovals` enrolls the simulator, allows one brokered read with its Face ID and denies another, against the real controller with disposable custody; before enrolling it presses Bring on a bring that hands a kept key to its program and reads that nothing ran, and after enrolling it brings one with Face ID and reads the key's use as the phone's approval.
-It then has three tasks run a script with a key at once, so their uses share one Secrets card, and allows all three with one Face ID (`tests/helpers/phoneSecretUses.ts`).
-Before it allows, it reads the shared body's prepared environment and computer-only temporary scope, scrolling to that scope and then to the choices.
+It then has three tasks run a script with a key at once,
+so their uses share one Secrets card,
+picks Only this time in its menu and allows all three with one Face ID (`tests/helpers/phoneSecretUses.ts`).
+Before it is set up it opens the Allow menu and reads that the short allowance is dim there, and before it allows it scrolls to the body's fine print and then to the choices.
 Then one task runs a script seven times: the phone presses Allow for this task on the first run's card with one Face ID, the other six run with no card, and the computer asks no confirmation of its own.
 
 A Windows PC that controls the first mate approves as a Mac does, through the same `MacApprover` with Windows Hello's signer (`createWindowsHelloSigner`, `src/main/host/windowsHelloKey.ts`), set up once on the home, or from a computer that controls it as a Mac is.

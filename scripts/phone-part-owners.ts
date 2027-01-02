@@ -87,6 +87,9 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneMenuSplit.swift",
     "ios/Infinitary/InfinitaryApp/PhoneReviewSplit.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneReviewModels.swift",
+    // The menu on an approval's Allow button (PhoneCardFoot.swift).
+    "ios/Infinitary/InfinitaryApp/PhoneAllowSplit.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneAllowMenu.swift",
     // Whose pull request a card is about, on the head's first line under the bar, and the question before Review
     // carefully on it (PhoneCardParts.swift, PhoneCardFoot.swift).
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTheirs.swift",

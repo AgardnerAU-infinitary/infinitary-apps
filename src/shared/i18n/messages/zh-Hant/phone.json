@@ -123,6 +123,7 @@
   "phoneCardsApprovalTurnOn": "若要在這裡允許，請到「設定」開啟「核准使用機密」。你也可以在 {computer} 上允許。",
   "phoneCardsCameraNotAllowed": "請到「設定」允許 Infinitary 使用「相機」以拍照。",
   "phoneCardsChooseFallback": "選擇",
+  "phoneCardsChooseOnComputer": "請在電腦上選擇",
   "phoneCardsChoosePhotos": "選擇照片",
   "phoneCardsChosen": "已選擇",
   "phoneCardsDoThisOn": "請在 {computer} 上進行。",

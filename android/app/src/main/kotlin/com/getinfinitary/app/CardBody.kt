@@ -26,6 +26,7 @@ import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import com.getinfinitary.kit.PhoneAllowMenu
 import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneCardAssets
 import com.getinfinitary.kit.PhoneCardDirection
@@ -352,7 +353,7 @@ class CardBody(
         val effects = card.actions.filter { it["effect"] != null && it["effect"] !is JsonNull }.mapNotNull { it["id"].text }.toSet()
         val actions = card.actions.mapNotNull { it["id"].text }.filter { it !in effects }
         val fields = mutableMapOf<String, JsonElement>(
-            "body" to JsonPrimitive(card.body),
+            "body" to JsonPrimitive(PhoneAllowMenu.body(card, session.drafts.takesAllow.value)),
             "theme" to JsonPrimitive(if (dark) "dark" else "light"),
             "colorTheme" to colorTheme,
             "textScale" to JsonPrimitive(PhoneTextSize.scale(resources.configuration.fontScale)),

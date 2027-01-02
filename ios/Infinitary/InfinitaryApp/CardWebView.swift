@@ -563,7 +563,7 @@ import SwiftUI
         }
         // A cover answers nothing (it carries no actions), but its map's own buttons, Fit among them, stay pressable: a
         // read-only body locks every button in it.
-        var input: PhoneJSON = .object(["body": .string(card.body), "theme": .string(theme), "colorTheme": colorTheme?.frameValue ?? .null, "textScale": .number(textScale), "language": .string(PhoneWords.language), "readOnly": .bool(part == .facts || (part == .body && card.isPast)),
+        var input: PhoneJSON = .object(["body": .string(PhoneAllowMenu.body(card, homeTakes: session.cardDrafts.takesAllow)), "theme": .string(theme), "colorTheme": colorTheme?.frameValue ?? .null, "textScale": .number(textScale), "language": .string(PhoneWords.language), "readOnly": .bool(part == .facts || (part == .body && card.isPast)),
             "fill": fill, "actions": .array(part != .body ? [] : actions), "width": card.value["width"] == .null ? .string("wide") : card.value["width"],
             "keys": .array(keys.map(PhoneJSON.string)), "privateSites": .array(session.privateSites.map(PhoneJSON.string))])
         sentSites = session.privateSites

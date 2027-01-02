@@ -106,6 +106,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.getinfinitary.kit.PhoneAllowMenu
 import com.getinfinitary.kit.PhoneBuildMenu
 import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneCardDirection
@@ -639,6 +640,8 @@ internal fun CardPage(
         sendsAnswers -> PhoneMessages.`cardLeaveAside`()
         else -> card.noteDoneLabel ?: PhoneMessages.`cardLeaveAside`()
     }
+    val allowPick by drafts.allows.collectPart(card.id) { it[card.id] }
+    val takesAllow by drafts.takesAllow.collectAsState()
     val takesAttachments by session.homeTakesChoiceAttachments.collectAsState()
     val sets by session.homeTakesPictureSets.collectAsState()
     val thread by session.threads.collectPart(card.id) { it[card.id] }
@@ -676,7 +679,7 @@ internal fun CardPage(
     // A revision keeps the card's id, and the body is built with the card it mounts and the offer its own choices
     // send. The computer gives a card a new offer whenever anything it shows changes, so a new offer, lifecycle,
     // ending or marks build the body again; the drafts' fill carries the answers already given across.
-    val bodyKey = listOf(card.id, card.offerId, card.lifecycleId, card.body, card.actions, card.isPast, card.value["changes"], dark, colorTheme, WebRenderer.generation, linkRevision != null)
+    val bodyKey = listOf(card.id, card.offerId, card.lifecycleId, PhoneAllowMenu.body(card, takesAllow), card.actions, card.isPast, card.value["changes"], dark, colorTheme, WebRenderer.generation, linkRevision != null)
     // A replacement starts waiting in the same composition, before the old view's release, even at a kept height.
     var drewBody by remember(bodyKey, retries, keepsBody) { mutableStateOf(false) }
     val factsPlace = remember { CardFactsPlace() }
@@ -1191,7 +1194,7 @@ internal fun CardPage(
         if (ask != null && PhoneSecretAsk.isKeep(action)) { deck?.hold?.flush(); keepSecrets(ask); return }
         if (bring != null && PhoneSecretBring.isBring(action)) { deck?.hold?.flush(); bringSecrets(bring); return }
         val send = prepareChoice(action) ?: return
-        if (PhoneSwipeDecision.waits(action, card)) pressSoon(action["label"].text ?: PhoneMessages.`phoneCardsChooseFallback`(), send) else pressNow(send)
+        if (PhoneSwipeDecision.waits(action, card)) pressSoon(card.label(action) ?: PhoneMessages.`phoneCardsChooseFallback`(), send) else pressNow(send)
     }
 
     /** A live note's one button, Done or Got it, or an ended card's Close: words, photos and notes in the field go with it, as on the iPhone. */
@@ -1277,11 +1280,15 @@ internal fun CardPage(
     val asksUse = secrets != null && PhoneSecrets.asksUse(card)
     val use = if (asksUse) secrets?.named(card.id, reading?.get("answers").list) else null
     LaunchedEffect(asksUse, use == null) { if (asksUse && use == null) secrets?.look() }
+    // The menu on the card's Allow button; null where the card's own buttons stand.
+    val allow = PhoneAllowMenu.of(card, allowPick, callArmed?.takeIf { it.card == card.id }?.action, takesAllow) { givesHere(it, card, use, secrets) }
+    val drawnCard = allow?.card ?: card
     // The shown card tells the deck how it stands and how its presses go, read when a throw asks.
     if (deck != null && shown) {
         val canChange = inReach && refusal == null
         SideEffect {
             deck.cardId = card.id
+            deck.drawn = drawnCard
             deck.state = {
                 PhoneSwipeCardState(
                     canChange = canChange, changing = busy || discard != null, revealed = draw.ready, showsBack = showsBack,
@@ -1340,6 +1347,7 @@ internal fun CardPage(
     /** The choices, on either side: Chat leads them on a secret ask's face, and the back leaves Save secret and Bring on the face. */
     @Composable
     fun Choices(back: Boolean) {
+        val allows = allow?.let { menu -> AllowChoices(menu) { if (replyTyping) keyboardDown(); drafts.pickAllow(card.id, it) } }
         val question = discard
         val carefulAsk = careful
         val face = if (back) null else CardFacePlace(scroll, { bodySpan.second - bodySpan.first }, { factsPlace.laid }, { typingNow }, placedIn)
@@ -1356,12 +1364,12 @@ internal fun CardPage(
                 if (confirm) prepareChoice(carefulAsk)?.let(::pressNow)
             }
         } else if (asksUse && secrets != null) {
-            ApprovalFoot(card, use, secrets, computer, enabled && draw.ready, ::decide)
+            ApprovalFoot(drawnCard, use, secrets, computer, enabled && draw.ready, ::decide, allows)
         } else {
             // The line names what goes with a button, so it shows only over a foot that has one.
             if (card.actions.isNotEmpty() || card.value["noteDone"]["label"].text != null) CarriedLine(carry)
             CardChoices(
-                card, reading, enabled = enabled && draw.ready && !carry.holds,
+                drawnCard, reading, enabled = enabled && draw.ready && !carry.holds,
                 onChoose = { if (replyTyping) keyboardDown() else choose(it) }, onNoteDone = { if (replyTyping) keyboardDown() else noteDone() },
                 unsentPicks = unsentPicks.takeIf { sendsAnswers }, onSendAnswers = { if (replyTyping) keyboardDown() else send(answers = true) },
                 broughtOver = broughtOver.size, clearsBroughtOver = !busy && draw.ready && !carry.holds, onClearBroughtOver = { if (replyTyping) keyboardDown() else drafts.clearBroughtOver(card.id) },
@@ -1390,6 +1398,7 @@ internal fun CardPage(
                         choose = { id, change -> if (replyTyping) keyboardDown(); drafts.pick(card.id, id, change) },
                     )
                 } else null,
+                allow = allows,
             )
         }
     }
@@ -1650,23 +1659,6 @@ internal fun CardPage(
 }
 
 /**
- * A body that stopped answering, in its place, as the iPhone draws it: the line saying so, the line saying its choices use
- * the last saved answers when the body gave any, and Retry, which builds the body again from the card's draft.
- */
-@Composable
-internal fun CardStopped(saved: Boolean, enabled: Boolean, onRetry: () -> Unit) {
-    val palette = LocalPalette.current
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2).testTag("card-stopped"),
-        verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
-    ) {
-        Text(PhoneMessages.`phoneCardWebStopped`(), style = PhoneFonts.callout, color = palette.secondary)
-        if (saved) Text(PhoneMessages.`phoneCardsRetryNote`(), style = PhoneFonts.caption, color = palette.secondary)
-        PhoneButton(PhoneMessages.`phoneCommonRetry`(), enabled = enabled, tag = "retry-card", onClick = onRetry)
-    }
-}
-
-/**
  * The card's foot: its choices, or a live note's one button, after the count of its answers when its body asks
  * questions. The default is drawn muted while the body's reading counts a required question with no answer, the same
  * rule its press checks, as on the iPhone.
@@ -1703,6 +1695,8 @@ internal fun CardChoices(
     review: ReviewModelChoices? = null,
     /** The settings menu of a ready plan's approval, on a computer that reads the picks. */
     build: BuildSettingsChoices? = null,
+    /** The menu on the Allow button `card` draws in place of its yeses ([PhoneAllowMenu.card]). */
+    allow: AllowChoices? = null,
 ) {
     val actions = card.actions.filterNot(omitted)
     val noteLabel = card.noteDoneLabel.takeIf { card.actions.isEmpty() && !card.isPast }
@@ -1729,6 +1723,7 @@ internal fun CardChoices(
         chrome.standsForReveal()
         buttons.bringIntoView()
     }
+    allow?.let { AllowReach(it.menu, Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4).padding(top = PhoneTheme.space2)) }
     // Choices that do not fit one line wrap onto the next, each line at the trailing edge, as the iPhone's row does.
     FlowRow(
         Modifier.fillMaxWidth().bringIntoViewRequester(buttons).padding(horizontal = PhoneTheme.space3, vertical = PhoneTheme.space2),
@@ -1747,8 +1742,8 @@ internal fun CardChoices(
         for (action in actions.sortedBy { if (it["variant"].text == "ghost") 0 else if (it["default"].flag) 2 else 1 }) {
             val default = action["default"].flag
             val label = card.label(action) ?: PhoneMessages.`phoneCardsChooseFallback`()
+            val id = action["id"].text.orEmpty()
             if (review != null && !card.isPast && PhoneReviewModels.offers(action)) {
-                val id = action["id"].text.orEmpty()
                 ReviewModelButton(
                     id, label, review, review.pick(action),
                     primary = default, danger = action["danger"].flag, muted = quiet || (default && waits),
@@ -1757,12 +1752,18 @@ internal fun CardChoices(
                 continue
             }
             if (build != null && !card.isPast && PhoneBuildMenu.offers(action)) {
-                val id = action["id"].text.orEmpty()
                 val choices = BuildSettingsChoices(build.picks, build.read) { on, change -> build.choose(on, change); picksHere += 1 }
                 BuildSettingsButton(
                     id, label, choices, build.picks(action),
                     primary = default, danger = action["danger"].flag, muted = quiet || (default && waits),
                     enabled = enabled && id !in waiting, armed = armed != null && id == armed, follows = card.follows(action),
+                ) { onChoose(action) }
+                continue
+            }
+            if (allow != null && action["id"] == allow.menu.drawn["id"]) {
+                AllowButton(
+                    label, allow, tag = "card-action-$id", muted = quiet || waits,
+                    enabled = enabled && id !in waiting, armed = armed != null && id == armed,
                 ) { onChoose(action) }
                 continue
             }
@@ -1774,23 +1775,6 @@ internal fun CardChoices(
                 armed = armed != null && !card.isPast && action["id"].text == armed, follows = card.follows(action),
             ) { onChoose(action) }
         }
-    }
-}
-
-/** The picks the card started with from an ended card that asked the same, and the one press that clears them, as on the iPhone. */
-@Composable
-private fun BroughtOver(picks: Int, enabled: Boolean, onClear: () -> Unit) {
-    val palette = LocalPalette.current
-    val words = PhoneMessages.`cardBroughtOver`(`count` = picks)
-    Row(
-        Modifier.fillMaxWidth().padding(start = PhoneTheme.space4, end = PhoneTheme.space3),
-        horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(words, style = PhoneFonts.caption, color = palette.secondary, modifier = Modifier.weight(1f).testTag("card-brought-over"))
-        PhoneButton(
-            PhoneMessages.`cardBroughtOverClear`(), enabled = enabled, tag = "card-brought-over-clear",
-            spoken = PhoneMessages.`commandCardsClearBroughtOver`(), onClick = onClear,
-        )
     }
 }
 

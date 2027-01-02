@@ -372,7 +372,8 @@ A seta abre um menu com as opções, a mais curta primeiro, cada uma com o que c
 Sua escolha muda as palavras do botão e a linha acima dos botões, e não executa nada até você apertar o botão.
 Ela vale só naquele cartão, e suas outras janelas também a mostram.
 Aperte Delete na seta para voltar à opção com que o cartão chegou.
-Nos apps para iPhone, iPad e Android, cada opção tem seu próprio botão.
+Nos apps para iPhone, iPad e Android, toque na seta, ou mantenha o botão pressionado, para abrir o mesmo menu.
+Uma opção que o celular não pode dar fica esmaecida no menu e diz para escolhê-la em um computador.
 
 ## Escolher ajustes ao aprovar um plano {#choose-settings-as-you-approve-a-plan}
 

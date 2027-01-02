@@ -39,6 +39,8 @@ data class PhoneCardDraft(
      * (docs/card-authoring.md, "A question asked again").
      */
     val broughtOver: List<String> = emptyList(),
+    /** The kind picked on the card's Allow menu ([PhoneAllowMenu]); JSON's null is the button's start. */
+    val allow: JsonElement = JsonNull,
 ) {
     companion object {
         /** A draft as the computer sent it; null for anything else in its place. */
@@ -54,7 +56,7 @@ data class PhoneCardDraft(
             if (lifecycle != null && lifecycle !is JsonNull && lifecycle.text == null) return null
             return PhoneCardDraft(cardId, lifecycle.text, revision.toInt(), answers, words, notes, value["reviewModel"] ?: JsonNull,
                 value["buildSettings"] ?: JsonNull,
-                value["unsentPicks"].numeric?.toInt(), value["broughtOver"].list.mapNotNull { it.text })
+                value["unsentPicks"].numeric?.toInt(), value["broughtOver"].list.mapNotNull { it.text }, value["allow"] ?: JsonNull)
         }
     }
 }
@@ -72,6 +74,8 @@ data class PhoneDraftParts(
     val reviewModel: JsonElement? = null,
     /** The approval's picked settings; JSON's null takes them all back to usual. */
     val buildSettings: JsonElement? = null,
+    /** The Allow menu's pick; JSON's null takes the button back to its start. */
+    val allow: JsonElement? = null,
 )
 
 /** This phone's own state of a card: what it holds, each null where it holds nothing. */
@@ -83,6 +87,8 @@ data class PhoneDraftLocal(
     val reviewModel: JsonElement? = null,
     /** The approval's picked settings, JSON's null for as usual; null while the computer reads none. */
     val buildSettings: JsonElement? = null,
+    /** The Allow menu's pick, JSON's null for its start; null while the computer reads none, as above. */
+    val allow: JsonElement? = null,
 )
 
 /** A pause that runs once unless cancelled. */
@@ -293,6 +299,7 @@ class PhoneDraftSync(private val deps: PhoneDraftDeps) {
             if (answer["passed"]["notes"].flag) passed += NOTES
             if (answer["passed"]["reviewModel"].flag) passed += REVIEW_MODEL
             if (answer["passed"]["buildSettings"].flag) passed += BUILD_SETTINGS
+            if (answer["passed"]["allow"].flag) passed += ALLOW
             dirty[cardId]?.let { again ->
                 for (part in flight.parts.keys) if (part !in passed) {
                     (again[part] as? Base.At)?.let { again[part] = Base.At(maxOf(it.revision, draft.revision)) }
@@ -317,7 +324,7 @@ class PhoneDraftSync(private val deps: PhoneDraftDeps) {
         val take = mutableMapOf<String, JsonElement>()
         for ((part, value) in partsOf(latest)) {
             // A phone whose computer reads no pick of a menu holds none, and takes none either.
-            if ((part == REVIEW_MODEL || part == BUILD_SETTINGS) && part !in local) continue
+            if ((part == REVIEW_MODEL || part == BUILD_SETTINGS || part == ALLOW) && part !in local) continue
             val elsewhere = was == null || was[part] != value
             val refusedHere = sent?.get(part) != null && sent[part] != value
             if (!elsewhere && !refusedHere) continue
@@ -358,6 +365,7 @@ class PhoneDraftSync(private val deps: PhoneDraftDeps) {
         private const val NOTES = "notes"
         private const val REVIEW_MODEL = "reviewModel"
         private const val BUILD_SETTINGS = "buildSettings"
+        private const val ALLOW = "allow"
         private const val ANSWER_MARK = "answer:"
         private fun answerPart(name: String) = ANSWER_MARK + name
         private fun isAnswer(part: String) = part.startsWith(ANSWER_MARK)
@@ -382,6 +390,7 @@ class PhoneDraftSync(private val deps: PhoneDraftDeps) {
             put(NOTES, JsonArray(draft.notes))
             put(REVIEW_MODEL, draft.reviewModel)
             put(BUILD_SETTINGS, draft.buildSettings)
+            put(ALLOW, draft.allow)
         }
 
         /** The phone's state as parts; words and notes it holds none of read as none. */
@@ -391,6 +400,7 @@ class PhoneDraftSync(private val deps: PhoneDraftDeps) {
             put(NOTES, JsonArray(local.notes.orEmpty()))
             local.reviewModel?.let { put(REVIEW_MODEL, it) }
             local.buildSettings?.let { put(BUILD_SETTINGS, it) }
+            local.allow?.let { put(ALLOW, it) }
         }
 
         private fun draftParts(parts: Map<String, JsonElement>): PhoneDraftParts {
@@ -398,6 +408,7 @@ class PhoneDraftSync(private val deps: PhoneDraftDeps) {
             var notes: List<JsonElement>? = null
             var reviewModel: JsonElement? = null
             var buildSettings: JsonElement? = null
+            var allow: JsonElement? = null
             val answers = mutableListOf<JsonElement>()
             for (part in parts.keys.sorted()) {
                 val value = parts.getValue(part)
@@ -406,10 +417,11 @@ class PhoneDraftSync(private val deps: PhoneDraftDeps) {
                     NOTES -> notes = value.list
                     REVIEW_MODEL -> reviewModel = value
                     BUILD_SETTINGS -> buildSettings = value
+                    ALLOW -> allow = value
                     else -> answers += value
                 }
             }
-            return PhoneDraftParts(answers.takeIf { it.isNotEmpty() }, words, notes, reviewModel, buildSettings)
+            return PhoneDraftParts(answers.takeIf { it.isNotEmpty() }, words, notes, reviewModel, buildSettings, allow)
         }
 
         /** The change a request carries (`CardDraftChange`). */
@@ -422,6 +434,7 @@ class PhoneDraftSync(private val deps: PhoneDraftDeps) {
             named.notes?.let { fields["notes"] = JsonArray(it) }
             named.reviewModel?.let { fields["reviewModel"] = it }
             named.buildSettings?.let { fields["buildSettings"] = it }
+            named.allow?.let { fields["allow"] = it }
             return JsonObject(fields)
         }
 
@@ -482,6 +495,15 @@ class PhoneCardDrafts(
      * (docs/card-authoring.md, "A question asked again"); no entry where none does.
      */
     val broughtOver: StateFlow<Map<String, List<String>>> = _broughtOver.asStateFlow()
+    private val _allows = MutableStateFlow<Map<String, String>>(emptyMap())
+    /** The kind of yes picked on each card's Allow menu ([PhoneAllowMenu]), as the draft keeps it; none is its start. */
+    val allows: StateFlow<Map<String, String>> = _allows.asStateFlow()
+    private val _takesAllow = MutableStateFlow(false)
+    /**
+     * Whether the computer shares an Allow menu's pick (`allow-menu`), as its welcome said: one that does not is read with
+     * a card's separate buttons.
+     */
+    val takesAllow: StateFlow<Boolean> = _takesAllow.asStateFlow()
     private val bodies = mutableMapOf<String, MutableMap<Any, (JsonElement) -> Boolean>>()
     private val typing = mutableSetOf<String>()
     private val waitingWords = mutableMapOf<String, Pair<String, String?>>()
@@ -596,6 +618,17 @@ class PhoneCardDrafts(
     /** What the welcome said of picked build settings, said before [welcome] reads the drafts. */
     internal fun readsBuildSettings(takes: Boolean) { _takesBuildSettings.value = takes }
 
+    /** The person picked a yes on the card's Allow menu, by its kind, or the card's own default (null). */
+    fun pickAllow(cardId: String, picked: String?) {
+        if (!_takesAllow.value || _allows.value[cardId] == picked) return
+        val before = local(cardId)
+        _allows.value = _allows.value.with(cardId, picked)
+        sync.changed(cardId, before, local(cardId))
+    }
+
+    /** What the welcome said of Allow menu picks, said before [welcome] reads the drafts. */
+    internal fun readsAllow(takes: Boolean) { _takesAllow.value = takes }
+
     /** The card's field holds the keyboard, or lets it go; words that waited on it show once it lets go. */
     fun typing(cardId: String, holds: Boolean) {
         if (holds) { typing += cardId; return }
@@ -629,7 +662,7 @@ class PhoneCardDrafts(
     }
 
     fun welcome(drafts: List<PhoneCardDraft>) {
-        val held = openings.keys + _answers.value.keys + _words.value.keys + _notes.value.keys + _reviewModels.value.keys + _buildSettings.value.keys
+        val held = openings.keys + _answers.value.keys + _words.value.keys + _notes.value.keys + _reviewModels.value.keys + _buildSettings.value.keys + _allows.value.keys
         sync.welcome(drafts, held.sorted())
     }
 
@@ -639,7 +672,7 @@ class PhoneCardDrafts(
         sync.forget(cardId)
         openings.remove(cardId)
         _answers.value -= cardId; _words.value -= cardId; _notes.value -= cardId; _reviewModels.value -= cardId; _buildSettings.value -= cardId; _unsentPicks.value -= cardId
-        _broughtOver.value -= cardId
+        _broughtOver.value -= cardId; _allows.value -= cardId
         pageSet.remove(cardId); waitingWords.remove(cardId); typing -= cardId
     }
 
@@ -647,6 +680,7 @@ class PhoneCardDrafts(
         _answers.value[cardId]?.list, _words.value[cardId], _notes.value[cardId], pageSet[cardId].orEmpty(),
         if (_takesReviewModels.value) _reviewModels.value[cardId] ?: JsonNull else null,
         if (_takesBuildSettings.value) _buildSettings.value[cardId] ?: JsonNull else null,
+        if (_takesAllow.value) _allows.value[cardId]?.let(::JsonPrimitive) ?: JsonNull else null,
     )
 
     private fun apply(cardId: String, parts: PhoneDraftParts) {
@@ -668,6 +702,7 @@ class PhoneCardDrafts(
         parts.notes?.let { given -> _notes.value = _notes.value.with(cardId, given.ifEmpty { null }) }
         parts.reviewModel?.let { given -> _reviewModels.value = _reviewModels.value.with(cardId, given.takeIf { it !is JsonNull }) }
         parts.buildSettings?.let { given -> _buildSettings.value = _buildSettings.value.with(cardId, given.takeIf { it !is JsonNull }) }
+        parts.allow?.let { given -> _allows.value = _allows.value.with(cardId, given.text) }
     }
 
     private fun <V> Map<String, V>.with(key: String, value: V?): Map<String, V> =

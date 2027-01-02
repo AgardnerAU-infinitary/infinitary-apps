@@ -372,7 +372,8 @@ The arrow opens a menu of the choices, shortest first, each with what it covers 
 Your choice changes the button's words and the line above the buttons, and runs nothing until you press the button.
 It holds on that card only, and your other windows show it too.
 Press Delete on the arrow to go back to the choice the card came with.
-In the iPhone, iPad and Android apps, each choice is its own button.
+In the iPhone, iPad and Android apps, tap the arrow, or hold the button, to open the same menu.
+A choice the phone cannot give stays in the menu, dimmed, and says to choose it on a computer.
 
 ## Choose settings as you approve a plan
 

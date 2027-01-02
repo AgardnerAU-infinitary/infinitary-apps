@@ -1171,6 +1171,52 @@ a start time,
 a priority and merging picked,
 and reads both plans' builds on the computer.
 
+### The Allow button's menu
+
+Two or more yeses to one ask draw as one Allow button with a menu of them, as on the Mac ([`primitives/cards-and-consent.md`](../primitives/cards-and-consent.md), "One Allow button with a menu"),
+on Android too,
+while the computer's welcome lists `allow-menu`;
+with an older computer each yes is a button of its own.
+
+- `PhoneAllowMenu` in the kit is the one reading of the card's yeses:
+  the rows,
+  the button's words,
+  the line above the buttons,
+  the press and a throw toward the main side all come from its one drawn action,
+  so they name the same yes.
+  A tap and a throw read the footer it draws (`drawnCard`), never the card's separate yeses.
+- `PhoneAllowSplit` draws it on the same pill and UIKit menu as the review buttons' and the approval's settings:
+  the chevron,
+  a long press on the words,
+  or ⌥⌘2 opens the rows,
+  narrowest yes first whichever way the menu opens,
+  and those that last until the person ends them stand below a separator.
+- A yes this phone cannot give stays a dim row saying "Choose this on a computer":
+  For this project,
+  Always allow and a short read allowance on a Secrets card,
+  and any yes whose action only the computer makes.
+  The button then starts on the card's own start if the phone can give it, and otherwise on the narrowest yes it can.
+- Until the computer's list of approvals names a Secrets card's use,
+  the button and its menu take no press, and Not now does (`docs/secrets.md`, "A list that comes late").
+- A pick starts nothing.
+  It is a part of the card's draft ("Unsent picks on the phone" above), so every other screen shows it, and it goes back to the start once a revision no longer offers it.
+- A call's voice that waits for a yes on one of them shows that one on the button.
+- The body leaves out its own lines on how far each yes reaches, as on the Mac (`PhoneAllowMenu.body`).
+
+`PhoneAllowMenuTests` runs every set of Only this time,
+For this task and Always with each start,
+each set of yeses the phone can give,
+each pick and each voice wait,
+and reads that the button,
+the press and the throw give one yes the card offers and the phone can give.
+The `cards-swipe` part picks a yes on a held change and on a cost limit,
+throws one and taps the other,
+and reads on the computer which yes it took and the pick its draft holds;
+it shows another screen's pick,
+and a button for each yes on a computer without `allow-menu`;
+`testSecretsApprovals` picks Only this time on a shared Secrets card.
+Every pick in these journeys first reads that the open menu's rows stand from the narrowest yes to the widest.
+
 ### Text size
 
 Infinitary's words on the phone follow the device's Text Size, cards and panels included, with no size of its own (the captain's Approve and build on INF-4713).

@@ -372,7 +372,8 @@ Der Pfeil öffnet ein Menü der Möglichkeiten, die kürzeste zuerst, jede mit d
 Deine Wahl ändert die Worte auf dem Knopf und die Zeile über den Knöpfen und startet nichts, bis du den Knopf drückst.
 Sie gilt nur auf dieser Karte, und deine anderen Fenster zeigen sie auch.
 Drück Entf auf dem Pfeil, um zu der Wahl zurückzukehren, mit der die Karte kam.
-In den Apps für iPhone, iPad und Android ist jede Möglichkeit ein eigener Knopf.
+In den Apps für iPhone, iPad und Android öffnest du dasselbe Menü, indem du auf den Pfeil tippst oder den Knopf gedrückt hältst.
+Eine Möglichkeit, die das Telefon nicht geben kann, bleibt abgeblendet im Menü und sagt, dass du sie auf einem Computer wählst.
 
 ## Einstellungen beim Freigeben eines Plans wählen {#choose-settings-as-you-approve-a-plan}
 

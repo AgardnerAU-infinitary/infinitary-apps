@@ -5,7 +5,7 @@ internal object PhoneHello {
     /** The contract changes this phone understands, which the computer reads in its hello. */
     val CHANGES = listOf(
         PhoneContract.frameParts, PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts, PhoneContract.endedCardDrafts, PhoneContract.broughtOverPicks,
-        PhoneContract.reviewModelMenu, PhoneContract.buildMenu,
+        PhoneContract.reviewModelMenu, PhoneContract.allowMenu, PhoneContract.buildMenu,
         PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown, PhoneContract.removalNotice,
         PhoneContract.planStepsInBody, PhoneContract.sentPictures, PhoneContract.sentFiles, PhoneContract.cardLabelFacts, PhoneContract.pastCardFiles,
         PhoneContract.secretsAsk, PhoneContract.secretsBring,

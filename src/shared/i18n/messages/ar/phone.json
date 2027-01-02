@@ -133,6 +133,7 @@
   "phoneCardsApprovalTurnOn": "للسماح من هنا، فعّل «يوافق على استخدام الأسرار» في الإعدادات. يمكنك أيضًا السماح على {computer}.",
   "phoneCardsCameraNotAllowed": "اسمح بالوصول إلى «الكاميرا» لـ Infinitary في الإعدادات لالتقاط صورة.",
   "phoneCardsChooseFallback": "اختيار",
+  "phoneCardsChooseOnComputer": "اختر هذا على كمبيوتر",
   "phoneCardsChoosePhotos": "اختيار صور",
   "phoneCardsChosen": "مُختار",
   "phoneCardsDoThisOn": "نفّذ هذا على {computer}.",

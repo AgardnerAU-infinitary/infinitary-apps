@@ -127,6 +127,7 @@
   "phoneCardsApprovalTurnOn": "Para permitir aqui, ative Aprova usos de segredos em Ajustes. Você também pode permitir em {computer}.",
   "phoneCardsCameraNotAllowed": "Permita a Câmera para o Infinitary em Ajustes para tirar uma foto.",
   "phoneCardsChooseFallback": "Escolher",
+  "phoneCardsChooseOnComputer": "Escolha isso em um computador",
   "phoneCardsChoosePhotos": "Escolher fotos",
   "phoneCardsChosen": "Escolhido",
   "phoneCardsDoThisOn": "Faça isso em {computer}.",

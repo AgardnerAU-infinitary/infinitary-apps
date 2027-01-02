@@ -207,6 +207,12 @@ public struct PhoneCard: Decodable, Identifiable, Sendable, Equatable {
     public var currentUpdateID: String? { value["currentUpdateId"].text }
     public var currentUpdateSeen: Bool { value["currentUpdateSeen"].flag }
     public var actions: [PhoneJSON] { value["actions"].list }
+    /// A copy with other buttons, for a footer that draws the card's own another way (`PhoneAllowMenu`).
+    func with(actions: [PhoneJSON]) -> PhoneCard {
+        guard case .object(var fields) = value else { return self }
+        fields["actions"] = .array(actions)
+        return PhoneCard(trusted: .object(fields), worded: worded)
+    }
     /// The captain's own steps the lead above the body draws, as the Mac's afterMergeStrip: none on a card that merges
     /// nothing whose body the host drew them in, beside when each part of its plan starts (the Mac's `planStepsInBody`).
     /// A card shown before the host drew them there keeps them above the body.

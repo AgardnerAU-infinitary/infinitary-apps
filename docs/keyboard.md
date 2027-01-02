@@ -539,7 +539,12 @@ The main process's own commands, the size keys, are never refused by the page.
   Command search also lists Show your first mate on each kept one by its computer's name.
 - On the iPhone and iPad, ⇧⌘P opens the Filter sheet with focus on the checked row, where the arrows move, Return or Space picks and Escape closes, and Show all projects is a View menu command with no key; holding ⌘ on an iPad lists both, and ⌘I still opens Settings at Your computer (`docs/ios.md`, "The project filter").
   Android has no menu bar, so its app gives Show all projects Ctrl+Alt+Shift+P and lists it with the other commands in Android's own shortcut list (`docs/android.md`, "Keyboard").
-- On an iPad ⌥⌘2 opens the model menu of the shown card's Critique, Advise or Review carefully, where the arrows move, Return picks and Escape closes (`docs/ios.md`, "The review button's model menu").
+- On an iPad ⌥⌘2 opens the menu of the shown card's button,
+  the models of Critique,
+  Advise or Review carefully or the yeses of Allow,
+  where the arrows move,
+  Return picks and Escape closes (`docs/ios.md`,
+  "The review button's model menu" and "The Allow button's menu").
   On Android Tab goes from the button's words to its chevron, and Enter or Space opens the menu there.
 - On an iPad ⌥⌘1 opens the settings menu of the shown plan card's approval, with the same keys in it (`docs/ios.md`, "The approval's settings menu").
   On Android Tab reaches its arrow, and Enter or Space opens it.

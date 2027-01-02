@@ -372,7 +372,8 @@ La flecha abre un menú con las opciones, la más corta primero, cada una con lo
 Lo que elijas cambia las palabras del botón y la línea encima de los botones, y no ejecuta nada hasta que pulses el botón.
 Vale solo en esa tarjeta, y tus otras ventanas también lo muestran.
 Pulsa Suprimir en la flecha para volver a la opción con la que llegó la tarjeta.
-En las apps para iPhone, iPad y Android, cada opción es su propio botón.
+En las apps para iPhone, iPad y Android, toca la flecha o mantén pulsado el botón para abrir el mismo menú.
+Una opción que el teléfono no puede dar se queda atenuada en el menú y dice que la elijas en una computadora.
 
 ## Elegir ajustes al aprobar un plan {#choose-settings-as-you-approve-a-plan}
 

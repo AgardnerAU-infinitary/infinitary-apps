@@ -129,6 +129,7 @@
   "phoneCardsApprovalTurnOn": "Чтобы разрешать здесь, включите «Одобряет использование секретов» в Настройках. Разрешить можно и на компьютере {computer}.",
   "phoneCardsCameraNotAllowed": "Чтобы сделать фото, в Настройках включите для Infinitary параметр «Камера».",
   "phoneCardsChooseFallback": "Выбрать",
+  "phoneCardsChooseOnComputer": "Выберите это на компьютере",
   "phoneCardsChoosePhotos": "Выбрать фото",
   "phoneCardsChosen": "Выбрано",
   "phoneCardsDoThisOn": "Сделайте это на компьютере {computer}.",
