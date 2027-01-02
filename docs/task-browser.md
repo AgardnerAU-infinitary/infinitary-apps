@@ -117,6 +117,7 @@ and a server on the computer's own loopback is not reached.
 A website over plain http that is not on the list, and an address written out that is on a private network or kept for special use, is refused before anything opens, in words that say what to open instead.
 
 Every request a page makes asks `decidePageRequest` (`src/core/browser/destinations.ts`) before it leaves, top level or not: a redirect, a frame, a picture, a script, a worker, a websocket, a popup.
+The page's own address is asked about once each time its load turns to it, at the load's start and at every redirect ("The page's own loads" below).
 Content the page makes itself (`data:`, `blob:`, `about:`) and the origins the crewmate opened go through, and so does a public website over https or wss, and a listed private site over any web scheme, from any page.
 A page's own top-level move to another server on this Mac over http or https goes through too: a link, a redirect or a form, such as a sign-in's return to a program (`http://localhost:1455/auth/callback?...`), which the crewmate need not open first.
 The browser keeps that origin in `reached`, and then a request to it goes through only from a document at that same origin, as the engine reports it (`page` on the request): the program's page loads its own parts and its live socket, while a website's hidden request to it, from any other page, stays refused.
@@ -236,6 +237,24 @@ the line under the row says the page tried to open another app,
 the row asks whether to open an app's link with Allow once,
 unless its scheme is one Allow once never opens ("A program on the browser's computer"),
 and the crewmate's first look after the return names the site ("Taking control").
+
+### The page's own loads
+
+The host puts every address a page's own load turns to before the address policy, once, before anything of that document's reaches the crewmate or the captain's view.
+An address the policy refuses ends in the engine's own error there ("A page on a refused address" below),
+and a page it allows loads as its site answers,
+service worker included ("The new window's first document" names the exceptions).
+
+- In the built-in engine the policy is asked as the load starts and at each redirect (`PageMoves`, `src/main/host/pageMoves.ts`).
+  The load's request then gets the same answer from its session's request hook.
+  A load that a redirect sends to a refused address ends there, and the host loads that address anew.
+- In Google Chrome and Edge the policy is asked when Chrome pauses the document's request, or as Chrome tells of the document's answer (`TopDocuments`, `src/main/host/chrome/topDocuments.ts`).
+  When the answer is refused, the host loads the address anew, which ends in Chrome's own error, and holds the page until that error is drawn.
+  A held page's commands wait, a command it was held during fails as one its page left does, and nothing it logs, asks or draws is passed on.
+  A file it offers is cancelled and told to no task, and so is one from that site afterwards, until the policy allows an address there.
+- In the person's own Chrome only the request is asked about:
+  no service worker answers there ("The person's own Chrome" below),
+  and the core leaves a page Chrome kept whole as soon as it is told of it (`arrived`, `src/core/browser/ownChrome.ts`).
 
 ### A page on a refused address
 
@@ -1040,7 +1059,7 @@ There is no time limit: a slow computer makes the page later, never unguarded.
   That includes a page on its opener's own site: an answer's `Cross-Origin-Opener-Policy` may part the page from its opener, in a process that has no guard yet.
   Where a worker covers the address, the host then starts the same load over with its worker, before the site has had any request.
   The address policy already judged that one address, so it is not asked about it again.
-  Only that address skips the question: a request for any other is judged as usual.
+  Only that address skips the question: any other the load turns to is judged as usual ("The page's own loads").
   The page sees the new start as a reload (`performance`'s navigation type), and one that kept its opener, on the same site or another, sees no referrer.
   A form is never sent twice, so a form that opens a window always goes to the site itself, and a page a redirect leads to loads without its worker.
 - A `blob:` page opened without an opener is not held:
@@ -2801,7 +2820,7 @@ at an address a worker covers and one it does not,
 sent on to another address by the site or by its worker:
 the request goes on exactly when the guard is in,
 the site hears it once,
-and the policy hears each requested address once.
+and the policy hears each address the load turns to once.
 `tests/e2e/task-browser-opened-window.spec.ts` drives the real core and host in an Electron of its own (`tests/fixtures/opened-window/entry.ts`),
 since Playwright holds each window of an app it started:
 a window a page's script opens,
@@ -2820,6 +2839,26 @@ the address policy is asked once about each address a new window requests;
 a page gets no window it did not stop for,
 and the page goes on when the window closes or cannot be prepared,
 and past a `debugger` statement of its own.
+`pageMoves.test.ts` and `topDocuments.test.ts` hold the page's own loads on each engine,
+every pair of loads over every set of allowed addresses,
+of up to three addresses each on the built-in engine and two on Chrome:
+no refused address shows,
+each one a load turns to is judged once,
+and the page rests at the first refused;
+on Chrome a command waits while the page is held, one answered across a hold fails unless it is an input,
+and a refused page's site gives no file until the policy allows an address there.
+`tests/e2e/task-browser-page-moves.spec.ts` drives the real core and built-in engine the way the opened-window journey does (`tests/fixtures/page-moves/entry.ts`),
+and `chromeEngine.pageMoves.integration.test.ts`,
+a probe,
+the installed Chrome:
+a link,
+a script's move,
+a sent form,
+and a redirect by the site or its worker,
+in the same window and a new one,
+once refused and once allowed.
+The probe also follows a link to a file the site's worker answers with, to a page that builds one and to a page whose server answers with one late:
+the task is offered each from an allowed address and none from a refused one.
 `tests/e2e/task-browser-frames.spec.ts` drives the real core and Electron host on a page whose form sits in a frame from another site:
 the frame reads under its site's line,
 the crewmate types into its field and sends it with Enter,

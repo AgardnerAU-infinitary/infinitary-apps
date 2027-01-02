@@ -172,6 +172,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/main/host/chrome/chromeEngine.integration.test.ts",
       "src/main/host/chrome/chromeEngine.linuxDesktop.integration.test.ts",
       "src/main/host/chrome/chromeEngine.ownBrowser.integration.test.ts",
+      "src/main/host/chrome/chromeEngine.pageMoves.integration.test.ts",
       "src/main/host/chrome/chromeEngine.profiles.integration.test.ts",
     ],
   },
