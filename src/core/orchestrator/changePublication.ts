@@ -35,9 +35,9 @@ import { noteStep } from "../session/requestLimit";
 import { currentChange, storyNeverSent } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import { earlyPublication, unresolvedPublication } from "../tasks/liveValidation";
-import { reviewDiffBase } from "../workspace/changeReading";
+import { isAncestor, resolveCommit, reviewDiffBase } from "../workspace/changeReading";
 import { copyReading } from "../workspace/copyReadings";
-import { git, gitFailure, renamedFrom } from "../workspace/git";
+import { git, gitFailure, NO_LAZY_FETCH, renamedFrom } from "../workspace/git";
 import { checkLocalMergeTree, LocalMergeConflict, landingBranch } from "../workspace/localLand";
 import { checkedOutRefFor } from "../workspace/workspaceService";
 import type { ChangeChecks } from "./changeChecks";
@@ -391,7 +391,7 @@ export class ChangePublication {
     const goesInto = branchWorkGoesInto(record, repo);
     if (!repo || !goesInto) return base;
     const measured = await reviewDiffBase(repo.path, undefined, goesInto)
-      .then((onto) => git(repo.path, ["merge-base", onto, head]))
+      .then((onto) => git(repo.path, ["merge-base", onto, head], { env: NO_LAZY_FETCH }))
       .catch(() => "");
     return measured.trim() || base;
   }
@@ -498,17 +498,9 @@ export class ChangePublication {
     } catch {
       return "unread";
     }
-    const commit = (sha: string) =>
-      git(dir, ["cat-file", "-e", `${sha}^{commit}`]).then(
-        () => true,
-        () => false,
-      );
-    if (!(await commit(head))) return "unread";
-    if (!(await commit(base))) return "missing";
-    return git(dir, ["merge-base", "--is-ancestor", base, head]).then(
-      () => "descends" as const,
-      () => "unrelated" as const,
-    );
+    if (!(await resolveCommit(dir, head))) return "unread";
+    if (!(await resolveCommit(dir, base))) return "missing";
+    return (await isAncestor(dir, base, head)) ? "descends" : "unrelated";
   }
 
   /**

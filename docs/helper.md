@@ -1384,7 +1384,8 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
   unless it is a declared repair (`docs/helper/repair-ends-late.md`).
   At the limit the request's signal aborts,
   and the GitHub fetches inside it that join it (`requestSignal`,
-  `requestAbort`) stop,
+  `requestAbort`) and the git reading a version of the task's change (`readChangeReading`,
+  `readFilesTree`) stop,
   while a declared repair's go on with its work for up to an hour (`docs/helper/repair-ends-late.md`);
   a `show_merge_card` whose card is not yet written writes none.
   Work that holds a mark until it settles, such as `show_merge_card`'s hold on the app's redraws of that task's merge card (`CrewmateCards.whileShowing`), lets the mark go at the limit (`untilLimit`).

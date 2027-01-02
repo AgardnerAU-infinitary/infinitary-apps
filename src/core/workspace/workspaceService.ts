@@ -30,6 +30,7 @@ import {
   defaultBranchName,
   isAncestor,
   readChangeReading,
+  readFilesTree,
   resolveCommit,
   reviewDiffBase,
 } from "./changeReading";
@@ -45,7 +46,7 @@ import {
   git,
   gitFailure,
   inheritWorktreeRemotes,
-  readFilesTree,
+  NO_LAZY_FETCH,
   releaseTaskRemote,
   taskRemoteName,
 } from "./git";
@@ -608,13 +609,17 @@ export class WorkspaceService {
       const tip = await resolveCommit(repoDir, base);
       if (!tip) return [];
       return await this.readings.take(repoDir, headSha, { above: tip }, async () => {
-        const listed = await git(repoDir, [
-          "rev-list",
-          "--topo-order",
-          `--max-count=${COMMITS_UNDER_READ}`,
-          `${headSha}^@`,
-          `^${tip}`,
-        ]);
+        const listed = await git(
+          repoDir,
+          [
+            "rev-list",
+            "--topo-order",
+            `--max-count=${COMMITS_UNDER_READ}`,
+            `${headSha}^@`,
+            `^${tip}`,
+          ],
+          { env: NO_LAZY_FETCH },
+        );
         return listed.split("\n").filter(Boolean);
       });
     } catch {
