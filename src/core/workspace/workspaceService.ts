@@ -41,6 +41,7 @@ import { DefaultRepo } from "./defaultRepo";
 import { deleteTree, removeInPlace } from "./deleteTree";
 import {
   askCleanup,
+  askRemotesCleanup,
   git,
   gitFailure,
   inheritWorktreeRemotes,
@@ -1370,6 +1371,9 @@ export class WorkspaceService {
     }
     const parents = [...new Set([...tips, earlier].filter(Boolean))].flatMap((sha) => ["-p", sha]);
     const sha = await saveKeptCommit(workspace, { tree, parents, ref, unlandedCommits, dirty });
+    // A project none of whose work ever lands would otherwise be asked for by nothing.
+    askCleanup(repoDir);
+    askRemotesCleanup(repoDir);
     return { ref, sha, dirty, unlandedCommits };
   }
 

@@ -259,7 +259,8 @@ function settingsSearchPath(
  *     app has no sign-in to yet; the shipped helper then only says what
  *     passes instead (`gitRefusals.ts`), and git fails at once;
  *   - `core.askPass` empty, which stands where a Windows shell drops the
- *     empty `GIT_ASKPASS` (`NO_PASSWORD_WINDOW`).
+ *     empty `GIT_ASKPASS` (`NO_PASSWORD_WINDOW`);
+ *   - git's own cleanup off (`OWN_CLEANUP_OFF`).
  *   Every other host keeps the person's own helpers; an SSH origin is the
  *   person's own agent, untouched.
  * - `CARGO_NET_GIT_FETCH_WITH_CLI=true`, so Cargo fetches with git, and so
@@ -306,6 +307,14 @@ export type GitRoute = {
   /** The branches a closed task created through the endpoint, forgotten as they are answered. */
   takeCreated?: (taskId: string) => Readonly<Record<string, readonly string[]>>;
 };
+
+/**
+ * No git a child runs starts git's own cleanup after a commit, a merge or a
+ * fetch: beside another repack it can delete the only copy of an object
+ * (`workspace/gitPacking.ts`). The app packs each project itself instead
+ * (`askCleanup` in `workspace/git.ts`).
+ */
+const OWN_CLEANUP_OFF = "'maintenance.auto=false'";
 
 let gitRoute: GitRoute | undefined;
 
@@ -415,6 +424,9 @@ export function environmentGitRoute(
     parameters: [
       ...routeEntries(endpoint, gitRoute.hosts(gitRoute.resetHosts())),
       configEntry(`http.${endpoint}/.proxy`, ""),
+      OWN_CLEANUP_OFF,
+      // An image can hold a git from before 2.29, which reads only this one.
+      configEntry("gc.auto", "0"),
     ],
   };
 }
@@ -554,7 +566,7 @@ export function shellScriptEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv
 /** The git half of every child's environment (see `configureGitRoute`). */
 export function gitRouteEnv(): NodeJS.ProcessEnv {
   if (!gitRoute) return {};
-  const parameters = [...inheritedParameters(), ...gitRouteParameters()];
+  const parameters = [...inheritedParameters(), OWN_CLEANUP_OFF, ...gitRouteParameters()];
   return { ...gitRouteVariables(), GIT_CONFIG_PARAMETERS: parameters.join(" ") };
 }
 

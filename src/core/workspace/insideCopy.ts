@@ -222,8 +222,16 @@ cat >>.git/config
 `;
 
 const EXT = ["-c", "protocol.version=2", "-c", "protocol.ext.allow=always"];
-/** A push to a checked-out branch is refused otherwise, and one from a shallow repository. */
-const TAKES = ["-c", "receive.denyCurrentBranch=ignore", "-c", "receive.shallowUpdate=true"];
+/**
+ * A push to a checked-out branch is refused otherwise, and one from a shallow
+ * repository; and git's own cleanup after it can delete the only copy of an
+ * object beside a repack a command inside runs (`gitPacking.ts`).
+ */
+const TAKES = [
+  ...["-c", "receive.denyCurrentBranch=ignore"],
+  ...["-c", "receive.shallowUpdate=true"],
+  ...["-c", "receive.autogc=false"],
+];
 const CARRIED = ["refs/heads/*", "refs/tags/*", "refs/remotes/*", "refs/infinitary/*"];
 const same = (ref: string) => `+${ref}:${ref}`;
 

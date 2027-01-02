@@ -552,6 +552,7 @@ export type SetupExtras = {
   captainTimeZone?: CrewSupervisorOptions["captainTimeZone"];
   /** The commit name a crewmate session's shell carries (`workspace/commitName.ts`). */
   commitName?: CrewSupervisorOptions["commitName"];
+  folderRemotes?: CrewSupervisorOptions["folderRemotes"];
   /** A panel's held call was answered: the panel hears the choice (`HomeIntegrations`). */
   panelAskAnswered?: CrewSupervisorOptions["panelAskAnswered"];
   checkCi?: CrewSupervisorOptions["checkCi"];
@@ -952,6 +953,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
       : {}),
     ...(extras.crewApproval ? { crewApproval: extras.crewApproval } : {}),
     ...(extras.commitName ? { commitName: extras.commitName } : {}),
+    ...(extras.folderRemotes ? { folderRemotes: extras.folderRemotes } : {}),
     ...(extras.recallUpdateCard ? { recallUpdateCard: extras.recallUpdateCard } : {}),
     ...(extras.programProcess ? { programProcess: extras.programProcess } : {}),
     ...(extras.answerJson ? { answerJson: extras.answerJson } : {}),

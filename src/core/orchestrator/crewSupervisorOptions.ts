@@ -530,6 +530,12 @@ export type CrewSupervisorOptions = {
    * in tests that open sessions with no real git, the shell carries none.
    */
   commitName?: (cwd: string, taskId: string) => Promise<CommitName>;
+  /**
+   * The shell a crewmate session opens with here, with its pushes into folders starting none of
+   * git's own cleanup (`shellForFolderRemotes`). Absent, as in tests
+   * with no real git, the shell stays as it is.
+   */
+  folderRemotes?: (shell: TaskShell | undefined, cwd: string) => Promise<TaskShell | undefined>;
   workspace: WorkspaceService;
   /** The default branch the project's host names now (`branchProjectMergesInto`); the folder's own reading without it. */
   hostDefaultBranch?: import("./projectBranch").HostDefaultBranch;

@@ -733,7 +733,10 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Only those keys change, so a seed keeps the person's other global settings; a test that sets its own `GIT_CONFIG_COUNT` replaces them for its own git, and a new setting every test's git must hold over the person's joins `RUNNER_GIT_SETTINGS`.
   `tests/runner-git-settings.test.ts` and `tests/e2e/runner-git-signing.spec.ts` commit and tag under a HOME that signs everything with a refusing stand-in signer (`tests/helpers/signingOnHome.ts`).
   Work that writes after a test returns must be awaited first (`catalogRefreshesSettled` for Pi catalog refreshes,
-  `cleanupsSettled` in `src/core/workspace/git.ts` for the git cleanup the app leaves running after a fetch, a local merge or a personal workspace turn's commit,
+  `cleanupsSettled` in `src/core/workspace/git.ts` for the git cleanup the app leaves running after a fetch,
+  a push into a folder,
+  a local merge,
+  a personal workspace turn's commit or a save of unlanded commits,
   whose warning after the file's end fails the run).
   The placed integration fixture and the Ubuntu update browser trace share `stopPlacedWorld`, which stops the world before waiting for both, even if a stop failed.
   A computer that runs work in the placed tests stops only once it has answered the orders it was still answering, as its own process would end with them (`world` in `tests/helpers/placedWorld.ts`): a keep still running there wrote its answer into the computer's folder after the file had removed it.

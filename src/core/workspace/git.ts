@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { createWriteStream } from "node:fs";
 import { appendFile, lstat, open, readFile, realpath, rename, rm, stat } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { withoutSignIn } from "@shared/forge";
 import { refusalLine } from "@shared/gitRefusals";
@@ -12,11 +12,19 @@ import { RENAMED_FROM_LIMIT, UNPUSHED_LIMIT, type Unpushed } from "@shared/workC
 import { operationRefs } from "../forge/gitEndpoint/appOperation";
 import { bundledGit, gitOperationKey, gitRouteParameters, hostEnv, hostPath } from "../hostEnv";
 import { processRoots } from "../placed/processRoots";
+import type { TaskShell } from "../session/session";
 import { atWorkPriority } from "../workPriority";
 import { dropHolds, holdingAwayCopies } from "./awayCopies";
 import { asCloneCommand, stageAll, withInnerStatus } from "./cloneCommands";
 import { cloneAround, cloneEnvironment, ownGitDir, refuseLinksWithin } from "./cloneSettings";
 import { fetchFailureKind } from "./fetchFailure";
+import {
+  foldersOf,
+  pushAddresses,
+  pushedTo,
+  RECEIVE_PACK,
+  withFolderRemotes,
+} from "./folderRemotes";
 import { asAsked } from "./gitAnswers";
 import { cleanUp, GitCleanups } from "./gitCleanup";
 import { fileHooksOff, HOOKS_OFF, searchPathHooksOff } from "./gitHooksOff";
@@ -152,6 +160,7 @@ async function askGit(
       },
       options,
     );
+  if (commandOf(args) === "push") return push(repoDir, args, options);
   if (commandOf(args) !== "fetch") return runGit(repoDir, args, options);
   const fetch = () => runGit(repoDir, args, options);
   const said = await fetch().catch(async (caught: unknown) => {
@@ -169,6 +178,43 @@ async function askGit(
     return fetch();
   });
   if (!args.includes("--no-auto-maintenance")) askCleanup(repoDir);
+  return said;
+}
+
+/** Where each remote of the repository at `repoDir` pushes; none where git cannot read one there. */
+export async function remotesOf(
+  repoDir: string,
+  options: NonNullable<Parameters<typeof git>[2]> = {},
+): Promise<ReadonlyMap<string, readonly string[]>> {
+  return pushAddresses(
+    await runGit(repoDir, ["remote", "-v"], { ...options, trim: true }).catch(() => ""),
+  );
+}
+
+/** `withFolderRemotes` for the remotes of the working copy at `cwd`; a git that never answers must not hold a session's open. */
+export async function shellForFolderRemotes(
+  shell: TaskShell | undefined,
+  cwd: string,
+): Promise<TaskShell | undefined> {
+  return withFolderRemotes(shell, await remotesOf(cwd, { limitMs: 10_000 }), cwd);
+}
+
+/** A push, which starts no cleanup of git's own where it goes into a folder: the app's own follows there. */
+async function push(
+  repoDir: string,
+  args: string[],
+  options: NonNullable<Parameters<typeof git>[2]>,
+): Promise<string> {
+  const at = args.indexOf("push") + 1;
+  const to = pushedTo(args.slice(at));
+  // Another transport's address (`ext::`) is no folder's, and says so itself.
+  if (!to || to.includes("::")) return runGit(repoDir, args, options);
+  const { input: _, onStart: __, ...reading } = options;
+  const addresses = (await remotesOf(repoDir, reading)).get(to) ?? [to];
+  const folders = foldersOf(addresses, repoDir);
+  if (folders.length === 0) return runGit(repoDir, args, options);
+  const said = await runGit(repoDir, args.toSpliced(at, 0, RECEIVE_PACK), options);
+  for (const folder of folders) inBackground(() => cleanReceiver(folder));
   return said;
 }
 
@@ -249,12 +295,29 @@ export async function cleanupsSettled(): Promise<void> {
 /**
  * Asks for the app's own cleanup of the project `repoDir` is in, which runs on
  * after this returns and never fails its caller. Each fetch asks. So does what
- * commits or merges in a project the app may never fetch, since no git the app
- * runs starts git's own cleanup there (`startGit`) and nothing else would keep
- * its loose files few.
+ * commits or merges in a project the app may never fetch, the save of a
+ * crewmate's unlanded commits included, since no git the app or a crewmate runs
+ * starts git's own cleanup there (`startGit`, `gitRouteEnv`) and nothing else
+ * would keep its loose files few. A push into a folder asks for that one.
  */
 export function askCleanup(repoDir: string): void {
-  const cleanup = usualPriority.run(false, () => cleanProjectOf(repoDir));
+  inBackground(() => cleanProjectOf(repoDir));
+}
+
+/**
+ * Asks for the cleanup of each folder the project's remotes push into, which a
+ * crewmate's own push leaves to the app (`withFolderRemotes`).
+ */
+export function askRemotesCleanup(repoDir: string): void {
+  inBackground(async () => {
+    for (const addresses of (await remotesOf(repoDir)).values())
+      for (const folder of foldersOf(addresses, repoDir)) await cleanReceiver(folder);
+  });
+}
+
+/** Runs a cleanup on after its asker, below the UI even where the asker's own gits are not. */
+function inBackground(work: () => Promise<void>): void {
+  const cleanup = usualPriority.run(false, work);
   cleaning.add(cleanup);
   const settle = () => cleaning.delete(cleanup);
   cleanup.then(settle, settle);
@@ -265,6 +328,20 @@ async function cleanProjectOf(repoDir: string): Promise<void> {
   if (cloneAround(repoDir)) return;
   const gitFolder = await gitFolderOf(repoDir).catch(() => undefined);
   if (gitFolder) await cleanups.ask(gitFolder);
+}
+
+/** Cleans up the repository a push went into, found at `folder` as git finds it there, unless it asks for no cleanup after one. */
+async function cleanReceiver(folder: string): Promise<void> {
+  // Git looks for a repository at the folder itself, never in one above it.
+  const env = { GIT_CEILING_DIRECTORIES: dirname(folder) };
+  for (const at of [folder, `${folder}.git`]) {
+    const gitFolder = await gitFolderOf(at, { env }).catch(() => undefined);
+    if (!gitFolder) continue;
+    const asked = ["config", "--type=bool", "--default=true", "--get", "receive.autogc"];
+    if ((await runGit(gitFolder, asked, {}).catch(() => "false")) === "true")
+      await cleanProjectOf(gitFolder);
+    return;
+  }
 }
 
 /** The git folder every working copy of one repository shares, by its one real path. */

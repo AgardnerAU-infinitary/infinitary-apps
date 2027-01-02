@@ -607,6 +607,8 @@ export class CrewToolHooks {
     // Its git reaches a code host only through the app's endpoint, with this
     // task's own key (docs/forge.md, "Crew git through the app").
     shell = withTaskGitKey(shell, taskId);
+    const folderRemotes = this.core.options.folderRemotes;
+    if (folderRemotes) shell = await folderRemotes(shell, spec.cwd);
     return commitName ? withCommitName(shell, await commitName(spec.cwd, taskId)) : shell;
   }
 

@@ -268,7 +268,7 @@ A computer that runs work reads its own disk and sends the folder with the failu
 What git holds of the copy stays too, or the folder would be no repository once it is back.
 `git worktree prune` forgets every copy whose folder is not at its place,
 and the app runs it when another task of the project starts or closes,
-and in its own cleanup of the project after a fetch, a local merge or a personal workspace turn's commit.
+and in its own cleanup of the project after a fetch, a local merge, a personal workspace turn's commit or a save of unlanded commits.
 Each of these locks the open tasks' away copies first,
 as `git worktree lock` does,
 and unlocks them as it ends (`holdingAwayCopies`,

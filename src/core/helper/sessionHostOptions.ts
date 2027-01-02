@@ -137,6 +137,12 @@ export type SessionHostOptions = {
    */
   commitName?: (cwd: string, taskId: string) => Promise<CommitName>;
   /**
+   * The shell a conversation opens with here, with its pushes into folders starting none of
+   * git's own cleanup (`shellForFolderRemotes`). Absent, as in tests
+   * with no real git, the shell stays as it is.
+   */
+  folderRemotes?: (shell: TaskShell | undefined, cwd: string) => Promise<TaskShell | undefined>;
+  /**
    * This computer's task channel and its task browsers (docs/task-browser.md,
    * "On another computer"): a conversation whose task the home says has a
    * browser is given it, through `infinitary-browser-axi` in its shell, and
