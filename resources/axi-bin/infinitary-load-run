@@ -209,7 +209,7 @@ usage() {
   printf 'For a download of a few gigabytes: alone it starts at once, and it gives way while someone uses this computer.\n'
   # What Windows counts against its memory ceiling, which refuses a run that passes it.
   case ${OSTYPE:-} in msys* | cygwin*) printf 'On Windows the memory you declare is committed memory, all the run allocates, touched or not.\n' ;; esac
-  printf 'Its last line names the peak memory the line measured in the run’s own process group, which leaves out such programs when the system starts them outside it.\n'
+  printf 'Its last line names the peak memory the line measured for the run’s processes, which leaves out such programs when the system starts them for it.\n'
 }
 
 # Set once the app answered that the run waits, a claim timed out or this

@@ -638,7 +638,7 @@ describe.skipIf(!windows)("a heavy run on Windows through its command", () => {
           .poll(() => errors)
           .toMatch(
             new RegExp(
-              `peak memory ${Math.ceil((release?.peakBytes ?? 0) / 1024 ** 2)} MiB committed of 1024 MiB declared \\([^\\n]*\\); not in this figure: programs outside that group, such as a simulator the run booted or a virtual machine or container the system started for it; a later declaration of the same work must cover them too\\n$`,
+              `peak memory ${Math.ceil((release?.peakBytes ?? 0) / 1024 ** 2)} MiB committed of 1024 MiB declared \\([^\\n]*\\); not in this figure: programs the run did not start itself, such as a simulator, virtual machine or container the system started for it; a later declaration of the same work must cover them too\\n$`,
             ),
           );
         await expect.poll(() => line.snapshot().runs, { timeout: 30_000 }).toEqual([]);

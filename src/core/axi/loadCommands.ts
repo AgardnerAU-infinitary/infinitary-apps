@@ -137,12 +137,12 @@ const MIB = 1024 ** 2;
  * The one line a run's wrapper prints on standard error when its program ends:
  * what the line measured beside what the caller declared, in the MiB the
  * declaration names. It reports only; the app never resizes a declaration.
- * The figure counts the run's own process group alone, so the line names what
- * that leaves out: a booted simulator's `launchd_sim` and a machine the
- * system's launcher starts run in groups of their own, and the line's credit
- * for memory outside the group stops at the declaration (docs/heavy-runs.md,
- * "Capacity and pressure"), so a declaration sized from the figure alone would
- * reserve nothing for them. Resident memory also leaves out what the system
+ * The figure counts the programs the run started, in any process group, so the
+ * line names what that leaves out: a booted simulator's `launchd_sim` and a
+ * machine the system's launcher starts are the launcher's children, never the
+ * run's, and the line's credit for memory outside a run's group stops at the
+ * declaration (docs/heavy-runs.md, "Capacity and pressure"), so a declaration
+ * sized from the figure alone would reserve nothing for them. Resident memory also leaves out what the system
  * compressed or swapped out; a footprint peak and a committed one count it, so
  * only the resident one names it.
  */
@@ -154,14 +154,14 @@ export function peakLine(peak: LoadPeak): string {
   const leftOut =
     peak.peakFootprint || peak.peakCommitted
       ? // i18n-exempt: part of the wrapper's answer served to a model in English
-        "not in this figure: programs outside that group, such as a simulator the run booted or a virtual machine or container the system started for it; a later declaration of the same work must cover them too"
+        "not in this figure: programs the run did not start itself, such as a simulator, virtual machine or container the system started for it; a later declaration of the same work must cover them too"
       : // i18n-exempt: part of the wrapper's answer served to a model in English
-        "not in this figure: programs outside that group, such as a simulator the run booted or a virtual machine or container the system started for it, and memory the system compressed or swapped out; a later declaration of the same work must cover them too";
+        "not in this figure: programs the run did not start itself, such as a simulator, virtual machine or container the system started for it, and memory the system compressed or swapped out; a later declaration of the same work must cover them too";
   if (peak.peakCommitted && peak.peakBytes !== undefined)
     // i18n-exempt: a line the crewmate's shell reads, served to a model in English
     return withLeft(
       peak,
-      `peak memory ${Math.ceil(peak.peakBytes / MIB)} MiB committed of ${declared} (the most the run's own process group had committed together, touched or not and any refused request included, which Windows counts against the memory ceiling; declare more than this for the same work, and more still if Windows refused it memory; work that needs more than the whole memory ceiling must use less); ${leftOut}`,
+      `peak memory ${Math.ceil(peak.peakBytes / MIB)} MiB committed of ${declared} (the most the run's processes had committed together, touched or not and any refused request included, which Windows counts against the memory ceiling; declare more than this for the same work, and more still if Windows refused it memory; work that needs more than the whole memory ceiling must use less); ${leftOut}`,
     );
   const counted = peak.peakFootprint
     ? // i18n-exempt: part of the wrapper's answer served to a model in English
@@ -172,7 +172,7 @@ export function peakLine(peak: LoadPeak): string {
   const measured =
     peak.peakBytes === undefined || peak.readings === 0
       ? `peak memory not measured: the run ended before the line's first reading of it (${every}); ${declared}`
-      : `peak memory ${Math.ceil(peak.peakBytes / MIB)} MiB measured of ${declared} (${counted} of the run's own process group, highest of ${peak.readings} ${peak.readings === 1 ? "reading" : "readings"}, ${every}); ${leftOut}`;
+      : `peak memory ${Math.ceil(peak.peakBytes / MIB)} MiB measured of ${declared} (${counted} of the run's processes, highest of ${peak.readings} ${peak.readings === 1 ? "reading" : "readings"}, ${every}); ${leftOut}`;
   return withLeft(peak, measured);
 }
 
@@ -336,7 +336,7 @@ export function loadAxi(
         usage:
           "run [--download] [--processors <number> --memory-mib <number>] -- <program> [arguments]",
         description: [
-          "Wait in this computer's line, which this task shows, then run the program with its original input, output, environment and exit status. Processors stay reserved until a complete reading covers verified launch, then measured load counts instead; memory growth stays reserved until the group exits. When the program ends, the wrapper's last line on standard error names the run's peak memory as the line measured it beside the declaration: the summed memory of the run's own process group, which on a Mac includes graphics and compressed memory and on Windows is what the group committed. That figure leaves out programs outside the group, such as a simulator the run boots or a virtual machine or container the system starts for it, and on Linux, memory the system compressed or swapped out, so a later declaration of the same work may start from it but must cover those too.",
+          "Wait in this computer's line, which this task shows, then run the program with its original input, output, environment and exit status. Processors stay reserved until a complete reading covers verified launch, then measured load counts instead; memory growth stays reserved until the group exits. When the program ends, the wrapper's last line on standard error names the run's peak memory as the line measured it beside the declaration: the summed memory of the run's processes, which on a Mac includes graphics and compressed memory and on Windows is what they committed. That figure leaves out programs the run did not start itself, such as a simulator, virtual machine or container the system starts for it, and on Linux, memory the system compressed or swapped out, so a later declaration of the same work may start from it but must cover those too.",
           DOWNLOAD_HELP,
           ...windowsHelp(),
         ].join(" "),

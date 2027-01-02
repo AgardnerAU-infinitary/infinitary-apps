@@ -45,16 +45,16 @@ however it ends,
 the outer wrapper prints one last line on standard error after everything the program printed:
 the run's peak memory as the line measured it beside its declaration,
 and what that figure leaves out,
-such as `peak memory 3994 MiB measured of 2048 MiB declared (summed resident memory of the run's own process group, highest of 41 readings, one every 2 seconds); not in this figure: programs outside that group, such as a simulator the run booted or a virtual machine or container the system started for it, and memory the system compressed or swapped out; a later declaration of the same work must cover them too`.
+such as `peak memory 3994 MiB measured of 2048 MiB declared (summed resident memory of the run's processes, highest of 41 readings, one every 2 seconds); not in this figure: programs the run did not start itself, such as a simulator, virtual machine or container the system started for it, and memory the system compressed or swapped out; a later declaration of the same work must cover them too`.
 On a Mac the line reads what the run's programs hold instead,
 and says so:
-`(summed memory, graphics and compressed memory included, of the run's own process group, …)` ("What a program holds"),
-and it names only the programs outside the group as left out.
+`(summed memory, graphics and compressed memory included, of the run's processes, …)` ("What a program holds"),
+and it names only the programs the run did not start itself as left out.
 On Windows it names committed memory,
 which a declaration there means,
 and says to declare more than it:
-`peak memory 5206 MiB committed of 640 MiB declared (the most the run's own process group had committed together, …)`,
-and it too names only the programs outside the group as left out,
+`peak memory 5206 MiB committed of 640 MiB declared (the most the run's processes had committed together, …)`,
+and it too names only the programs the run did not start itself as left out,
 since committed memory counts what the system compressed or swapped out.
 That figure is the larger of the line's readings and Windows' own count for the run's job, so a short run and a peak between two readings are measured too.
 The line keeps the most memory each running hold's programs held together from every reading that lists one ("Which programs are a run's"),
@@ -66,15 +66,15 @@ and its release entry and ended record say so (`countedSinceRestart`,
 "The journal");
 Windows' own count outlives the restart with the run's job,
 so there only the readings start again.
-The figure counts only the processes in the run's own process group,
-so it leaves out every program outside the group,
+The figure counts the programs the run started, in whatever process group they are ("Which programs are a run's"),
+so it leaves out every program the run did not start itself,
 and where it reads resident memory alone,
 on Linux,
 it also leaves out memory the system compressed or swapped out.
 A booted iOS or iPadOS simulator's `launchd_sim` is a child of the system's launcher and leads a group of its own,
 and the hundreds of programs it starts are its children,
 each leading a group of its own or sharing `launchd_sim`'s;
-a virtual machine or container that the system's launcher starts is outside the run's group the same way.
+a virtual machine or container that the system's launcher starts is not the run's either.
 The line names these after every measured figure,
 since its credit for memory outside a run's group stops at the run's declaration ("Capacity and pressure"),
 so a declaration sized from the figure alone reserves nothing for them.
