@@ -991,7 +991,10 @@ infinitary.slice                          CPUWeight=20
 - **Which programs.**
   The same ones that start at score 500 above, through the same seam (`asTaskProgram`); the first mate's own shell commands go in a slice of their own.
   The app's own processes, the first mate's model client, git, installs and sign-in checks stay in the app's group.
-  `systemd-run` makes the scope, moves itself into it and execs the keeper, so the keeper and every leftover it holds are in the scope too.
+  `systemd-run` makes the scope,
+  moves itself into it and execs the keeper,
+  so the keeper and every leftover it holds are in the scope too;
+  `--expand-environment=no` has it pass the program's words on exactly as given ([helper/task-program-words.md](helper/task-program-words.md)).
 - **Processor.**
   `infinitary.slice` runs at `CPUWeight=20` against the default 100 of its siblings, the app's own service and the desktop's session, Linux's counterpart of the Mac's below-the-UI clamp.
   A weight divides processor time only among siblings, so it sits on `infinitary.slice`, whose one child is the crew slice, which carries the same weight.
@@ -1023,7 +1026,14 @@ infinitary.slice                          CPUWeight=20
   [helper/memory-guard.md](helper/memory-guard.md) names the cases where it can still reach the app.
   A program held at the ceiling is therefore stopped once its stall outlasts systemd-oomd's window, and the ceiling no longer holds it for minutes.
 - **Where it does not apply.**
-  Without a user systemd (a container, WSL without systemd, a login with no user manager), without memory delegated to it, without `systemd-run`, or when systemd refuses the crew slice or a test scope at startup, every program starts as above with only its higher score, and the app logs which step was missing (`[crew-groups] off: <why>`).
+  Without a user systemd (a container,
+  WSL without systemd,
+  a login with no user manager),
+  without memory delegated to it,
+  without `systemd-run`,
+  or when systemd refuses the crew slice or a test scope at startup or changes that scope's words,
+  every program starts as above with only its higher score,
+  and the app logs which step was missing (`[crew-groups] off: <why>`).
   A systemd before 253 (Ubuntu 22.04's 249, Debian 12's 252) refuses `OOMPolicy` on a scope, so there the scopes start without it; that systemd already leaves a scope's other programs running after the kernel stops one.
   A launch before that startup check finishes starts the same way.
   A journey's isolated resources skip the groups, so no journey touches a real systemd.
