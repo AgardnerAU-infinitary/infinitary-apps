@@ -373,6 +373,7 @@ Nếu sau đó máy tính nơi thuyền phó của bạn sống bị mất, ho�
 
 Máy đó tạo một bản sao đầy đủ, rồi nhận từng thay đổi mà thuyền phó lưu.
 Dưới công tắc đó, hàng của nó cho biết bản sao đang ở đâu, chẳng hạn **Bản sao đã đồng bộ** hoặc **Bản sao đang bắt kịp 3 thay đổi**, và khi máy ở ngoài tầm với, **Bản sao từ** một thời điểm.
+Khi không đọc được một tệp của thuyền phó, hàng đó ghi **Bản sao chưa đầy đủ** và nêu tên tệp: bản sao giữ phiên bản cuối cùng mà nó có, nếu có, và thuyền phó của bạn tiếp tục thử lại.
 Bạn có thể giữ bản sao trên nhiều máy tính.
 
 Bản sao chứa các tác vụ, thẻ, cuộc trò chuyện, kiến thức và tự động hóa của thuyền phó.
@@ -381,6 +382,7 @@ Tự bản thân bản sao không chứa dự án, đăng nhập hay Bí mật n
 
 - Khi máy tiếp quản, mỗi dự án được clone lại từ nơi lưu trữ dự án.
   Một dự án chỉ được giữ trên máy tính đã mất sẽ bắt đầu ở đó trống rỗng.
+  Một dự án không clone được cũng bắt đầu ở đó trống rỗng, và được lấy về khi bạn bắt đầu một tác vụ trong đó sau khi nơi lưu trữ dự án phản hồi.
 - **Sẵn sàng tiếp quản**, dưới công tắc, liệt kê những gì máy tính đó vẫn cần, chẳng hạn một đăng nhập riêng vào từng gói đăng ký mà thuyền phó dùng, và vào nơi lưu trữ các dự án của bạn.
   Mỗi mục có một nút, chẳng hạn **Đăng nhập vào GitHub ở đó**, để bắt đầu việc đăng nhập đó từ cửa sổ này.
 - **Giữ Bí mật ở đó**, trong cùng danh sách, giữ Bí mật của bạn cùng bản sao khi bạn xác nhận trên chính máy tính đó.
@@ -410,6 +412,7 @@ Nếu có một bản sao mới hơn trong tầm với, máy tính bạn đang d
 Thuyền phó của bạn sau đó khởi động trên máy tính bạn đang dùng, và giờ máy này chạy thuyền phó của bạn.
 Các máy tính khác và điện thoại của bạn tự tìm thấy thuyền phó ở đó, không cần liên kết mới.
 Một thẻ ở đó hỏi từng đăng nhập mà máy còn thiếu, và bạn thêm lại Bí mật của mình trừ khi máy đã giữ chúng.
+Nếu một tệp hoặc dự án chưa đến nơi, ứng dụng nêu tên khi việc tiếp quản hoàn tất.
 
 Điện thoại của bạn cũng có thể yêu cầu một máy tính tiếp quản.
 Khi máy tính nơi thuyền phó của bạn sống ở ngoài tầm với, hãy chạm vào dòng dưới thanh trên cùng của điện thoại báo điều đó, hoặc mở Cài đặt của điện thoại và chạm tên máy tính đó.

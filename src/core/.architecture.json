@@ -4772,13 +4772,13 @@
         {
           "from": "in-sync",
           "to": "catching-up",
-          "why": "the home saved changes not yet sent",
+          "why": "the home saved changes not yet sent, or could not read a file the copy needs",
           "by": "standby"
         },
         {
           "from": "catching-up",
           "to": "in-sync",
-          "why": "every change is applied",
+          "why": "every change is applied and every file of the record was read",
           "by": "standby"
         },
         {

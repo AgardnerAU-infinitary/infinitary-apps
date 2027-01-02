@@ -21,6 +21,7 @@ import {
   joinWorkHere,
 } from "./homeMove/joinHere";
 import { finishRecordAside, RecordLeftError } from "./homeMove/leaveRecord";
+import { forgetLeft, leftToTell } from "./homeMove/leftToTell";
 import { forgetMoved, movedToTell } from "./homeMove/movedToTell";
 import type { HomeHandOver } from "./homeMove/outgoing";
 import { movePending } from "./homeMove/pendingMove";
@@ -322,6 +323,19 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       .catch((error: unknown) =>
         // i18n-exempt: a line of the app's own log, never shown
         console.warn(`[core] could not tell the kept jobs left out: ${String(error)}`),
+      );
+  // Said once, on the first start after a takeover that could not bring everything; read beside the start too.
+  if (!paused)
+    void leftToTell(host.app.userDataDir)
+      .then(async (left) => {
+        if (!left.length) return;
+        for (const each of left)
+          services.broadcastEvent({ type: "firstmate_note", ...saidLine(each) });
+        await forgetLeft(host.app.userDataDir);
+      })
+      .catch((error: unknown) =>
+        // i18n-exempt: a line of the app's own log, never shown
+        console.warn(`[core] could not tell what a takeover left: ${String(error)}`),
       );
   // The connection file (docs/custom-api.md, "Connection file").
   const customApiFile = followCustomApiFile(services.settings, services.vault, () => {

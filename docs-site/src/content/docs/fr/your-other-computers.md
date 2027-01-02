@@ -373,6 +373,7 @@ Si l’ordinateur où vit votre second est alors perdu, ou longtemps hors de por
 
 Il prend une copie complète, puis chaque changement qu’enregistre votre second.
 Sous cet interrupteur, sa ligne indique où en est la copie, comme **Copie à jour** ou **Copie en rattrapage 3 modifications**, et, tant qu’il est hors de portée, **Copie de** suivi d’une heure.
+Quand un fichier de votre second n’a pas pu être lu, elle indique **Copie incomplète** et nomme le fichier : la copie garde la dernière version qu’elle avait, s’il y en avait une, et votre second continue d’essayer.
 Vous pouvez garder une copie sur plusieurs ordinateurs.
 
 La copie contient les tâches, les cartes, la conversation, les connaissances et les automatisations de votre second.
@@ -381,6 +382,7 @@ Cet ordinateur ne l’ouvre jamais tant qu’il ne prend pas le relais.
 
 - Quand il prend le relais, chaque projet est de nouveau cloné depuis l’endroit où il est hébergé.
   Un projet gardé uniquement sur l’ordinateur perdu y démarre vide.
+  Un projet qui n’a pas pu être cloné y démarre vide lui aussi, et il est récupéré quand vous y lancez une tâche, dès que l’endroit où il est hébergé répond.
 - **Prêt à prendre le relais**, sous l’interrupteur, liste ce dont cet ordinateur aurait encore besoin, comme sa propre connexion à chaque abonnement qu’utilise votre second, et à l’endroit où vos projets sont hébergés.
   Un bouton pour chacun, comme **Se connecter à GitHub là-bas**, lance cette connexion depuis cette fenêtre.
 - **Y garder les Secrets**, dans la même liste, garde vos Secrets avec la copie une fois que vous confirmez sur cet ordinateur lui-même.
@@ -410,6 +412,7 @@ Si une copie plus récente est à portée, l’ordinateur que vous utilisez la r
 Votre second démarre alors sur l’ordinateur que vous utilisez, qui fait désormais tourner votre second.
 Vos autres ordinateurs et votre téléphone l’y trouvent d’eux-mêmes, sans nouveau lien.
 Une carte y demande chaque connexion qui lui manque, et vous ajoutez de nouveau vos Secrets, sauf s’il les a gardés.
+Si un fichier ou un projet n’est pas arrivé, l’app le nomme une fois le relais terminé.
 
 Votre téléphone peut aussi demander à un ordinateur de prendre le relais.
 Pendant que l’ordinateur où vit votre second est hors de portée, touchez la ligne sous la barre du haut du téléphone qui l’indique, ou ouvrez Réglages sur le téléphone et touchez le nom de cet ordinateur.

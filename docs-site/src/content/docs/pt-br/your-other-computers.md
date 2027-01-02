@@ -373,6 +373,7 @@ Se o computador onde seu imediato mora se perder, ou ficar fora de alcance por m
 
 Ele faz uma cópia completa e depois recebe cada mudança que seu imediato salva.
 Abaixo desse interruptor, a linha dele diz em que ponto a cópia está, como **Cópia em dia** ou **Cópia se atualizando 3 mudanças**, e, enquanto ele estiver fora de alcance, **Cópia das** e um horário.
+Quando não foi possível ler um arquivo do seu imediato, ela diz **Cópia incompleta** e mostra o nome do arquivo: a cópia guarda a última versão que tinha, se houver, e seu imediato continua tentando.
 Você pode manter uma cópia em mais de um computador.
 
 A cópia guarda as tarefas, os cartões, a conversa, o conhecimento e as automações do seu imediato.
@@ -381,6 +382,7 @@ Sozinha, a cópia não guarda nenhum dos seus projetos, logins ou Segredos:
 
 - Quando ele assume, cada projeto é clonado de novo de onde o projeto fica.
   Um projeto guardado só no computador que se perdeu começa vazio lá.
+  Um projeto que não pôde ser clonado também começa vazio lá, e é buscado quando você inicia uma tarefa nele depois que o lugar onde ele fica responde.
 - **Pronto para assumir**, abaixo do interruptor, lista o que esse computador ainda precisaria, como um login próprio em cada assinatura que seu imediato usa e onde seus projetos ficam.
   Um botão para cada um, como **Fazer login em GitHub lá**, começa esse login a partir desta janela.
 - **Guardar os Segredos lá**, na mesma lista, mantém seus Segredos com a cópia assim que você confirma nesse próprio computador.
@@ -410,6 +412,7 @@ Se uma cópia mais recente estiver ao alcance, o computador que você está usan
 Seu imediato então começa no computador que você está usando, que agora executa seu imediato.
 Seus outros computadores e seu celular o encontram lá sozinhos, sem um novo link.
 Um cartão lá pede cada login que falta, e você adiciona seus Segredos de novo, a menos que ele os tenha guardado.
+Se um arquivo ou um projeto não chegou, o app mostra o nome quando termina de assumir.
 
 Seu celular também pode pedir que um computador assuma.
 Enquanto o computador onde seu imediato mora estiver fora de alcance, toque na linha abaixo da barra superior do celular que avisa isso, ou abra Ajustes no celular e toque no nome desse computador.

@@ -373,6 +373,7 @@ Si luego se pierde la computadora donde vive tu primer oficial, o queda fuera de
 
 Hace una copia completa, y luego cada cambio que guarda tu primer oficial.
 Bajo ese interruptor, su fila dice en qué punto está la copia, como **Copia al día** o **Copia poniéndose al día 3 cambios**, y mientras está fuera de alcance, **Copia de** una hora.
+Cuando no se pudo leer un archivo de tu primer oficial, dice **Copia incompleta** y nombra el archivo: la copia conserva la última versión que tenía, si la había, y tu primer oficial sigue intentándolo.
 Puedes guardar una copia en más de una computadora.
 
 La copia contiene las tareas, tarjetas, conversación, conocimiento y automatizaciones de tu primer oficial.
@@ -381,6 +382,7 @@ Por sí sola, la copia no contiene ninguno de tus proyectos, inicios de sesión 
 
 - Cuando toma el relevo, cada proyecto se vuelve a clonar desde donde se aloja.
   Un proyecto que solo se guardaba en la computadora perdida empieza vacío ahí.
+  Un proyecto que no se pudo clonar también empieza vacío ahí, y se obtiene cuando inicias una tarea en él una vez que responde el lugar donde se aloja.
 - **Listo para tomar el relevo**, bajo el interruptor, enumera lo que esa computadora todavía necesitaría, como un inicio de sesión propio en cada suscripción que usa tu primer oficial, y en el sitio donde se alojan tus proyectos.
   Un botón para cada uno, como **Iniciar sesión en GitHub allí**, empieza ese inicio de sesión desde esta ventana.
 - **Guardar los Secretos allí**, en la misma lista, guarda tus Secretos con la copia cuando confirmas en esa misma computadora.
@@ -410,6 +412,7 @@ Si hay una copia más reciente al alcance, la computadora que estás usando la t
 Tu primer oficial empieza entonces en la computadora que estás usando, que ahora ejecuta a tu primer oficial.
 Tus otras computadoras y tu teléfono la encuentran ahí por sí solos, sin un enlace nuevo.
 Una tarjeta ahí pide cada inicio de sesión que le falta, y vuelves a agregar tus Secretos a menos que los guardara.
+Si un archivo o un proyecto no llegó, la app lo nombra cuando termina el relevo.
 
 Tu teléfono también puede pedirle a una computadora que tome el relevo.
 Mientras la computadora donde vive tu primer oficial está fuera de alcance, toca la línea debajo de la barra superior del teléfono que lo dice, o abre Configuración en el teléfono y toca el nombre de esa computadora.
