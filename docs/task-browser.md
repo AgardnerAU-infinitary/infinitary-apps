@@ -328,13 +328,25 @@ Every page answer opens with a short facts block: the page's title and address, 
 An action says whether the page stayed or changed; notices follow the facts, then the outline window or changed lines.
 Refusals without a page read, captures and closing the browser keep their own answers, and a refusal is typed (`BrowserAnswer.refused`), so the command prints it as an error.
 
-The outline is the browser's own accessibility tree folded into one line per heading, piece of text, control and row a page makes clickable (`outlinePage`, `src/core/browser/outline.ts`).
+The outline is the browser's own accessibility tree folded into one line per heading, piece of text, control,
+part of the page one writes in and row a page makes clickable (`outlinePage`, `src/core/browser/outline.ts`).
 A control the crewmate can use carries a ref such as `g3:e5`, which names its page's book (`g3`) as well as the control (`e5`); the same element keeps its ref until the page moves to a new address, including a move that does not load a new document.
 Each new document, each second page, and every page once the captain hands the browser back starts a new book (`RefBook`), numbered after every book its task's browsers have had in this run, and a book takes its number when a read first names a ref from it.
 The numbers start again when the app starts, by which time every browser has closed.
 A ref is used only on the page whose book gave it, so an old ref never lands on the element that took its place.
 One from a page that moved or closed, from the other page, from before the captain handed the browser back, or from a browser the task had before is refused in words saying which, and so is a bare `e5` (`refusedRefWords`); nothing reaches the page.
 A label read just before its control folds into the control's line, a field's value is shown, and a password field's value never is; once the captain has handed the page back, neither is text the crewmate did not type, nor a key in a format a service issues, nor words shaped like a key ("A signed-in page").
+
+Whatever a person can type in has a line of its own with a ref, so the crewmate can fill it: a field, and each part of the page a site makes editable, such as a rich text editor.
+Most rich text editors give their editable part no role, so its role never decides.
+The host marks the element typing goes into (`BrowserNode.editor`, set by `applyEditors` in `src/core/browser/reading.ts`):
+the outermost element of each editable part, whether an attribute, a style or a script made it so, and the `body` of a document made editable whole (`designMode`), such as an editor drawn in a frame.
+A part inside another that is itself marked not editable, such as a caption in an editor's image card, is one of its own.
+Its line reads `editable text "Reply" [g3:e5]`, with the name the page gives it, if any, and its role after it when that says something, as `(heading, level 1)`.
+What it holds reads beneath it, one level in, with a ref for each link and button there, and so does the hint an empty one draws.
+A field or an editor inside a control, a heading or a drawn list, such as a tab's rename box, reads beneath that line.
+One the page hides from screen readers (`aria-hidden`, `inert`) is not in the browser's tree, so it has no line, as no other control there has.
+
 A line shows up to 2,000 characters.
 
 A page often makes a row, a card or an icon clickable without calling it a button or a link, and the accessibility tree says nothing of it.
@@ -772,6 +784,12 @@ This is pointer input, not an uploaded file or synthetic page script.
 Empty text clears a field.
 Every ref and every field's editability and visibility is checked before input; a stale ref or absent field in that check changes no values.
 Filling is not a transaction: if the page moves or a later field disappears after input starts, the answer says how many fields were filled and stops without retrying.
+A part of the page one writes in is filled as a field is, by the ref on its `editable text` line.
+The engine focuses an editor whole, never a part of it, so a field an editor holds, such as one block of a block editor, is filled with the focus on the editor and the caret in that field.
+An editor in a frame that itself sits inside another editor is emptied before its new text goes in:
+with all of a frame's text selected,
+the engine selects the frame in the editor around it,
+where typing would replace the frame (`SELECT_ALL`, `src/main/host/pageScripts.ts`).
 A field's new text is marked as the crewmate's own in its current ref book, as ordinary typing is; values never appear in the captain's action line.
 `fill` puts text in one field, replacing what it holds, or chooses the option of that label when the element is a list (`action: "set"`): the host tries the list first, which does nothing to anything that is not one.
 
@@ -1043,6 +1061,13 @@ The host reads that from typed facts - the captain returned control, the browser
 - Text typed into the page is read out only while it is just what the crewmate itself typed there since the captain last handed the page back (`OutlineOptions.typedOnly`, `RefBook.noteTyped`).
   Any other - a typed field's value, the text of an editable part of the page - may be what the captain typed, such as a card number or a code, whether or not the captain sent it: the outline says the field holds something, `(value hidden)`, and never what, and a wait for words never finds it.
   A typed field is a text box, a search box, a number field, or anything the browser marks editable, read from the accessibility tree's own facts, never from the field's label; an option chosen from the site's own list reads as before.
+  A part of the page one writes in keeps its line and its ref,
+  as `editable text "Reply" [g3:e5] (value hidden)`,
+  with nothing beneath it but the fields and editors in it,
+  each judged by what it holds itself.
+  An empty one hides nothing, and the hint its style sheet draws still reads: no element of the page holds those words.
+  Text is compared whole and without its spaces, since an editor spaces its paragraphs its own way.
+  Text the crewmate adds at the cursor beside an image alone, such as an emoji, stays hidden with it, since no editor's text says the image is there.
   The same holds for a name that repeats such text (`typedHidden` in `src/core/browser/outline.ts`).
   The browser names a control or a heading from its label or its content, and a field in there gives its value: a radio labelled `Other: [box]` is named by what was typed in the box.
   Such a name reads with the site's own words and `(value hidden)` in the field's place,
@@ -2645,6 +2670,13 @@ and `tests/e2e/own-chrome-joined.spec.ts` the app itself with the extension join
 the switch,
 a card's yes,
 the stops and two profiles (`docs/testing/own-chrome.md`).
+`taskBrowsers.editors.test.ts` holds that whatever takes typing has a line with a ref,
+that filling it by that ref lands and reads back,
+and what its line says before and after a handback,
+over a page recorded from the engine (`tests/fixtures/editors/reading.json`),
+and `tests/e2e/task-browser-editors.spec.ts` holds it on the engine itself for every pairing of a way a page lets a person type and a place it puts that in (`tests/e2e/editorPlaces.ts`),
+empty and filled,
+before and after a handback.
 `taskBrowsers.typedNames.test.ts` holds that no name repeats that text either,
 in every way a crewmate or Point at reads a page,
 over a page recorded from the engine (`tests/helpers/typedNamesPage.ts`),

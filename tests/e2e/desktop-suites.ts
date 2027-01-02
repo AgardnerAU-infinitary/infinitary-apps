@@ -381,6 +381,7 @@ export const DESKTOP_SUITES = [
   "task-browser-copy.spec.ts",
   "task-browser-dialogs.spec.ts",
   "task-browser-download.spec.ts",
+  "task-browser-editors.spec.ts",
   "task-browser-frames.spec.ts",
   "task-browser-offscreen.spec.ts",
   "task-browser-opened-window.spec.ts",
