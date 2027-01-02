@@ -227,8 +227,9 @@ export class CrewSteer {
   }
 
   /**
-   * A task's running heavy run is far over its ask or fills the graphics chip
-   * (docs/heavy-runs.md, "A run past its ask"): its crewmate hears each name once.
+   * A task's running heavy run is far over its ask or fills the graphics chip, or
+   * its download fills the link (docs/heavy-runs.md, "A run past its ask";
+   * docs/helper/network-use.md): its crewmate hears each name once.
    */
   async heavyRunOverAsk(taskId: string, wake: TypedWake & { facts: LiveRunFacts }): Promise<void> {
     if (wake.once && this.core.options.inbox.woken(taskId, wake.once)) return;

@@ -290,6 +290,7 @@ Turning it off while runs wait asks first and says how many start at once.
 Runs already going keep going either way.
 After the update that added it, a computer whose crew had runs waiting or running kept it on; the others start with it off.
 With it on, your crew also starts a download of a few gigabytes so that it gives way: while you use that computer, or on your first mate's computer while you are at any window or phone, everything else on its connection stays quick, and with nobody there the download runs at full speed. Uploads and some tools, such as Docker image pulls, do not give way.
+When one task's download still fills that computer's connection for a whole minute while you use it, the task record's **Use** line says so, with its speed, and its crewmate hears it once, so it can start the download again so that it gives way or wait until nobody is there. This works with the scheduler off too; on a Windows computer, only a download that was started to give way can be named.
 
 When another computer can take that work now, it does not wait for hours.
 After a run has waited 30 minutes, the app moves its task to a computer that takes work, has more than 30 minutes left in its hours, has no heavy run waiting and has room for it, unless you chose or kept the task's computer or your directions say otherwise.

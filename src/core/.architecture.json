@@ -237,7 +237,7 @@
     {
       "name": "placed",
       "path": "src/core/placed",
-      "about": "Work placed on other computers, their resource readings, warnings and local disk pauses",
+      "about": "Work placed on other computers, their resource readings, warnings, the download that fills a link and local disk pauses",
       "group": "Other computers"
     },
     {
@@ -1330,7 +1330,7 @@
     {
       "from": "placed",
       "to": "the system",
-      "why": "reads file change service footprint and, on a Mac, how the graphics chip is used, asks macOS to authorize a sampled restart, and installs and reads the opt-in root job that restarts it, on Linux reads what the kernel and systemd-oomd did in each task's memory group, and on Windows holds crew shells in one named job under a memory limit, reopened after a restart, and reads its refusals"
+      "why": "reads file change service footprint and, on a Mac, how the graphics chip is used, reads what passes its network ports and, on macOS and Linux, what each program receives, asks macOS to authorize a sampled restart, and installs and reads the opt-in root job that restarts it, on Linux reads what the kernel and systemd-oomd did in each task's memory group, and on Windows holds crew shells in one named job under a memory limit, reopened after a restart, and reads its refusals"
     },
     {
       "from": "placed",

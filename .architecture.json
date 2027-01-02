@@ -59,7 +59,7 @@
     {
       "name": "tailscale helper",
       "path": "tailscale-helper",
-      "about": "Small Go tsnet program that joins Tailscale as this computer's own device and forwards raw streams, and on its own runs a crewmate's download through a relay that gives way",
+      "about": "Small Go tsnet program that joins Tailscale as this computer's own device and forwards raw streams, and on its own runs a crewmate's download through a relay that gives way and tells what it carried",
       "group": "Desktop app"
     },
     {

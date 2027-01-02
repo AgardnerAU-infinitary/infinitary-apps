@@ -11,6 +11,7 @@ import type { HostKeychain } from "@core/host";
 import { hostEnv } from "@core/hostEnv";
 import { fseventsdHelperPath } from "@core/placed/fseventsdAutoRestart";
 import { macGraphics } from "@core/placed/macGraphics";
+import { networkReader } from "@core/placed/networkReader";
 import { silenceGuardHost } from "@core/silence/serverSide";
 import { dataFolderRefusal } from "@core/storage/dataFolderRefusal";
 import { keepDataFolderPrivate } from "@core/storage/ownerOnly";
@@ -387,6 +388,12 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
     // A file the home copies from here is set aside in a process of its
     // own, so the copy never drops this process's locks (docs/files.md).
     diskDiscovery: diskDiscovery(join(mainDir, "diskVolumeProcess.js")),
+    networkReader: () =>
+      networkReader({
+        packaged: app.isPackaged,
+        resourcesDir: process.resourcesPath,
+        appDir: app.getAppPath(),
+      }),
     ...(hostPlatform() === "darwin"
       ? {
           graphicsProcess: macGraphics({

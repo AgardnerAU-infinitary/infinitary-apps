@@ -3,6 +3,7 @@ import { packageLauncher } from "@core/helper/launcher";
 import type { HostCapabilities } from "@core/host";
 import { hostEnv } from "@core/hostEnv";
 import { macGraphics } from "@core/placed/macGraphics";
+import { networkReader } from "@core/placed/networkReader";
 import type { SecretClipboard } from "@core/secrets/clipboard";
 import { UnsentWords } from "@core/update/unsentWords";
 import * as m from "@shared/i18n/messages.generated";
@@ -411,6 +412,12 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
       return picked.canceled ? [] : picked.filePaths;
     }, openExternal),
     ...(diskVolumeProcessPath ? { diskDiscovery: diskDiscovery(diskVolumeProcessPath) } : {}),
+    networkReader: () =>
+      networkReader({
+        packaged: app.isPackaged,
+        resourcesDir: process.resourcesPath,
+        appDir: app.getAppPath(),
+      }),
     ...(hostPlatform() === "darwin"
       ? {
           graphicsProcess: macGraphics({

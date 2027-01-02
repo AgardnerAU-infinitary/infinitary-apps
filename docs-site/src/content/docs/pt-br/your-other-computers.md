@@ -290,6 +290,7 @@ Desativá-lo enquanto há execuções esperando pede confirmação primeiro e di
 As execuções já em andamento continuam de qualquer forma.
 Depois da atualização que o trouxe, um computador cuja tripulação tinha execuções esperando ou rodando o manteve ativado; os outros começam com ele desativado.
 Com ele ativado, sua tripulação também inicia um download de alguns gigabytes de modo que ele ceda a vez: enquanto você usa esse computador, ou, no computador do seu imediato, enquanto está em qualquer janela ou celular, todo o resto na conexão dele continua rápido, e quando não há ninguém o download vai em velocidade máxima. Envios e algumas ferramentas, como baixar imagens do Docker, não cedem a vez.
+Se mesmo assim o download de uma tarefa ocupar toda a conexão desse computador por um minuto inteiro enquanto você o usa, a linha **Uso** do registro da tarefa diz isso, com a velocidade, e o tripulante dela fica sabendo uma vez, para poder iniciar o download de novo de modo que ceda a vez ou esperar até não haver ninguém. Isso vale também com o agendador desativado; em um computador com Windows, só um download iniciado para ceder a vez pode ser apontado.
 
 Quando outro computador pode pegar esse trabalho agora, ele não espera por horas.
 Quando uma execução já esperou 30 minutos, o app passa a tarefa dela para um computador que aceita trabalho, ainda tem mais de 30 minutos no seu horário, não tem nenhuma execução pesada esperando e tem espaço para ela, a menos que você tenha escolhido ou mantido o computador da tarefa ou que suas diretrizes digam outra coisa.

@@ -17,6 +17,13 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
       "Linux names a socket in at most 107 bytes and Chromium aborts the app past it, so a longer temporary folder gives way to one inside the data folder, then /tmp",
     ),
   },
+  // What each program on Linux received, by its own socket list
+  // (docs/helper/network-use.md).
+  "src/core/placed/linuxNetwork.ts": {
+    SS_LIMIT_MS: physical(
+      "ss answers in milliseconds, and readings come two seconds apart; one still running then costs its reading what each program received, which reads unknown, and the next reading asks again",
+    ),
+  },
   // A task browser's guard opens each connection to a local server with one
   // line of a secret, a port and an address, under 100 bytes in all
   // (docs/task-browser.md, "Where a page may go").

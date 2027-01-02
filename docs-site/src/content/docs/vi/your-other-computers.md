@@ -290,6 +290,7 @@ Tắt nó khi có lượt chạy đang chờ sẽ hỏi trước và cho biết 
 Các lượt chạy đang diễn ra vẫn tiếp tục trong cả hai trường hợp.
 Sau bản cập nhật bổ sung nó, máy tính nào có thủy thủ đoàn đang có lượt chạy chờ hoặc đang chạy thì vẫn giữ nó bật; các máy còn lại bắt đầu với nó tắt.
 Khi bật, thủy thủ đoàn cũng bắt đầu một lượt tải xuống vài gigabyte theo cách biết nhường đường: khi bạn đang dùng máy tính đó, hoặc trên máy tính của thuyền phó khi bạn đang ở bất kỳ cửa sổ hay điện thoại nào, mọi thứ khác trên kết nối của máy vẫn nhanh, và khi không có ai thì lượt tải chạy hết tốc độ. Tải lên và một số công cụ, như kéo image Docker, không nhường đường.
+Nếu lượt tải xuống của một tác vụ vẫn chiếm hết kết nối mạng của máy tính đó suốt một phút khi bạn đang dùng máy, dòng **Mức dùng** trong hồ sơ tác vụ sẽ cho biết điều đó kèm tốc độ, và thủy thủ của tác vụ được báo một lần để có thể tải lại theo cách biết nhường đường hoặc chờ đến khi không có ai. Điều này áp dụng cả khi bộ điều phối đang tắt; trên máy tính Windows, chỉ lượt tải được bắt đầu theo cách nhường đường mới được nêu tên.
 
 Khi một máy tính khác có thể nhận công việc đó ngay, nó không phải chờ hàng giờ.
 Sau khi một lượt chạy đã chờ 30 phút, ứng dụng chuyển tác vụ của nó sang một máy tính nhận công việc, còn hơn 30 phút trong khung giờ của mình, không có lượt chạy nặng nào đang chờ và còn chỗ cho nó, trừ khi bạn đã chọn hoặc giữ máy tính của tác vụ hay chỉ dẫn của bạn nói khác.

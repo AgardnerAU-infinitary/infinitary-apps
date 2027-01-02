@@ -553,6 +553,7 @@
         "!src/core/placed/graphicsReader.integration.test.ts",
         "!src/core/placed/macGraphics.integration.test.ts",
         "!src/core/placed/macGraphics.test.ts",
+        "!src/core/placed/networkReader.integration.test.ts",
         "!src/core/placed/loadDownload.integration.test.ts",
         "!src/core/placed/loadDownload.windows.integration.test.ts",
         "!src/core/placed/loadOwnPlace.integration.test.ts",

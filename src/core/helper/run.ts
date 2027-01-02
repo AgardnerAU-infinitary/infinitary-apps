@@ -95,7 +95,7 @@ import { containerAppsHere } from "../placed/containerApps";
 import { guardsCrewPrograms } from "../placed/crewPrograms";
 import { startCrewWatch } from "../placed/crewWatch";
 import { diskPausesAt } from "../placed/diskPauses";
-import { nobodyHere } from "../placed/downloadPresence";
+import { downloadsFolder, nobodyHere } from "../placed/downloadPresence";
 import { readAutoRestart, withAutomatic } from "../placed/fseventsdAutoRestart";
 import { fseventsdFixture, fseventsdSampler, readFseventsd } from "../placed/fseventsdReading";
 import {
@@ -105,6 +105,7 @@ import {
 } from "../placed/fseventsdRestart";
 import { GraphicsReader } from "../placed/graphicsReader";
 import { workLoadLine } from "../placed/loadLine";
+import { NetworkWatch } from "../placed/networkWatch";
 import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
@@ -471,6 +472,15 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           ),
     processes: readProcessPass,
     ...(options.graphicsProcess ? { graphics: new GraphicsReader(options.graphicsProcess) } : {}),
+    ...(options.networkReader
+      ? {
+          network: new NetworkWatch({
+            reader: options.networkReader(),
+            relayFolder: downloadsFolder(join(dataDir, "load", "holds.json")),
+            away: () => nobodyHere(options.someoneUsing?.()),
+          }),
+        }
+      : {}),
     disk: {
       pauses: diskPausesAt(dataDir),
       discovery: options.diskDiscovery,

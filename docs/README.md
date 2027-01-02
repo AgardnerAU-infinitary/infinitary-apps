@@ -93,6 +93,7 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 - `fseventsd.md`: Mac file change service readings, consent to restart, the opt-in automatic restart and session recovery.
 - `heavy-runs.md`: declared heavy runs and the load line on the computer that runs them.
 - `paced-downloads.md`: a crewmate's large download, which gives way while someone uses its computer.
+- `helper/network-use.md`: each computer's network use, and the task whose download fills its link.
 - `macos-privacy.md`:
   the questions macOS asks about a crewmate's program on any Mac that runs work,
   the watch that shows them and ends a command nobody is there to answer for,

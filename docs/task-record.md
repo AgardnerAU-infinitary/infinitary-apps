@@ -1399,6 +1399,8 @@ graphics and compressed memory included ([Heavy runs](heavy-runs.md),
 and elsewhere resident memory,
 which it names;
 on a Mac with an Apple chip it also names the share of the graphics chip the task's programs use,
+and while the task's download fills that computer's link,
+that it does and how fast ([helper/network-use.md](helper/network-use.md)),
 and a share the computer did not read adds nothing;
 RSS can count shared pages more than once and is not unique physical memory.
 An unavailable, stale or older reading stays explicit as Use unavailable; no matching processes in sampled computers says No processes running for this task.

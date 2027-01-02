@@ -1119,6 +1119,8 @@ export type HostCapabilities = {
    * process that makes them. Absent, no reading carries graphics figures.
    */
   readonly graphicsProcess?: HostChildSpawner;
+  /** This system's own way to read its network's use (docs/helper/network-use.md). Absent, no reading carries it. */
+  readonly networkReader?: () => import("./placed/networkPass").NetworkReader;
   /**
    * This computer's own way to stay awake while its crew works (docs/helper.md,
    * "Staying awake while it works"); absent where nothing holds, as in a test.
