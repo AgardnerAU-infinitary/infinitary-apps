@@ -53,6 +53,7 @@ import { darwinFront } from "./darwinFront";
 import { endingWithFrame } from "./endingWithFrame";
 import { installedEngineOrder, openInEngine } from "./engineChoice";
 import { answerRequest, holdFirstDocument, startRenderer } from "./firstDocument";
+import { withScriptText } from "./namedScripts";
 import { inputThroughFrames } from "./offscreenInput";
 import { OpeningWindows } from "./openingWindows";
 import { systemClipboard } from "./pageClipboard";
@@ -828,7 +829,8 @@ async function drivePage(
       method: string,
       params?: Record<string, unknown>,
       sessionId?: string,
-    ): Promise<T> => (await protocol.sendCommand(method, params, sessionId)) as T,
+    ): Promise<T> =>
+      (await protocol.sendCommand(method, params && withScriptText(params), sessionId)) as T,
   );
   const shared: ProtocolPage = {
     sendTo: contents.isOffscreen() ? inputThroughFrames(reach, () => state.frames) : reach,

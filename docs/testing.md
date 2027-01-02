@@ -2145,12 +2145,15 @@ with no pending rows (`docs/android.md`,
 
 `installed-browser-policy.yml` runs `src/main/host/chrome/installedBrowserPolicy.integration.test.ts` on GitHub's hosted `ubuntu-24.04` under a virtual screen (`docs/task-browser.md`,
 "Under the organization's policy"),
-then drives Chrome and Edge beside a stand-in desktop and clicks the rows a page makes clickable in both (`docs/testing/linux-desktop-browsers.md`).
+then drives Chrome and Edge beside a stand-in desktop and clicks the rows a page makes clickable in both (`docs/testing/linux-desktop-browsers.md`),
+with a job of its own for the person's own Chrome (`docs/testing/own-chrome.md`).
 The policy test writes a real Chrome policy file in `/etc/opt/chrome/policies/managed` with `sudo`,
 which changes the computer for every Chrome on it,
 so it acts only where `RUNNER_ENVIRONMENT` is `github-hosted` and the workflow sets `INFINITARY_INSTALLED_BROWSER_POLICY=1`,
 and the workflow never runs on `LINUX_RUNNER`.
-No pull request starts it: a task whose change edits `src/main/host/chrome/` or the workflow requests it once at its final version with `POST /repos/{owner}/{repo}/actions/workflows/installed-browser-policy.yml/dispatches` and `{"ref":"<branch>","return_run_details":true}` ("What a task branch requests").
+No pull request starts it:
+a task whose change edits `src/main/host/chrome/`,
+what `docs/testing/own-chrome.md` names or the workflow requests it once at its final version with `POST /repos/{owner}/{repo}/actions/workflows/installed-browser-policy.yml/dispatches` and `{"ref":"<branch>","return_run_details":true}` ("What a task branch requests").
 The policy test checks the forced extension's start before the first page,
 `URLBlocklist`,
 `DownloadRestrictions`,
@@ -2439,7 +2442,7 @@ So a journey the change only reaches some other way, by a word, a helper most jo
 | The Linux sweep | never, outside a named exception ("When to request full verification") | `source-journeys.yml` with `suite: full`, task and reason |
 | The phone check | its change selects the phone gate ("Native phone checks") | `phone.yml` with `affected: "true"`, or named `parts`; every part only with `task` and `reason` |
 | The Android check | its change touches `android/`, a phone generator or the Android check ("The Android check on request") | `android.yml` with `affected: "true"` |
-| The installed browser policy check | its change edits `src/main/host/chrome/` or the check's own workflow ("The installed browser policy check on request") | `installed-browser-policy.yml` on the task's branch, and for an edited Mac unit file that starts an installed browser `verify.yml` with `mac_only` and `mac_unit_files` (`docs/testing/installed-browsers.md`) |
+| The installed browser policy check | its change edits `src/main/host/chrome/`, what `docs/testing/own-chrome.md` names or the check's own workflow ("The installed browser policy check on request") | `installed-browser-policy.yml` on the task's branch, and for an edited Mac unit file that starts an installed browser `verify.yml` with `mac_only` and `mac_unit_files` (`docs/testing/installed-browsers.md`) |
 | The Claude managed tier check | its change edits `src/core/claude/claudeOrganizationHooks.ts`, the managed tier's reading in `src/core/claude/claudePermissionMode.ts`, the Claude SDK's version or the check's own workflow ("The Claude managed tier check on request") | `claude-managed-tier.yml` on the task's branch |
 | The replay gate | its change touches a replay trigger (`docs/replay-harness.md`, "The gate") | `replay.yml` |
 | The Linux package check | its change edits how the Linux packages are made or checked (`docs/testing/linux-package-status.md`) | `linux-packages.yml`, which no pull request starts (INF-2834) |

@@ -1058,6 +1058,8 @@
         "!src/main/host/chrome/chromeReach.integration.test.ts",
         "!src/main/host/chrome/chromeRows.integration.test.ts",
         "!src/main/host/chrome/installedBrowserPolicy.integration.test.ts",
+        "!src/main/host/ownChrome/ownChrome.integration.test.ts",
+        "!src/main/host/ownChrome/registration.test.ts",
         "!src/main/host/linuxSecretCustody.thread.test.ts",
         "!src/main/host/linuxFreshAuthentication.test.ts",
         "!src/main/host/claudeKeychainAccess.integration.test.ts",

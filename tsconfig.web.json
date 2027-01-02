@@ -121,11 +121,8 @@
     "src/main/setUpRun.ts",
     // The core's search of the public list, which the browser layer's stand-in home answers Find with
     // (tests/browser/sharedList.ts).
-    "src/core/plugins/listingSearch.ts",
-    // The host's typing at a field's cursor, which the browser layer runs on a real page
-    // (tests/browser/page-typing.test.ts).
-    "src/core/browser/keys.ts",
-    "src/main/host/pageTyping.ts",
-    "src/main/host/wheelScroll.ts"
-  ]
+    "src/core/plugins/listingSearch.ts"
+  ],
+  // It runs the host's own page code, which tsconfig.node.json checks.
+  "exclude": ["tests/browser/page-typing.test.ts"]
 }

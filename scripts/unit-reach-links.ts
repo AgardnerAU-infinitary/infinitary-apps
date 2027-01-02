@@ -18,6 +18,51 @@ const isMigrationLedger = (path: string): boolean =>
  * Reads made through node:fs come from the read ledger instead (scripts/read-ledger.ts).
  */
 export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
+  // The extension in the person's own Chrome holds the scripts a page runs, so none of their
+  // files is a part of the page commands alone.
+  {
+    owns: (path) =>
+      path === "src/main/host/namedScripts.ts" ||
+      path === "src/main/host/pageChoose.ts" ||
+      path === "src/main/host/pageGuard.ts" ||
+      path === "src/main/host/pageLeaving.ts" ||
+      path === "src/main/host/pageScripts.ts",
+    readers: [
+      "src/core/browser/taskBrowsers.drawnKeys.test.ts",
+      "src/core/browser/taskBrowsers.drawnTyped.test.ts",
+      "src/core/browser/taskBrowsers.typedNames.test.ts",
+      "src/main/host/chrome/chromeEngine.clientCertificate.integration.test.ts",
+      "src/main/host/chrome/chromeEngine.dock.test.ts",
+      "src/main/host/chrome/chromeEngine.integration.test.ts",
+      "src/main/host/chrome/chromeEngine.linuxDesktop.integration.test.ts",
+      "src/main/host/chrome/chromeEngine.ownBrowser.integration.test.ts",
+      "src/main/host/chrome/chromeEngine.profiles.integration.test.ts",
+      "src/main/host/chrome/chromeEngine.test.ts",
+      "src/main/host/chrome/chromePage.test.ts",
+      "src/main/host/chrome/chromePictures.windows.integration.test.ts",
+      "src/main/host/chrome/chromeReach.integration.test.ts",
+      "src/main/host/chrome/installedBrowserPolicy.integration.test.ts",
+      "src/main/host/chrome/ownClipboard.bounded.test.ts",
+      "src/main/host/chrome/requestMakers.bounded.test.ts",
+      "src/main/host/endingWithFrame.test.ts",
+      "src/main/host/openingWindows.test.ts",
+      "src/main/host/pageChoose.test.ts",
+      "src/main/host/pageClipboard.test.ts",
+      "src/main/host/pageField.bounded.test.ts",
+      "src/main/host/pageProtocol.aim.test.ts",
+      "src/main/host/pageProtocol.capture.test.ts",
+      "src/main/host/pageProtocol.closing.test.ts",
+      "src/main/host/pageProtocol.copy.test.ts",
+      "src/main/host/pageProtocol.firstFrame.test.ts",
+      "src/main/host/pageProtocol.layout.test.ts",
+      "src/main/host/pageProtocol.menu.test.ts",
+      "src/main/host/pageProtocol.picture.test.ts",
+      "src/main/host/pageProtocol.wrongSize.test.ts",
+      "src/main/host/pageStill.bounded.test.ts",
+      "src/main/host/pageStill.test.ts",
+      "src/main/host/pointerArrival.bounded.test.ts",
+    ],
+  },
   // The scale check runs the batch code over real git through a helper, which puts most of its
   // modules a third import away.
   {
@@ -117,6 +162,8 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     owns: (path) =>
       path === "src/core/browser/addresses.ts" ||
       path === "src/core/browser/destinations.ts" ||
+      path === "src/main/host/chrome/answerWhole.ts" ||
+      path === "src/main/host/chrome/chromePage.ts" ||
       path === "src/main/host/pageDocument.ts" ||
       path === "src/main/host/pageProtocol.ts" ||
       path === "src/shared/envSettings.ts",

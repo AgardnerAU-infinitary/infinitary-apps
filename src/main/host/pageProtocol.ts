@@ -29,11 +29,12 @@ import {
   type HostPageStorage,
 } from "@core/host";
 import { TASK_BROWSER_PASTE_MAX } from "@shared/taskBrowser";
-import { CHOOSE_OPTION, chosenWords } from "./pageChoose";
+import { namedScript } from "./namedScripts";
+import { chosenWords } from "./pageChoose";
 import { furnishDocument, guardDocument, prepareDocument } from "./pageDocument";
 import { pageElements, snapshotOf } from "./pageElements";
 import { focusedField } from "./pageField";
-import { answerScript, type Holding, holdPage, newHolding } from "./pageHold";
+import { type Holding, holdPage, newHolding } from "./pageHold";
 import { leaveAsked } from "./pageLeaving";
 import { inputsBesideStill, takeStill, WATCH_QUALITY } from "./pageStill";
 import { KEYS, keyInputs, typeKeys } from "./pageTyping";
@@ -52,16 +53,6 @@ import { type ProtocolSend, wheelScroll } from "./wheelScroll";
 
 /** The tallest whole-page picture, so one long page cannot make an unreadable one. */
 const FULL_PAGE_MAX_HEIGHT = 8_000;
-
-/** Select what a field holds, so the text typed next replaces it. */
-const SELECT_ALL = `function () {
-  if (typeof this.select === "function") { this.select(); return; }
-  const range = document.createRange();
-  range.selectNodeContents(this);
-  const selection = getSelection();
-  selection.removeAllRanges();
-  selection.addRange(range);
-}`;
 
 /** The engine's own permissions a yes to each ask grants: none for a passkey, which the page's call itself asks. */
 const ASK_PERMISSIONS: Record<HostAskKind, readonly AskPermission[]> = {
@@ -245,7 +236,19 @@ export type ProtocolPage = {
    * that asks the core about them over the protocol.
    */
   framesOnly?: true;
+  /**
+   * The page may open no window and save no file by itself, in the person's own
+   * Chrome: hears what its guard tells of each (`TELLS_SEALED` in pageGuard.ts).
+   */
+  sealed?: {
+    tell: (told: SealedTold, url: string, sessionId: string | undefined) => void;
+    /** The names its pages open no socket to (`socketGuard`). */
+    keepsFrom: readonly string[];
+  };
 };
+
+/** What a sealed page's guard tells: a link that gives a file, a form sent to a new window, a click that asks for a tab. */
+export type SealedTold = "file" | "post" | "tab";
 
 /** What a clipboard holds, in the forms a page pastes and copies: the picture is a PNG in base64, and an absent form is empty. */
 export type ClipboardForms = { text: string; html: string; png: string };
@@ -471,6 +474,9 @@ export function protocolMessage(
       // A move to another app the guard cancelled: the core's no is already the page's.
       const [, where = "", maker = "", ...address] = payload.split(" ");
       page.allow({ url: address.join(" "), topLevel: where === "top" && !sessionId, page: maker });
+    } else if (/^(?:file|post|tab) /.test(payload)) {
+      const [told = "", ...address] = payload.split(" ");
+      page.sealed?.tell(told as SealedTold, address.join(" "), sessionId);
     } else if (payload.startsWith("ask ")) {
       pageAsked(page, state, payload, Number(params.executionContextId), sessionId);
     } else if (payload.startsWith("opened ")) {
@@ -596,7 +602,7 @@ function answerPage(
   contextId: number,
   sessionId: string | undefined,
 ): Promise<unknown> {
-  const expression = answerScript(page.grants.answerName, state.holding.key, n, allow);
+  const expression = namedScript("answer", page.grants.answerName, state.holding.key, n, allow);
   return page
     .sendTo("Runtime.evaluate", { expression, contextId }, sessionId)
     .catch(() => undefined);
@@ -848,9 +854,7 @@ const AIM_WAIT_MS = 1_000;
 export function pageDrawn(send: ProtocolSend, bound = FRAME_WAIT_MS): Promise<unknown> {
   return Promise.race([
     send("Runtime.evaluate", {
-      // i18n-exempt: a script the page runs
-      expression:
-        "new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))",
+      expression: namedScript("twoFrames"),
       awaitPromise: true,
     }).catch(() => undefined),
     new Promise((resolve) => setTimeout(resolve, bound)),
@@ -954,18 +958,18 @@ async function streamPicture(
  */
 export const CAPTURE_MS = 5_000;
 
-/** Run one picture within `CAPTURE_MS`; its signal aborts once the picture ends either way. */
-export async function withinCapture<T>(action: (signal: AbortSignal) => Promise<T>): Promise<T> {
+/** Run one picture within `CAPTURE_MS`, or refuse it as `late` says; its signal aborts once the picture ends either way. */
+export async function withinCapture<T>(
+  action: (signal: AbortSignal) => Promise<T>,
+  late = "the browser window did not answer the screenshot",
+): Promise<T> {
   const abort = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
       action(abort.signal),
       new Promise<never>((_, reject) => {
-        timer = setTimeout(
-          () => reject(new Error("the browser window did not answer the screenshot")),
-          CAPTURE_MS,
-        );
+        timer = setTimeout(() => reject(new Error(late)), CAPTURE_MS);
       }),
     ]);
   } finally {
@@ -1028,7 +1032,7 @@ async function wholePage(
     // picture's cap would keep its scroll inside the larger layout.
     if (scrolled.x !== 0 || scrolled.y !== 0) {
       await send("Runtime.evaluate", {
-        expression: 'window.scrollTo({ left: 0, top: 0, behavior: "instant" })',
+        expression: namedScript("scrollTo", 0, 0),
       });
     }
     state.size = whole;
@@ -1045,7 +1049,7 @@ async function wholePage(
     await layOut(send, state).catch(() => undefined);
     if (scrolled.x !== 0 || scrolled.y !== 0) {
       await send("Runtime.evaluate", {
-        expression: `window.scrollTo({ left: ${scrolled.x}, top: ${scrolled.y}, behavior: "instant" })`,
+        expression: namedScript("scrollTo", scrolled.x, scrolled.y),
       }).catch(() => undefined);
     }
   }
@@ -1129,7 +1133,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       sendTo<{ result?: { value?: unknown } }>(
         "Runtime.evaluate",
         {
-          expression: "document.querySelector(':hover') !== null", // i18n-exempt: a script the page runs
+          expression: namedScript("pointerIsOver"),
           returnByValue: true,
         },
         under,
@@ -1288,7 +1292,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       if (objectId) {
         await sendTo(
           "Runtime.callFunctionOn",
-          { objectId, functionDeclaration: SELECT_ALL },
+          { objectId, functionDeclaration: namedScript("selectAll") },
           sessionId,
         );
       }
@@ -1352,7 +1356,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
         "Runtime.callFunctionOn",
         {
           objectId,
-          functionDeclaration: CHOOSE_OPTION,
+          functionDeclaration: namedScript("chooseOption"),
           arguments: [{ value: option }, { value: options?.orType === true }],
         },
         sessionId,
@@ -1481,7 +1485,9 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
           const sessions = rightUp ? [undefined, ...frames.sessions()] : [undefined];
           await Promise.all(
             sessions.map((sessionId) =>
-              sendTo("Runtime.evaluate", { expression: "0" }, sessionId).catch(() => undefined),
+              sendTo("Runtime.evaluate", { expression: namedScript("roundTrip") }, sessionId).catch(
+                () => undefined,
+              ),
             ),
           );
         }

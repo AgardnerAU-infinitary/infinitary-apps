@@ -16,7 +16,7 @@
     },
     {
       "name": "Web",
-      "why": "Runs in the browser of anyone with a shared card's link"
+      "why": "Runs in a web browser: anyone's with a shared card's link, or the person's own"
     }
   ],
   "parts": [
@@ -72,6 +72,12 @@
       "name": "browser page",
       "path": "src/web",
       "about": "The page the browser door serves: pairs a browser, runs the window over the connection and shows its notifications",
+      "group": "Web"
+    },
+    {
+      "name": "Chrome extension",
+      "path": "src/chromeExtension",
+      "about": "Runs in the person's own Chrome: opens tabs for a task and passes a fixed list of page commands to those tabs alone",
       "group": "Web"
     },
     {
@@ -405,6 +411,26 @@
       "from": "main",
       "to": "Installed browsers",
       "why": "opens task browsers with a private pipe and isolated profiles"
+    },
+    {
+      "from": "Chrome extension",
+      "to": "main",
+      "why": "joins the app through the relay Chrome starts, carries its page commands, and answers a held page with its code"
+    },
+    {
+      "from": "Chrome extension",
+      "to": "shared",
+      "why": "speaks the sealed channel both ends prove themselves on"
+    },
+    {
+      "from": "Chrome extension",
+      "to": "Installed browsers",
+      "why": "opens and drives the tabs it made in the Chrome the person has open"
+    },
+    {
+      "from": "main",
+      "to": "Chrome extension",
+      "why": "reads its list of page commands, so the two turn each other away when they differ"
     },
     {
       "from": "core",
