@@ -564,7 +564,10 @@ On Windows (`windowsSecretClipboard.ts`) it writes through user32 with the forma
 On Linux (`linuxSecretClipboard.ts`) it writes through Electron's clipboard, which carries no such marker, so the row says a clipboard history tool may keep it, and a tool that shares the clipboard with other devices may carry it there; the clear compares a keyed digest of the clipboard's text.
 Beside a background run on Linux (`docs/run.md`, "The window opened beside it"), the run draws on a hidden display of its own, whose clipboard no desktop app reads, so the window opened beside it writes the value with its own writer (`OwnWindow.secretClipboard`, `src/core/ownWindow.ts`).
 The run asks that window with a single-use token alone, since the ask reaches every connection; the window's program takes the value once with `inf:own-window:secret-copy`, which the run answers only to the connection that said it is this computer's own window, and never to its page.
-The 90-second clear and Clear now ask the window to clear, and the window also clears its own write after `SECRET_COPY_SECONDS` and as it closes, even when the run can no longer ask (`BesideWindow`, `src/main/besideWindow.ts`).
+The 90-second clear and Clear now ask the window to clear,
+and the window also clears its own write after `SECRET_COPY_SECONDS` and as it closes,
+even when the run can no longer ask (`BesideAnswers`,
+`src/main/besideAnswers.ts`).
 With no window open, or one from before it could, the run writes with its own writer as before; on a Mac and a Windows PC the run's own writer reaches the person's clipboard, so it always writes itself.
 A value that is not UTF-8 text writes nothing on any of them.
 What the person pastes it into can keep it; the clipboard's time limits only how long it waits there.

@@ -640,7 +640,7 @@ While the first mate is out of reach the window reads the command's own records 
   or records that cannot be read,
   keep it waiting instead,
   so two first mates never hold one folder (`leaveBackground`,
-  `src/main/besideWindow.ts`).
+  `src/main/besideLetGo.ts`).
   Where the job would not go, the app starting again lets it go once it holds the folder (`--let-go-job`).
   Two runs in a row that did not last bring the notice up at once, and it stays while the job starts the next, until that one welcomes the window.
   The next ordinary launch asks for the background run again.

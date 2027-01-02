@@ -724,6 +724,24 @@ describe("the window beside a command's first mate", () => {
     expect(at.starter.stop.mock.calls).toEqual([[{ forget: false, replacing: true }]]);
   });
 
+  it("says in this window's own update status how an install a paired view asked for ended", async () => {
+    const command = commandRun();
+    await command.open().settled();
+    const at = besideShell(command.doorDir, { installsUpdates: true });
+    await at.start();
+    const status = () => at.shell.dispatch("inf:update:status", []);
+    expect(await status()).not.toHaveProperty("problem");
+    command.run.core.events.emit("inf:own-window:ask", {
+      id: "ask-1",
+      ask: { kind: "update", step: "install", from: "the phone" },
+    });
+    await expect
+      .poll(() => at.pushes.filter((push) => push.channel === "inf:update:asked"))
+      .toEqual([{ channel: "inf:update:asked", payload: { from: "the phone" } }]);
+    // This copy installs nothing itself, so the install ends with its problem, which stays said.
+    await expect.poll(status).toMatchObject({ phase: "error", problem: expect.any(String) });
+  });
+
   // INF-1352's plan, piece 7, starter=login-agent: an earlier command's stop is not this one's.
   it("waits with no notice for the command it started, then joins it", async () => {
     const command = commandRun();

@@ -1288,6 +1288,13 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/main/shell.test.ts",
     ],
   },
+  // The window beside a command keeps what it answers and how it frees the folder in owners of
+  // their own, so the test that imports the window reaches what only they import one hop past two.
+  {
+    owns: (path, root) =>
+      BESIDE_WINDOW_OWNERS.some((owner) => moduleImports(root, owner).has(path)),
+    readers: ["src/main/shell.beside.test.ts"],
+  },
   // The paired desktop reaches both local speech owners through viewShell and Shell.
   {
     owns: (path) =>
@@ -1700,6 +1707,7 @@ const MCP_BINDING = "src/core/integrations/providers/mcp/mcpIntegration.ts";
 const MCP_SIGN_INS = "src/core/integrations/providers/mcp/mcpSignIns.ts";
 const WORKSPACE_WATCH = "src/core/personal/workspaceWatch.ts";
 const ACTION_CATALOG = "src/shared/actions.ts";
+const BESIDE_WINDOW_OWNERS = ["src/main/besideAnswers.ts", "src/main/besideLetGo.ts"];
 const APP_TOOL_COMMANDS = "src/core/axi/appToolCommands.ts";
 const PLACED_SESSION = "src/core/placed/placedSession.ts";
 const PI_STUB_RUNTIME = "tests/helpers/piStubRuntime.ts";
