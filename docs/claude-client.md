@@ -37,6 +37,12 @@ When the app cannot be told within the program's wait, the command still runs.
 The command's shell runs the person's start-up files first, which may set another search path (nix-darwin's `/etc/zshenv` does), and the client's command sets its own again from the client's shell snapshot.
 The client stops writing that snapshot after 10 s, before its search path line, when start-up files run slowly, as when many sessions start at once after the app restarts.
 So on a Mac or Linux the session also hands its client its search path in `INFINITARY_CREW_SHELL_PATH`, which start-up files leave alone, and the program sets it ahead of the command, after which a whole snapshot sets its own.
+When that shell is zsh, the program also sets `nonomatch` ahead of the command,
+so a file name pattern that matches nothing reaches the command as typed, as in bash,
+where zsh would stop the whole command.
+So a delete naming two patterns, one of which matches nothing, deletes what the other matches.
+The person's own `null_glob` and `csh_null_glob` still win,
+and bash, Git Bash, a container's shell and the person's own terminal are not touched.
 The program also takes the person's token command and a gateway's own key (`ANTHROPIC_AUTH_TOKEN`,
 `ANTHROPIC_API_KEY`) out of the command's environment,
 since only the client needs them ("Access a company set up");
@@ -69,10 +75,14 @@ and `claudeCrewShell.integration.test.ts` a command started the client's way wit
 in a zsh or bash whose start-up file sets the system's folders,
 running on the client's search path,
 one running without the person's token command or a gateway's own key,
+one whose file name pattern matches nothing running with the pattern as typed,
+the person's own zsh settings kept,
 and the input each kind of start gets,
 a hook's,
 a tool server's and `--exec`'s kept,
-on Windows too in the Windows check's tests job.
+on Windows too in the Windows check's tests job;
+its zsh cases run in the full check's Mac lane,
+since the Linux machines have no zsh.
 
 The client keeps its own scratch,
 a folder per session with its background commands' output and its scratchpad,

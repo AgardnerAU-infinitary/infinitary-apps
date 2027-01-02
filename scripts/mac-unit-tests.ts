@@ -107,6 +107,8 @@ export const MAC_UNIT_FILES = [
   "tests/heavy-run-place-phone.test.ts",
   // The Claude client's sandbox under a policy, which needs macOS Seatbelt (Linux runners lack bubblewrap).
   "src/core/claude/claudeBypassPolicy.integration.test.ts",
+  // A crewmate's command in zsh, which a Mac has and the Linux machines lack.
+  "src/core/claude/claudeCrewShell.integration.test.ts",
   // A configuration profile's managed preferences, read with the Mac's own plutil.
   "src/core/policy/readPolicy.plist.integration.test.ts",
   // The sample configuration profile the docs site serves, read with the Mac's own plutil.
