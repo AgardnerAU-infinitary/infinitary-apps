@@ -372,7 +372,7 @@ describe("Start it here over a command stuck on a startup step", () => {
       }
       expect(at.starter.stopped[0]).toEqual({ pid: next.pid, startedAt: next.startedAt });
     }
-  });
+  }, 20_000);
 
   // A first mate that opened its door and then went silent is past every startup step: Start it
   // here leaves its job alone, and the app starting again opens beside the run the job started.

@@ -36,18 +36,15 @@ fakeCrewTimersEachTest();
 
 const MOVES = ["save", "save-by-words", "start", "firstmate-start", "double", "restart"] as const;
 type Move = (typeof MOVES)[number];
-const BOUND = 3;
 
-/** Every order of up to `BOUND` moves that begins with `first`. */
-function ordersFrom(first: Move): Move[][] {
-  let longest: Move[][] = [[first]];
-  const all = [...longest];
-  for (let length = 2; length <= BOUND; length += 1) {
-    longest = longest.flatMap((order) => MOVES.map((move) => [...order, move]));
-    all.push(...longest);
-  }
-  return all;
-}
+/** One group for each one-move order and each pair with all its continuations. */
+const ORDER_GROUPS = MOVES.flatMap((first) => [
+  { prefix: first, orders: [[first]] },
+  ...MOVES.map((second) => ({
+    prefix: `${first}, ${second}`,
+    orders: [[first, second], ...MOVES.map((third) => [first, second, third])],
+  })),
+]);
 
 const SAVE = { kind: "word" as const, backlog: true as const };
 const PLAN = {
@@ -160,8 +157,8 @@ async function pickedPlan(plan: Record<string, unknown> = PLAN, answers = [WELCO
 }
 
 describe("a saved plan is the same task, in every order of saving and starting it", () => {
-  it.each(MOVES)("in every order that begins with %s", async (first) => {
-    for (const order of ordersFrom(first)) {
+  it.each(ORDER_GROUPS)("in orders beginning with $prefix", async ({ orders }) => {
+    for (const order of orders) {
       const h = await pickedPlan();
       let saved = false;
       for (const [index, move] of order.entries()) {

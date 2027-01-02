@@ -172,7 +172,7 @@ The unit test chooser (`scripts/unit-reach.ts`) selects tests by what each one r
 `scripts/read-ledger.ts` turns the reports into `tests/helpers/readLedger.json`: the project files each test file read, the folders it listed, the files a module read while it loaded, and every test file the project then had.
 A read made while a module loads is credited to it and the modules loading it, not to a helper it calls (`docs/testing/called-helpers.md`); the chooser walks such a module like a changed file.
 A read made by the chooser itself is credited to nobody, so a test that runs the chooser is not selected by every change.
-`.github/workflows/test-times.yml` rebuilds the ledger once a day from the newest passed merge batch, beside the measured test times, and keeps it as the `test-times` artifact when it drifts, which the same rule commits.
+`.github/workflows/test-times.yml` rebuilds the ledger and measured test times daily from the newest passed merge batch and keeps drift in `test-times` beside a [recurring timing report](testing/recurring-limit-use.md) that cannot detect a machine stall.
 A changed file selects every test that read it; a test file the ledger does not name, which is an added one, selects the tests that list every test file; a new file in a folder selects the tests that listed that folder.
 An owner split out of a module that is its only importer reaches what that module reaches, up to three importers up, so a split needs no row.
 The ledger can be a day old: a read a test gained since is chosen by imports and the rows above until the next rebuild.

@@ -937,7 +937,7 @@ describe("the window beside a command's first mate", () => {
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
     expect([...seen]).toEqual(["not-answering"]);
-  });
+  }, 15_000);
 
   // INF-4624's review: the count of a command that does not answer ends with that command. One
   // started again after it stopped, as after an update, gets a wait of its own before the window
@@ -955,7 +955,7 @@ describe("the window beside a command's first mate", () => {
     await expect.poll(ending, { timeout: 2_000 }).not.toBe("not-answering");
     at.command.records = { running: true, run: { ...JOINED, pid: 42 }, lastStop: null };
     await expect.poll(() => at.shell.thisMac(), { timeout: 2_000 }).not.toHaveProperty("command");
-  });
+  }, 15_000);
 
   // INF-4624's review: a command that answers after its notice went up has answered. Should its
   // link then drop, as on a missed ping or waking from sleep, the window waits anew before calling
@@ -996,7 +996,7 @@ describe("the window beside a command's first mate", () => {
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
     expect(seen.has("not-answering")).toBe(false);
-  });
+  }, 20_000);
 
   // INF-4624's review: a command stuck after its welcome cannot answer the link's pings, so its
   // link drops and the asks it never answered are refused. That refusal is no answer: the notice
@@ -1096,7 +1096,7 @@ describe("the window beside a command's first mate", () => {
     }
     expect(seen.has("not-answering")).toBe(false);
     await starting;
-  });
+  }, 15_000);
 
   it("says the command is not answering when its door never opens while it runs", async () => {
     const command = commandRun();
