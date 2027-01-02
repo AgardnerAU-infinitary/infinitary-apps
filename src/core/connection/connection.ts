@@ -350,7 +350,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   const removalGraceMs = options.removalGraceMs ?? 1_000;
   const maxBufferedBytes = options.maxBufferedBytes ?? 32 * 1024 * 1024;
   // Half the limit goes ahead of an answer at most, leaving the other half
-  // for the one order that waits in the outbox (`whenClear`) and pushes.
+  // for the one order that waits in the outbox (`whenOrderRoom`) and pushes.
   const pacing = {
     pieceBytes: options.pieceBytes ?? 4 * 1024,
     aheadTrips: options.aheadTrips ?? 2,
@@ -1581,7 +1581,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         // others (docs/connection.md, "Pacing and liveness"): many tasks
         // starting at once each send a piece of a file, and together they
         // would pass `maxBufferedBytes` and cut a connection that works.
-        client.out.whenClear(() => {
+        client.out.whenOrderRoom(() => {
           if (!client.asked.has(id)) return;
           if (behind(client)) {
             client.asked.delete(id);
@@ -1610,7 +1610,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           if (client.out.sendSecretOrder(bytes, sent)) return;
           client.asked.delete(id);
           reject(new Error("A credential's order is longer than SECRET_ORDER_MAX_BYTES."));
-        });
+        }, askOptions?.secret === true);
       });
     },
     viewSupports: (device, change) =>
