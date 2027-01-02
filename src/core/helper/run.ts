@@ -48,7 +48,13 @@ import {
   tailscaleOrders,
   tailscaleTargetsOf,
 } from "@shared/tailscale";
-import { TERMINAL_STEP_ORDER, terminalStepOrders } from "@shared/terminalStep";
+import {
+  TERMINAL_STEP_ENDED_ORDER,
+  TERMINAL_STEP_ORDER,
+  TERMINAL_STEP_START_ORDER,
+  type TerminalStepRun,
+  terminalStepOrders,
+} from "@shared/terminalStep";
 import { isTerminalOrderChannel } from "@shared/terminals";
 import { worktreesDirOf } from "@shared/work";
 import { browserOrders, isBrowserOrderChannel } from "@shared/workBrowsers";
@@ -140,6 +146,7 @@ import { keptRoots, runKeptJobHere } from "../tasks/keptRunning";
 import { FIRST_MATE_LEFT_DIR } from "../tasks/leftBehind";
 import { leftBehindHere } from "../tasks/leftoverPrograms";
 import { runInTerminal } from "../terminalStep/opener";
+import { StepRuns } from "../terminalStep/stepRuns";
 import { answerTerminalOrder } from "../terminals/terminalRoutes";
 import { Terminals } from "../terminals/terminals";
 import { keepWorkBelowUi } from "../workPriority";
@@ -865,6 +872,13 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     return conversations;
   };
   const terminals = new Terminals();
+  const openStep = (run: TerminalStepRun, opened?: () => void) =>
+    runInTerminal(run, {
+      platform: hostPlatform(),
+      ...(opened ? { opened } : {}),
+      ...(terminalOpener ? { standIn: terminalOpener } : {}),
+    });
+  const stepRuns = new StepRuns(openStep);
   const maintenance = new Set<Promise<unknown>>();
   const maintain = <T>(action: () => Promise<T>): Promise<T> => {
     const running = action().finally(() => maintenance.delete(running));
@@ -1212,11 +1226,12 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       // A step the captain pressed Run in Terminal for, in a window in front of this computer.
       if (channel === TERMINAL_STEP_ORDER) {
         const [run] = terminalStepOrders[TERMINAL_STEP_ORDER].request.parse(args);
-        return runInTerminal(run, {
-          platform: hostPlatform(),
-          ...(terminalOpener ? { standIn: terminalOpener } : {}),
-        });
+        return openStep(run);
       }
+      if (channel === TERMINAL_STEP_START_ORDER)
+        return stepRuns.start(...terminalStepOrders[TERMINAL_STEP_START_ORDER].request.parse(args));
+      if (channel === TERMINAL_STEP_ENDED_ORDER)
+        return stepRuns.ended(...terminalStepOrders[TERMINAL_STEP_ENDED_ORDER].request.parse(args));
       // A terminal of the app's own, which the home's windows draw (docs/terminals.md).
       if (isTerminalOrderChannel(channel)) return answerTerminalOrder(terminals, channel, args);
       if (channel === FSEVENTSD_AUTO_OFF_ORDER) {

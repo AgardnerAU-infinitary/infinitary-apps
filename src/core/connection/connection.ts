@@ -110,6 +110,7 @@ import { readBody } from "./requestBody";
 import { draftFor } from "./reviewModelDraftCompatibility";
 import {
   STEP_TERMINAL_HERE,
+  STEP_TERMINAL_OPENED,
   TERMINAL_STEP,
   type TerminalStepReads,
   terminalStepFrames,
@@ -202,6 +203,7 @@ function terminalReadsOf(client: {
     reads: local || listsChange(client.changes, TERMINAL_STEP),
     here,
     inCard: !client.phone && (local || listsChange(client.changes, STEP_TERMINAL_HERE)),
+    picks: !client.phone && (local || listsChange(client.changes, STEP_TERMINAL_OPENED)),
   };
 }
 
