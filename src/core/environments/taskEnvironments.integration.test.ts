@@ -79,10 +79,13 @@ afterEach(async () => {
 
 const RUNTIME = RUNTIME_HERE;
 
-/** Whether a program runs: a zombie has ended, and only waits for its parent to read it. */
+/**
+ * Whether a program runs. A zombie has ended, and only waits for its parent to read it. So has one
+ * macOS lists as exiting (`E`), which it can do for some milliseconds after a kill.
+ */
 function alive(pid: number): boolean {
   const { stdout } = spawnSync("ps", ["-o", "stat=", "-p", String(pid)], { encoding: "utf8" });
-  return stdout.trim() !== "" && !stdout.trim().startsWith("Z");
+  return stdout.trim() !== "" && !/^Z|E/.test(stdout.trim());
 }
 
 const hostOf = (stateDir: string, owner: string) => here.hostOf(stateDir, owner);
@@ -555,6 +558,7 @@ exec cat "${join(root, "bin", "info.txt")}"
         environments: own,
         tasks: { get: () => undefined },
         homeData,
+        app: { packaged: true, appDir: "", resourcesDir: root },
       });
       await vi.waitFor(() => expect(running()).toHaveLength(2), { timeout: 10_000 });
       // Before the sweep is awaited: a question left running holds the sweep until it ends by itself.
@@ -613,7 +617,10 @@ exec cat "${join(root, "bin", "info.txt")}"
     const dataDir = join(root, "data");
     used(dataDir, "podman");
     profile(dataDir).dispose();
-    expect(await endEveryContainer({ dataDir, log: () => {} })).toBe(true);
+    expect(await endEveryContainer({ dataDir, resourcesDir: root, log: () => {} })).toEqual({
+      ended: true,
+      staying: [],
+    });
     expect(asked()).toEqual(["podman info", "podman info", "podman ps", "podman inspect"]);
   }, 20_000);
 });

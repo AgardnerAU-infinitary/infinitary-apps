@@ -152,7 +152,12 @@ import { Terminals } from "../terminals/terminals";
 import { keepWorkBelowUi } from "../workPriority";
 import { deleteTree } from "../workspace/deleteTree";
 import { readAutomaticStartup, retireStrays, separateMac } from "./background";
-import { type CleanUpResult, LEFT_CLAUDE_ACCOUNTS, signOutLeftClaude } from "./cleanUp";
+import {
+  type CleanUpResult,
+  type KeptContainer,
+  LEFT_CLAUDE_ACCOUNTS,
+  signOutLeftClaude,
+} from "./cleanUp";
 import type { Conversations } from "./conversations";
 import { computerGitSource, computerKnownHosts, holdsForgeSignIn } from "./forges";
 import { HandOverEnd } from "./handOverEnd";
@@ -973,8 +978,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       .then(async () => {
         if (how !== "removed" || !options.cleanUp) return;
         try {
-          const { kept, unreadable, unremoved, claude, left, needed } = await options.cleanUp();
-          say(helperWords.cleanedUp(kept, unreadable, unremoved, { claude, left, needed }));
+          say(helperWords.cleanUpSaid(await options.cleanUp()));
         } catch (error) {
           log(`could not remove what was set up here: ${String(error)}`);
         }
@@ -1503,13 +1507,7 @@ export async function finishRemoval(options: {
     // Read again under the lock: another run may have finished it, or a join begun.
     if (joinedHome.read() || !joinedHome.unfinished()) return null;
     const result = await options.cleanUp();
-    say(
-      helperWords.cleanedUp(result.kept, result.unreadable, result.unremoved, {
-        claude: result.claude,
-        left: result.left,
-        needed: result.needed,
-      }),
-    );
+    say(helperWords.cleanUpSaid(result));
     return result;
   } finally {
     release();
@@ -1522,6 +1520,8 @@ export function helperStatus(
   options: {
     interfaces?: () => NodeJS.Dict<NetworkInterfaceInfo[]>;
     formatTime?: (ms: number) => string;
+    /** Those a removal left here (`containersKept`). */
+    containers?: readonly KeptContainer[];
   } = {},
 ): readonly string[] {
   const joinedHome = new JoinedHome(dataDir, () => {});
@@ -1530,7 +1530,7 @@ export function helperStatus(
   if (!joined) {
     const left = joinedHome.left();
     return left
-      ? leftWords(dataDir, left.name, joinedHome.unfinished(), left.reason)
+      ? leftWords(dataDir, left.name, joinedHome.unfinished(), left.reason, options.containers)
       : helperWords.notJoined;
   }
   const format = options.formatTime ?? ((ms: number) => formatDateTime(ms));
@@ -1555,17 +1555,20 @@ export function helperStatus(
 /**
  * What a removal left, in words: the Claude logins Firstmate made here, whose
  * records the note keeps beside the paths for the work's own run, said as
- * that and never as a path.
+ * that and never as a path, and each container that stays, since a removal in
+ * the background says so to nobody.
  */
 function leftWords(
   dataDir: string,
   name: string,
   unfinished: readonly string[] | null,
   reason: Parameters<typeof helperWords.left>[2],
+  containers: readonly KeptContainer[] | undefined,
 ): readonly string[] {
   const record = join(dataDir, LEFT_CLAUDE_ACCOUNTS);
   const paths = unfinished?.filter((path) => path !== record) ?? null;
-  return helperWords.left(name, paths, reason, paths?.length !== unfinished?.length);
+  const claudeLater = paths?.length !== unfinished?.length;
+  return helperWords.left(name, paths, reason, claudeLater, containers);
 }
 
 /** Notes about the work, kept in the folder's own log; Terminal never shows them. */

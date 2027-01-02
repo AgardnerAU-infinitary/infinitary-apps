@@ -11,6 +11,7 @@ import { farBuildsHere } from "@core/devices/farBuildsHere";
 import { homeFinder } from "@core/devices/findHome";
 import { shellHomeSetUp } from "@core/devices/homeSetUp";
 import { JoinedHome } from "@core/devices/joinedHome";
+import { shippedIn } from "@core/environments/environmentFolders";
 import { dueMove, type FolderMove } from "@core/folderMove/due";
 import {
   pauseInBackground,
@@ -1244,6 +1245,7 @@ export async function startApp(
         ...viewTailscale(dataDir, app.isPackaged, process.resourcesPath, remoteAccessDisabled),
         joined: new JoinedHome(join(dataDir, "joined")),
         dataDir,
+        resourcesDir: shippedIn(host.app),
         signIn,
         setUp: (emit) => {
           const standIns = readStandIns(app.isPackaged, process.env);

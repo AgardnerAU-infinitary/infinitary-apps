@@ -681,7 +681,7 @@ export async function world(
           }
         : {}),
       // Removed, it removes what Firstmate set up here; no agent was set up.
-      cleanUp: () => cleanUp({ dataDir, background: null }),
+      cleanUp: () => cleanUp({ dataDir, resourcesDir: ".", background: null }),
       conversations: async ({ dataDir: dir, tasks, ask, tell, homeChanges, homeVersion }) => {
         runTasks = tasks;
         const copies = new WorkingCopies(dir, {

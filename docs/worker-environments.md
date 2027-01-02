@@ -288,7 +288,8 @@ A task that was inside and opens again where its driver shares a folder has its 
   The files or repositories it stays for are kept as `aside` in `environment.json` (`docs/saved-data/left-cloud-sandboxes.md`),
   so neither a reading nor a later start of the app starts it to hear the same.
   When its work could not be read for another reason, each start of the app starts it once, asks and stops it again, and nothing in between does.
-  One that a person started by hand is asked anew.
+  One that a person started by hand is asked anew, unless the clone's folder changed since the container was set aside:
+  a reading would replace what they did there, so it is only stopped again (`docs/helper/container-work-at-a-removal.md`).
 - **A container that stopped** holds the only copy, so it is started again (`environment/start`) for its open task, never replaced.
   One that is gone is made again from the mirror, which is as new as the last app command or turn.
   Only the driver's own word that there is no such environment counts as gone; a runtime that does not answer does not.
@@ -322,7 +323,8 @@ What does not come back with the work:
   Git keeps those commits once the submodule is no longer checked out, so the reason then names the folder in `.git/modules`.
   An empty repository and one git ignores go with the container, as other ignored files do.
 - Staging, hooks, settings and a half-finished merge or rebase stay in the copy, and are lost if it is made again.
-- An edit a person makes in the mirror's folder is replaced at the next reading.
+- An edit a person makes in the mirror's folder is replaced at the next reading,
+  but for a folder a close or a removal of the computer left to them (`docs/helper/container-work-at-a-removal.md`).
 
 A move off a cloud sandbox leaves less behind, since the sandbox is deleted after it:
 it brings what is staged, checks clean submodules out again,
@@ -376,6 +378,7 @@ those tasks open new containers,
 and the first mate's next start destroys the ones that computer's service had opened (`endJoinedContainers`).
 A computer its home removed, and a first mate that steps down for one that took over, destroy every container they made (`endEveryContainer`),
 since no task closes them there any more.
+A removal brings out what each holds first, as a close does, and keeps one that holds work that cannot come out (`docs/helper/container-work-at-a-removal.md`).
 A runtime that does not answer leaves the removal unfinished, and its next try asks again;
 so does a WSL or Hyper-V that Windows no longer lets the app use while the driver's record still names an environment there;
 a step-down goes on without it, and logs that they stay.
