@@ -32,6 +32,7 @@ import { promptInput } from "./prompt";
 import {
   dockFrameElement,
   expandDock,
+  expectDroppedRecordGone,
   expectRecordBar,
   expectRecordBody,
   expectRecordTaskStatus,
@@ -317,7 +318,7 @@ async function closeRecord(page: Page): Promise<void> {
  * record, which the Tasks panel's Open record shows again.
  */
 async function reopenDropped(page: Page, taskId: string): Promise<void> {
-  await expect(recordDrawings(page, taskId)).toHaveCount(0, { timeout: 15_000 });
+  await expectDroppedRecordGone(page, taskId);
   await openRecordFromPanel(page, taskId);
   await expect(pane(page)).toHaveAttribute("data-task-record", taskId);
 }

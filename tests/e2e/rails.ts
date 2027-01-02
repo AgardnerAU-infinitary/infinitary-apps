@@ -707,6 +707,16 @@ export function recordDrawings(page: Page, taskId: string): Locator {
 }
 
 /**
+ * Waits until the record a task was just dropped from is gone. The window
+ * closes it by itself once the host accepts the drop, and keeps it only when
+ * the drop is refused (`runOp`, RecordCard.tsx), so its Hide can go between a
+ * look at the card and the press: a journey presses nothing here.
+ */
+export async function expectDroppedRecordGone(page: Page, taskId: string): Promise<void> {
+  await expect(recordDrawings(page, taskId)).toHaveCount(0, { timeout: 15_000 });
+}
+
+/**
  * The shown record's action bar (FI3-565 piece 4; FI3-948 layout B): the end
  * slot at its left edge and the next slot at its right, each holding at most
  * one button, and between them the confirm sentence while Drop task asks.
