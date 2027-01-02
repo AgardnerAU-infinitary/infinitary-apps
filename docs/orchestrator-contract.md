@@ -523,7 +523,13 @@ Each input the first mate is served opens with one context, and a context carrie
 - **What decides a change.**
   A row or whole section may declare what decides it (`same`), so a part that only moves with the clock is not sent alone.
   A crew row's report time, the since-times in `line_wait` and `job`, and the time in `check_back` decide nothing by their time: each is sent again only when its own words move or the row comes whole, and `crew_status` reads it now.
-  `quota` goes again only when an account's state changes - running out, coming back, a held reading, a reader offer - so its percentages in between are as of when it was sent, and `app_state` with action `refresh-usage` reads current usage.
+  `quota` goes again only when an account's state changes - its sign-in,
+  a reading that fails or answers again,
+  running out,
+  coming back,
+  a held reading,
+  a reader offer - so its percentages in between are as of when it was sent,
+  and `app_state` with action `refresh-usage` reads current usage.
   `recent_fleet_outcomes` is rolling: each new outcome goes once, and the oldest drops off with no `removed` id.
 - **The read witness moves the view.**
   What the model holds moves only when the backend reports the input read (`input_read`), never when an input is built or queued.

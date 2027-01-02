@@ -270,8 +270,16 @@ export function panelProjectIds(
   });
 }
 
-export function actionValue(action: ActionName, current: unknown): Record<string, unknown> {
-  return ACTIONS[action].readValue(current);
+export function actionValue(
+  action: ActionName,
+  current: unknown,
+  also?: unknown,
+): Record<string, unknown> {
+  return ACTIONS[action].readValue(current, also);
+}
+/** What a line reads beside its current value, for the first mate (`alsoReads`). */
+async function alsoOf(dispatch: CoreDispatch, line: ActionLine): Promise<unknown> {
+  return line.alsoReads ? dispatch(line.alsoReads, []) : undefined;
 }
 /**
  * A line's current value for app_state: from the named computer's window when
@@ -391,6 +399,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
       current: actionValue(
         name,
         line.current ? await stateOf(delegate, line, name, namedWindow, windowReads) : null,
+        await alsoOf(delegate.dispatch, line),
       ),
     };
   };
@@ -612,7 +621,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
                 : {
                     current: line.changedValue
                       ? line.changedValue(result, checkedValue(line, params.value))
-                      : actionValue(action, result),
+                      : actionValue(action, result, await alsoOf(asked, line)),
                   }),
             }),
             ...(action === "project-batch-answer" ? { plain: true as const } : {}),

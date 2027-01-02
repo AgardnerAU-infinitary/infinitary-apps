@@ -24,6 +24,7 @@ import type {
 import type { ManagedPolicy } from "@shared/managedPolicy";
 import type { ModelCheck } from "@shared/modelCheck";
 import type { QuotaSnapshotView } from "@shared/quota";
+import type { SignInState } from "@shared/signInState";
 import type { AntigravityMoved, ComputerSignIns, LimitRefusal, SignInPlace } from "@shared/signIns";
 import type { ContractChangeName } from "../connection/contractChanges";
 import type { AuthInteractionBridge } from "../pi/piAuth";
@@ -120,6 +121,8 @@ export type SignInsNow = {
   limitRefused?: readonly LimitRefusal[];
   /** Its enabled custom connections with a token command and no allowance reader (`readerlessOf`); absent, none. */
   readerless?: readonly CustomTokenConnection[];
+  /** Each account's sign-in by its id, apart from its reading (`signInStates`). */
+  readonly signInStates?: ReadonlyMap<string, SignInState>;
   /** What its start's move onto one Antigravity account did (`AntigravityHome.moved`); absent, nothing moved. */
   antigravityMoved?: AntigravityMoved;
 };

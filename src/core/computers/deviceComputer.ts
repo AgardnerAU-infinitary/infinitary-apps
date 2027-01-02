@@ -1,6 +1,7 @@
 import { standingCutOff } from "@shared/accounts";
 import type { ComputerReach } from "@shared/devices";
 import type { ModelCheckList } from "@shared/modelCheck";
+import { signInStates } from "@shared/signInState";
 import type { ComputerSignIns } from "@shared/signIns";
 import { listsChange } from "../connection/contractChanges";
 import type { DeviceSignIns } from "../devices/deviceSignIns";
@@ -57,6 +58,7 @@ export function signInsNowOf(said: Omit<ComputerSignIns, "served">, now: number)
     allowance: said.quota,
     limitRefused: said.limitRefused ?? [],
     readerless: readerlessOf(said.accounts, said.custom ?? []),
+    signInStates: signInStates(said.accounts, said.quota?.providers, now),
     ...(said.antigravityMoved ? { antigravityMoved: said.antigravityMoved } : {}),
   };
 }

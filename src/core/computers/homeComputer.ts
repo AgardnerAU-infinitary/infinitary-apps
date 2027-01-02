@@ -14,6 +14,7 @@ import type { ModelCheck } from "@shared/modelCheck";
 import type { ProviderView } from "@shared/providers";
 import { CLAUDE_PROVIDER_ID, isOneActiveProvider, keepsOneAccount } from "@shared/providers";
 import type { QuotaSnapshotView, RoutingSettings } from "@shared/quota";
+import { signInStates } from "@shared/signInState";
 import type { AntigravityMoved, LimitRefusal } from "@shared/signIns";
 import { installClient, missingClients } from "../accounts/clientSetup";
 import type { AccountVault } from "../pi/accountVault";
@@ -201,6 +202,10 @@ function nowHere(options: HomeComputerOptions): SignInsNow {
     allowance,
     limitRefused: options.homeQuota.refusedForLimit(),
     readerless: customTokenConnectionsWithoutReader(vault),
+    // Built when a rule asks: most runs of the card rules never do.
+    get signInStates() {
+      return signInStates(vault.viewsNow(), allowance?.providers, now);
+    },
     ...(moved ? { antigravityMoved: moved } : {}),
   };
 }
