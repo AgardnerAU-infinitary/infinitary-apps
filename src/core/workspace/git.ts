@@ -10,7 +10,14 @@ import { refusalLine } from "@shared/gitRefusals";
 import { cutText } from "@shared/textCut";
 import { RENAMED_FROM_LIMIT, UNPUSHED_LIMIT, type Unpushed } from "@shared/workCopies";
 import { operationRefs } from "../forge/gitEndpoint/appOperation";
-import { bundledGit, gitOperationKey, gitRouteParameters, hostEnv, hostPath } from "../hostEnv";
+import {
+  bundledGit,
+  GIT_SETTINGS_ENV,
+  gitOperationKey,
+  gitRouteParameters,
+  hostEnv,
+  hostPath,
+} from "../hostEnv";
 import { processRoots } from "../placed/processRoots";
 import type { TaskShell } from "../session/session";
 import { atWorkPriority } from "../workPriority";
@@ -19,7 +26,7 @@ import { asCloneCommand, stageAll, withInnerStatus } from "./cloneCommands";
 import { cloneAround, cloneEnvironment, ownGitDir, refuseLinksWithin } from "./cloneSettings";
 import { fetchFailureKind } from "./fetchFailure";
 import {
-  foldersOf,
+  foldersAmong,
   pushAddresses,
   pushedTo,
   RECEIVE_PACK,
@@ -31,6 +38,7 @@ import { fileHooksOff, HOOKS_OFF, searchPathHooksOff } from "./gitHooksOff";
 import { removeLeftOverLocks } from "./gitLeftOverLocks";
 import { runGitProcess } from "./gitProcess";
 import { gitStarts } from "./gitStarts";
+import { receiverSettings } from "./receiverSettings";
 
 /**
  * The one identity the app commits under for itself (a new project's first
@@ -191,12 +199,52 @@ export async function remotesOf(
   );
 }
 
-/** `withFolderRemotes` for the remotes of the working copy at `cwd`; a git that never answers must not hold a session's open. */
+/**
+ * A task's shell whose git starts no cleanup of git's own in a folder it
+ * pushes into: one that a remote of the working copy at `cwd` names now
+ * (`withFolderRemotes`), and any other, by its address or a later remote
+ * (`receiverSettings.ts`). A git that never answers must not hold a session's open.
+ */
 export async function shellForFolderRemotes(
   shell: TaskShell | undefined,
   cwd: string,
 ): Promise<TaskShell | undefined> {
-  return withFolderRemotes(shell, await remotesOf(cwd, { limitMs: 10_000 }), cwd);
+  const limit = { limitMs: 10_000 };
+  const [remotes, settings] = await Promise.all([
+    remotesOf(cwd, limit),
+    receiverSettings((from) => systemSettings(from, limit)),
+  ]);
+  const named = withFolderRemotes(shell, remotes, cwd);
+  if (!settings) return named;
+  const env = {
+    ...named?.env,
+    [GIT_SETTINGS_ENV]: settings,
+    // The launcher of the app's own git reads the name above, and another git on a Mac keeps its own system's.
+    ...(bundledGit() ? {} : { GIT_CONFIG_SYSTEM: settings }),
+  };
+  return { ...named, env, path: named?.path ?? [] };
+}
+
+/**
+ * The system's settings file of the git that runs here; undefined where it has
+ * none. Asked in `from`, which is there and no repository, and in none above
+ * it: git ends the same way for a repository or a folder it cannot read.
+ */
+async function systemSettings(
+  from: string,
+  options: NonNullable<Parameters<typeof git>[2]>,
+): Promise<string | undefined> {
+  const own = bundledGit()?.env.GIT_CONFIG_SYSTEM;
+  if (own) return own;
+  const list = ["config", "--system", "--list", "--show-origin", "-z"];
+  const env = { ...options.env, GIT_CEILING_DIRECTORIES: dirname(from) };
+  const said = await runGit(from, list, { ...options, env }).catch((error: unknown) => {
+    // Git's own way to end where there is no such file.
+    if ((error as { code?: unknown }).code === 128) return "";
+    throw error;
+  });
+  const [origin = ""] = said.split("\0");
+  return origin.startsWith("file:") ? origin.slice("file:".length) : undefined;
 }
 
 /** A push, which starts no cleanup of git's own where it goes into a folder: the app's own follows there. */
@@ -211,9 +259,15 @@ async function push(
   if (!to || to.includes("::")) return runGit(repoDir, args, options);
   const { input: _, onStart: __, ...reading } = options;
   const addresses = (await remotesOf(repoDir, reading)).get(to) ?? [to];
-  const folders = foldersOf(addresses, repoDir);
+  const folders = foldersAmong(addresses, repoDir);
   if (folders.length === 0) return runGit(repoDir, args, options);
-  const said = await runGit(repoDir, args.toSpliced(at, 0, RECEIVE_PACK), options);
+  const said =
+    folders.length === addresses.length
+      ? await runGit(repoDir, args.toSpliced(at, 0, RECEIVE_PACK), options)
+      : await runGit(repoDir, args, {
+          ...options,
+          systemSettings: await receiverSettings((from) => systemSettings(from, reading)),
+        });
   for (const folder of folders) inBackground(() => cleanReceiver(folder));
   return said;
 }
@@ -306,12 +360,12 @@ export function askCleanup(repoDir: string): void {
 
 /**
  * Asks for the cleanup of each folder the project's remotes push into, which a
- * crewmate's own push leaves to the app (`withFolderRemotes`).
+ * crewmate's own push leaves to the app (`shellForFolderRemotes`).
  */
 export function askRemotesCleanup(repoDir: string): void {
   inBackground(async () => {
     for (const addresses of (await remotesOf(repoDir)).values())
-      for (const folder of foldersOf(addresses, repoDir)) await cleanReceiver(folder);
+      for (const folder of foldersAmong(addresses, repoDir)) await cleanReceiver(folder);
   });
 }
 
@@ -761,6 +815,8 @@ async function startGit(
     ownSigning?: boolean;
     ownMaintenance?: boolean;
     cloneOwnSettings?: true;
+    /** A settings file that stands in the system's place and includes it (`receiverSettings.ts`). */
+    systemSettings?: string;
   },
   hooksOff: readonly string[],
 ): Promise<string> {
@@ -804,6 +860,7 @@ async function startGit(
       ...options.env,
       // Where that git's own parts are: never the caller's to change.
       ...app?.env,
+      ...(options.systemSettings ? { GIT_CONFIG_SYSTEM: options.systemSettings } : {}),
       // Left alone, `git status` takes index.lock to save the refreshed
       // index, and a commit the person or a crewmate makes in that folder
       // meanwhile fails. What has to write the index still locks it.

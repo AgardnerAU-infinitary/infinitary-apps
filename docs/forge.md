@@ -1801,7 +1801,13 @@ The owner's verdict: git is bundled with the app, the GitHub Desktop model, beca
   and runs the tree for its own architecture through `git-bin` with an empty environment,
   `INFINITARY_GIT_DIR` unset too.
 - **Who runs it** (`src/core/workspace/bundledGit.ts`, taken once by each composition with `adoptBundledGit`: the app's own and the work mode's, `docs/helper.md` "Running"): every host git (`git.ts`) runs the tree for `process.arch` by path, with the environment dugite's `setupEnvironment` gives it (`GIT_EXEC_PATH`, `GIT_TEMPLATE_DIR`, `GIT_CONFIG_SYSTEM`, which includes the Mac's `/etc/gitconfig`); the person's own `~/.gitconfig` still applies.
-  `hostEnv` puts `git-bin/` - holding only the launcher `git`, which runs the tree named by `INFINITARY_GIT_DIR` with the same three variables, or else steps aside once for the next git on the search path - first on every child's search path, so a crewmate's shell, and the shells Claude's client runs, find the app's git first.
+  `hostEnv` puts `git-bin/` - holding only the launcher `git`,
+  which runs the tree named by `INFINITARY_GIT_DIR` with the same three variables (a crewmate's shell names a settings file that includes the third's and stands in its place,
+  `src/core/workspace/receiverSettings.ts`),
+  or else steps aside once for the next git on the search path - first on every child's search path,
+  so a crewmate's shell,
+  and the shells Claude's client runs,
+  find the app's git first.
   Started with no `PATH` at all and no tree it can run named,
   as by a program that finds git on its own search path and then clears the environment,
   the launcher runs the tree beside its own folder (`../git/darwin-<arch>`) with those three variables:

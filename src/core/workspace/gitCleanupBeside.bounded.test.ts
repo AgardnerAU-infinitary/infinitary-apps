@@ -33,6 +33,7 @@ import { cleanupsSettled, git, shellForFolderRemotes } from "./git";
 import { cleanUp } from "./gitCleanup";
 import { mergePacks, type RunGit } from "./gitPacking";
 import { giveInside } from "./insideCopy";
+import { configureReceiverSettings } from "./receiverSettings";
 import { WorkspaceService } from "./workspaceService";
 
 // This file chains real git and is not about the utility-QoS clamp (tests/helpers/unclampedQos.ts).
@@ -90,6 +91,8 @@ vi.setConfig({ testTimeout: 50_000 });
  * them, and that pack went with its cleanup.
  */
 
+// The launcher a crewmate's shell finds first would name the app's own git and its settings here.
+delete process.env.INFINITARY_GIT_DIR;
 const PROGRAMS = execFileSync("git", ["--exec-path"], { encoding: "utf8" }).trim();
 
 /** Git as a person runs it, starting no cleanup by itself. */
@@ -675,8 +678,13 @@ describe("a commit or merge the app makes beside a git cleanup", () => {
   );
 });
 
-/** A crewmate's git: what its shell gives it on this computer, or inside its container. */
-async function byCrew(cwd: string, args: string[], where: "here" | "inside" = "here") {
+/** A crewmate's git: what its shell gives it on this computer, or inside its container. `since` happens once its session is open. */
+async function byCrew(
+  cwd: string,
+  args: string[],
+  where: "here" | "inside" = "here",
+  since = () => {},
+) {
   // A run started from a crewmate's shell has these settings already, which would hide a loss.
   for (const name of ["GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT"]) vi.stubEnv(name, undefined);
   configureGitRoute({
@@ -690,6 +698,7 @@ async function byCrew(cwd: string, args: string[], where: "here" | "inside" = "h
   });
   try {
     const shell = await shellForFolderRemotes(withTaskGitKey(undefined, "task"), cwd);
+    since();
     const inside = environmentGitRoute("task")?.parameters.join(" ");
     const env =
       where === "here"
@@ -721,6 +730,37 @@ function cloneWithWork(dir: string): string {
   byHand(from, ["add", "work"]);
   byHand(from, ["commit", "--quiet", "-m", "Work to push"]);
   return from;
+}
+
+/** A host's own git over SSH: none of the variables here reach it, and it runs nothing but a plain receiving end. */
+let ssh = "";
+beforeAll(() => {
+  const at = scratchDir("infinitary-cleanup-beside-host-");
+  configureReceiverSettings(join(at, "push-receiver.gitconfig"));
+  ssh = join(at, "ssh");
+  const script = `#!/bin/sh
+for asked; do :; done
+case "$asked" in
+"git-receive-pack '"*) ;;
+*) echo "refused: $asked" >&2; exit 1;;
+esac
+exec env -i PATH="$PATH" HOME="$HOME" sh -c "$asked"
+`;
+  writeFileSync(ssh, script, { mode: 0o755 });
+  return () => configureReceiverSettings(undefined);
+});
+
+/** A clone with work to push whose origin pushes to the folder `dir` and to a host, and what both hold of it. */
+function cloneForBoth(dir: string): { from: string; held: () => string } {
+  const from = cloneWithWork(dir);
+  const host = join(from, "../host.git");
+  byHand(from, ["init", "--quiet", "--bare", host]);
+  byHand(from, ["config", "core.sshCommand", `'${ssh}'`]);
+  byHand(from, ["config", "ssh.variant", "simple"]);
+  byHand(from, ["remote", "set-url", "--add", "--push", "origin", dir]);
+  byHand(from, ["remote", "set-url", "--add", "--push", "origin", `host.example:${host}`]);
+  const last = (at: string) => byHand(at, ["log", "-1", "--format=%s", "work"]);
+  return { from, held: () => `${last(dir)}, ${last(host)}` };
 }
 
 /** What a crewmate's git writes, and what a push writes at its other end, each with the last commit it leaves there. */
@@ -758,6 +798,46 @@ const ELSEWHERE = [
     does: "Work to push",
   },
   {
+    what: "a push a crewmate makes into a folder by its address",
+    write: async (dir: string) => {
+      const from = cloneWithWork(dir);
+      byHand(from, ["remote", "remove", "origin"]);
+      await byCrew(from, ["push", "--quiet", dir, "work"]);
+      return byHand(dir, ["log", "-1", "--format=%s", "work"]);
+    },
+    does: "Work to push",
+  },
+  {
+    what: "a push a crewmate makes to a remote it added once its session was open",
+    write: async (dir: string) => {
+      const from = cloneWithWork(dir);
+      byHand(from, ["remote", "remove", "origin"]);
+      await byCrew(from, ["push", "--quiet", "later", "work"], "here", () =>
+        byHand(from, ["remote", "add", "later", dir]),
+      );
+      return byHand(dir, ["log", "-1", "--format=%s", "work"]);
+    },
+    does: "Work to push",
+  },
+  {
+    what: "a push a crewmate makes to a folder and a host at once",
+    write: async (dir: string) => {
+      const { from, held } = cloneForBoth(dir);
+      await byCrew(from, ["push", "--quiet", "origin", "work"]);
+      return held();
+    },
+    does: "Work to push, Work to push",
+  },
+  {
+    what: "a push the app makes to a folder and a host at once",
+    write: async (dir: string) => {
+      const { from, held } = cloneForBoth(dir);
+      await git(from, ["push", "--quiet", "origin", "work"]);
+      return held();
+    },
+    does: "Work to push, Work to push",
+  },
+  {
     what: "a push the app makes into a container's copy",
     write: async (dir: string) => {
       const from = cloneWithWork(dir);
@@ -781,8 +861,8 @@ const ELSEWHERE = [
 ];
 
 /*
- * The rule, from the goal of INF-24578: git a crewmate runs, and a push the app or a crewmate makes
- * into a folder or a container's copy, never starts a git cleanup that can delete the last copy of a
+ * The rule, from the goal of INF-24578 and of what it left open: git a crewmate runs, and a push the app or a crewmate makes
+ * into a folder, whatever names it, or a container's copy, never starts a git cleanup that can delete the last copy of a
  * commit, folder or file, whatever repack runs there and however that one ends.
  */
 describe.skipIf(process.platform === "win32")("git outside the app's own folder", () => {

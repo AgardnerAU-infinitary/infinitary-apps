@@ -42,10 +42,19 @@ export function pushAddresses(said: string): Map<string, string[]> {
   return found;
 }
 
-/** The folders a remote pushes into; none where one of its addresses is a host's, whose own git may refuse `RECEIVES`. */
+/** The folders among the addresses a remote pushes to. */
+export function foldersAmong(addresses: readonly string[], from: string): string[] {
+  return addresses.flatMap((address) => folderAt(address, from) ?? []);
+}
+
+/**
+ * The folders a remote pushes into; none where one of its addresses is a
+ * host's, whose own git may refuse `RECEIVES`. Its folders are then received
+ * with `receiverSettings.ts` alone.
+ */
 export function foldersOf(addresses: readonly string[], from: string): string[] {
-  const folders = addresses.map((address) => folderAt(address, from));
-  return folders.every((folder) => folder !== undefined) ? folders : [];
+  const folders = foldersAmong(addresses, from);
+  return folders.length === addresses.length ? folders : [];
 }
 
 /** Options of `git push` that take the next argument as their value. */

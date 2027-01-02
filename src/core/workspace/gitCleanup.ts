@@ -35,7 +35,7 @@ const LONGEST_WAIT_MS = 24 * HOUR_MS;
  * another repack (`gitPacking.ts`). So no git the app runs starts it in the
  * folder it runs in (`startGit` in `git.ts`), nor does a crewmate's
  * (`gitRouteEnv` in `hostEnv.ts`), nor a push of either at its other end, when
- * that is a folder (`folderRemotes.ts`) or a container's copy
+ * that is a folder (`folderRemotes.ts`, `receiverSettings.ts`) or a container's copy
  * (`insideCopy.ts`). Each fetch that ends well asks here instead, and so do
  * each local merge, each personal workspace turn's commit and each save of
  * unlanded work, since the app may never fetch in those projects, and each

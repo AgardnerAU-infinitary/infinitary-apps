@@ -91,11 +91,19 @@ The git of every other program the app starts, a crewmate's shell and its contai
 A push starts that cleanup at the other end too, where the settings of the repository that receives decide, and it deleted the only copies there the same way.
 So a push into a folder names a receiving end with `receive.autogc` off:
 the app's own (`push` in `src/core/workspace/git.ts`), and a crewmate's to each remote its working copy has when its session opens (`src/core/workspace/folderRemotes.ts`).
+Where a push cannot name that end, its git reads a settings file of the app's in the system's place, which includes the system's own and turns `receive.autogc` off:
+git hands that file on to a receiving end on the same computer and to no host.
+So a crewmate's push to a folder by its address or through a remote added later starts none there,
+nor does a push of the app's or a crewmate's to a remote that pushes to a folder and a host,
+whose git may refuse a named end (`src/core/workspace/receiverSettings.ts`).
 A push into a container's copy does as well (`src/core/workspace/insideCopy.ts`).
 The app cleans such a folder up itself after its own push, and after it saves a task's unlanded commits, unless `receive.autogc` or `maintenance.auto` is off there.
-Three pushes into a folder still start git's own: one to an address or a remote a crewmate adds later,
-one to a remote that pushes to a host as well, whose git may refuse the named end,
-and one a person makes.
+A push into a folder still starts git's own where a person makes it,
+where a crewmate makes it from inside its container to a folder there, whatever names that folder,
+and, where only that file covers it, in a folder whose settings or whose person's turn `receive.autogc` on,
+with a git from before 2.32 or one told to ignore the system's settings (`GIT_CONFIG_NOSYSTEM`),
+and on a Mac with a git a crewmate runs by its path instead of the app's.
+A folder a crewmate pushed to by its address alone is packed by nothing of the app's.
 A container's copy, and a clone a container works in, are packed by nothing: they go with their task.
 Loose objects are packed over `gc.auto`,
 named by a branch or not,

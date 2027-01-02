@@ -330,6 +330,13 @@ export function clearGitRoute(endpoint: string): void {
 /** The variable naming a child's key file for the endpoint (`resources/git-credential-infinitary`). */
 export const GIT_KEY_ENV = "INFINITARY_GIT_KEY";
 
+/**
+ * The settings file a crewmate's git reads in the system's place
+ * (`workspace/receiverSettings.ts`), for the app's `git` launcher, which
+ * otherwise names that of the app's own git (`scripts/git-launcher.c`).
+ */
+export const GIT_SETTINGS_ENV = "INFINITARY_GIT_SETTINGS";
+
 /** Variables an app started from another app's shell must not hand on: a route to that app's sign-in or key. */
 const INHERITED_GIT_ROUTE = ["INFINITARY_GIT_SIGNIN_DIR", GIT_KEY_ENV];
 
@@ -741,6 +748,10 @@ export function hostEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   for (const prefix of SETTING_PREFIXES) delete inherited[`${prefix}${DEV_STARTER_SETTING}`];
   for (const name of REPOSITORY_GIT_VARIABLES) delete inherited[name];
   for (const name of INHERITED_GIT_ROUTE) delete inherited[name];
+  // Another app's settings for its crew's pushes, which this one's own cleanup would read as the computer's.
+  if (inherited[GIT_SETTINGS_ENV] === inherited.GIT_CONFIG_SYSTEM)
+    delete inherited.GIT_CONFIG_SYSTEM;
+  delete inherited[GIT_SETTINGS_ENV];
   // Electron writes this into its own environment on a Linux computer with no session
   // bus. Podman takes any address for a session, and then no container of it starts.
   if (inherited.DBUS_SESSION_BUS_ADDRESS === "disabled:") delete inherited.DBUS_SESSION_BUS_ADDRESS;
