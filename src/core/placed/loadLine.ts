@@ -229,12 +229,7 @@ export class LoadLine {
   private readonly programs = new RunPrograms();
   /** The memory of each hold's programs in the newest reading (`RunPrograms`). */
   private measuredMemory = new Map<string, MemorySize>();
-  /**
-   * Each held group's memory in the newest reading, for the room arithmetic alone: resident
-   * against free memory, committed against the ceiling. Summed resident memory counts a page
-   * programs share once for each of them, so adding back that of every program a run started
-   * would show room the computer does not have.
-   */
+  /** Each held group's memory in the newest reading, for the room alone (docs/heavy-runs.md, "Which programs are a run's"). */
   private groupMemory = new Map<string, MemorySize>();
   /** Whether the newest sampled reading came with a process table to measure programs by. */
   private memoryMeasured = false;
