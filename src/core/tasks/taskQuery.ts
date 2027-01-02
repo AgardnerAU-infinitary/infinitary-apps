@@ -29,6 +29,7 @@ import { type AgentTimelineReader, agentTimeline, agentTimelineParts } from "./a
 import { alreadyAllowed } from "./alreadyAllowed";
 import { askHoldsReaderWords } from "./readerAskLines";
 import type { ReportEntry } from "./reportEntry";
+import { servedAnswers } from "./servedCaptainWords";
 import { servedHoldWords } from "./servedHold";
 import { startQueueWait } from "./startQueueWait";
 import { stepWayBack } from "./stepWaits";
@@ -908,7 +909,7 @@ export function queryTasks(
             ...(one && record.delivery?.liveValidation
               ? {
                   live_validation: {
-                    ...record.delivery.liveValidation,
+                    ...servedAnswers(record.delivery.liveValidation, record.id, tasks, "answer"),
                     runs: record.delivery.liveValidation.runs.map((run) => ({
                       ...run,
                       evidence: run.evidence.map(({ text: _text, ...item }) => item),
@@ -1070,7 +1071,7 @@ function toRow(
   const policies = tasks.policiesOf(record);
   const pictures = cardBody ? picturesOf(tasks, record.id, history) : [];
   const builtOnBy = cardBody ? builtOnRows(tasks, record.id) : [];
-  const allowed = cardBody ? alreadyAllowed(tasks, record).allowances : [];
+  const allowed = cardBody ? alreadyAllowed(tasks, record, undefined, "answer").allowances : [];
   const tags = tasks.tagsOf(record.id).map((tag) => tag.name);
   const markers = cardBody ? tasks.markersOf(record.id) : [];
   return {

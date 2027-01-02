@@ -17,6 +17,7 @@ import {
   type SpawnIntent,
   undeclaredWorkRefusal,
 } from "../orchestrator/intentBrief";
+import { withReaderDataReminder } from "../orchestrator/readerData";
 import { formatServedLocalTime } from "../prompts/timeZone";
 import { openedField } from "../session/toolArgs";
 import {
@@ -1375,7 +1376,12 @@ export function createCrewStatusTool(crewStatus: (taskId?: string) => CrewStatus
       const entries = crewStatus(params.task_id);
       if (!params.task_id && entries.length > 0) return { text: crewStatusLines(entries) };
       const shown = entries.map(({ times: _times, ...entry }) => entry);
-      return { text: shown.length > 0 ? JSON.stringify(shown, null, 2) : "No crew right now." };
+      return {
+        text:
+          shown.length > 0
+            ? withReaderDataReminder(JSON.stringify(shown, null, 2))
+            : "No crew right now.",
+      };
     },
   });
 }
