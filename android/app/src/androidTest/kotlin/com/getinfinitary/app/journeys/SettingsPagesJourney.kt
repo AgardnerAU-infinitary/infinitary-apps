@@ -210,8 +210,18 @@ class SettingsPagesJourney : SettingsJourney() {
             device.findObject(By.res("intelligence-computers-dev_phone_builder")).tapWhenStill()
             settingsReveal(group, "Builder Mac's accounts")
             requireSoon("The first mate's computer's accounts still show") { !device.hasObject(first) }
-            val away = settingsReveal(By.res("intelligence-away-dev_phone_builder"), "Builder Mac's away note").text
-            val spoken = device.findObject(By.res("intelligence-computers-dev_phone_builder"))?.spoken
+            val note = By.res("intelligence-away-dev_phone_builder")
+            settingsReveal(note, "Builder Mac's away note")
+            // Builder Mac can go from connecting to out of reach at any moment, and UiAutomator reads one node at a time. A
+            // pick that says the same before and after the note was read makes the two one state.
+            fun pick() = device.findObject(By.res("intelligence-computers-dev_phone_builder"))?.spoken
+            var spoken: String? = null
+            var away: String? = null
+            requireSoon("Builder Mac's pick never read the same on both sides of its note") {
+                spoken = pick()
+                away = device.findObject(note)?.text
+                spoken != null && away != null && pick() == spoken
+            }
             requireThat(spoken == "Builder Mac: $away", "Builder Mac reads \"$spoken\" beside its note \"$away\"")
         }
         still("settings-intelligence-computers")

@@ -125,7 +125,19 @@ extension PhoneJourney {
         XCTAssertTrue(first.waitForAbsence(timeout: 10), "One computer's accounts show at a time")
         let away = settingsPart("intelligence-away-dev_phone_builder")
         XCTAssertTrue(away.waitForPresence(timeout: 10), app.debugDescription)
-        XCTAssertEqual(other.label, "Builder Mac: \(away.label)", "VoiceOver reads the pick by the group's own away note")
+        // Builder Mac can go from connecting to out of reach at any moment, so each look finds the pick and the note in one
+        // read of the screen. The pick takes its new words only at its next layout pass, so a look can still fall between it
+        // and the note; the pair counts once two looks in a row read the same.
+        var steady = PhoneSteadyReading<[String]>(), pair: [String] = []
+        let still = NSPredicate { _, _ in
+            guard let screen = PhoneScreen(self.app),
+                  let pick = screen.first("intelligence-computer-dev_phone_builder", .button),
+                  let note = screen.first("intelligence-away-dev_phone_builder") else { return steady.read(nil) }
+            pair = [pick.label, note.label]
+            return steady.read(pair)
+        }
+        XCTAssertEqual(waitForPhonePredicate(still, object: nil, timeout: 10), .completed, "The pick and the note never held still: \(pair)")
+        XCTAssertEqual(pair.first, pair.last.map { "Builder Mac: \($0)" }, "VoiceOver reads the pick by the group's own away note")
         waitForSteadyTarget(group)
         picture("settings-intelligence-computers")
 
