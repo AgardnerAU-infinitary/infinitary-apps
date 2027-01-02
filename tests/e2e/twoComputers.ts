@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import type { InvokeChannel } from "../../src/shared/ipc";
 import { distantLink } from "../helpers/slowLink";
 import { joinAsView } from "./joinView";
 import { type LaunchedApp, launchApp } from "./launch";
@@ -34,6 +35,37 @@ export const timesBack = (page: Page) =>
     const mac = await window.infinitary.devices.thisMac();
     return mac.role === "view" ? (mac.linkBack ?? 0) : 0;
   });
+
+/** How many changes of each kind, by channel. */
+export type ChangeCounts = Partial<Record<InvokeChannel, number>>;
+
+/**
+ * Follows the changes `page` sends from here on; the wait it answers with ends
+ * once the first mate's computer has taken that many on each channel. What that
+ * computer holds can read as asked halfway through: of three presses of one
+ * switch, the first saves what the last does.
+ */
+export async function changesTaken(page: Page) {
+  const taken = await page.evaluateHandle(() => {
+    const channels: InvokeChannel[] = [];
+    window.infinitary.changes.follow((event) => {
+      if (event.phase === "settled" && event.outcome === "accepted") channels.push(event.channel);
+    });
+    return channels;
+  });
+  return (changes: ChangeCounts, options?: { timeout: number }) =>
+    expect
+      .poll(async () => {
+        const channels = await taken.jsonValue();
+        return Object.fromEntries(
+          Object.keys(changes).map((channel) => [
+            channel,
+            channels.filter((one) => one === channel).length,
+          ]),
+        );
+      }, options)
+      .toEqual(changes);
+}
 
 /** The first mate's app over `userDataDir`, already seeded, and a second that controls it. */
 export function twoComputers(

@@ -54,6 +54,7 @@ import {
 import { boardEntry, boardPage, boardTile, openBoardButton } from "./taskBoard";
 import { browserView, clickOnPage } from "./taskBrowser";
 import {
+  changesTaken,
   distantHome,
   drawnAfter,
   HOME,
@@ -653,6 +654,7 @@ test("the last presses are drawn within a tenth of a second on a distant link", 
     }
 
     const url = await share(page);
+    const taken = await changesTaken(page);
     for (const round of rounds) {
       const on = round % 2 === 0;
       await expect(decisionSwitch(page)).toBeChecked({ checked: !on });
@@ -670,7 +672,11 @@ test("the last presses are drawn within a tenth of a second on a distant link", 
         () => (round === 1 ? pressKey(postSwitch(page), "Enter") : postSwitch(page).click()),
       );
     }
-    await expect.poll(() => homeLink(two)).toBe(true);
+    await taken({
+      "inf:card-links:show-decision": ROUNDS,
+      "inf:card-links:post-switch": ROUNDS,
+    });
+    expect(await homeLink(two)).toBe(true);
     await closeShare(page);
 
     const reader = await shareViewer(two.share.address, url, "Ana");
