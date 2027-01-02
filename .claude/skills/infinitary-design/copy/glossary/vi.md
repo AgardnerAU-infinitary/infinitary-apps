@@ -13,6 +13,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | a panel by <name> | bảng của <tên> | |
 | A phone (the item under Devices) | Một điện thoại | |
 | a stronger model | mô hình mạnh hơn | "Đã chuyển sang mô hình mạnh hơn". |
+| Abandon (a plan card's button) | Từ bỏ | Closes the plan and files none of it; never the word for Cancel. |
 | About (the phone's Settings row) | Giới thiệu | Under This phone; holds the app's version and the privacy policy. |
 | account | tài khoản | |
 | action (an integration's) | thao tác | "Các thao tác của {name}"; kept apart from "tác vụ" (task). |

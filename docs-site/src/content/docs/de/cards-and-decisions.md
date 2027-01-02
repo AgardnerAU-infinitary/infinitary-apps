@@ -395,7 +395,7 @@ In den Apps für iPhone, iPad und Android öffnest du dasselbe Menü, indem du a
 
 ## Einen Plan kritisieren lassen {#critique-a-plan}
 
-Eine Plankarte, die bereit zur Freigabe ist, hat links neben ihrem Hauptknopf einen Knopf **Kritik**.
+Jede Plankarte hat dieselben vier Knöpfe in derselben Reihenfolge: **Sichern und zurückstellen**, **Verwerfen**, **Kritik** und dann ihren Hauptknopf, **Genehmigen und umsetzen**, oder **Nächsten Schritt starten**, wenn nichts, was der Plan aufführt, das Projekt ändert.
 Drück ihn, damit ein unabhängiger Prüfer den Plan liest, bevor du ihn freigibst: Er liest die Karte, deine Worte und den Bericht des Planers, nie das Gespräch des Planers, und prüft, ob Richtung und Zuschnitt des Plans stimmen.
 Nichts wird freigegeben oder geschlossen.
 Die Karte verlässt deinen Stapel sofort, und die nächste Karte kommt nach oben; ihr Verlauf und der Feed sagen, dass die Kritik begonnen hat, und die Zeile des Planers sagt, welches Modell den Plan liest.
@@ -403,7 +403,7 @@ Die Karte kommt zurück, sobald die Kritik da ist und der Planer darauf geantwor
 Der Planer überarbeitet dieselbe Karte: Er ändert den Plan, wo er zustimmt, fragt dich, wo nur deine Wahl entscheidet, und nimmt zusammengeklappt in die Karte auf, was er aus jedem Befund gemacht hat.
 Die Karte beginnt dann mit dem, was die Kritik gefunden hat: wie viele Probleme ernst und wie viele erwähnenswert sind, jedes in einem Satz, und ob der Plan seitdem überarbeitet wurde.
 Was der Prüfer stattdessen tun würde, ist darunter zusammengeklappt, und alles bleibt auf jeder späteren Fassung der Karte, bis du erneut auf „Kritik“ drückst.
-Nachdem sich der Plan geändert hat, heißt der Knopf **Erneut kritisieren**.
+Solange eine Kritik läuft, ist der Knopf abgeblendet und sagt es; sobald eine fertig ist, heißt er **Erneut kritisieren**.
 Automatisch entscheiden und Wischen drücken ihn nie.
 
 **Kritik**, **Beraten** und **Sorgfältig prüfen** haben neben ihren Worten je einen kleinen Pfeil, der das Modell wählt, das prüft.

@@ -73,6 +73,7 @@ export const APPLICATION_SUITES = [
   "named-task-wake.spec.ts",
   "offer-new-version.spec.ts",
   "pi-crew-commands.spec.ts",
+  "plan-card-row.spec.ts",
   "plan-critique.spec.ts",
   "priority-notice.spec.ts",
   "project-folder-follow.spec.ts",

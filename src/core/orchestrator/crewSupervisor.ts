@@ -67,7 +67,7 @@ import { MergeDirections } from "./mergeDirections";
 import { approvalOwner } from "./mergeIssuerWords";
 import { momentsUnsaid } from "./momentsUnsaid";
 import { type OrganizationWaits, organizationWaitsOf } from "./organizationWaits";
-import { endCritiqueAway, PLAN_CRITIQUE } from "./planCritiques";
+import { endCritiqueAway, PLAN_CRITIQUE, redrawPlanCards } from "./planCritiques";
 import {
   checkPlanDeclaration,
   type PlanStartHost,
@@ -1036,6 +1036,7 @@ export class CrewSupervisor {
     this.holdReadable = true;
     this.starts.spent.withdrawLeftovers();
     endReadsCutOff(options.tasks, this.cards, [PLAN_CRITIQUE, REVIEW_ADVICE]);
+    redrawPlanCards(options.tasks, this.cards);
     this.cards.recheckHeld("restart");
   }
 

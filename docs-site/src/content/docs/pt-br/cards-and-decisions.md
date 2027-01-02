@@ -395,7 +395,7 @@ Nos apps de iPhone, iPad e Android, toque na seta, ou mantenha o botão pression
 
 ## Pedir uma crítica de um plano {#critique-a-plan}
 
-Um cartão de plano pronto para aprovar tem um botão **Criticar** à esquerda do botão principal.
+Todo cartão de plano tem os mesmos quatro botões na mesma ordem: **Salvar e adiar**, **Abandonar**, **Criticar** e depois o botão principal, **Aprovar e construir**, ou **Iniciar a próxima etapa** quando nada do que o plano lista muda o projeto.
 Aperte para que um revisor independente leia o plano antes de você aprovar: ele lê o cartão, suas palavras e o relatório do planejador, nunca a conversa do planejador, e vê se a direção e a forma do plano estão certas.
 Nada é aprovado nem fechado.
 O cartão sai da sua pilha na hora e o próximo aparece; a conversa dele e o feed dizem que a crítica começou, e a linha do planejador diz qual modelo está lendo o plano.
@@ -403,7 +403,7 @@ O cartão volta quando a crítica chega e o planejador já respondeu a ela, ou n
 O planejador revisa o mesmo cartão: muda o plano onde concorda, pergunta a você onde só sua escolha decide e recolhe no cartão o que fez com cada apontamento.
 O cartão então abre com o que a crítica encontrou: quantos problemas são graves e quantos são a considerar, cada um em uma frase, e se o plano foi revisado desde então.
 O que o revisor faria no lugar fica recolhido abaixo, e tudo continua em cada versão seguinte do cartão até você pressionar Criticar de novo.
-Depois que o plano muda, o botão passa a ser **Criticar de novo**.
+Enquanto uma crítica está em andamento, o botão fica esmaecido e diz isso; depois que uma termina, ele passa a dizer **Criticar de novo**.
 Decidir automaticamente e deslizar nunca apertam esse botão.
 
 **Criticar**, **Aconselhar** e **Revisar com cuidado** têm cada um uma pequena seta ao lado das palavras que escolhe o modelo que faz a revisão.

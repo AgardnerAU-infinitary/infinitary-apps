@@ -14,6 +14,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | a panel by <name> | {name} 製作的面板 | Avoids 外掛 and 擴充功能 (plugin, extension). |
 | A phone (the item under Devices) | 「手機」 |  |
 | a stronger model | 更強的模型 | As in 已改用更強的模型. |
+| Abandon (a plan card's button) | 放棄 | Closes the plan and files none of it; never the word for Cancel. |
 | About (the phone's Settings row) | 關於 | Under This phone; holds the app's version and the privacy policy. |
 | account | 帳號 | Taiwan's word; 賬戶 or 账号 forms are avoided. |
 | address (a server's) | 位址 | Taiwan's word for a network address, as in 伺服器位址. |
@@ -34,6 +35,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | any device (who the web address's switch lets in to the page) | 任何裝置 | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | 外觀 | Standard. |
 | approval mode (`allowedApprovalModes`, what Crew actions picks) | 核准模式 | The administrator guide's word for Full access, Automatic review and Ask first together. |
+| Approve and build / Save and defer (a plan card's buttons) | 核准並建置 / 儲存並延後 | |
 | Approves secret uses (switch) | 核准使用機密 | The computer's Settings → Devices should show the same words. |
 | Ask first | 先問過你 | a Crew actions mode |
 | Asks first | 先問過你 | Warmer than 先詢問 and still short. |

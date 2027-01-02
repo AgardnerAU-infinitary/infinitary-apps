@@ -15,6 +15,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | a panel by <name> | un panneau de <nom> | |
 | A phone (the item under Devices) | « Un téléphone » |  |
 | a stronger model | un modèle plus puissant | "Passée à un modèle plus puissant". |
+| Abandon (a plan card's button) | Abandonner | Closes the plan and files none of it; never the word for Cancel. |
 | About (the phone's Settings row) | À propos | Under This phone; holds the app's version and the privacy policy. |
 | account | compte | |
 | administrative template (Windows) | modèle d’administration | Windows’s own French name; the Group Policy editor shows « Modèles d’administration ». |
@@ -34,6 +35,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Appearance | Apparence | |
 | approval mode (`allowedApprovalModes`) | mode d’approbation | One of the Crew actions modes an organization's policy allows. |
 | approval screen (a provider's, before its model is turned on) | écran d’approbation | |
+| Approve and build / Save and defer (a plan card's buttons) | Approuver et réaliser / Enregistrer et différer | |
 | Approves secret uses (switch) | Approuve l’utilisation des secrets | The computer's Settings → Devices should show the same words. |
 | Ask before merging | Demander avant de fusionner | |
 | Ask first | Demander d’abord | a Crew actions mode |

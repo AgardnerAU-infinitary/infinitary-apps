@@ -1,12 +1,18 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import type { Core } from "@core/index";
-import { keepPlanShown, planCritiqueOf, withPlanCritique } from "@core/orchestrator/planCritiques";
+import {
+  keepPlanShown,
+  planButtonsFor,
+  planCritiqueOf,
+  withPlanCritique,
+} from "@core/orchestrator/planCritiques";
 import {
   keepFindingShown,
   reviewAdviceOf,
   withReviewAdvice,
 } from "@core/orchestrator/reviewAdvices";
 import type { EmittedAction } from "@core/session/tools";
+import { keepPlanSteps } from "@core/tasks/planSteps";
 import { seedTask } from "@core/tasks/seedTask";
 import { textOf } from "@shared/cardHeadings";
 import { REVIEW_CAREFULLY_WORDS } from "@shared/vocabulary";
@@ -480,8 +486,8 @@ const planner = {
 };
 
 /**
- * A planning task's ready plan card, which the computer gives Critique just before Approve and build (#426, "Critique
- * on plan cards"), raised through the same steps a planner's emit takes, with a card behind it, which comes up when a
+ * A planning task's plan card, whose four buttons the computer draws, Critique just before Approve and build (#426,
+ * "Critique on plan cards"), raised through the same steps a planner's emit takes, with a card behind it, which comes up when a
  * Critique tap takes the plan off the deck until its critique ends (INF-16580).
  */
 export async function seedSwipePlanFixture(core: Core): Promise<Record<string, string>> {
@@ -497,20 +503,28 @@ export async function seedSwipePlanFixture(core: Core): Promise<Record<string, s
     id: planner.cardId,
     title: planner.title,
     body: planner.body,
-    actions: [
-      { id: "abandon", label: "Abandon", declines: true as const },
-      { id: "approve", label: "Approve and build", default: true },
+    planParts: [
+      {
+        id: "tide-board",
+        title: "Post the tide board each morning",
+        goal: "The harbour board shows the next day's tides at six.",
+        kind: "implement" as const,
+        needs: [],
+      },
     ],
   };
+  const actions = planButtonsFor(tasks, planner.id, declared);
+  if (!actions) throw new Error("The seeded plan card is no plan");
   const cards = core.services.supervisor.cards;
   const id = cards.emitCrewmateCard(
     planner.id,
-    withPlanCritique(tasks, planner.id, undefined, declared, declared),
+    withPlanCritique(tasks, planner.id, undefined, declared, { ...declared, actions }),
     "Plan the tide board",
     "Opus 5.5",
     "on Mac mini",
   );
   keepPlanShown(tasks, planner.id, id, declared);
+  keepPlanSteps(tasks, planner.id, cards.get(id), declared);
   const behind = core.services.supervisor.addFirstmateCard({
     ...planner.behind,
     actions: [

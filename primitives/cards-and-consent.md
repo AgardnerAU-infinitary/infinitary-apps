@@ -269,7 +269,7 @@ and never one the current card does not offer.
 ## Uses
 
 - Completion merge offer: a crewmate's finished change, with the host's merge and discard pair, settle facts, risk chart and required actions.
-- Plan and preview approval: Approve and build, Save and defer and Abandon under `HANDOFF`.
+- Plan approval: the four buttons the app draws on every plan card, Save and defer, Abandon, Critique and the approval (`src/core/orchestrator/planCards.ts`), under `HANDOFF`.
 - The idle ladder's stall card (`card-stall-<task>`) with Nudge, Back to backlog and Discard, and a reply row the first mate answers (`Card.answeredBy`).
 - The next-move check's card (`card-next-move-<task>`) with Start it and Leave it, and a reply row the first mate answers (`docs/report-sort.md`, "The next-move check").
 - The decision on a part the captain stopped that is left as its parent's last open part (`card-last-part-<task>`) with Start now and Keep it waiting, and a reply row the first mate answers (`docs/report-sort.md`, "The last part the captain stopped").

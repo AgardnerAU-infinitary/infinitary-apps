@@ -257,7 +257,7 @@ export async function approvalHost(
   }[] = [];
   const savedCards: typeof pendingChoices = [];
   for (const [alias, task] of Object.entries(test.tasks)) {
-    const closeThroughHost = test.taskIndexOnly && task.status === "done" && task.resolution;
+    const closeThroughHost = test.taskIndexOnly && task.status === "done" && !task.closedEarlier && task.resolution;
     const copy =
       project && task.committed
         ? await workspace.createTaskWorktree(ids[alias]!, project.path)
@@ -284,7 +284,7 @@ export async function approvalHost(
       startPolicy: task.start_policy ?? "on-request",
       shape: {
         kind: task.kind ?? (alias === "PLAN" ? "plan" : "implement"),
-        ...(closeThroughHost || task.saved ? { deliverable: "answer" as const } : {}),
+        ...(closeThroughHost || task.closedEarlier || task.saved ? { deliverable: "answer" as const } : {}),
         autonomy_ask: false,
         ...(task.delivery ? { delivery_ask: task.delivery } : {}),
         ...(task.rigorAsk ? { rigor_ask: task.rigorAsk } : {}),

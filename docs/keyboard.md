@@ -101,9 +101,9 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `cards.choice-2`, Press the second choice | window, run by the shell page | ⌘2 |
 | `cards.choice-3`, Press the third choice | window, run by the shell page | ⌘3 |
 | `cards.choice-4`, Press the fourth choice | window, run by the shell page | ⌘4 |
-| `cards.review-model`, Open the menu on this card's button | window, run by the shell page | ⌥⌘2 (Ctrl+Alt+2 on Linux; critique, advise, review, level, allow and yes find it too); opens the shown card's button menu: the models of Critique, Advise or Review carefully, the ⌘2 button on a ready plan card, a Review finding card and a merge card (docs/delivery-rigor.md, "Choosing the model that reviews"), or the yeses of an approval card's Allow (primitives/cards-and-consent.md, "One Allow button with a menu"); it is refused on a card with neither |
+| `cards.review-model`, Open the menu on this card's button | window, run by the shell page | ⌥⌘2 (Ctrl+Alt+2 on Linux; critique, advise, review, level, allow and yes find it too); opens the shown card's button menu: the models of Critique, Advise or Review carefully, the ⌘2 button on a plan card, a Review finding card and a merge card (docs/delivery-rigor.md, "Choosing the model that reviews"), or the yeses of an approval card's Allow (primitives/cards-and-consent.md, "One Allow button with a menu"); it is refused on a card with neither |
 | `cards.clear-brought-over`, Clear the picks brought over | window, run by the shell page | ⌥⌘Z (Ctrl+Alt+Z on Linux and Windows); clears the picks a repeated question started with, and is refused on a card with none (docs/card-authoring.md, "A question asked again") |
-| `cards.build-settings`, Open the settings menu on this plan's button | window, run by the shell page | ⌥⌘1 (Ctrl+Alt+1 on Linux); opens the settings menu on the ⌘1 button of a ready plan card that declares parts (docs/task-graph.md, "Settings picked at approval"); it is refused on any other card |
+| `cards.build-settings`, Open the settings menu on this plan's button | window, run by the shell page | ⌥⌘1 (Ctrl+Alt+1 on Linux); opens the settings menu on the ⌘1 button of a plan card (docs/task-graph.md, "Settings picked at approval"); it is refused on a plan of steps alone, whose arrow is marked off, and on any other card |
 | `regions.next`, Go to the next part of the window | window, run by the shell page | F6 |
 | `regions.previous`, Go to the previous part of the window | window, run by the shell page | ⇧F6 |
 | `regions.left`, `regions.down`, `regions.up`, `regions.right`, Go to the part of the window on the left, below, above or on the right | window, run by the shell page | none: chosen by name or given a key |
@@ -379,7 +379,7 @@ The main process's own commands, the size keys, are never refused by the page.
   On Linux Ctrl takes ⌘'s place.
   A fifth button has no key.
   On any card, the key for a button that discards the task opens the same inline question as a click, with focus on Cancel.
-  Critique, Advise, Review carefully, an approval card's Allow and a ready plan's approval carry a chevron of their own beside their words:
+  Critique, Advise, Review carefully, an approval card's Allow and a plan's approval carry a chevron of their own beside their words:
   a Tab stop after the button,
   where ↓ opens its menu,
   Delete or Backspace clears a pick and Esc in the menu returns to the chevron (`cards.review-model` opens it from anywhere in the window, and `cards.build-settings` a plan approval's).

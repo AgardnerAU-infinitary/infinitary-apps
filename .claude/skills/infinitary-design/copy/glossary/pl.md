@@ -19,6 +19,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | a panel by <name> | panel od <nazwa> | |
 | A phone (the item under Devices) | „Telefon” | Quoted mid-sentence. |
 | a stronger model | mocniejszy model | |
+| Abandon (a plan card's button) | Porzuć | Closes the plan and files none of it; never the word for Cancel. |
 | About (the phone's Settings row) | O aplikacji | Under This phone; holds the app's version and the privacy policy. |
 | account | konto | |
 | action (an integration action) | działanie | |
@@ -39,6 +40,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | any device (who the web address's switch lets in to the page) | każde urządzenie | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | Wygląd | As macOS Polish names it. |
 | approval mode (`allowedApprovalModes`) | tryb zatwierdzania | One of the Crew actions modes an organization's policy allows. |
+| Approve and build / Save and defer (a plan card's buttons) | Zatwierdź i zbuduj / Zapisz i odłóż | |
 | Approves secret uses (switch) | Zatwierdza użycia sekretów | The computer's Settings → Devices should show the same words. |
 | Ask first | Najpierw pytaj | a Crew actions mode |
 | Asks first | Najpierw pyta | |

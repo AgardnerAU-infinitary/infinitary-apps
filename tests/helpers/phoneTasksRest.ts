@@ -1,10 +1,12 @@
 import type { Core } from "@core/index";
 import {
   keepPlanShown,
+  planButtonsFor,
   planCritiqueOf,
   recordCritiqueRun,
   withPlanCritique,
 } from "@core/orchestrator/planCritiques";
+import { keepPlanSteps } from "@core/tasks/planSteps";
 import { seedTask } from "@core/tasks/seedTask";
 import { taskGroupPutOffByYou, taskGroupWaitingOnOthers } from "@shared/i18n/messages.generated";
 import { taskPriorityLevelWords } from "@shared/taskPriority";
@@ -121,17 +123,25 @@ function seedAwayPlan(core: Core) {
     id: "tasks-rest-plan-card",
     title: "Survey the buoys in two passes",
     body: "<p>The outer channel first, then the harbour mouth.</p>",
-    actions: [
-      { id: "abandon", label: "Abandon", declines: true as const },
-      { id: "approve", label: "Approve and build", default: true },
+    planParts: [
+      {
+        id: "buoy-survey",
+        title: "Survey the outer channel's buoys",
+        goal: "Every buoy in the outer channel has its light and position on record.",
+        kind: "implement" as const,
+        needs: [],
+      },
     ],
   };
+  const actions = planButtonsFor(tasks, task.id, declared);
+  if (!actions) throw new Error("The seeded plan card is no plan");
   const card = supervisor.cards.emitCrewmateCard(
     task.id,
-    withPlanCritique(tasks, task.id, undefined, declared, declared),
+    withPlanCritique(tasks, task.id, undefined, declared, { ...declared, actions }),
     task.title,
   );
   keepPlanShown(tasks, task.id, card, declared);
+  keepPlanSteps(tasks, task.id, supervisor.cards.get(card), declared);
   supervisor.cards.closeOut({ kind: "crewmate", taskId: task.id }, "idle");
   const version = planCritiqueOf(tasks.get(task.id))?.shown?.version;
   if (!version) throw new Error("The plan card must be ready before it goes for its critique");

@@ -4249,7 +4249,7 @@
     {
       "name": "a plan's critique",
       "in": "orchestrator",
-      "about": "A second model's read of a ready plan card, started by the captain's Critique press",
+      "about": "A second model's read of a plan card, started by the captain's Critique press",
       "states": ["running", "done", "not run"],
       "moves": [
         {
