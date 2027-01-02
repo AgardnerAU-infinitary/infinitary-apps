@@ -51,6 +51,9 @@ function laidOutHeight(element: Element): number {
  */
 function heldHeight(shown: HTMLElement): number {
   const laidOut = laidOutHeight(shown);
+  // A phone's card reaches past its surface under the page's bars, so its surface's own box says it.
+  const plate = shown.querySelector("[data-card-plate]");
+  if (plate) return Math.max(laidOut, laidOutHeight(plate));
   return shown.scrollHeight > laidOut + 1 ? shown.scrollHeight : laidOut;
 }
 

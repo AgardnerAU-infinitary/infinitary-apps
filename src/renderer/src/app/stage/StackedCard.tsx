@@ -101,6 +101,7 @@ import { AdminStep, terminalSource } from "../../devices/AdminStep";
 import { useConnectionNoticeCovers } from "../../devices/RemoteControl";
 import { changesOff, changesOffWords, doneThereWords, isView } from "../../devices/viewWords";
 import { isCardOverlayPage } from "../../overlay/overlayPage";
+import { CardCount } from "../../phone/PhonePager";
 import { PhoneRisk } from "../../phone/PhoneRisk";
 import { usePhoneLayout } from "../../phone/phoneLayout";
 import type { CardKindContribution } from "../../plugins/contributions";
@@ -1180,6 +1181,7 @@ export function StackedCard({
         }
         unsafeData={card.unsafeData}
         phone={phone}
+        count={phone ? <CardCount /> : undefined}
         thread={
           threadBelow && !bodyPending && !bare ? (
             <div ref={belowRef} data-card-thread-below="">
