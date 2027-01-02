@@ -105,7 +105,7 @@ function draftFromPastCard(text: string): void {
 /**
  * One stack entry's surface - a live card with its thread, a task record,
  * or a past card - for whichever role it has on the stage. Only the shown
- * entry is `active`: a prepared successor draws its body alone, and a
+ * entry is `active`: a prepared entry draws its body alone, and a
  * leaving drawing keeps its look, but neither can act.
  */
 export function EntrySurface({

@@ -20,6 +20,7 @@ import {
   PANEL_DRAFT_ACTION,
   PANEL_LINE_PEEK_ACTION,
   PANEL_OPEN_SETTINGS_ACTION,
+  PANEL_REST_ACTION,
   panelDraftSchema,
 } from "../../../src/shared/plugins/panelActionIds";
 import { PANEL_DRAFT_MAX } from "../../../src/shared/personal/contracts";
@@ -260,6 +261,7 @@ async function onPointAction(id: string, value: unknown): Promise<unknown> {
       if (typeof arg?.cardId !== "string" || !(await pressed())) return false;
       return native({ type: "point", op: "card", cardId: arg.cardId });
     case "point.peekTask":
+    case PANEL_REST_ACTION:
     case PANEL_LINE_PEEK_ACTION:
       return undefined;
     default:

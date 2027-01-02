@@ -135,7 +135,7 @@ function inRetiredEntry(shell: HTMLElement, element: Element): boolean {
  * is `ready` - its current document drew at its width - then eases once,
  * centre-fixed, while the stage crossfades the drawings. Natural height is
  * measured from the shown entry alone, never from a drawing that is leaving
- * or a successor being prepared. Geometry is presentation only: neither
+ * or an entry being prepared. Geometry is presentation only: neither
  * controls nor intrinsic frame heights wait on it.
  */
 export function useCardPresentation(

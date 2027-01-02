@@ -28,7 +28,7 @@ function headHeight(body: HTMLElement): number {
 /**
  * A remounted card waits for its body to draw before restoring the saved
  * reading place. Only a `shown` copy is where the captain reads: the stage
- * prepares a live card's successor unseen and bare, with less room to
+ * prepares a live card unseen and bare, with less room to
  * scroll, so a prepared or leaving copy saves nothing and its restore stays
  * pending - a restore its final height cuts short is not the captain's place
  * (INF-2043). Showing the copy restores the place again.

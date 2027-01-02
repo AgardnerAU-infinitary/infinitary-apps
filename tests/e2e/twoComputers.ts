@@ -54,14 +54,20 @@ export function twoComputers(
 export async function distantHome(
   start: () => Promise<LaunchedApp>,
   link: LinkSpeed = { roundTripMs: 0 },
+  options: Parameters<typeof joinAsView>[3] = {},
 ) {
   const home = await start();
   let between: Awaited<ReturnType<typeof distantLink>> | undefined;
   try {
-    const view = await joinAsView(home, VIEW, async (at) => {
-      between = await distantLink(at, link);
-      return between.at;
-    });
+    const view = await joinAsView(
+      home,
+      VIEW,
+      async (at) => {
+        between = await distantLink(at, link);
+        return between.at;
+      },
+      options,
+    );
     const through = between as unknown as Awaited<ReturnType<typeof distantLink>>;
     const two = {
       home,
