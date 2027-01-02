@@ -47219,6 +47219,18 @@
                     "type": "boolean",
                     "const": true
                   },
+                  "off": {
+                    "type": "string",
+                    "enum": [
+                      "critique-running"
+                    ]
+                  },
+                  "menuOff": {
+                    "type": "string",
+                    "enum": [
+                      "no-crewmate"
+                    ]
+                  },
                   "sendDraft": {
                     "type": "string"
                   },
@@ -50025,6 +50037,18 @@
                       "type": "boolean",
                       "const": true
                     },
+                    "off": {
+                      "type": "string",
+                      "enum": [
+                        "critique-running"
+                      ]
+                    },
+                    "menuOff": {
+                      "type": "string",
+                      "enum": [
+                        "no-crewmate"
+                      ]
+                    },
                     "sendDraft": {
                       "type": "string"
                     },
@@ -51681,6 +51705,18 @@
                     "builds": {
                       "type": "boolean",
                       "const": true
+                    },
+                    "off": {
+                      "type": "string",
+                      "enum": [
+                        "critique-running"
+                      ]
+                    },
+                    "menuOff": {
+                      "type": "string",
+                      "enum": [
+                        "no-crewmate"
+                      ]
                     },
                     "sendDraft": {
                       "type": "string"
@@ -59871,6 +59907,18 @@
                         "type": "boolean",
                         "const": true
                       },
+                      "off": {
+                        "type": "string",
+                        "enum": [
+                          "critique-running"
+                        ]
+                      },
+                      "menuOff": {
+                        "type": "string",
+                        "enum": [
+                          "no-crewmate"
+                        ]
+                      },
                       "sendDraft": {
                         "type": "string"
                       },
@@ -61551,6 +61599,18 @@
                     "builds": {
                       "type": "boolean",
                       "const": true
+                    },
+                    "off": {
+                      "type": "string",
+                      "enum": [
+                        "critique-running"
+                      ]
+                    },
+                    "menuOff": {
+                      "type": "string",
+                      "enum": [
+                        "no-crewmate"
+                      ]
                     },
                     "sendDraft": {
                       "type": "string"
@@ -64615,6 +64675,18 @@
                 "builds": {
                   "type": "boolean",
                   "const": true
+                },
+                "off": {
+                  "type": "string",
+                  "enum": [
+                    "critique-running"
+                  ]
+                },
+                "menuOff": {
+                  "type": "string",
+                  "enum": [
+                    "no-crewmate"
+                  ]
                 },
                 "sendDraft": {
                   "type": "string"
@@ -118470,6 +118542,31 @@
                     "waitingFor"
                   ]
                 },
+                "crewMove": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "to": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "waiting",
+                        "moving"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to",
+                    "state"
+                  ]
+                },
                 "modelSwitch": {
                   "type": "object",
                   "properties": {
@@ -121382,6 +121479,31 @@
               "waitingFor"
             ]
           },
+          "crewMove": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "waiting",
+                  "moving"
+                ]
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "state"
+            ]
+          },
           "modelSwitch": {
             "type": "object",
             "properties": {
@@ -124201,6 +124323,31 @@
                     "waitingFor"
                   ]
                 },
+                "crewMove": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "to": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "waiting",
+                        "moving"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to",
+                    "state"
+                  ]
+                },
                 "modelSwitch": {
                   "type": "object",
                   "properties": {
@@ -126991,6 +127138,31 @@
                     "to",
                     "state",
                     "waitingFor"
+                  ]
+                },
+                "crewMove": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "to": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "waiting",
+                        "moving"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to",
+                    "state"
                   ]
                 },
                 "modelSwitch": {
@@ -140997,6 +141169,31 @@
                 "waitingFor"
               ]
             },
+            "crewMove": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "to": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "waiting",
+                    "moving"
+                  ]
+                }
+              },
+              "required": [
+                "from",
+                "to",
+                "state"
+              ]
+            },
             "modelSwitch": {
               "type": "object",
               "properties": {
@@ -143836,6 +144033,31 @@
                 "to",
                 "state",
                 "waitingFor"
+              ]
+            },
+            "crewMove": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "to": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "waiting",
+                    "moving"
+                  ]
+                }
+              },
+              "required": [
+                "from",
+                "to",
+                "state"
               ]
             },
             "modelSwitch": {
@@ -146679,6 +146901,31 @@
                     "to",
                     "state",
                     "waitingFor"
+                  ]
+                },
+                "crewMove": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "to": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "waiting",
+                        "moving"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to",
+                    "state"
                   ]
                 },
                 "modelSwitch": {
@@ -219708,6 +219955,38 @@
                                     }
                                   ]
                                 },
+                                "crewMove": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "from": {
+                                          "type": "string",
+                                          "minLength": 1
+                                        },
+                                        "to": {
+                                          "type": "string",
+                                          "minLength": 1
+                                        },
+                                        "state": {
+                                          "type": "string",
+                                          "enum": [
+                                            "waiting",
+                                            "moving"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "from",
+                                        "to",
+                                        "state"
+                                      ]
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
                                 "closedReason": {
                                   "anyOf": [
                                     {
@@ -227723,6 +228002,38 @@
                   }
                 ]
               },
+              "crewMove": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "to": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "waiting",
+                          "moving"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to",
+                      "state"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "closedReason": {
                 "anyOf": [
                   {
@@ -229031,6 +229342,18 @@
                   "builds": {
                     "type": "boolean",
                     "const": true
+                  },
+                  "off": {
+                    "type": "string",
+                    "enum": [
+                      "critique-running"
+                    ]
+                  },
+                  "menuOff": {
+                    "type": "string",
+                    "enum": [
+                      "no-crewmate"
+                    ]
                   },
                   "sendDraft": {
                     "type": "string"
@@ -233254,6 +233577,31 @@
                     "waitingFor"
                   ]
                 },
+                "crewMove": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "to": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "waiting",
+                        "moving"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to",
+                    "state"
+                  ]
+                },
                 "modelSwitch": {
                   "type": "object",
                   "properties": {
@@ -236115,6 +236463,31 @@
                     "to",
                     "state",
                     "waitingFor"
+                  ]
+                },
+                "crewMove": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "to": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "waiting",
+                        "moving"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to",
+                    "state"
                   ]
                 },
                 "modelSwitch": {
