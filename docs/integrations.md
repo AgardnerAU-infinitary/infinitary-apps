@@ -1461,7 +1461,7 @@ boat.dev and Agent37 are connected once and serve every project:
 one row of kind `cloud-sandboxes` per account,
 over `src/core/environments/cloudSandboxes.ts` (`providers/cloud/cloudIntegration.ts`).
 A project never names one: its Runs on says only Cloud sandbox ([Worker environments](worker-environments.md#cloud-sandboxes)).
-The kind is addable where the first mate's computer runs macOS or Linux, and a view that does not list the `cloud-sandboxes` change is given neither the rows nor the kind, as with Discord's.
+The kind is addable whatever system the first mate's computer runs, and a view that does not list the `cloud-sandboxes` change is given neither the rows nor the kind, as with Discord's.
 
 - **Connecting.**
   The Connections box has a chip for each provider under "Cloud sandboxes", with a plus until that provider's rules allow its logo.

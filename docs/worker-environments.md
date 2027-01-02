@@ -340,6 +340,7 @@ So a crewmate reads one form whether its commands run in Git Bash or inside, and
 
 `insidePaths.ts` is the one place that turns one form into the other, for the file tools, the files that cross and the words of the app's commands.
 It finds a task's folders in a text, in any form Windows writes them, and leaves every other path as its writer meant it.
+A command the app keeps and starts inside itself - a stop, a page's start or a protected run - names those folders as they are inside when it starts.
 Linux allows names that Windows refuses, such as `10:30.png` or `nul`.
 Such a file crosses under the name WSL and Cygwin give it on a Windows drive, with each refused letter 0xF000 higher, and goes back as it was.
 
@@ -440,8 +441,9 @@ The keys are on the first mate's computer, so that computer runs the task's conv
 A started task leaves its sandbox only for that computer,
 from which it can move on to another,
 and none moves into one ([Off a cloud sandbox](helper/off-a-cloud-sandbox.md)).
-On a Windows computer no provider can be connected, and a task already set to a cloud sandbox is refused by name before anything is made (`cloudSandboxes.ts`).
+That computer can run macOS, Linux or Windows.
 A session on Claude or Pi goes there, and one on Antigravity is refused by name (`providerEnters`), since its program runs its own commands on the computer.
+From a Windows computer one on Claude is refused by name too, since the tools that stand in for its own inside (`ClaudeInsideTools`) know no path of Windows.
 Claude's client,
 its conversation and its sign-in stay on the computer,
 and its Read,
@@ -498,7 +500,29 @@ Each change, a lease that runs out included, sends the task's row again, and the
 
 A destroy is done once the provider takes it, which ends the billing. boat.dev erases the data behind it afterwards, for up to six hours.
 
-The driver runs inside the app, which alone holds the key, and each command's shell reaches it by a socket only this user can open (`ExecGate`).
+The driver runs inside the app,
+which alone holds the provider's key,
+and each command's shell reaches it through a gate (`ExecGate`),
+the same on every system:
+`exec.sh` speaks HTTP to it with curl,
+and a file only this user can open gives curl the way there and the gate's own key.
+A request without that key is refused before anything is read from it (`gateKey.bounded.test.ts`).
+That file is in the connection's own folder, since a Mac deletes one left in `/tmp` after about three days.
+The way is a socket in `/tmp`, where its path is short enough, or on Windows, where Node opens no socket that curl can reach, a port of loopback.
+
+On Windows three more things differ:
+
+- Git Bash runs `exec.sh`, and curl is the one Git for Windows brings.
+- The app's own commands leave their words and values with the gate and name only a ticket (`GateFace`), since Windows programs and a shell split a command line differently.
+  Windows ends a program with no word to it,
+  so the gate is told of an end the app asks for;
+  when a crewmate's shell is ended,
+  its job ends curl too,
+  and the gate ends a command whose output nobody takes.
+- boat.dev and Agent37 are reached with Git's own `ssh.exe` (`gitForWindows.ts`), which can share no connection there, so each command waits for a handshake of its own.
+
+Without Git Bash, or for those two without Git's own OpenSSH, a task is refused before a machine is made, in the words a Hyper-V task gets.
+
 The driver makes an SSH key of its own for boat.dev and for Agent37, in the app's folder. boat.dev names each machine's host key, and Agent37's is kept from its first answer.
 A session needs no journal where its stream lives as long as the command, as all three do; the kit checks the journal over each of them.
 A page a crewmate starts inside opens in the task's browser over the same stream, and no driver asks a provider for a public address.
@@ -523,6 +547,7 @@ A first mate that steps down for one that took over leaves its machines to their
 `worker-environments.yml` runs the kit on Docker and Podman for each change to the standard, the host, a driver or the app's use of them (`docs/testing/own-files-checks.md`).
 It runs it on WSL and Hyper-V too, on GitHub's hosted Windows Server, whose Hyper-V gets a switch of its own first.
 Beside them `src/core/environments/windowsLinux.integration.test.ts` takes a task through each by the app's own code, from its opening to its close.
+On WSL `windowsCloud.integration.test.ts` does the same with a cloud sandbox, whose provider is a stand-in and whose machine is a Linux of WSL's with a real SSH server.
 GitHub's Macs cannot start a virtual machine, so a change to the container driver or the kit also runs it on Apple `container`, on a Mac whose `container` service is running:
 
 ```sh

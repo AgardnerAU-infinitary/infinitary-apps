@@ -352,6 +352,7 @@
         "!src/core/claude/claudeInsideTools.integration.test.ts",
         "!src/core/environments/copyInside.integration.test.ts",
         "!src/core/environments/cloudTask.integration.test.ts",
+        "!src/core/environments/windowsCloud.integration.test.ts",
         "!src/core/environments/windowsLinux.integration.test.ts",
         "!src/core/claude/claudeAccess.integration.test.ts",
         "!src/core/claude/claudeNetwork.integration.test.ts",

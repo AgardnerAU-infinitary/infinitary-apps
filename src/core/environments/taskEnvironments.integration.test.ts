@@ -159,7 +159,11 @@ describe.skipIf(process.platform === "win32")("a task's container", () => {
     expect(await tasks.insideOf("in-a-working-copy")).toBeUndefined();
     await tasks.open(one);
     const inside = await tasks.insideOf(taskId);
-    expect(inside).toEqual({ name: "Docker", exec: expect.any(Function) });
+    expect(inside).toEqual({
+      name: "Docker",
+      exec: expect.any(Function),
+      commandInside: expect.any(Function),
+    });
     const run = await inside?.exec(["/bin/sh", "-c", 'printf %s "$KEY"'], {
       KEY: "an invented value",
     });

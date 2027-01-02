@@ -96,7 +96,7 @@ export type ComputerBrowsersOptions = {
   keysDir: string;
   load?: LoadLine;
   /** The containers of this computer's tasks, where their pages are served. */
-  environments?: Pick<TaskEnvironments, "enterOf" | "loopback">;
+  environments?: Pick<TaskEnvironments, "enterOf" | "commandInside" | "loopback">;
   /** Stops one of a task's own background jobs here by its id, through its load command's cancel (`JobManager.stopOwned`). */
   stopJob?: (task: string, jobId: string) => Promise<JobStop | undefined>;
   /** Told the shell a command came from once it reached this computer (`AxiChannelOptions.answering`). */
@@ -299,6 +299,8 @@ export class ComputerBrowsers {
             starts: new PageStarts({
               folderOf: options.taskFolder,
               enterOf: (task) => options.environments?.enterOf(task),
+              commandInside: (task, command) =>
+                options.environments?.commandInside(task, command) ?? command,
               inside: async (task) => options.environments?.loopback(task),
             }),
           }

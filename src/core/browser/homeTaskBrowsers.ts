@@ -62,7 +62,7 @@ export type HomeBrowserOptions = {
   audit?: HomeBrowserAudit;
   stores?: HomeBrowsers;
   /** The containers of this computer's tasks, where their pages are served. */
-  environments?: Pick<TaskEnvironments, "enterOf" | "loopback">;
+  environments?: Pick<TaskEnvironments, "enterOf" | "commandInside" | "loopback">;
 };
 
 export function startTaskBrowsers(options: HomeBrowserOptions): HomeBrowsers | undefined {
@@ -138,6 +138,8 @@ export function createHomeBrowserStores(options: HomeBrowserOptions): HomeBrowse
     starts: new PageStarts({
       folderOf: (taskId) => join(paths.crewmatesDir, taskId),
       enterOf: (taskId) => options.environments?.enterOf(taskId),
+      commandInside: (taskId, command) =>
+        options.environments?.commandInside(taskId, command) ?? command,
       inside: async (taskId) => options.environments?.loopback(taskId),
     }),
     inside: async (taskId) => options.environments?.loopback(taskId),

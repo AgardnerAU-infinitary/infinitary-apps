@@ -640,18 +640,19 @@ export function providerFencesReaders(id: string): boolean {
 /**
  * Whether a backend works on a task whose commands run in this environment
  * (docs/worker-environments.md, "In the app"). Antigravity's program runs its
- * commands on the computer. A Linux on Windows shares no file with Claude's own
- * tools, and the app's that stand in for them inside (`ClaudeInsideTools`)
- * know no path of Windows.
+ * commands on the computer. A Linux on Windows, or a cloud sandbox of a Windows
+ * computer's, shares no file with Claude's own tools, and the app's that stand
+ * in for them inside (`ClaudeInsideTools`) know no path of Windows. `system` is
+ * the computer's the first mate lives on, which alone reaches a cloud sandbox.
  */
-export function backendEnters(backend: BackendId, kind: EnvironmentKind): boolean {
+export function backendEnters(backend: BackendId, kind: EnvironmentKind, system: string): boolean {
   if (backend === "antigravity") return false;
-  return backend !== "claude" || kind === CLOUD || !isWindowsRuntime(kind);
+  return backend !== "claude" || !(kind === CLOUD ? system === "win32" : isWindowsRuntime(kind));
 }
 
 /** The same by a provider's id, so that a task is never routed to a model that could not work there. */
-export const providerEnters = (id: string, kind: EnvironmentKind): boolean =>
-  backendEnters(backendForProvider(id), kind);
+export const providerEnters = (id: string, kind: EnvironmentKind, system: string): boolean =>
+  backendEnters(backendForProvider(id), kind, system);
 
 /** Providers whose accounts ride Pi's in-process runtime. */
 export function isPiProvider(id: string): boolean {

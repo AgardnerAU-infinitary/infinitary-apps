@@ -24,6 +24,7 @@ import { seatTool } from "../axi/appToolWords";
 import { notEntered } from "../environments/runtimeFacts";
 import type { MoveRefusal } from "../placed/automaticPlacement";
 import { type ComputerSaid, movePlace } from "../placed/hoursEnd";
+import { hostPlatform } from "../platform";
 import { spentWhereServed } from "../routing/spentAllowance";
 import type { TaskRecord } from "../storage/taskRecords";
 import { reviewOpen } from "../tasks/movingOffLine";
@@ -400,7 +401,7 @@ export class ComputerMoveEligibility {
     const model = this.modelOfTask(record);
     if (!runsIn || !model) return undefined;
     const backend = backendForProvider(servedProviderOf(model.provider));
-    if (backendEnters(backend, runsIn)) return undefined;
+    if (backendEnters(backend, runsIn, hostPlatform())) return undefined;
     return { kind: "placement", ...saidLine(notEntered(runsIn, backend)) };
   }
 
