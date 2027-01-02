@@ -479,6 +479,7 @@
   "cardCritiqueNoModel": "今は引き受けられるモデルがありません。",
   "cardCritiqueNotRevised": "プランは、この批評が読んだ版のままです。",
   "cardCritiqueNotRun": "批評は実行されませんでした",
+  "cardCritiqueOffRunning": "批評が進行中です。見つかった内容とともにこのカードが戻ります。",
   "cardCritiquePickedMiss": "{model}では実行していません。{reason}。",
   "cardCritiquePressAgain": "もう一度たずねるには「批評」を押してください。",
   "cardCritiqueRevised": "この批評のあとにプランが改訂されました。",
@@ -555,6 +556,23 @@
   "cardFilesSavedAll": "「ダウンロード」のフォルダ {folder} に保存しました",
   "cardFilesShowAll": "すべて表示",
   "cardFilesShowFewer": "表示を減らす",
+  "cardFilesWaitHere": {
+    "plural": "count",
+    "other": "このコンピュータの別のウィンドウで{items}が送信を待っています。"
+  },
+  "cardFilesWaitLast": "{line}{without}",
+  "cardFilesWaitOn": {
+    "plural": "count",
+    "other": "{device}で{items}が送信を待っています。"
+  },
+  "cardFilesWaitWithout": {
+    "plural": "count",
+    "other": "ここからの回答には含まれません。"
+  },
+  "cardFilesWaitedOn": {
+    "plural": "count",
+    "other": "{device}に最後につながったとき（{when}）、{items}が送信を待っていました。"
+  },
   "cardFirstmateCrewOnlyBody": "{provider} は乗組員だけを動かすようになったため、Infinitary は一等航海士を別のサブスクリプションの {model} に移しました。最近の会話の続きから再開します。",
   "cardFirstmateCrewOnlyChoose": "一等航海士の別のモデルを選ぶには、設定 → インテリジェンス を開いてください。",
   "cardFirstmateCrewOnlyOpen": "設定を開く",
@@ -579,6 +597,10 @@
   "cardFollowsOpenBrowser": "このタスクのブラウザを開き、あなたが操作します。返すまで乗組員は待ちます。",
   "cardFollowsOpenSettings": "設定の該当箇所を開き、このカードを閉じます。あなたが操作するまで何も変わりません。",
   "cardFollowsOpenWrapped": "あなたの Wrapped の画像を開き、このカードを閉じます。ほかは何も変わりません。",
+  "cardFollowsPlanAbandon": "この計画を閉じます。タスクは一つも登録されず、開始もされません。",
+  "cardFollowsPlanApprove": "ここに挙げたタスクを登録し、それぞれできるだけ早く開始します。",
+  "cardFollowsPlanApprovePicked": "あなたの回答で選ばれたタスクを登録し、それぞれできるだけ早く開始します。",
+  "cardFollowsPlanSave": "この計画をバックログに移し、選んだ内容を残します。もう一度開始するとカードが戻ります。",
   "cardFollowsSavedSignIn": "このタスクのブラウザで、保存したサインインを使ってサインインします。その後、乗組員が作業を続けます。",
   "cardFollowsUntilClose": "選んだ内容を残したまま、このカードを後回しにします。待っているタスクが閉じると戻ります。",
   "cardFollowsUntilDate": "選んだ内容を残したまま、このカードを後回しにします。決めた時刻に戻ります。",
@@ -743,10 +765,14 @@
   "cardPicturesUnreadSettings": "設定を開く",
   "cardPicturesUnreadTitle": "一等航海士のモデルは画像を読めません",
   "cardPicturesUnreadWaits": "画像付きのメッセージは保存され、待機しています。一等航海士は {model} で答えていますが、このモデルは文字しか読めません。画像のないメッセージは引き続き届きます。",
+  "cardPlanAbandon": "破棄",
+  "cardPlanApproveAndBuild": "承認して実装",
   "cardPlanCritique": "批評",
   "cardPlanCritiqueAgain": "もう一度批評",
   "cardPlanCritiqueStarted": "批評を開始しました。批評が届くとこのカードが戻ります。",
   "cardPlanCritiqueStartedWords": "批評を開始しました（あなたの言葉：{words}）。批評が届くとこのカードが戻ります。",
+  "cardPlanSaveAndDefer": "保存して後回し",
+  "cardPlanStartNextStep": "次のステップを開始",
   "cardPostAnswer": "カードを開いて回答",
   "cardPostAsks": "意見を募集中",
   "cardPostChoices": {

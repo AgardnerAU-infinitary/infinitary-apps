@@ -8,6 +8,7 @@ import {
   generatedPaths,
   git,
   gitFolderOf,
+  NO_LAZY_FETCH,
   REMOTE_TIMEOUT_MS,
 } from "../workspace/git";
 import { removeLeftOverLocks } from "../workspace/gitLeftOverLocks";
@@ -250,16 +251,18 @@ export async function verifiedStackReplay(
   )
     return false;
   try {
+    // A version this clone lacks verifies nothing, and is not asked for.
+    const meets = (...args: string[]) => git(dir, ["merge-base", ...args], { env: NO_LAZY_FETCH });
     let previous = replay.original;
-    await git(dir, ["merge-base", "--is-ancestor", previous.base, previous.head]);
-    await git(dir, ["merge-base", "--is-ancestor", previous.head, child]);
+    await meets("--is-ancestor", previous.base, previous.head);
+    await meets("--is-ancestor", previous.head, child);
     for (const [index, next] of replay.steps.entries()) {
       if (
         index < replay.steps.length - 1 &&
-        (await git(dir, ["merge-base", "--all", next.head, defaultTip])) !== next.base
+        (await meets("--all", next.head, defaultTip)) !== next.base
       )
         return false;
-      await git(dir, ["merge-base", "--is-ancestor", next.base, next.head]);
+      await meets("--is-ancestor", next.base, next.head);
       const actual = await mergedTree(
         dir,
         await rebased(dir, next.base, previous.base),

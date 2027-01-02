@@ -40,6 +40,8 @@ const pairedSecretsChannels = [
   "inf:secrets:entry",
   "inf:secrets:history",
   "inf:secrets:keep",
+  // The one unlock a phone may ask; a window's stays `inf:secrets:action`.
+  "inf:secrets:keyring",
   "inf:secrets:paired-copy",
   "inf:secrets:shown",
   "inf:secrets:view",
@@ -381,6 +383,8 @@ describe("ipc contract", () => {
       "inf:cards:view-close",
       "inf:cards:view-file",
       "inf:cards:view-piece",
+      // INF-24418's accepted plan: a page tells its own program what waits in its cards' fields.
+      "inf:cards:waiting-here",
       // The window's unsent message lent to the card overlay, words the overlay kept with
       // no window to take them, and words the window gives back to be kept because it was
       // typed in as they came (docs/card-overlay.md, "The message box").
@@ -416,7 +420,9 @@ describe("ipc contract", () => {
       "inf:devices:secret-recovery",
       // Try again on what a first mate that moved off this computer left (docs/devices.md, "The computer it leaves").
       "inf:devices:set-record-aside",
+      "inf:devices:set-up-do",
       "inf:devices:set-up-here",
+      "inf:devices:set-up-run",
       // Try again on a Mac whose work could not be set up (docs/view.md, "A Mac that runs work").
       "inf:devices:set-up-work",
       "inf:devices:show-first-mate",
@@ -502,6 +508,8 @@ describe("ipc contract", () => {
       "inf:cards:notified",
       "inf:devices:this-mac",
       "inf:devices:first-mates",
+      // The setup of a first mate on another computer, from any window.
+      "inf:devices:set-up",
       "inf:devices:local-tailscale",
       "inf:keyboard:command",
       // INF-3547's accepted plan, piece 2: a movement key handed to the frame holding focus.
@@ -677,6 +685,7 @@ describe("ipc contract", () => {
       "inf:cards:show-past",
       "inf:cards:thread",
       "inf:cards:typeface",
+      "inf:cards:waiting",
       "inf:claude-policy:get",
       "inf:computers:container-apps",
       "inf:computers:directions",

@@ -51,6 +51,8 @@
   "placeLacksMoved": "Passou do sandbox na nuvem para {to}, porque o tripulante disse que faltava isto no sandbox: {missing}",
   "placeLevelsWait": "Aguardando: nenhum modelo dos seus níveis está disponível onde esta tarefa é executada. Em Ajustes → Inteligência, reative uma conta que ofereça um deles ou coloque outro modelo em um nível.",
   "placeModelWait": "Aguardando um computador com um modelo que possa assumir esta tarefa. O trabalho existente fica onde começou.",
+  "placeMoving": "indo para {to}",
+  "placeMovingWaits": "esperando para ir para {to}",
   "placeNamedModelWait": "Aguardando um computador cujos logins ofereçam {model}, o modelo que você pediu. O trabalho existente fica onde começou.",
   "placeOn": "em {computer}",
   "placeOnOther": "no outro computador",

@@ -160,8 +160,14 @@ Your other first mates stay, and a first mate kept on the computer you are using
 At a first launch where nothing was set up yet, joining replaces the first mate of the computer you are using instead, and the question before the join says which it does.
 A computer that has its own first mate, or runs work for one, only controls the first mates it adds, and their work does not run there.
 
+To give another Mac or Linux computer a first mate of its own, choose **On another computer** beside **Set up a new first mate** in the same place, and type that computer's address as you sign in to it with SSH.
+The computer you are using sets it up, and keeps going when you close Settings or show another first mate; quitting Infinitary stops it.
+The menu at the top left shows how far it is and when it needs your answer.
+When it is ready, press **Show it and sign in** to connect a subscription for it; until then the window keeps the first mate it shows.
+An account that already runs work for a first mate cannot have one of its own: use another account there.
+
 The top left of the window names the first mate shown.
-Press it, or ⌘I (Ctrl+I on Linux and Windows), for a menu: it lists each first mate and whether it answers from here, so you can switch, then **Connect to an existing first mate**, which opens **Join by its address**, and **Manage first mates**.
+Press it, or ⌘I (Ctrl+I on Linux and Windows), for a menu: it lists each first mate and whether it answers from here, so you can switch, then **Set up a new first mate**, **Connect to an existing first mate**, which opens **Join by its address**, and **Manage first mates**.
 Where joining would replace the first mate of the computer you are using, the top left stays empty.
 Every first mate you keep that is not shown sends its cards here as notifications, each named for its first mate; click one to show that first mate and its card.
 
@@ -308,6 +314,8 @@ A started task can move to another computer that runs work.
 Open its record and press **Move to a computer**, then pick where it goes.
 It keeps its key, branch, files and record.
 The task moves once its crewmate finishes what it is doing; until then you can press **Cancel move**.
+In the crew animation grouped by computer, its crewmate works on in its own place while the move waits, with a few of its lines reaching toward the other computer.
+Once its work crosses, the crewmate is drawn half on each computer until it arrives, and its summary says where it is moving.
 
 When the computer a task runs on is off or out of reach, **Move to a computer** still works.
 The task then continues from the newest commit the computer where your first mate lives brought back from it.

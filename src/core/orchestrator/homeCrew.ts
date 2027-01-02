@@ -78,6 +78,7 @@ import type { TaskService } from "../tasks/taskService";
 import { taskStopsCommand } from "../tasks/taskStops";
 import { webReadNetwork } from "../web/publicPage";
 import { resolveCommitName, sessionCommitName } from "../workspace/commitName";
+import { shellForFolderRemotes } from "../workspace/git";
 import type { ProjectContributions } from "../workspace/projectContributions";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
@@ -375,6 +376,7 @@ export function startHomeCrew({
       const login = forgeSignIns.loginOfUser(host, user);
       return { ...(key ? { key } : {}), ...(login ? { login } : {}) };
     },
+    folderRemotes: shellForFolderRemotes,
     commitName: (cwd, taskId) => {
       const task = tasks.get(taskId);
       const facts = task?.shape?.in_place;

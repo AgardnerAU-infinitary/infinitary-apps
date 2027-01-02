@@ -51,6 +51,8 @@
   "placeLacksMoved": "Passée de sa sandbox cloud à {to}, car son équipier a dit qu’il manquait ceci à la sandbox : {missing}",
   "placeLevelsWait": "En attente : aucun modèle de vos niveaux n’est disponible là où cette tâche s’exécute. Dans Réglages → Intelligence, rétablissez un compte qui en propose un ou placez un autre modèle dans un niveau.",
   "placeModelWait": "En attente d’un ordinateur avec un modèle capable de prendre cette tâche. Le travail existant reste là où il a commencé.",
+  "placeMoving": "déplacement vers {to} en cours",
+  "placeMovingWaits": "en attente du déplacement vers {to}",
   "placeNamedModelWait": "En attente d’un ordinateur dont les connexions donnent accès à {model}, le modèle que vous avez demandé. Le travail existant reste là où il a commencé.",
   "placeOn": "sur {computer}",
   "placeOnOther": "sur l’autre ordinateur",

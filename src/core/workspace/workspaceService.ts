@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { existsSync, readdirSync } from "node:fs";
 import { mkdir, realpath, rm } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
-import type { UnremovedMounts } from "@shared/folderMounts";
 import type { FolderRefreshRefusal } from "@shared/folderRefresh";
 import type { KnownForgeHost } from "@shared/forge";
 import * as m from "@shared/i18n/messages.generated";
@@ -12,7 +11,7 @@ import type { ProjectFileChange, ProjectSettingChange } from "@shared/projectFil
 import { cutText } from "@shared/textCut";
 import { COMMITS_UNDER_READ, type SinceRead } from "@shared/work";
 import type { ChangeOnBatch, CopyHooks, OwnEarlierAt } from "@shared/workCopies";
-import { retireCopy } from "../computers/copies";
+import { type CopyRetirement, retireCopy } from "../computers/copies";
 import { homeCopies } from "../computers/homeCopies";
 import { holdsNoFiles } from "../files/holdsNoFiles";
 import { refuseMounts } from "../folderMounts";
@@ -30,6 +29,7 @@ import {
   defaultBranchName,
   isAncestor,
   readChangeReading,
+  readFilesTree,
   resolveCommit,
   reviewDiffBase,
 } from "./changeReading";
@@ -41,10 +41,11 @@ import { DefaultRepo } from "./defaultRepo";
 import { deleteTree, removeInPlace } from "./deleteTree";
 import {
   askCleanup,
+  askRemotesCleanup,
   git,
   gitFailure,
   inheritWorktreeRemotes,
-  readFilesTree,
+  NO_LAZY_FETCH,
   releaseTaskRemote,
   taskRemoteName,
 } from "./git";
@@ -272,7 +273,7 @@ export {
  */
 export type WorktreeRetirement =
   | { outcome: "removed"; kept: KeptWork | null; left?: true }
-  | { outcome: "kept"; reason: string; mounts?: UnremovedMounts; inUse?: true };
+  | Extract<CopyRetirement, { outcome: "kept" }>;
 
 /**
  * Where a repair works while its project's folder is missing (INF-572): the
@@ -607,13 +608,17 @@ export class WorkspaceService {
       const tip = await resolveCommit(repoDir, base);
       if (!tip) return [];
       return await this.readings.take(repoDir, headSha, { above: tip }, async () => {
-        const listed = await git(repoDir, [
-          "rev-list",
-          "--topo-order",
-          `--max-count=${COMMITS_UNDER_READ}`,
-          `${headSha}^@`,
-          `^${tip}`,
-        ]);
+        const listed = await git(
+          repoDir,
+          [
+            "rev-list",
+            "--topo-order",
+            `--max-count=${COMMITS_UNDER_READ}`,
+            `${headSha}^@`,
+            `^${tip}`,
+          ],
+          { env: NO_LAZY_FETCH },
+        );
         return listed.split("\n").filter(Boolean);
       });
     } catch {
@@ -1228,8 +1233,9 @@ export class WorkspaceService {
    * ref, `trackedIntegrationRefs`) nor are in `kept`. Without `strict`, a
    * missing worktree or branch counts as nothing to lose, so a discard can
    * still clean up the bookkeeping. Naming `kept`, null included, is a
-   * removal's last reading, so it also refuses, with `CopyHoldsUnreadFiles`,
-   * a container's copy with files that can be neither read nor kept.
+   * removal's last reading, so it also refuses, with `CopyHoldsUnreadFiles`
+   * or `CopyHoldsRepositories`, a container's copy with work that can be
+   * neither read nor kept.
    */
   async taskWorkStatus(
     workspace: TaskWorkspace,
@@ -1310,7 +1316,13 @@ export class WorkspaceService {
     console.warn(
       `[workspace] kept ${workspace.cwd}: ${inUse ? "it is in use" : "its work could not be saved"}: ${reason}`,
     );
-    return { outcome: "kept", reason, ...(inUse ? { inUse } : {}) };
+    const refusal = retired.outcome === "kept" ? retired.refusal : undefined;
+    return {
+      outcome: "kept",
+      reason,
+      ...(refusal ? { refusal } : {}),
+      ...(inUse ? { inUse } : {}),
+    };
   }
 
   /**
@@ -1370,6 +1382,9 @@ export class WorkspaceService {
     }
     const parents = [...new Set([...tips, earlier].filter(Boolean))].flatMap((sha) => ["-p", sha]);
     const sha = await saveKeptCommit(workspace, { tree, parents, ref, unlandedCommits, dirty });
+    // A project none of whose work ever lands would otherwise be asked for by nothing.
+    askCleanup(repoDir);
+    askRemotesCleanup(repoDir);
     return { ref, sha, dirty, unlandedCommits };
   }
 
@@ -1521,7 +1536,11 @@ export class WorkspaceService {
     // i18n-exempt: a log line
     console.warn(`[workspace] left ${cwd}: it is not the task's own copy`);
     await forgetReplacedClone(cwd);
-    if (!keepBranch && branch) {
+    if (keepBranch) {
+      // Git's notes on the copy that stood there still hold the branch, and
+      // git refuses to replace a branch a working copy holds.
+      await pruneWorktrees(repoDir);
+    } else if (branch) {
       const gone = await removeLeftBranch(repoDir, branch).catch(() => false);
       if (gone) await releaseTaskRemote(repoDir, branch).catch(() => undefined);
     }

@@ -292,7 +292,7 @@ While no network kind is allowed, `infinitary link` refuses before asking and pr
 The home announces itself on the local network for the paired devices the list still lets in over the network, and looks for computers nearby only while `work-computers` is allowed.
 A device's Can control and Can take work switches of a closed kind read off, fixed with the reason `policy`, and Settings → Devices names the allowed kinds and offers only their ways to pair.
 With `computer-windows` closed,
-its Add another first mate says what the organization allows in place of the ways to connect (`docs/view.md`,
+its Add another first mate says what the organization allows in place of the ways to set up or connect to one (`docs/view.md`,
 "Several first mates"),
 and a computer that asks this one for a link by its address hears that the organization does not allow it (`docs/devices.md`,
 "A computer that joins by its address").

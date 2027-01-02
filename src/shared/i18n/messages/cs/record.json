@@ -722,6 +722,7 @@
   "recordNoteHostCopyBranchSaved": "z větve úkolu uloženo: {saved}",
   "recordNoteHostCopyInUse": "pracovní kopie zachována – používá ji nějaký program, takže z ní nebylo nic smazáno; aplikace to zkusí znovu při každém otevření",
   "recordNoteHostCopyKept": "pracovní kopie zachována – jeho práci se nepodařilo nejdřív uložit; zahozením ji odstraníte",
+  "recordNoteHostCopyKeptWhy": "pracovní kopie zachována – zahozením ji odstraníte. {why}",
   "recordNoteHostCopyLeftOn": "pracovní kopie ponechána na počítači {computer} – byla odstraněna, když byl mimo dosah, takže nesloučená práce tam zůstává",
   "recordNoteHostCopyNotInPlace": "pracovní kopie není na svém místě – složka, která tam je, není označena jako složka tohoto úkolu, takže zůstala beze změny",
   "recordNoteHostCopyNotInPlaceThere": "pracovní kopie na počítači {computer} není na svém místě – složka, která tam je, není označena jako složka tohoto úkolu, takže zůstala beze změny",

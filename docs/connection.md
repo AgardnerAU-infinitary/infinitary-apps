@@ -330,6 +330,11 @@ An open card's unsent draft is live too (`card-drafts`, `docs/card-authoring.md`
 A window reads every draft again at each welcome (`inf:cards:drafts`), so a frame it missed while out of reach leaves nothing behind.
 A device whose hello does not list the change is sent none; the phone lists it (`docs/ios.md`, "Unsent picks on the phone").
 
+What waits in a window's or browser page's reply fields belongs to its connection (`files-waiting-elsewhere`, `docs/card-authoring.md` "Files that wait elsewhere").
+A window says its whole list with `inf:cards:waiting` at each welcome and each change, only to a home that lists the change.
+A connection that ends turns its device's lines to the past; the device's next list replaces them.
+A computer has one list, so a new connection's replaces one left half open; a browser has one for each open tab.
+
 ## Closing
 
 | Code | Name | When |

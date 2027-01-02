@@ -160,8 +160,14 @@ Seus outros imediatos continuam, e um imediato mantido no computador que você e
 Na primeira abertura, quando nada foi configurado ainda, entrar substitui o imediato próprio do computador que você está usando, e a pergunta antes de entrar diz o que acontece.
 Um computador que tem seu próprio imediato, ou executa trabalho para um, só controla os imediatos que adiciona, e o trabalho deles não roda ali.
 
+Para dar a outro Mac ou computador Linux um imediato próprio, escolha **Em outro computador** ao lado de **Configurar um novo imediato** no mesmo lugar e digite o endereço desse computador do jeito que você faz login nele com SSH.
+O computador que você está usando faz a configuração e continua quando você fecha os Ajustes ou exibe outro imediato; encerrar o Infinitary a interrompe.
+O menu no canto superior esquerdo mostra em que ponto ela está e quando precisa da sua resposta.
+Quando ele estiver pronto, clique em **Mostrar e entrar** para conectar uma assinatura para ele; até lá, a janela mantém o imediato que está exibindo.
+Uma conta que já executa trabalho para um imediato não pode ter um próprio: use outra conta lá.
+
 O canto superior esquerdo da janela mostra o nome do imediato exibido.
-Clique nele, ou use ⌘I (Ctrl+I no Linux e no Windows), para abrir um menu: ele lista cada imediato e se ele responde daqui, para você trocar, depois **Conectar-se a um imediato existente**, que abre **Entrar pelo endereço**, e **Gerenciar imediatos**.
+Clique nele, ou use ⌘I (Ctrl+I no Linux e no Windows), para abrir um menu: ele lista cada imediato e se ele responde daqui, para você trocar, depois **Configurar um novo imediato**, **Conectar-se a um imediato existente**, que abre **Entrar pelo endereço**, e **Gerenciar imediatos**.
 Onde entrar substituiria o imediato do computador que você está usando, esse canto fica vazio.
 Cada imediato que você mantém e não está exibido envia seus cartões para cá como notificações, cada uma com o nome dele; clique em uma para exibir esse imediato e o cartão.
 
@@ -308,6 +314,8 @@ Uma tarefa iniciada pode ir para outro computador que roda trabalho.
 Abra o registro dela, pressione **Mover para um computador** e escolha para onde ela vai.
 Ela mantém a chave, o branch, os arquivos e o registro.
 A tarefa muda assim que o tripulante dela termina o que está fazendo; até lá, você pode pressionar **Cancelar mudança**.
+Na animação da tripulação, agrupada por computador, o tripulante dela continua trabalhando no lugar dele enquanto a mudança espera, e algumas das linhas dele se estendem em direção ao outro computador.
+Quando o trabalho atravessa, o tripulante é desenhado pela metade em cada computador até chegar, e o resumo dele diz para onde ele está indo.
 
 Quando o computador em que uma tarefa roda está desligado ou fora de alcance, **Mover para um computador** ainda funciona.
 A tarefa continua então a partir do commit mais recente que o computador onde seu imediato mora trouxe dele.

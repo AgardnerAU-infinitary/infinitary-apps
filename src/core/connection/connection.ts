@@ -120,6 +120,7 @@ const CATCH_UP_SHOWN_CHANGE = contractChange(CATCH_UP_SHOWN);
 // Older views cannot read Secrets; phones approve uses without opening its Settings page.
 const SECRETS_FROM_A_VIEW = contractChange("secrets-from-a-view");
 const PAIRED_SECRET_COPY = contractChange("paired-secret-copy");
+const KEYRING_FROM_PHONE = contractChange("keyring-from-phone");
 const ADMIN_STEPS = contractChange("admin-steps");
 const SIGNED_SECRET_REMOVALS = contractChange("signed-secret-removals");
 const SECRETS_PAGE: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>([
@@ -225,6 +226,15 @@ function askerOf(
       device === LOCAL_DEVICE ||
       phone ||
       !listsChange(changes, channel === "inf:admin-step:home" ? ADMIN_STEPS : PAIRED_SECRET_COPY))
+  )
+    return null;
+  // Only a phone asks this way: a window unlocks from its own Secrets page.
+  if (
+    channel === "inf:secrets:keyring" &&
+    (role !== "view" ||
+      device === LOCAL_DEVICE ||
+      !phone ||
+      !listsChange(changes, KEYRING_FROM_PHONE))
   )
     return null;
   // A client of the local door asks as the window on this computer always
@@ -552,6 +562,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         const spelled = channelIn(channel, client.spelling);
         const payload =
           channel === DRAFTS_CHANNEL ? draftFor(sent as CardDraft, client.changes) : sent;
+        if (payload === null) continue;
         if (mode === "live") {
           send(client, JSON.stringify({ t: "live", channel: spelled, payload }), "live");
           continue;

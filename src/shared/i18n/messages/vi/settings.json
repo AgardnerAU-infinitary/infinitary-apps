@@ -943,6 +943,7 @@
   "settingsDevicesSeenRestarted": "chưa đăng nhập kể từ khi máy tính này khởi động lại",
   "settingsDevicesSeenSince": "ngoài tầm với từ",
   "settingsDevicesSeenSinceWhen": "ngoài tầm với từ {when}",
+  "settingsDevicesSetUpInstead": "Để máy đó có thuyền phó riêng:",
   "settingsDevicesSettingUp": "đang thiết lập",
   "settingsDevicesShowProgress": "Xem tiến trình",
   "settingsDevicesShownAsPart": "hiển thị là {name}",

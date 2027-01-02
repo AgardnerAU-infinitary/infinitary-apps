@@ -1,6 +1,7 @@
 import { isReadyDecision, mergeHeldOn } from "@shared/cardStanding";
 import type { Card } from "@shared/cards";
 import type { TaskSandbox } from "@shared/cloudSandboxes";
+import type { CrewMoveFact } from "@shared/crewMove";
 import type { Slot } from "@shared/modelSlots";
 import { savedPlanTasks } from "@shared/putOff";
 import { captainActionResult } from "@shared/requiredActions";
@@ -53,6 +54,7 @@ export type LiveFacts = {
   posture: WorkPosture | undefined;
   place: TaskPlace | undefined;
   sandbox?: TaskSandbox | undefined;
+  crewMove?: CrewMoveFact | undefined;
   computerMove:
     | Pick<
         TaskView,
@@ -104,6 +106,7 @@ export function factsKey(facts: LiveFacts): string {
     facts.waits,
     facts.place,
     facts.sandbox,
+    facts.crewMove,
     facts.computerMove,
     facts.startAttempt,
   ]);
@@ -269,7 +272,7 @@ export function viewOf(
       : undefined;
   const waiting = [...(start?.blockers ?? []), ...untagged];
   const liveBlockers = blockers.filter(TaskService.blockerHoldsClose);
-  const { repo, posture, place, sandbox, startAttempt, computerMove } = facts;
+  const { repo, posture, place, sandbox, crewMove, startAttempt, computerMove } = facts;
   const baseline = TaskService.isClosed(record)
     ? []
     : standingDependencyWaits(graph.byId, record.delivery, options.tasks);
@@ -370,6 +373,7 @@ export function viewOf(
       : {}),
     ...(place ? { place } : {}),
     ...(sandbox ? { sandbox } : {}),
+    ...(crewMove ? { crewMove } : {}),
     ...computerMove,
     kind: record.kind,
     title: record.title,

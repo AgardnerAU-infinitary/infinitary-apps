@@ -30,6 +30,7 @@ import { homeFinder } from "../devices/findHome";
 import { JoinedHome } from "../devices/joinedHome";
 import { shellWord } from "../devices/shellWord";
 import type { HostCapabilities, HostChildSpawner, HostTaskBrowser } from "../host";
+import { RECEIVER_SETTINGS_FILE } from "../paths";
 import type { AwakePort } from "../placed/stayAwake";
 import { hostPlatform } from "../platform";
 import { readLocalYes } from "../policy/localYes";
@@ -45,6 +46,7 @@ import { resolveTailscaleBinary } from "../tailscale/binary";
 import { createClientTailscaleDialer, isTailscaleEnabledInDir } from "../tailscale/clientDialer";
 import { createOrgTelemetry } from "../usageReport/createOrgTelemetry";
 import { adoptBundledGit, type BundledGitApp } from "../workspace/bundledGit";
+import { configureReceiverSettings } from "../workspace/receiverSettings";
 import {
   agentProbe,
   type BackgroundContext,
@@ -470,6 +472,7 @@ async function runCommand(
   // Before any command looks for git or runs it: a clone, a crewmate's
   // shell, a removal's look at a working copy (docs/helper.md, "Running").
   if (context.appGit) adoptBundledGit(context.appGit, context.env);
+  configureReceiverSettings(join(context.place.dataDir, RECEIVER_SETTINGS_FILE));
   const signal = owner?.remoteAccessSignal(
     workKindsOf(new JoinedHome(context.place.dataDir, () => {}).read()?.grant),
   );

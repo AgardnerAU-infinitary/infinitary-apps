@@ -151,9 +151,23 @@ The hold is not saved, since saving it would mean saving a fingerprint of the ac
 Each account keeps its own hold and wait, the home and every computer that runs work alike, and a 403 stays an ordinary failure asked again after five minutes.
 `src/core/quota/claudeHold.test.ts` replays a recorded morning of rejected and limited asks, and a recorded evening of a held account its timer renews, and `claudeHold.property.test.ts` checks these rules, the timer's included, over seeded sequences.
 
-## Allowances read while work runs and on a press
+## How the Antigravity allowance is read
 
-Antigravity's allowance has no sensor: the program's own usage report is read every five minutes for the active account alone while a turn runs on it, for every enabled signed-in Antigravity account sequentially when the person opens Settings → Intelligence (`inf:quota:opened`, which reads only such allowances) or presses Recheck allowance (`demand`) or finishes a sign-in, and once for other enabled signed-in accounts when the active account runs out (`no_headroom`) so the switch card can name one with room, never while an account is signed out (`AntigravityAllowance`, `docs/antigravity-client.md` "The allowance"), and once for a turn's account when the program ends that turn as a failed one, which holds the turn's model and its group's other models only when the report shows a limit of that model's own group spent ("A hold on one model" below, `docs/antigravity-client.md`, "A reached limit").
+Antigravity's allowance has no sensor:
+the program's own usage report is read for the active account alone on the sensor's own schedule (at start,
+every five minutes,
+on a window's focus after a minute and on a wake,
+at most once in five minutes,
+on a Mac only from `agy` 1.6.1) and every five minutes while a turn runs on it,
+for every enabled signed-in Antigravity account sequentially when the person opens Settings → Intelligence (`inf:quota:opened`,
+which reads only such allowances) or presses Recheck allowance (`demand`) or finishes a sign-in,
+and once for other enabled signed-in accounts when the active account runs out (`no_headroom`) so the switch card can name one with room,
+never while an account is signed out (`AntigravityAllowance`,
+`docs/antigravity-client.md` "The allowance"),
+and once for a turn's account when the program ends that turn as a failed one,
+which holds the turn's model and its group's other models only when the report shows a limit of that model's own group spent ("A hold on one model" below,
+`docs/antigravity-client.md`,
+"A reached limit").
 Each model group's weekly and five-hour limits are kept as pushed readings of their own,
 such as `model:gemini:7d`,
 `model:gemini:5h` and `model:claude+gpt:7d`,

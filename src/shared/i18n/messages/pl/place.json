@@ -51,6 +51,8 @@
   "placeLacksMoved": "Przeniesiono z piaskownicy w chmurze na {to}, bo według jego członka załogi w piaskownicy brakowało tego: {missing}",
   "placeLevelsWait": "Oczekiwanie: żaden model na twoich poziomach nie jest dostępny tam, gdzie działa to zadanie. W sekcji Ustawienia → Inteligencja przywróć konto, które udostępnia jeden z nich, albo umieść na poziomie inny model.",
   "placeModelWait": "Oczekiwanie na komputer z modelem, który może przejąć to zadanie. Rozpoczęta praca zostaje tam, gdzie się zaczęła.",
+  "placeMoving": "przenoszenie na {to}",
+  "placeMovingWaits": "czeka na przeniesienie na {to}",
   "placeNamedModelWait": "Oczekiwanie na komputer, którego logowania obsługują model {model}, o który prosisz. Rozpoczęta praca zostaje tam, gdzie się zaczęła.",
   "placeOn": "na komputerze {computer}",
   "placeOnOther": "na drugim komputerze",

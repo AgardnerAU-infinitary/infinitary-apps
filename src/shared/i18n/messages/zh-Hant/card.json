@@ -479,6 +479,7 @@
   "cardCritiqueNoModel": "現在沒有模型能接手。",
   "cardCritiqueNotRevised": "計畫仍是這次評審讀過的版本。",
   "cardCritiqueNotRun": "評審未進行",
+  "cardCritiqueOffRunning": "評審正在進行。這張卡片會帶著結果回來。",
   "cardCritiquePickedMiss": "未在 {model} 上進行。{reason}。",
   "cardCritiquePressAgain": "按「評審」可再次詢問。",
   "cardCritiqueRevised": "這次評審之後，計畫已修訂。",
@@ -555,6 +556,23 @@
   "cardFilesSavedAll": "已儲存到「下載」中的檔案夾 {folder}",
   "cardFilesShowAll": "全部顯示",
   "cardFilesShowFewer": "顯示較少",
+  "cardFilesWaitHere": {
+    "plural": "count",
+    "other": "{items}正在這台電腦的另一個視窗中等待送出。"
+  },
+  "cardFilesWaitLast": "{line}{without}",
+  "cardFilesWaitOn": {
+    "plural": "count",
+    "other": "{items}正在 {device} 上等待送出。"
+  },
+  "cardFilesWaitWithout": {
+    "plural": "count",
+    "other": "從這裡送出的回答不會包含它們。"
+  },
+  "cardFilesWaitedOn": {
+    "plural": "count",
+    "other": "上次能連線到 {device} 時（{when}），{items}正在那裡等待送出。"
+  },
   "cardFirstmateCrewOnlyBody": "{provider} 現在只執行船員，因此 Infinitary 把你的大副換到了你另一個訂閱方案上的 {model}。它會接著你最近的對話繼續。",
   "cardFirstmateCrewOnlyChoose": "要為大副選擇其他模型，請打開 設定 → 智慧等級。",
   "cardFirstmateCrewOnlyOpen": "打開設定",
@@ -579,6 +597,10 @@
   "cardFollowsOpenBrowser": "開啟這個任務的瀏覽器，由你操作。船員會等到你交還。",
   "cardFollowsOpenSettings": "開啟「設定」中的對應位置並關閉這張卡片。在你操作之前，那裡不會有任何變化。",
   "cardFollowsOpenWrapped": "開啟你的 Wrapped 圖片並關閉這張卡片。其他都不變。",
+  "cardFollowsPlanAbandon": "關閉這份計畫。其中的任務都不會建立，也不會開始。",
+  "cardFollowsPlanApprove": "建立這裡列出的任務，並盡快開始每一項。",
+  "cardFollowsPlanApprovePicked": "建立你的回答所選的任務，並盡快開始每一項。",
+  "cardFollowsPlanSave": "把這份計畫移到待辦清單，並保留你的選擇。你重新開始它時，卡片會回來。",
   "cardFollowsSavedSignIn": "在這個任務的瀏覽器中使用你儲存的登入，然後船員繼續工作。",
   "cardFollowsUntilClose": "延後這張卡片，並保留你的選擇。它等待的任務關閉後，卡片會回來。",
   "cardFollowsUntilDate": "延後這張卡片，並保留你的選擇。到了設定的時間，卡片會回來。",
@@ -743,10 +765,14 @@
   "cardPicturesUnreadSettings": "開啟設定",
   "cardPicturesUnreadTitle": "你的大副所用的模型無法讀取圖片",
   "cardPicturesUnreadWaits": "你附有圖片的訊息已儲存，正在等待，因為你的大副用 {model} 回覆，而它只能讀取文字。沒有圖片的訊息仍會送達大副。",
+  "cardPlanAbandon": "放棄",
+  "cardPlanApproveAndBuild": "核准並建置",
   "cardPlanCritique": "評審",
   "cardPlanCritiqueAgain": "再次評審",
   "cardPlanCritiqueStarted": "評審已開始。評審結果出來後，這張卡片會回來。",
   "cardPlanCritiqueStartedWords": "評審已開始，附上你的話：{words}。評審結果出來後，這張卡片會回來。",
+  "cardPlanSaveAndDefer": "儲存並延後",
+  "cardPlanStartNextStep": "開始下一步",
   "cardPostAnswer": "打開卡片回答",
   "cardPostAsks": "想聽聽你的意見",
   "cardPostChoices": {

@@ -525,6 +525,7 @@
   "cardCritiqueNoModel": "Aucun modèle ne peut la prendre maintenant.",
   "cardCritiqueNotRevised": "Le plan est toujours dans la version lue par cette critique.",
   "cardCritiqueNotRun": "La critique n’a pas eu lieu",
+  "cardCritiqueOffRunning": "Une critique est en cours. Cette carte revient avec ce qu’elle trouve.",
   "cardCritiquePickedMiss": "{model} ne l’a pas faite. {reason}.",
   "cardCritiquePressAgain": "Appuyez sur « Critiquer » pour redemander.",
   "cardCritiqueRevised": "Le plan a été révisé après cette critique.",
@@ -607,6 +608,31 @@
   "cardFilesSavedAll": "enregistré dans Téléchargements, dans le dossier {folder}",
   "cardFilesShowAll": "Tout afficher",
   "cardFilesShowFewer": "Afficher moins",
+  "cardFilesWaitHere": {
+    "plural": "count",
+    "one": "{items} attend dans une autre fenêtre sur cet ordinateur.",
+    "many": "{items} attendent dans une autre fenêtre sur cet ordinateur.",
+    "other": "{items} attendent dans une autre fenêtre sur cet ordinateur."
+  },
+  "cardFilesWaitLast": "{line} {without}",
+  "cardFilesWaitOn": {
+    "plural": "count",
+    "one": "{items} attend sur {device}.",
+    "many": "{items} attendent sur {device}.",
+    "other": "{items} attendent sur {device}."
+  },
+  "cardFilesWaitWithout": {
+    "plural": "count",
+    "one": "Une réponse d’ici part sans cette pièce jointe.",
+    "many": "Une réponse d’ici part sans ces pièces jointes.",
+    "other": "Une réponse d’ici part sans ces pièces jointes."
+  },
+  "cardFilesWaitedOn": {
+    "plural": "count",
+    "one": "{items} attendait sur {device} la dernière fois qu’il était à portée, {when}.",
+    "many": "{items} attendaient sur {device} la dernière fois qu’il était à portée, {when}.",
+    "other": "{items} attendaient sur {device} la dernière fois qu’il était à portée, {when}."
+  },
   "cardFirstmateCrewOnlyBody": "{provider} ne fait plus travailler que votre équipage, alors Infinitary a passé votre second à {model}, sur un autre de vos abonnements. Il reprend là où votre conversation récente s’est arrêtée.",
   "cardFirstmateCrewOnlyChoose": "Pour choisir un autre modèle pour votre second, ouvrez Réglages → Intelligence.",
   "cardFirstmateCrewOnlyOpen": "Ouvrir les Réglages",
@@ -633,6 +659,10 @@
   "cardFollowsOpenBrowser": "Ouvre le navigateur de cette tâche, et vous le contrôlez. L’équipier attend que vous le lui rendiez.",
   "cardFollowsOpenSettings": "Ouvre l’endroit voulu dans Réglages et ferme cette carte. Rien n’y change tant que vous n’agissez pas.",
   "cardFollowsOpenWrapped": "Ouvre votre image Wrapped et ferme cette carte. Rien d’autre ne change.",
+  "cardFollowsPlanAbandon": "Ferme ce plan. Aucune de ses tâches n’est créée ni démarrée.",
+  "cardFollowsPlanApprove": "Crée les tâches listées ici et démarre chacune dès que possible.",
+  "cardFollowsPlanApprovePicked": "Crée les tâches que vos réponses choisissent et démarre chacune dès que possible.",
+  "cardFollowsPlanSave": "Place ce plan dans la réserve et garde vos choix. Sa carte revient quand vous le redémarrez.",
   "cardFollowsSavedSignIn": "Se connecte avec votre connexion enregistrée, dans le navigateur de cette tâche. L’équipier continue ensuite.",
   "cardFollowsUntilClose": "Remet cette carte à plus tard et garde vos choix. Elle revient quand la tâche qu’elle attend se ferme.",
   "cardFollowsUntilDate": "Remet cette carte à plus tard et garde vos choix. Elle revient à l’heure fixée.",
@@ -815,10 +845,14 @@
   "cardPicturesUnreadSettings": "Ouvrir les Réglages",
   "cardPicturesUnreadTitle": "Le modèle de votre second ne peut pas lire les images",
   "cardPicturesUnreadWaits": "Votre message avec une image est enregistré et attend, car votre second répond avec {model}, qui ne lit que les mots. Les messages sans image lui parviennent toujours.",
+  "cardPlanAbandon": "Abandonner",
+  "cardPlanApproveAndBuild": "Approuver et réaliser",
   "cardPlanCritique": "Critiquer",
   "cardPlanCritiqueAgain": "Critiquer à nouveau",
   "cardPlanCritiqueStarted": "Critique lancée. Cette carte revient quand la critique est là.",
   "cardPlanCritiqueStartedWords": "Critique lancée, avec vos mots : {words}. Cette carte revient quand la critique est là.",
+  "cardPlanSaveAndDefer": "Enregistrer et différer",
+  "cardPlanStartNextStep": "Commencer l’étape suivante",
   "cardPostAnswer": "Ouvrez la carte pour répondre",
   "cardPostAsks": "aimerait votre avis",
   "cardPostChoices": {

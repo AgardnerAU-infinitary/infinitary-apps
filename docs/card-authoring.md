@@ -136,9 +136,12 @@ An `emit_card` action is `{ id, label, follows }` plus optional flags (`cardActi
   Its author owes it for every action that returns to them,
   one with neither an `effect` nor an `until`,
   and `emit_card` refuses a card that leaves one out,
-  naming each such button (`refuseMissingFollows` in `src/core/pi/cardTool.ts`).
+  naming each such button (`refuseMissingFollows` in `src/core/pi/cardLint.ts`).
+  A plan card owes none, since the app words all its buttons;
+  the tool reads that from what the card declares,
+  and the home asks for the lines again where the card turns out to be no plan.
   No code counts or judges the words.
-  Only the tool refuses: the home shows a card from a computer that runs work on an older version, with its buttons and no line.
+  The home asks that of no card from a computer on an older version, which it shows with its buttons and no line.
   The app words the line of every press it carries out itself - Decline,
   Critique,
   Advise,
@@ -1882,6 +1885,36 @@ A crewmate's sign-off (`reply` with `signs_off`, `docs/card-threads.md` "Signing
 A decision its author marked as settled by the captain's reply (`settles`, `docs/card-threads.md` "Settled by your reply") ends the same way, its ended line "Settled by your reply" with the author's words in place of the withdrawal's (`settledLineOf`).
 `close_card`'s reason is the line the captain reads, so its parameter asks for one plain line written for them, and its answer says when the card stays up.
 
+### Files that wait elsewhere
+
+A picture or file attached to a card's reply field stays in the page that took it until it is sent (`docs/composer.md`, "Where bytes live").
+Every other screen that shows the card says so above its field (`FilesElsewhere`,
+`src/renderer/src/cards/FilesElsewhere.tsx`):
+one line for each device that holds some,
+with how many pictures and files and the device's name,
+and after the last line that an answer from here goes without them.
+The words and their counting are `waitingElsewhereLines` in `src/shared/filesWaiting.ts`; a long paste is a file.
+
+- **In reach** a line says they wait on that device; **out of reach** it says they were waiting when the device was last in reach, with the time, or the date and time when that was not today.
+- **On the same computer** it says another window here holds them, the card overlay included.
+- **It goes** when they are sent or removed, the card closes, the page that held them closes or loads again, or that device's app starts again without them.
+  Removing a device in Settings → Your devices takes its lines too.
+- **It never changes a press.**
+  A choice stays one press with no question, and leaves the files where they are.
+- **What travels** is counts, the card's id and the page's own random id; the first mate's computer knows the device from the connection.
+  No name or byte leaves the page, and no agent, command or call reads the counts.
+
+A page tells its own program what waits in its fields (`followFilesHere`, `src/renderer/src/app/filesWaiting.ts`; `inf:cards:waiting-here`).
+The program says every page's list as one (`FilesWaitingHere`,
+`src/main/filesWaiting.ts`) to the first mate its windows show,
+and an empty one to every other it keeps;
+a paired browser's page says its own (`src/web/pageWaiting.ts`).
+Each says the whole list again at every welcome (`inf:cards:waiting`), an empty one included, so an app that started again without the files takes its line back.
+`CardDrafts` stays the drafts' one writer and keeps the counts beside them (`FilesWaitingAtHome`, `src/core/orchestrator/filesWaiting.ts`), one row for each card and device.
+They count as nothing unsent, move no revision and keep no card up; `CardDraft.waiting` carries them to the windows.
+The change is `files-waiting-elsewhere`: a client that does not list it gets drafts without the part, and a first mate that does not list it is never asked.
+The rules that hold in every order of events are tried in `src/core/orchestrator/filesWaiting.bounded.test.ts`.
+
 ### What you left on a card that ended
 
 What the captain entered on a card - picks,
@@ -1926,7 +1959,10 @@ an outside report of eight cards whose unsent picks went when their author withd
   each after a pick made a moment ago has reached the computer.
   Put every card aside does the same to each ended card (`putEndedAside`, `src/renderer/src/app/stackActions.ts`).
   `EndedCards.move` takes an ended card aside only while it holds something unsent.
-  Files and pictures are in no draft: an ended card whose field holds only those stays on the stack through Put every card aside, and its own minus sends them with the Close.
+  A draft says how many pictures and files wait in a card's field and on which device,
+  never the files ("Files that wait elsewhere"):
+  an ended card whose field holds only those stays on the stack through Put every card aside,
+  and its own minus sends them with the Close.
 - `CardDraft.unsentPicks` counts the picks that differ from the newest answers the captain sent under this opening of the card (`sentAnswers`, `src/core/storage/cardEvidenceStore.ts`).
   While it is above zero,
   or the field holds words or a note is queued,
@@ -2238,7 +2274,7 @@ The 4,096 UTF-8 bytes named in the authoring instructions are an authoring budge
 Controls update the preview and the card's unsent draft only: no author turn and no submission; the draft is kept on the first mate's computer and shown in every window like any pick ("Unsent picks follow you"), until a press or reply submits it.
 The footer choices and author-directed replies submit the current settings.
 A preview ships nothing: its author's scratch stays private in its working copy, and the author revises the same card as feedback arrives.
-It closes like every plan card, with **Approve and build**, **Save and defer** and **Abandon** ("The handoff" below).
+Once it lists its parts and drops `design_only` it is a plan card, and the app draws its buttons ("The handoff" below); a design-only preview keeps its author's own.
 
 The click-to-send capture of contract 4.20 and before - a body button calling `inf.action("use-settings", value)` - is retired from the contract.
 The path stays for cards already stored: the optional fourth `inf:cards:act` argument still carries a frame value (protocol 1.23.0), the core still bounds it and refuses frame-triggered effects, and the wake still quotes it as `Card action value (JSON)`.
@@ -2250,8 +2286,14 @@ The host decides none of it - it records the closing choice and answers, verifie
 One source marks each passage's readers: the first mate's prompt (`FIRSTMATE_HANDOFF`), every crewmate's prompt (`CREWMATE_HANDOFF`), an answer task's answer-shape section (`ANSWER_HANDOFF`, what a planner acts on) and the basis section of a change built on an answer (`BASIS_HANDOFF`, what a builder acts on); a review's basis section names the change it reads and carries none of it.
 A crewmate's prompt keeps only what every crewmate needs - the question-card flags, the steering limit and merge consent - and reads the planner's and builder's passages in the brief of the work that needs them (INF-6570's budget card, the captain's choice); the first mate reads every passage but those two briefs' crewmate-only steps.
 
-- A ready plan for a product change offers **Approve and build** as its default, and a ready plan for an operation offers **Start the next step**, each beside **Save and defer** and **Abandon**; a plan with a preview offers the same three for a product change.
-  Choosing that default queues the approved pieces with their prerequisites; the existing queue starts each when its blockers clear.
+- A planner declares its plan's parts and steps and gives the card no actions:
+  the app draws **Save and defer**,
+  **Abandon**,
+  **Critique** and the approval,
+  **Approve and build**,
+  or **Start the next step** when no part ships a change (`docs/delivery-rigor.md`,
+  "A plan card's buttons").
+  Choosing the approval queues the approved pieces with their prerequisites; the existing queue starts each when its blockers clear.
   A piece that includes a captain-only action starts normally, and its crewmate asks on a card when it reaches that action, without a separate filing hold.
   Queued means `when-ready`; Backlog means `on-request`, waiting for the captain's word, with no separate plan mark.
   Work the captain reserved to start personally, or moved back to Backlog after approval, stays there until fresh authorization; older approval cannot queue it again.

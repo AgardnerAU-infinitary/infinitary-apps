@@ -479,6 +479,7 @@
   "cardCritiqueNoModel": "지금 맡을 수 있는 모델이 없습니다.",
   "cardCritiqueNotRevised": "계획은 아직 이 비평이 읽은 버전 그대로입니다.",
   "cardCritiqueNotRun": "비평이 실행되지 않았습니다",
+  "cardCritiqueOffRunning": "비평이 진행 중이에요. 찾은 내용과 함께 이 카드가 돌아와요.",
   "cardCritiquePickedMiss": "{model}에서 진행하지 않았습니다. {reason}.",
   "cardCritiquePressAgain": "다시 물으려면 ‘비평’을 누르세요.",
   "cardCritiqueRevised": "이 비평 뒤에 계획이 수정되었습니다.",
@@ -555,6 +556,23 @@
   "cardFilesSavedAll": "다운로드의 {folder} 폴더에 저장됨",
   "cardFilesShowAll": "모두 보기",
   "cardFilesShowFewer": "적게 보기",
+  "cardFilesWaitHere": {
+    "plural": "count",
+    "other": "이 컴퓨터의 다른 창에서 전송 대기 중: {items}."
+  },
+  "cardFilesWaitLast": "{line} {without}",
+  "cardFilesWaitOn": {
+    "plural": "count",
+    "other": "{device}에서 전송 대기 중: {items}."
+  },
+  "cardFilesWaitWithout": {
+    "plural": "count",
+    "other": "여기서 보내는 답에는 포함되지 않아요."
+  },
+  "cardFilesWaitedOn": {
+    "plural": "count",
+    "other": "{device}에 마지막으로 연결됐을 때({when}) 전송 대기 중이던 항목: {items}."
+  },
   "cardFirstmateCrewOnlyBody": "이제 {provider}은(는) 선원만 실행해서, Infinitary가 일등항해사를 다른 구독의 {model}(으)로 옮겼어요. 최근 대화에서 이어서 진행해요.",
   "cardFirstmateCrewOnlyChoose": "일등항해사의 다른 모델을 고르려면 설정 → 지능을 여세요.",
   "cardFirstmateCrewOnlyOpen": "설정 열기",
@@ -579,6 +597,10 @@
   "cardFollowsOpenBrowser": "이 작업의 브라우저를 열어 직접 조작해요. 돌려줄 때까지 선원이 기다려요.",
   "cardFollowsOpenSettings": "설정의 해당 위치를 열고 이 카드를 닫아요. 직접 바꾸기 전에는 아무것도 바뀌지 않아요.",
   "cardFollowsOpenWrapped": "Wrapped 그림을 열고 이 카드를 닫아요. 다른 것은 바뀌지 않아요.",
+  "cardFollowsPlanAbandon": "이 계획을 닫아요. 작업은 하나도 등록되거나 시작되지 않아요.",
+  "cardFollowsPlanApprove": "여기에 적힌 작업을 등록하고 각각 가능한 한 빨리 시작해요.",
+  "cardFollowsPlanApprovePicked": "답변으로 고른 작업을 등록하고 각각 가능한 한 빨리 시작해요.",
+  "cardFollowsPlanSave": "이 계획을 백로그로 옮기고 고른 내용을 그대로 둬요. 다시 시작하면 카드가 돌아와요.",
   "cardFollowsSavedSignIn": "이 작업의 브라우저에서 저장된 로그인으로 로그인해요. 그다음 선원이 이어서 해요.",
   "cardFollowsUntilClose": "고른 내용을 그대로 두고 이 카드를 미뤄요. 기다리는 작업이 닫히면 돌아와요.",
   "cardFollowsUntilDate": "고른 내용을 그대로 두고 이 카드를 미뤄요. 정한 시간에 돌아와요.",
@@ -743,10 +765,14 @@
   "cardPicturesUnreadSettings": "설정 열기",
   "cardPicturesUnreadTitle": "일등항해사의 모델이 사진을 읽을 수 없어요",
   "cardPicturesUnreadWaits": "사진이 있는 메시지는 저장되어 기다리고 있어요. 일등항해사가 쓰는 모델 {model}은(는) 글자만 읽어요. 사진이 없는 메시지는 계속 전달돼요.",
+  "cardPlanAbandon": "버리기",
+  "cardPlanApproveAndBuild": "승인하고 만들기",
   "cardPlanCritique": "비평",
   "cardPlanCritiqueAgain": "다시 비평",
   "cardPlanCritiqueStarted": "비평을 시작했습니다. 비평이 도착하면 이 카드가 돌아옵니다.",
   "cardPlanCritiqueStartedWords": "비평을 시작했습니다. 함께 보낸 말: {words}. 비평이 도착하면 이 카드가 돌아옵니다.",
+  "cardPlanSaveAndDefer": "저장하고 미루기",
+  "cardPlanStartNextStep": "다음 단계 시작",
   "cardPostAnswer": "카드를 열어 답하기",
   "cardPostAsks": "의견을 기다려요",
   "cardPostChoices": {

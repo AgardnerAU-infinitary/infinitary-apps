@@ -699,6 +699,7 @@
   "recordNoteHostCopyBranchSaved": "salvo do branch da tarefa: {saved}",
   "recordNoteHostCopyInUse": "cópia de trabalho mantida - um programa está usando a cópia, então nada nela foi excluído; o app tenta de novo sempre que é aberto",
   "recordNoteHostCopyKept": "cópia de trabalho mantida - não foi possível salvar o trabalho dela antes; descarte a tarefa para removê-la",
+  "recordNoteHostCopyKeptWhy": "cópia de trabalho mantida - descarte a tarefa para removê-la. {why}",
   "recordNoteHostCopyLeftOn": "cópia de trabalho deixada em {computer} - o computador foi removido enquanto estava fora de alcance, então todo trabalho não mesclado fica lá",
   "recordNoteHostCopyNotInPlace": "cópia de trabalho fora do lugar - a pasta que está lá não está marcada como a desta tarefa, então foi deixada como está",
   "recordNoteHostCopyNotInPlaceThere": "cópia de trabalho em {computer} fora do lugar - a pasta que está lá não está marcada como a desta tarefa, então foi deixada como está",

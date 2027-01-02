@@ -370,7 +370,9 @@ export type HostBrowserRefusal =
   | { kind: "certificate"; url: string; code: string }
   | { kind: "sign-in-box"; url: string }
   | { kind: "client-certificate"; url: string }
-  | { kind: "passkey"; url: string };
+  | { kind: "passkey"; url: string }
+  /** What the person's own Chrome keeps from a page: a file its `download` link gives, a form sent to a new window, and a file past the engine's size. */
+  | { kind: "page-file" | "form-window" | "file-size"; url: string };
 
 /**
  * Where a task browser's session sends every connection that is not to
@@ -783,9 +785,60 @@ export type HostBrowserInputAnswer = { copied?: string; menu?: true };
 /** One picture of a watched page: a JPEG as base64, at the page's own size. */
 export type HostBrowserFrame = { data: string; width: number; height: number };
 
+/**
+ * Why no tab can open in the person's own Chrome now (docs/task-browser.md,
+ * "The person's own Chrome"): it is `closed`, or open with `no-extension` of
+ * Infinitary's reaching this app; the extension is another version
+ * (`other-version`) or answers as one this app was never joined to
+ * (`not-trusted`); or Chrome has `no-window` to put a tab in, or gave
+ * `no-tab` that could be driven, or none in time.
+ */
+export type HostOwnChromeGap =
+  | "closed"
+  | "no-extension"
+  | "other-version"
+  | "not-trusted"
+  | "no-window"
+  | "no-tab";
+
+/** The person's own Chrome would not open a tab, for a named reason. */
+export class HostOwnChromeRefused extends Error {
+  constructor(readonly gap: HostOwnChromeGap) {
+    // i18n-exempt: a log line; the reader gets the words for its reason
+    super(`The person's own Chrome could not open a tab (${gap})`);
+    this.name = "HostOwnChromeRefused";
+  }
+}
+
+/** What the core asks of a browser it opens in the person's own Chrome, beside what it asks of any. */
+export type HostOwnChromeOpen = HostBrowserOpen & {
+  /** The tab group its tabs go in: whose they are, and its title. */
+  group: { task: string; title: string };
+  /** Names, each with every name under it, that its pages open no socket to: `allow` hears every request but a socket's. */
+  keepsFrom: readonly string[];
+  /** The person ended it in Chrome: from Chrome's own bar, or by closing its first tab. Told before its page is gone. */
+  onStopped: () => void;
+};
+
+/**
+ * The person's own Chrome, through Infinitary's extension in it: tabs it
+ * opens in the background and no others. It never starts Chrome, and its
+ * pages refuse every read of a cookie or of a page's storage.
+ */
+export type HostOwnChrome = {
+  /** Whether a tab can open now. */
+  ready: () => boolean;
+  /** Why none can open now, or nothing when one can. */
+  gap: () => Promise<HostOwnChromeGap | undefined>;
+  /** Throws `HostOwnChromeRefused` when none could open. */
+  open: (input: HostOwnChromeOpen) => Promise<HostBrowserPage>;
+};
+
 /** The host's task browser: absent on a host with no browser engine. */
 export type HostTaskBrowser = {
   open: (input: HostBrowserOpen) => Promise<HostBrowserPage>;
+  /** The person's own Chrome; absent where no one turned it on for this computer. */
+  own?: HostOwnChrome;
   /**
    * The captain's own pick of files for a page they hold, in the app's own
    * picker over the app's window: the files' paths, or none when they
@@ -940,6 +993,8 @@ export type HostCapabilities = {
      * password typed in a window on another computer; only Linux composes it.
      */
     keyringPassword?: import("./secrets/custody").KeyringPassword;
+    /** What a phone says to install where a Linux computer has no secret store at all. */
+    storeInstall?: () => Promise<{ install?: string; installRestarts?: boolean }>;
     /**
      * Whether the store's prompt has a screen to show on now, asked at each
      * Unlock and ask card: on Linux, whether this user's desktop session has

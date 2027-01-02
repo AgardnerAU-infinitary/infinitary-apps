@@ -7,7 +7,9 @@ import { computerSizeStandIn, thisComputerSize } from "@core/browser/browserLimi
 import { changesWithout } from "@core/connection/contractChanges";
 import { shellSignIn } from "@core/devices/addressSignIn";
 import { ownComputerName } from "@core/devices/computerName";
+import { farBuildsHere } from "@core/devices/farBuildsHere";
 import { homeFinder } from "@core/devices/findHome";
+import { shellHomeSetUp } from "@core/devices/homeSetUp";
 import { JoinedHome } from "@core/devices/joinedHome";
 import { dueMove, type FolderMove } from "@core/folderMove/due";
 import {
@@ -1221,6 +1223,9 @@ export async function startApp(
       let frameHosts: FrameHosts | null = null;
       const browserFrames = new BrowserFrames(() => frameHosts);
       const waits = new WindowWaits(appPathsFor(dataDir).windowWaitsPath, app.getVersion());
+      const signIn = shellSignIn(dataDir, app.isPackaged, () =>
+        policy.remoteAccessSignal(["computer-windows"]),
+      );
       const shell: Shell = new Shell({
         waits,
         keyReminders: () => keyReminders,
@@ -1237,9 +1242,26 @@ export async function startApp(
         ...viewTailscale(dataDir, app.isPackaged, process.resourcesPath, remoteAccessDisabled),
         joined: new JoinedHome(join(dataDir, "joined")),
         dataDir,
-        signIn: shellSignIn(dataDir, app.isPackaged, () =>
-          policy.remoteAccessSignal(["computer-windows"]),
-        ),
+        signIn,
+        setUp: (emit) => {
+          const standIns = readStandIns(app.isPackaged, process.env);
+          const { flavor } = work.place;
+          return shellHomeSetUp({
+            signIn: signIn(),
+            ...farBuildsHere({
+              packaged: app.isPackaged,
+              flavor,
+              version: app.getVersion(),
+              resourcesDir: process.resourcesPath,
+              standIns,
+              dir: join(dataDir, "sign-in", "builds"),
+            }),
+            flavor,
+            version: app.getVersion(),
+            emit,
+            connectionPort: standIns.farConnectionPort,
+          });
+        },
         // Beside a run: its local door, its pictures, and this window's own look.
         ...(besideRun
           ? {

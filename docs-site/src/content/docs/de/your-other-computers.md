@@ -160,8 +160,14 @@ Deine anderen ersten Offiziere bleiben, und ein erster Offizier auf dem Computer
 Beim ersten Start, bevor etwas eingerichtet wurde, ersetzt der Beitritt stattdessen den ersten Offizier des Computers, den du gerade nutzt, und die Frage vor dem Beitritt sagt, was passiert.
 Ein Computer, der einen eigenen ersten Offizier hat oder Arbeit für einen ausführt, steuert die ersten Offiziere, die er hinzufügt, nur, und ihre Arbeit läuft dort nicht.
 
+Um einem anderen Mac oder Linux-Computer einen eigenen ersten Offizier zu geben, wähl an derselben Stelle neben **Neuen ersten Offizier einrichten** **Auf einem anderen Computer** und gib die Adresse dieses Computers so ein, wie du dich per SSH dort anmeldest.
+Der Computer, den du gerade nutzt, richtet ihn ein und macht weiter, wenn du die Einstellungen schließt oder einen anderen ersten Offizier zeigst; Infinitary zu beenden hält es an.
+Das Menü oben links zeigt, wie weit es ist und wann es deine Antwort braucht.
+Wenn er bereit ist, drück **Anzeigen und anmelden**, um ein Abo für ihn zu verbinden; bis dahin behält das Fenster den ersten Offizier, den es zeigt.
+Ein Konto, das bereits Arbeit für einen ersten Offizier ausführt, kann keinen eigenen haben: Nimm dort ein anderes Konto.
+
 Die obere linke Ecke des Fensters nennt den gezeigten ersten Offizier.
-Drück darauf oder auf ⌘I (Strg+I unter Linux und Windows), für ein Menü: Es listet jeden ersten Offizier und ob er von hier antwortet, damit du wechseln kannst, dann **Mit einem vorhandenen ersten Offizier verbinden**, das **Über die Adresse beitreten** öffnet, und **Erste Offiziere verwalten**.
+Drück darauf oder auf ⌘I (Strg+I unter Linux und Windows), für ein Menü: Es listet jeden ersten Offizier und ob er von hier antwortet, damit du wechseln kannst, dann **Neuen ersten Offizier einrichten**, **Mit einem vorhandenen ersten Offizier verbinden**, das **Über die Adresse beitreten** öffnet, und **Erste Offiziere verwalten**.
 Wo ein Beitritt den ersten Offizier des Computers ersetzen würde, den du gerade nutzt, bleibt die Ecke leer.
 Jeder erste Offizier, den du behältst und der gerade nicht gezeigt wird, schickt seine Karten hierher als Mitteilungen, jede mit seinem Namen; klick auf eine, um diesen ersten Offizier und seine Karte zu zeigen.
 
@@ -308,6 +314,8 @@ Eine gestartete Aufgabe kann auf einen anderen Computer wechseln, der Arbeit aus
 Öffne ihr Protokoll und drück **Auf Computer verschieben**, dann wähl, wohin sie geht.
 Sie behält ihr Kürzel, ihren Branch, ihre Dateien und ihr Protokoll.
 Die Aufgabe zieht um, sobald ihr Crewmitglied beendet hat, was es gerade tut; bis dahin kannst du **Umzug abbrechen** drücken.
+In der Crew-Animation, nach Computer gruppiert, arbeitet ihr Crewmitglied an seinem Platz weiter, solange der Umzug wartet, und einige seiner Linien strecken sich zum anderen Computer.
+Sobald seine Arbeit hinüberwechselt, ist es auf jedem der beiden Computer zur Hälfte gezeichnet, bis es ankommt, und seine Zusammenfassung sagt, wohin es umzieht.
 
 Ist der Computer, auf dem eine Aufgabe läuft, ausgeschaltet oder außer Reichweite, funktioniert **Auf Computer verschieben** trotzdem.
 Die Aufgabe macht dann mit dem neuesten Commit weiter, den der Computer, auf dem dein erster Offizier lebt, von dort zurückgeholt hat.

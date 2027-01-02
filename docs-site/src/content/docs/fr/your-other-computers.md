@@ -160,8 +160,14 @@ Vos autres seconds restent, et un second gardé sur l’ordinateur que vous util
 Au premier lancement, quand rien n'a encore été configuré, rejoindre remplace plutôt le second de l’ordinateur que vous utilisez, et la question avant de rejoindre dit ce qui se passe.
 Un ordinateur qui a son propre second, ou qui exécute le travail d'un second, ne fait que piloter les seconds qu'il ajoute, et leur travail n'y tourne pas.
 
+Pour donner à un autre Mac ou ordinateur Linux son propre second, choisissez **Sur un autre ordinateur** à côté de **Installer un nouveau second** au même endroit, et saisissez l’adresse de cet ordinateur telle que vous vous y connectez en SSH.
+L’ordinateur que vous utilisez l’installe, et continue quand vous fermez les Réglages ou montrez un autre second ; quitter Infinitary l’arrête.
+Le menu en haut à gauche montre où il en est et quand il attend votre réponse.
+Quand il est prêt, cliquez sur **L’afficher et se connecter** pour lui connecter un abonnement ; d’ici là, la fenêtre garde le second qu’elle montre.
+Un compte qui exécute déjà le travail d’un second ne peut pas avoir le sien : utilisez un autre compte là-bas.
+
 Le coin supérieur gauche de la fenêtre nomme le second montré.
-Cliquez dessus, ou appuyez sur ⌘I (Ctrl+I sous Linux et Windows), pour ouvrir un menu : il liste chaque second et s'il répond d'ici, pour que vous puissiez changer, puis **Se connecter à un second existant**, qui ouvre **Rejoindre par son adresse**, et **Gérer les seconds**.
+Cliquez dessus, ou appuyez sur ⌘I (Ctrl+I sous Linux et Windows), pour ouvrir un menu : il liste chaque second et s'il répond d'ici, pour que vous puissiez changer, puis **Installer un nouveau second**, **Se connecter à un second existant**, qui ouvre **Rejoindre par son adresse**, et **Gérer les seconds**.
 Là où rejoindre remplacerait le second de l’ordinateur que vous utilisez, ce coin reste vide.
 Chaque second que vous gardez et qui n'est pas montré envoie ses cartes ici en notifications, chacune à son nom ; cliquez sur l'une d'elles pour montrer ce second et sa carte.
 
@@ -308,6 +314,8 @@ Une tâche démarrée peut passer sur un autre ordinateur qui exécute le travai
 Ouvrez sa fiche et appuyez sur **Déplacer vers un ordinateur**, puis choisissez sa destination.
 Elle garde sa clé, sa branche, ses fichiers et sa fiche.
 La tâche se déplace une fois que son équipier a fini ce qu’il fait ; d’ici là, vous pouvez appuyer sur **Annuler le déplacement**.
+Dans l’animation de l’équipage, groupée par ordinateur, son équipier continue de travailler à sa place tant que le déplacement attend, et quelques-unes de ses lignes se tendent vers l’autre ordinateur.
+Quand son travail passe de l’un à l’autre, l’équipier est dessiné à moitié sur chaque ordinateur jusqu’à son arrivée, et son résumé dit où il va.
 
 Quand l’ordinateur sur lequel une tâche s’exécute est éteint ou hors de portée, **Déplacer vers un ordinateur** fonctionne quand même.
 La tâche reprend alors à partir du commit le plus récent que l’ordinateur où vit votre second en a rapporté.

@@ -85,7 +85,8 @@ const FIRST_TRIES_MS = 30_000;
 
 /**
  * How long a batch that forms by itself waits with no try of its line ending, past any one try's
- * own limits (`REMOTE_TIMEOUT_MS`, each read of the host made twice), and how long in all, as
+ * own limits (`REMOTE_TIMEOUT_MS`, each read of the host made twice), not counting time in which
+ * none could end (`BatchPractice.timeTries`), and how long in all, as
  * where the default branch moves faster than the line is tried on it. It goes then with those
  * that fit, so no try holds up a batch for good.
  */
@@ -277,8 +278,9 @@ type State = {
   /**
    * A batch that forms by itself waits for the tries: since when, so it waits for no change
    * approved later, when a try last ended, and whether one did since the batch last asked.
+   * `tried` moves on by each stretch in which no try could end; `stopped`: when this one began.
    */
-  due?: { since: number; tried: number; news: boolean };
+  due?: { since: number; tried: number; news: boolean; stopped?: number | undefined };
 };
 
 /**
@@ -299,7 +301,7 @@ export class BatchPractice {
   private readonly states = new Map<string, State>();
   private readonly runs = new Map<
     string,
-    { repo: RepoView; again: boolean; done: Promise<void> }
+    { repo: RepoView; again: boolean; done: Promise<void>; waits?: boolean }
   >();
 
   private readonly stacks = new Map<
@@ -469,6 +471,7 @@ export class BatchPractice {
     }
     const run = { repo, again: false, done: Promise.resolve() };
     this.runs.set(repo.id, run);
+    this.timeTries(repo.id);
     run.done = (async () => {
       try {
         do {
@@ -477,6 +480,7 @@ export class BatchPractice {
         } while (run.again);
       } finally {
         this.runs.delete(repo.id);
+        this.timeTries(repo.id);
         this.triesEnded(repo.id);
       }
       const due = this.states.get(repo.id)?.due;
@@ -516,8 +520,34 @@ export class BatchPractice {
   }
 
   private turn<T>(repo: RepoView, work: () => T): Promise<T> {
-    const run = async () => work();
-    return this.host.turn ? this.host.turn(repo.id, run) : run();
+    const waits = (waiting: boolean) => {
+      const run = this.runs.get(repo.id);
+      if (run) run.waits = waiting;
+      this.timeTries(repo.id);
+    };
+    const run = async () => {
+      waits(false);
+      return work();
+    };
+    if (!this.host.turn) return run();
+    waits(true);
+    return this.host.turn(repo.id, run);
+  }
+
+  /**
+   * Counts a due batch's `TRIES_STALL_MS` only while a try can end: a run is at work, and waits
+   * for no turn. Otherwise a pass that took longer would use that time up by itself.
+   */
+  private timeTries(repoId: string): void {
+    const due = this.states.get(repoId)?.due;
+    if (!due) return;
+    const now = this.host.options.now();
+    const run = this.runs.get(repoId);
+    if (!run || run.waits) due.stopped ??= now;
+    else if (due.stopped !== undefined) {
+      due.tried += now - Math.max(due.tried, due.stopped);
+      due.stopped = undefined;
+    }
   }
 
   private state(repo: RepoView): State {
@@ -1561,7 +1591,7 @@ export class BatchPractice {
    * A batch that forms by itself (`byItself`) has nobody waiting for it, and the next one may be a
    * whole gap away, so it leaves no change behind only because its try had not come: undefined
    * then too, until each change in line when it came due was tried (`PracticeOwner.tried`), or
-   * for `TRIES_STALL_MS` with no try ending and `TRIES_MOST_MS` in all.
+   * for `TRIES_STALL_MS` in which a try could end and none did, and `TRIES_MOST_MS` in all.
    */
   form(
     repo: RepoView,
@@ -1599,9 +1629,12 @@ export class BatchPractice {
     }
     const state = this.state(repo);
     if (byItself) state.due ??= { since: at, tried: started, news: false };
+    this.timeTries(repo.id);
     const due = byItself ? state.due : undefined;
     const waits =
-      due && started - due.tried < TRIES_STALL_MS && started - due.since < TRIES_MOST_MS;
+      due &&
+      (due.stopped ?? started) - due.tried < TRIES_STALL_MS &&
+      started - due.since < TRIES_MOST_MS;
     const kept = state.tip ?? (await keptTip(repo.path));
     const from = kept && (await this.formFrom(repo, plan, input).catch(unreadTip));
     const on = from ? from.tip.members : [];

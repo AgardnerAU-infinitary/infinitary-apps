@@ -86,7 +86,7 @@ extension PhoneCardPane {
                 .accessibilityIdentifier("card-title")
             if let revised { Text(revised).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("card-revised") }
             if let asked = card.asked {
-                PhoneAskedLine(asked: asked, open: $askedOpen, onOpenCard: { messageContext.openCard($0, in: session) })
+                PhoneAskedLine(asked: asked, open: $askedOpen, working: asked.cardId.map(session.bringing.contains) == true, onOpenCard: { messageContext.openCard($0, in: session) })
             }
             // A crewmate's card from an unsafe data reader: a link or request on it may be a stranger's.
             if card.value["unsafeData"].flag {
@@ -152,14 +152,19 @@ extension PhoneCardPane {
 private struct PhoneAskedLine: View {
     let asked: PhoneAsked
     @Binding var open: Bool
+    /// The computer is bringing the card this line names forward.
+    var working = false
     var onOpenCard: ((String) -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             if let cardId = asked.cardId, let onOpenCard {
                 Button { onOpenCard(cardId) } label: {
-                    Text(asked.label()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
-                        .underline().multilineTextAlignment(.leading)
+                    HStack(spacing: PhoneTheme.space2) {
+                        Text(asked.label()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
+                            .underline().multilineTextAlignment(.leading)
+                        if working { ProgressView().controlSize(.mini).accessibilityLabel(PhoneMessages.phoneComposerWorking()) }
+                    }
                 }.buttonStyle(.plain)
                     .accessibilityIdentifier("card-asked-label")
             } else {

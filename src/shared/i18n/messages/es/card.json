@@ -525,6 +525,7 @@
   "cardCritiqueNoModel": "Ningún modelo puede encargarse ahora.",
   "cardCritiqueNotRevised": "El plan sigue en la versión que leyó esta crítica.",
   "cardCritiqueNotRun": "La crítica no se hizo",
+  "cardCritiqueOffRunning": "Hay una crítica en curso. Esta tarjeta vuelve con lo que encuentre.",
   "cardCritiquePickedMiss": "{model} no la hizo. {reason}.",
   "cardCritiquePressAgain": "Pulsa «Criticar» para volver a preguntar.",
   "cardCritiqueRevised": "El plan se revisó después de esta crítica.",
@@ -607,6 +608,31 @@
   "cardFilesSavedAll": "guardado en Descargas en la carpeta {folder}",
   "cardFilesShowAll": "Mostrar todo",
   "cardFilesShowFewer": "Mostrar menos",
+  "cardFilesWaitHere": {
+    "plural": "count",
+    "one": "{items} espera en otra ventana de esta computadora.",
+    "many": "{items} esperan en otra ventana de esta computadora.",
+    "other": "{items} esperan en otra ventana de esta computadora."
+  },
+  "cardFilesWaitLast": "{line} {without}",
+  "cardFilesWaitOn": {
+    "plural": "count",
+    "one": "{items} espera en {device}.",
+    "many": "{items} esperan en {device}.",
+    "other": "{items} esperan en {device}."
+  },
+  "cardFilesWaitWithout": {
+    "plural": "count",
+    "one": "Una respuesta desde aquí se envía sin ese adjunto.",
+    "many": "Una respuesta desde aquí se envía sin esos adjuntos.",
+    "other": "Una respuesta desde aquí se envía sin esos adjuntos."
+  },
+  "cardFilesWaitedOn": {
+    "plural": "count",
+    "one": "{items} esperaba en {device} la última vez que estuvo al alcance, {when}.",
+    "many": "{items} esperaban en {device} la última vez que estuvo al alcance, {when}.",
+    "other": "{items} esperaban en {device} la última vez que estuvo al alcance, {when}."
+  },
   "cardFirstmateCrewOnlyBody": "{provider} ahora solo ejecuta a tu tripulación, así que Infinitary pasó a tu primer oficial a {model}, en otra de tus suscripciones. Sigue desde tu conversación reciente.",
   "cardFirstmateCrewOnlyChoose": "Para elegir otro modelo para tu primer oficial, abre Configuración → Inteligencia.",
   "cardFirstmateCrewOnlyOpen": "Abrir Configuración",
@@ -633,6 +659,10 @@
   "cardFollowsOpenBrowser": "Abre el navegador de esta tarea y lo controlas tú. El tripulante espera hasta que se lo devuelvas.",
   "cardFollowsOpenSettings": "Abre el lugar en Configuración y cierra esta tarjeta. Nada cambia allí hasta que actúes.",
   "cardFollowsOpenWrapped": "Abre tu imagen de Wrapped y cierra esta tarjeta. No cambia nada más.",
+  "cardFollowsPlanAbandon": "Cierra este plan. Ninguna de sus tareas se registra ni se inicia.",
+  "cardFollowsPlanApprove": "Registra las tareas de esta lista e inicia cada una en cuanto pueda.",
+  "cardFollowsPlanApprovePicked": "Registra las tareas que eligen tus respuestas e inicia cada una en cuanto pueda.",
+  "cardFollowsPlanSave": "Mueve este plan a Pendientes y guarda tus elecciones. Su tarjeta vuelve cuando lo inicies de nuevo.",
   "cardFollowsSavedSignIn": "Inicia sesión con tu inicio de sesión guardado, en el navegador de esta tarea. Después el tripulante continúa.",
   "cardFollowsUntilClose": "Deja esta tarjeta para después y guarda tus elecciones. Vuelve cuando se cierre la tarea que espera.",
   "cardFollowsUntilDate": "Deja esta tarjeta para después y guarda tus elecciones. Vuelve a la hora fijada.",
@@ -815,10 +845,14 @@
   "cardPicturesUnreadSettings": "Abrir Configuración",
   "cardPicturesUnreadTitle": "El modelo de tu primer oficial no puede leer imágenes",
   "cardPicturesUnreadWaits": "Tu mensaje con una imagen está guardado y espera, porque tu primer oficial responde con {model}, que solo lee palabras. Los mensajes sin imágenes le siguen llegando.",
+  "cardPlanAbandon": "Abandonar",
+  "cardPlanApproveAndBuild": "Aprobar y construir",
   "cardPlanCritique": "Criticar",
   "cardPlanCritiqueAgain": "Criticar de nuevo",
   "cardPlanCritiqueStarted": "Crítica iniciada. Esta tarjeta vuelve cuando llegue la crítica.",
   "cardPlanCritiqueStartedWords": "Crítica iniciada, con tus palabras: {words}. Esta tarjeta vuelve cuando llegue la crítica.",
+  "cardPlanSaveAndDefer": "Guardar y posponer",
+  "cardPlanStartNextStep": "Iniciar el siguiente paso",
   "cardPostAnswer": "Abre la tarjeta para responder",
   "cardPostAsks": "quiere tu opinión",
   "cardPostChoices": {

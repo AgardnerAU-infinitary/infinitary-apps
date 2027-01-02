@@ -502,6 +502,7 @@
   "cardCritiqueNoModel": "Gerade kann kein Modell sie übernehmen.",
   "cardCritiqueNotRevised": "Der Plan ist noch in der Fassung, die diese Kritik gelesen hat.",
   "cardCritiqueNotRun": "Die Kritik kam nicht zustande",
+  "cardCritiqueOffRunning": "Eine Kritik läuft gerade. Diese Karte kommt mit dem Ergebnis zurück.",
   "cardCritiquePickedMiss": "{model} hat sie nicht ausgeführt. {reason}.",
   "cardCritiquePressAgain": "Drück „Kritik“, um noch einmal zu fragen.",
   "cardCritiqueRevised": "Der Plan wurde nach dieser Kritik überarbeitet.",
@@ -581,6 +582,27 @@
   "cardFilesSavedAll": "in „Downloads“ im Ordner {folder} gesichert",
   "cardFilesShowAll": "Alle anzeigen",
   "cardFilesShowFewer": "Weniger anzeigen",
+  "cardFilesWaitHere": {
+    "plural": "count",
+    "one": "{items} wartet in einem anderen Fenster auf diesem Computer.",
+    "other": "{items} warten in einem anderen Fenster auf diesem Computer."
+  },
+  "cardFilesWaitLast": "{line} {without}",
+  "cardFilesWaitOn": {
+    "plural": "count",
+    "one": "{items} wartet auf {device}.",
+    "other": "{items} warten auf {device}."
+  },
+  "cardFilesWaitWithout": {
+    "plural": "count",
+    "one": "Eine Antwort von hier geht ohne diesen Anhang raus.",
+    "other": "Eine Antwort von hier geht ohne diese Anhänge raus."
+  },
+  "cardFilesWaitedOn": {
+    "plural": "count",
+    "one": "{items} wartete auf {device}, als das Gerät zuletzt in Reichweite war, {when}.",
+    "other": "{items} warteten auf {device}, als das Gerät zuletzt in Reichweite war, {when}."
+  },
   "cardFirstmateCrewOnlyBody": "{provider} führt jetzt nur noch deine Crew aus, deshalb hat Infinitary deinen ersten Offizier zu {model} auf einem deiner anderen Abos verlegt. Er macht bei deinem letzten Gespräch weiter.",
   "cardFirstmateCrewOnlyChoose": "Um ein anderes Modell für deinen ersten Offizier zu wählen, öffne Einstellungen → Intelligenz.",
   "cardFirstmateCrewOnlyOpen": "Einstellungen öffnen",
@@ -606,6 +628,10 @@
   "cardFollowsOpenBrowser": "Öffnet den Browser dieser Aufgabe, und du steuerst ihn. Das Crewmitglied wartet, bis du ihn zurückgibst.",
   "cardFollowsOpenSettings": "Öffnet die Stelle in den Einstellungen und schließt diese Karte. Dort ändert sich nichts, bis du etwas tust.",
   "cardFollowsOpenWrapped": "Öffnet dein Wrapped-Bild und schließt diese Karte. Sonst ändert sich nichts.",
+  "cardFollowsPlanAbandon": "Schließt diesen Plan. Keine seiner Aufgaben wird angelegt oder gestartet.",
+  "cardFollowsPlanApprove": "Legt die hier aufgeführten Aufgaben an und startet jede so bald wie möglich.",
+  "cardFollowsPlanApprovePicked": "Legt die Aufgaben an, die deine Antworten auswählen, und startet jede so bald wie möglich.",
+  "cardFollowsPlanSave": "Verschiebt diesen Plan in den Backlog und behält deine Auswahl. Seine Karte kommt wieder, wenn du ihn neu startest.",
   "cardFollowsSavedSignIn": "Meldet sich im Browser dieser Aufgabe mit deiner gespeicherten Anmeldung an. Danach macht das Crewmitglied weiter.",
   "cardFollowsUntilClose": "Stellt diese Karte zurück und behält deine Auswahl. Sie kommt wieder, wenn die Aufgabe abgeschlossen ist, auf die sie wartet.",
   "cardFollowsUntilDate": "Stellt diese Karte zurück und behält deine Auswahl. Sie kommt zur festgelegten Zeit wieder.",
@@ -779,10 +805,14 @@
   "cardPicturesUnreadSettings": "Einstellungen öffnen",
   "cardPicturesUnreadTitle": "Das Modell deines ersten Offiziers kann keine Bilder lesen",
   "cardPicturesUnreadWaits": "Deine Nachricht mit einem Bild ist gespeichert und wartet, denn dein erster Offizier antwortet mit {model}, das nur Wörter liest. Nachrichten ohne Bilder erreichen ihn weiterhin.",
+  "cardPlanAbandon": "Verwerfen",
+  "cardPlanApproveAndBuild": "Genehmigen und umsetzen",
   "cardPlanCritique": "Kritik",
   "cardPlanCritiqueAgain": "Erneut kritisieren",
   "cardPlanCritiqueStarted": "Kritik gestartet. Diese Karte kommt zurück, sobald die Kritik da ist.",
   "cardPlanCritiqueStartedWords": "Kritik gestartet, mit deinen Worten: {words}. Diese Karte kommt zurück, sobald die Kritik da ist.",
+  "cardPlanSaveAndDefer": "Sichern und zurückstellen",
+  "cardPlanStartNextStep": "Nächsten Schritt starten",
   "cardPostAnswer": "Öffne die Karte, um zu antworten",
   "cardPostAsks": "möchte deine Meinung",
   "cardPostChoices": {

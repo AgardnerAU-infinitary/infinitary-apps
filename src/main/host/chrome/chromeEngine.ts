@@ -22,7 +22,12 @@ import { CdpPipe } from "./cdpPipe";
 import { chromeArguments, windowless } from "./chromeArguments";
 import { type ChromeDock, createChromeDock } from "./chromeDock";
 import type { WatchFront } from "./chromeFront";
-import { type ChromePage, type ChromePageInput, driveChromePage } from "./chromePage";
+import {
+  type ChromePage,
+  type ChromePageInput,
+  driveChromePage,
+  pictureFromStream,
+} from "./chromePage";
 import type { InstalledBrowserPolicy } from "./chromePolicy";
 import { ComputerCalls } from "./computerCalls";
 import { clearEmbeddedStorage } from "./embeddedStorage";
@@ -58,16 +63,6 @@ const MIN_MAC_CHROME_MAJOR = 156;
 
 function minimumChromeMajor(platform: NodeJS.Platform): number {
   return platform === "darwin" ? MIN_MAC_CHROME_MAJOR : MIN_CHROME_MAJOR;
-}
-
-/**
- * Chrome on Windows leaves a fresh page's first screenshot unanswered and
- * then every other one (#540), so there pictures come from the page's
- * picture stream. A Mac's Chrome answers every screenshot, and so does one
- * with no window on Linux, which shares Windows' path.
- */
-function pictureFromStream(platform: NodeJS.Platform): boolean {
-  return platform === "linux" || platform === "win32";
 }
 
 /** Whether the engine refuses a Chrome or Edge of `product` on `platform`, as too old or unreadable. */

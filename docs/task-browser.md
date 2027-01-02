@@ -2397,6 +2397,126 @@ An older computer that runs work never asks, so its browsers keep the built-in e
 - The refusal names the organization and the reason: the crewmate's tool answer says it in English (`src/core/browser/engineRefusal.ts`), and the browser view says it in the captain's language when they open the page again or open a project page.
 - A journey or test sets the browser's policy through `installed-browsers/<chrome|edge>/*.json` in its stand-in policy folder; a packaged app never reads it.
 
+## The person's own Chrome
+
+A task's pages can open in the Google Chrome the person already has open, signed in wherever they are, through the same `infinitary-browser-axi` commands and the same owner, `TaskBrowsers`.
+Nothing in the app turns it on yet: no caller passes `TaskBrowsersOptions.ownChrome` or gives the host a `HostTaskBrowser.own`, so every task browser is Infinitary's own.
+
+**Where a page opens.**
+`OwnChromeUse` (`src/core/browser/ownChrome.ts`) decides it for each page a task opens, by what the person chose (`OwnChromeChoice`), read each time so a change applies at once.
+Every web page goes to the person's Chrome but these, which stay in Infinitary's own browser:
+
+- a site the person listed to be asked about first, with every name under it, until they let that task use it;
+- a page of the project, and any loopback, private or local address or name, and the person's private sites;
+- an address over plain http;
+- a browser opened with the saved sign-ins.
+
+Where the person's Chrome cannot be used,
+the page opens in Infinitary's own browser and the crewmate hears why,
+once:
+Chrome is closed,
+has no window,
+or has no extension answering;
+the extension is another version than the app or one the person never joined to it;
+no tab opened and answered within 20 seconds (`HostOwnChromeGap`);
+or the person stopped the task there.
+Infinitary never starts Chrome.
+A task the person stopped in Chrome,
+from the bar Chrome shows over a driven tab or by closing the task's first tab or its group,
+stops,
+and its later browsers in this run of the app are Infinitary's own.
+Closing the window a task's tab is in, or quitting Chrome, ends the page and is no such stop.
+
+**The rule.**
+A task in the person's Chrome reaches only tabs it opened, and never a listed site without that task's yes.
+
+- The same check hears every request of such a page before it is sent, its frames and workers included, so a link, a redirect, a form or a script leads no further than an open does.
+  A page's own move to a kept address opens in Infinitary's own browser once the running command ends, and the crewmate is told.
+- Chrome's debugger tells of no WebSocket before it connects,
+  so a script every document and worker starts with refuses a socket to a listed site (`socketGuard`,
+  `src/main/host/pageScripts.ts`),
+  a `WebSocketStream` and a `WebTransport` included.
+  It holds the list as the tab opened, so a change of the list, or of a yes, opens the task's tabs again (`OwnChromeUse.changed`).
+- A page opens no window by itself: its answers load under a sandbox that allows none, and the guard takes every click with a key held, which could open a tab, so one on a box ticks nothing.
+  Infinitary opens the tab in its place, held by the same rules, in the task's group.
+  Such a tab has no opener, so a sign-in that reports back to the page that opened it does not finish.
+  Enter with a key held, which could send a field's form to a window, sends no form: it adds a line in a text area or editable text, and on a link it is taken as a click.
+  A form sent to a new window is refused and named.
+  The extension closes no tab it did not open: Chrome names the tab in front as a new one's opener, so a tab opened "from" a task's may be the person's own.
+- A service worker of the site is passed by, and a page is never loaded ahead, since both would go unheard.
+
+**The extension** (`src/chromeExtension/`) asks for the debugger, tab groups, alarms and native messaging, and for no site.
+It holds no rule of where a task may go.
+
+- It keeps the list of tabs it opened (`ownTabs.ts`), and looks every command, event and close up there first.
+  Tabs open in the background, in one titled group for each task, and are told they have the focus, so a page goes on in a tab nobody looks at.
+- It passes a fixed list of page methods with the only fields each may carry,
+  and runs only scripts of its own,
+  which the app asks for by name with the numbers,
+  names and keys each takes (`fence.ts`,
+  `src/main/host/namedScripts.ts`):
+  the app sends no script text.
+  No cookie or storage read is on the list, and sign-in headers and sent bodies are left out of every event, so no cookie reaches the app.
+- It answers a held page in Chrome itself, with the sandbox added (`answerWhole.ts`), so a page's address, body and cookies are always the site's own.
+- When the app goes, it closes every tab it opened.
+
+`scripts/build-chrome-extension.ts` builds it as a folder Chrome loads unpacked.
+Chrome updates the extension and the app updates on a click, so the two are often of different ages, and they go on together.
+When they join they compare one number,
+`WIRE_VERSION` (`src/shared/ownChrome/wire.ts`),
+which changes only when the commands between them do (the comment beside it says which changes count),
+and an end with another is turned away by name until both have it.
+So a changed page script reaches the person's Chrome when its extension updates, and a fix no page may go on without raises the number.
+
+**The relay.**
+Chrome starts `<app> chrome-relay <socket>` (`chromeRelay.ts`) for the extension and for no other,
+by a manifest in the person's own Chrome folder,
+or under their own registry key on Windows,
+so nothing needs an administrator (`registration.ts`).
+It joins Chrome's pipe to the app's socket, a file in a folder of the person's alone or a pipe on Windows, and reads nothing of what passes.
+The launcher looks for a mark the app keeps while it listens, so a try with the app closed starts nothing.
+Electron on Windows ends a line on its output before the app's code runs,
+which Chrome would take for the start of a message's length,
+so there the relay fills the app's first message with spaces to the length those bytes name.
+Neither end trusts the relay (`src/shared/ownChrome/channel.ts`):
+each signs the words both opened with,
+holding both lasting keys and a key each made for this connection,
+each goes on only with the key it was joined to,
+and all that follows is sealed in order,
+so a word changed,
+repeated or left out ends the connection.
+
+**What differs from Infinitary's own browser.**
+
+- The app reads and saves no cookie, sign-in or storage of these pages, and offers no saved sign-in there.
+- Files given to a page go through the extension, at most 48 MB at once (`FILE_BYTES`).
+- A file a site serves is read in the tab and saved in the task's evidence folder, never in the person's downloads, up to the same size; a PDF is saved as a file too.
+  A file the page builds itself is refused and named.
+- A page's own requests from a service or shared worker are not heard, since another tab of the person's may use the same one.
+- A page's WebRTC connection is not heard either, and no list keeps it from a listed site.
+- A page has the permissions the person's Chrome already gives its site, such as their location or the camera, without asking anyone.
+- Chrome's own rule about a site reaching the local network applies to these pages.
+- Chrome's windows draw nothing while the computer's display is asleep:
+  a page still loads,
+  reads,
+  clicks and takes text,
+  but no picture of it comes,
+  which the answer says,
+  and what a page does only as it draws,
+  such as a list that fills as it scrolls,
+  waits for the display.
+  A busy computer can hold any command to Chrome for some seconds;
+  one held past the command's 30 seconds is refused,
+  and the answer names a busy computer and a sleeping display as possible reasons (`guarded`, `src/core/browser/crewmateCommands.ts`).
+- A listed page Chrome still holds a copy of, such as by Back once a yes is taken away, may show in the tab for a moment before it leaves: the site is not asked, and the crewmate reads none of it.
+
+Only a task whose browser runs on the computer that Chrome is on can use it,
+and only Google Chrome in its standard folder is looked for:
+Edge,
+and Chrome as a Snap or Flatpak,
+which cannot start the relay,
+are not.
+
 ## The record and the evidence
 
 The task's timeline gets one line when its browser opens, with the origin, and one when it stops on its own (half an hour unused, or the page stopped working).
@@ -2423,6 +2543,11 @@ whose home holds a stand-in certificate the site takes (`tests/helpers/clientCer
 one answer,
 no certificate sent,
 and a browser that still reads and stops.
+`ownChrome.bounded.test.ts` and `src/chromeExtension/ownTabs.bounded.test.ts` hold the rule of the person's own Chrome ("The rule"):
+every order of a few steps,
+each settled and overlapping,
+on the real owner and on the extension's own list of tabs.
+`src/main/host/ownChrome/ownChrome.integration.test.ts` runs the whole way in Chrome for Testing (`docs/testing/own-chrome.md`).
 `taskBrowsers.typedNames.test.ts` holds that no name repeats that text either,
 in every way a crewmate or Point at reads a page,
 over a page recorded from the engine (`tests/helpers/typedNamesPage.ts`),

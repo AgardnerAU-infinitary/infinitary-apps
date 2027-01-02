@@ -14,6 +14,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | a panel by <name> | لوحة من صنع <name> | |
 | A phone (the item under Devices) | «هاتف» |  |
 | a stronger model | نموذج أقوى | |
+| Abandon (a plan card's button) | التخلي | Closes the plan and files none of it; never the word for Cancel. |
 | About (the phone's Settings row) | حول | Under This phone; holds the app's version and the privacy policy. |
 | account | حساب | |
 | action (an integration action) | إجراء | Plural "إجراءات". |

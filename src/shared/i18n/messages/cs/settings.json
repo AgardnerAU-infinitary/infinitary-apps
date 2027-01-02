@@ -997,6 +997,7 @@
   "settingsDevicesSeenRestarted": "od restartu tohoto počítače bez přihlášení",
   "settingsDevicesSeenSince": "mimo dosah od",
   "settingsDevicesSeenSinceWhen": "mimo dosah od {when}",
+  "settingsDevicesSetUpInstead": "Má-li místo toho dostat vlastního prvního důstojníka:",
   "settingsDevicesSettingUp": "nastavuje se",
   "settingsDevicesShowProgress": "Zobrazit průběh",
   "settingsDevicesShownAsPart": "zobrazeno jako {name}",

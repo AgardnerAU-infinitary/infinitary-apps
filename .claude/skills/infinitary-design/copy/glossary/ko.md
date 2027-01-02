@@ -14,6 +14,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | a panel by <name> | <name>의 패널 | |
 | A phone (the item under Devices) | 휴대폰 항목 |  |
 | a stronger model | 더 강력한 모델 | |
+| Abandon (a plan card's button) | 버리기 | Closes the plan and files none of it; never the word for Cancel. |
 | About (the phone's Settings row) | 정보 | Under This phone; holds the app's version and the privacy policy. |
 | account | 계정 | |
 | action (an integration action) | 동작 | Kept apart from 작업 (task) |
@@ -31,6 +32,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Always use | 항상 사용 | The model setting that skips levels |
 | any device (who the web address's switch lets in to the page) | 모든 기기 | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | 모양 | As macOS's Korean System Settings names it |
+| Approve and build / Save and defer (a plan card's buttons) | 승인하고 만들기 / 저장하고 미루기 | |
 | Approves secret uses (switch) | 비밀 정보 사용 승인 | The computer's Settings → Devices should show the same words. |
 | Ask first | 먼저 묻기 | a Crew actions mode |
 | Asks you (the other choice of that setting) | “매번 물어봄” | |

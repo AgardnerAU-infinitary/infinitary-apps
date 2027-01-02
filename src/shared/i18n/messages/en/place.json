@@ -51,6 +51,8 @@
   "placeLacksMoved": "Moved from its cloud sandbox to {to}, because its crewmate said the sandbox lacks this: {missing}",
   "placeLevelsWait": "Waiting: no model in your levels is available where this task runs. In Settings → Intelligence, bring back an account that serves one, or put another model in a level.",
   "placeModelWait": "Waiting for a computer with a model that can take this task. Existing work stays where it started.",
+  "placeMoving": "moving to {to}",
+  "placeMovingWaits": "waiting to move to {to}",
   "placeNamedModelWait": "Waiting for a computer whose sign-ins serve {model}, the model you asked for. Existing work stays where it started.",
   "placeOn": "on {computer}",
   "placeOnOther": "on the other computer",

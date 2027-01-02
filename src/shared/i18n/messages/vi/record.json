@@ -653,6 +653,7 @@
   "recordNoteHostCopyBranchSaved": "đã lưu từ nhánh của tác vụ: {saved}",
   "recordNoteHostCopyInUse": "bản sao làm việc được giữ lại - một chương trình đang dùng bản sao này nên không có gì trong đó bị xóa; ứng dụng thử lại mỗi lần được mở",
   "recordNoteHostCopyKept": "bản sao làm việc được giữ lại - không thể lưu công việc của nó trước; hãy hủy bỏ để gỡ bản sao này",
+  "recordNoteHostCopyKeptWhy": "bản sao làm việc được giữ lại - hãy hủy bỏ để gỡ bản sao này. {why}",
   "recordNoteHostCopyLeftOn": "bản sao làm việc được để lại trên {computer} - máy tính này đã bị gỡ bỏ khi đang ngoài tầm với, nên mọi công việc chưa gộp vẫn ở đó",
   "recordNoteHostCopyNotInPlace": "bản sao làm việc không ở đúng chỗ - thư mục ở đó không được đánh dấu là của tác vụ này nên được giữ nguyên",
   "recordNoteHostCopyNotInPlaceThere": "bản sao làm việc trên {computer} không ở đúng chỗ - thư mục ở đó không được đánh dấu là của tác vụ này nên được giữ nguyên",

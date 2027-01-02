@@ -979,6 +979,7 @@
   "settingsDevicesSeenRestarted": "sin sesión iniciada desde que esta computadora se reinició",
   "settingsDevicesSeenSince": "fuera de alcance desde",
   "settingsDevicesSeenSinceWhen": "fuera de alcance desde {when}",
+  "settingsDevicesSetUpInstead": "Para darle en su lugar un primer oficial propio:",
   "settingsDevicesSettingUp": "preparándose",
   "settingsDevicesShowProgress": "Ver progreso",
   "settingsDevicesShownAsPart": "se muestra como {name}",

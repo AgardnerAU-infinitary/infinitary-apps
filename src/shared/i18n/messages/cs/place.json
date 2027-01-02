@@ -51,6 +51,8 @@
   "placeLacksMoved": "Přesunul se z cloudového sandboxu na {to}, protože podle jeho člena posádky v sandboxu chybělo toto: {missing}",
   "placeLevelsWait": "Čeká: žádný model na vašich úrovních není dostupný tam, kde tento úkol běží. V Nastavení → Inteligence obnovte účet, který některý z nich nabízí, nebo zařaďte na úroveň jiný model.",
   "placeModelWait": "Čeká na počítač s modelem, který tento úkol zvládne. Rozpracovaná práce zůstává tam, kde začala.",
+  "placeMoving": "přesouvá se na {to}",
+  "placeMovingWaits": "čeká na přesun na {to}",
   "placeNamedModelWait": "Čeká na počítač, jehož přihlášení obslouží vámi požadovaný model {model}. Rozpracovaná práce zůstává tam, kde začala.",
   "placeOn": "na počítači {computer}",
   "placeOnOther": "na druhém počítači",

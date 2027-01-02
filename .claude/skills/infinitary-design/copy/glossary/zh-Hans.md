@@ -15,6 +15,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | a panel by <name> | 由 <name> 制作的面板 | Used instead of plugin or extension. |
 | A phone (the item under Devices) | “一部手机” |  |
 | a stronger model | 更强的模型 | Used instead of escalation. |
+| Abandon (a plan card's button) | 放弃 | Closes the plan and files none of it; never the word for Cancel. |
 | About (the phone's Settings row) | 关于 | Under This phone; holds the app's version and the privacy policy. |
 | account | 账户 | |
 | address (a server's) | 地址 | |
@@ -34,6 +35,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | any device (who the web address's switch lets in to the page) | 任何设备 | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | 外观 | |
 | approval mode (`allowedApprovalModes`, what Crew actions picks) | 审批模式 | The administrator guide's word for Full access, Automatic review and Ask first together. |
+| Approve and build / Save and defer (a plan card's buttons) | 批准并构建 / 保存并推迟 | |
 | Approves secret uses (switch) | 批准机密使用 | The computer's Settings → Devices should show the same words. |
 | Ask first | 先询问 | a Crew actions mode |
 | Asks you (the other choice of that setting) | “询问你” | |

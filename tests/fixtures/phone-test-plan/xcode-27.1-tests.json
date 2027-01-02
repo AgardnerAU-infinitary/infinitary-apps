@@ -148,6 +148,7 @@
   "InfinitaryUITests/PhoneJourney/testKeyboardOverPinnedCard",
   "InfinitaryUITests/PhoneJourney/testKeyboardOverScrollingCard",
   "InfinitaryUITests/PhoneJourney/testKeyboardWaysOut",
+  "InfinitaryUITests/PhoneJourney/testKeyringPasswordFromPhone",
   "InfinitaryUITests/PhoneJourney/testLanguages",
   "InfinitaryUITests/PhoneJourney/testLayoutFollowsTheFold",
   "InfinitaryUITests/PhoneJourney/testMenuPickSurvivesAWorkspaceRedraw",

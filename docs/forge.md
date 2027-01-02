@@ -1801,7 +1801,13 @@ The owner's verdict: git is bundled with the app, the GitHub Desktop model, beca
   and runs the tree for its own architecture through `git-bin` with an empty environment,
   `INFINITARY_GIT_DIR` unset too.
 - **Who runs it** (`src/core/workspace/bundledGit.ts`, taken once by each composition with `adoptBundledGit`: the app's own and the work mode's, `docs/helper.md` "Running"): every host git (`git.ts`) runs the tree for `process.arch` by path, with the environment dugite's `setupEnvironment` gives it (`GIT_EXEC_PATH`, `GIT_TEMPLATE_DIR`, `GIT_CONFIG_SYSTEM`, which includes the Mac's `/etc/gitconfig`); the person's own `~/.gitconfig` still applies.
-  `hostEnv` puts `git-bin/` - holding only the launcher `git`, which runs the tree named by `INFINITARY_GIT_DIR` with the same three variables, or else steps aside once for the next git on the search path - first on every child's search path, so a crewmate's shell, and the shells Claude's client runs, find the app's git first.
+  `hostEnv` puts `git-bin/` - holding only the launcher `git`,
+  which runs the tree named by `INFINITARY_GIT_DIR` with the same three variables (a crewmate's shell names a settings file that includes the third's and stands in its place,
+  `src/core/workspace/receiverSettings.ts`),
+  or else steps aside once for the next git on the search path - first on every child's search path,
+  so a crewmate's shell,
+  and the shells Claude's client runs,
+  find the app's git first.
   Started with no `PATH` at all and no tree it can run named,
   as by a program that finds git on its own search path and then clears the environment,
   the launcher runs the tree beside its own folder (`../git/darwin-<arch>`) with those three variables:
@@ -3825,7 +3831,12 @@ in the order they joined (`WaitingTip`,
 `src/core/batches/tip.ts`;
 INF-19268).
 An approval tries that one change on the tip with the batch's own combine, outside the project's turn, so approvals, Pause, Start now and a due batch never wait for a try.
-Its answer is taken in a short turn that reads the record again (`BatchPractice.try`): the change and every change on the tip still approved at the versions tried, on the same tip.
+Its answer is taken in a short turn that reads the record again (`BatchPractice.try`),
+which goes as a write does,
+so a pass that only reads never holds it back (the `try` turn of `BatchTurns`,
+INF-25784):
+the change and every change on the tip still approved at the versions tried,
+on the same tip.
 If so, one that fits moves the tip on, and one that clashes is told to rebuild; otherwise the change is tried again on the tip as it then is.
 A told change is tried again only at a new version, or once what it clashes with leaves.
 Every step makes a new tip and never writes to the old one, so a reader tells by identity that the tip moved.
@@ -3897,6 +3908,11 @@ and a wait that Pause ended starts anew on Resume.
 Two limits end the wait with what fits by then,
 so no try keeps a batch from forming:
 five minutes with no try ending (`TRIES_STALL_MS`) and an hour in all (`TRIES_MOST_MS`).
+Time in which no try could end does not count toward the five minutes (`BatchPractice.timeTries`):
+while the tries' next step waits for the project's turn,
+as behind a push,
+and while no run of the tries is at work,
+as before the pass that starts one reaches that step or after one failed.
 The wait is kept in memory alone, so a restart starts it anew.
 
 The clone keeps the tip under `refs/infinitary/practice/tip` with its commits under `refs/infinitary/practice/head`,
@@ -3968,6 +3984,8 @@ a batch started from it while another change is tried,
 one started after the default branch moved,
 one that forms by itself with every change that fits after a repaired batch merged as new commits and after Stop,
 Start now, Pause, a later approval and a try that never ends during its wait,
+a pass that reads for over five minutes and is restarted while changes wait for their try,
+time in which no try could end,
 and an approval, a withdrawal and Pause saved while a change is tried),
 the journey `tests/e2e/batch-start-from-fit.spec.ts` (two clashing changes told together and Start now opening a batch at the waiting batch's own commit),
 `tests/e2e/batch-fit-before-checks.spec.ts` (a clash told while the change's own checks run,

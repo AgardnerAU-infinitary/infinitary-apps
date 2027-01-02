@@ -125,6 +125,10 @@ Une réponse sous une carte affichée pendant que votre second est arrêté atte
 - Tapez-y et appuyez sur **Discuter** pour envoyer une réponse sans choisir.
 - Tapez-y et appuyez sur un choix pour envoyer vos mots avec ce choix.
 
+Une image ou un fichier que vous joignez reste là où vous l’avez ajouté jusqu’à l’envoi.
+La même carte sur vos autres ordinateurs, ou dans une autre fenêtre, indique au-dessus de son champ combien attendent et où.
+Une réponse envoyée de là part sans ces pièces jointes.
+
 Une réponse va à celui qui a écrit la carte.
 Sur une carte qu’Infinitary affiche lui-même, une réponse va à l’équipier qui l’a demandée, sinon à votre second.
 La première réponse ouvre un fil à côté de la carte, et l’auteur y répond.
@@ -368,7 +372,8 @@ La flèche ouvre un menu des choix, le plus court d’abord, chacun avec ce qu�
 Ton choix change les mots du bouton et la ligne au-dessus des boutons, et ne lance rien tant que tu n’appuies pas sur le bouton.
 Il vaut sur cette carte seulement, et tes autres fenêtres le montrent aussi.
 Appuie sur Suppr sur la flèche pour revenir au choix avec lequel la carte est arrivée.
-Dans les apps pour iPhone, iPad et Android, chaque choix a son propre bouton.
+Dans les apps pour iPhone, iPad et Android, touchez la flèche, ou maintenez le bouton appuyé, pour ouvrir le même menu.
+Un choix que le téléphone ne peut pas donner reste grisé dans le menu et indique de le choisir sur un ordinateur.
 
 ## Choisir des réglages en approuvant un plan {#choose-settings-as-you-approve-a-plan}
 
@@ -390,7 +395,7 @@ Dans les apps iPhone, iPad et Android, touchez la flèche, ou maintenez le bouto
 
 ## Faire critiquer un plan {#critique-a-plan}
 
-Une carte de plan prête à approuver a un bouton **Critiquer** à gauche de son bouton principal.
+Chaque carte de plan a les quatre mêmes boutons dans le même ordre : **Enregistrer et différer**, **Abandonner**, **Critiquer**, puis son bouton principal, **Approuver et réaliser**, ou **Commencer l’étape suivante** quand rien de ce que le plan énumère ne change le projet.
 Appuie dessus pour qu’un relecteur indépendant lise le plan avant que tu l’approuves : il lit la carte, tes mots et le rapport du planificateur, jamais la conversation du planificateur, et regarde si la direction et la forme du plan sont justes.
 Rien n’est approuvé ni fermé.
 La carte quitte ta pile tout de suite et la suivante apparaît ; son fil et le flux disent que la critique a commencé, et la ligne du planificateur dit quel modèle lit le plan.
@@ -398,7 +403,7 @@ La carte revient une fois la critique arrivée et le planificateur y a répondu,
 Le planificateur révise la même carte : il change le plan là où il est d’accord, te demande là où seul ton choix tranche, et replie dans la carte ce qu’il a fait de chaque remarque.
 La carte s’ouvre alors sur ce que la critique a trouvé : combien de problèmes sont graves et combien sont à considérer, chacun en une phrase, et si le plan a été révisé depuis.
 Ce que le relecteur ferait à la place est replié en dessous, et tout reste sur chaque version suivante de la carte jusqu’à ce que tu appuies de nouveau sur Critiquer.
-Une fois le plan changé, le bouton devient **Critiquer à nouveau**.
+Pendant qu’une critique est en cours, le bouton est estompé et le dit ; une fois une critique terminée, il devient **Critiquer à nouveau**.
 Décider automatiquement et le balayage ne l’appuient jamais.
 
 **Critiquer**, **Conseiller** et **Revoir minutieusement** ont chacun une petite flèche à côté de leurs mots qui choisit le modèle qui fait la revue.

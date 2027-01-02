@@ -2133,6 +2133,11 @@
       "why": "derives a project's key"
     },
     {
+      "from": "workspace",
+      "to": "session",
+      "why": "stops reading a version's change once the home gives up on the crewmate request it is for"
+    },
+    {
       "from": "devices",
       "to": "git",
       "why": "packs the home's committed source for a computer to build"
@@ -4244,7 +4249,7 @@
     {
       "name": "a plan's critique",
       "in": "orchestrator",
-      "about": "A second model's read of a ready plan card, started by the captain's Critique press",
+      "about": "A second model's read of a plan card, started by the captain's Critique press",
       "states": ["running", "done", "not run"],
       "moves": [
         {

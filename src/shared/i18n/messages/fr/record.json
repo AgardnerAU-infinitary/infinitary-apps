@@ -699,6 +699,7 @@
   "recordNoteHostCopyBranchSaved": "enregistré depuis la branche de la tâche : {saved}",
   "recordNoteHostCopyInUse": "copie de travail conservée – un programme l’utilise, donc rien n’y a été supprimé ; l’app réessaie à chaque ouverture",
   "recordNoteHostCopyKept": "copie de travail conservée – son travail n’a pas pu être enregistré d’abord ; abandonnez la tâche pour la supprimer",
+  "recordNoteHostCopyKeptWhy": "copie de travail conservée – abandonnez la tâche pour la supprimer. {why}",
   "recordNoteHostCopyLeftOn": "copie de travail laissée sur {computer} – l’ordinateur a été retiré alors qu’il était hors de portée, tout travail non fusionné y reste donc",
   "recordNoteHostCopyNotInPlace": "copie de travail absente de son emplacement – le dossier qui s’y trouve n’est pas marqué comme celui de cette tâche, il a donc été laissé tel quel",
   "recordNoteHostCopyNotInPlaceThere": "copie de travail absente de son emplacement sur {computer} – le dossier qui s’y trouve n’est pas marqué comme celui de cette tâche, il a donc été laissé tel quel",

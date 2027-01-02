@@ -979,6 +979,7 @@
   "settingsDevicesSeenRestarted": "aucune session ouverte depuis le redémarrage de cet ordinateur",
   "settingsDevicesSeenSince": "hors de portée depuis",
   "settingsDevicesSeenSinceWhen": "hors de portée depuis {when}",
+  "settingsDevicesSetUpInstead": "Pour lui donner plutôt son propre second :",
   "settingsDevicesSettingUp": "en préparation",
   "settingsDevicesShowProgress": "Voir la progression",
   "settingsDevicesShownAsPart": "affiché comme {name}",

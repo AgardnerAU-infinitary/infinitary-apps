@@ -66,6 +66,11 @@ try {
   // INF-4239 piece 4: the phone draws an ask's masked fields, so its hello lists the change and the home sends Keep.
   const secretsAskChange = "secrets-ask";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${secretsAskChange}.md`))) throw new Error(`No contract change ${secretsAskChange}`);
+  // The phone reads what a Linux home's secret store needs and sends its password, so its hello lists the change.
+  const keyringFromPhoneChange = "keyring-from-phone";
+  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${keyringFromPhoneChange}.md`))) throw new Error(`No contract change ${keyringFromPhoneChange}`);
+  const { secretAskCardId } = await runner.import<typeof import("../src/core/secrets/askCard.ts")>(join(REPO_ROOT, "src/core/secrets/askCard.ts"));
+  const secretAskCardPrefix = secretAskCardId("", "").replace(/-$/, "");
   // The phone draws a bring card's tick rows, so its hello lists the change and the home keeps Bring into Secrets on its copy.
   const secretsBringChange = "secrets-bring";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${secretsBringChange}.md`))) throw new Error(`No contract change ${secretsBringChange}`);
@@ -90,6 +95,11 @@ try {
   // this change: a home without it reads a press and a draft strictly.
   const { REVIEW_MODEL_MENU: reviewModelMenuChange } = await runner.import<typeof import("../src/shared/reviewModels.ts")>(join(REPO_ROOT, "src/shared/reviewModels.ts"));
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${reviewModelMenuChange}.md`))) throw new Error(`No contract change ${reviewModelMenuChange}`);
+  // The phone draws a host card's yeses as one Allow button with a menu and shares its pick with the card's draft, once
+  // both list this change.
+  const { ALLOW_KINDS, ALLOW_LINES_HIDDEN, ALLOW_MENU: allowMenuChange, lastsUntilEnded } = await runner.import<typeof import("../src/shared/allowMenu.ts")>(join(REPO_ROOT, "src/shared/allowMenu.ts"));
+  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${allowMenuChange}.md`))) throw new Error(`No contract change ${allowMenuChange}`);
+  const allowLasting = ALLOW_KINDS.filter(lastsUntilEnded);
   // The same three for the settings menu on a ready plan card's approval.
   const { BUILD_MENU: buildMenuChange } = await runner.import<typeof import("../src/shared/buildMenu.ts")>(join(REPO_ROOT, "src/shared/buildMenu.ts"));
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${buildMenuChange}.md`))) throw new Error(`No contract change ${buildMenuChange}`);
@@ -368,6 +378,8 @@ public enum PhoneContract {
     public static let cardAnnotations = ${JSON.stringify(annotationsChange)}
     public static let boardWithoutClosed = ${JSON.stringify(boardWithoutClosedChange)}
     public static let secretsAsk = ${JSON.stringify(secretsAskChange)}
+    public static let keyringFromPhone = ${JSON.stringify(keyringFromPhoneChange)}
+    public static let secretAskCardPrefix = ${JSON.stringify(secretAskCardPrefix)}
     public static let secretsBring = ${JSON.stringify(secretsBringChange)}
     public static let secretBringCardPrefix = ${JSON.stringify(bringCardPrefix)}
     public static let cardAnswerSkipped = ${JSON.stringify(answerSkippedChange)}
@@ -378,6 +390,12 @@ public enum PhoneContract {
     public static let buildMenu = ${JSON.stringify(buildMenuChange)}
     public static let endedCardDrafts = ${JSON.stringify(endedCardDraftsChange)}
     public static let broughtOverPicks = ${JSON.stringify(broughtOverPicksChange)}
+    public static let allowMenu = ${JSON.stringify(allowMenuChange)}
+    /// Every kind of yes on a card's Allow menu, narrowest first, and those that last until the person ends them.
+    public static let allowKinds = ${JSON.stringify(ALLOW_KINDS)}
+    public static let allowLasting = ${JSON.stringify(allowLasting)}
+    /// The rule a view that draws the Allow menu adds to a card's body, which hides the lines its rows and reach line say.
+    public static let allowLinesHidden = ${JSON.stringify(ALLOW_LINES_HIDDEN)}
     public static let feedPushStamp = ${JSON.stringify(feedPushStampChange)}
     public static let choiceAttachments = ${JSON.stringify(choiceAttachmentsChange)}
     public static let catchUpShown = ${JSON.stringify(catchUpShownChange)}
@@ -693,9 +711,9 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
     ktConst("maxFrameBytes", contract.connection.maxFrameBytes),
     ...Object.entries({
       frameParts: partsChange, cardAnnotations: annotationsChange, boardWithoutClosed: boardWithoutClosedChange,
-      secretsAsk: secretsAskChange, secretsBring: secretsBringChange, secretBringCardPrefix: bringCardPrefix,
+      secretsAsk: secretsAskChange, keyringFromPhone: keyringFromPhoneChange, secretAskCardPrefix, secretsBring: secretsBringChange, secretBringCardPrefix: bringCardPrefix,
       cardAnswerSkipped: answerSkippedChange, cardAnsweredByCrewmate: answeredByCrewmateChange, settingsCurrent: settingsCurrentChange,
-      cardDrafts: cardDraftsChange, endedCardDrafts: endedCardDraftsChange, broughtOverPicks: broughtOverPicksChange, reviewModelMenu: reviewModelMenuChange, buildMenu: buildMenuChange, feedPushStamp: feedPushStampChange, choiceAttachments: choiceAttachmentsChange, catchUpShown: catchUpShownChange,
+      cardDrafts: cardDraftsChange, endedCardDrafts: endedCardDraftsChange, broughtOverPicks: broughtOverPicksChange, reviewModelMenu: reviewModelMenuChange, allowMenu: allowMenuChange, buildMenu: buildMenuChange, allowLinesHidden: ALLOW_LINES_HIDDEN, feedPushStamp: feedPushStampChange, choiceAttachments: choiceAttachmentsChange, catchUpShown: catchUpShownChange,
       removalNotice: removalNoticeChange,
     }).map(([name, value]) => ktConst(name, value)),
     ktConst("draftQuietMs", DRAFT_QUIET_MS),
@@ -743,6 +761,8 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
     ktConst("cards", reads.cards),
     ktConst("feed", reads.feed),
     `    val hereWords = ${ktStrings([HERE.This, HERE.this])}`,
+    `    val allowKinds = ${ktStrings([...ALLOW_KINDS])}`,
+    `    val allowLasting = ${ktStrings(allowLasting)}`,
     ktConst("placeThis", PLACE_SAID.this.m),
     ktConst("placeHere", PLACE_SAID.here.m),
     ktConst("welcomeBodyMark", WELCOME_BODY_MARK),

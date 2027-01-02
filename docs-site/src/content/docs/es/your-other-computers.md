@@ -160,8 +160,14 @@ Tus otros primeros oficiales se quedan, y un primer oficial guardado en la compu
 En un primer inicio en el que aún no se configuró nada, unirse reemplaza en cambio al primer oficial de la computadora que estás usando, y la pregunta antes de unirse dice cuál de las dos cosas hace.
 Una computadora que tiene su propio primer oficial, o ejecuta trabajo para uno, solo controla los primeros oficiales que añade, y su trabajo no se ejecuta allí.
 
+Para dar a otra computadora Mac o Linux su propio primer oficial, elige **En otra computadora** junto a **Configurar un nuevo primer oficial** en el mismo lugar y escribe la dirección de esa computadora tal como inicias sesión en ella con SSH.
+La computadora que estás usando lo configura y sigue aunque cierres Configuración o muestres otro primer oficial; salir de Infinitary lo detiene.
+El menú de la esquina superior izquierda muestra por dónde va y cuándo necesita tu respuesta.
+Cuando esté listo, pulsa **Mostrarlo e iniciar sesión** para conectarle una suscripción; hasta entonces, la ventana mantiene el primer oficial que muestra.
+Una cuenta que ya ejecuta trabajo para un primer oficial no puede tener uno propio: usa otra cuenta allí.
+
 La esquina superior izquierda de la ventana nombra al primer oficial que se muestra.
-Púlsala, o pulsa ⌘I (Ctrl+I en Linux y Windows), para abrir un menú: lista cada primer oficial y si responde desde aquí, para que puedas cambiar, y luego **Conectar con un primer oficial existente**, que abre **Unirse por su dirección**, y **Gestionar primeros oficiales**.
+Púlsala, o pulsa ⌘I (Ctrl+I en Linux y Windows), para abrir un menú: lista cada primer oficial y si responde desde aquí, para que puedas cambiar, y luego **Configurar un nuevo primer oficial**, **Conectar con un primer oficial existente**, que abre **Unirse por su dirección**, y **Gestionar primeros oficiales**.
 Donde unirse reemplazaría al primer oficial de la computadora que estás usando, esa esquina queda vacía.
 Cada primer oficial que conservas y no se muestra envía sus tarjetas aquí como notificaciones, cada una con su nombre; haz clic en una para mostrar ese primer oficial y su tarjeta.
 
@@ -308,6 +314,8 @@ Una tarea iniciada puede pasar a otra computadora que hace trabajo.
 Abre su registro y presiona **Mover a una computadora**, y luego elige adónde va.
 Conserva su clave, su rama, sus archivos y su registro.
 La tarea se mueve cuando su tripulante termina lo que está haciendo; hasta entonces puedes presionar **Cancelar la mudanza**.
+En la animación de la tripulación, agrupada por computadora, su tripulante sigue trabajando en su lugar mientras la mudanza espera, y algunas de sus líneas se extienden hacia la otra computadora.
+Cuando su trabajo cruza, el tripulante se dibuja a medias en cada computadora hasta que llega, y su resumen dice adónde se muda.
 
 Cuando la computadora donde se ejecuta una tarea está apagada o fuera de alcance, **Mover a una computadora** sigue funcionando.
 La tarea continúa entonces desde la confirmación más reciente que la computadora donde vive tu primer oficial trajo de ella.

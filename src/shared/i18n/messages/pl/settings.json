@@ -997,6 +997,7 @@
   "settingsDevicesSeenRestarted": "bez logowania od ponownego uruchomienia tego komputera",
   "settingsDevicesSeenSince": "poza zasięgiem od",
   "settingsDevicesSeenSinceWhen": "poza zasięgiem od {when}",
+  "settingsDevicesSetUpInstead": "Aby zamiast tego dać mu własnego pierwszego oficera:",
   "settingsDevicesSettingUp": "konfigurowanie",
   "settingsDevicesShowProgress": "Pokaż postęp",
   "settingsDevicesShownAsPart": "widoczne jako {name}",

@@ -943,6 +943,7 @@
   "settingsDevicesSeenRestarted": "이 컴퓨터가 다시 시작된 뒤로 로그인하지 않음",
   "settingsDevicesSeenSince": "연락 닿지 않음, 마지막 연결",
   "settingsDevicesSeenSinceWhen": "{when}부터 연락 닿지 않음",
+  "settingsDevicesSetUpInstead": "대신 자체 일등항해사를 두려면:",
   "settingsDevicesSettingUp": "설정 중",
   "settingsDevicesShowProgress": "진행 상황 보기",
   "settingsDevicesShownAsPart": "표시 이름 {name}",

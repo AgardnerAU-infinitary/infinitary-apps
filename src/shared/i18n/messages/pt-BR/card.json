@@ -525,6 +525,7 @@
   "cardCritiqueNoModel": "Nenhum modelo pode assumi-la agora.",
   "cardCritiqueNotRevised": "O plano ainda está na versão que esta crítica leu.",
   "cardCritiqueNotRun": "A crítica não foi feita",
+  "cardCritiqueOffRunning": "Uma crítica está em andamento. Este cartão volta com o que ela encontrar.",
   "cardCritiquePickedMiss": "{model} não a fez. {reason}.",
   "cardCritiquePressAgain": "Pressione Criticar para perguntar de novo.",
   "cardCritiqueRevised": "O plano foi revisado depois desta crítica.",
@@ -607,6 +608,31 @@
   "cardFilesSavedAll": "salvo em Downloads na pasta {folder}",
   "cardFilesShowAll": "Mostrar tudo",
   "cardFilesShowFewer": "Mostrar menos",
+  "cardFilesWaitHere": {
+    "plural": "count",
+    "one": "{items} aguarda em outra janela neste computador.",
+    "many": "{items} aguardam em outra janela neste computador.",
+    "other": "{items} aguardam em outra janela neste computador."
+  },
+  "cardFilesWaitLast": "{line} {without}",
+  "cardFilesWaitOn": {
+    "plural": "count",
+    "one": "{items} aguarda em {device}.",
+    "many": "{items} aguardam em {device}.",
+    "other": "{items} aguardam em {device}."
+  },
+  "cardFilesWaitWithout": {
+    "plural": "count",
+    "one": "Uma resposta enviada daqui vai sem esse anexo.",
+    "many": "Uma resposta enviada daqui vai sem esses anexos.",
+    "other": "Uma resposta enviada daqui vai sem esses anexos."
+  },
+  "cardFilesWaitedOn": {
+    "plural": "count",
+    "one": "{items} aguardava em {device} na última vez que esteve ao alcance, {when}.",
+    "many": "{items} aguardavam em {device} na última vez que esteve ao alcance, {when}.",
+    "other": "{items} aguardavam em {device} na última vez que esteve ao alcance, {when}."
+  },
   "cardFirstmateCrewOnlyBody": "O {provider} agora roda só a sua tripulação, então o Infinitary passou seu imediato para {model}, em outra das suas assinaturas. Ele continua de onde parou a sua conversa recente.",
   "cardFirstmateCrewOnlyChoose": "Para escolher outro modelo para o seu imediato, abra Ajustes → Inteligência.",
   "cardFirstmateCrewOnlyOpen": "Abrir Ajustes",
@@ -633,6 +659,10 @@
   "cardFollowsOpenBrowser": "Abre o navegador desta tarefa com você no controle. O tripulante espera até você devolvê-lo.",
   "cardFollowsOpenSettings": "Abre o lugar nos Ajustes e fecha este cartão. Nada muda lá até você agir.",
   "cardFollowsOpenWrapped": "Abre sua imagem do Wrapped e fecha este cartão. Nada mais muda.",
+  "cardFollowsPlanAbandon": "Fecha este plano. Nenhuma das tarefas dele é registrada nem iniciada.",
+  "cardFollowsPlanApprove": "Registra as tarefas listadas aqui e inicia cada uma assim que puder.",
+  "cardFollowsPlanApprovePicked": "Registra as tarefas que suas respostas escolhem e inicia cada uma assim que puder.",
+  "cardFollowsPlanSave": "Move este plano para o backlog e guarda suas escolhas. O cartão volta quando você o iniciar de novo.",
   "cardFollowsSavedSignIn": "Faz login com seu login salvo, no navegador desta tarefa. Depois o tripulante continua.",
   "cardFollowsUntilClose": "Adia este cartão e guarda suas escolhas. Ele volta quando a tarefa que ele espera for encerrada.",
   "cardFollowsUntilDate": "Adia este cartão e guarda suas escolhas. Ele volta na hora marcada.",
@@ -815,10 +845,14 @@
   "cardPicturesUnreadSettings": "Abrir Ajustes",
   "cardPicturesUnreadTitle": "O modelo do seu imediato não consegue ler imagens",
   "cardPicturesUnreadWaits": "Sua mensagem com uma imagem está salva e esperando, porque seu imediato responde com {model}, que só lê palavras. Mensagens sem imagens continuam chegando a ele.",
+  "cardPlanAbandon": "Abandonar",
+  "cardPlanApproveAndBuild": "Aprovar e construir",
   "cardPlanCritique": "Criticar",
   "cardPlanCritiqueAgain": "Criticar de novo",
   "cardPlanCritiqueStarted": "Crítica iniciada. Este cartão volta quando a crítica chegar.",
   "cardPlanCritiqueStartedWords": "Crítica iniciada, com suas palavras: {words}. Este cartão volta quando a crítica chegar.",
+  "cardPlanSaveAndDefer": "Salvar e adiar",
+  "cardPlanStartNextStep": "Iniciar a próxima etapa",
   "cardPostAnswer": "Abra o cartão para responder",
   "cardPostAsks": "quer sua opinião",
   "cardPostChoices": {

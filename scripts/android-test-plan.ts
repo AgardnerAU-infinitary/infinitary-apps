@@ -38,6 +38,8 @@ export type AndroidPartRow = {
    * forwards each port `reach-listens` names while the class runs and tells the home once it has.
    */
   reach?: boolean;
+  /** The part joins through the home's weak path (`big-home-link`), whose port the runner forwards first. */
+  weakPath?: boolean;
   /**
    * The part's journey sends through Infinitary's live push relay and Firebase, so the runner starts its home without the
    * stand-in relay, and the part runs only when a request names it: no default or affected request deals it.
@@ -52,6 +54,8 @@ export type AndroidPartRow = {
   call?: boolean;
   /** The part's crewmate is given a browser, so the runner starts its home with the command process that needs (`tests/helpers/phoneBrowser.ts`). */
   browser?: boolean;
+  /** The part's computer is a server with no secret store yet (`tests/helpers/phoneKeyring.ts`). */
+  keyring?: boolean;
 } & (
   | { devices?: undefined; onlyOn?: undefined }
   | { devices: readonly AndroidTier[]; why: string; onlyOn?: true }
@@ -177,7 +181,7 @@ export const ANDROID_PARTS = [
   { name: "project-filter", test: "com.getinfinitary.app.journeys.ProjectFilterJourney", iphone: "project-filter", owns: [TALK_JOURNEY], devices: ["tablet"], why: "on a tablet Tasks and Panels narrow under the focus row beside the wide layout's sidebar" },
   { name: "project-filter-cards", test: "com.getinfinitary.app.journeys.ProjectFilterCardsJourney", iphone: "project-filter-cards" },
   { name: "tasks-rest", test: "com.getinfinitary.app.journeys.TasksRestJourney", iphone: "tasks-rest", devices: ["tablet"], why: "a tablet's wider Tasks list lays out each sub-line and its rows at its own width" },
-  { name: "big-home", test: "com.getinfinitary.app.journeys.BigHomeJourney", iphone: "big-home", owns: [TALK_JOURNEY, SETTINGS_SCRIPT], devices: ["tablet"], why: "a tablet's wide layout draws Tasks, a card and Panels at its own width, over more rows at once" },
+  { name: "big-home", test: "com.getinfinitary.app.journeys.BigHomeJourney", iphone: "big-home", weakPath: true, owns: [TALK_JOURNEY, SETTINGS_SCRIPT], devices: ["tablet"], why: "a tablet's wide layout draws Tasks, a card and Panels at its own width, over more rows at once" },
   { name: "talk-drafts", test: "com.getinfinitary.app.journeys.TalkDraftsJourney", iphone: "talk-drafts" },
   { name: "scene-drift", test: "com.getinfinitary.app.journeys.SceneDriftJourney", iphone: "scene-drift" },
   { name: "languages", test: "com.getinfinitary.app.journeys.LanguagesJourney", iphone: "languages", owns: [TALK_JOURNEY, SETTINGS_SCRIPT] },
@@ -202,6 +206,8 @@ export const ANDROID_PARTS = [
   // answers the system's question where the simulator's Face ID does. The iPhone checks approvals in its rest part;
   // here they have a part of their own.
   { name: "cards-secret", test: "com.getinfinitary.app.journeys.CardsSecretJourney", iphone: "cards-secret" },
+  // docs/secrets.md, "From a phone": a server's keyring made and unlocked with its password typed on the phone.
+  { name: "cards-keyring", test: "com.getinfinitary.app.journeys.CardsKeyringJourney", iphone: "cards-keyring", keyring: true, owns: [SETTINGS_SCRIPT] },
   { name: "cards-secret-bring", test: "com.getinfinitary.app.journeys.CardsSecretBringJourney", iphone: "cards-secret-bring", devices: ["tablet"], why: "a bring card's tick rows and Bring into Secrets lay out in the wide layout's card column beside the sidebar" },
   { name: "secrets-approvals", test: "com.getinfinitary.app.journeys.SecretsApprovalsJourney", owns: [SETTINGS_SCRIPT] },
   { name: "take-over", test: "com.getinfinitary.app.journeys.TakeOverJourney", iphone: "take-over", standby: true },
