@@ -300,6 +300,11 @@ A change to either phone app keeps these rules, and Android keeps the same ones 
 
 - **Decode away from it.**
   `PhoneFrame.decode` joins a frame's parts, parses it and decodes its payload on another thread; the session on the main actor reads the finished values in order.
+- **Answer a page with text.**
+  The rule covers what answers a page's ask as well as what arrives:
+  a panel's or a card's page is handed the computer's JSON as text made on another thread (`ReadOnlySession.panelAskText`) and parses it in its own process,
+  since WebKit copies each member of a web value on the main thread;
+  `scripts/page-answers.ts`, in `pnpm check`, refuses an answer converted there and lists each small one that stays with its reason.
 - **Work words out once.**
   Finding a card's saved words searches its whole body,
   so a card's title,
@@ -452,11 +457,28 @@ Last it adds four panels that decide for themselves whether they show,
 sends five whole card lists of 0.9 MB a minute beside the updates,
 and reads the main thread's holds over 75 idle seconds,
 longer than the minute between the turns that hand panels out of sight what they missed ("Panels").
+Then it times the tabs as people use them, on a board of real size:
+it closes a week of 7,700 tasks,
+so the whole board is over 10 MB,
+slows the link until that board, packed as it crosses ("Compression" in `docs/connection.md`), takes four seconds, so that a task changes while an answer is on its way,
+and changes tasks in the bursts and pauses of a working hour.
+It opens the app straight to Panels,
+rests 30 seconds,
+leaves and comes back for 30 more,
+and does the same for Tasks and Activity,
+reading each visit's holds from 2.5 seconds after the tab opens,
+so drawing the tab is left out.
 It fails when one screen's opening holds the main thread for more than 1 second,
 app start not counted,
 when the updates take more than 35% of one core,
-or when one hold of the idle stretch passes both 250 ms and three times that stretch's eighth longest hold,
-since a slow runner stretches every hold alike while the freeze is one far above the rest.
+when one hold of the idle stretch passes both 250 ms and three times that stretch's eighth longest hold,
+since a slow runner stretches every hold alike while the freeze is one far above the rest,
+or when one hold on a timed tab passes 350 ms (150 ms on Android),
+a flat limit read on the machines the check runs on,
+since freezes that repeat would raise a limit taken from the stretch's own holds.
+
+The part runs alone on its phone Mac, its passes dealt into jobs of their own (`alone` in `PHONE_PARTS`),
+since its limits were read that way and its load slows a part beside it by half.
 
 It runs on the iPhone and the iPad in the daily run on main and before each TestFlight,
 and on a branch only where the nearby-parts rule reaches it (`docs/testing/nearby-phone-parts.md`);
@@ -934,7 +956,9 @@ and reads a binary file when the body's script asks with `inf.bytes(src)`.
 The page keeps them in memory while it is open and reads them again when the card is opened again; a library it cannot read leaves the card's Retry line.
 An open card, the crewmate's or the first mate's, reads live app data as on the Mac (`docs/ui-plugins.md`, "A card's reads"; INF-5531, INF-16652): the card page answers its body's `inf.subscribe` through the same read catalog and `ReadExecutor` a panel's page runs (`phoneReads.ts`), and the same subscription owner as the Mac's frame controller (`FrameSubscriptions`), granted the reads and views the card declared.
 `CardWebHost.liveReads` grants them only to the body of a card that is neither past nor ended, never to a fact strip or a cover, and when the card ends, whether its body is shown or kept loaded beside the shown card, the page ends each subscription and its script hears `read_not_declared`, keeping what it drew.
-Each read's ask crosses to native code on a read's channel alone (`PhonePanelRequest.cardReads`, generated from the panels' reads and the record's `sql` read) and goes through `ReadOnlySession.panelAsk`, and the session hands the page the pushes a panel's page hears (`PhonePanelRequest.pagePushes`) and reloads while it grants any read (`hearReads`).
+Each read's ask crosses to native code on a read's channel alone (`PhonePanelRequest.cardReads`,
+generated from the panels' reads and the record's `sql` read) and goes through `ReadOnlySession.panelAskText`,
+and the session hands the page the pushes a panel's page hears (`PhonePanelRequest.pagePushes`) and reloads while it grants any read (`hearReads`).
 An app part the body names by reference takes the phone's own copy of the part's code when the parent page builds the body's markup,
 before it hashes the scripts (`docs/card-authoring.md`,
 "Parts by reference").
@@ -3174,7 +3198,12 @@ INF-2125 (the captain's "Shared fixes, then short parts") split the join, talk a
 A journey that launches the app fresh takes a part of its own, since the rest part's simulator already holds the character journey's join (INF-2095).
 The gate runs each device's parts on lanes: a lane is one simulator the gate starts once and runs parts on one after the other, and each part is its own gate with its own test home and a clean app (INF-1438, the captain's "Start each simulated device once per phone check, not once per part").
 `--simulators` sets how many places the Mac has for simulators, and its default is as many as the Mac holds: one for each 4 processor cores and each 4 GiB of memory, whichever gives fewer, and always one (`phoneLanes` in `scripts/phone-test-plan.ts`, INF-4241 piece 3).
-An iPhone or an iPad takes one place and an iPhone Duo two, so on a Mac of two places the Duo runs alone (`PHONE_DEVICE_PLACES`, INF-6407).
+An iPhone or an iPad takes one place and an iPhone Duo two,
+so on a Mac of two places the Duo runs alone (`PHONE_DEVICE_PLACES`,
+INF-6407);
+in a job dealt only parts marked `alone` in `PHONE_PARTS`,
+each device has one lane that takes every place,
+so its devices run one after another (`partRunsAlone`).
 On the 10-core, 9 GiB compute Mac VMs, a Duo beside another simulated device slowed both 1.8 to 3.6 times: its fold part's test took 257 to 275 seconds against 145 alone, and the iPad's panels part ran past its three-minute allowance beside the Duo's start and beside its fold part, while an iPad beside an iPhone ran within 1.25 times its time alone.
 That rule rests on INF-4308's measurement on a compute Mac VM of 10 cores and 9 GiB, where two simulated devices at once passed every part and three ran out of memory and processors; INF-2101's one at a time rested on 4-core VMs.
 Every device gets one lane, and each further lane goes to the device with the most recorded work per lane, never more lanes than it has parts; with fewer places than devices the devices run one after another, the device with the most work per lane first, so the iPhone's long pass never waits behind the short Duo and iPad passes (`phoneLanePlan`).

@@ -96,6 +96,7 @@ export function checkSteps({
       node("docs-site-languages", "scripts/docs-site-languages.ts", "--check"),
     ],
     [node("main-thread-waits", "scripts/main-thread-waits.ts")],
+    [node("page-answers", "scripts/page-answers.ts")],
     [node("limits", "scripts/limits.ts")],
     [node("phone request gaps", "scripts/check-phone-gaps.ts")],
     [node("phone-owner-witnesses", "scripts/phone-owner-witnesses.ts")],

@@ -714,7 +714,7 @@ export async function startPhoneHome(
     startPolicy: "on-request",
   });
   const backgroundWaits = phoneBackgroundWaits(core);
-  const bigHome = phoneBigHome(core, frameLib);
+  const bigHome = phoneBigHome(core, frameLib, { port, relayPort });
   const secretUses = phoneSecretUses(core, task.id, root, SECRET_TOKEN, within);
   const token = randomBytes(24).toString("hex");
   let changed = 0;

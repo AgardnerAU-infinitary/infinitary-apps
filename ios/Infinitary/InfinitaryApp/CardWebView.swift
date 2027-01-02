@@ -712,7 +712,7 @@ import SwiftUI
             if channel == PhoneCardDirection.ask, !followsDirections { followsDirections = true; hearReads() }
             let args = payload["args"].list
             Task {
-                do { replyHandler(try await session.panelAsk(channel, args).foundation, nil) }
+                do { replyHandler(["json": try await session.panelAskText(channel, args)], nil) }
                 catch { replyHandler(nil, error.localizedDescription) }
             }
         case "data":

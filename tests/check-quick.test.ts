@@ -67,6 +67,7 @@ describe("check:quick's steps", () => {
       "scripts/generate-review-fingerprints.ts",
       "scripts/limits.ts",
       "scripts/main-thread-waits.ts",
+      "scripts/page-answers.ts",
       "scripts/phone-owner-witnesses.ts",
     ];
     const copies = "scripts/second-copies.ts";

@@ -659,6 +659,10 @@ async function main() {
         const secondLink = (await (await fetch(`${second.control}/link`, { method: "POST" })).json()) as { link: string };
         ports.push(...portsOf(secondLink.link, second.control));
       }
+      if (row?.weakPath) {
+        const relayed = (await (await fetch(`${control}/big-home-link`, { method: "POST" })).json()) as { link: string };
+        ports.push(...portsOf(relayed.link, control));
+      }
       ports.push(deviceControl.port);
       const follow = [row?.standby ? "standby-state" : "", row?.reach ? "reach-listens" : ""]
         .filter(Boolean)

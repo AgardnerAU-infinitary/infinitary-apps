@@ -35,7 +35,7 @@ import { changesSettings, panelPageActions, type PhonePagePanel, phonePanelChang
 import { pageScheme } from "./pageScheme";
 import { panelSettling } from "./panelSettling";
 import { personPress } from "./personPress";
-import { phonePanelStore, phoneReads } from "./phoneReads";
+import { nativeAnswer, phonePanelStore, phoneReads } from "./phoneReads";
 import { phonePressRule } from "./pressRule";
 import { phoneTextRule, textScale } from "./textSize";
 import { type PhoneColorTheme, phoneThemeRule } from "./themeRule";
@@ -134,7 +134,7 @@ function pluginIdOf(panel: Input["panel"]): string {
 const native = (message: unknown) =>
   (window as unknown as { webkit: { messageHandlers: { panelHost: NativeHost } } }).webkit.messageHandlers.panelHost.postMessage(message);
 /** Asks the computer through native code, which passes only the channels the phone may ask for panels. */
-const ask = (channel: string, args: unknown[]) => native({ type: "ask", channel, args });
+const ask = (channel: string, args: unknown[]) => nativeAnswer(native({ type: "ask", channel, args }));
 
 /** The page's reads and store asks, watched so native code hears once the panel has drawn their answers. */
 const settling = panelSettling(ask);
