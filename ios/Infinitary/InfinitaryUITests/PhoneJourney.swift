@@ -22,6 +22,23 @@ import XCTest
         return try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
     }
 
+    /// INF-20467's plan, a press shows at the tap: presses while the home holds every request on `channel`, so what `shows`
+    /// reads was drawn before the home ran or answered anything. With `words`, the home then refuses the press with them.
+    func whileHeld(_ channel: String, refusedWith words: String? = nil, press: () -> Void, shows: () throws -> Void) async throws {
+        if let words { _ = try await home("refuse-next-change", body: #"{"channel":"\#(channel)","words":"\#(words)"}"#) }
+        _ = try await home("hold-card-action", body: #"{"channel":"\#(channel)"}"#)
+        press()
+        _ = try await home("card-action-held")
+        try shows()
+        _ = try await home("release-card-action")
+    }
+
+    /// A pressed control or row whose move only the computer can judge, reading as working until the answer.
+    func waitUntilWorking(_ element: XCUIElement, _ why: String) {
+        let working = NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", "Working", "Working")
+        XCTAssertEqual(waitForPhonePredicate(working, object: element, timeout: 10), .completed, "\(why)\n\(app.debugDescription)")
+    }
+
     /// INF-5183: the test home presses `key` once, as an attached keyboard does and naming no display
     /// (scripts/phone-hinge.ts), and answers where BackBoard sent it; the key must reach Infinitary before the journey
     /// reads what the app did with it. On the open Duo, typeKey's key reaches no app, and on any device XCTest's typist

@@ -421,6 +421,8 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
         val home = object : SettingsHome {
             override suspend fun ask(channel: PhoneRequest, args: List<JsonElement>): JsonElement = error("Nothing is asked")
             override val canChange = true
+            override val changeRefusal = null
+            override val connection = 1
             override val name = mac.name
             override val previewsRule = false
         }
@@ -513,6 +515,8 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
                 return PhoneJson.parse("[]")
             }
             override val canChange = true
+            override val changeRefusal = null
+            override val connection = 1
             override val name = mac.name
             override val previewsRule = false
         }

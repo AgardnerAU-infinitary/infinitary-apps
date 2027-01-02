@@ -2041,7 +2041,10 @@ In order: Open record, Show the card while a decision waits, Continue on interru
 A Backlog row's Start, a pinned task's too when it would list in Backlog, is the Mac row's own (`rowStartOf`) in the board's Start now's place: Start, or Try again after a start that failed, whose line says it runs at once as the board's moves say theirs, or dim with the record's reason when it cannot start.
 Each move names what it does, or stays dim with the Mac's reason it cannot run, and the computer checks it again when it runs.
 As on the Mac, Pin, Unpin, Back to backlog and a Backlog row's Start run at once, Queue it runs at once or asks once when the task could start at once, and Start now and Drop task ask once.
-A never-started task's Drop task asks in the record's words, from the effects its record lists when it is pressed; Start, Start now and Continue show the task starting at the tap, as the record's Start does.
+A never-started task's Drop task asks in the record's words,
+from the effects its record lists when it is pressed;
+every move shows at the tap but Show the card,
+which only the computer can answer ("Changes show at the tap").
 Start now on a queued task that waits for room,
 in the row's moves and as the record bar's primary button,
 is `start-anyway` (docs/task-board.md,
@@ -2279,13 +2282,26 @@ A refused or unconfirmed press says so on the line and is never repeated on its 
 
 ### Changes show at the tap
 
-The changes below show at once and settle on the computer's own evidence (INF-2553, the captain's direction B); every other change waits for the computer's answer.
+The changes below show at once and settle on the computer's own evidence (INF-2553, the captain's direction B).
+A press whose result only the computer can judge draws nothing as done: its control shows it is working at the tap, until the answer.
+Those are Start again, a panel's status buttons, turning on a drafted automation, Show the card on a task's row, and a card in a task's record that is still away being brought forward.
+What is on neither list waits for the computer's answer, such as Try again on a message, interrupting the first mate and a runbook's switch.
 The session (`ReadOnlySession`) keeps the computer's last snapshots untouched and a ledger of pending intents (`PhoneIntents.swift`), and every screen reads the snapshots with the intents drawn over them in the order they were sent.
 A close or a choice takes the card off Home and the next card is up; putting a card aside moves it to its task row, and bringing cards back puts them on Home with the first one up.
 A reply joins the card's thread marked Sending… where its time will be, and the draft and photos clear.
 A message clears the box and stands as the last turn, marked Sending… until the computer has it.
 Taking a message back, by the revert icon or a replacement's send, reads it Reverted at once, and settles on the last turn that marks it taken back; a last turn without that message voids it.
-Start and Continue read Starting on the record and its row, Stop reads Stopping, and a steer shows in the transcript marked Sending… as its draft clears.
+Start, Start now and Continue read Starting on the record and its row, stopping a crewmate's turn reads Stopping, and a steer shows in the transcript marked Sending… as its draft clears.
+Queue it,
+Back to backlog,
+Drop task,
+Pin and Unpin move the row and change the record at the tap (`PhoneTaskPresses.swift`),
+and the moves the task offers follow,
+as the Mac's own reading of it would (`taskMovesOf`,
+`src/shared/taskMoves.ts`).
+A press on a task stays drawn over the board and an open record until each of them shows it.
+Pause, Resume and Pause all in Automation, and a project's choices in Projects, show at the tap over the computer's last reading of that page (`PhoneSettingDraws.swift`).
+Those presses leave one at a time in the order made, another control takes a press while one waits, and a reading that began before a press never undoes it.
 A shown, drawn card's sighting reads at once, so it leaves the new count and the chevrons' dots and N new walks on to the next card before the computer's seen mark comes back; a sighting the computer did not take leaves the card new, with no notice (INF-4541), and goes again once the computer is back in reach (INF-7399).
 An explicit Done or Decline shows its selected ending on the record and row at the tap, and settles only when the home's task reading carries the matching status and reason.
 Putting any card aside predicts its minimized state, and a note's own Got it, in its pinned row under the hairline, predicts its acknowledgement (INF-2794); neither predicts a task ending.
@@ -2303,7 +2319,17 @@ never to the field of the question asked since (`ReadOnlySession.stands`,
 `PhoneRefusedPress`;
 `docs/card-authoring.md`,
 "The card's one field").
-A refusal takes the change back: the card returns to its place in the stack, the draft returns, and a short notice where the captain is says the computer's words, a pill at the top of the tab or a line at the record's foot, leaving after eight seconds or on a tap.
+A list only counts the captain's lines,
+so while an earlier line's answer is out and a later one waits behind it,
+one more line may be either's:
+the earlier is drawn no more,
+and nothing is said of it until its own answer comes or a reading tells the two apart.
+A refusal takes the change back:
+the card returns to its place in the stack,
+the draft returns,
+and a short notice where the captain is says the computer's words,
+a pill at the top of the tab or a line at the foot of the record or the Conversation,
+leaving after eight seconds, the pill on a tap too.
 A change the computer made,
 though its disk did not confirm the save (`unconfirmed`,
 `docs/connection.md`,
@@ -2324,9 +2350,18 @@ Check your computer before sending it again."
 A push the welcome replays can predate the change, so it only retires; the snapshots that can take a change back are the reads after the welcome and the pushes newer than it.
 A replayed push never stands in for the reads sent at the welcome, so those reads still settle a lost change.
 A reply, message or steer the computer refused or never took stops counting toward the later ones in its place, so each still settles on its own entry.
-Nothing is queued or sent again.
+Nothing is queued or sent again:
+a press made while the computer is out of reach is refused where it was made,
+in words,
+and a Settings press still waiting behind another when the link drops goes back the same way.
 The computer sends a choice's or close's cards to every view before it answers, so a view settles without waiting out the stack's coalescing.
-The intent table (`src/shared/intents.ts`) names each kind's prediction and evidence for every view, and its fixture (`InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneIntents.json`) is replayed by the phone's tests and the shared ones, so a view that takes the table predicts and settles a tap as the phone does.
+The intent table (`src/shared/intents.ts`) names each kind's prediction and evidence for every view,
+and its fixture (`InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneIntents.json`) holds every kind's fold and evidence and the cases that settle a ledger.
+The desktop's tests, the iPhone's and Android's replay it, so the three predict and settle a press alike.
+Each phone also runs its real ledger and its Settings draws through every order of a few presses,
+their answers,
+the computer's lists and one drop of the link (`PhonePressOrdersTests`,
+`PhonePressOrdersTest`).
 The desktop window and the browser page take it through a press ledger of their own (`primitives/predicted-changes.md`).
 A native draft, last turn, task and transcript are never written to the phone’s saved connection file.
 
@@ -2534,7 +2569,7 @@ The computer's Web search list (`docs/web-search.md`) is not on it: the page lis
 
 Automation lists each rule with its name and two lines: its schedule, then its next run in the rule's own time zone (`automationNextWords`) beside its term, or its state where it has none (Paused, Draft, Done).
 A row's one button is what the phone may do to it: Pause, Resume, or Turn on… on a draft; Pause all asks once and names how many it pauses.
-Pause, Resume and Pause all are the computer's own actions (`inf:automation:state`, `inf:automation:pause-all`).
+Pause, Resume and Pause all are the computer's own actions (`inf:automation:state`, `inf:automation:pause-all`), shown at the tap; a resumed rule's next run shows once the computer says it.
 A row opens the rule: its name, state, schedule, what an event rule waits for (Only if), project, its next run while it is on, the prompt as the first mate gets it, and its runs, each with what it led to and the prompt as sent.
 The prompt's schedule details are filled for the first date the computer previews for that rule, which the phone asks with the rule's id beside its schedule when the computer lists `automation-preview-rule`, so an interval's prompt names its own next run (`docs/automation.md`, "Running").
 A look that sent nothing because every event was kept from the first mate reads Skipped and names the events it skipped in place of a prompt, by the rules the computer's history reads (`runStateWords`, `runPromptTitle`; `docs/automation.md`, "The event screen").

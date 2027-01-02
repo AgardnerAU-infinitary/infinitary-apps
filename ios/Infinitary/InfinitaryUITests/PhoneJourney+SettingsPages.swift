@@ -110,7 +110,7 @@ extension PhoneJourney {
     /// computer waiting for a sign-in or out of reach reads why to VoiceOver, as its tab does on the computer.
     private func settingsIntelligenceComputers(first: XCUIElement) async throws {
         let home = app.buttons["intelligence-computer-home"], other = app.buttons["intelligence-computer-dev_phone_builder"]
-        for _ in 0..<4 where !(home.exists && home.isHittable) { app.swipeDown(velocity: .slow) }
+        settingsUp(to: home)
         XCTAssertTrue(other.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertLessThan(home.frame.minX, other.frame.minX, "The first mate's computer comes first")
         XCTAssertTrue(home.isSelected, "Intelligence opens on the first mate's computer")
@@ -158,13 +158,28 @@ extension PhoneJourney {
         waitForSteadyTarget(pauseAll)
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
-        app.typeKey("\n", modifierFlags: [])
-        XCTAssertTrue(app.buttons["automation-resume-\(morning)"].waitForPresence(timeout: 20), app.debugDescription)
+        try await whileHeld("inf:automation:state", press: { app.typeKey("\n", modifierFlags: []) }, shows: {
+            XCTAssertTrue(app.buttons["automation-resume-\(morning)"].waitForPresence(timeout: 10), "Pause shows at the tap\n\(app.debugDescription)")
+        })
         try await settingsKeeps("rules.morning.state", "paused")
 
-        tapOnPhone(app.buttons["automation-resume-\(weekly)"], repeatDiscarded: false)
-        XCTAssertTrue(app.buttons["automation-pause-\(weekly)"].waitForPresence(timeout: 20), app.debugDescription)
+        // INF-20467's plan: the page shows a pressed pause or resume while the computer still holds it, and a refused one
+        // goes back to the computer's own with its words.
+        let resumeWeekly = app.buttons["automation-resume-\(weekly)"], pauseWeekly = app.buttons["automation-pause-\(weekly)"]
+        let refusal = "This automation changed on your computer."
+        try await whileHeld("inf:automation:state", refusedWith: refusal, press: { tapOnPhone(resumeWeekly, repeatDiscarded: false) }, shows: {
+            XCTAssertTrue(pauseWeekly.waitForPresence(timeout: 10), "Resume shows at the tap\n\(app.debugDescription)")
+        })
+        XCTAssertTrue(resumeWeekly.waitForPresence(timeout: 10), "A refused Resume is taken back\n\(app.debugDescription)")
+        XCTAssertTrue(app.staticTexts[refusal].waitForPresence(timeout: 10), app.debugDescription)
+        try await settingsKeeps("rules.weekly.state", "paused")
+        waitForSteadyTarget(resumeWeekly)
+        try await whileHeld("inf:automation:state", press: { tapOnPhone(resumeWeekly, repeatDiscarded: false) }, shows: {
+            XCTAssertTrue(pauseWeekly.waitForPresence(timeout: 10), "Resume shows at the tap\n\(app.debugDescription)")
+            picture("settings-automation-at-tap")
+        })
         try await settingsKeeps("rules.weekly.state", "enabled")
+        XCTAssertTrue(pauseWeekly.exists, "It stays resumed once the computer answered")
 
         waitForSteadyTarget(pauseAll)
         tapOnPhone(pauseAll, repeatDiscarded: false)
@@ -172,8 +187,9 @@ extension PhoneJourney {
         XCTAssertTrue(confirm.waitForPresence(timeout: 10), app.debugDescription)
         try await settingsKeeps("rules.weekly.state", "enabled")
         waitForSteadyTarget(confirm)
-        tapOnPhone(confirm, repeatDiscarded: false)
-        XCTAssertTrue(app.buttons["automation-resume-\(weekly)"].waitForPresence(timeout: 20), app.debugDescription)
+        try await whileHeld("inf:automation:pause-all", press: { tapOnPhone(confirm, repeatDiscarded: false) }, shows: {
+            XCTAssertTrue(resumeWeekly.waitForPresence(timeout: 10), "Pause all shows at the tap\n\(app.debugDescription)")
+        })
         try await settingsKeeps("rules.weekly.state", "paused")
         try await settingsKeeps("rules.morning.state", "paused")
 
@@ -314,20 +330,19 @@ extension PhoneJourney {
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in careful.isSelected }, object: nil, timeout: 20), .completed, app.debugDescription)
         try await settingsKeeps("projects.phone-website.rigor", "reviewed")
 
-        // Every control of a project waits while one of its changes waits for the computer's answer, and ignores a tap
-        // until then. Careful can show before that answer: the computer broadcasts the change first, and the reading
-        // the broadcast starts can come back first. So each tap after a change waits for its control to take input.
+        // INF-20467's plan: a project's change shows at the tap and its other controls take presses at once, so two
+        // presses both show while the computer still holds the first.
         let asks = app.switches["project-asks"]
         XCTAssertEqual(asks.value as? String, "1", "It asks before merging")
-        waitUntilEnabled(asks)
-        toggleOnPhone(asks, repeatDiscarded: false)
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in asks.value as? String == "0" }, object: nil, timeout: 20), .completed, app.debugDescription)
-        try await settingsKeeps("projects.phone-website.autonomy", "true")
-
         let local = app.buttons["project-delivery-local-only"]
-        waitUntilEnabled(local)
-        tapOnPhone(local, repeatDiscarded: false)
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in local.isSelected }, object: nil, timeout: 20), .completed, app.debugDescription)
+        try await whileHeld("inf:repos:configure", press: { toggleOnPhone(asks, repeatDiscarded: false) }, shows: {
+            XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in asks.value as? String == "0" }, object: nil, timeout: 10), .completed, app.debugDescription)
+            tapOnPhone(local, repeatDiscarded: false)
+            XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in local.isSelected }, object: nil, timeout: 10), .completed, app.debugDescription)
+            XCTAssertEqual(asks.value as? String, "0", "The first press stays drawn beside the second")
+            picture("settings-project-at-tap")
+        })
+        try await settingsKeeps("projects.phone-website.autonomy", "true")
         try await settingsKeeps("projects.phone-website.delivery", "local-only")
 
         // A cost limit of its own starts at the app's amount; a typed one is kept as typed.
@@ -491,10 +506,10 @@ extension PhoneJourney {
                        "\(words) is not in \(settingsEveryWord(element))\n\(app.debugDescription)", file: file, line: line)
     }
 
-    /// What the computer holds at a dotted path of `settings-state`, read once after the page showed the change.
+    /// What the computer holds at a dotted path of `settings-state`, waited for, since the page shows a press before the
+    /// computer keeps it.
     func settingsKeeps(_ path: String, _ expected: String, file: StaticString = #filePath, line: UInt = #line) async throws {
-        let kept = try await settingsHeld(path)
-        XCTAssertEqual(kept, expected, path, file: file, line: line)
+        try await settingsHolds(path, expected, file: file, line: line)
     }
 
     /// As `settingsKeeps`, for a change the computer finishes after the phone has shown its answer.

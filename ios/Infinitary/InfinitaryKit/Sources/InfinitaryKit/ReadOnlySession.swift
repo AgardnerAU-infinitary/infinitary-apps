@@ -95,15 +95,21 @@ import Observation
     }
     @ObservationIgnored private var syncedThreads: [String: PhoneJSON] = [:]
     @ObservationIgnored private(set) var syncedBoard: PhoneBoard?
-    @ObservationIgnored private var syncedTurn: PhoneLastTurn?
+    @ObservationIgnored private(set) var syncedTurn: PhoneLastTurn?
     /// The captain's changes this phone already shows and its computer has not yet confirmed, in the order sent.
-    public internal(set) var ledger = PhoneIntentLedger()
+    @ObservationIgnored public internal(set) var ledger = PhoneIntentLedger()
+    /// The changes the screens draw, written only when one joins or leaves: Home's root reads it (`messageSending`), so a
+    /// snapshot that settles nothing must tell no reader, or every board push drew all of Home again (docs/ios.md,
+    /// "Smooth while the crew works").
+    public internal(set) var drawnIntents: [PhoneIntent] = []
     /// Why a change shown at the tap was taken back: the home refused it, or could not confirm it after reconnecting.
     public var changeNotice: PhoneChangeNotice?
     /// INF-2553, the captain's pick: an iPhone on its side shows no notice pill, so the same words stay on the place's
     /// own line (`PhoneIntent.place`) until that place's next change or the upright pill shows them, never cleared unseen.
     public internal(set) var takenBack: [String: String] = [:]
     @ObservationIgnored var restorers: [Int: @MainActor () -> Void] = [:]
+    /// The cards held off the stack that the computer is bringing forward, until it answers.
+    public internal(set) var bringing: Set<String> = []
     /// The presses a newer list retired before the home answered them: a refusal still says why and runs its restorer.
     @ObservationIgnored var unanswered: [Int: PhoneIntent] = [:]
     /// Each welcome counts, so a change whose result was lost is settled by a snapshot read after the next one.
@@ -678,7 +684,7 @@ import Observation
         syncedCards = []; activity = []; syncedBoard = nil; syncedTurn = nil; notice = nil; firstmate = PhoneFirstmateWords(); firstmateFolding = false
         syncedThreads = [:]; pastCards = []; showCardID = nil; raisedCardID = nil; raisedTaskID = nil; threadRevisions = [:]; seenCards = []
         stripPage = nil; stripReadAt = nil; stripFocus = nil; conversationReadable = true
-        ledger.clear(); owedSightings = []; restorers = [:]; unanswered = [:]; changeNotice = nil; takenBack = [:]; refold()
+        ledger.clear(); drawnIntents = []; owedSightings = []; restorers = [:]; unanswered = [:]; changeNotice = nil; takenBack = [:]; refold()
         notified = [:]; awaited = []; primed = false; workRevision += 1
         wakeReachWaiters()
     }
@@ -687,33 +693,17 @@ import Observation
     /// unconfirmed words what it contradicts after reconnecting.
     /// A held snapshot (`show` false) is still checked against every pending change, and shows with the catch-up.
     func saw(_ snapshot: PhoneSnapshot, replayed: Bool = false, show: Bool = true) {
-        if !show && ledger.intents.isEmpty { return }
-        let before = ledger.intents
         // A push the welcome replays can predate a change whose result was lost, so it settles only what it holds.
-        var settled = ledger
-        let contradicted = settled.saw(snapshot, welcome: replayed ? Int.min : welcomes)
-        // A write of the ledger tells every reader, even one that changes nothing, and Home's root reads it
-        // (`messageSending`), so a snapshot that settles nothing leaves it unwritten: written, every board push drew
-        // all of Home again (docs/ios.md, "Smooth while the crew works"). Settling only ever takes intents out.
-        if settled.intents.count != ledger.intents.count { ledger = settled }
-        for intent in contradicted {
-            restorers.removeValue(forKey: intent.id)?()
-            say(PhoneError.unconfirmed.localizedDescription, at: intent)
-        }
-        let after = Set(ledger.intents.map(\.id))
-        for intent in before where !after.contains(intent.id) {
-            if intent.state == .sent, intent.kind.press != nil { unanswered[intent.id] = intent }
-            else { restorers.removeValue(forKey: intent.id) }
-        }
+        let moved = step(.heard(snapshot, welcome: replayed ? Int.min : welcomes))
         if !show { return }
         // A press, a line under a card or a message each change the rounds; cards and threads push for the first two.
         switch snapshot { case .cards, .thread, .turn: readStrip(); default: break }
-        if after.count != before.count { refold(); return }
+        if moved { refold(); return }
         switch snapshot {
-        case .cards: cards = PhoneIntentFold.cards(syncedCards, ledger.intents)
-        case .thread: threads = PhoneIntentFold.threads(syncedThreads, ledger.intents)
-        case .board: if !boardAwaitsRead { board = PhoneIntentFold.board(syncedBoard, ledger.intents) }
-        case .turn: lastTurn = PhoneIntentFold.lastTurn(syncedTurn, ledger.intents)
+        case .cards: cards = PhoneIntentFold.cards(syncedCards, drawnIntents)
+        case .thread: threads = PhoneIntentFold.threads(syncedThreads, drawnIntents)
+        case .board: if !boardAwaitsRead { board = PhoneIntentFold.board(syncedBoard, drawnIntents) }
+        case .turn: lastTurn = PhoneIntentFold.lastTurn(syncedTurn, drawnIntents)
         case .task, .crew: break
         }
     }
@@ -766,10 +756,10 @@ import Observation
     }
 
     func refold() {
-        cards = PhoneIntentFold.cards(syncedCards, ledger.intents)
-        threads = PhoneIntentFold.threads(syncedThreads, ledger.intents)
-        if !boardAwaitsRead { board = PhoneIntentFold.board(syncedBoard, ledger.intents) }
-        lastTurn = PhoneIntentFold.lastTurn(syncedTurn, ledger.intents)
+        cards = PhoneIntentFold.cards(syncedCards, drawnIntents)
+        threads = PhoneIntentFold.threads(syncedThreads, drawnIntents)
+        if !boardAwaitsRead { board = PhoneIntentFold.board(syncedBoard, drawnIntents) }
+        lastTurn = PhoneIntentFold.lastTurn(syncedTurn, drawnIntents)
     }
 
     public convenience init(mac: JoinedMac, phone: PhoneIdentity) {
@@ -1613,7 +1603,7 @@ import Observation
         }
         // A push that supersedes the board read is the board that read would have brought.
         if channel == PhoneRequest.board.rawValue, boardAwaitsRead {
-            boardAwaitsRead = false; board = PhoneIntentFold.board(syncedBoard, ledger.intents)
+            boardAwaitsRead = false; board = PhoneIntentFold.board(syncedBoard, drawnIntents)
         }
         markReady(channel)
     }

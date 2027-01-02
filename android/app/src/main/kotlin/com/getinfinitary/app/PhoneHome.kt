@@ -27,7 +27,6 @@ import com.getinfinitary.kit.PhoneSecrets
 import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.PhoneShortcut
 import com.getinfinitary.kit.PhoneIntent
-import com.getinfinitary.kit.TurnMark
 import com.getinfinitary.kit.PinnedStandbyDialer
 import com.getinfinitary.kit.StandbyLink
 import com.getinfinitary.kit.secretsHome
@@ -843,7 +842,7 @@ class PhoneHome(
         override fun send(words: String): Deferred<Unit> = scope.async {
             val args: List<JsonElement> = if (!session.canChange) listOf(JsonPrimitive(words))
                 else listOf(JsonObject(mapOf("text" to JsonPrimitive(words), "images" to JsonArray(emptyList()))))
-            session.change(PhoneIntent.Kind.Send(words.trim(), TurnMark.of(session.lastTurn.value)), PhoneRequest.`converse`, args)
+            session.change(PhoneIntent.Kind.Send(words.trim(), session.turnMark), PhoneRequest.`converse`, args)
             Unit
         }
     }

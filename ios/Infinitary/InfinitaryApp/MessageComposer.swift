@@ -85,7 +85,7 @@ struct MessageComposer: View {
     }
 
     private var turnReading: TurnReading {
-        TurnReading(mark: PhoneTurnMark(session.lastTurn), reply: session.lastTurn?.reply?.text,
+        TurnReading(mark: session.lastTurn.map { PhoneTurnMark(you: $0.you, previous: $0.previous?.you) }, reply: session.lastTurn?.reply?.text,
                     words: session.lastTurn?.reply?.words, rounds: session.strip.map(\.id))
     }
 
@@ -623,7 +623,7 @@ struct MessageComposer: View {
         session.call.dismissProblem()
         text = ""; photos = []
         // The computer keeps the words trimmed, and its turn for them follows the last turn shown now.
-        let intent = PhoneIntent.Kind.send(text: words.trimmingCharacters(in: .whitespacesAndNewlines), before: PhoneTurnMark(session.lastTurn))
+        let intent = PhoneIntent.Kind.send(text: words.trimmingCharacters(in: .whitespacesAndNewlines), before: session.turnMark)
         Task {
             do {
                 let box = $text, shelf = $photos, sets = session.homeTakesPictureSets

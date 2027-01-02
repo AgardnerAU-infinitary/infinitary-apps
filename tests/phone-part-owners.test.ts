@@ -25,6 +25,8 @@ describe("the phone files every part owns", () => {
       "big-home",
       "call",
       "cards-capture",
+      "cards-carried",
+      "cards-form",
       "cards-swipe",
       "fold",
       "google",
