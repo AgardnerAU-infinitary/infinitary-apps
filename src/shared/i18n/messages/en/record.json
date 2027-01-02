@@ -964,7 +964,7 @@
   "recordNoteTaskValidation": "Live validation: {kind}",
   "recordNoteTaskValidationAnswered": "The captain answered a live-validation request",
   "recordNoteTaskValidationConsent": "Live validation: {kind}\u2003{consent}",
-  "recordNoteTaskValidationDecision": "decision",
+  "recordNoteTaskValidationDecision": "question asked",
   "recordNoteTaskValidationEffectState": "effect-state",
   "recordNoteTaskValidationPlan": "plan",
   "recordNoteTaskValidationRequest": "request",

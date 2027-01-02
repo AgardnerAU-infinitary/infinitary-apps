@@ -26,6 +26,7 @@ import type { DuplicateResult } from "../storage/cardStore";
 import { currentChange } from "../storage/changeProjection";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { CompletionOffer, TaskRecord } from "../storage/taskRecords";
+import { keptYeses } from "../tasks/alreadyAllowed";
 import { checksFollowed } from "../tasks/checksFollowed";
 import { TaskService } from "../tasks/taskService";
 import { type AskEnding, askEndingOf } from "./askEnding";
@@ -452,6 +453,13 @@ export class CrewSupervisor {
       now: this.now,
       ...(options.step ? { step: options.step } : {}),
       tasks: options.tasks,
+      keptYeses: (record) =>
+        keptYeses(
+          options.tasks,
+          record,
+          record.delivery?.validationHead,
+          options.knowledge?.directions,
+        ),
       cardStore: options.cardStore,
       cardSlices: options.cardSlices,
       syncCaptainGate: (taskId, at) => {

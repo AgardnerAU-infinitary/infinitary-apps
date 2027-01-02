@@ -1026,7 +1026,7 @@
   "recordNoteTaskValidation": "Ověření naživo: {kind}",
   "recordNoteTaskValidationAnswered": "Kapitán odpověděl na žádost o ověření naživo",
   "recordNoteTaskValidationConsent": "Ověření naživo: {kind}\u2003{consent}",
-  "recordNoteTaskValidationDecision": "rozhodnutí",
+  "recordNoteTaskValidationDecision": "položena otázka",
   "recordNoteTaskValidationEffectState": "stav efektu",
   "recordNoteTaskValidationPlan": "plán",
   "recordNoteTaskValidationRequest": "žádost",

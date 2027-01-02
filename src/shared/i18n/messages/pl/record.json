@@ -1026,7 +1026,7 @@
   "recordNoteTaskValidation": "Sprawdzenie na żywo: {kind}",
   "recordNoteTaskValidationAnswered": "Twoja odpowiedź na prośbę o sprawdzenie na żywo",
   "recordNoteTaskValidationConsent": "Sprawdzenie na żywo: {kind}\u2003{consent}",
-  "recordNoteTaskValidationDecision": "decyzja",
+  "recordNoteTaskValidationDecision": "zadano pytanie",
   "recordNoteTaskValidationEffectState": "stan efektów",
   "recordNoteTaskValidationPlan": "plan",
   "recordNoteTaskValidationRequest": "prośba",

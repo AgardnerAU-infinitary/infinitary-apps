@@ -24,7 +24,7 @@ import type { RestartTold } from "./restartTold";
 export type RestartStanding = {
   allowed: AlreadyAllowed;
   policies?: EffectiveTaskPolicies;
-  /** Its consent cards the captain has not answered (#2906), which the brief never named. */
+  /** Its consent and validation cards the captain has not answered (#2906), which the brief never named. */
   waiting?: readonly ConsentStanding[];
 };
 
@@ -82,7 +82,9 @@ export function restartStandingWords(standing: RestartStanding, brief: string | 
     ? `Current task policies: ${JSON.stringify(standing.policies)}. Read current policies before pushing or merging; later policy notices supersede these, not the scope.${standing.policies.autonomy.value && standing.policies.autonomy.direction ? ` ${startDirectionCrewWords(standing.policies.autonomy.direction)}` : ""}`
     : "";
   // i18n-exempt: served to the crewmate, never shown to a person
-  const waiting = (standing.waiting ?? []).map((consent) => `${consent.card}: ${consent.words}`);
+  const waiting = (standing.waiting ?? []).map(
+    (consent) => `${consent.card ?? consent.request}: ${consent.words}`,
+  );
   if (!allowed && !policies) return waiting.join("\n\n");
   // i18n-exempt: served to the crewmate, never shown to a person
   const lead = `What the captain already allowed and your task's policies, as they stand now: they replace any Already allowed list or task policies ${brief ? "in the brief above" : "you read before"}.`;

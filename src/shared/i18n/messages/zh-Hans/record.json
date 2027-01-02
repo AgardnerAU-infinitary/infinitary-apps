@@ -933,7 +933,7 @@
   "recordNoteTaskValidation": "实测验证：{kind}",
   "recordNoteTaskValidationAnswered": "船长回答了一个实测验证请求",
   "recordNoteTaskValidationConsent": "实测验证：{kind}\u2003{consent}",
-  "recordNoteTaskValidationDecision": "决定",
+  "recordNoteTaskValidationDecision": "已提问",
   "recordNoteTaskValidationEffectState": "效果状态",
   "recordNoteTaskValidationPlan": "计划",
   "recordNoteTaskValidationRequest": "请求",

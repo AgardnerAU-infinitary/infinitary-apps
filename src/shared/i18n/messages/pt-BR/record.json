@@ -995,7 +995,7 @@
   "recordNoteTaskValidation": "Validação ao vivo: {kind}",
   "recordNoteTaskValidationAnswered": "O capitão respondeu a um pedido de validação ao vivo",
   "recordNoteTaskValidationConsent": "Validação ao vivo: {kind}\u2003{consent}",
-  "recordNoteTaskValidationDecision": "decisão",
+  "recordNoteTaskValidationDecision": "pergunta feita",
   "recordNoteTaskValidationEffectState": "estado do efeito",
   "recordNoteTaskValidationPlan": "plano",
   "recordNoteTaskValidationRequest": "pedido",

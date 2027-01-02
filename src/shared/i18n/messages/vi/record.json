@@ -933,7 +933,7 @@
   "recordNoteTaskValidation": "Kiểm chứng trực tiếp: {kind}",
   "recordNoteTaskValidationAnswered": "Thuyền trưởng đã trả lời một yêu cầu kiểm chứng trực tiếp",
   "recordNoteTaskValidationConsent": "Kiểm chứng trực tiếp: {kind}\u2003{consent}",
-  "recordNoteTaskValidationDecision": "quyết định",
+  "recordNoteTaskValidationDecision": "đã hỏi",
   "recordNoteTaskValidationEffectState": "trạng thái tác động",
   "recordNoteTaskValidationPlan": "kế hoạch",
   "recordNoteTaskValidationRequest": "yêu cầu",

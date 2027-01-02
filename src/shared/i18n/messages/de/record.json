@@ -964,7 +964,7 @@
   "recordNoteTaskValidation": "Live-Prüfung: {kind}",
   "recordNoteTaskValidationAnswered": "Der Kapitän hat eine Anfrage zur Live-Prüfung beantwortet",
   "recordNoteTaskValidationConsent": "Live-Prüfung: {kind}\u2003{consent}",
-  "recordNoteTaskValidationDecision": "Entscheidung",
+  "recordNoteTaskValidationDecision": "Frage gestellt",
   "recordNoteTaskValidationEffectState": "Wirkungsstatus",
   "recordNoteTaskValidationPlan": "Plan",
   "recordNoteTaskValidationRequest": "Anfrage",

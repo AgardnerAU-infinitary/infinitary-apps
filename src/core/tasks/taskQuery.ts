@@ -170,7 +170,7 @@ export type TaskQueryReach = {
   sessionFolderOf?: (record: TaskRecord) => { dir: string; computer: string };
   /** The words of a task's newest card, served as its body is (`servedNewestWords`). */
   cardWords?: (taskId: string) => string | undefined;
-  /** Where each consent card of a task stands now (`ConsentCards.forTask`). */
+  /** Where each consent of a task stands now (`ConsentCards.forTask`). */
   consents?: (taskId: string) => ConsentStanding[];
   /** Where a task's time went, as its record's Timeline tab reads it (`taskTimeFrom`). */
   time?: (record: TaskRecord, read?: TaskTimeRead) => TaskTime;
@@ -247,9 +247,10 @@ export type TaskQueryRow = {
    */
   allowed?: { card: string; words: string; covers: string; at: string; from?: string }[];
   /**
-   * On a by-key read, where each card that asked for such a yes stands now,
-   * who answered it and what that allows (`ConsentCards`), the words its
-   * `card` and the card read carry too.
+   * On a by-key read, where each card that asked for such a yes or for a
+   * live validation request stands now, who answered it and what that allows
+   * (`ConsentCards`), the words its `card` and the card read carry too; and
+   * each such request still to be asked on a card.
    */
   consents?: ConsentStanding[];
   key: string;

@@ -1026,7 +1026,7 @@
   "recordNoteTaskValidation": "Проверка вживую: {kind}",
   "recordNoteTaskValidationAnswered": "Капитан ответил на запрос проверки вживую",
   "recordNoteTaskValidationConsent": "Проверка вживую: {kind}\u2003{consent}",
-  "recordNoteTaskValidationDecision": "решение",
+  "recordNoteTaskValidationDecision": "задан вопрос",
   "recordNoteTaskValidationEffectState": "состояние эффектов",
   "recordNoteTaskValidationPlan": "план",
   "recordNoteTaskValidationRequest": "запрос",

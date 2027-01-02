@@ -933,7 +933,7 @@
   "recordNoteTaskValidation": "실제 검증: {kind}",
   "recordNoteTaskValidationAnswered": "선장님이 실제 검증 요청에 답했어요",
   "recordNoteTaskValidationConsent": "실제 검증: {kind}\u2003{consent}",
-  "recordNoteTaskValidationDecision": "결정",
+  "recordNoteTaskValidationDecision": "질문함",
   "recordNoteTaskValidationEffectState": "효과 상태",
   "recordNoteTaskValidationPlan": "계획",
   "recordNoteTaskValidationRequest": "요청",

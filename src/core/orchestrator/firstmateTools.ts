@@ -945,7 +945,13 @@ export function buildFirstmateTools(
         answeredAsks(cardId, written.line?.answered),
       );
       // The receipt says what the line did, so one answer is never written twice.
-      const line = [ownCardLineWords(written), dropped.trim()].filter(Boolean).join(" ");
+      // A card that asks for a yes the app records says where it stands, as a crewmate's answer does.
+      const shownNow =
+        card.allows || card.validationDecision ? supervisor.cards.get(cardId) : undefined;
+      const consent = shownNow && supervisor.cards.threads.consents.of(shownNow);
+      const line = [ownCardLineWords(written), dropped.trim(), consent?.words]
+        .filter(Boolean)
+        .join(" ");
       return line ? { shown: cardId, line } : cardId;
     },
     (card) => {

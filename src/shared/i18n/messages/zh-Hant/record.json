@@ -933,7 +933,7 @@
   "recordNoteTaskValidation": "實際驗證：{kind}",
   "recordNoteTaskValidationAnswered": "船長回答了一項實際驗證請求",
   "recordNoteTaskValidationConsent": "實際驗證：{kind}\u2003{consent}",
-  "recordNoteTaskValidationDecision": "決定",
+  "recordNoteTaskValidationDecision": "已提問",
   "recordNoteTaskValidationEffectState": "效果狀態",
   "recordNoteTaskValidationPlan": "計畫",
   "recordNoteTaskValidationRequest": "請求",

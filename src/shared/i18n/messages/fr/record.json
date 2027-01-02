@@ -995,7 +995,7 @@
   "recordNoteTaskValidation": "Validation en direct : {kind}",
   "recordNoteTaskValidationAnswered": "Le capitaine a répondu à une demande de validation en direct",
   "recordNoteTaskValidationConsent": "Validation en direct : {kind}\u2003{consent}",
-  "recordNoteTaskValidationDecision": "décision",
+  "recordNoteTaskValidationDecision": "question posée",
   "recordNoteTaskValidationEffectState": "état des effets",
   "recordNoteTaskValidationPlan": "plan",
   "recordNoteTaskValidationRequest": "demande",
